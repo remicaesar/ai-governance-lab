@@ -196,6 +196,10 @@ export function completeSession(db: DB, sessionId: number, input: { summary: str
   });
 }
 
+export function lastCompletedSession(db: DB) {
+  return db.select().from(s.studySessions).where(eq(s.studySessions.status, "completed")).orderBy(desc(s.studySessions.endedAt)).get() ?? null;
+}
+
 export function listSessions(db: DB, limit = 50) {
   return db.select().from(s.studySessions).orderBy(desc(s.studySessions.id)).limit(limit).all();
 }

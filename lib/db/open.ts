@@ -6,7 +6,7 @@ import path from "node:path";
 import * as schema from "./schema";
 import { seedReferenceData } from "./seed";
 
-export type DB = BetterSQLite3Database<typeof schema>;
+export type DB = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
 export function resolveDbPath(): string {
   return process.env.AIGL_DB_PATH ?? path.join(process.cwd(), "data", "local", "aigl.sqlite");

@@ -3,12 +3,18 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { completeSessionAction, startSessionAction } from "@/app/actions/learning";
 
 type Session = { id: number; focus: string; startedAt: string } | null;
+type Completed = { id: number; focus: string; endedAt: string | null } | null;
 
 /** Compact start / complete control for a study session, usable on any study page. */
-export function SessionPanel({ open, defaultFocus }: { open: Session; defaultFocus: string }) {
+export function SessionPanel({ open, defaultFocus, lastCompleted }: { open: Session; defaultFocus: string; lastCompleted?: Completed }) {
   if (!open) {
     return (
       <form action={startSessionAction} className="card space-y-2">
+        {lastCompleted?.endedAt ? (
+          <p role="status" className="text-sm text-ok" data-testid="last-completed-session">
+            Last session completed: {lastCompleted.focus} at {lastCompleted.endedAt.slice(0, 16).replace("T", " ")} UTC (recorded in the journal).
+          </p>
+        ) : null}
         <p className="text-sm text-muted">No study session is open.</p>
         <input type="hidden" name="focus" value={defaultFocus} />
         <button type="submit" className="btn" data-testid="start-session">

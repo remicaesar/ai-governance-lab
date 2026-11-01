@@ -33,7 +33,8 @@ class DisabledModelService implements ModelService {
         : "No model integration is configured. All features work locally without one.",
     };
   }
-  async rubricFeedback(): Promise<never> {
+  async rubricFeedback(_input: Parameters<ModelService["rubricFeedback"]>[0]): Promise<never> {
+    void _input;
     throw new Error("Model-assisted feedback is disabled. Use the rubric for self-assessment or record manual feedback.");
   }
 }

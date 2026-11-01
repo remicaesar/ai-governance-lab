@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { getAllLessons, getProgram, getQuiz, getTracks, lessonSourceIds } from "@/lib/content/curriculum";
+import { getCase } from "@/lib/content/cases";
+import sourcesFile from "@/data/seed/sources.json";
+import comparison from "@/data/jurisdictions/comparison.json";
+import developments from "@/data/seed/developments.json";
+import caseFile from "@/data/case-studies/fintech-credit-scoring/case.json";
+import structure from "@/data/frameworks/eu-ai-act-structure.json";
+
+const sourceIds = new Set(sourcesFile.sources.map((s) => s.id));
+
+describe("curriculum content integrity", () => {
+  it("has an eight-week program with Week 1 fully built from at least three lessons", () => {
+    const p = getProgram();
+    expect(p.weeks).toHaveLength(8);
+    const w1 = p.weeks[0];
+    expect(w1.status).toBe("full");
+    expect(w1.lessons.length).toBeGreaterThanOrEqual(3);
+    for (const w of p.weeks.slice(1)) expect(w.status).toBe("outline");
+  });
+
+  it("every lesson parses, has a quiz with a valid answer key, and links to Week 1", () => {
+    const lessons = getAllLessons();
+    expect(lessons.length).toBeGreaterThanOrEqual(3);
+    for (const l of lessons) {
+      expect(l.body.length).toBeGreaterThan(3000);
+      expect(l.quizId).toBeTruthy();
+      const quiz = getQuiz(l.quizId!);
+      expect(quiz, l.quizId).toBeDefined();
+      expect(quiz!.lessonSlug).toBe(l.slug);
+      expect(quiz!.questions.length).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("never cites a source that is not in the library", () => {
+    const referenced = new Set<string>();
+    for (const l of getAllLessons()) lessonSourceIds(l).forEach((id) => referenced.add(id));
+    for (const w of getProgram().weeks) w.readings.forEach((r) => referenced.add(r.sourceId));
+    for (const l of getAllLessons()) getQuiz(l.quizId!)!.questions.forEach((q) => q.sourceRef && referenced.add(q.sourceRef.sourceId));
+    getCase("fintech-credit-scoring")!.exercises.forEach((e) => e.sourceIds.forEach((id) => referenced.add(id)));
+    comparison.entries.forEach((e) => e.sourceIds.forEach((id) => referenced.add(id)));
+    developments.developments.forEach((d) => referenced.add(d.sourceId));
+    caseFile.obligations.forEach((o) => referenced.add(o.sourceId));
+    const missing = [...referenced].filter((id) => !sourceIds.has(id));
+    expect(missing).toEqual([]);
+  });
+
+  it("marks a source VERIFIED only with a recorded verification note", () => {
+    for (const s of sourcesFile.sources) {
+      if (s.verificationStatus === "VERIFIED") expect(s.verificationNotes.length, s.id).toBeGreaterThan(40);
+      if (s.verificationStatus === "UNVERIFIED") expect(s.verificationNotes, s.id).toMatch(/fail|block|not|403|404|406|202/i);
+    }
+  });
+
+  it("a comparison cell cannot be VERIFIED if any of its sources is not VERIFIED", () => {
+    const status = new Map(sourcesFile.sources.map((s) => [s.id, s.verificationStatus]));
+    for (const e of comparison.entries) {
+      if (e.verificationStatus === "VERIFIED") for (const id of e.sourceIds) expect(status.get(id), `${e.id} -> ${id}`).toBe("VERIFIED");
+    }
+  });
+
+  it("tracks cover the seven specified tracks", () => {
+    expect(getTracks().map((t) => t.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("the AI Act structure dataset lists 113 articles in 13 chapters plus inserted articles", () => {
+    expect(structure.articles).toHaveLength(113);
+    expect(structure.chapters).toHaveLength(13);
+    expect(structure.articles.find((a) => a.number === "6")!.title).toBe("Classification rules for high-risk AI systems");
+    expect(structure.insertedByAmendment.map((a) => a.number)).toContain("4a");
+    expect(structure.articles.find((a) => a.number === "113")!.amendedBy.length).toBeGreaterThan(0);
+  });
+});

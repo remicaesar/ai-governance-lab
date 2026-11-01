@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { getCase } from "@/lib/content/cases";
 import { getSourcesByIds } from "@/lib/services/library";
-import { findWrittenWork, getOpenSession, listRevisions } from "@/lib/services/progress";
+import { findWrittenWork, getOpenSession, lastCompletedSession, listRevisions } from "@/lib/services/progress";
 import { getExampleSystem } from "@/lib/services/compliance";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { Markdown } from "@/components/ui/Markdown";
@@ -106,7 +106,7 @@ export default function CaseStudyPage() {
         </div>
         <aside className="space-y-6">
           <Section title="Study session">
-            <SessionPanel open={open} defaultFocus="Week 1: fintech case issue-spotting" />
+            <SessionPanel open={open} lastCompleted={lastCompletedSession(db)} defaultFocus="Week 1: fintech case issue-spotting" />
           </Section>
           <Section title="Related records">
             <ul className="space-y-1 text-sm">
