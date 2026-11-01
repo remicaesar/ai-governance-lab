@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { workspaceByKey } from "@/lib/db/workspace";
+import { ensureSourceInWorkspace } from "@/lib/services/compliance";
 import * as lib from "@/lib/services/library";
 import { splitList } from "@/lib/validation/common";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
@@ -60,12 +62,27 @@ export async function updateSourceNotesAction(_prev: ActionResult | null, fd: Fo
   }
 }
 
+/**
+ * Annotations go to the study library, or — when the form names a matter in
+ * `scope` — into that matter's own file (the source is copied there first), so
+ * client-specific notes never appear in the study library.
+ */
 export async function addAnnotationAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const id = str(fd, "sourceId");
-    lib.addAnnotation(getDb(), id, str(fd, "locator").slice(0, 200), str(fd, "body").slice(0, 20000));
+    const scope = str(fd, "scope") || "study";
+    const body = str(fd, "body").slice(0, 20000);
+    if (!body.trim()) throw new Error("Annotation text is required.");
+    if (scope === "study") {
+      lib.addAnnotation(getDb(), id, str(fd, "locator").slice(0, 200), body);
+    } else {
+      const ws = workspaceByKey(scope);
+      if (ws.readOnly) throw new Error(`Matter "${scope}" is closed.`);
+      if (!ensureSourceInWorkspace(ws.db, id, getDb())) throw new Error("Unknown source.");
+      lib.addAnnotation(ws.db, id, str(fd, "locator").slice(0, 200), body);
+    }
     revalidatePath(`/library/${id}`);
-    return { ok: true, message: "Annotation added." };
+    return { ok: true, message: scope === "study" ? "Annotation added to the study library." : `Annotation added to matter "${scope}" only.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

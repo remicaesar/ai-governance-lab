@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { resolveWorkspace } from "@/lib/db/workspace";
 import { getSource, listAnnotations, listCitations, stalenessWarnings } from "@/lib/services/library";
 import { getAllLessons, lessonSourceIds } from "@/lib/content/curriculum";
 import { JURISDICTION_LABELS, SOURCE_TYPE_LABELS, VERIFICATION_DEFINITIONS, VERIFICATION_STATUSES, VERIFICATION_LABELS, type Jurisdiction, type SourceType } from "@/lib/models/taxonomy";
@@ -17,6 +18,8 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
   if (!s) notFound();
   const warnings = stalenessWarnings(s);
   const annotations = listAnnotations(db, id);
+  const ws = await resolveWorkspace();
+  const matterAnnotations = ws.kind === "matter" && getSource(ws.db, id) ? listAnnotations(ws.db, id) : [];
   const citations = listCitations(db, id);
   const lessons = getAllLessons().filter((l) => lessonSourceIds(l).includes(id));
   const meta: [string, React.ReactNode][] = [
@@ -73,6 +76,20 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
               <SubmitButton primary={false}>Save notes</SubmitButton>
             </ActionForm>
           </Section>
+          {ws.kind === "matter" ? (
+            <Section title={`Matter annotations — ${ws.info.name} (${matterAnnotations.length})`}>
+              <p className="mb-2 text-xs text-muted">Stored only in this matter&apos;s file; not visible in the study library or in other matters.</p>
+              <ul className="mb-3 space-y-2" data-testid="matter-annotations">
+                {matterAnnotations.map((a) => (
+                  <li key={a.id} className="card text-sm">
+                    {a.locator ? <div className="text-xs font-semibold text-muted">{a.locator}</div> : null}
+                    <p className="whitespace-pre-wrap">{a.body}</p>
+                    <div className="text-xs text-muted">{a.createdAt.slice(0, 16).replace("T", " ")}</div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
           <Section title={`Annotations (${annotations.length})`}>
             <ul className="mb-3 space-y-2">
               {annotations.map((a) => (
@@ -85,6 +102,14 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
             </ul>
             <ActionForm action={addAnnotationAction} className="space-y-2">
               <input type="hidden" name="sourceId" value={s.id} />
+              {ws.kind === "matter" && !ws.readOnly ? (
+                <select name="scope" className="input" aria-label="Where to store the annotation" defaultValue={ws.key}>
+                  <option value={ws.key}>This matter only ({ws.info.name})</option>
+                  <option value="study">Study library (visible outside the matter)</option>
+                </select>
+              ) : (
+                <input type="hidden" name="scope" value="study" />
+              )}
               <input name="locator" className="input" placeholder="Locator (e.g. Art. 6(3), para 47)" aria-label="Locator" />
               <textarea name="body" rows={3} className="input" placeholder="Annotation" aria-label="Annotation" />
               <SubmitButton primary={false}>Add annotation</SubmitButton>

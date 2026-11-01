@@ -8,6 +8,7 @@ const NAV: { href: string; label: string }[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/academy", label: "Academy" },
   { href: "/library", label: "Library" },
+  { href: "/matters", label: "Client Matters" },
   { href: "/compliance", label: "Compliance Lab" },
   { href: "/policy", label: "Policy Observatory" },
   { href: "/research", label: "Research Studio" },

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { getDb } from "@/lib/db";
-import { listOrganizations, listSystems, latestClassification } from "@/lib/services/compliance";
+import { resolveWorkspace, wsHref } from "@/lib/db/workspace";
+import { ORG_TYPES, ORG_TYPE_LABELS, listOrganizations, listSystems, latestClassification, type OrgType } from "@/lib/services/compliance";
 import { INDICATION_LABELS } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { ExampleBadge, Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -10,102 +11,164 @@ import { createOrganizationAction, importPluginInventoryAction } from "@/app/act
 
 export const metadata = { title: "Compliance Lab" };
 
-export default function CompliancePage() {
-  const db = getDb();
+export default async function CompliancePage({ searchParams }: { searchParams: Promise<{ ws?: string }> }) {
+  const ws = await resolveWorkspace((await searchParams).ws);
+  const db = ws.db;
   const orgs = listOrganizations(db);
   const systems = listSystems(db);
+  const matter = ws.kind === "matter";
   return (
     <div>
       <PageHeader
+        eyebrow={<WorkspaceTag ws={ws} />}
         title="Compliance Laboratory"
-        subtitle="Register fictional organisations and their AI systems, then work through classification, impact assessment, obligations, controls, gap analysis and a draft audit report. Outputs are drafts for human review — never certifications or statements of compliance."
+        subtitle={
+          matter
+            ? "Client-matter workspace: records here live only in this matter's own database file. Work through classification, impact assessment, obligations, controls, gap analysis and the reports. Outputs are drafts for review by counsel — never certifications or statements of compliance."
+            : "Study workspace: fictional organisations only. Work through classification, impact assessment, obligations, controls, gap analysis and a draft audit report. Outputs are drafts for human review — never certifications or statements of compliance."
+        }
         actions={
           <>
-            <Link href="/compliance/case-study" className="btn-primary">
-              Fintech case study
-            </Link>
-            <Link href="/compliance/systems/new" className="btn">
+            {!matter ? (
+              <Link href="/compliance/case-study" className="btn-primary">
+                Fintech case study
+              </Link>
+            ) : null}
+            <Link href={wsHref("/compliance/systems/new", ws.key)} className="btn">
               Register AI system
             </Link>
-            <Link href="/compliance/wizard" className="btn">
+            <Link href={wsHref("/compliance/wizard", ws.key)} className="btn">
               Risk assessment wizard
+            </Link>
+            <Link href="/matters" className="btn">
+              {matter ? "Switch matter" : "Client matters"}
             </Link>
           </>
         }
       />
       <Section title="AI system inventory">
-        <table className="table" data-testid="systems-table">
-          <thead>
-            <tr>
-              <th>System</th>
-              <th>Organisation</th>
-              <th>Lifecycle</th>
-              <th>Latest screening (high-risk)</th>
-              <th>Origin</th>
-            </tr>
-          </thead>
-          <tbody>
-            {systems.map((s) => {
-              const org = orgs.find((o) => o.id === s.organizationId);
-              const cls = latestClassification(db, s.id);
-              return (
-                <tr key={s.id}>
-                  <td>
-                    <Link className="link" href={`/compliance/systems/${s.id}`}>
-                      {s.name}
-                    </Link>
-                    <div className="text-xs text-muted">{s.businessPurpose.slice(0, 120)}</div>
-                  </td>
-                  <td className="text-sm">
-                    {org?.name} {org?.exampleKey ? <ExampleBadge /> : null}
-                  </td>
-                  <td className="text-xs">{s.lifecycleStage}</td>
-                  <td className="text-xs">{cls ? INDICATION_LABELS[cls.result.highRisk.status] : <span className="text-muted">not screened</span>}</td>
-                  <td className="text-xs">{s.origin}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="table" data-testid="systems-table">
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Organisation</th>
+                <th>Lifecycle</th>
+                <th>Latest screening (high-risk)</th>
+                <th>Origin</th>
+              </tr>
+            </thead>
+            <tbody>
+              {systems.map((s) => {
+                const org = orgs.find((o) => o.id === s.organizationId);
+                const cls = latestClassification(db, s.id);
+                return (
+                  <tr key={s.id}>
+                    <td>
+                      <Link className="link" href={wsHref(`/compliance/systems/${s.id}`, ws.key)}>
+                        {s.name}
+                      </Link>
+                      <div className="text-xs text-muted">{s.businessPurpose.slice(0, 120)}</div>
+                    </td>
+                    <td className="text-sm">
+                      {org?.name} {org?.exampleKey ? <ExampleBadge /> : null}
+                    </td>
+                    <td className="text-xs">{s.lifecycleStage}</td>
+                    <td className="text-xs">{cls ? INDICATION_LABELS[cls.result.highRisk.status] : <span className="text-muted">not screened</span>}</td>
+                    <td className="text-xs">{s.origin}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {systems.length === 0 ? <p className="mt-2 text-sm text-muted">No systems registered in this workspace yet.</p> : null}
       </Section>
       <div className="grid gap-8 lg:grid-cols-2">
-        <Section title="Organisations">
-          <ul className="mb-4 space-y-1 text-sm">
+        <Section title="Organisations and reports">
+          <ul className="mb-4 space-y-2 text-sm" data-testid="org-list">
             {orgs.map((o) => (
-              <li key={o.id} className="flex items-center gap-2">
-                {o.name} <span className="text-xs text-muted">({o.jurisdiction}{o.sector ? `, ${o.sector}` : ""})</span> {o.orgType === "fictional" ? <Pill>fictional</Pill> : null}
+              <li key={o.id} className="flex flex-wrap items-center gap-2">
+                <span>{o.name}</span>
+                <span className="text-xs text-muted">
+                  ({o.jurisdiction}
+                  {o.sector ? `, ${o.sector}` : ""})
+                </span>
+                <Pill tone={o.orgType === "fictional" ? "neutral" : "warn"}>{ORG_TYPE_LABELS[o.orgType as OrgType] ?? o.orgType}</Pill>
+                <span className="text-xs">
+                  Engagement report:{" "}
+                  <a className="link" href={`/api/export/engagement/${o.id}?ws=${ws.key}&format=md`} data-testid={`engagement-md-${o.id}`}>
+                    Markdown
+                  </a>{" "}
+                  ·{" "}
+                  <a className="link" href={`/api/export/engagement/${o.id}?ws=${ws.key}&format=docx`} data-testid={`engagement-docx-${o.id}`}>
+                    Word
+                  </a>
+                </span>
               </li>
             ))}
           </ul>
-          <ActionForm action={createOrganizationAction} className="card grid gap-2 sm:grid-cols-2">
-            <input name="name" className="input" placeholder="Fictional organisation name" aria-label="Organisation name" required />
-            <input name="jurisdiction" className="input" placeholder="Jurisdiction (e.g. EU)" aria-label="Jurisdiction" />
-            <input name="sector" className="input" placeholder="Sector" aria-label="Sector" />
-            <input name="description" className="input" placeholder="Short description" aria-label="Description" />
-            <div>
-              <SubmitButton primary={false}>Add fictional organisation</SubmitButton>
-            </div>
-          </ActionForm>
-          <p className="mt-2 text-xs text-muted">This lab is for fictional or anonymised teaching material. Do not enter real client data.</p>
+          {ws.readOnly ? null : (
+            <ActionForm action={createOrganizationAction} className="card grid gap-2 sm:grid-cols-2">
+              <input type="hidden" name="ws" value={ws.key} />
+              <input name="name" className="input" placeholder={matter ? "Organisation name" : "Fictional organisation name"} aria-label="Organisation name" required />
+              <input name="jurisdiction" className="input" placeholder="Jurisdiction (e.g. EU)" aria-label="Jurisdiction" />
+              <input name="sector" className="input" placeholder="Sector" aria-label="Sector" />
+              <input name="description" className="input" placeholder="Short description" aria-label="Description" />
+              {matter ? (
+                <select name="orgType" className="input" aria-label="Organisation type" defaultValue="real_client">
+                  {ORG_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {ORG_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <div>
+                <SubmitButton primary={false}>{matter ? "Add organisation" : "Add fictional organisation"}</SubmitButton>
+              </div>
+            </ActionForm>
+          )}
+          {matter ? (
+            <p className="mt-2 text-xs text-muted">Exports from this matter carry the legend &quot;Confidential - draft for review by counsel&quot;.</p>
+          ) : (
+            <p className="mt-2 text-xs text-muted">
+              The study workspace is for fictional or anonymised teaching material. For a real client or your own company, <Link className="link" href="/matters/new">open a client matter</Link>: it gets its own database file.
+            </p>
+          )}
         </Section>
-        <Section title="Import from the ai-governance-legal plugin">
+        <Section title="ai-governance-legal plugin: import and export">
           <p className="mb-2 text-sm text-muted">
-            Imports systems from the plugin&apos;s <code>ai-systems.yaml</code> (ai-inventory format). Role and tier analysis is kept as provenance-tagged documentation, not as a classification. See <Link className="link" href="/settings#plugins">plugin workflows</Link>.
+            Imports systems from the plugin&apos;s <code>ai-systems.yaml</code> (ai-inventory format, plus the extended fields listed in <code>docs/MATTERS.md</code>) into this workspace. Role and tier analysis is kept as the plugin&apos;s own record, not as a classification. See{" "}
+            <Link className="link" href="/settings#plugins">
+              plugin workflows
+            </Link>
+            .
           </p>
-          <ActionForm action={importPluginInventoryAction} className="card space-y-2">
-            <label className="label" htmlFor="org">
-              Import into organisation
-            </label>
-            <select id="org" name="organizationId" className="input">
-              {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-            <input type="file" name="file" accept=".yaml,.yml" className="text-sm" aria-label="YAML file" />
-            <SubmitButton primary={false}>Import inventory</SubmitButton>
-          </ActionForm>
+          {ws.readOnly || orgs.length === 0 ? (
+            <p className="text-sm text-muted">{ws.readOnly ? "This matter is closed." : "Add an organisation first."}</p>
+          ) : (
+            <ActionForm action={importPluginInventoryAction} className="card space-y-2">
+              <input type="hidden" name="ws" value={ws.key} />
+              <label className="label" htmlFor="org">
+                Import into organisation
+              </label>
+              <select id="org" name="organizationId" className="input">
+                {orgs.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+              <input type="file" name="file" accept=".yaml,.yml" className="text-sm" aria-label="YAML file" />
+              <SubmitButton primary={false}>Import inventory</SubmitButton>
+            </ActionForm>
+          )}
+          <p className="mt-2 text-sm">
+            <a className="link" href={`/api/export/plugin-inventory?ws=${ws.key}`}>
+              Export this workspace&apos;s inventory as ai-systems.yaml
+            </a>
+          </p>
         </Section>
       </div>
     </div>

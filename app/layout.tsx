@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { MobileNav, Sidebar } from "@/components/navigation/Sidebar";
+import { ActiveMatterBanner } from "@/components/layout/WorkspaceBanner";
 
 export const metadata: Metadata = {
   title: { default: "AI Governance Lab", template: "%s · AI Governance Lab" },
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Sidebar />
           <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10">
             <MobileNav />
+            <ActiveMatterBanner />
             {children}
           </main>
         </div>

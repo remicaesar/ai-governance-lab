@@ -1,18 +1,18 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, screen, type Question } from "@/lib/assessment/classification";
+import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, screen, type QuestionGroup } from "@/lib/assessment/classification";
 import { saveClassificationAction } from "@/app/actions/compliance";
 import type { ActionResult } from "@/app/actions/util";
 
-const GROUPS = [...new Set(QUESTIONS.map((q) => q.group))] as Question["group"][];
+const GROUPS = [...new Set(QUESTIONS.map((q) => q.group))] as QuestionGroup[];
 
 /**
  * Step-by-step AI Act screening. The live preview runs the same pure ruleset
  * the server uses when saving; nothing is sent anywhere except this app's own
  * server action on "Save screening".
  */
-export function ScreeningWizard({ systems, initialSystemId, initialAnswers }: { systems: { id: number; name: string }[]; initialSystemId?: number; initialAnswers?: Record<string, string> }) {
+export function ScreeningWizard({ ws, systems, initialSystemId, initialAnswers }: { ws: string; systems: { id: number; name: string }[]; initialSystemId?: number; initialAnswers?: Record<string, string> }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(saveClassificationAction, null);
@@ -22,6 +22,7 @@ export function ScreeningWizard({ systems, initialSystemId, initialAnswers }: { 
   return (
     <form action={action} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div>
+        <input type="hidden" name="ws" value={ws} />
         <div className="mb-4">
           <label className="label" htmlFor="systemId">System being screened</label>
           <select id="systemId" name="systemId" className="input max-w-md" defaultValue={initialSystemId ? String(initialSystemId) : ""} required>
@@ -47,22 +48,35 @@ export function ScreeningWizard({ systems, initialSystemId, initialAnswers }: { 
           <fieldset key={g} hidden={i !== step} className="space-y-3">
             <legend className="h2 mb-2">{GROUP_LABELS[g]}</legend>
             {QUESTIONS.filter((q) => q.group === g).map((q) => (
-              <div key={q.id} className="card">
+              <div key={q.id} className={`card ${isRelevant(q, answers) ? "" : "opacity-60"}`}>
                 <p className="text-sm font-medium" id={`${q.id}-label`}>{q.text}</p>
+                {isRelevant(q, answers) ? null : <p className="text-xs text-muted">Not relevant on your other answers; it does not count as outstanding.</p>}
                 <p className="text-xs text-muted">Read: {q.ref}{q.help ? ` — ${q.help}` : ""}</p>
                 {q.kind === "select" ? (
                   <select name={q.id} aria-labelledby={`${q.id}-label`} className="input mt-2" value={answers[q.id] ?? "unknown"} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}>
                     {q.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 ) : (
-                  <div className="mt-2 flex gap-4 text-sm" role="radiogroup" aria-labelledby={`${q.id}-label`}>
-                    {(["yes", "no", "unknown"] as const).map((v) => (
-                      <label key={v} className="flex items-center gap-1">
-                        <input type="radio" name={q.id} value={v} checked={(answers[q.id] ?? "unknown") === v} onChange={() => setAnswers({ ...answers, [q.id]: v })} />
-                        {v === "unknown" ? "Not known" : v === "yes" ? "Yes" : "No"}
-                      </label>
-                    ))}
-                  </div>
+                  <>
+                    <div className="mt-2 flex flex-wrap gap-4 text-sm" role="radiogroup" aria-labelledby={`${q.id}-label`}>
+                      {(q.naAllowed ? (["yes", "no", "unknown", "na"] as const) : (["yes", "no", "unknown"] as const)).map((v) => (
+                        <label key={v} className="flex items-center gap-1">
+                          <input type="radio" name={q.id} value={v} checked={(answers[q.id] ?? "unknown") === v} onChange={() => setAnswers({ ...answers, [q.id]: v })} />
+                          {v === "unknown" ? "Not known" : v === "yes" ? "Yes" : v === "no" ? "No" : "Not applicable"}
+                        </label>
+                      ))}
+                    </div>
+                    {answers[q.id] === "na" ? (
+                      <input
+                        name={naReasonKey(q.id)}
+                        className="input mt-2"
+                        placeholder="Why it does not apply (required)"
+                        aria-label={`Reason not applicable: ${q.id}`}
+                        value={answers[naReasonKey(q.id)] ?? ""}
+                        onChange={(e) => setAnswers({ ...answers, [naReasonKey(q.id)]: e.target.value })}
+                      />
+                    ) : null}
+                  </>
                 )}
               </div>
             ))}
@@ -83,11 +97,15 @@ export function ScreeningWizard({ systems, initialSystemId, initialAnswers }: { 
       <aside className="space-y-3" aria-live="polite">
         <h2 className="h2">Live screening indication</h2>
         <p className="text-xs text-muted">{result.disclaimer}</p>
-        <Row label="Applicability" value={INDICATION_LABELS[result.applicability]} />
+        <Row label="EU nexus (Art. 2(1))" value={result.euNexus ? INDICATION_LABELS[result.euNexus.status] : "—"} />
+        <Row label="EU AI Act applicability" value={INDICATION_LABELS[result.applicability]} />
         <Row label="Prohibited practices" value={INDICATION_LABELS[result.prohibited.status]} />
         <Row label="High-risk" value={`${INDICATION_LABELS[result.highRisk.status]}${result.highRisk.route ? ` — ${result.highRisk.route}` : ""}`} />
         <Row label="Provider role" value={INDICATION_LABELS[result.roles.provider]} />
         <Row label="Deployer role" value={INDICATION_LABELS[result.roles.deployer]} />
+        {(result.modules ?? []).map((m) => (
+          <Row key={m.id} label={`${m.label} module`} value={m.gate === "indicated" ? `${m.findings.length} finding(s)` : "not run (gate not answered yes)"} />
+        ))}
         <div className="card text-sm">
           <div className="text-xs font-semibold text-muted uppercase">Outstanding factual questions</div>
           <div className="text-2xl font-semibold tabular-nums">{result.outstandingQuestions.length}</div>

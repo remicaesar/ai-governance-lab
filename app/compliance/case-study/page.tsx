@@ -27,7 +27,7 @@ export default function CaseStudyPage() {
           <>
             <ExampleBadge />
             {system ? (
-              <Link href={`/compliance/systems/${system.id}`} className="btn">
+              <Link href={`/compliance/systems/${system.id}?ws=study`} className="btn">
                 Open the system record →
               </Link>
             ) : null}
@@ -115,22 +115,22 @@ export default function CaseStudyPage() {
               {system ? (
                 <>
                   <li>
-                    <Link className="link" href={`/compliance/systems/${system.id}`}>
+                    <Link className="link" href={`/compliance/systems/${system.id}?ws=study`}>
                       AI inventory record
                     </Link>
                   </li>
                   <li>
-                    <Link className="link" href={`/compliance/systems/${system.id}?tab=obligations`}>
+                    <Link className="link" href={`/compliance/systems/${system.id}?tab=obligations&ws=study`}>
                       Obligations matrix (draft)
                     </Link>
                   </li>
                   <li>
-                    <Link className="link" href={`/compliance/systems/${system.id}?tab=impact`}>
+                    <Link className="link" href={`/compliance/systems/${system.id}?tab=impact&ws=study`}>
                       Impact assessment exercise
                     </Link>
                   </li>
                   <li>
-                    <Link className="link" href={`/compliance/wizard?system=${system.id}`}>
+                    <Link className="link" href={`/compliance/wizard?system=${system.id}&ws=study`}>
                       Run the risk assessment wizard
                     </Link>
                   </li>

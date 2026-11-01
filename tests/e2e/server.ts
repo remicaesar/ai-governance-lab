@@ -15,7 +15,7 @@ export function resetDb() {
 export async function startServer(): Promise<ChildProcess> {
   if (!fs.existsSync(path.join(process.cwd(), ".next", "BUILD_ID"))) throw new Error("Run `npm run build` before the e2e tests.");
   const child = spawn(path.join(process.cwd(), "node_modules", ".bin", "next"), ["start", "-H", "127.0.0.1", "-p", String(PORT)], {
-    env: { ...process.env, AIGL_DB_PATH: DB_FILE, NODE_ENV: "production" },
+    env: { ...process.env, AIGL_DB_PATH: DB_FILE, AIGL_MATTERS_DIR: path.join(DB_DIR, "matters"), NODE_ENV: "production" },
     stdio: "ignore",
   });
   for (let i = 0; i < 100; i++) {

@@ -1,15 +1,21 @@
-import { getDb } from "@/lib/db";
-import { auditMarkdown } from "@/lib/services/reports";
+import { resolveWorkspace } from "@/lib/db/workspace";
+import { systemReport } from "@/lib/reports/compliance-report";
 import { getSystem } from "@/lib/services/compliance";
 import { safeFilename } from "@/lib/exports/markdown";
+import { reportResponse } from "@/lib/http/report-response";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ systemId: string }> }) {
+/** Full per-system report. ?ws= names the workspace (study or a matter slug); ?format=md|docx. */
+export async function GET(req: Request, { params }: { params: Promise<{ systemId: string }> }) {
   const { systemId } = await params;
-  const db = getDb();
-  const md = auditMarkdown(db, Number(systemId));
-  if (!md) return new Response("Not found", { status: 404 });
-  const name = getSystem(db, Number(systemId))!.name;
-  return new Response(md, {
-    headers: { "Content-Type": "text/markdown; charset=utf-8", "Content-Disposition": `attachment; filename="draft-audit-${safeFilename(name)}.md"` },
-  });
+  const url = new URL(req.url);
+  let ws;
+  try {
+    ws = await resolveWorkspace(url.searchParams.get("ws"));
+  } catch {
+    return new Response("Unknown workspace", { status: 404 });
+  }
+  const doc = systemReport(ws.db, Number(systemId));
+  if (!doc) return new Response("Not found", { status: 404 });
+  const name = getSystem(ws.db, Number(systemId))!.name;
+  return reportResponse(doc, url.searchParams.get("format"), `${ws.kind === "matter" ? `${ws.key}-` : ""}draft-audit-${safeFilename(name)}`);
 }

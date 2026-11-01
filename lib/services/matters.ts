@@ -36,17 +36,7 @@ export function assertSlug(slug: string): string {
   return slug;
 }
 
-export function slugify(name: string): string {
-  return name
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/ı/g, "i")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64)
-    .replace(/-+$/g, "");
-}
+export { slugify } from "@/lib/slug";
 
 export const matterInputSchema = z.object({
   slug: z.string().trim().min(1).max(64),

@@ -38,8 +38,9 @@ export default function SettingsPage() {
           </dl>
           <h3 className="h3 mt-4 mb-1">Backup and export</h3>
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li><a className="link" href="/api/export/backup">Download a full JSON backup</a> (every table).</li>
-            <li>Or run <code>npm run backup</code> to copy the SQLite file to <code>backups/</code> (git-ignored) using SQLite&apos;s online backup.</li>
+            <li><a className="link" href="/api/export/backup">Download a full JSON backup of the study database</a> (every table; client matters are not in it).</li>
+            <li>Or run <code>npm run backup</code> to copy the study SQLite file to <code>backups/</code> (git-ignored) using SQLite&apos;s online backup.</li>
+            <li>Client matters are separate files: back up, export or delete each one on the <a className="link" href="/matters">Client matters</a> page, or run <code>npm run backup -- --matter &lt;slug&gt;</code>.</li>
             <li>
               <a className="link" href="/api/export/library">Library (JSON)</a> ·{" "}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download from a route handler, not a page */}
@@ -64,7 +65,7 @@ export default function SettingsPage() {
           <thead><tr><th>Plugin</th><th>Status on this machine (checked 2026-11-01)</th><th>Workflow with this project</th></tr></thead>
           <tbody>{PLUGINS.map((p) => <tr key={p.name}><td className="font-mono text-xs">{p.name}</td><td>{p.status === "installed" ? <Pill tone="ok">installed</Pill> : <Pill tone="warn">not installed</Pill>}</td><td className="text-sm">{p.use}</td></tr>)}</tbody>
         </table>
-        <p className="mt-2 text-xs text-muted">Plugins run inside Claude Code, not inside this web application. Plugin output is a draft for attorney review; import it with provenance and verify before relying on it. Details: <code>docs/COMPLIANCE_WORKFLOWS.md</code>.</p>
+        <p className="mt-2 text-xs text-muted">Plugins run inside Claude Code, not inside this web application. Plugin output is a draft for attorney review; import it with provenance and verify before relying on it. Each Lab matter maps to a plugin matter workspace with the same slug (editable on the Matters page): keep client plugin outputs in that plugin matter folder or in the Lab matter&apos;s <code>files/</code> folder, never in the repository. Details: <code>docs/MATTERS.md</code> and <code>docs/COMPLIANCE_WORKFLOWS.md</code>.</p>
       </Section>
     </div>
   );
