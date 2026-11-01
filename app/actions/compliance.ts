@@ -122,9 +122,9 @@ export async function importPluginInventoryAction(_prev: ActionResult | null, fd
     if (!(file instanceof File) || file.size === 0) throw new Error("Choose a YAML file.");
     if (file.size > 500_000) throw new Error("File exceeds the 500 KB limit.");
     if (!/\.ya?ml$/i.test(file.name)) throw new Error("Only .yaml / .yml files are accepted.");
-    const ids = c.importPluginInventory(getDb(), await file.text(), Number(str(fd, "organizationId")), file.name.replace(/[^\w.-]/g, "_"));
+    const r = c.importPluginInventory(getDb(), await file.text(), Number(str(fd, "organizationId")), file.name.replace(/[^\w.-]/g, "_"));
     revalidatePath("/compliance");
-    return { ok: true, message: `Imported ${ids.length} system(s) with provenance. Review each record; no classification was imported.` };
+    return { ok: true, message: `Imported ${r.created.length} system(s) with provenance${r.skipped.length ? `; skipped ${r.skipped.length} already imported (${r.skipped.join(", ")})` : ""}. Review each record; no classification was imported.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

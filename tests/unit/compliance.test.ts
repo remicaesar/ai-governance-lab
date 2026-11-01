@@ -11,7 +11,7 @@ describe("compliance lab services", () => {
     expect(sys.name).toMatch(/fictional/i);
     expect(c.listObligations(db, sys.id).length).toBe(13);
     expect(c.getImpactAssessment(db, sys.id)?.reviewStatus).toBe("draft");
-    expect(c.getOrganization(db, sys.organizationId)?.isFictional).toBe(true);
+    expect(c.getOrganization(db, sys.organizationId)?.orgType).toBe("fictional");
   });
 
   it("gap analysis reports missing controls, missing evidence and open questions", () => {
@@ -62,21 +62,79 @@ describe("compliance lab services", () => {
     const db = memoryDb();
     const org = c.listOrganizations(db)[0];
     const yaml = `systems:\n  - id: sys-001\n    name: "Resume screener"\n    owner: "HR"\n    description: "Filters CVs"\n    status: in_production\n    eu_nexus: true\n    role: deployer\n    tier: high_risk\n    tier_basis: "Annex III(4)(a) [verify]"\n`;
-    const ids = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml");
-    const sys = c.getSystem(db, ids[0])!;
+    const { created } = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml");
+    const sys = c.getSystem(db, created[0])!;
     expect(sys).toMatchObject({ origin: "plugin-import", lifecycleStage: "in_production" });
     expect(sys.provenance).toMatch(/ai-governance-legal.*sys-001/);
     expect(sys.documentation).toMatch(/Plugin tier: high_risk/);
     expect(c.listClassifications(db, sys.id)).toHaveLength(0);
   });
 
+  it("keeps the fields a real engagement needs, a three-valued EU nexus and components; skips re-imports", () => {
+    const db = memoryDb();
+    const org = c.listOrganizations(db)[0];
+    const yaml = [
+      "systems:",
+      "  - id: sys-010",
+      "    name: Support agent",
+      "    owner: Ops",
+      "    description: Answers tickets and issues refunds",
+      "    status: in_production",
+      "    eu_nexus: depends",
+      "    eu_nexus_basis: Depends on whether EU customers are onboarded",
+      "    provider: Built in-house on a vendor model",
+      "    users: [support staff, customers]",
+      "    data_categories: [contact details, order history]",
+      "    decision_role: Approves refunds under a threshold",
+      "    oversight: Weekly sample review",
+      "    autonomy: human on the loop",
+      "    tools: refund API (irreversible)",
+      "    role: provider",
+      "    tier: limited",
+      "    custom_plugin_field: kept",
+      "    components:",
+      "      - { name: Router, kind: agent, model_version: v2 }",
+      "  - id: sys-011",
+      "    name: Legacy flag",
+      "    eu_nexus: false",
+    ].join("\n");
+    const first = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml");
+    const [a, b] = first.created.map((id) => c.getSystem(db, id)!);
+    expect(a).toMatchObject({
+      euNexus: "depends",
+      euNexusBasis: "Depends on whether EU customers are onboarded",
+      provider: "Built in-house on a vendor model",
+      intendedUsers: "support staff; customers",
+      dataCategories: "contact details; order history",
+      decisionRole: "Approves refunds under a threshold",
+      humanOversight: "Weekly sample review",
+      autonomyLevel: "human_on_the_loop",
+      toolsAndActions: "refund API (irreversible)",
+    });
+    expect(a.pluginData).toMatchObject({ id: "sys-010", role: "provider", tier: "limited", custom_plugin_field: "kept" });
+    expect(b.euNexus).toBe("no");
+    expect(c.listComponents(db, a.id)).toEqual([expect.objectContaining({ name: "Router", kind: "agent", modelVersion: "v2" })]);
+    expect(c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml")).toEqual({ created: [], skipped: ["sys-010", "sys-011"] });
+
+    // Export back in the plugin's shape and re-import into a fresh database: nothing is lost.
+    const out = c.exportPluginInventory(db, org.id);
+    expect(out).toMatch(/id: sys-010/);
+    const fresh = memoryDb();
+    const freshOrg = c.listOrganizations(fresh)[0];
+    const again = c.importPluginInventory(fresh, out, freshOrg.id, "export.yaml");
+    const round = again.created.map((id) => c.getSystem(fresh, id)!).find((x) => x.name === "Support agent")!;
+    for (const k of ["euNexus", "euNexusBasis", "provider", "intendedUsers", "dataCategories", "decisionRole", "humanOversight", "autonomyLevel", "toolsAndActions"] as const) expect(round[k], k).toBe(a[k]);
+    expect(round.pluginData).toMatchObject({ id: "sys-010", role: "provider", tier: "limited", custom_plugin_field: "kept" });
+    expect(c.listComponents(fresh, round.id)).toHaveLength(1);
+  });
+
   it("produces a draft audit report that disclaims compliance and lists items for legal review", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     const md = auditMarkdown(db, sys.id)!;
-    expect(md).toMatch(/DRAFT FOR INTERNAL REVIEW/);
+    expect(md).toMatch(/DRAFT FOR REVIEW/);
     expect(md).toMatch(/not an audit opinion, a certification or a statement that the organisation is compliant/);
-    for (const h of ["Scope", "Assumptions", "Findings", "Evidence", "Risk assessment", "Recommendations", "Limitations", "Items requiring independent legal review"]) expect(md).toContain(h);
+    for (const h of ["Scope", "Assumptions", "Findings by obligation", "Control register", "Impact assessment", "Recommendations", "Limitations", "Items requiring independent legal review"]) expect(md).toContain(h);
   });
 });
 

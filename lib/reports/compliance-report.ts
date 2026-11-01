@@ -1,0 +1,458 @@
+/**
+ * Compliance Lab reports: the full per-system report and the engagement-level
+ * report for one organisation. Every recorded field is printed in full — no
+ * truncation — and findings are laid out by obligation.
+ *
+ * The database a report is built from decides its framing: a client matter
+ * file gets the neutral confidentiality legend and a document-control block;
+ * the study database keeps the teaching framing for fictional organisations.
+ */
+import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, type Finding, type ScreeningResult } from "@/lib/assessment/classification";
+import type { DB } from "@/lib/db/open";
+import * as c from "@/lib/services/compliance";
+import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
+import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
+import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block, type ReportDoc } from "./document";
+
+type IARow = NonNullable<ReturnType<typeof c.getImpactAssessment>>;
+type Classification = NonNullable<ReturnType<typeof c.latestClassification>>;
+
+export type SystemReportData = {
+  matter: MatterInfo | null;
+  organization: c.OrganizationRow;
+  system: c.SystemRow;
+  components: c.ComponentRow[];
+  dependsOn: { name: string; nature: string }[];
+  dependedOnBy: { name: string; nature: string }[];
+  classification: Classification | null;
+  impactAssessment: IARow | null;
+  obligations: c.ObligationRow[];
+  controls: c.ControlRow[];
+  gaps: c.Gap[];
+  sources: SourceRow[];
+  preparedOn: string;
+};
+
+export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10)): SystemReportData | null {
+  const system = c.getSystem(db, systemId);
+  if (!system) return null;
+  const organization = c.getOrganization(db, system.organizationId)!;
+  const obligations = c.listObligations(db, systemId);
+  const controls = c.listControls(db, systemId);
+  const names = new Map(c.listSystems(db).map((x) => [x.id, x.name]));
+  const allDeps = c.listSystems(db).flatMap((x) => c.listDependencies(db, x.id));
+  return {
+    matter: getMatterInfo(db),
+    organization,
+    system,
+    components: c.listComponents(db, systemId),
+    dependsOn: allDeps.filter((d) => d.systemId === systemId).map((d) => ({ name: names.get(d.dependsOnSystemId) ?? `#${d.dependsOnSystemId}`, nature: d.nature })),
+    dependedOnBy: allDeps.filter((d) => d.dependsOnSystemId === systemId).map((d) => ({ name: names.get(d.systemId) ?? `#${d.systemId}`, nature: d.nature })),
+    classification: c.latestClassification(db, systemId),
+    impactAssessment: c.getImpactAssessment(db, systemId),
+    obligations,
+    controls,
+    gaps: c.gapAnalysis(obligations, controls),
+    sources: [...getSourcesByIds(db, obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x))).values()],
+    preparedOn,
+  };
+}
+
+// ---------------------------------------------------------------- framing
+
+function framing(matter: MatterInfo | null, organizations: c.OrganizationRow[]): Block[] {
+  const out: Block[] = [];
+  const where = matter ? `a local client-matter workspace (matter "${matter.name}")` : "a local study environment";
+  out.push({
+    t: "p",
+    style: "note",
+    text: `DRAFT FOR REVIEW. This report is generated from records in ${where}. It is not an audit opinion, a certification or a statement that the organisation is compliant or non-compliant with any law. All findings require independent legal review.`,
+  });
+  for (const o of organizations) {
+    if (o.orgType !== "fictional") continue;
+    out.push({ t: "p", style: "note", text: matter ? `The organisation (${o.name}) is recorded as fictional.` : `The organisation (${o.name}) is fictional and used for teaching.` });
+  }
+  if (matter) {
+    out.push({
+      t: "kv",
+      rows: [
+        ["Matter", `${matter.name} (${matter.slug})`],
+        ["Client", orNot(matter.clientName)],
+        ["Confidentiality", matter.confidentiality],
+        ["Prepared by", orNot(matter.preparedBy)],
+        ["Reviewed by", "not yet reviewed — requires review by counsel"],
+        ["Status", "Draft"],
+      ],
+    });
+  }
+  return out;
+}
+
+const fmtFindings = (items: Finding[]) => items.map((f) => `${f.text} (${f.ref})`);
+
+// ---------------------------------------------------------------- per-system body
+
+/** The full per-system body. Section headings are level 2; shift them to embed the body in an annex. */
+export function systemReportBody(d: SystemReportData): Block[] {
+  const B: Block[] = [];
+  const s = d.system;
+  const sourceById = new Map(d.sources.map((x) => [x.id, x]));
+  let n = 0;
+  const section = (title: string) => B.push({ t: "h", level: 2, text: `${++n}. ${title}` });
+
+  section("Scope");
+  B.push({
+    t: "kv",
+    rows: [
+      ["Organisation", `${d.organization.name} (${c.ORG_TYPE_LABELS[d.organization.orgType as c.OrgType] ?? d.organization.orgType})`],
+      ["Organisation jurisdiction", orNot(d.organization.jurisdiction)],
+      ["Sector", orNot(d.organization.sector)],
+      ["System", s.name],
+      ["Prepared on", d.preparedOn],
+    ],
+  });
+
+  section("Assumptions");
+  B.push({
+    t: "ul",
+    items: [
+      "The inventory record, screening, impact assessment, obligations matrix and control register are complete and accurate as entered.",
+      "Legal sources are read as recorded in the library on the preparation date; statuses other than VERIFIED have not been checked.",
+      "No testing of the system itself was performed; findings concern documentation and records only.",
+    ],
+  });
+
+  section("System inventory record");
+  B.push({
+    t: "kv",
+    rows: c.SYSTEM_FIELD_LABELS.map(([k, label]) => {
+      const v = String(s[k] ?? "");
+      if (k === "euNexus") return [label, c.EU_NEXUS_LABELS[v as keyof typeof c.EU_NEXUS_LABELS] ?? orNot(v)];
+      if (k === "autonomyLevel") return [label, v ? (c.AUTONOMY_LABELS[v as keyof typeof c.AUTONOMY_LABELS] ?? v) : NOT_RECORDED];
+      return [label, orNot(v)];
+    }),
+  });
+  B.push({ t: "kv", rows: [["Record origin", s.origin], ["Provenance", orNot(s.provenance)]] });
+  B.push({ t: "h", level: 3, text: "Components" });
+  if (d.components.length) B.push({ t: "table", head: ["Component", "Kind", "Supplier", "Model / version", "Description"], rows: d.components.map((x) => [x.name, x.kind, x.supplier, x.modelVersion, x.description]) });
+  else B.push({ t: "p", text: "No components recorded." });
+  B.push({ t: "h", level: 3, text: "Dependencies" });
+  const deps = [...d.dependsOn.map((x) => `Depends on ${x.name}${x.nature ? ` — ${x.nature}` : ""}`), ...d.dependedOnBy.map((x) => `Used by ${x.name}${x.nature ? ` — ${x.nature}` : ""}`)];
+  B.push(deps.length ? { t: "ul", items: deps } : { t: "p", text: "No dependencies on other recorded systems." });
+  const plugin = Object.entries(s.pluginData ?? {});
+  if (plugin.length) {
+    B.push({ t: "h", level: 3, text: "Plugin record (ai-governance-legal, unreviewed)" });
+    B.push({ t: "kv", rows: plugin.map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]) });
+  }
+
+  section("Regulatory classification (screening)");
+  B.push(...classificationBlocks(d.classification));
+
+  section("Impact assessment");
+  if (d.impactAssessment) {
+    const ia = d.impactAssessment;
+    B.push({ t: "kv", rows: [["Review status", ia.reviewStatus], ["Reviewer", orNot(ia.reviewer)], ["Provenance", orNot(ia.provenance)]] });
+    B.push({ t: "kv", rows: c.IA_FIELDS.map(([k, label]) => [label, ia[k]?.trim() ? ia[k] : "not completed"]) });
+  } else B.push({ t: "p", text: "No impact assessment recorded." });
+
+  section("Findings by obligation");
+  if (!d.obligations.length) {
+    B.push({ t: "p", text: "Not assessed: no obligations have been recorded for this system. The absence of findings does not mean that no obligations apply." });
+  }
+  d.obligations.forEach((o, i) => {
+    const src = o.sourceId ? sourceById.get(o.sourceId) : undefined;
+    B.push({ t: "h", level: 3, text: `Obligation ${i + 1} — ${o.provision} (${o.actor})` });
+    B.push({
+      t: "kv",
+      rows: [
+        ["Legal source", src ? `${src.title} — ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
+        ["Provision", o.provision],
+        ["Obligation", o.obligation],
+        ["Actor", o.actor],
+        ["Applicability rationale", orNot(o.applicabilityRationale)],
+        ["Required controls", orNot(o.requiredControls)],
+        ["Evidence (as recorded)", orNot(o.evidence)],
+        ["Control owner", orNot(o.controlOwner)],
+        ["Implementation status", o.implementationStatus],
+        ["Deadline", orNot(o.deadline)],
+        ["Legal basis verification", o.verificationStatus],
+        ["Open question", o.openQuestion.trim() ? o.openQuestion : "none recorded"],
+      ],
+    });
+    const linked = d.controls.filter((x) => x.obligationId === o.id);
+    if (linked.length) B.push({ t: "table", head: ["Linked control", "Status", "Owner", "Testing method", "Evidence", "Review date"], rows: linked.map((x) => [x.description, x.status, x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? ""]) });
+    else B.push({ t: "p", text: "No control is linked to this obligation." });
+    const gaps = d.gaps.filter((g) => g.obligationId === o.id);
+    B.push(gaps.length ? { t: "ul", items: gaps.map((g) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`) } : { t: "p", text: "No record gaps found for this obligation." });
+  });
+
+  section("Control register");
+  if (d.controls.length) {
+    const prov = new Map(d.obligations.map((o) => [o.id, o.provision]));
+    B.push({
+      t: "table",
+      head: ["Control", "Purpose", "Related obligation", "Owner", "Testing method", "Evidence", "Review date", "Status"],
+      rows: d.controls.map((x) => [x.description, x.purpose, x.obligationId ? (prov.get(x.obligationId) ?? `#${x.obligationId}`) : "none", x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
+    });
+  } else B.push({ t: "p", text: "No controls recorded." });
+  const controlGaps = d.gaps.filter((g) => g.controlId !== undefined);
+  if (controlGaps.length) B.push({ t: "ul", items: controlGaps.map((g) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`) });
+
+  section("Gap analysis summary");
+  const count = (sev: string) => d.gaps.filter((g) => g.severity === sev).length;
+  if (!d.obligations.length && !d.controls.length) B.push({ t: "p", text: "Not assessed: nothing has been recorded to compare." });
+  else {
+    B.push({ t: "kv", rows: [["High", String(count("high"))], ["Medium", String(count("medium"))], ["Low", String(count("low"))]] });
+    if (!d.gaps.length) B.push({ t: "p", text: "No gaps detected in the recorded data. This does not mean that no gaps exist." });
+  }
+
+  section("Recommendations");
+  const highs = d.gaps.filter((g) => g.severity === "high");
+  B.push({
+    t: "ul",
+    items: [
+      ...highs.map((g) => `Address: ${g.message}`),
+      "Resolve every open legal or factual question listed in this report before relying on the classification.",
+      "Re-verify every legal source not marked VERIFIED.",
+    ],
+  });
+
+  section("Limitations");
+  B.push({ t: "ul", items: ["Generated mechanically from recorded data; it cannot detect issues that were never recorded.", "No interviews, system testing or document inspection were performed.", "Application dates reflect the sources as checked on the preparation date and may change."] });
+
+  section("Items requiring independent legal review");
+  B.push({ t: "ul", items: legalReviewItems(d) });
+
+  section("Sources");
+  B.push(d.sources.length ? { t: "ul", items: d.sources.map(sourceLine) } : { t: "p", text: "No library sources are linked to this system's obligations." });
+  return B;
+}
+
+function sourceLine(src: SourceRow): string {
+  return `${src.title}${src.url ? ` <${src.url}>` : ""} — ${src.verificationStatus}${src.lastVerifiedDate ? `, checked ${src.lastVerifiedDate}` : ""} (library id ${src.id}${src.origin === "library-snapshot" ? ", copied from the study library" : ""})`;
+}
+
+function legalReviewItems(d: SystemReportData): string[] {
+  const items: string[] = [];
+  for (const o of d.obligations) if (o.openQuestion.trim()) items.push(`${o.provision}: ${o.openQuestion}`);
+  const r = d.classification?.result;
+  for (const f of r?.outstandingQuestions ?? []) items.push(`Screening question (${f.ref}): ${f.text.replace(/^Unanswered: /, "")}`);
+  for (const na of r?.notApplicable ?? []) items.push(`Confirm "not applicable" (${na.ref}) — reason given: ${na.reason}`);
+  if (Object.keys(d.system.pluginData ?? {}).length) items.push("The plugin's role and tier analysis recorded in the inventory (unreviewed draft).");
+  items.push("The screening classification and every applicability rationale.");
+  return items;
+}
+
+function classificationBlocks(cls: Classification | null): Block[] {
+  if (!cls) return [{ t: "p", text: "No screening recorded." }];
+  const r: ScreeningResult = cls.result;
+  const B: Block[] = [];
+  B.push({ t: "p", text: `Screening recorded ${cls.createdAt.slice(0, 10)} with ruleset ${cls.rulesetVersion}.` });
+  B.push({
+    t: "kv",
+    rows: [
+      ["EU nexus (Art. 2(1))", r.euNexus ? INDICATION_LABELS[r.euNexus.status] : "not recorded in this ruleset version"],
+      ["EU AI Act applicability", INDICATION_LABELS[r.applicability]],
+      ["Provider role", INDICATION_LABELS[r.roles.provider]],
+      ["Deployer role", INDICATION_LABELS[r.roles.deployer]],
+      ["Prohibited practices", INDICATION_LABELS[r.prohibited.status]],
+      ["High-risk", `${INDICATION_LABELS[r.highRisk.status]}${r.highRisk.route ? ` — ${r.highRisk.route}` : ""}${r.highRisk.applicationDate ? `; applies from ${r.highRisk.applicationDate}` : ""}`],
+    ],
+  });
+  const group = (title: string, items: Finding[], empty: string) => {
+    B.push({ t: "h", level: 3, text: title });
+    B.push(items.length ? { t: "ul", items: fmtFindings(items) } : { t: "p", text: empty });
+  };
+  if (r.euNexus) group("EU nexus — basis", r.euNexus.basis, "No basis recorded.");
+  group("Role analysis", r.roles.notes, "No role notes on the answers given.");
+  group("Prohibited-practice screening", r.prohibited.flags, "No prohibited practice flagged on the answers given.");
+  group("High-risk screening", r.highRisk.findings, "No high-risk findings recorded.");
+  group("Transparency obligations", r.transparency, "None indicated on the answers given.");
+  group("General-purpose AI", r.gpai, "None indicated on the answers given.");
+  group("Privacy and data protection", r.privacy, "None indicated on the answers given.");
+  group("Other sectoral regulation (EU)", r.sectoral, "None indicated on the answers given.");
+  for (const m of r.modules ?? []) {
+    B.push({ t: "h", level: 3, text: `Jurisdiction module: ${m.label} (ruleset ${m.rulesetVersion})` });
+    B.push({ t: "kv", rows: [["Module applies (gate)", INDICATION_LABELS[m.gate]]] });
+    B.push(m.findings.length ? { t: "ul", items: fmtFindings(m.findings) } : { t: "p", text: m.gate === "indicated" ? "No findings on the answers given." : "Module not run: its gate question is not answered yes." });
+    B.push({ t: "p", style: "small", text: m.caveat });
+  }
+  group(`Answered "not applicable" (${(r.notApplicable ?? []).length})`, (r.notApplicable ?? []).map((x) => ({ text: `${x.text} — reason: ${x.reason}`, ref: x.ref })), "None.");
+  group(`Outstanding factual questions (${r.outstandingQuestions.length})`, r.outstandingQuestions, "None — every relevant question was answered.");
+  B.push({ t: "h", level: 3, text: "Analyst notes" });
+  B.push({ t: "p", text: cls.analystNotes.trim() ? cls.analystNotes : "none recorded" });
+  B.push({ t: "h", level: 3, text: "Answers recorded" });
+  B.push({
+    t: "table",
+    head: ["Group", "Question", "Answer"],
+    rows: QUESTIONS.map((q) => {
+      const v = cls.answers[q.id] ?? "unknown";
+      const label = v === "na" ? `not applicable — ${cls.answers[naReasonKey(q.id)] || "no reason given"}` : v;
+      return [GROUP_LABELS[q.group], q.text, isRelevant(q, cls.answers) ? label : `${label} (not relevant on the other answers)`];
+    }),
+  });
+  B.push({ t: "p", style: "small", text: r.disclaimer });
+  return B;
+}
+
+// ---------------------------------------------------------------- documents
+
+export function buildSystemReport(d: SystemReportData): ReportDoc {
+  return {
+    title: `Draft AI audit report — ${d.system.name}`,
+    legend: d.matter ? CONFIDENTIALITY_LEGEND : null,
+    blocks: [...framing(d.matter, [d.organization]), ...systemReportBody(d)],
+  };
+}
+
+export function systemReport(db: DB, systemId: number): ReportDoc | null {
+  const d = loadSystemReportData(db, systemId);
+  return d ? buildSystemReport(d) : null;
+}
+
+const normKey = (o: c.ObligationRow) => `${o.sourceId ?? ""}::${o.provision.toLowerCase().replace(/\s+/g, " ").trim()}`;
+
+export function buildEngagementReport(organization: c.OrganizationRow, systems: SystemReportData[], matter: MatterInfo | null, preparedOn: string): ReportDoc {
+  const B: Block[] = [...framing(matter, [organization])];
+  B.push({ t: "h", level: 2, text: "1. Scope" });
+  B.push({
+    t: "kv",
+    rows: [
+      ["Organisation", organization.name],
+      ["Organisation type", c.ORG_TYPE_LABELS[organization.orgType as c.OrgType] ?? organization.orgType],
+      ["Jurisdiction", orNot(organization.jurisdiction)],
+      ["Sector", orNot(organization.sector)],
+      ["Description", orNot(organization.description)],
+      ...(matter ? ([["Matter description", orNot(matter.description)]] as [string, string][]) : []),
+      ["Systems covered", String(systems.length)],
+      ["Prepared on", preparedOn],
+    ],
+  });
+
+  B.push({ t: "h", level: 2, text: "2. Systems in scope" });
+  if (!systems.length) B.push({ t: "p", text: "No AI systems are recorded for this organisation." });
+  else
+    B.push({
+      t: "table",
+      head: ["Annex", "System", "Lifecycle", "EU nexus", "EU AI Act applicability", "Prohibited", "High-risk", "Autonomy", "Obligations", "High findings", "Open questions"],
+      rows: systems.map((d, i) => {
+        const r = d.classification?.result;
+        const openQs = d.obligations.filter((o) => o.openQuestion.trim()).length + (r?.outstandingQuestions.length ?? 0);
+        return [
+          `A${i + 1}`,
+          d.system.name,
+          d.system.lifecycleStage,
+          c.EU_NEXUS_LABELS[d.system.euNexus as keyof typeof c.EU_NEXUS_LABELS] ?? d.system.euNexus,
+          r ? INDICATION_LABELS[r.applicability] : "not screened",
+          r ? INDICATION_LABELS[r.prohibited.status] : "not screened",
+          r ? `${INDICATION_LABELS[r.highRisk.status]}${r.highRisk.route ? ` (${r.highRisk.route})` : ""}` : "not screened",
+          d.system.autonomyLevel ? (c.AUTONOMY_LABELS[d.system.autonomyLevel as keyof typeof c.AUTONOMY_LABELS] ?? d.system.autonomyLevel) : NOT_RECORDED,
+          d.obligations.length ? String(d.obligations.length) : "none (not assessed)",
+          String(d.gaps.filter((g) => g.severity === "high").length),
+          String(openQs),
+        ];
+      }),
+    });
+  const deps = systems.flatMap((d) => d.dependsOn.map((x) => `${d.system.name} depends on ${x.name}${x.nature ? ` — ${x.nature}` : ""}`));
+  if (deps.length) {
+    B.push({ t: "h", level: 3, text: "Dependencies between systems" });
+    B.push({ t: "ul", items: deps });
+  }
+
+  B.push({ t: "h", level: 2, text: "3. Cross-cutting obligations" });
+  const groups = new Map<string, { o: c.ObligationRow; systems: { name: string; status: string; verification: string }[] }>();
+  for (const d of systems)
+    for (const o of d.obligations) {
+      const k = normKey(o);
+      const g = groups.get(k) ?? { o, systems: [] };
+      g.systems.push({ name: d.system.name, status: o.implementationStatus, verification: o.verificationStatus });
+      groups.set(k, g);
+    }
+  const cross = [...groups.values()].filter((g) => new Set(g.systems.map((x) => x.name)).size > 1);
+  if (cross.length) {
+    const sources = new Map(systems.flatMap((d) => d.sources).map((x) => [x.id, x]));
+    B.push({ t: "p", text: "Obligations recorded against more than one system (same provision and source). They can usually be met by one organisation-level control." });
+    B.push({
+      t: "table",
+      head: ["Provision", "Source", "Obligation (first recorded wording)", "Systems and status"],
+      rows: cross.map((g) => [g.o.provision, g.o.sourceId ? (sources.get(g.o.sourceId)?.title ?? g.o.sourceId) : "no library source", g.o.obligation, g.systems.map((x) => `${x.name}: ${x.status} (basis ${x.verification})`).join("\n")]),
+    });
+  } else B.push({ t: "p", text: "No obligation is recorded against more than one system." });
+  const findingCount = new Map<string, { text: string; systems: Set<string> }>();
+  for (const d of systems) {
+    const r = d.classification?.result;
+    if (!r) continue;
+    for (const f of [...r.transparency, ...r.gpai, ...r.privacy, ...r.sectoral, ...(r.modules ?? []).flatMap((m) => m.findings)]) {
+      const e = findingCount.get(f.ref) ?? { text: f.text, systems: new Set<string>() };
+      e.systems.add(d.system.name);
+      findingCount.set(f.ref, e);
+    }
+  }
+  const sharedFindings = [...findingCount.entries()].filter(([, e]) => e.systems.size > 1);
+  if (sharedFindings.length) {
+    B.push({ t: "h", level: 3, text: "Screening findings shared by several systems" });
+    B.push({ t: "table", head: ["Reference", "Finding", "Systems"], rows: sharedFindings.map(([ref, e]) => [ref, e.text, [...e.systems].join("\n")]) });
+  }
+
+  B.push({ t: "h", level: 2, text: "4. Consolidated open questions" });
+  const qs = new Map<string, { ref: string; text: string; systems: Set<string> }>();
+  const addQ = (ref: string, text: string, system: string) => {
+    const k = `${ref}::${text}`;
+    const e = qs.get(k) ?? { ref, text, systems: new Set<string>() };
+    e.systems.add(system);
+    qs.set(k, e);
+  };
+  for (const d of systems) {
+    for (const o of d.obligations) if (o.openQuestion.trim()) addQ(o.provision, o.openQuestion, d.system.name);
+    for (const f of d.classification?.result.outstandingQuestions ?? []) addQ(f.ref, f.text.replace(/^Unanswered: /, ""), d.system.name);
+  }
+  if (qs.size) B.push({ t: "table", head: ["Reference", "Question", "Systems"], rows: [...qs.values()].map((e) => [e.ref, e.text, [...e.systems].join("\n")]) });
+  else B.push({ t: "p", text: "No open questions recorded." });
+  const unscreened = systems.filter((d) => !d.classification).map((d) => d.system.name);
+  if (unscreened.length) B.push({ t: "p", text: `Not yet screened: ${unscreened.join("; ")}.` });
+
+  B.push({ t: "h", level: 2, text: "5. Findings summary" });
+  if (systems.length)
+    B.push({
+      t: "table",
+      head: ["System", "High", "Medium", "Low", "Note"],
+      rows: systems.map((d) => {
+        const n = (sev: string) => String(d.gaps.filter((g) => g.severity === sev).length);
+        return [d.system.name, n("high"), n("medium"), n("low"), d.obligations.length ? "" : "Not assessed: no obligations recorded"];
+      }),
+    });
+  B.push({ t: "p", text: "Findings are mechanical comparisons of the recorded obligations and controls; see each annex for the findings laid out by obligation." });
+
+  B.push({ t: "h", level: 2, text: "6. Limitations and legal review" });
+  B.push({
+    t: "ul",
+    items: [
+      "Generated mechanically from recorded data; it cannot detect issues that were never recorded.",
+      "Screening results are indications, not legal classifications; every one requires review by counsel against the current text.",
+      "No interviews, system testing or document inspection were performed.",
+    ],
+  });
+
+  systems.forEach((d, i) => {
+    B.push({ t: "pagebreak" });
+    B.push({ t: "h", level: 2, text: `Annex A${i + 1} — ${d.system.name}` });
+    B.push(...shiftHeadings(systemReportBody(d), 1));
+  });
+
+  return {
+    title: `Draft AI governance engagement report — ${organization.name}`,
+    legend: matter ? CONFIDENTIALITY_LEGEND : null,
+    blocks: B,
+  };
+}
+
+export function engagementReport(db: DB, organizationId: number): ReportDoc | null {
+  const org = c.getOrganization(db, organizationId);
+  if (!org) return null;
+  const preparedOn = new Date().toISOString().slice(0, 10);
+  const systems = c
+    .listSystems(db, organizationId)
+    .map((x) => loadSystemReportData(db, x.id, preparedOn))
+    .filter((x): x is SystemReportData => x !== null);
+  return buildEngagementReport(org, systems, getMatterInfo(db), preparedOn);
+}

@@ -1,12 +1,11 @@
 import type { DB } from "@/lib/db/open";
-import * as s from "@/lib/db/schema";
 import { getAllLessons, getQuiz } from "@/lib/content/curriculum";
 import { latestAttemptPerQuiz, assessedCompetencies } from "@/lib/assessment/competency";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
-import { journalToMarkdown, auditReportToMarkdown } from "@/lib/exports/markdown";
+import { journalToMarkdown } from "@/lib/exports/markdown";
+import { systemReport } from "@/lib/reports/compliance-report";
+import { renderMarkdown } from "@/lib/reports/render-markdown";
 import { listJournal, listLessonProgress, listQuizAttempts, listWrittenWork, getOpenSession, latestSelfRatings } from "./progress";
-import * as c from "./compliance";
-import { getSourcesByIds } from "./library";
 
 /** Plain-language summary of the learner's actual record, for the journal export and Claude Code. */
 export function progressSummaryLines(db: DB): string[] {
@@ -41,61 +40,10 @@ export function journalMarkdown(db: DB): string {
   return journalToMarkdown(listJournal(db, 500), { generatedAt: new Date().toISOString(), summaryLines: progressSummaryLines(db) });
 }
 
+/** The full per-system report as Markdown (null when the system does not exist in this database). */
 export function auditMarkdown(db: DB, systemId: number): string | null {
-  const system = c.getSystem(db, systemId);
-  if (!system) return null;
-  const org = c.getOrganization(db, system.organizationId)!;
-  const obligations = c.listObligations(db, systemId);
-  const controls = c.listControls(db, systemId);
-  const cls = c.latestClassification(db, systemId);
-  const ia = c.getImpactAssessment(db, systemId);
-  const sourceIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
-  return auditReportToMarkdown({
-    organization: { name: org.name, isFictional: org.isFictional },
-    system,
-    classification: cls?.result ?? null,
-    classificationDate: cls?.createdAt.slice(0, 10) ?? null,
-    impactAssessment: ia ? Object.fromEntries(c.IA_FIELDS.map(([k, label]) => [label, ia[k] ?? ""])) : null,
-    obligations,
-    controls,
-    gaps: c.gapAnalysis(obligations, controls),
-    sources: [...getSourcesByIds(db, sourceIds).values()],
-    preparedOn: new Date().toISOString().slice(0, 10),
-  });
+  const doc = systemReport(db, systemId);
+  return doc ? renderMarkdown(doc) : null;
 }
 
-/** Full JSON backup of every table. */
-export function fullBackup(db: DB) {
-  const tables = {
-    meta: s.meta,
-    sources: s.sources,
-    sourceAnnotations: s.sourceAnnotations,
-    citationRecords: s.citationRecords,
-    lessonProgress: s.lessonProgress,
-    quizAttempts: s.quizAttempts,
-    writtenWork: s.writtenWork,
-    writtenWorkRevisions: s.writtenWorkRevisions,
-    studySessions: s.studySessions,
-    journalEntries: s.journalEntries,
-    competencySelfRatings: s.competencySelfRatings,
-    organizations: s.organizations,
-    aiSystems: s.aiSystems,
-    classifications: s.classifications,
-    impactAssessments: s.impactAssessments,
-    obligations: s.obligations,
-    controls: s.controls,
-    comparisonEntries: s.comparisonEntries,
-    regulatoryDevelopments: s.regulatoryDevelopments,
-    researchProjects: s.researchProjects,
-    researchProjectSources: s.researchProjectSources,
-    researchNotes: s.researchNotes,
-    researchMilestones: s.researchMilestones,
-    researchDrafts: s.researchDrafts,
-    researchFeedback: s.researchFeedback,
-    artifactSpecs: s.artifactSpecs,
-    actArticleNotes: s.actArticleNotes,
-  };
-  const data: Record<string, unknown[]> = {};
-  for (const [k, t] of Object.entries(tables)) data[k] = db.select().from(t).all();
-  return { format: "ai-governance-lab/backup@1", exportedAt: new Date().toISOString(), data };
-}
+export { fullBackup } from "./backup";

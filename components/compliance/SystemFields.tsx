@@ -1,5 +1,5 @@
 type Org = { id: number; name: string };
-type Sys = Partial<Record<string, string | number | null>>;
+type Sys = Partial<Record<string, unknown>>;
 
 const TEXT: [string, string, number][] = [
   ["businessPurpose", "Business purpose", 3],

@@ -170,13 +170,34 @@ export const competencySelfRatings = sqliteTable("competency_self_ratings", {
 // Compliance laboratory
 // ---------------------------------------------------------------------------
 
+/**
+ * Describes the matter a database file belongs to. Empty in the study
+ * database; exactly one row (id 1) in every client matter file, so a matter
+ * file is self-describing when it is backed up, returned or moved.
+ */
+export const matterInfo = sqliteTable("matter_info", {
+  id: integer("id").primaryKey(),
+  slug: text("slug").notNull(),
+  name: text("name").notNull(),
+  clientName: text("client_name").notNull().default(""),
+  description: text("description").notNull().default(""),
+  status: text("status").notNull().default("open"), // open | closed
+  confidentiality: text("confidentiality").notNull().default("standard"), // standard | heightened
+  /** Slug of the matching Claude for Legal plugin matter workspace (docs/MATTERS.md). */
+  pluginMatterSlug: text("plugin_matter_slug").notNull().default(""),
+  preparedBy: text("prepared_by").notNull().default(""),
+  createdAt: createdAt(),
+  closedAt: text("closed_at"),
+});
+
 export const organizations = sqliteTable("organizations", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   jurisdiction: text("jurisdiction").notNull(),
   sector: text("sector").notNull().default(""),
-  isFictional: integer("is_fictional", { mode: "boolean" }).notNull().default(true),
+  /** fictional | real_client | own_company. Only "fictional" is allowed in the study database. */
+  orgType: text("org_type").notNull().default("fictional"),
   exampleKey: text("example_key"), // set for seeded example scenarios
   createdAt: createdAt(),
 });
@@ -199,10 +220,51 @@ export const aiSystems = sqliteTable("ai_systems", {
   lifecycleStage: text("lifecycle_stage").notNull().default("planned"),
   responsibleOwner: text("responsible_owner").notNull().default(""),
   documentation: text("documentation").notNull().default(""),
-  origin: text("origin").notNull().default("user"), // user | seed | plugin-import
+  /** yes | no | depends | unknown — the EU nexus as recorded, with the facts it depends on in euNexusBasis. */
+  euNexus: text("eu_nexus").notNull().default("unknown"),
+  euNexusBasis: text("eu_nexus_basis").notNull().default(""),
+  // Agentic-system description (empty for systems that take no actions).
+  /** none | assistive | human_approves | human_on_the_loop | autonomous, or "" when not recorded. */
+  autonomyLevel: text("autonomy_level").notNull().default(""),
+  toolsAndActions: text("tools_and_actions").notNull().default(""),
+  reversibility: text("reversibility").notNull().default(""),
+  approvalGates: text("approval_gates").notNull().default(""),
+  killSwitch: text("kill_switch").notNull().default(""),
+  subProcessors: text("sub_processors").notNull().default(""),
+  dataRetention: text("data_retention").notNull().default(""),
+  origin: text("origin").notNull().default("user"), // user | seed | plugin-import | intake
   provenance: text("provenance").notNull().default(""),
+  /** Plugin-only fields kept verbatim from an ai-governance-legal record (id, role, tier, bases, review date) for export back. */
+  pluginData: text("plugin_data", { mode: "json" }).$type<Record<string, unknown>>().notNull().default(sql`'{}'`),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
+});
+
+/** Components of a system: models, agents, tools, services, datasets — with model and version per component. */
+export const systemComponents = sqliteTable("system_components", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind").notNull().default("model"), // model | agent | tool | service | dataset | other
+  supplier: text("supplier").notNull().default(""),
+  modelVersion: text("model_version").notNull().default(""),
+  description: text("description").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+/** System-to-system dependency inside one workspace (e.g. an assistant delegating to a payments agent). */
+export const systemDependencies = sqliteTable("system_dependencies", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  dependsOnSystemId: integer("depends_on_system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  nature: text("nature").notNull().default(""),
+  createdAt: createdAt(),
 });
 
 /** Regulatory classification (screening) — answers plus derived, non-final result. */
@@ -236,7 +298,7 @@ export const impactAssessments = sqliteTable("impact_assessments", {
   residualRisks: text("residual_risks").notNull().default(""),
   riskOwners: text("risk_owners").notNull().default(""),
   evidenceRequirements: text("evidence_requirements").notNull().default(""),
-  reviewStatus: text("review_status").notNull().default("draft"), // draft | in_review | approved_for_internal_use
+  reviewStatus: text("review_status").notNull().default("draft"), // draft | in_review | reviewed_internal
   reviewer: text("reviewer").notNull().default(""),
   origin: text("origin").notNull().default("user"),
   provenance: text("provenance").notNull().default(""),

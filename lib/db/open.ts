@@ -12,6 +12,15 @@ export function resolveDbPath(): string {
   return process.env.AIGL_DB_PATH ?? path.join(process.cwd(), "data", "local", "aigl.sqlite");
 }
 
+/**
+ * Directory holding one sub-directory per client matter (each with its own
+ * matter.sqlite). Defaults to a "matters" folder next to the study database,
+ * so a test or alternative study database never touches the real matters.
+ */
+export function resolveMattersDir(): string {
+  return process.env.AIGL_MATTERS_DIR ?? path.join(path.dirname(path.resolve(resolveDbPath())), "matters");
+}
+
 export function migrationsFolder(): string {
   return path.join(process.cwd(), "drizzle");
 }

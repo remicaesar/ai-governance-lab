@@ -73,7 +73,7 @@ export default function CompliancePage() {
           <ul className="mb-4 space-y-1 text-sm">
             {orgs.map((o) => (
               <li key={o.id} className="flex items-center gap-2">
-                {o.name} <span className="text-xs text-muted">({o.jurisdiction}{o.sector ? `, ${o.sector}` : ""})</span> {o.isFictional ? <Pill>fictional</Pill> : null}
+                {o.name} <span className="text-xs text-muted">({o.jurisdiction}{o.sector ? `, ${o.sector}` : ""})</span> {o.orgType === "fictional" ? <Pill>fictional</Pill> : null}
               </li>
             ))}
           </ul>

@@ -121,7 +121,7 @@ function seedFintechCase(db: Db, sourceIds: Set<string>): void {
 
   const org = db
     .insert(schema.organizations)
-    .values({ ...fintechCase.organization, isFictional: true, exampleKey: fintechCase.exampleKey })
+    .values({ ...fintechCase.organization, orgType: "fictional", exampleKey: fintechCase.exampleKey })
     .returning({ id: schema.organizations.id })
     .get();
 
