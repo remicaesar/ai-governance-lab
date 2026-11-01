@@ -12,6 +12,21 @@ Status key: **done** (implemented and tested), **partial**, **planned**.
 | 4 Interactive tools | Comparison matrix, risk wizard, AI Act explorer, timeline, progress visualisation, Artifact Studio | done (local tools); Artifact publication documented, not exercised |
 | 5 Validation & docs | Unit + e2e tests, build, docs, roadmap | done |
 
+## Milestone m2: client readiness (2026-11-02)
+
+| Item | Status |
+|---|---|
+| Client matters: one SQLite file per matter; create, list, switch, close, back up, export, delete one matter; no seed data; migrations on every matter file; matter-scoped library annotations | done |
+| Client mode: organisation type (real client, own company, fictional); neutral legend "Confidential - draft for review by counsel" on matter exports; study workspace fictional-only | done |
+| Full per-system report and engagement report, Markdown and Word | done |
+| Startup intake pre-filling organisation, inventory and first screenings | done |
+| Screening: not-applicable answers with reasons, relevance rules, Art. 2(1) nexus facts | done |
+| US federal and state screening module | partial — indications only; provision references unverified |
+| Agentic inventory: autonomy, tools/actions, reversibility, approval gates, kill switch, sub-processors, retention, components, dependencies | done |
+| Plugin import/export with extended fields; matter-to-plugin-workspace mapping documented (`docs/MATTERS.md`) | done; plugin cold-start interviews are the owner's to run |
+
+Open from the same gap list (not built in m2): organisation-level obligations and many-to-many control mapping; edit and soft-delete for obligations, controls, systems and organisations; provision-level verification flags; gap-analysis noise reduction (substantive vs record-hygiene findings, voluntary frameworks); structured impact-assessment risk rows; library sub-jurisdictions and source types for private rulebooks and uniform laws; deadlines tied to application dates; prepared-by/reviewed-by history and versioning of exports; a letterhead template once firm details exist.
+
 ## Recommended next milestone: Week 2 as full content
 
 1. Re-verify the AI Act record against a consolidated text that incorporates Regulation (EU) 2026/1744 (or keep reading the two texts together) and verify Arts. 16, 25, 43, 49, 111 and Annex III in full.

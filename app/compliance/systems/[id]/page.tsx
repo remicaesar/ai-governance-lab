@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb, type DB } from "@/lib/db";
-import { resolveWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
+import { pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
 import { auditMarkdown } from "@/lib/services/reports";
 import { listSources, getSourcesByIds } from "@/lib/services/library";
@@ -38,12 +38,7 @@ const TABS = [
 export default async function SystemPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; ws?: string }> }) {
   const { id } = await params;
   const { tab = "inventory", ws: wsParam } = await searchParams;
-  let ws: Workspace;
-  try {
-    ws = await resolveWorkspace(wsParam);
-  } catch {
-    notFound();
-  }
+  const ws = await pageWorkspace(wsParam);
   const db = ws.db;
   const system = c.getSystem(db, Number(id));
   if (!system) notFound();

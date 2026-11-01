@@ -1,5 +1,23 @@
 # Development log
 
+## 2026-11-02 — client-readiness milestone (m2)
+
+Driven by the gap list of a dry-run engagement on a real company (kept outside this repository). Built on branch `fm/aigl-client-ready-m2`.
+
+### Decisions
+
+- **One SQLite file per client matter** (`data/local/matters/<slug>/matter.sqlite`), same schema and migrations as the study database, no seed. A matter file describes itself (`matter_info`), so backup, return and deletion work per matter. The study database's JSON backup therefore no longer contains client records.
+- **Workspace resolution**: pages use `?ws=`, then the active-matter cookie; server actions use only the form's `ws` field, so a stale tab cannot write into a different matter. Closed matters are read-only.
+- **Library in matters**: cited study-library sources are copied into the matter file (`library-snapshot`); matter annotations stay in the matter.
+- **Neutral export template**: legend "Confidential - draft for review by counsel", no firm name or letterhead (owner's choice). Word export with `docx` 9.11.0, pinned exactly to a release more than two weeks old; rendered in-process from the same document model as Markdown.
+- **Screening ruleset `aia-screening-2026-11-01.2`**: N/A with reason, relevance rules, Art. 2(1) facts. **US module `us-screening-2026-11-01`**: references given from general knowledge and labelled unverified — they were not checked against primary text in this milestone.
+- `organizations.is_fictional` replaced by `org_type` (migration 0001 maps non-fictional rows to `real_client`; 0002 drops the column).
+- Includes the earlier fix that made adding an obligation from the system page fail (status field missing from the form).
+
+### Tests at the end of the milestone
+
+- typecheck, lint: clean. Unit: 69 tests (matter isolation, report completeness in Markdown and Word XML, intake, plugin round trip, screening). E2E: 6 tests including the matter create-to-report journey. Production build: passes.
+
 ## 2026-11-01 — initial build (release 0.1)
 
 Environment: macOS (Apple M4 Pro), Node 22.23.1, npm 10.9.8, Claude Code 2.1.316. Built in an isolated git worktree on branch `fm/aigl-mvp-b1` of the existing local repository (no remote).

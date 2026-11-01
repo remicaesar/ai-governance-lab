@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { resolveWorkspace, wsHref } from "@/lib/db/workspace";
+import { pageWorkspace, wsHref } from "@/lib/db/workspace";
 import { ORG_TYPES, ORG_TYPE_LABELS, listOrganizations, listSystems, latestClassification, type OrgType } from "@/lib/services/compliance";
 import { INDICATION_LABELS } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -12,7 +12,7 @@ import { createOrganizationAction, importPluginInventoryAction } from "@/app/act
 export const metadata = { title: "Compliance Lab" };
 
 export default async function CompliancePage({ searchParams }: { searchParams: Promise<{ ws?: string }> }) {
-  const ws = await resolveWorkspace((await searchParams).ws);
+  const ws = await pageWorkspace((await searchParams).ws);
   const db = ws.db;
   const orgs = listOrganizations(db);
   const systems = listSystems(db);

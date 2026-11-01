@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { getDb, type DB } from "./index";
 import { resolveMattersDir } from "./open";
 import { getMatterInfo, MatterStore, type MatterInfo } from "@/lib/services/matters";
@@ -50,6 +51,15 @@ export async function resolveWorkspace(override?: string | string[] | null): Pro
   } catch {
     if (explicit) throw new Error(`Unknown workspace "${explicit}".`);
     return studyWorkspace();
+  }
+}
+
+/** For pages: like resolveWorkspace, but an unknown explicit ?ws= (e.g. a deleted matter) is a 404. */
+export async function pageWorkspace(override?: string | string[] | null): Promise<Workspace> {
+  try {
+    return await resolveWorkspace(override);
+  } catch {
+    notFound();
   }
 }
 

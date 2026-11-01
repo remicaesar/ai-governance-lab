@@ -2,7 +2,7 @@
 
 A local-first, single-user environment for graduate-level study, research and applied practice in AI regulation, public policy, governance and compliance. It runs entirely on your machine (Next.js + SQLite), needs no API key and sends no data anywhere.
 
-> Compliance outputs in this application are drafts for human review — never certifications or statements that any organisation is compliant. Seeded organisations are fictional.
+> Compliance outputs in this application are drafts for human review — never certifications or statements that any organisation is compliant. Seeded organisations are fictional. Real client work goes in a client matter, which has its own database file (see `docs/MATTERS.md`).
 
 ## Features (what actually works in this release)
 
@@ -10,12 +10,13 @@ A local-first, single-user environment for graduate-level study, research and ap
 |---|---|
 | **Learning Academy** | Eight-week intensive (Week 1 full; Weeks 2–8 outlines with source indexes), seven long-term tracks, three substantive Week 1 lessons with diagnostic/Socratic questions, readings with verification badges and "read" tracking, provisions tables, written exercises, deterministic quizzes (answer-key grading, every attempt stored), notes, completion, study sessions and a learning journal. |
 | **Research library** | 45 seeded source records (EU, UK, US, Türkiye, international, academic) with recorded verification evidence; search, tag/type/jurisdiction/status filters; detail pages; notes and annotations; citation records; links to lessons; manual verification workflow; outdated-source warnings from recorded dates; JSON import (always UNVERIFIED) and export. |
-| **Compliance Lab** | Fictional EU fintech credit-scoring case (Quillmere Credit, "QPD Engine") with issue-spotting exercise, rubric and sources; AI system inventory; organisation/system registration; EU AI Act screening wizard; impact assessment; obligations matrix (13 seeded rows); control register; mechanical gap analysis; draft audit report (Markdown export); import of the `ai-governance-legal` plugin's `ai-systems.yaml`. |
+| **Client matters** | One SQLite file per client matter: create through a startup intake (pre-fills organisation, inventory and first screenings), switch, close (read-only), back up, download, export (JSON, `ai-systems.yaml`) and delete one matter on its own. Organisations typed as real client, own company or fictional; exports from a matter carry the legend "Confidential - draft for review by counsel". |
+| **Compliance Lab** | Works in the study workspace (fictional only) or the active matter. Fictional EU fintech credit-scoring case (Quillmere Credit, "QPD Engine") with issue-spotting exercise, rubric and sources; AI system inventory with EU nexus (yes / no / depends), agentic fields, components and dependencies; screening wizard (EU AI Act with not-applicable answers and Art. 2(1) nexus facts, plus a US federal and state module); impact assessment; obligations matrix (13 seeded rows); control register; mechanical gap analysis; full per-system report and engagement report as Markdown or Word; import and export of the `ai-governance-legal` plugin's `ai-systems.yaml` with extended fields. |
 | **Policy Observatory** | Jurisdiction explorer (EU/UK/US/TR), comparison matrix with law/proposal/guidance/interpretation labels and sources, 34 dated developments, regulatory timeline, manual "add development" workflow with stakeholder and impact notes, and a monitoring-adapter interface that is explicitly **not implemented**. |
 | **Research Studio** | Project template (question → scope → sources → literature review → argument → methodology → outline → draft → review → final), linked library sources with reading status, notes, milestones, versioned drafts, reviewer feedback, Markdown export. |
 | **Progress** | Week completion chart, 14-day activity, assessed (objective questions) vs self-reported competency kept separate, revision areas, completed-work history. Nothing is pre-filled. |
 | **Tools & Artifact Studio** | Local tools: EU AI Act Explorer, Risk Assessment Wizard, Comparison Matrix, Regulatory Timeline, Progress Visualization. Sanitized JSON exports, Artifact specifications, manual publication-URL tracking, and publication instructions. The app never publishes anything. |
-| **Portfolio & data** | Written work list and per-item Markdown export, research and audit exports, full JSON backup, SQLite online backup script, journal export for Claude Code. |
+| **Portfolio & data** | Written work list and per-item Markdown export, research and audit exports, full JSON backup of the study database, SQLite online backup script (study database or one matter), journal export for Claude Code. |
 
 ## Requirements
 
@@ -38,7 +39,7 @@ npm run build
 npm run start          # http://127.0.0.1:3000
 ```
 
-The database is created on first request at `data/local/aigl.sqlite`; migrations and reference data are applied automatically (or run `npm run db:setup`). The server binds to `127.0.0.1` only. Set `AIGL_DB_PATH` to use a different database file (see `.env.example`).
+The study database is created on first request at `data/local/aigl.sqlite`; migrations and reference data are applied automatically (or run `npm run db:setup`, which also migrates every matter file). Client matters live in `data/local/matters/<slug>/matter.sqlite`, created from the Client Matters page. The server binds to `127.0.0.1` only. Set `AIGL_DB_PATH` / `AIGL_MATTERS_DIR` to use other locations (see `.env.example`).
 
 ## Checks
 
@@ -46,7 +47,7 @@ The database is created on first request at `data/local/aigl.sqlite`; migrations
 npm run typecheck
 npm run lint
 npm test               # Vitest unit tests
-npm run build && npm run test:e2e   # Playwright: first user journey, restart persistence, route sweep
+npm run build && npm run test:e2e   # Playwright: first user journey, restart persistence, route sweep, matter create-to-report journey
 ```
 
 ## Directory architecture
@@ -55,11 +56,12 @@ npm run build && npm run test:e2e   # Playwright: first user journey, restart pe
 app/                   Next.js App Router pages, server actions (app/actions) and export routes (app/api/export)
 components/            UI: layout, navigation, learning, compliance, visualizations, ui
 lib/
-  db/                  Drizzle schema, database open/migrate, reference seed
+  db/                  Drizzle schema, database open/migrate, reference seed, workspace (study vs matter) resolution
   models/              Controlled vocabularies (taxonomy)
-  services/            Business logic (progress, library, compliance, policy, research, artifacts, reports,
-                       disabled model service, not-implemented monitoring adapters)
-  assessment/          Deterministic grading, competency analytics, AI Act screening ruleset
+  services/            Business logic (progress, library, compliance, matters, intake, policy, research, artifacts,
+                       reports, backup, disabled model service, not-implemented monitoring adapters)
+  reports/             Report document model, compliance reports, Markdown and Word (.docx) renderers
+  assessment/          Deterministic grading, competency analytics, AI Act screening ruleset and US module
   content/             Curriculum and case-study loaders (Zod-validated)
   validation/          Zod schemas
   exports/             Markdown export builders
@@ -69,27 +71,27 @@ data/
   jurisdictions/       comparison matrix seed
   frameworks/          EU AI Act structure (generated from the Official Journal texts)
   seed/                sources.json, developments.json
-  local/               the SQLite database (git-ignored)
+  local/               the study database and matters/<slug>/ client-matter files (git-ignored)
 drizzle/               SQL migrations
 knowledge-base/  research/  compliance-workspace/  artifacts/  portfolio/  progress/
                        Human-editable working folders (see each README)
 scripts/               db-setup, backup, journal-export, check-source-urls, extract-ai-act-structure
 tests/unit, tests/e2e  Vitest and Playwright
-docs/                  Architecture, curriculum, source policy, workflows, artifacts, roadmap, development log
+docs/                  Architecture, curriculum, source policy, workflows, matters, artifacts, roadmap, development log
 .claude/skills/        Project skills for Claude Code
 ```
 
 ## Data management
 
-- **Single source of truth**: structured, mutable data (progress, attempts, written work, journal, sources, compliance and research records) lives only in SQLite. Lesson text, quizzes and seed data live in version-controlled files; the database refers to them by stable ids.
-- Reference data is inserted if missing and never overwrites your edits.
+- **Single source of truth**: structured, mutable data lives only in SQLite — learning, library, policy, research and fictional compliance records in the study database, and each client matter's records in that matter's own file. Lesson text, quizzes and seed data live in version-controlled files; the database refers to them by stable ids.
+- Reference data is inserted if missing (study database only; never into a matter) and never overwrites your edits.
 - Schema changes go through Drizzle migrations (`npm run db:generate`), never manual edits.
 - Your database, backups and generated exports are git-ignored.
 
 ## Backup and export
 
-- `npm run backup` — consistent online backup to `backups/aigl-<timestamp>.sqlite`.
-- Settings → "Download a full JSON backup" (every table) — `/api/export/backup`.
+- `npm run backup` — consistent online backup of the study database to `backups/aigl-<timestamp>.sqlite`; `npm run backup -- --matter <slug>` backs up one matter to `backups/matters/`.
+- Settings → "Download a full JSON backup" (every table of the study database) — `/api/export/backup`. Matters: back up, download or export each on the Client Matters page.
 - Library JSON, written work / journal / research / audit Markdown from the respective pages.
 - Restore: stop the server, delete `data/local/aigl.sqlite-wal` and `-shm` if present, and copy a `backups/*.sqlite` file to `data/local/aigl.sqlite` (or point `AIGL_DB_PATH` at it). The JSON backup is for portability and inspection; there is no automated JSON restore yet.
 
@@ -98,7 +100,8 @@ docs/                  Architecture, curriculum, source policy, workflows, artif
 - Weeks 2–8 are outlines with source indexes; their lessons are not yet written.
 - Source verification was performed by an automated fetch-and-check in the build session on 2026-11-01; a human spot-check is recommended. Sources that could not be fetched (Council of Europe, ISO, ICO, CFPB, Colorado legislature, Turkish strategy page, mevzuat.gov.tr content) are UNVERIFIED.
 - Türkiye coverage is thin and mostly UNVERIFIED pending access to consolidated texts.
-- The screening wizard is a rules-based aid for one regime (EU AI Act plus GDPR/CCD2 pointers); it is not a classification engine.
+- The screening wizard is a rules-based aid (EU AI Act plus GDPR/CCD2 pointers, and a US federal/state module whose provision references are unverified pointers); it is not a classification engine.
+- Obligations are recorded per system and a control links to one obligation; there is no edit or delete for obligations, controls, systems or organisations yet (see `docs/ROADMAP.md`).
 - Open-ended work is never machine-graded: no model integration is enabled.
 - Automated regulatory monitoring is not implemented (adapter interface only).
 - No authentication: the app is single-user and listens on 127.0.0.1 only.

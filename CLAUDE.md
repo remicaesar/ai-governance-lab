@@ -60,7 +60,7 @@ Adopt the role the task calls for, and say which one you are in when it matters.
 
 ## Persistent learning workflow
 
-- The SQLite database (`data/local/aigl.sqlite`, git-ignored) is the single source of truth for progress, attempts, written work, journal, sources and compliance records. Long-form lesson content is Markdown in `data/curriculum/`.
+- The study SQLite database (`data/local/aigl.sqlite`, git-ignored) is the single source of truth for progress, attempts, written work, journal, sources and fictional compliance records; each client matter's records live only in its own file, `data/local/matters/<slug>/matter.sqlite` (see `docs/MATTERS.md`). Long-form lesson content is Markdown in `data/curriculum/`.
 - Start of session: `npm run journal:export`, read the generated journal, then ask diagnostic questions on the weakest area (missed questions, competencies below 70%).
 - During the session: the learner works in the app (quiz, written answers, notes). You tutor; you do not fill in their answers.
 - End of session: ask the learner to complete the study session in the app (journal fields: studied / struggled / next), or, if they ask you to, add a journal entry that summarises only what actually happened in the session.
@@ -88,9 +88,9 @@ Installed on this machine (checked 2026-11-01): `ai-governance-legal`, `regulato
 
 Plugins run in Claude Code, not inside the web app. Their outputs are drafts for attorney review. To bring output into the project:
 
-- `/ai-governance-legal:ai-inventory` → its `ai-systems.yaml` can be imported on the Compliance Lab page (provenance recorded; no classification imported).
-- `/ai-governance-legal:aia-generation`, `/privacy-legal:pia-generation` → save the reviewed Markdown under `compliance-workspace/impact-assessments/` and summarise it into the system's impact assessment.
-- `/regulatory-legal:policy-diff`, `/ai-governance-legal:reg-gap-analysis` → save under `compliance-workspace/risk-assessments/`; record any dated development through the Policy Observatory form with its official source.
+- `/ai-governance-legal:ai-inventory` → its `ai-systems.yaml` can be imported on the Compliance Lab page into the active workspace (a client matter or the study workspace; provenance recorded; no classification imported), and exported back from it.
+- `/ai-governance-legal:aia-generation`, `/privacy-legal:pia-generation` → save the reviewed Markdown under `compliance-workspace/impact-assessments/` (fictional work) or, for a client, in the plugin's matter folder or the matter's `data/local/matters/<slug>/files/` — never in the repository — and summarise it into the system's impact assessment.
+- `/regulatory-legal:policy-diff`, `/ai-governance-legal:reg-gap-analysis` → save under `compliance-workspace/risk-assessments/` (fictional work; client outputs as above); record any dated development through the Policy Observatory form with its official source.
 - Always keep the plugin's `[verify]` tags until the cited text has been checked.
 
 ## Project skills
@@ -103,7 +103,7 @@ Project skills live in `.claude/skills/` and are invoked through the Skill tool 
 - `npm run dev` — local dev server on http://127.0.0.1:3000 (stop it when done)
 - `npm run build && npm run start` — production server on http://127.0.0.1:3000
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (needs a build and Google Chrome)
-- `npm run db:setup` — apply migrations and missing reference data
+- `npm run db:setup` — apply migrations (study database and every matter file) and missing reference data (study database only)
 - `npm run journal:export` — write the learner's record for Claude Code
-- `npm run backup` — online SQLite backup into `backups/`
+- `npm run backup` — online SQLite backup of the study database into `backups/`; `-- --matter <slug>` backs up one matter
 - `npm run sources:check` — URL reachability report (never changes statuses)

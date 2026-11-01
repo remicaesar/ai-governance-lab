@@ -124,6 +124,7 @@ test("matter: intake to full report, isolated from the study workspace, then del
   expect(fs.existsSync(path.join(DB_DIR, "matters", SLUG))).toBe(false);
   const gone = await page.request.get(`/api/matters/${SLUG}/export`);
   expect(gone.status()).toBe(404);
+  expect((await page.goto(`/compliance?ws=${SLUG}`))?.status()).toBe(404);
   // The study workspace is intact.
   await page.goto("/compliance/systems/1?ws=study&tab=report");
   await expect(page.getByTestId("report-preview")).toContainText("is fictional and used for teaching");

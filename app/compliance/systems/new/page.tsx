@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { resolveWorkspace, wsHref } from "@/lib/db/workspace";
+import { pageWorkspace, wsHref } from "@/lib/db/workspace";
 import { listOrganizations } from "@/lib/services/compliance";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -11,7 +11,7 @@ import { createSystemAction } from "@/app/actions/compliance";
 export const metadata = { title: "Register AI system" };
 
 export default async function NewSystemPage({ searchParams }: { searchParams: Promise<{ ws?: string }> }) {
-  const ws = await resolveWorkspace((await searchParams).ws);
+  const ws = await pageWorkspace((await searchParams).ws);
   const orgs = listOrganizations(ws.db);
   return (
     <div className="max-w-4xl">

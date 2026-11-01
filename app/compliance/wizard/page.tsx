@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { resolveWorkspace, wsHref } from "@/lib/db/workspace";
+import { pageWorkspace, wsHref } from "@/lib/db/workspace";
 import { latestClassification, listSystems } from "@/lib/services/compliance";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -9,7 +9,7 @@ export const metadata = { title: "AI Risk Assessment Wizard" };
 
 export default async function WizardPage({ searchParams }: { searchParams: Promise<{ system?: string; ws?: string }> }) {
   const { system, ws: wsParam } = await searchParams;
-  const ws = await resolveWorkspace(wsParam);
+  const ws = await pageWorkspace(wsParam);
   const systems = listSystems(ws.db);
   const selected = system ? Number(system) : undefined;
   const prev = selected ? latestClassification(ws.db, selected) : null;
