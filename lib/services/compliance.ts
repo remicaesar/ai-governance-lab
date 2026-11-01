@@ -136,7 +136,8 @@ export const obligationInputSchema = z.object({
   requiredControls: z.string().max(4000).default(""),
   evidence: z.string().max(4000).default(""),
   controlOwner: z.string().max(200).default(""),
-  implementationStatus: z.enum(["not_started", "in_progress", "implemented", "not_applicable", "unclear"]).default("not_started"),
+  // Form submissions turn an absent field into "", which .default() does not catch.
+  implementationStatus: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["not_started", "in_progress", "implemented", "not_applicable", "unclear"]).default("not_started")),
   deadline: z.string().max(20).default("").transform((v) => v || null),
   verificationStatus: z.enum(["VERIFIED", "UNVERIFIED", "REQUIRES_UPDATE"]).default("UNVERIFIED"),
   openQuestion: z.string().max(4000).default(""),

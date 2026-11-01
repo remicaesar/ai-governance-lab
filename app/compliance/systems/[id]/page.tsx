@@ -142,6 +142,9 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             <textarea name="requiredControls" className="input" rows={2} placeholder="Required controls" aria-label="Required controls" />
             <textarea name="evidence" className="input" rows={2} placeholder="Evidence" aria-label="Evidence" />
             <input name="controlOwner" className="input" placeholder="Control owner" aria-label="Owner" />
+            <select name="implementationStatus" className="input" aria-label="Implementation status" defaultValue="not_started">
+              {["not_started", "in_progress", "implemented", "not_applicable", "unclear"].map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
             <input name="deadline" className="input" placeholder="Deadline YYYY-MM-DD" aria-label="Deadline" />
             <select name="verificationStatus" className="input" aria-label="Basis verification">
               <option value="UNVERIFIED">Basis unverified</option>

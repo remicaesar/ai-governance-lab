@@ -32,6 +32,15 @@ describe("compliance lab services", () => {
     expect(row2.verificationStatus).toBe("UNVERIFIED");
   });
 
+  it("adds an obligation submitted the way the form submits it (missing fields arrive as empty strings)", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    // addObligationAction reads every key with str(), which turns an absent field into "".
+    const fromForm = { sourceId: "", provision: "Art. 50(1)", obligation: "x", actor: "provider", applicabilityRationale: "", requiredControls: "", evidence: "", controlOwner: "", implementationStatus: "", deadline: "", verificationStatus: "UNVERIFIED", openQuestion: "" };
+    const row = c.addObligation(db, sys.id, fromForm as never);
+    expect(row.implementationStatus).toBe("not_started");
+  });
+
   it("saves a screening with its ruleset version", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
