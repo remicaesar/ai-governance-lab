@@ -13,7 +13,9 @@ function assertLesson(slug: string) {
 }
 
 export async function toggleReadingAction(slug: string, sourceId: string, done: boolean) {
-  assertLesson(slug);
+  const lesson = getLesson(slug);
+  if (!lesson) throw new Error("Unknown lesson.");
+  if (![...lesson.primaryReadings, ...lesson.secondaryReadings].some((r) => r.sourceId === sourceId)) throw new Error("Not a reading of this lesson.");
   progress.setReadingDone(getDb(), slug, sourceId, done);
   revalidatePath(`/academy/lessons/${slug}`);
 }
