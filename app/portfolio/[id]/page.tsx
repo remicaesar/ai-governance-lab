@@ -49,7 +49,7 @@ export default async function WorkPage({ params }: { params: Promise<{ id: strin
         }
       />
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div>
+        <div className="min-w-0">
           {ctx.prompt ? (
             <Section title="Assignment">
               <p className="text-sm">{ctx.prompt}</p>

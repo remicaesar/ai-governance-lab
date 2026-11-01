@@ -141,3 +141,12 @@ test("wizard screening saves and shows an indication, not a classification", asy
   await expect(page.getByText(/Screening indication only/)).toBeVisible();
   await expect(page.getByText(/Outstanding factual questions \(\d+\)/)).toBeVisible();
 });
+
+test("pages fit a 390px phone viewport without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const r of ["/dashboard", "/academy/lessons/w1-l2-failure-modes", "/compliance/case-study", "/library/eu-ai-act-2024-1689", "/research", "/settings"]) {
+    await page.goto(r);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, r).toBeLessThanOrEqual(0);
+  }
+});

@@ -92,6 +92,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Grid items default to min-width:auto, which lets wide tables push the page sideways on phones. */
+.grid > * {
+  min-width: 0;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -148,6 +153,7 @@ body {
 
 /* Long-form reading (lessons, case studies). */
 .prose-academic {
+  overflow-wrap: anywhere;
   font-family: var(--font-serif);
   font-size: 1.05rem;
   line-height: 1.7;
@@ -188,6 +194,8 @@ body {
   margin: 1rem 0;
 }
 .prose-academic table {
+  display: block;
+  overflow-x: auto;
   font-family: var(--font-sans);
   font-size: 0.88rem;
   border-collapse: collapse;

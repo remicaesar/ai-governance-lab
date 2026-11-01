@@ -44,7 +44,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </ol>
       </nav>
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div>
+        <div className="min-w-0">
           <Section title={`Stage: ${RESEARCH_STAGE_LABELS[stage]}`}>
             <p className="notice mb-3">{g.prompt}</p>
             {g.field ? (

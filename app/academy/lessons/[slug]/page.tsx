@@ -86,7 +86,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       />
 
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <article>
+        <article className="min-w-0">
           <Section title="Before you read: diagnostic questions">
             <p className="mb-2 text-sm text-muted">Write down a short answer to the first question before reading on. Return to the others after the lesson.</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm">{lesson.socraticQuestions.map((q) => <li key={q}>{q}</li>)}</ol>
@@ -101,6 +101,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </Section>
 
           <Section title="Important legal provisions" id="provisions">
+            <div className="overflow-x-auto">
             <table className="table">
               <thead>
                 <tr>
@@ -127,6 +128,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 })}
               </tbody>
             </table>
+            </div>
           </Section>
 
           <Section title="Practical exercises" id="exercises">
@@ -175,7 +177,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           ) : null}
         </article>
 
-        <aside className="space-y-8">
+        <aside className="min-w-0 space-y-8">
           <Section title="Primary readings">{readingList(lesson.primaryReadings)}</Section>
           {lesson.secondaryReadings.length ? <Section title="Secondary readings">{readingList(lesson.secondaryReadings)}</Section> : null}
           <Section title="Prerequisites">

@@ -35,7 +35,7 @@ export default function CaseStudyPage() {
         }
       />
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div>
+        <div className="min-w-0">
           <Markdown>{c.body}</Markdown>
           {c.exercises.map((ex) => {
             const saved = findWrittenWork(db, "case_study", c.id, ex.id);
@@ -61,6 +61,7 @@ export default function CaseStudyPage() {
                   ) : null}
                 </div>
                 <h3 className="h3 mt-6 mb-2">Rubric</h3>
+                <div className="overflow-x-auto">
                 <table className="table">
                   <thead>
                     <tr>
@@ -79,6 +80,7 @@ export default function CaseStudyPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
                 <p className="mt-1 text-xs text-muted">Open-ended work is not machine-graded. Use the rubric to self-assess or record a named reviewer&apos;s feedback. No AI grade is produced because no model is configured.</p>
                 <h3 className="h3 mt-6 mb-2" id="sources">
                   Source references
@@ -104,7 +106,7 @@ export default function CaseStudyPage() {
             );
           })}
         </div>
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <Section title="Study session">
             <SessionPanel open={open} lastCompleted={lastCompletedSession(db)} defaultFocus="Week 1: fintech case issue-spotting" />
           </Section>

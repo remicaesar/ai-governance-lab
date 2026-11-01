@@ -9,6 +9,7 @@ import type { AssessedCompetency } from "@/lib/assessment/competency";
 export function CompetencyBars({ assessed, selfRatings }: { assessed: AssessedCompetency[]; selfRatings: Record<Competency, { rating: number; at: string } | null> }) {
   return (
     <div>
+      <div className="overflow-x-auto">
       <table className="table" data-testid="competency-table">
         <thead>
           <tr>
@@ -54,6 +55,7 @@ export function CompetencyBars({ assessed, selfRatings }: { assessed: AssessedCo
           })}
         </tbody>
       </table>
+      </div>
       <p className="mt-2 text-xs text-muted">Assessed values use only the most recent attempt of each quiz. Self-ratings are recorded on the Progress page. The two are shown side by side and never combined.</p>
     </div>
   );

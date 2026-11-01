@@ -46,7 +46,7 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
         </div>
       ) : null}
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div>
+        <div className="min-w-0">
           <Section title="Metadata">
             <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[14rem_1fr]">
               {meta.map(([k, v]) => (

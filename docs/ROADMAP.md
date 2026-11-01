@@ -1,0 +1,31 @@
+# Roadmap
+
+Status key: **done** (implemented and tested), **partial**, **planned**.
+
+## Release 0.1 (this build, 2026-11-01)
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 Foundation | Repository, architecture, SQLite + migrations, shell and navigation, light/dark mode | done |
+| 2 Educational MVP | Dashboard, Academy, Week 1 content (3 lessons), quizzes, persistent progress, learning journal, study sessions | done |
+| 3 Research & compliance MVP | Source library, fictional fintech case, AI inventory, screening, impact assessment, obligations, controls, gap analysis, audit report, Markdown export | done |
+| 4 Interactive tools | Comparison matrix, risk wizard, AI Act explorer, timeline, progress visualisation, Artifact Studio | done (local tools); Artifact publication documented, not exercised |
+| 5 Validation & docs | Unit + e2e tests, build, docs, roadmap | done |
+
+## Recommended next milestone: Week 2 as full content
+
+1. Re-verify the AI Act record against a consolidated text that incorporates Regulation (EU) 2026/1744 (or keep reading the two texts together) and verify Arts. 16, 25, 43, 49, 111 and Annex III in full.
+2. Write three Week 2 lessons: (a) architecture, scope and extraterritoriality; (b) roles and value chains incl. substantial modification; (c) risk classification incl. Art. 6(3), Art. 50 and Chapter V — each with quizzes.
+3. A classification assignment for the three Quillmere systems (scoring model, fraud model, chat assistant) using the wizard, with a rubric.
+4. Extend the wizard with role-specific obligation checklists **only** where each item cites verified text.
+
+## Later milestones
+
+- **Weeks 3–8 content**, each written from verified sources (Türkiye first needs reliable access to consolidated texts on mevzuat.gov.tr and the Resmî Gazete).
+- **Human verification pass** over all records verified by the build session; spot-check notes.
+- **JSON restore** from the full backup (currently backup only).
+- **Spaced revision**: schedule re-attempts of missed questions; revision queue on the dashboard.
+- **Citation records from editors**: insert `[[src:id|pinpoint]]` in written work and research drafts, creating citation records automatically.
+- **Monitoring adapter #1**: EU Cellar/EUR-Lex retrieval for a watch-list of CELEX numbers, with content hashing, verification excerpts and a human review queue before any development record is created.
+- **Optional model integration** behind `lib/services/llm.ts`: rubric feedback on written work, off by default, with the exact data sent documented and every output labelled as model-generated.
+- **Additional case studies**: employment screening (Annex III point 4), GPAI provider, public-sector benefits eligibility (Annex III point 5(a)).
