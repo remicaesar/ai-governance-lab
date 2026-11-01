@@ -1,0 +1,223 @@
+{
+  "seedVersion": 1,
+  "asOf": "2026-11-01",
+  "note": "Each cell states one claim, its nature (law / proposal / guidance / interpretation) and the source records it rests on. A cell is VERIFIED only if every factual element was checked against a VERIFIED source; analytical framing is labelled 'interpretation'. Empty cells mean nothing has been recorded yet — not that the jurisdiction has no rules.",
+  "entries": [
+    {
+      "id": "eu-regulatory_model",
+      "jurisdiction": "EU",
+      "dimension": "regulatory_model",
+      "summary": "Horizontal, directly applicable regulation (Regulation (EU) 2024/1689) with a risk-tiered structure: prohibited practices (Art. 5), high-risk systems (Chapter III), transparency obligations for certain systems (Art. 50) and rules for general-purpose AI models (Chapter V). Amended in 2026 by Regulation (EU) 2026/1744.",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-scope_definitions",
+      "jurisdiction": "EU",
+      "dimension": "scope_definitions",
+      "summary": "'AI system' is defined in Art. 3(1) (machine-based; varying autonomy; may exhibit adaptiveness; infers from input how to generate outputs that can influence physical or virtual environments). Territorial scope in Art. 2(1) reaches third-country providers and deployers where the output is used in the Union.",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689", "ec-guidelines-ai-system-definition"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-risk_classification",
+      "jurisdiction": "EU",
+      "dimension": "risk_classification",
+      "summary": "High-risk status arises via Art. 6(1) (safety components / products under Annex I harmonisation law requiring third-party conformity assessment) or Art. 6(2) (Annex III use cases), subject to the Art. 6(3) derogation, which never applies where the system performs profiling of natural persons.",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-developer_deployer_obligations",
+      "jurisdiction": "EU",
+      "dimension": "developer_deployer_obligations",
+      "summary": "Obligations attach to roles defined in Art. 3 (provider, deployer, importer, distributor, authorised representative). Deployers of high-risk systems must, among other things, use them per instructions, assign competent human oversight, ensure relevant and representative input data where they control it, monitor operation and keep logs for at least six months (Art. 26). Deployers of Annex III 5(b)-(c) systems must perform a fundamental rights impact assessment (Art. 27).",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-transparency",
+      "jurisdiction": "EU",
+      "dimension": "transparency",
+      "summary": "Art. 50: providers must design systems that interact directly with people so that people are informed they are interacting with an AI system (unless obvious), and must mark synthetic audio, image, video or text outputs in a machine-readable format. Art. 86 gives affected persons a right to explanation of individual decisions based on Annex III high-risk outputs.",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-enforcement_penalties",
+      "jurisdiction": "EU",
+      "dimension": "enforcement_penalties",
+      "summary": "Member States lay down penalties (Art. 99). Ceilings: up to EUR 35 million or 7% of worldwide annual turnover for Art. 5 breaches; up to EUR 15 million or 3% for listed operator obligations (including Arts. 16, 26 and 50); up to EUR 7.5 million or 1% for supplying incorrect information. The 2026 amendment inserted AI Office supervisory and enforcement provisions (Arts. 75a-75d).",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-fundamental_rights",
+      "jurisdiction": "EU",
+      "dimension": "fundamental_rights",
+      "summary": "Fundamental-rights protection is built into the high-risk regime (e.g. the Art. 27 fundamental rights impact assessment) and operates alongside the GDPR, which continues to govern personal data processing; for credit scoring the CJEU has read GDPR Art. 22 broadly (C-634/21).",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-gdpr-2016-679", "cjeu-c-634-21"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-competition_innovation",
+      "jurisdiction": "EU",
+      "dimension": "competition_innovation",
+      "summary": "The 2026 Digital Omnibus on AI frames itself as simplification for innovation: it extends SME measures to small mid-cap enterprises, expands sandbox and real-world testing provisions and defers high-risk application dates. Whether this recalibration weakens protection is contested and is treated here as an open policy question.",
+      "nature": "interpretation",
+      "sourceIds": ["eu-ai-omnibus-2026-1744", "ec-ai-omnibus-news-2026"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-implementation_timeline",
+      "jurisdiction": "EU",
+      "dimension": "implementation_timeline",
+      "summary": "Entry into force 1 August 2024; general application 2 August 2026. Chapters I-II from 2 February 2025 (new Art. 5(1)(ba)-(bb) from 2 December 2026); GPAI and governance provisions from 2 August 2025; Chapter III Sections 1-3 from 2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems (Art. 113 as amended by Regulation (EU) 2026/1744).",
+      "nature": "law",
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744", "ec-ai-act-policy-page"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "eu-institutions",
+      "jurisdiction": "EU",
+      "dimension": "institutions",
+      "summary": "The Commission's AI Office supervises general-purpose AI models; Member State authorities supervise most other obligations. The Commission states that from 2 August 2026 the AI Office and Member State authorities are responsible for implementing, supervising and enforcing the Act.",
+      "nature": "guidance",
+      "sourceIds": ["ec-ai-act-policy-page", "ec-ai-office"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "uk-regulatory_model",
+      "jurisdiction": "UK",
+      "dimension": "regulatory_model",
+      "summary": "No horizontal AI statute identified by this project. The government's stated approach (2023 white paper; 2024 response) is principles-based and context-specific: five cross-sectoral principles for existing regulators to interpret and apply within their remits.",
+      "nature": "guidance",
+      "sourceIds": ["uk-ai-white-paper-2023", "uk-ai-regulation-response-2024"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "uk-risk_classification",
+      "jurisdiction": "UK",
+      "dimension": "risk_classification",
+      "summary": "No statutory risk tiers comparable to the EU AI Act identified. The 2024 response describes a context-based approach that 'avoids unnecessary blanket rules'. Check for any later UK AI legislation before relying on this.",
+      "nature": "guidance",
+      "sourceIds": ["uk-ai-regulation-response-2024"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "uk-institutions",
+      "jurisdiction": "UK",
+      "dimension": "institutions",
+      "summary": "Existing sectoral regulators (e.g. data protection, financial conduct, competition) apply the principles within their remits, coordinated by a central government function proposed in the white paper.",
+      "nature": "guidance",
+      "sourceIds": ["uk-ai-white-paper-2023", "uk-ai-regulation-response-2024"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "uk-competition_innovation",
+      "jurisdiction": "UK",
+      "dimension": "competition_innovation",
+      "summary": "The AI Opportunities Action Plan (January 2025) frames AI policy around growth and productivity. Reading this as a deliberate divergence from the EU model is an interpretation, not a statement of law.",
+      "nature": "interpretation",
+      "sourceIds": ["uk-ai-opportunities-action-plan"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "uk-fundamental_rights",
+      "jurisdiction": "UK",
+      "dimension": "fundamental_rights",
+      "summary": "Individual-level protection for AI-assisted decisions runs mainly through data protection law and regulator guidance. The ICO guidance on AI and data protection could not be fetched in this build, and UK data protection law has been amended since it was first issued.",
+      "nature": "guidance",
+      "sourceIds": ["uk-ico-ai-data-protection"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "us-regulatory_model",
+      "jurisdiction": "US",
+      "dimension": "regulatory_model",
+      "summary": "No comprehensive federal AI statute identified by this project. Federal policy is driven by executive orders and agency action (e.g. EO 14179 of 23 January 2025), voluntary frameworks (NIST AI RMF) and existing sectoral law; states legislate separately.",
+      "nature": "interpretation",
+      "sourceIds": ["us-eo-14179", "nist-ai-rmf-1-0"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "us-risk_classification",
+      "jurisdiction": "US",
+      "dimension": "risk_classification",
+      "summary": "At federal level, risk management is framed by the voluntary NIST AI RMF (GOVERN, MAP, MEASURE, MANAGE) rather than legal tiers. Some state laws (e.g. Colorado SB24-205) use a 'high-risk' concept; its current text and effective date are unverified here.",
+      "nature": "guidance",
+      "sourceIds": ["nist-ai-rmf-1-0", "us-colorado-sb24-205"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "us-implementation_timeline",
+      "jurisdiction": "US",
+      "dimension": "implementation_timeline",
+      "summary": "Federal direction changed in January 2025: EO 14179 orders review of actions taken under EO 14110 (October 2023). America's AI Action Plan followed in July 2025. The status of EO 14110 is recorded as REQUIRES UPDATE until the revoking instrument is fetched.",
+      "nature": "law",
+      "sourceIds": ["us-eo-14179", "us-eo-14110", "us-ai-action-plan-2025"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "us-developer_deployer_obligations",
+      "jurisdiction": "US",
+      "dimension": "developer_deployer_obligations",
+      "summary": "No general federal developer/deployer obligations identified. For credit, existing consumer-finance law and agency guidance (e.g. CFPB guidance on adverse action notices when AI is used) are the relevant reference points; that guidance was not retrievable in this build and may have changed.",
+      "nature": "guidance",
+      "sourceIds": ["us-cfpb-ai-credit-denials"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "tr-regulatory_model",
+      "jurisdiction": "TR",
+      "dimension": "regulatory_model",
+      "summary": "No enacted horizontal AI law has been confirmed by this project. AI-related obligations currently arise from general law, notably personal data protection under Law No. 6698, and authority guidance (KVKK recommendations on AI). Legislative proposals have been reported; their status is unverified.",
+      "nature": "interpretation",
+      "sourceIds": ["tr-law-6698", "tr-kvkk-ai-recommendations", "tr-ai-bill-proposal"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "tr-institutions",
+      "jurisdiction": "TR",
+      "dimension": "institutions",
+      "summary": "Relevant authorities include the Personal Data Protection Authority (KVKK) and the Competition Authority (Rekabet Kurumu); legislation is published in the Resmî Gazete. Allocation of any AI-specific supervisory competence has not been confirmed.",
+      "nature": "interpretation",
+      "sourceIds": ["tr-kvkk-index", "tr-rekabet-index", "tr-resmi-gazete"],
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "tr-competition_innovation",
+      "jurisdiction": "TR",
+      "dimension": "competition_innovation",
+      "summary": "A national AI strategy exists; its current edition could not be fetched. Competition-law treatment of AI markets falls under the Competition Authority's general powers (no AI-specific rules confirmed).",
+      "nature": "interpretation",
+      "sourceIds": ["tr-national-ai-strategy", "tr-rekabet-index"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "intl-coe-fundamental_rights",
+      "jurisdiction": "COE",
+      "dimension": "fundamental_rights",
+      "summary": "The Council of Europe Framework Convention on AI (CETS No. 225) is a treaty focused on human rights, democracy and the rule of law. Signature, ratification and entry-into-force status were not verified in this build.",
+      "nature": "law",
+      "sourceIds": ["coe-framework-convention-ai"],
+      "verificationStatus": "UNVERIFIED"
+    },
+    {
+      "id": "intl-oecd-scope_definitions",
+      "jurisdiction": "INTL",
+      "dimension": "scope_definitions",
+      "summary": "The OECD definition of an AI system (updated 2024) is nearly identical in structure to AI Act Art. 3(1), which supports cross-jurisdictional interoperability of the core concept.",
+      "nature": "interpretation",
+      "sourceIds": ["oecd-ai-principles", "eu-ai-act-2024-1689"],
+      "verificationStatus": "VERIFIED"
+    }
+  ]
+}

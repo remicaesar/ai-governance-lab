@@ -1,0 +1,106 @@
+{
+  "id": "w1-l2-quiz",
+  "lessonSlug": "w1-l2-failure-modes",
+  "title": "Check: how AI systems fail",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "What did Kleinberg, Mullainathan and Raghavan (2016) prove about three fairness conditions for risk scores?",
+      "options": [
+        { "id": "a", "text": "That they can always be satisfied with enough data." },
+        { "id": "b", "text": "That, except in highly constrained special cases, no method can satisfy all three simultaneously." },
+        { "id": "c", "text": "That calibration implies equal error rates." },
+        { "id": "d", "text": "That removing protected attributes guarantees fairness." }
+      ],
+      "correct": "b",
+      "explanation": "The abstract states that except in highly constrained special cases, no method satisfies the three conditions simultaneously.",
+      "sourceRef": { "sourceId": "kleinberg-2016-tradeoffs", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q2",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A scoring model never receives nationality as an input. Which statement is correct?",
+      "options": [
+        { "id": "a", "text": "It cannot produce outcomes that differ by nationality." },
+        { "id": "b", "text": "It can still produce such differences through correlated proxy features such as postcode or spending categories." },
+        { "id": "c", "text": "Differences by nationality are legally irrelevant if nationality is not an input." },
+        { "id": "d", "text": "Proxy effects only occur in neural networks." }
+      ],
+      "correct": "b",
+      "explanation": "Removing an attribute does not remove correlations; proxies can carry its effect.",
+      "sourceRef": null
+    },
+    {
+      "id": "q3",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Under AI Act Art. 26(6), for how long must deployers of high-risk systems keep automatically generated logs under their control, unless other Union or national law provides otherwise?",
+      "options": [
+        { "id": "a", "text": "At least 30 days." },
+        { "id": "b", "text": "At least six months." },
+        { "id": "c", "text": "Exactly ten years." },
+        { "id": "d", "text": "There is no retention requirement." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 26(6): a period appropriate to the intended purpose, of at least six months, unless otherwise provided in applicable Union or national law.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 26(6)" }
+    },
+    {
+      "id": "q4",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "In C-203/22, what did the CJEU say 'meaningful information about the logic involved' (GDPR Art. 15(1)(h)) requires?",
+      "options": [
+        { "id": "a", "text": "Disclosure of the full source code of the scoring model." },
+        { "id": "b", "text": "An explanation of the procedure and principles actually applied to use the person's data to obtain a specific result, in a concise, transparent, intelligible and easily accessible form." },
+        { "id": "c", "text": "A statement that the decision was made by an algorithm." },
+        { "id": "d", "text": "Nothing, where trade secrets are involved." }
+      ],
+      "correct": "b",
+      "explanation": "Operative part 1 of C-203/22 requires explaining the procedure and principles actually applied. Trade secrets are addressed separately in operative part 2; they do not simply extinguish the right.",
+      "sourceRef": { "sourceId": "cjeu-c-203-22", "pinpoint": "Operative part 1" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under the Consumer Credit Directive (EU) 2023/2225, Art. 18(3), what may the information used for a creditworthiness assessment NOT include?",
+      "options": [
+        { "id": "a", "text": "Information on income." },
+        { "id": "b", "text": "Special categories of data referred to in GDPR Art. 9(1)." },
+        { "id": "c", "text": "Information obtained from the consumer." },
+        { "id": "d", "text": "Information on financial commitments." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 18(3) excludes GDPR Art. 9(1) special categories; income and commitments are expressly listed as possible information.",
+      "sourceRef": { "sourceId": "eu-ccd2-2023-2225", "pinpoint": "Art. 18(3)" }
+    },
+    {
+      "id": "q6",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "Which technique reduces but does not eliminate hallucinations in a generative assistant?",
+      "options": [
+        { "id": "a", "text": "Grounding answers in retrieved documents with citations." },
+        { "id": "b", "text": "Increasing the model's output length." },
+        { "id": "c", "text": "Removing the system prompt." },
+        { "id": "d", "text": "None — hallucinations cannot be reduced." }
+      ],
+      "correct": "a",
+      "explanation": "Grounding and retrieval reduce unsupported outputs; they do not remove the underlying possibility, so controls and review remain necessary.",
+      "sourceRef": null
+    },
+    {
+      "id": "q7",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Which provision, inserted into the AI Act in 2026, sets conditions for providers of high-risk systems to process special categories of personal data for bias detection and correction?",
+      "options": [
+        { "id": "a", "text": "Art. 4a" },
+        { "id": "b", "text": "Art. 50(2)" },
+        { "id": "c", "text": "Art. 99(3)" },
+        { "id": "d", "text": "Art. 113(c)" }
+      ],
+      "correct": "a",
+      "explanation": "Regulation (EU) 2026/1744 Art. 1(6) inserted Art. 4a ('Processing of special categories of personal data for bias detection and correction').",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(6)" }
+    }
+  ]
+}

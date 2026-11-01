@@ -1,0 +1,106 @@
+{
+  "id": "w1-l3-quiz",
+  "lessonSlug": "w1-l3-ethics-to-governance",
+  "title": "Check: from principles to governance",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "What are the four functions of the NIST AI RMF Core?",
+      "options": [
+        { "id": "a", "text": "PLAN, DO, CHECK, ACT" },
+        { "id": "b", "text": "GOVERN, MAP, MEASURE, MANAGE" },
+        { "id": "c", "text": "IDENTIFY, PROTECT, DETECT, RESPOND" },
+        { "id": "d", "text": "ASSESS, MITIGATE, MONITOR, REPORT" }
+      ],
+      "correct": "b",
+      "explanation": "NIST AI 100-1 Part 2 describes GOVERN, MAP, MEASURE and MANAGE; GOVERN applies across all stages.",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 2" }
+    },
+    {
+      "id": "q2",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "How does the UK government's 2024 response describe its approach to AI regulation?",
+      "options": [
+        { "id": "a", "text": "A single horizontal AI statute with risk tiers enforced by a new AI regulator." },
+        { "id": "b", "text": "Five cross-sectoral principles for existing regulators to interpret and apply within their remits, with a context-based approach." },
+        { "id": "c", "text": "A ban on high-risk AI uses." },
+        { "id": "d", "text": "Adoption of the EU AI Act by reference." }
+      ],
+      "correct": "b",
+      "explanation": "The response confirms five principles applied by existing regulators and a context-based approach that avoids unnecessary blanket rules.",
+      "sourceRef": { "sourceId": "uk-ai-regulation-response-2024", "pinpoint": "Principles" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Following Regulation (EU) 2026/1744, from when do the AI Act Chapter III Sections 1-3 rules apply to Annex III high-risk systems?",
+      "options": [
+        { "id": "a", "text": "2 August 2025" },
+        { "id": "b", "text": "2 August 2026" },
+        { "id": "c", "text": "2 December 2027" },
+        { "id": "d", "text": "2 August 2028" }
+      ],
+      "correct": "c",
+      "explanation": "Art. 113(c) as amended: 2 December 2027 for Annex III systems; 2 August 2028 for Annex I systems.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q4",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "How did the 2026 amendment change the AI literacy obligation in AI Act Art. 4?",
+      "options": [
+        { "id": "a", "text": "It repealed it entirely." },
+        { "id": "b", "text": "It requires providers and deployers to take measures to support the development of AI literacy, without guaranteeing a specific level for any individual." },
+        { "id": "c", "text": "It requires certification of every employee." },
+        { "id": "d", "text": "It moved the obligation to national parliaments only." }
+      ],
+      "correct": "b",
+      "explanation": "New Art. 4(1) (Reg. 2026/1744 Art. 1(5)) uses 'support the development of' and states that no specific level must be guaranteed; Art. 4(2) adds a supporting role for the Commission and Member States.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(5)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under AI Act Art. 27(1), which private deployers must carry out a fundamental rights impact assessment regardless of whether they provide public services?",
+      "options": [
+        { "id": "a", "text": "All deployers of any AI system." },
+        { "id": "b", "text": "Deployers of high-risk systems referred to in Annex III points 5(b) and (c) — creditworthiness/credit scoring and life and health insurance risk assessment and pricing." },
+        { "id": "c", "text": "Only deployers of general-purpose AI models." },
+        { "id": "d", "text": "Only providers established outside the EU." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 27(1) names bodies governed by public law, private entities providing public services, and deployers of Annex III 5(b) and (c) systems.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(1)" }
+    },
+    {
+      "id": "q6",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Which of these is a voluntary framework rather than binding law?",
+      "options": [
+        { "id": "a", "text": "Regulation (EU) 2024/1689" },
+        { "id": "b", "text": "NIST AI RMF 1.0" },
+        { "id": "c", "text": "Directive (EU) 2023/2225 as transposed" },
+        { "id": "d", "text": "Regulation (EU) 2016/679" }
+      ],
+      "correct": "b",
+      "explanation": "The NIST AI RMF is a voluntary framework; the others are binding EU instruments.",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "" }
+    },
+    {
+      "id": "q7",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Why must a researcher separate entry into force from application when citing an EU regulation?",
+      "options": [
+        { "id": "a", "text": "Because they are always the same date." },
+        { "id": "b", "text": "Because a regulation can be in force while some or all of its obligations do not yet apply, and amendments can move application dates." },
+        { "id": "c", "text": "Because only the application date is published in the Official Journal." },
+        { "id": "d", "text": "Because entry into force applies only to Member States." }
+      ],
+      "correct": "b",
+      "explanation": "The AI Act entered into force on 1 August 2024 while its obligations apply in stages (Art. 113), and the 2026 amendment moved several of those stages.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 113" }
+    }
+  ]
+}

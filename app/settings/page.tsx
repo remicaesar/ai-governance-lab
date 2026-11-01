@@ -1,0 +1,71 @@
+import path from "node:path";
+import fs from "node:fs";
+import { getDb } from "@/lib/db";
+import { resolveDbPath } from "@/lib/db/open";
+import * as s from "@/lib/db/schema";
+import { getModelService } from "@/lib/services/llm";
+import { VERIFICATION_DEFINITIONS, VERIFICATION_STATUSES, VERIFICATION_LABELS } from "@/lib/models/taxonomy";
+import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { VerificationBadge, Pill } from "@/components/ui/Badges";
+import { sql } from "drizzle-orm";
+
+export const metadata = { title: "Settings & data" };
+
+const PLUGINS = [
+  { name: "ai-governance-legal", status: "installed", use: "/ai-governance-legal:ai-inventory, :use-case-triage, :aia-generation, :reg-gap-analysis — output can be imported (inventory YAML) or saved as Markdown into compliance-workspace/." },
+  { name: "regulatory-legal", status: "installed", use: "/regulatory-legal:policy-diff, :reg-feed-watcher (only with configured feeds) — save reviewed digests into the Policy Observatory via 'Add development'." },
+  { name: "privacy-legal", status: "installed", use: "/privacy-legal:use-case-triage, :pia-generation — DPIA drafts go to compliance-workspace/impact-assessments/ and are cross-referenced from the impact assessment." },
+  { name: "law-student", status: "not installed", use: "Socratic drilling, IRAC practice and study plans. Install only with your approval: in Claude Code run /plugin install law-student@claude-for-legal (marketplace already added), then restart Claude Code." },
+];
+
+export default function SettingsPage() {
+  const db = getDb();
+  const file = resolveDbPath();
+  const size = fs.existsSync(file) ? fs.statSync(file).size : 0;
+  const seed = db.select().from(s.meta).all();
+  const migrations = db.all<{ id: number; hash: string; created_at: number }>(sql`select id, hash, created_at from __drizzle_migrations order by id`);
+  const model = getModelService().status();
+  return (
+    <div>
+      <PageHeader title="Settings, data and policies" subtitle="Where your data lives, how to back it up, what leaves this machine (nothing, in this release), and how the legal plugins fit in." />
+      <div className="grid gap-8 lg:grid-cols-2">
+        <Section title="Local data">
+          <dl className="grid grid-cols-[10rem_1fr] gap-1 text-sm">
+            <dt className="text-muted">Database file</dt><dd className="break-all font-mono text-xs">{path.relative(process.cwd(), file) || file}</dd>
+            <dt className="text-muted">Size</dt><dd>{(size / 1024).toFixed(0)} KB</dd>
+            <dt className="text-muted">Migrations applied</dt><dd>{migrations.length}</dd>
+            <dt className="text-muted">Reference seed</dt><dd>{seed.map((m) => `${m.key}=${m.value}`).join(", ") || "—"}</dd>
+          </dl>
+          <h3 className="h3 mt-4 mb-1">Backup and export</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            <li><a className="link" href="/api/export/backup">Download a full JSON backup</a> (every table).</li>
+            <li>Or run <code>npm run backup</code> to copy the SQLite file to <code>backups/</code> (git-ignored) using SQLite&apos;s online backup.</li>
+            <li>
+              <a className="link" href="/api/export/library">Library (JSON)</a> ·{" "}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download from a route handler, not a page */}
+              <a className="link" href="/api/export/written">Written work (Markdown)</a> ·{" "}
+              <a className="link" href="/api/export/journal">Journal (Markdown)</a>
+            </li>
+          </ul>
+        </Section>
+        <Section title="Model integration and data leaving this machine">
+          <p className="text-sm"><Pill tone={model.enabled ? "warn" : "ok"}>{model.enabled ? "enabled" : "disabled"}</Pill> {model.enabled ? "" : model.reason}</p>
+          <p className="mt-2 text-sm text-muted">No feature in this release sends data to any external service. Links to official sources open in your browser. Claude Code (a separate program) and the legal plugins act only when you run them in a terminal session.</p>
+        </Section>
+      </div>
+      <Section title="Source verification policy" id="source-policy">
+        <ul className="space-y-1 text-sm">
+          {VERIFICATION_STATUSES.map((v) => <li key={v}><VerificationBadge status={v} /> <strong>{VERIFICATION_LABELS[v]}:</strong> {VERIFICATION_DEFINITIONS[v]}</li>)}
+        </ul>
+        <p className="mt-2 text-sm text-muted">A status is never set to VERIFIED automatically. Imports always arrive UNVERIFIED. Re-verification warnings come only from the recorded verification date and interval. Full policy: <code>docs/SOURCE_POLICY.md</code>.</p>
+      </Section>
+      <Section title="Claude for Legal plugins" id="plugins">
+        <table className="table">
+          <thead><tr><th>Plugin</th><th>Status on this machine (checked 2026-11-01)</th><th>Workflow with this project</th></tr></thead>
+          <tbody>{PLUGINS.map((p) => <tr key={p.name}><td className="font-mono text-xs">{p.name}</td><td>{p.status === "installed" ? <Pill tone="ok">installed</Pill> : <Pill tone="warn">not installed</Pill>}</td><td className="text-sm">{p.use}</td></tr>)}</tbody>
+        </table>
+        <p className="mt-2 text-xs text-muted">Plugins run inside Claude Code, not inside this web application. Plugin output is a draft for attorney review; import it with provenance and verify before relying on it. Details: <code>docs/COMPLIANCE_WORKFLOWS.md</code>.</p>
+      </Section>
+    </div>
+  );
+}

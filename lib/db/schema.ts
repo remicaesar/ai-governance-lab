@@ -1,0 +1,422 @@
+/**
+ * Database schema — the single source of truth for structured, mutable data
+ * (progress, assessments, sources, compliance records, research records).
+ *
+ * Long-form curriculum content lives in Markdown under data/curriculum and is
+ * referenced here only by stable slugs. Changes to this file must be followed
+ * by `npm run db:generate` to create a migration; never edit the database by
+ * hand.
+ */
+import { sql } from "drizzle-orm";
+import { integer, primaryKey, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+
+const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
+const createdAt = () => text("created_at").notNull().default(now);
+const updatedAt = () => text("updated_at").notNull().default(now);
+
+/** Key/value metadata (e.g. reference-data seed version). */
+export const meta = sqliteTable("meta", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// Research & knowledge library
+// ---------------------------------------------------------------------------
+
+export const sources = sqliteTable(
+  "sources",
+  {
+    id: text("id").primaryKey(), // stable slug, e.g. "eu-ai-act-2024-1689"
+    title: text("title").notNull(),
+    authority: text("authority").notNull(),
+    jurisdiction: text("jurisdiction").notNull(),
+    sourceType: text("source_type").notNull(),
+    legalStatus: text("legal_status").notNull().default("unknown"),
+    publicationDate: text("publication_date"),
+    effectiveDate: text("effective_date"),
+    lastVerifiedDate: text("last_verified_date"),
+    url: text("url"),
+    localFile: text("local_file"),
+    subjects: text("subjects", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    provisions: text("provisions", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    notes: text("notes").notNull().default(""),
+    verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
+    verificationNotes: text("verification_notes").notNull().default(""),
+    verifiedBy: text("verified_by"),
+    /** Months after last verification at which the record is flagged for re-check. */
+    reviewIntervalMonths: integer("review_interval_months").notNull().default(6),
+    origin: text("origin").notNull().default("user"), // seed | user | import | plugin
+    provenance: text("provenance").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("sources_type_idx").on(t.sourceType), index("sources_jur_idx").on(t.jurisdiction)],
+);
+
+export const sourceAnnotations = sqliteTable("source_annotations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceId: text("source_id")
+    .notNull()
+    .references(() => sources.id, { onDelete: "cascade" }),
+  locator: text("locator").notNull().default(""), // e.g. "Art. 6(3)"
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+/** A recorded use of a source at a pinpoint, in a specific context. */
+export const citationRecords = sqliteTable("citation_records", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceId: text("source_id")
+    .notNull()
+    .references(() => sources.id, { onDelete: "cascade" }),
+  pinpoint: text("pinpoint").notNull().default(""),
+  contextType: text("context_type").notNull(), // lesson | written_work | research_project | obligation | other
+  contextId: text("context_id").notNull(),
+  note: text("note").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Learning academy & progress
+// ---------------------------------------------------------------------------
+
+export const lessonProgress = sqliteTable("lesson_progress", {
+  lessonSlug: text("lesson_slug").primaryKey(),
+  status: text("status").notNull().default("in_progress"), // in_progress | completed
+  readingsCompleted: text("readings_completed", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  notes: text("notes").notNull().default(""),
+  startedAt: createdAt(),
+  completedAt: text("completed_at"),
+  updatedAt: updatedAt(),
+});
+
+export const quizAttempts = sqliteTable(
+  "quiz_attempts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    quizId: text("quiz_id").notNull(),
+    lessonSlug: text("lesson_slug").notNull(),
+    answers: text("answers", { mode: "json" }).$type<Record<string, string>>().notNull(),
+    perQuestion: text("per_question", { mode: "json" })
+      .$type<{ questionId: string; correct: boolean; competency: string }[]>()
+      .notNull(),
+    score: integer("score").notNull(),
+    maxScore: integer("max_score").notNull(),
+    percent: real("percent").notNull(),
+    gradingMethod: text("grading_method").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("quiz_attempts_lesson_idx").on(t.lessonSlug)],
+);
+
+/** Written assignments, case-study exercises and other long-form work. */
+export const writtenWork = sqliteTable("written_work", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind").notNull(), // assignment | case_exercise | research_output | memo
+  contextType: text("context_type").notNull(), // lesson | case_study | week | research_project
+  contextId: text("context_id").notNull(),
+  exerciseId: text("exercise_id").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  wordCount: integer("word_count").notNull().default(0),
+  status: text("status").notNull().default("draft"), // draft | submitted
+  rubricSelfScores: text("rubric_self_scores", { mode: "json" }).$type<Record<string, number>>().notNull().default(sql`'{}'`),
+  feedback: text("feedback").notNull().default(""),
+  /** none | self | manual (a named human reviewer) | model (only if a model was actually called) */
+  feedbackSource: text("feedback_source").notNull().default("none"),
+  inPortfolio: integer("in_portfolio", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const writtenWorkRevisions = sqliteTable("written_work_revisions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  workId: integer("work_id")
+    .notNull()
+    .references(() => writtenWork.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  wordCount: integer("word_count").notNull(),
+  savedAt: createdAt(),
+});
+
+export const studySessions = sqliteTable("study_sessions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  focus: text("focus").notNull(),
+  status: text("status").notNull().default("open"), // open | completed
+  summary: text("summary").notNull().default(""),
+  startedAt: createdAt(),
+  endedAt: text("ended_at"),
+});
+
+export const journalEntries = sqliteTable("journal_entries", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sessionId: integer("session_id").references(() => studySessions.id, { onDelete: "set null" }),
+  studied: text("studied").notNull(),
+  struggles: text("struggles").notNull().default(""),
+  nextSteps: text("next_steps").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+export const competencySelfRatings = sqliteTable("competency_self_ratings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  competency: text("competency").notNull(),
+  rating: integer("rating").notNull(), // 1..5
+  note: text("note").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Compliance laboratory
+// ---------------------------------------------------------------------------
+
+export const organizations = sqliteTable("organizations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  jurisdiction: text("jurisdiction").notNull(),
+  sector: text("sector").notNull().default(""),
+  isFictional: integer("is_fictional", { mode: "boolean" }).notNull().default(true),
+  exampleKey: text("example_key"), // set for seeded example scenarios
+  createdAt: createdAt(),
+});
+
+export const aiSystems = sqliteTable("ai_systems", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  organizationId: integer("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  businessPurpose: text("business_purpose").notNull(),
+  jurisdiction: text("jurisdiction").notNull(),
+  modelType: text("model_type").notNull().default(""),
+  provider: text("provider").notNull().default(""),
+  intendedUsers: text("intended_users").notNull().default(""),
+  dataCategories: text("data_categories").notNull().default(""),
+  deploymentContext: text("deployment_context").notNull().default(""),
+  decisionRole: text("decision_role").notNull().default(""),
+  humanOversight: text("human_oversight").notNull().default(""),
+  lifecycleStage: text("lifecycle_stage").notNull().default("planned"),
+  responsibleOwner: text("responsible_owner").notNull().default(""),
+  documentation: text("documentation").notNull().default(""),
+  origin: text("origin").notNull().default("user"), // user | seed | plugin-import
+  provenance: text("provenance").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Regulatory classification (screening) — answers plus derived, non-final result. */
+export const classifications = sqliteTable("classifications", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  answers: text("answers", { mode: "json" }).$type<Record<string, string>>().notNull(),
+  result: text("result", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+  analystNotes: text("analyst_notes").notNull().default(""),
+  rulesetVersion: text("ruleset_version").notNull(),
+  createdAt: createdAt(),
+});
+
+export const impactAssessments = sqliteTable("impact_assessments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  intendedPurpose: text("intended_purpose").notNull().default(""),
+  affectedPersons: text("affected_persons").notNull().default(""),
+  fundamentalRightsRisks: text("fundamental_rights_risks").notNull().default(""),
+  privacyRisks: text("privacy_risks").notNull().default(""),
+  discriminationRisks: text("discrimination_risks").notNull().default(""),
+  safetyRisks: text("safety_risks").notNull().default(""),
+  securityRisks: text("security_risks").notNull().default(""),
+  reliabilityRisks: text("reliability_risks").notNull().default(""),
+  humanOversight: text("human_oversight").notNull().default(""),
+  mitigations: text("mitigations").notNull().default(""),
+  residualRisks: text("residual_risks").notNull().default(""),
+  riskOwners: text("risk_owners").notNull().default(""),
+  evidenceRequirements: text("evidence_requirements").notNull().default(""),
+  reviewStatus: text("review_status").notNull().default("draft"), // draft | in_review | approved_for_internal_use
+  reviewer: text("reviewer").notNull().default(""),
+  origin: text("origin").notNull().default("user"),
+  provenance: text("provenance").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const obligations = sqliteTable("obligations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  sourceId: text("source_id").references(() => sources.id, { onDelete: "set null" }),
+  provision: text("provision").notNull(),
+  obligation: text("obligation").notNull(),
+  actor: text("actor").notNull(),
+  applicabilityRationale: text("applicability_rationale").notNull().default(""),
+  requiredControls: text("required_controls").notNull().default(""),
+  evidence: text("evidence").notNull().default(""),
+  controlOwner: text("control_owner").notNull().default(""),
+  implementationStatus: text("implementation_status").notNull().default("not_started"),
+  deadline: text("deadline"),
+  verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
+  openQuestion: text("open_question").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+export const controls = sqliteTable("controls", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  systemId: integer("system_id")
+    .notNull()
+    .references(() => aiSystems.id, { onDelete: "cascade" }),
+  obligationId: integer("obligation_id").references(() => obligations.id, { onDelete: "set null" }),
+  description: text("description").notNull(),
+  purpose: text("purpose").notNull().default(""),
+  owner: text("owner").notNull().default(""),
+  testingMethod: text("testing_method").notNull().default(""),
+  evidence: text("evidence").notNull().default(""),
+  reviewDate: text("review_date"),
+  status: text("status").notNull().default("design"), // design | implemented | tested | ineffective
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Policy observatory
+// ---------------------------------------------------------------------------
+
+export const comparisonEntries = sqliteTable("comparison_entries", {
+  id: text("id").primaryKey(),
+  jurisdiction: text("jurisdiction").notNull(),
+  dimension: text("dimension").notNull(),
+  summary: text("summary").notNull(),
+  /** law | proposal | guidance | interpretation */
+  nature: text("nature").notNull(),
+  sourceIds: text("source_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  asOf: text("as_of").notNull(),
+  verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
+  origin: text("origin").notNull().default("seed"),
+  createdAt: createdAt(),
+});
+
+export const regulatoryDevelopments = sqliteTable("regulatory_developments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  jurisdiction: text("jurisdiction").notNull(),
+  title: text("title").notNull(),
+  /** proposal | adoption | publication | entry_into_force | application | guidance | consultation | revocation | other */
+  eventType: text("event_type").notNull(),
+  eventDate: text("event_date").notNull(),
+  instrumentStatus: text("instrument_status").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  sourceId: text("source_id").references(() => sources.id, { onDelete: "set null" }),
+  url: text("url"),
+  verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
+  stakeholders: text("stakeholders").notNull().default(""),
+  impactNotes: text("impact_notes").notNull().default(""),
+  origin: text("origin").notNull().default("user"), // seed | user | monitor
+  seedKey: text("seed_key"),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Research studio
+// ---------------------------------------------------------------------------
+
+export const researchProjects = sqliteTable("research_projects", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  theme: text("theme").notNull().default(""),
+  stage: text("stage").notNull().default("question"),
+  question: text("question").notNull().default(""),
+  scope: text("scope").notNull().default(""),
+  hypotheses: text("hypotheses").notNull().default(""),
+  literatureReview: text("literature_review").notNull().default(""),
+  argument: text("argument").notNull().default(""),
+  methodology: text("methodology").notNull().default(""),
+  outline: text("outline").notNull().default(""),
+  finalOutput: text("final_output").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const researchProjectSources = sqliteTable(
+  "research_project_sources",
+  {
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => researchProjects.id, { onDelete: "cascade" }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("primary"), // primary | secondary | background
+    reviewStatus: text("review_status").notNull().default("to_read"), // to_read | read | annotated
+    note: text("note").notNull().default(""),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.sourceId] })],
+);
+
+export const researchNotes = sqliteTable("research_notes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => researchProjects.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+export const researchMilestones = sqliteTable("research_milestones", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => researchProjects.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  dueDate: text("due_date"),
+  completedAt: text("completed_at"),
+  createdAt: createdAt(),
+});
+
+export const researchDrafts = sqliteTable("research_drafts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => researchProjects.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+export const researchFeedback = sqliteTable("research_feedback", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => researchProjects.id, { onDelete: "cascade" }),
+  draftVersion: integer("draft_version"),
+  reviewer: text("reviewer").notNull(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Artifact studio & tools
+// ---------------------------------------------------------------------------
+
+export const artifactSpecs = sqliteTable("artifact_specs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  toolKey: text("tool_key").notNull(),
+  description: text("description").notNull().default(""),
+  dataExportKey: text("data_export_key"), // which sanitized export feeds it
+  containsPersonalData: integer("contains_personal_data", { mode: "boolean" }).notNull().default(false),
+  publicationUrl: text("publication_url"),
+  /** spec | built_locally | published_manually */
+  status: text("status").notNull().default("spec"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Personal notes against EU AI Act articles in the explorer tool. */
+export const actArticleNotes = sqliteTable("act_article_notes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  articleRef: text("article_ref").notNull(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});

@@ -1,0 +1,250 @@
+/**
+ * EU AI Act screening ruleset used by the Risk Assessment Wizard and the
+ * Regulatory Classification form.
+ *
+ * This is a SCREENING aid, not a legal determination. It never returns a
+ * definitive classification: every outcome is phrased as an indication, every
+ * "unknown" answer becomes an outstanding factual question, and any unknown
+ * answer on a decisive question makes the corresponding outcome
+ * "undetermined". Provision references point to Regulation (EU) 2024/1689 as
+ * amended by Regulation (EU) 2026/1744 (checked 2026-11-01).
+ */
+
+export const RULESET_VERSION = "aia-screening-2026-11-01";
+
+export type Answer = "yes" | "no" | "unknown";
+export type ScreeningAnswers = Record<string, string>;
+
+export type Question = {
+  id: string;
+  group: "scope" | "roles" | "prohibited" | "high_risk" | "transparency" | "gpai" | "privacy" | "sector";
+  text: string;
+  help?: string;
+  ref: string; // provision reference for the user to read
+  kind?: "yes_no_unknown" | "select";
+  options?: { value: string; label: string }[];
+};
+
+export const ANNEX_III_AREAS = [
+  { value: "none", label: "None of the Annex III areas" },
+  { value: "1", label: "1. Biometrics (in so far as permitted by law)" },
+  { value: "2", label: "2. Critical infrastructure" },
+  { value: "3", label: "3. Education and vocational training" },
+  { value: "4", label: "4. Employment, workers' management and access to self-employment" },
+  { value: "5", label: "5. Access to and enjoyment of essential private services and essential public services and benefits" },
+  { value: "6", label: "6. Law enforcement (in so far as permitted by law)" },
+  { value: "7", label: "7. Migration, asylum and border control management (in so far as permitted by law)" },
+  { value: "8", label: "8. Administration of justice and democratic processes" },
+  { value: "unknown", label: "Not yet known" },
+] as const;
+
+export const QUESTIONS: Question[] = [
+  // Scope
+  { id: "eu_nexus", group: "scope", text: "Is the system placed on the EU market, put into service or used by a deployer established in the EU, or is its output used in the EU?", ref: "Art. 2(1)" },
+  { id: "is_ai_system", group: "scope", text: "Does the system infer, from the input it receives, how to generate outputs such as predictions, content, recommendations or decisions (rather than only executing rules fully defined by people)?", help: "Read Art. 3(1) and the Commission guidelines on the AI system definition.", ref: "Art. 3(1)" },
+  { id: "excluded_scope", group: "scope", text: "Is the system used exclusively for military, defence or national security purposes, or otherwise within an Art. 2 exclusion?", ref: "Art. 2(3)-(12)" },
+  // Roles
+  { id: "role_provider", group: "roles", text: "Does the organisation develop the system (or have it developed) and place it on the market or put it into service under its own name or trademark, including for its own use?", ref: "Art. 3(3), 3(11)" },
+  { id: "role_deployer", group: "roles", text: "Does the organisation use the system under its authority in a professional capacity?", ref: "Art. 3(4)" },
+  { id: "role_modified", group: "roles", text: "Has the organisation substantially modified, or changed the intended purpose of, a system supplied by someone else?", ref: "Art. 25" },
+  // Prohibited practices
+  { id: "p_manipulation", group: "prohibited", text: "Does it deploy subliminal, purposefully manipulative or deceptive techniques that materially distort behaviour and cause or are reasonably likely to cause significant harm?", ref: "Art. 5(1)(a)" },
+  { id: "p_vulnerability", group: "prohibited", text: "Does it exploit vulnerabilities due to age, disability or a specific social or economic situation, materially distorting behaviour with significant harm?", ref: "Art. 5(1)(b)" },
+  { id: "p_social_scoring", group: "prohibited", text: "Does it evaluate or classify people over time based on social behaviour or personal characteristics, leading to detrimental treatment in unrelated contexts or unjustified/disproportionate treatment?", ref: "Art. 5(1)(c)" },
+  { id: "p_crime_prediction", group: "prohibited", text: "Does it assess or predict the risk of a person committing a criminal offence based solely on profiling or personality traits?", ref: "Art. 5(1)(d)" },
+  { id: "p_face_scraping", group: "prohibited", text: "Does it create or expand facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage?", ref: "Art. 5(1)(e)" },
+  { id: "p_emotion_work_edu", group: "prohibited", text: "Does it infer emotions of people in the workplace or in education institutions (outside medical or safety reasons)?", ref: "Art. 5(1)(f)" },
+  { id: "p_biometric_categorisation", group: "prohibited", text: "Does it categorise individuals based on biometric data to deduce or infer race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation?", ref: "Art. 5(1)(g)" },
+  { id: "p_realtime_rbi", group: "prohibited", text: "Is it used for 'real-time' remote biometric identification in publicly accessible spaces for law enforcement?", ref: "Art. 5(1)(h), 5(2)-(7)" },
+  { id: "p_intimate_csam", group: "prohibited", text: "Does it generate or manipulate realistic intimate or sexually explicit material of identifiable persons without their explicit consent, or child sexual abuse material?", help: "Inserted by Reg. (EU) 2026/1744; applies from 2 December 2026.", ref: "Art. 5(1)(ba)-(bb), 5(1a)-(1b)" },
+  // High-risk
+  { id: "hr_annex_i", group: "high_risk", text: "Is the system a safety component of a product (or itself a product) covered by Annex I harmonisation legislation that requires third-party conformity assessment?", ref: "Art. 6(1), Annex I" },
+  { id: "hr_annex_iii_area", group: "high_risk", kind: "select", options: ANNEX_III_AREAS.map((a) => ({ value: a.value, label: a.label })), text: "Which Annex III area, if any, does the intended purpose fall within?", ref: "Art. 6(2), Annex III" },
+  { id: "hr_annex_iii_listed", group: "high_risk", text: "Does the intended purpose match a specific use case listed under that Annex III point (e.g. 5(b): evaluating creditworthiness of natural persons or establishing their credit score, other than for detecting financial fraud)?", ref: "Annex III" },
+  { id: "hr_profiling", group: "high_risk", text: "Does the system perform profiling of natural persons?", help: "If yes, the Art. 6(3) derogation cannot apply.", ref: "Art. 6(3), last subparagraph" },
+  { id: "hr_derogation", group: "high_risk", text: "Does one of the Art. 6(3) conditions apply (narrow procedural task; improving a completed human activity; detecting patterns without replacing human assessment; preparatory task) AND does the system not materially influence the outcome of decision-making?", ref: "Art. 6(3)-(4)" },
+  // Transparency
+  { id: "t_interacts", group: "transparency", text: "Is the system intended to interact directly with natural persons?", ref: "Art. 50(1)" },
+  { id: "t_synthetic", group: "transparency", text: "Does it generate synthetic audio, image, video or text content?", ref: "Art. 50(2)" },
+  { id: "t_emotion_biometric", group: "transparency", text: "Is it an emotion recognition or biometric categorisation system (where not prohibited)?", ref: "Art. 50(3)" },
+  { id: "t_deepfake", group: "transparency", text: "Does the deployer use it to generate or manipulate deep fakes, or text published to inform the public on matters of public interest?", ref: "Art. 50(4)" },
+  // GPAI
+  { id: "g_is_gpai_model", group: "gpai", text: "Does the organisation place on the market a general-purpose AI model (as opposed to a system built on one)?", ref: "Chapter V; Art. 3(63)" },
+  { id: "g_built_on_gpai", group: "gpai", text: "Is the system built on a general-purpose AI model supplied by another provider?", ref: "Art. 25; Chapter V" },
+  // Privacy
+  { id: "d_personal_data", group: "privacy", text: "Does the system process personal data?", ref: "GDPR Art. 4(1)" },
+  { id: "d_solely_automated", group: "privacy", text: "Are decisions with legal or similarly significant effects on individuals taken solely by automated processing (including where a third party draws strongly on a score)?", ref: "GDPR Art. 22; CJEU C-634/21" },
+  { id: "d_special_categories", group: "privacy", text: "Could the system process or infer special categories of personal data (health, religion, trade union membership, sex life, ethnicity, etc.)?", ref: "GDPR Art. 9; AI Act Art. 4a" },
+  // Sector
+  { id: "s_consumer_credit", group: "sector", text: "Is the system used in assessing consumer creditworthiness for credit agreements?", ref: "Directive (EU) 2023/2225 Art. 18 (national transposition)" },
+];
+
+export const GROUP_LABELS: Record<Question["group"], string> = {
+  scope: "Applicability and scope",
+  roles: "AI Act role analysis",
+  prohibited: "Prohibited-practice screening",
+  high_risk: "High-risk screening",
+  transparency: "Transparency obligations",
+  gpai: "General-purpose AI considerations",
+  privacy: "Privacy and data protection",
+  sector: "Other sectoral regulation",
+};
+
+export type Finding = { text: string; ref: string };
+export type Indication = "indicated" | "not_indicated_on_answers" | "undetermined";
+
+export type ScreeningResult = {
+  rulesetVersion: string;
+  disclaimer: string;
+  applicability: Indication;
+  roles: { provider: Indication; deployer: Indication; notes: Finding[] };
+  prohibited: { status: Indication; flags: Finding[] };
+  highRisk: { status: Indication; route: string | null; findings: Finding[]; applicationDate: string | null };
+  transparency: Finding[];
+  gpai: Finding[];
+  privacy: Finding[];
+  sectoral: Finding[];
+  outstandingQuestions: Finding[];
+};
+
+const DISCLAIMER =
+  "Screening indication only. It is not a legal classification, does not establish compliance or non-compliance, and must be reviewed by a qualified lawyer against the current consolidated text.";
+
+function a(answers: ScreeningAnswers, id: string): Answer {
+  const v = answers[id];
+  return v === "yes" || v === "no" ? v : "unknown";
+}
+
+function q(id: string): Question {
+  const found = QUESTIONS.find((x) => x.id === id);
+  if (!found) throw new Error(`unknown question ${id}`);
+  return found;
+}
+
+export function screen(answers: ScreeningAnswers): ScreeningResult {
+  const outstanding: Finding[] = [];
+  for (const question of QUESTIONS) {
+    const v = answers[question.id];
+    const unknown = question.kind === "select" ? !v || v === "unknown" : a(answers, question.id) === "unknown";
+    if (unknown) outstanding.push({ text: `Unanswered: ${question.text}`, ref: question.ref });
+  }
+
+  // Applicability
+  const nexus = a(answers, "eu_nexus");
+  const isAi = a(answers, "is_ai_system");
+  const excluded = a(answers, "excluded_scope");
+  let applicability: Indication;
+  if (nexus === "no" || isAi === "no" || excluded === "yes") applicability = "not_indicated_on_answers";
+  else if (nexus === "yes" && isAi === "yes" && excluded === "no") applicability = "indicated";
+  else applicability = "undetermined";
+
+  // Roles
+  const toInd = (v: Answer): Indication => (v === "yes" ? "indicated" : v === "no" ? "not_indicated_on_answers" : "undetermined");
+  const roleNotes: Finding[] = [];
+  if (a(answers, "role_modified") === "yes")
+    roleNotes.push({ text: "A substantial modification or change of intended purpose may make the organisation a provider of the modified system.", ref: "Art. 25" });
+  if (a(answers, "role_provider") === "yes" && a(answers, "role_deployer") === "yes")
+    roleNotes.push({ text: "The organisation appears to be both provider and deployer of this system; obligations of both roles need to be mapped.", ref: "Art. 3(3)-(4)" });
+
+  // Prohibited
+  const prohibitedIds = QUESTIONS.filter((x) => x.group === "prohibited").map((x) => x.id);
+  const flags: Finding[] = prohibitedIds
+    .filter((id) => a(answers, id) === "yes")
+    .map((id) => ({ text: `Possible prohibited practice: ${q(id).text}`, ref: q(id).ref }));
+  const prohibitedUnknown = prohibitedIds.some((id) => a(answers, id) === "unknown");
+  const prohibitedStatus: Indication = flags.length ? "indicated" : prohibitedUnknown ? "undetermined" : "not_indicated_on_answers";
+
+  // High-risk
+  const findings: Finding[] = [];
+  let hrStatus: Indication = "undetermined";
+  let route: string | null = null;
+  let applicationDate: string | null = null;
+  const annexI = a(answers, "hr_annex_i");
+  const area = answers["hr_annex_iii_area"] ?? "unknown";
+  const listed = a(answers, "hr_annex_iii_listed");
+  const profiling = a(answers, "hr_profiling");
+  const derogation = a(answers, "hr_derogation");
+
+  if (annexI === "yes") {
+    hrStatus = "indicated";
+    route = "Art. 6(1) / Annex I";
+    applicationDate = "2028-08-02";
+    findings.push({ text: "Annex I route indicated (safety component or product requiring third-party conformity assessment).", ref: "Art. 6(1)" });
+  }
+  const annexIIIMatch = area !== "none" && area !== "unknown" && listed === "yes";
+  if (annexIIIMatch) {
+    if (profiling === "yes") {
+      hrStatus = "indicated";
+      route = route ?? `Art. 6(2) / Annex III point ${area}`;
+      applicationDate = applicationDate ?? "2027-12-02";
+      findings.push({ text: "Annex III use case with profiling of natural persons: the Art. 6(3) derogation cannot apply.", ref: "Art. 6(3), last subparagraph" });
+    } else if (profiling === "no" && derogation === "yes") {
+      if (hrStatus !== "indicated") hrStatus = "not_indicated_on_answers";
+      findings.push({ text: "Annex III use case, but answers indicate an Art. 6(3) derogation. The provider must document this assessment before placing on the market and register under Art. 49(2).", ref: "Art. 6(3)-(4)" });
+    } else if (profiling === "no" && derogation === "no") {
+      hrStatus = "indicated";
+      route = route ?? `Art. 6(2) / Annex III point ${area}`;
+      applicationDate = applicationDate ?? "2027-12-02";
+      findings.push({ text: "Annex III use case with no applicable derogation on the answers given.", ref: "Art. 6(2)" });
+    } else if (hrStatus !== "indicated") {
+      hrStatus = "undetermined";
+      findings.push({ text: "Annex III use case; profiling or derogation facts are missing, so the outcome cannot be screened.", ref: "Art. 6(3)" });
+    }
+  } else if (annexI === "no" && (area === "none" || listed === "no")) {
+    hrStatus = "not_indicated_on_answers";
+    findings.push({ text: "Neither the Annex I nor the Annex III route is indicated on the answers given.", ref: "Art. 6" });
+  } else if (hrStatus !== "indicated") {
+    findings.push({ text: "Facts needed to screen high-risk status are missing.", ref: "Art. 6" });
+  }
+  if (applicationDate)
+    findings.push({
+      text: `Chapter III Sections 1-3 obligations apply from ${applicationDate} (Art. 113(c) as amended by Reg. (EU) 2026/1744). Check Art. 111 for systems already in use.`,
+      ref: "Art. 111, Art. 113",
+    });
+
+  // Transparency
+  const transparency: Finding[] = [];
+  if (a(answers, "t_interacts") === "yes") transparency.push({ text: "Inform people that they are interacting with an AI system unless obvious (provider design obligation).", ref: "Art. 50(1)" });
+  if (a(answers, "t_synthetic") === "yes") transparency.push({ text: "Mark synthetic outputs in a machine-readable format and make them detectable (provider). Systems placed on the market before 2 August 2026 have until 2 December 2026.", ref: "Art. 50(2); Art. 111(4)" });
+  if (a(answers, "t_emotion_biometric") === "yes") transparency.push({ text: "Deployer must inform exposed persons of the operation of the system.", ref: "Art. 50(3)" });
+  if (a(answers, "t_deepfake") === "yes") transparency.push({ text: "Deployer must disclose deep fakes / AI-generated public-interest text, subject to the stated exceptions.", ref: "Art. 50(4)" });
+
+  // GPAI
+  const gpai: Finding[] = [];
+  if (a(answers, "g_is_gpai_model") === "yes") gpai.push({ text: "Provider of a general-purpose AI model: Chapter V obligations (applicable since 2 August 2025) need separate analysis, including systemic-risk designation.", ref: "Chapter V" });
+  if (a(answers, "g_built_on_gpai") === "yes") gpai.push({ text: "Built on a third-party general-purpose AI model: check information flows from the model provider and whether integration makes the organisation a provider.", ref: "Art. 25; Chapter V" });
+
+  // Privacy
+  const privacy: Finding[] = [];
+  if (a(answers, "d_personal_data") === "yes") privacy.push({ text: "GDPR applies to the personal data processing; consider whether a DPIA is required.", ref: "GDPR Art. 35" });
+  if (a(answers, "d_solely_automated") === "yes") privacy.push({ text: "Solely automated decisions with legal or similarly significant effects: identify an Art. 22(2) basis and the Art. 22(3) safeguards.", ref: "GDPR Art. 22; C-634/21" });
+  if (a(answers, "d_special_categories") === "yes") privacy.push({ text: "Possible special-category processing (including inference): GDPR Art. 9 conditions; AI Act Art. 4a only for bias detection under its conditions.", ref: "GDPR Art. 9; AI Act Art. 4a" });
+
+  // Sector
+  const sectoral: Finding[] = [];
+  if (a(answers, "s_consumer_credit") === "yes") {
+    sectoral.push({ text: "Consumer credit: creditworthiness assessment rules under the national law transposing Directive (EU) 2023/2225 (applicable from 20 November 2026); special categories excluded from assessment information.", ref: "CCD2 Art. 18" });
+    if (hrStatus === "indicated" && area === "5")
+      sectoral.push({ text: "Deployers of Annex III 5(b) systems must carry out a fundamental rights impact assessment before deployment.", ref: "AI Act Art. 27(1)" });
+  }
+
+  return {
+    rulesetVersion: RULESET_VERSION,
+    disclaimer: DISCLAIMER,
+    applicability,
+    roles: { provider: toInd(a(answers, "role_provider")), deployer: toInd(a(answers, "role_deployer")), notes: roleNotes },
+    prohibited: { status: prohibitedStatus, flags },
+    highRisk: { status: hrStatus, route, findings, applicationDate },
+    transparency,
+    gpai,
+    privacy,
+    sectoral,
+    outstandingQuestions: outstanding,
+  };
+}
+
+export const INDICATION_LABELS: Record<Indication, string> = {
+  indicated: "Indicated — requires legal review",
+  not_indicated_on_answers: "Not indicated on the answers given",
+  undetermined: "Undetermined — facts missing",
+};

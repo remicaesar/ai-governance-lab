@@ -1,0 +1,106 @@
+{
+  "id": "w1-l1-quiz",
+  "lessonSlug": "w1-l1-ai-system-anatomy",
+  "title": "Check: anatomy of an AI system",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of the following is NOT a requirement of the AI Act definition of 'AI system' (Art. 3(1))?",
+      "options": [
+        { "id": "a", "text": "It is machine-based." },
+        { "id": "b", "text": "It infers, from the input it receives, how to generate outputs." },
+        { "id": "c", "text": "It must exhibit adaptiveness after deployment." },
+        { "id": "d", "text": "Its outputs can influence physical or virtual environments." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 3(1) says the system 'may exhibit adaptiveness after deployment' — adaptiveness is optional, so a static model can qualify.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(1)" }
+    },
+    {
+      "id": "q2",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "Which statement best describes inference?",
+      "options": [
+        { "id": "a", "text": "The process of adjusting model parameters to reduce a loss on historical data." },
+        { "id": "b", "text": "Using a trained model, with its parameters typically fixed, to compute an output for a new input." },
+        { "id": "c", "text": "Collecting and labelling training data." },
+        { "id": "d", "text": "Comparing a model's predictions on a held-out test set." }
+      ],
+      "correct": "b",
+      "explanation": "Training adjusts parameters; inference uses the trained model on new inputs. The distinction tracks a shift in control from developer to deployer.",
+      "sourceRef": null
+    },
+    {
+      "id": "q3",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "A credit model outputs a probability of default. Where is the approve/decline outcome usually determined?",
+      "options": [
+        { "id": "a", "text": "Entirely inside the model's parameters." },
+        { "id": "b", "text": "In thresholds and business rules applied to the score, which are design choices of the organisation." },
+        { "id": "c", "text": "By the training data vendor." },
+        { "id": "d", "text": "By the national supervisory authority." }
+      ],
+      "correct": "b",
+      "explanation": "Scores are not decisions. Thresholds and workflow — chosen by the organisation — convert a score into an outcome and fix the error trade-off.",
+      "sourceRef": null
+    },
+    {
+      "id": "q4",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 3(4), a 'deployer' is:",
+      "options": [
+        { "id": "a", "text": "Any person who develops an AI system." },
+        { "id": "b", "text": "A person using an AI system under its authority, except in the course of a personal non-professional activity." },
+        { "id": "c", "text": "Only public authorities using AI systems." },
+        { "id": "d", "text": "The person who first makes an AI system available on the Union market." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(4) defines the deployer by use under its authority, excluding personal non-professional activity. (d) describes placing on the market (Art. 3(9)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(4)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A lender builds a scoring system in-house and uses it only for its own lending in the EU. Which is the best starting analysis?",
+      "options": [
+        { "id": "a", "text": "It is only a deployer, because it never sells the system." },
+        { "id": "b", "text": "It can be both provider and deployer: 'putting into service' includes supply for own use (Art. 3(11)), and it uses the system under its authority (Art. 3(4))." },
+        { "id": "c", "text": "It is neither, because in-house systems are outside the AI Act." },
+        { "id": "d", "text": "It is an importer." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(3) covers a person that develops a system and puts it into service under its own name; Art. 3(11) includes supply for own use. Roles are assessed per system.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(3), (4), (11)" }
+    },
+    {
+      "id": "q6",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "What does retrieval augmentation (RAG) change in a language-model system?",
+      "options": [
+        { "id": "a", "text": "It retrains the model's parameters on new documents." },
+        { "id": "b", "text": "It supplies retrieved documents as input at inference time, without changing the model's parameters." },
+        { "id": "c", "text": "It removes the possibility of incorrect outputs." },
+        { "id": "d", "text": "It converts the model into a rule-based system." }
+      ],
+      "correct": "b",
+      "explanation": "RAG changes inputs, not parameters. That moves part of the system's behaviour into the deployer's sphere of control (what is retrieved). It reduces but does not eliminate unsupported outputs.",
+      "sourceRef": { "sourceId": "lewis-2020-rag", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q7",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "According to the OECD, when were the OECD AI Principles adopted and updated?",
+      "options": [
+        { "id": "a", "text": "Adopted May 2019; updated May 2024." },
+        { "id": "b", "text": "Adopted November 2021; never updated." },
+        { "id": "c", "text": "Adopted January 2023; updated July 2024." },
+        { "id": "d", "text": "Adopted June 2024; updated July 2026." }
+      ],
+      "correct": "a",
+      "explanation": "The OECD states the Principles were adopted in May 2019 and updated in May 2024. (b) describes the UNESCO Recommendation's adoption month.",
+      "sourceRef": { "sourceId": "oecd-ai-principles", "pinpoint": "Overview" }
+    }
+  ]
+}

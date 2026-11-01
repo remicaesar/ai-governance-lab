@@ -1,0 +1,39 @@
+# dependencies
+/node_modules
+.pnp
+.pnp.*
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/tests/.tmp/
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# local database and backups (personal data — never commit)
+/data/local/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+/backups/
+
+# generated exports (personal work product; regenerate from the database)
+*.generated.md
+*.generated.json
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# misc
+.DS_Store
+npm-debug.log*

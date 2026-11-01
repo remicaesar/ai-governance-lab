@@ -1,0 +1,129 @@
+import Link from "next/link";
+import { getDb } from "@/lib/db";
+import { allSubjects, listSources, stalenessWarnings } from "@/lib/services/library";
+import { JURISDICTIONS, JURISDICTION_LABELS, SOURCE_TYPES, SOURCE_TYPE_LABELS, VERIFICATION_STATUSES, VERIFICATION_LABELS, type SourceType } from "@/lib/models/taxonomy";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { VerificationBadge } from "@/components/ui/Badges";
+import { ActionForm } from "@/components/ui/ActionForm";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { importSourcesAction } from "@/app/actions/library";
+
+export const metadata = { title: "Library" };
+
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const db = getDb();
+  const filter = { q: sp.q?.slice(0, 200), type: sp.type, jurisdiction: sp.jurisdiction, status: sp.status, subject: sp.subject };
+  const rows = listSources(db, filter);
+  const subjects = allSubjects(db);
+  const counts = Object.fromEntries(VERIFICATION_STATUSES.map((s) => [s, listSources(db, { status: s }).length]));
+  return (
+    <div>
+      <PageHeader
+        title="Research and knowledge library"
+        subtitle={
+          <>
+            {counts.VERIFIED} verified · {counts.UNVERIFIED} unverified · {counts.REQUIRES_UPDATE} requiring update. Statuses are set by a recorded human or build-session check, never automatically.{" "}
+            <Link href="/settings#source-policy" className="link">
+              Source policy
+            </Link>
+          </>
+        }
+        actions={
+          <>
+            <Link href="/library/new" className="btn-primary">
+              Add source
+            </Link>
+            <a href="/api/export/library" className="btn">
+              Export JSON
+            </a>
+          </>
+        }
+      />
+      <form className="mb-4 grid gap-2 md:grid-cols-6" role="search" aria-label="Filter sources">
+        <input name="q" defaultValue={sp.q} className="input md:col-span-2" placeholder="Search title, authority, notes…" aria-label="Search" />
+        <select name="type" defaultValue={sp.type ?? ""} className="input" aria-label="Source type">
+          <option value="">All types</option>
+          {SOURCE_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {SOURCE_TYPE_LABELS[t]}
+            </option>
+          ))}
+        </select>
+        <select name="jurisdiction" defaultValue={sp.jurisdiction ?? ""} className="input" aria-label="Jurisdiction">
+          <option value="">All jurisdictions</option>
+          {JURISDICTIONS.map((j) => (
+            <option key={j} value={j}>
+              {JURISDICTION_LABELS[j]}
+            </option>
+          ))}
+        </select>
+        <select name="status" defaultValue={sp.status ?? ""} className="input" aria-label="Verification status">
+          <option value="">Any status</option>
+          {VERIFICATION_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {VERIFICATION_LABELS[s]}
+            </option>
+          ))}
+        </select>
+        <div className="flex gap-2">
+          <select name="subject" defaultValue={sp.subject ?? ""} className="input" aria-label="Subject tag">
+            <option value="">Any tag</option>
+            {subjects.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <button className="btn" type="submit">
+            Filter
+          </button>
+        </div>
+      </form>
+      <p className="mb-2 text-xs text-muted">{rows.length} record(s)</p>
+      <div className="overflow-x-auto">
+        <table className="table" data-testid="library-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Jurisdiction</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const warnings = stalenessWarnings(r);
+              return (
+                <tr key={r.id}>
+                  <td>
+                    <Link href={`/library/${r.id}`} className="link">
+                      {r.title}
+                    </Link>
+                    <div className="text-xs text-muted">{r.authority}</div>
+                    {warnings.length ? <div className="text-xs text-bad">⚠ {warnings[0].message}</div> : null}
+                  </td>
+                  <td>{r.jurisdiction}</td>
+                  <td className="text-xs">{SOURCE_TYPE_LABELS[r.sourceType as SourceType] ?? r.sourceType}</td>
+                  <td className="whitespace-nowrap text-xs">{r.publicationDate ?? "—"}</td>
+                  <td>
+                    <VerificationBadge status={r.verificationStatus} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <section className="mt-10 max-w-xl">
+        <h2 className="h2 mb-2">Import sources (JSON)</h2>
+        <p className="mb-2 text-sm text-muted">Accepts a file exported from this library (max 1 MB). Every imported record is stored as UNVERIFIED with a provenance note, whatever status the file claims. Existing ids are skipped.</p>
+        <ActionForm action={importSourcesAction} className="flex flex-wrap items-center gap-2">
+          <input type="file" name="file" accept="application/json,.json" className="text-sm" aria-label="JSON file" />
+          <SubmitButton primary={false}>Import</SubmitButton>
+        </ActionForm>
+      </section>
+    </div>
+  );
+}

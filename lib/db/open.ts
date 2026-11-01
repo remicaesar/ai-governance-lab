@@ -1,0 +1,34 @@
+import Database from "better-sqlite3";
+import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import fs from "node:fs";
+import path from "node:path";
+import * as schema from "./schema";
+import { seedReferenceData } from "./seed";
+
+export type DB = BetterSQLite3Database<typeof schema>;
+
+export function resolveDbPath(): string {
+  return process.env.AIGL_DB_PATH ?? path.join(process.cwd(), "data", "local", "aigl.sqlite");
+}
+
+export function migrationsFolder(): string {
+  return path.join(process.cwd(), "drizzle");
+}
+
+/**
+ * Opens (creating if necessary) a SQLite database, applies pending
+ * migrations and inserts any missing reference data. Reference data is
+ * insert-if-absent: records the user has edited are never overwritten.
+ * Pass ":memory:" for tests.
+ */
+export function openDatabase(file: string, opts: { seed?: boolean } = {}): DB {
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  const sqlite = new Database(file);
+  sqlite.pragma("journal_mode = WAL");
+  sqlite.pragma("foreign_keys = ON");
+  const db = drizzle(sqlite, { schema });
+  migrate(db, { migrationsFolder: migrationsFolder() });
+  if (opts.seed !== false) seedReferenceData(db);
+  return db;
+}

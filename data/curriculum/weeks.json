@@ -1,0 +1,187 @@
+{
+  "program": {
+    "id": "intensive-8w",
+    "title": "Eight-week introductory intensive",
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Weeks 2–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+  },
+  "weeks": [
+    {
+      "number": 1,
+      "title": "AI Systems, Technical Fundamentals, Ethics, Governance",
+      "status": "full",
+      "tracks": ["t1-foundations", "t4-governance", "t2-law"],
+      "objectives": [
+        "Describe an AI system as a socio-technical system (model, data, thresholds, workflow, people) and map each element to who controls it.",
+        "Explain training, inference, scoring thresholds, foundation models, fine-tuning, retrieval augmentation and agents precisely enough to question an engineer.",
+        "Classify the main failure modes (error, bias, distribution shift, hallucination, security, opacity) and connect each to a legal hook.",
+        "Trace the move from AI ethics principles to accountable governance and binding law, and evaluate the strengths of each mode."
+      ],
+      "topics": ["The legal definition of an AI system", "Training vs inference; scores vs decisions", "Foundation models, RAG and agents", "Failure modes and their legal hooks", "Principles, frameworks and law", "Governance as organisational accountability"],
+      "prerequisites": ["None beyond legal training. Comfort reading statutory text in English."],
+      "readings": [
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 3(1)-(4) and (11); Art. 2(1). Read the text, not summaries." },
+        { "sourceId": "oecd-ai-principles", "note": "Compare the OECD definition with AI Act Art. 3(1) word by word." },
+        { "sourceId": "nist-ai-rmf-1-0", "note": "Part 1 (trustworthiness characteristics) and the overview of the Core." },
+        { "sourceId": "kleinberg-2016-tradeoffs", "note": "Abstract and introduction; skim the theorem statement." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4) and Art. 1(40) (new Art. 113 dates)." }
+      ],
+      "exercises": [
+        "Decompose QPD Engine (fictional case) into components and mark who controls each one.",
+        "For each failure mode in Lesson 2, name one control and one legal provision that addresses it."
+      ],
+      "assignment": {
+        "title": "Issue-spotting memo on the fictional fintech case",
+        "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "issue-spotting-1" }
+      },
+      "selfAssessment": [
+        "I can explain, without notes, why a credit 'decision' usually sits in thresholds and workflow rather than in the model.",
+        "I can state each element of AI Act Art. 3(1) and say which one is doing the work in a borderline case.",
+        "I can explain why several statistical fairness criteria cannot all be satisfied at once, and what that implies for legal standards.",
+        "I can distinguish a principle, a voluntary framework, guidance and binding law, with an example of each."
+      ],
+      "deliverable": "Three lesson quizzes completed; issue-spotting memo saved and self-assessed against the rubric; one learning-journal entry.",
+      "lessons": ["w1-l1-ai-system-anatomy", "w1-l2-failure-modes", "w1-l3-ethics-to-governance"]
+    },
+    {
+      "number": 2,
+      "title": "EU AI Act: Architecture, Scope, Roles, Risk Classification",
+      "status": "outline",
+      "tracks": ["t2-law", "t5-compliance"],
+      "objectives": [
+        "Navigate the Act's chapters and annexes, including the 2026 amendments.",
+        "Apply the role definitions (provider, deployer, importer, distributor, authorised representative) to supply chains, including substantial modification scenarios.",
+        "Run a risk classification: Art. 5 screening, Art. 6(1) and 6(2) routes, the Art. 6(3) derogation and the profiling carve-out, Art. 50, Chapter V.",
+        "Separate entry into force, application dates and transitional rules (Arts. 111 and 113 as amended)."
+      ],
+      "topics": ["Structure and recitals", "Scope and extraterritoriality", "Roles and value chains", "Prohibited practices", "High-risk classification", "Transparency obligations", "GPAI models", "Timeline and transitional provisions"],
+      "prerequisites": ["Week 1"],
+      "readings": [
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Arts. 2, 3, 5, 6, 25, 50, 111, 113; Annex III." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Read Art. 1 in full against the original text." },
+        { "sourceId": "ec-guidelines-prohibited-practices", "note": "Note that they pre-date the 2026 additions to Art. 5." },
+        { "sourceId": "ec-guidelines-ai-system-definition", "note": "" },
+        { "sourceId": "ec-ai-act-policy-page", "note": "Index of implementation documents." }
+      ],
+      "exercises": ["Classify QPD Engine, the fraud model and the chat assistant using the Risk Assessment Wizard; record what facts are missing.", "Use the EU AI Act Explorer to list every article amended by Regulation (EU) 2026/1744 that affects a deployer."],
+      "assignment": { "title": "Role and classification memo for the three Quillmere systems (1,500 words)" },
+      "selfAssessment": ["I can explain why Art. 6(3) cannot rescue a profiling system.", "I can give the correct application date for any AI Act provision and cite its source."],
+      "deliverable": "Saved classification for each fictional system; memo in the portfolio.",
+      "lessons": []
+    },
+    {
+      "number": 3,
+      "title": "Comparative AI Regulation: EU, UK, US, Türkiye",
+      "status": "outline",
+      "tracks": ["t2-law", "t3-policy"],
+      "objectives": ["Build a comparison method that separates law, proposal, guidance and interpretation.", "Compare the EU horizontal model with the UK principles-based approach, US executive and state activity, and the Turkish position under general law.", "Identify gaps in source availability and verify the status of every instrument cited."],
+      "topics": ["Comparative method", "EU horizontal regulation", "UK regulator-led model", "US federal executive policy and state laws", "Türkiye: data protection, competition and pending proposals", "International instruments (OECD, Council of Europe, UNESCO)"],
+      "prerequisites": ["Weeks 1–2"],
+      "readings": [
+        { "sourceId": "uk-ai-white-paper-2023", "note": "" },
+        { "sourceId": "uk-ai-regulation-response-2024", "note": "" },
+        { "sourceId": "us-eo-14179", "note": "" },
+        { "sourceId": "us-ai-action-plan-2025", "note": "" },
+        { "sourceId": "tr-law-6698", "note": "UNVERIFIED in this library — verify the consolidated text first." },
+        { "sourceId": "tr-kvkk-ai-recommendations", "note": "" },
+        { "sourceId": "coe-framework-convention-ai", "note": "UNVERIFIED — check ratification status." }
+      ],
+      "exercises": ["Fill three empty cells in the Jurisdiction Comparison Matrix with sourced entries.", "Record one new regulatory development per jurisdiction through the manual workflow, with its source."],
+      "assignment": { "title": "Comparative note: how would QPD Engine be treated in each of the four jurisdictions? (2,000 words)" },
+      "selfAssessment": ["Every comparative claim I make names its source and its nature."],
+      "deliverable": "Updated comparison matrix; comparative note in the portfolio.",
+      "lessons": []
+    },
+    {
+      "number": 4,
+      "title": "AI Policy, Regulatory Economics, Institutional Design",
+      "status": "outline",
+      "tracks": ["t3-policy"],
+      "objectives": ["Analyse risk-based regulation as a policy instrument, including its information and enforcement costs.", "Apply cost-benefit and regulatory impact analysis to an AI policy proposal.", "Evaluate institutional design choices (central office vs sectoral regulators) and capacity constraints."],
+      "topics": ["Innovation vs precaution", "Risk-based regulation", "Regulatory economics and impact assessment", "Competition and concentration", "Open vs closed models", "Institutional capacity"],
+      "prerequisites": ["Weeks 1–3"],
+      "readings": [
+        { "sourceId": "ec-ai-omnibus-news-2026", "note": "A case study in recalibrating a regulation after adoption." },
+        { "sourceId": "uk-ai-opportunities-action-plan", "note": "" },
+        { "sourceId": "oecd-ai-observatory", "note": "Policy database for comparative examples." }
+      ],
+      "exercises": ["Write a structured regulatory impact analysis of the 2026 deferral of Annex III obligations: who gains, who bears risk, what evidence would change your view."],
+      "assignment": { "title": "Policy brief (1,500 words) using the Research Studio brief template" },
+      "selfAssessment": ["I can present the strongest version of the argument I disagree with."],
+      "deliverable": "Policy brief in the portfolio.",
+      "lessons": []
+    },
+    {
+      "number": 5,
+      "title": "NIST AI RMF, ISO/IEC 42001, Risk Management",
+      "status": "outline",
+      "tracks": ["t6-standards", "t4-governance"],
+      "objectives": ["Use the NIST AI RMF Core to structure a risk management programme.", "Explain what a management-system standard such as ISO/IEC 42001 requires in principle, without relying on its copyrighted text.", "Map framework activities to legal obligations and identify where frameworks do not satisfy law."],
+      "topics": ["NIST AI RMF and GenAI Profile", "Management-system standards", "Risk identification and measurement", "Harmonised standards and conformity assessment"],
+      "prerequisites": ["Weeks 1–2"],
+      "readings": [
+        { "sourceId": "nist-ai-rmf-1-0", "note": "Full read." },
+        { "sourceId": "nist-ai-600-1", "note": "" },
+        { "sourceId": "iso-iec-42001-2023", "note": "Metadata only here; obtain a licensed copy to study the text." },
+        { "sourceId": "iso-iec-23894-2023", "note": "" }
+      ],
+      "exercises": ["Map QPD Engine's obligations matrix rows to NIST AI RMF functions."],
+      "assignment": { "title": "Framework-to-law crosswalk for the credit scoring case" },
+      "selfAssessment": ["I can explain why conformity with a voluntary framework is not legal compliance."],
+      "deliverable": "Crosswalk table exported to Markdown.",
+      "lessons": []
+    },
+    {
+      "number": 6,
+      "title": "Operational Compliance, Internal Policies, Evidence",
+      "status": "outline",
+      "tracks": ["t5-compliance", "t4-governance"],
+      "objectives": ["Translate provisions into obligations, controls and evidence.", "Design testable controls and evidence requirements.", "Draft an internal AI policy section and an incident-management procedure."],
+      "topics": ["Obligations matrices", "Control design and testing", "Evidence collection", "Internal policies", "Incident management"],
+      "prerequisites": ["Weeks 2 and 5"],
+      "readings": [
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Arts. 26, 27, 72-73 (monitoring and serious incidents)." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35." }
+      ],
+      "exercises": ["Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence."],
+      "assignment": { "title": "Gap analysis and remediation plan for Quillmere" },
+      "selfAssessment": ["Each control I write states how it would be tested and what evidence proves it ran."],
+      "deliverable": "Gap analysis report draft in the Compliance Lab.",
+      "lessons": []
+    },
+    {
+      "number": 7,
+      "title": "End-to-End AI Compliance Simulation",
+      "status": "outline",
+      "tracks": ["t5-compliance", "t7-specialization"],
+      "objectives": ["Run the full cycle on the Quillmere case: inventory, classification, impact assessment (FRIA and DPIA interaction), obligations, controls, gap analysis and audit report.", "Identify the items that require independent legal review."],
+      "topics": ["AI impact assessment", "Fundamental rights impact assessment", "Audit reporting", "Limitations and assumptions"],
+      "prerequisites": ["Weeks 2, 5 and 6"],
+      "readings": [
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 27 with Reg. (EU) 2026/1744 Art. 1(13)." },
+        { "sourceId": "eu-ccd2-2023-2225", "note": "Art. 18 and the relevant national transposition." },
+        { "sourceId": "cjeu-c-634-21", "note": "" },
+        { "sourceId": "cjeu-c-203-22", "note": "" }
+      ],
+      "exercises": ["Complete the Quillmere impact assessment and generate the draft audit report."],
+      "assignment": { "title": "Audit report (draft) with a limitations section" },
+      "selfAssessment": ["My report never states or implies that the organisation is compliant."],
+      "deliverable": "Exported audit report in the portfolio.",
+      "lessons": []
+    },
+    {
+      "number": 8,
+      "title": "Original Policy Research and Portfolio Project",
+      "status": "outline",
+      "tracks": ["t7-specialization", "t3-policy"],
+      "objectives": ["Frame an original research question, scope it and design a method.", "Produce a literature map from verified sources only.", "Write and revise a research output with reviewer feedback."],
+      "topics": ["Research design", "Literature review", "Argument and methodology", "Drafting and review"],
+      "prerequisites": ["Weeks 1–7"],
+      "readings": [{ "sourceId": "oecd-ai-observatory", "note": "Starting point for comparative data." }],
+      "exercises": ["Create a project in the Research Studio from the template and reach the 'outline' stage."],
+      "assignment": { "title": "Working paper or policy brief (4,000–6,000 words)" },
+      "selfAssessment": ["Every citation in my paper is to a source I have read and recorded in the library."],
+      "deliverable": "Research output exported to Markdown and added to the portfolio.",
+      "lessons": []
+    }
+  ]
+}
