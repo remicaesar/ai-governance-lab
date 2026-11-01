@@ -8,22 +8,39 @@
  * answer on a decisive question makes the corresponding outcome
  * "undetermined". Provision references point to Regulation (EU) 2024/1689 as
  * amended by Regulation (EU) 2026/1744 (checked 2026-11-01).
+ *
+ * Answers may also be "na" (not applicable) with a recorded reason
+ * (answers["<id>__na"]); an N/A without a reason stays an outstanding
+ * question. Questions that the other answers make irrelevant (for example
+ * the Art. 6(3) derogation when no Annex III area applies) are not counted as
+ * outstanding. A separate US module (federal and state) has its own ruleset
+ * version and runs only when the US gate question is answered "yes".
  */
 
-export const RULESET_VERSION = "aia-screening-2026-11-01";
+export const RULESET_VERSION = "aia-screening-2026-11-01.2";
+export const US_RULESET_VERSION = "us-screening-2026-11-01";
 
-export type Answer = "yes" | "no" | "unknown";
+export type Answer = "yes" | "no" | "unknown" | "na";
 export type ScreeningAnswers = Record<string, string>;
+
+export type QuestionGroup = "scope" | "roles" | "prohibited" | "high_risk" | "transparency" | "gpai" | "privacy" | "sector" | "us_federal" | "us_state";
 
 export type Question = {
   id: string;
-  group: "scope" | "roles" | "prohibited" | "high_risk" | "transparency" | "gpai" | "privacy" | "sector";
+  group: QuestionGroup;
   text: string;
   help?: string;
   ref: string; // provision reference for the user to read
   kind?: "yes_no_unknown" | "select";
   options?: { value: string; label: string }[];
+  /** "Not applicable" may be recorded (with a reason). Off for the core applicability facts. */
+  naAllowed?: boolean;
+  /** When false for the current answers, an unanswered question is not outstanding. */
+  relevantIf?: (answers: ScreeningAnswers) => boolean;
 };
+
+export const NA_SUFFIX = "__na";
+export const naReasonKey = (id: string) => `${id}${NA_SUFFIX}`;
 
 export const ANNEX_III_AREAS = [
   { value: "none", label: "None of the Annex III areas" },
@@ -38,15 +55,20 @@ export const ANNEX_III_AREAS = [
   { value: "unknown", label: "Not yet known" },
 ] as const;
 
-export const QUESTIONS: Question[] = [
-  // Scope
-  { id: "eu_nexus", group: "scope", text: "Is the system placed on the EU market, put into service or used by a deployer established in the EU, or is its output used in the EU?", ref: "Art. 2(1)" },
+const areaChosen = (x: ScreeningAnswers) => (x["hr_annex_iii_area"] ?? "unknown") !== "none";
+const usGate = (x: ScreeningAnswers) => x["us_nexus"] === "yes";
+
+const BASE_QUESTIONS: Question[] = [
+  // Scope — the EU nexus is recorded as the three Art. 2(1) facts, not as one yes/no.
+  { id: "nx_placed_in_eu", group: "scope", text: "Does the organisation, as provider, place the system on the EU market or put it into service in the EU (including by offering it to users in the EU), wherever it is established?", ref: "Art. 2(1)(a)" },
+  { id: "nx_deployer_in_eu", group: "scope", text: "Is the organisation, as deployer, established or located in the EU?", ref: "Art. 2(1)(b)" },
+  { id: "nx_output_in_eu", group: "scope", text: "Is output produced by the system used in the EU (even where the provider and deployer are established outside the EU)?", ref: "Art. 2(1)(c)" },
   { id: "is_ai_system", group: "scope", text: "Does the system infer, from the input it receives, how to generate outputs such as predictions, content, recommendations or decisions (rather than only executing rules fully defined by people)?", help: "Read Art. 3(1) and the Commission guidelines on the AI system definition.", ref: "Art. 3(1)" },
   { id: "excluded_scope", group: "scope", text: "Is the system used exclusively for military, defence or national security purposes, or otherwise within an Art. 2 exclusion?", ref: "Art. 2(3)-(12)" },
   // Roles
   { id: "role_provider", group: "roles", text: "Does the organisation develop the system (or have it developed) and place it on the market or put it into service under its own name or trademark, including for its own use?", ref: "Art. 3(3), 3(11)" },
   { id: "role_deployer", group: "roles", text: "Does the organisation use the system under its authority in a professional capacity?", ref: "Art. 3(4)" },
-  { id: "role_modified", group: "roles", text: "Has the organisation substantially modified, or changed the intended purpose of, a system supplied by someone else?", ref: "Art. 25" },
+  { id: "role_modified", group: "roles", naAllowed: true, text: "Has the organisation substantially modified, or changed the intended purpose of, a system supplied by someone else?", ref: "Art. 25" },
   // Prohibited practices
   { id: "p_manipulation", group: "prohibited", text: "Does it deploy subliminal, purposefully manipulative or deceptive techniques that materially distort behaviour and cause or are reasonably likely to cause significant harm?", ref: "Art. 5(1)(a)" },
   { id: "p_vulnerability", group: "prohibited", text: "Does it exploit vulnerabilities due to age, disability or a specific social or economic situation, materially distorting behaviour with significant harm?", ref: "Art. 5(1)(b)" },
@@ -58,11 +80,11 @@ export const QUESTIONS: Question[] = [
   { id: "p_realtime_rbi", group: "prohibited", text: "Is it used for 'real-time' remote biometric identification in publicly accessible spaces for law enforcement?", ref: "Art. 5(1)(h), 5(2)-(7)" },
   { id: "p_intimate_csam", group: "prohibited", text: "Does it generate or manipulate realistic intimate or sexually explicit material of identifiable persons without their explicit consent, or child sexual abuse material?", help: "Inserted by Reg. (EU) 2026/1744; applies from 2 December 2026.", ref: "Art. 5(1)(ba)-(bb), 5(1a)-(1b)" },
   // High-risk
-  { id: "hr_annex_i", group: "high_risk", text: "Is the system a safety component of a product (or itself a product) covered by Annex I harmonisation legislation that requires third-party conformity assessment?", ref: "Art. 6(1), Annex I" },
+  { id: "hr_annex_i", group: "high_risk", naAllowed: true, text: "Is the system a safety component of a product (or itself a product) covered by Annex I harmonisation legislation that requires third-party conformity assessment?", ref: "Art. 6(1), Annex I" },
   { id: "hr_annex_iii_area", group: "high_risk", kind: "select", options: ANNEX_III_AREAS.map((a) => ({ value: a.value, label: a.label })), text: "Which Annex III area, if any, does the intended purpose fall within?", ref: "Art. 6(2), Annex III" },
-  { id: "hr_annex_iii_listed", group: "high_risk", text: "Does the intended purpose match a specific use case listed under that Annex III point (e.g. 5(b): evaluating creditworthiness of natural persons or establishing their credit score, other than for detecting financial fraud)?", ref: "Annex III" },
-  { id: "hr_profiling", group: "high_risk", text: "Does the system perform profiling of natural persons?", help: "If yes, the Art. 6(3) derogation cannot apply.", ref: "Art. 6(3), last subparagraph" },
-  { id: "hr_derogation", group: "high_risk", text: "Does one of the Art. 6(3) conditions apply (narrow procedural task; improving a completed human activity; detecting patterns without replacing human assessment; preparatory task) AND does the system not materially influence the outcome of decision-making?", ref: "Art. 6(3)-(4)" },
+  { id: "hr_annex_iii_listed", group: "high_risk", naAllowed: true, relevantIf: areaChosen, text: "Does the intended purpose match a specific use case listed under that Annex III point (e.g. 5(b): evaluating creditworthiness of natural persons or establishing their credit score, other than for detecting financial fraud)?", ref: "Annex III" },
+  { id: "hr_profiling", group: "high_risk", naAllowed: true, relevantIf: areaChosen, text: "Does the system perform profiling of natural persons?", help: "If yes, the Art. 6(3) derogation cannot apply.", ref: "Art. 6(3), last subparagraph" },
+  { id: "hr_derogation", group: "high_risk", naAllowed: true, relevantIf: (x) => areaChosen(x) && x["hr_profiling"] !== "yes" && x["hr_annex_iii_listed"] !== "no", text: "Does one of the Art. 6(3) conditions apply (narrow procedural task; improving a completed human activity; detecting patterns without replacing human assessment; preparatory task) AND does the system not materially influence the outcome of decision-making?", ref: "Art. 6(3)-(4)" },
   // Transparency
   { id: "t_interacts", group: "transparency", text: "Is the system intended to interact directly with natural persons?", ref: "Art. 50(1)" },
   { id: "t_synthetic", group: "transparency", text: "Does it generate synthetic audio, image, video or text content?", ref: "Art. 50(2)" },
@@ -73,13 +95,38 @@ export const QUESTIONS: Question[] = [
   { id: "g_built_on_gpai", group: "gpai", text: "Is the system built on a general-purpose AI model supplied by another provider?", ref: "Art. 25; Chapter V" },
   // Privacy
   { id: "d_personal_data", group: "privacy", text: "Does the system process personal data?", ref: "GDPR Art. 4(1)" },
-  { id: "d_solely_automated", group: "privacy", text: "Are decisions with legal or similarly significant effects on individuals taken solely by automated processing (including where a third party draws strongly on a score)?", ref: "GDPR Art. 22; CJEU C-634/21" },
-  { id: "d_special_categories", group: "privacy", text: "Could the system process or infer special categories of personal data (health, religion, trade union membership, sex life, ethnicity, etc.)?", ref: "GDPR Art. 9; AI Act Art. 4a" },
+  { id: "d_solely_automated", group: "privacy", naAllowed: true, relevantIf: (x) => x["d_personal_data"] !== "no", text: "Are decisions with legal or similarly significant effects on individuals taken solely by automated processing (including where a third party draws strongly on a score)?", ref: "GDPR Art. 22; CJEU C-634/21" },
+  { id: "d_special_categories", group: "privacy", naAllowed: true, relevantIf: (x) => x["d_personal_data"] !== "no", text: "Could the system process or infer special categories of personal data (health, religion, trade union membership, sex life, ethnicity, etc.)?", ref: "GDPR Art. 9; AI Act Art. 4a" },
   // Sector
-  { id: "s_consumer_credit", group: "sector", text: "Is the system used in assessing consumer creditworthiness for credit agreements?", ref: "Directive (EU) 2023/2225 Art. 18 (national transposition)" },
+  { id: "s_consumer_credit", group: "sector", naAllowed: true, text: "Is the system used in assessing consumer creditworthiness for credit agreements?", ref: "Directive (EU) 2023/2225 Art. 18 (national transposition)" },
 ];
 
-export const GROUP_LABELS: Record<Question["group"], string> = {
+/**
+ * US module. Provision references below are given from general knowledge and
+ * have NOT been checked against primary text in this release (see
+ * US_MODULE_CAVEAT); they are pointers for research, not citations to rely on.
+ */
+const US_QUESTIONS: Question[] = [
+  { id: "us_nexus", group: "us_federal", text: "Is the system offered to, or used to make decisions about, people or businesses in the United States, or is the organisation established there?", help: "Gate for the US module: its questions count only when this is answered Yes.", ref: "US federal and state law (jurisdictional screen)" },
+  { id: "us_ai_claims", group: "us_federal", relevantIf: usGate, text: "Does the organisation make marketing or customer-facing claims about the system's AI capabilities, accuracy, autonomy or safeguards?", ref: "FTC Act s. 5, 15 U.S.C. 45 (unfair or deceptive acts or practices)" },
+  { id: "us_credit_decisions", group: "us_federal", relevantIf: usGate, text: "Is the system used in decisions to extend, deny or change the terms of credit (consumer or business)?", ref: "ECOA, 15 U.S.C. 1691 et seq.; Regulation B, 12 CFR 1002.9 (adverse action notices)" },
+  { id: "us_consumer_reports", group: "us_federal", relevantIf: usGate, text: "Does it use consumer report (credit bureau) information, or assemble information about consumers that others use for eligibility decisions?", ref: "FCRA, 15 U.S.C. 1681 et seq." },
+  { id: "us_payments", group: "us_federal", relevantIf: usGate, text: "Does the system initiate, authorise, route or approve payments or funds transfers?", ref: "EFTA, 15 U.S.C. 1693 et seq. and Regulation E, 12 CFR Part 1005 (consumer); UCC Article 4A as enacted by the states (wholesale funds transfers); Nacha Operating Rules (ACH, private rulebook)" },
+  { id: "us_securities", group: "us_federal", relevantIf: usGate, text: "Does it help raise capital, identify or solicit investors, match investors with issuers, or give investment advice?", ref: "Securities Act s. 5, 15 U.S.C. 77e and Regulation D, 17 CFR 230.500-508; Exchange Act s. 15(a), 15 U.S.C. 78o(a); Investment Advisers Act, 15 U.S.C. 80b-1 et seq." },
+  { id: "us_financial_customer_data", group: "us_federal", relevantIf: usGate, text: "Is the organisation a financial institution processing customers' nonpublic personal information with the system?", ref: "Gramm-Leach-Bliley Act, 15 U.S.C. 6801 et seq.; FTC Safeguards Rule, 16 CFR Part 314" },
+  { id: "us_legal_services", group: "us_federal", relevantIf: usGate, text: "Does the system draft legal documents, give legal guidance or prepare filings for customers?", ref: "State unauthorized-practice-of-law rules (state-specific)" },
+  { id: "us_co_consequential", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it a substantial factor in consequential decisions (education, employment, financial or lending services, essential government services, health care, housing, insurance or legal services) about Colorado consumers?", ref: "Colorado SB 24-205, C.R.S. 6-1-1701 et seq. (check the current effective date; it has been amended)" },
+  { id: "us_ca_admt", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is the organisation a business subject to the CCPA that uses the system on California consumers' personal information, including automated decisionmaking for significant decisions?", ref: "CCPA, Cal. Civ. Code 1798.100 et seq.; CPPA regulations on automated decisionmaking technology (verify citation and application dates)" },
+  { id: "us_biometric", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Does it collect or use biometric identifiers (face geometry, voiceprints, fingerprints), for example in selfie or liveness checks?", ref: "Illinois BIPA, 740 ILCS 14; Texas Bus. & Com. Code 503.001; Washington RCW 19.375" },
+  { id: "us_nyc_employment", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it used to substantially assist hiring or promotion decisions for candidates or employees in New York City?", ref: "NYC Local Law 144 of 2021, N.Y.C. Admin. Code 20-870 et seq." },
+];
+
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...US_QUESTIONS];
+
+export const US_MODULE_CAVEAT =
+  "US module: the provision references were not checked against primary text in this release and are UNVERIFIED pointers. Confirm the current text, effective dates and any state enactment before relying on any finding.";
+
+export const GROUP_LABELS: Record<QuestionGroup, string> = {
   scope: "Applicability and scope",
   roles: "AI Act role analysis",
   prohibited: "Prohibited-practice screening",
@@ -87,16 +134,32 @@ export const GROUP_LABELS: Record<Question["group"], string> = {
   transparency: "Transparency obligations",
   gpai: "General-purpose AI considerations",
   privacy: "Privacy and data protection",
-  sector: "Other sectoral regulation",
+  sector: "Other sectoral regulation (EU)",
+  us_federal: "US module — federal",
+  us_state: "US module — state",
 };
 
 export type Finding = { text: string; ref: string };
 export type Indication = "indicated" | "not_indicated_on_answers" | "undetermined";
 
+export type NotApplicable = { text: string; ref: string; reason: string };
+export type ModuleResult = {
+  id: "us";
+  label: string;
+  rulesetVersion: string;
+  gate: Indication;
+  findings: Finding[];
+  caveat: string;
+};
+
 export type ScreeningResult = {
   rulesetVersion: string;
   disclaimer: string;
   applicability: Indication;
+  /** Added in aia-screening-2026-11-01.2; absent on older saved results. */
+  euNexus?: { status: Indication; basis: Finding[] };
+  notApplicable?: NotApplicable[];
+  modules?: ModuleResult[];
   roles: { provider: Indication; deployer: Indication; notes: Finding[] };
   prohibited: { status: Indication; flags: Finding[] };
   highRisk: { status: Indication; route: string | null; findings: Finding[]; applicationDate: string | null };
@@ -112,7 +175,17 @@ const DISCLAIMER =
 
 function a(answers: ScreeningAnswers, id: string): Answer {
   const v = answers[id];
-  return v === "yes" || v === "no" ? v : "unknown";
+  return v === "yes" || v === "no" || v === "na" ? v : "unknown";
+}
+
+/** Whether a question still needs a factual answer, given the other answers. */
+export function isRelevant(question: Question, answers: ScreeningAnswers): boolean {
+  return question.relevantIf ? question.relevantIf(answers) : true;
+}
+
+/** "na" with a recorded reason counts as answered; "na" without one does not. */
+function naReason(answers: ScreeningAnswers, id: string): string {
+  return (answers[naReasonKey(id)] ?? "").trim();
 }
 
 function q(id: string): Question {
@@ -123,14 +196,35 @@ function q(id: string): Question {
 
 export function screen(answers: ScreeningAnswers): ScreeningResult {
   const outstanding: Finding[] = [];
+  const notApplicable: NotApplicable[] = [];
   for (const question of QUESTIONS) {
+    if (!isRelevant(question, answers)) continue;
     const v = answers[question.id];
+    if (question.kind !== "select" && a(answers, question.id) === "na") {
+      const reason = naReason(answers, question.id);
+      if (question.naAllowed && reason) notApplicable.push({ text: question.text, ref: question.ref, reason });
+      else outstanding.push({ text: `${question.naAllowed ? "Marked not applicable without a reason" : "Not applicable is not an available answer here"}: ${question.text}`, ref: question.ref });
+      continue;
+    }
     const unknown = question.kind === "select" ? !v || v === "unknown" : a(answers, question.id) === "unknown";
     if (unknown) outstanding.push({ text: `Unanswered: ${question.text}`, ref: question.ref });
   }
 
+  // EU nexus — Art. 2(1)(a)-(c) facts. Older answer sets carry a single "eu_nexus" answer.
+  const facts = ["nx_placed_in_eu", "nx_deployer_in_eu", "nx_output_in_eu"].map((id) => [id, a(answers, id)] as const);
+  const legacy = a(answers, "eu_nexus");
+  const nexusBasis: Finding[] = facts.filter(([, v]) => v === "yes").map(([id]) => ({ text: `Yes: ${q(id).text}`, ref: q(id).ref }));
+  let nexus: Answer;
+  if (facts.some(([, v]) => v === "yes")) nexus = "yes";
+  else if (facts.every(([, v]) => v === "no")) nexus = "no";
+  else if (facts.every(([, v]) => v === "unknown") && (legacy === "yes" || legacy === "no")) {
+    nexus = legacy;
+    nexusBasis.push({ text: `Recorded as a single answer (older ruleset): ${legacy}`, ref: "Art. 2(1)" });
+  } else nexus = "unknown";
+  if (nexus === "no") nexusBasis.push({ text: "None of the Art. 2(1)(a)-(c) connecting facts applies on the answers given.", ref: "Art. 2(1)" });
+  if (nexus === "unknown") nexusBasis.push({ text: "Depends on facts not yet established: " + facts.filter(([, v]) => v !== "no").map(([id]) => q(id).ref).join(", "), ref: "Art. 2(1)" });
+
   // Applicability
-  const nexus = a(answers, "eu_nexus");
   const isAi = a(answers, "is_ai_system");
   const excluded = a(answers, "excluded_scope");
   let applicability: Indication;
@@ -151,7 +245,8 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   const flags: Finding[] = prohibitedIds
     .filter((id) => a(answers, id) === "yes")
     .map((id) => ({ text: `Possible prohibited practice: ${q(id).text}`, ref: q(id).ref }));
-  const prohibitedUnknown = prohibitedIds.some((id) => a(answers, id) === "unknown");
+  // An N/A without a reason is still an open question.
+  const prohibitedUnknown = prohibitedIds.some((id) => a(answers, id) === "unknown" || (a(answers, id) === "na" && !naReason(answers, id)));
   const prohibitedStatus: Indication = flags.length ? "indicated" : prohibitedUnknown ? "undetermined" : "not_indicated_on_answers";
 
   // High-risk
@@ -159,11 +254,21 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   let hrStatus: Indication = "undetermined";
   let route: string | null = null;
   let applicationDate: string | null = null;
-  const annexI = a(answers, "hr_annex_i");
+  // N/A on Annex I means "not a product or safety component" (treated as no). For the Annex III
+  // decision questions, N/A while an Annex III area is selected contradicts that answer, so the
+  // decision treats it as unknown and says so.
+  const annexIRaw = a(answers, "hr_annex_i");
+  const annexI: Answer = annexIRaw === "na" ? "no" : annexIRaw;
   const area = answers["hr_annex_iii_area"] ?? "unknown";
-  const listed = a(answers, "hr_annex_iii_listed");
-  const profiling = a(answers, "hr_profiling");
-  const derogation = a(answers, "hr_derogation");
+  const asDecision = (id: string): Answer => {
+    const v = a(answers, id);
+    if (v !== "na") return v;
+    if (area !== "none" && area !== "unknown") findings.push({ text: `"${q(id).text}" was marked not applicable, but an Annex III area is selected; treated as unknown.`, ref: q(id).ref });
+    return "unknown";
+  };
+  const listed = asDecision("hr_annex_iii_listed");
+  const profiling = asDecision("hr_profiling");
+  const derogation = asDecision("hr_derogation");
 
   if (annexI === "yes") {
     hrStatus = "indicated";
@@ -232,6 +337,9 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
     rulesetVersion: RULESET_VERSION,
     disclaimer: DISCLAIMER,
     applicability,
+    euNexus: { status: toInd(nexus), basis: nexusBasis },
+    notApplicable,
+    modules: [screenUs(answers)],
     roles: { provider: toInd(a(answers, "role_provider")), deployer: toInd(a(answers, "role_deployer")), notes: roleNotes },
     prohibited: { status: prohibitedStatus, flags },
     highRisk: { status: hrStatus, route, findings, applicationDate },
@@ -240,6 +348,32 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
     privacy,
     sectoral,
     outstandingQuestions: outstanding,
+  };
+}
+
+/** US federal and state module (US_RULESET_VERSION). Indications only; see US_MODULE_CAVEAT. */
+function screenUs(answers: ScreeningAnswers): ModuleResult {
+  const gate = a(answers, "us_nexus");
+  const findings: Finding[] = [];
+  const yes = (id: string) => gate === "yes" && a(answers, id) === "yes";
+  if (yes("us_ai_claims")) findings.push({ text: "Claims about AI capabilities, accuracy, autonomy or safeguards must be truthful and substantiated; review marketing and customer-facing statements against the system's tested performance.", ref: q("us_ai_claims").ref });
+  if (yes("us_credit_decisions")) findings.push({ text: "Credit decisions: adverse action notices must state specific principal reasons, including where a model drives the decision; check model explainability against that requirement and fair-lending testing.", ref: q("us_credit_decisions").ref });
+  if (yes("us_consumer_reports")) findings.push({ text: "Consumer report information: permissible purpose, accuracy and adverse action duties may apply; check whether the organisation is a user of consumer reports or a consumer reporting agency.", ref: q("us_consumer_reports").ref });
+  if (yes("us_payments")) findings.push({ text: "Payments: identify the regime per payment type — consumer electronic fund transfers (unauthorised-transfer liability and error resolution), wholesale funds transfers (security procedures and loss allocation) and ACH rules — and map who bears the loss when the system initiates an unauthorised or erroneous payment. State money-transmission licensing may also be relevant.", ref: q("us_payments").ref });
+  if (yes("us_securities")) findings.push({ text: "Capital raising or investor matching: check general-solicitation limits for private offerings, broker-dealer registration (transaction-based activity) and investment-adviser status.", ref: q("us_securities").ref });
+  if (yes("us_financial_customer_data")) findings.push({ text: "Financial institution customer data: privacy notice and information-security program duties may apply to the system and its vendors.", ref: q("us_financial_customer_data").ref });
+  if (yes("us_legal_services")) findings.push({ text: "Legal documents or guidance for customers: assess unauthorized-practice-of-law risk state by state, and the disclaimers and attorney review offered.", ref: q("us_legal_services").ref });
+  if (yes("us_co_consequential")) findings.push({ text: "Colorado: developer and deployer duties for high-risk AI systems making consequential decisions (risk management, impact assessment, notices, reasonable care against algorithmic discrimination) — confirm the current effective date.", ref: q("us_co_consequential").ref });
+  if (yes("us_ca_admt")) findings.push({ text: "California: CCPA duties apply to the personal information processed; check the CPPA automated-decisionmaking rules (pre-use notice, opt-out and access) for significant decisions and their application dates.", ref: q("us_ca_admt").ref });
+  if (yes("us_biometric")) findings.push({ text: "Biometric identifiers: state biometric privacy statutes require notice and consent (written release in Illinois), retention schedules and limits on disclosure; Illinois provides a private right of action.", ref: q("us_biometric").ref });
+  if (yes("us_nyc_employment")) findings.push({ text: "NYC employment decisions: an automated employment decision tool needs a bias audit within the prior year, a published summary and candidate notices.", ref: q("us_nyc_employment").ref });
+  return {
+    id: "us",
+    label: "United States (federal and state)",
+    rulesetVersion: US_RULESET_VERSION,
+    gate: gate === "yes" ? "indicated" : gate === "no" ? "not_indicated_on_answers" : "undetermined",
+    findings,
+    caveat: US_MODULE_CAVEAT,
   };
 }
 
