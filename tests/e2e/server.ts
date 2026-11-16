@@ -2,7 +2,16 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-export const PORT = 3100;
+export function e2ePort(): number {
+  const raw = process.env.AIGL_E2E_PORT;
+  if (!raw) return 3100;
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error(`AIGL_E2E_PORT must be a port number from 1024 to 65535, got "${raw}".`);
+  return port;
+}
+
+/** Set AIGL_E2E_PORT to run two e2e suites side by side (default 3100). */
+export const PORT = e2ePort();
 export const BASE = `http://127.0.0.1:${PORT}`;
 export const DB_DIR = path.join(process.cwd(), "tests", ".tmp");
 export const DB_FILE = path.join(DB_DIR, "e2e.sqlite");
@@ -15,7 +24,7 @@ export function resetDb() {
 export async function startServer(): Promise<ChildProcess> {
   if (!fs.existsSync(path.join(process.cwd(), ".next", "BUILD_ID"))) throw new Error("Run `npm run build` before the e2e tests.");
   const child = spawn(path.join(process.cwd(), "node_modules", ".bin", "next"), ["start", "-H", "127.0.0.1", "-p", String(PORT)], {
-    env: { ...process.env, AIGL_DB_PATH: DB_FILE, AIGL_MATTERS_DIR: path.join(DB_DIR, "matters"), NODE_ENV: "production" },
+    env: { ...process.env, AIGL_DATA_DIR: DB_DIR, AIGL_DB_PATH: DB_FILE, AIGL_MATTERS_DIR: path.join(DB_DIR, "matters"), NODE_ENV: "production" },
     stdio: "ignore",
   });
   for (let i = 0; i < 100; i++) {
