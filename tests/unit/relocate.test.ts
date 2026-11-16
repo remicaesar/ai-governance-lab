@@ -123,7 +123,7 @@ describe("npm run data:relocate", () => {
     const home = path.join(tmp, "home");
     fs.mkdirSync(home, { recursive: true });
     const childEnv: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_DATA_HOME: path.join(home, "xdg") };
-    for (const k of Object.keys(childEnv)) if (k.startsWith("AIGL_")) delete childEnv[k];
+    for (const k of Object.keys(childEnv)) if (k.startsWith("AIGL_") || k === "NODE_ENV") delete childEnv[k];
     return spawnSync(path.join(root, "node_modules", ".bin", "tsx"), ["--tsconfig", path.join(root, "tsconfig.json"), path.join(root, "scripts", "relocate-data.ts")], {
       cwd: path.join(tmp, "repo"),
       env: { ...childEnv, ...env },
@@ -134,6 +134,17 @@ describe("npm run data:relocate", () => {
   it("refuses, copies nothing and writes no marker when AIGL_DB_PATH picks the repository database", () => {
     const before = snapshot(from);
     const r = run({ AIGL_DB_PATH: "./data/local/aigl.sqlite" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/AIGL_DB_PATH/);
+    expect(snapshot(from)).toEqual(before);
+    expect(fs.existsSync(path.join(tmp, "home", "Library"))).toBe(false);
+    expect(fs.existsSync(path.join(tmp, "home", "xdg"))).toBe(false);
+  });
+
+  it("refuses, copies nothing and writes no marker when .env.local sets AIGL_DB_PATH for the app", () => {
+    fs.writeFileSync(path.join(tmp, "repo", ".env.local"), "AIGL_DB_PATH=./data/local/aigl.sqlite\n");
+    const before = snapshot(from);
+    const r = run({});
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/AIGL_DB_PATH/);
     expect(snapshot(from)).toEqual(before);

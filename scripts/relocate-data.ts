@@ -6,10 +6,12 @@
  * then PRAGMA integrity_check on every copy, then a summary and a
  * RELOCATED.txt marker beside the originals so the app switches to the copy.
  * It never deletes or changes the originals and never overwrites anything at
- * the destination. Run it yourself, ideally with the server stopped so that
- * no write lands after the copy.
+ * the destination. AIGL_* settings are read from the shell and from the
+ * checkout's .env files, as the app reads them. Run it yourself, ideally
+ * with the server stopped so that no write lands after the copy.
  */
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { relocateData } from "@/lib/services/relocate";
 
@@ -19,6 +21,7 @@ function refuse(message: string): never {
 }
 
 async function main() {
+  loadEnvConfig(process.cwd());
   const loc = resolveDataLocation();
   if (loc.source !== "repository") {
     if (loc.usingRepositoryData) {
