@@ -11,7 +11,8 @@ export default async function WizardPage({ searchParams }: { searchParams: Promi
   const { system, ws: wsParam } = await searchParams;
   const ws = await pageWorkspace(wsParam);
   const systems = listSystems(ws.db);
-  const selected = system ? Number(system) : undefined;
+  // Only a registered system of this workspace can be preselected; anything else starts blank.
+  const selected = system && systems.some((s) => s.id === Number(system)) ? Number(system) : undefined;
   const prev = selected ? latestClassification(ws.db, selected) : null;
   return (
     <div>
@@ -31,7 +32,14 @@ export default async function WizardPage({ searchParams }: { searchParams: Promi
       ) : ws.readOnly ? (
         <p className="text-sm">This matter is closed; reopen it on the <Link className="link" href="/matters">Matters</Link> page to record a screening.</p>
       ) : (
-        <ScreeningWizard ws={ws.key} systems={systems.map((s) => ({ id: s.id, name: s.name }))} initialSystemId={selected} initialAnswers={prev?.answers} />
+        <ScreeningWizard
+          key={`${ws.key}:${selected ?? "none"}`}
+          ws={ws.key}
+          systems={systems.map((s) => ({ id: s.id, name: s.name }))}
+          initialSystemId={selected}
+          initialAnswers={prev?.answers}
+          previous={prev ? { createdAt: prev.createdAt, analystNotes: prev.analystNotes } : null}
+        />
       )}
     </div>
   );
