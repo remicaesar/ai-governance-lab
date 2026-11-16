@@ -1,5 +1,19 @@
 # Development log
 
+## 2026-11-17 — baseline hardening (M1)
+
+Branch `fm/aigl-m1-baseline`.
+
+### Decisions
+
+- **CI** (`.github/workflows/ci.yml`): Node 22 on `ubuntu-latest`, `npm ci`, type check, lint, unit, build, e2e with the runner's Google Chrome; all data under `tests/.tmp`, no artifacts. Merges wait for it.
+- **Next.js 16.4.5** and `eslint-config-next` 16.4.5, pinned exactly (GHSA-mfr8-8qww-v76h covers 16.3.0–16.4.4; 16.4.5 was 14 days old). `npm audit --omit=dev` is clean.
+- **Data out of the checkout**: default data directory is the per-user app-data directory (`lib/db/data-dir.ts`); `AIGL_DB_PATH`, `AIGL_MATTERS_DIR` and the new `AIGL_DATA_DIR` win. An existing `data/local/aigl.sqlite` keeps being used, with a notice, until the owner runs `npm run data:relocate` (copy, `integrity_check`, summary, `RELOCATED.txt` marker; never deletes, never overwrites). The repository database deliberately wins over an app-data database until relocation, so a database created elsewhere can never silently replace the one in use.
+- **Screening wizard**: choosing another system navigates to that system's wizard; the saved system comes from the page, not the picker (fixes answers being saved against the wrong system).
+- **Form actions**: every form action returns `{ ok, message }` through `ActionForm`; a closed matter answers with a message instead of an error page.
+- **Build tracing**: dynamic data-path file access is marked `turbopackIgnore`; `next build` reports no warnings.
+- **Tests**: `tests/unit/actions/harness.ts` calls server actions with real `FormData`; `AIGL_E2E_PORT` sets the e2e port.
+
 ## 2026-11-02 — client-readiness milestone (m2)
 
 Driven by the gap list of a dry-run engagement on a real company (kept outside this repository). Built on branch `fm/aigl-client-ready-m2`.

@@ -1,6 +1,6 @@
 # compliance-workspace/
 
-Files that accompany the Compliance Lab records (which live in SQLite). Use only fictional or anonymised material: this folder is version-controlled. Client material belongs in a client matter (`data/local/matters/<slug>/files/`, git-ignored) or in the plugin's matter folder — see `docs/MATTERS.md`.
+Files that accompany the Compliance Lab records (which live in SQLite). Use only fictional or anonymised material: this folder is version-controlled. Client material belongs in a client matter (`<data>/matters/<slug>/files/`, outside the repository by default; see `docs/ARCHITECTURE.md` "Data locations") or in the plugin's matter folder — see `docs/MATTERS.md`.
 
 - `ai-inventories/` — e.g. `ai-systems.yaml` from `/ai-governance-legal:ai-inventory` before import.
 - `risk-assessments/` — screening notes, plugin `reg-gap-analysis` / `policy-diff` outputs (with provenance).

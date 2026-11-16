@@ -6,10 +6,10 @@ AI Governance Lab keeps client work apart from study work and apart from every o
 
 | Database | File | Holds |
 |---|---|---|
-| Study database | `data/local/aigl.sqlite` (`AIGL_DB_PATH`) | Learning progress, quiz attempts, written work, journal, the research library, the Policy Observatory, Research Studio, and the fictional Quillmere case. Organisations here are always recorded as fictional. |
-| One file per client matter | `data/local/matters/<slug>/matter.sqlite` (`AIGL_MATTERS_DIR`, default: a `matters/` folder next to the study database) | One client's organisation(s), AI-system inventory, screenings, impact assessments, obligations, controls, and the library sources and annotations used in that matter. No seed or example data. |
+| Study database | `<data>/aigl.sqlite` (`AIGL_DB_PATH`; `<data>` is the data directory, see `docs/ARCHITECTURE.md` "Data locations") | Learning progress, quiz attempts, written work, journal, the research library, the Policy Observatory, Research Studio, and the fictional Quillmere case. Organisations here are always recorded as fictional. |
+| One file per client matter | `<data>/matters/<slug>/matter.sqlite` (`AIGL_MATTERS_DIR`, default: a `matters/` folder next to the study database) | One client's organisation(s), AI-system inventory, screenings, impact assessments, obligations, controls, and the library sources and annotations used in that matter. No seed or example data. |
 
-Both use the same schema and migrations (`drizzle/`). Every matter file is migrated when it is opened and by `npm run db:setup`. Each matter directory also has a `files/` folder for working documents (plugin outputs, notes); everything under `data/local/` is git-ignored.
+Both use the same schema and migrations (`drizzle/`). Every matter file is migrated when it is opened and by `npm run db:setup`. Each matter directory also has a `files/` folder for working documents (plugin outputs, notes). By default the data directory is outside the repository; on an installation that still uses `data/local/` inside the checkout, that folder is git-ignored and `npm run data:relocate` copies it out.
 
 A matter file describes itself (`matter_info`: slug, name, client, description, open/closed, confidentiality, prepared-by, plugin matter slug), so a copy of the file is complete on its own.
 
@@ -18,7 +18,7 @@ A matter file describes itself (`matter_info`: slug, name, client, description, 
 - **Create** — Client Matters → *New matter (startup intake)*. The intake asks for the matter, the organisation (real client, own company or fictional), its markets (EU establishment, EU users, US users) and each AI system (purpose, who built it, foundation model, users, personal data, chat, generated content, decisions about people, actions, payments). It creates the matter file and pre-fills the organisation, the inventory and a first screening per system. Only what the answers establish is pre-filled; everything else stays "not known" and is listed as an outstanding question, and the screening is labelled as pre-filled from the intake.
 - **Switch** — the active matter is remembered by the browser (a cookie). A banner names it on every page. The Compliance Lab, the wizard, system pages and exports then work in that matter. Links inside the Compliance Lab carry `?ws=<slug>` and every form carries its workspace key, so a page always writes to the matter it shows, even in a stale tab.
 - **Close / reopen** — a closed matter is read-only (forms are hidden and server actions refuse writes) but can still be viewed, exported, backed up or deleted.
-- **Back up** — *Back up to backups/matters/* (SQLite online backup to `backups/matters/<slug>-<timestamp>.sqlite`), *Download matter file (.sqlite)*, or `npm run backup -- --matter <slug>`. Only that matter's file is read.
+- **Back up** — *Back up this matter file* (SQLite online backup to `<data>/backups/matters/<slug>-<timestamp>.sqlite`), *Download matter file (.sqlite)*, or `npm run backup -- --matter <slug>`. Only that matter's file is read.
 - **Export** — JSON of every table in the matter file, the inventory as `ai-systems.yaml`, and the reports below.
 - **Delete** — type the slug to confirm; the matter's directory (database and `files/`) is removed. Other matters, the study database and earlier backups are untouched.
 
@@ -58,6 +58,6 @@ Convention: **one Lab matter = one plugin matter with the same slug** in each pl
 
 ## Limits
 
-- No automated restore from the JSON export; restore a matter by copying a `.sqlite` backup to `data/local/matters/<slug>/matter.sqlite` while the server is stopped (delete any `-wal` and `-shm` files beside it first).
+- No automated restore from the JSON export; restore a matter by copying a `.sqlite` backup to `<data>/matters/<slug>/matter.sqlite` while the server is stopped (delete any `-wal` and `-shm` files beside it first).
 - A library snapshot inside a matter is not refreshed when the study library record is later re-verified.
 - No authentication; the app listens on 127.0.0.1 and is single-user.

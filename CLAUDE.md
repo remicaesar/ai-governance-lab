@@ -9,7 +9,7 @@ AI Governance Lab is the owner's personal, local-first, single-user platform for
 ## Read first, every session
 
 1. This file, then `README.md`.
-2. The learner's actual record: run `npm run journal:export` and read `progress/learning-journal/journal.generated.md` (generated from the SQLite database; git-ignored). It lists lessons, latest quiz results with missed questions, assessed vs self-rated competencies, saved written work and the open session.
+2. The learner's actual record: run `npm run journal:export` and read the `journal.generated.md` it writes (it prints the path: the data directory's `reports/`, or `progress/learning-journal/` while the data is still in the repository; generated from the SQLite database). It lists lessons, latest quiz results with missed questions, assessed vs self-rated competencies, saved written work and the open session.
 3. `docs/CURRICULUM.md` for where the learner is in the eight-week intensive; `docs/SOURCE_POLICY.md` before touching any legal content.
 
 ## Roles
@@ -60,7 +60,7 @@ Adopt the role the task calls for, and say which one you are in when it matters.
 
 ## Persistent learning workflow
 
-- The study SQLite database (`data/local/aigl.sqlite`, git-ignored) is the single source of truth for progress, attempts, written work, journal, sources and fictional compliance records; each client matter's records live only in its own file, `data/local/matters/<slug>/matter.sqlite` (see `docs/MATTERS.md`). Long-form lesson content is Markdown in `data/curriculum/`.
+- The study SQLite database (`<data>/aigl.sqlite`, where `<data>` is the data directory shown on Settings — the app-data directory, or `data/local/` until relocated) is the single source of truth for progress, attempts, written work, journal, sources and fictional compliance records; each client matter's records live only in its own file, `<data>/matters/<slug>/matter.sqlite` (see `docs/MATTERS.md`). Long-form lesson content is Markdown in `data/curriculum/`.
 - Start of session: `npm run journal:export`, read the generated journal, then ask diagnostic questions on the weakest area (missed questions, competencies below 70%).
 - During the session: the learner works in the app (quiz, written answers, notes). You tutor; you do not fill in their answers.
 - End of session: ask the learner to complete the study session in the app (journal fields: studied / struggled / next), or, if they ask you to, add a journal entry that summarises only what actually happened in the session.
@@ -89,7 +89,7 @@ Installed on this machine (checked 2026-11-01): `ai-governance-legal`, `regulato
 Plugins run in Claude Code, not inside the web app. Their outputs are drafts for attorney review. To bring output into the project:
 
 - `/ai-governance-legal:ai-inventory` → its `ai-systems.yaml` can be imported on the Compliance Lab page into the active workspace (a client matter or the study workspace; provenance recorded; no classification imported), and exported back from it.
-- `/ai-governance-legal:aia-generation`, `/privacy-legal:pia-generation` → save the reviewed Markdown under `compliance-workspace/impact-assessments/` (fictional work) or, for a client, in the plugin's matter folder or the matter's `data/local/matters/<slug>/files/` — never in the repository — and summarise it into the system's impact assessment.
+- `/ai-governance-legal:aia-generation`, `/privacy-legal:pia-generation` → save the reviewed Markdown under `compliance-workspace/impact-assessments/` (fictional work) or, for a client, in the plugin's matter folder or the matter's `<data>/matters/<slug>/files/` — never in the repository — and summarise it into the system's impact assessment.
 - `/regulatory-legal:policy-diff`, `/ai-governance-legal:reg-gap-analysis` → save under `compliance-workspace/risk-assessments/` (fictional work; client outputs as above); record any dated development through the Policy Observatory form with its official source.
 - Always keep the plugin's `[verify]` tags until the cited text has been checked.
 
@@ -105,5 +105,5 @@ Project skills live in `.claude/skills/` and are invoked through the Skill tool 
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (needs a build and Google Chrome)
 - `npm run db:setup` — apply migrations (study database and every matter file) and missing reference data (study database only)
 - `npm run journal:export` — write the learner's record for Claude Code
-- `npm run backup` — online SQLite backup of the study database into `backups/`; `-- --matter <slug>` backs up one matter
+- `npm run backup` — online SQLite backup of the study database into `<data>/backups/`; `-- --matter <slug>` backs up one matter
 - `npm run sources:check` — URL reachability report (never changes statuses)
