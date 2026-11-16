@@ -44,10 +44,15 @@ export async function linkSourceAction(_prev: ActionResult | null, fd: FormData)
   }
 }
 
-export async function setSourceReviewAction(fd: FormData) {
-  const id = Number(str(fd, "projectId"));
-  r.setSourceReviewStatus(getDb(), id, str(fd, "sourceId"), str(fd, "reviewStatus"));
-  revalidatePath(`/research/${id}`);
+export async function setSourceReviewAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "projectId"));
+    if (!r.setSourceReviewStatus(getDb(), id, str(fd, "sourceId"), str(fd, "reviewStatus"))) throw new Error("That source is not linked to this project.");
+    revalidatePath(`/research/${id}`);
+    return { ok: true, message: "Reading status saved." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function addNoteAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -61,10 +66,16 @@ export async function addNoteAction(_prev: ActionResult | null, fd: FormData): P
   }
 }
 
-export async function toggleMilestoneAction(fd: FormData) {
-  const id = Number(str(fd, "projectId"));
-  r.toggleMilestone(getDb(), Number(str(fd, "milestoneId")), str(fd, "done") === "1");
-  revalidatePath(`/research/${id}`);
+export async function toggleMilestoneAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "projectId"));
+    const done = str(fd, "done") === "1";
+    if (!r.toggleMilestone(getDb(), Number(str(fd, "milestoneId")), done)) throw new Error("Unknown milestone.");
+    revalidatePath(`/research/${id}`);
+    return { ok: true, message: done ? "Milestone done." : "Milestone reopened." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function addMilestoneAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {

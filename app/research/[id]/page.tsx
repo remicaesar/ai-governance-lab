@@ -71,14 +71,14 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                         <td><Link className="link" href={`/library/${source.id}`}>{source.title}</Link>{link.note ? <div className="text-xs text-muted">{link.note}</div> : null}</td>
                         <td className="text-xs">{link.role}</td>
                         <td>
-                          <form action={setSourceReviewAction} className="flex gap-1">
+                          <ActionForm action={setSourceReviewAction} className="flex gap-1">
                             <input type="hidden" name="projectId" value={p.id} />
                             <input type="hidden" name="sourceId" value={source.id} />
                             <select name="reviewStatus" defaultValue={link.reviewStatus} className="input py-0.5 text-xs" aria-label="Reading status">
                               <option value="to_read">to read</option><option value="read">read</option><option value="annotated">annotated</option>
                             </select>
                             <button className="btn py-0.5 text-xs" type="submit">Set</button>
-                          </form>
+                          </ActionForm>
                         </td>
                         <td><VerificationBadge status={source.verificationStatus} /></td>
                       </tr>
@@ -133,13 +133,13 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             <ul className="mb-2 space-y-1 text-sm">
               {milestones.map((m) => (
                 <li key={m.id}>
-                  <form action={toggleMilestoneAction} className="flex items-center gap-2">
+                  <ActionForm action={toggleMilestoneAction} className="flex items-center gap-2">
                     <input type="hidden" name="projectId" value={p.id} />
                     <input type="hidden" name="milestoneId" value={m.id} />
                     <input type="hidden" name="done" value={m.completedAt ? "0" : "1"} />
                     <button type="submit" className="btn px-1.5 py-0 text-xs" aria-label={m.completedAt ? `Mark not done: ${m.title}` : `Mark done: ${m.title}`}>{m.completedAt ? "✓" : "○"}</button>
                     <span className={m.completedAt ? "line-through text-muted" : ""}>{m.title}{m.dueDate ? ` (due ${m.dueDate})` : ""}</span>
-                  </form>
+                  </ActionForm>
                 </li>
               ))}
             </ul>

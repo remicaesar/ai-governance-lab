@@ -38,7 +38,7 @@ export default function JournalPage() {
               </ActionForm>
             </div>
           ) : (
-            <form action={startSessionAction} className="card flex flex-wrap gap-2">
+            <ActionForm action={startSessionAction} className="card flex flex-wrap gap-2">
               <label htmlFor="focus" className="sr-only">
                 Focus
               </label>
@@ -46,7 +46,7 @@ export default function JournalPage() {
               <button type="submit" className="btn-primary" data-testid="start-session">
                 Start session
               </button>
-            </form>
+            </ActionForm>
           )}
           <h3 className="h3 mt-6 mb-2">Session history</h3>
           {sessions.length === 0 ? (

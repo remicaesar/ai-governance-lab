@@ -1,5 +1,6 @@
 import Link from "next/link";
 import path from "node:path";
+import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { getMatterStore, resolveWorkspace } from "@/lib/db/workspace";
 import { listSystems } from "@/lib/services/compliance";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -29,13 +30,13 @@ export default async function MattersPage() {
         <div className="card flex flex-wrap items-center justify-between gap-3 text-sm">
           <span data-testid="active-workspace">{active.kind === "matter" ? `Matter: ${active.info.name} (${active.key})` : "Study workspace (fictional teaching data)"}</span>
           {active.kind === "matter" ? (
-            <form action={switchWorkspaceAction}>
+            <ActionForm action={switchWorkspaceAction}>
               <input type="hidden" name="ws" value="study" />
               <button className="btn" type="submit" data-testid="switch-to-study">Switch to the study workspace</button>
-            </form>
+            </ActionForm>
           ) : null}
         </div>
-        <p className="mt-2 text-xs text-muted">Matter files live in <code>{path.relative(process.cwd(), store.dir) || store.dir}</code> (git-ignored).</p>
+        <p className="mt-2 break-all text-xs text-muted">Matter files live in <code>{displayPath(store.dir)}</code>; backups go to <code>{displayPath(path.join(resolveDataLocation().backupsDir, "matters"))}</code>.</p>
       </Section>
       <Section title={`Matters (${matters.length})`}>
         {matters.length === 0 ? <p className="text-sm text-muted">No matters yet. Open one with the startup intake.</p> : null}
@@ -59,16 +60,16 @@ export default async function MattersPage() {
                     <Pill tone={m.status === "open" ? "ok" : "neutral"}>{m.status}</Pill>
                     {m.confidentiality === "heightened" ? <Pill tone="warn">heightened confidentiality</Pill> : null}
                     {isActive ? <Pill tone="warn">active</Pill> : (
-                      <form action={switchWorkspaceAction}>
+                      <ActionForm action={switchWorkspaceAction}>
                         <input type="hidden" name="ws" value={m.slug} />
                         <button className="btn" type="submit" data-testid={`switch-${m.slug}`}>Switch to this matter</button>
-                      </form>
+                      </ActionForm>
                     )}
-                    <form action={setMatterStatusAction}>
+                    <ActionForm action={setMatterStatusAction}>
                       <input type="hidden" name="slug" value={m.slug} />
                       <input type="hidden" name="status" value={m.status === "open" ? "closed" : "open"} />
                       <button className="btn" type="submit">{m.status === "open" ? "Close (read-only)" : "Reopen"}</button>
-                    </form>
+                    </ActionForm>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3 text-sm">
@@ -78,7 +79,7 @@ export default async function MattersPage() {
                 </div>
                 <ActionForm action={backupMatterAction} className="text-sm">
                   <input type="hidden" name="slug" value={m.slug} />
-                  <SubmitButton primary={false}>Back up to backups/matters/</SubmitButton>
+                  <SubmitButton primary={false}>Back up this matter file</SubmitButton>
                 </ActionForm>
                 <details>
                   <summary className="cursor-pointer text-sm">Edit matter details</summary>

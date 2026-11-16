@@ -4,6 +4,7 @@ import path from "node:path";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { STUDY_KEY, WS_COOKIE, getMatterStore, workspaceByKey } from "@/lib/db/workspace";
 import { assertSlug } from "@/lib/services/matters";
 import { createMatterFromIntake, type IntakeInput } from "@/lib/services/intake";
@@ -14,10 +15,14 @@ async function setActive(key: string) {
 }
 
 /** Makes a matter (or the study workspace) the active workspace for the Compliance Lab. */
-export async function switchWorkspaceAction(fd: FormData) {
-  const key = str(fd, "ws") || STUDY_KEY;
-  workspaceByKey(key); // throws for an unknown matter
-  await setActive(key);
+export async function switchWorkspaceAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const key = str(fd, "ws") || STUDY_KEY;
+    workspaceByKey(key); // throws for an unknown matter
+    await setActive(key);
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
   revalidatePath("/", "layout");
   redirect("/compliance");
 }
@@ -61,11 +66,16 @@ export async function createMatterAction(_prev: ActionResult | null, fd: FormDat
   redirect(`/compliance?ws=${slug}`);
 }
 
-export async function setMatterStatusAction(fd: FormData) {
-  const slug = assertSlug(str(fd, "slug"));
-  const status = str(fd, "status") === "closed" ? "closed" : "open";
-  getMatterStore().setStatus(slug, status);
-  revalidatePath("/", "layout");
+export async function setMatterStatusAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const slug = assertSlug(str(fd, "slug"));
+    const status = str(fd, "status") === "closed" ? "closed" : "open";
+    getMatterStore().setStatus(slug, status);
+    revalidatePath("/", "layout");
+    return { ok: true, message: status === "closed" ? `Matter "${slug}" closed (read-only).` : `Matter "${slug}" reopened.` };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function updateMatterAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -86,13 +96,13 @@ export async function updateMatterAction(_prev: ActionResult | null, fd: FormDat
   }
 }
 
-/** Writes a consistent copy of one matter file to backups/matters/ (git-ignored). */
+/** Writes a consistent copy of one matter file to the data directory's backups/matters/. */
 export async function backupMatterAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const slug = assertSlug(str(fd, "slug"));
-    const dest = path.join(process.cwd(), "backups", "matters", `${slug}-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
+    const dest = path.join(resolveDataLocation().backupsDir, "matters", `${slug}-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
     await getMatterStore().backup(slug, dest);
-    return { ok: true, message: `Backup written: ${path.relative(process.cwd(), dest)}` };
+    return { ok: true, message: `Backup written: ${displayPath(dest)}` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

@@ -9,7 +9,7 @@ type Completed = { id: number; focus: string; endedAt: string | null } | null;
 export function SessionPanel({ open, defaultFocus, lastCompleted }: { open: Session; defaultFocus: string; lastCompleted?: Completed }) {
   if (!open) {
     return (
-      <form action={startSessionAction} className="card space-y-2">
+      <ActionForm action={startSessionAction} className="card space-y-2">
         {lastCompleted?.endedAt ? (
           <p role="status" className="text-sm text-ok" data-testid="last-completed-session">
             Last session completed: {lastCompleted.focus} at {lastCompleted.endedAt.slice(0, 16).replace("T", " ")} UTC (recorded in the journal).
@@ -20,7 +20,7 @@ export function SessionPanel({ open, defaultFocus, lastCompleted }: { open: Sess
         <button type="submit" className="btn" data-testid="start-session">
           Start session: {defaultFocus}
         </button>
-      </form>
+      </ActionForm>
     );
   }
   return (
