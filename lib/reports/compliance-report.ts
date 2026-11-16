@@ -9,6 +9,8 @@
  */
 import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, type Finding, type ScreeningResult } from "@/lib/assessment/classification";
 import type { DB } from "@/lib/db/open";
+import * as s from "@/lib/db/schema";
+import { auditDetails, auditForOrganization, auditForSystem, auditRecordLabel, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
@@ -16,6 +18,9 @@ import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block,
 
 type IARow = NonNullable<ReturnType<typeof c.getImpactAssessment>>;
 type Classification = NonNullable<ReturnType<typeof c.latestClassification>>;
+
+/** Report options. `changeLog` appends the optional "Change log" annex built from the audit trail. */
+export type ReportOptions = { changeLog?: boolean };
 
 export type SystemReportData = {
   matter: MatterInfo | null;
@@ -31,9 +36,11 @@ export type SystemReportData = {
   gaps: c.Gap[];
   sources: SourceRow[];
   preparedOn: string;
+  /** Audit rows for the optional Change log annex, or null when it was not requested. */
+  changeLog: AuditRow[] | null;
 };
 
-export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10)): SystemReportData | null {
+export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10), opts: ReportOptions = {}): SystemReportData | null {
   const system = c.getSystem(db, systemId);
   if (!system) return null;
   const organization = c.getOrganization(db, system.organizationId)!;
@@ -55,7 +62,28 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     gaps: c.gapAnalysis(obligations, controls),
     sources: [...getSourcesByIds(db, obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x))).values()],
     preparedOn,
+    changeLog: opts.changeLog ? auditForSystem(db, systemId) : null,
   };
+}
+
+// ---------------------------------------------------------------- change log annex
+
+/** The Change log annex: every audited change, oldest first, printed in full. */
+export function changeLogBlocks(rows: AuditRow[]): Block[] {
+  const B: Block[] = [
+    {
+      t: "p",
+      text: "Every change recorded in this workspace's audit trail for the records in this report, oldest first, including records deleted since. Seeded example records, and records created before the audit trail existed, have no creation entry.",
+    },
+  ];
+  if (!rows.length) B.push({ t: "p", text: "No changes recorded." });
+  else
+    B.push({
+      t: "table",
+      head: ["When (UTC)", "By", "Record", "Action", "What changed"],
+      rows: rows.map((r) => [r.at.slice(0, 19).replace("T", " "), r.actor, auditRecordLabel(r), r.action, auditDetails(r)]),
+    });
+  return B;
 }
 
 // ---------------------------------------------------------------- framing
@@ -192,7 +220,7 @@ export function systemReportBody(d: SystemReportData): Block[] {
     B.push({
       t: "table",
       head: ["Control", "Purpose", "Related obligation", "Owner", "Testing method", "Evidence", "Review date", "Status"],
-      rows: d.controls.map((x) => [x.description, x.purpose, x.obligationId ? (prov.get(x.obligationId) ?? `#${x.obligationId}`) : "none", x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
+      rows: d.controls.map((x) => [x.description, x.purpose, x.obligationId ? (prov.get(x.obligationId) ?? "none (linked obligation deleted)") : "none", x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
     });
   } else B.push({ t: "p", text: "No controls recorded." });
   const controlGaps = d.gaps.filter((g) => g.controlId !== undefined);
@@ -298,21 +326,22 @@ function classificationBlocks(cls: Classification | null): Block[] {
 // ---------------------------------------------------------------- documents
 
 export function buildSystemReport(d: SystemReportData): ReportDoc {
+  const annex: Block[] = d.changeLog ? [{ t: "pagebreak" }, { t: "h", level: 2, text: "Annex — Change log" }, ...changeLogBlocks(d.changeLog)] : [];
   return {
     title: `Draft AI audit report — ${d.system.name}`,
     legend: d.matter ? CONFIDENTIALITY_LEGEND : null,
-    blocks: [...framing(d.matter, [d.organization]), ...systemReportBody(d)],
+    blocks: [...framing(d.matter, [d.organization]), ...systemReportBody(d), ...annex],
   };
 }
 
-export function systemReport(db: DB, systemId: number): ReportDoc | null {
-  const d = loadSystemReportData(db, systemId);
+export function systemReport(db: DB, systemId: number, opts: ReportOptions = {}): ReportDoc | null {
+  const d = loadSystemReportData(db, systemId, undefined, opts);
   return d ? buildSystemReport(d) : null;
 }
 
 const normKey = (o: c.ObligationRow) => `${o.sourceId ?? ""}::${o.provision.toLowerCase().replace(/\s+/g, " ").trim()}`;
 
-export function buildEngagementReport(organization: c.OrganizationRow, systems: SystemReportData[], matter: MatterInfo | null, preparedOn: string): ReportDoc {
+export function buildEngagementReport(organization: c.OrganizationRow, systems: SystemReportData[], matter: MatterInfo | null, preparedOn: string, changeLog: AuditRow[] | null = null): ReportDoc {
   const B: Block[] = [...framing(matter, [organization])];
   B.push({ t: "h", level: 2, text: "1. Scope" });
   B.push({
@@ -439,6 +468,12 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
     B.push(...shiftHeadings(systemReportBody(d), 1));
   });
 
+  if (changeLog) {
+    B.push({ t: "pagebreak" });
+    B.push({ t: "h", level: 2, text: "Annex B — Change log" });
+    B.push(...changeLogBlocks(changeLog));
+  }
+
   return {
     title: `Draft AI governance engagement report — ${organization.name}`,
     legend: matter ? CONFIDENTIALITY_LEGEND : null,
@@ -446,7 +481,7 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
   };
 }
 
-export function engagementReport(db: DB, organizationId: number): ReportDoc | null {
+export function engagementReport(db: DB, organizationId: number, opts: ReportOptions = {}): ReportDoc | null {
   const org = c.getOrganization(db, organizationId);
   if (!org) return null;
   const preparedOn = new Date().toISOString().slice(0, 10);
@@ -454,5 +489,11 @@ export function engagementReport(db: DB, organizationId: number): ReportDoc | nu
     .listSystems(db, organizationId)
     .map((x) => loadSystemReportData(db, x.id, preparedOn))
     .filter((x): x is SystemReportData => x !== null);
-  return buildEngagementReport(org, systems, getMatterInfo(db), preparedOn);
+  let changeLog: AuditRow[] | null = null;
+  if (opts.changeLog) {
+    // Every system ever recorded under the organisation, deleted ones included: the trail keeps them.
+    const everSystems = db.select({ id: s.aiSystems.id, organizationId: s.aiSystems.organizationId }).from(s.aiSystems).all();
+    changeLog = auditForOrganization(db, organizationId, everSystems.filter((x) => x.organizationId === organizationId).map((x) => x.id));
+  }
+  return buildEngagementReport(org, systems, getMatterInfo(db), preparedOn, changeLog);
 }

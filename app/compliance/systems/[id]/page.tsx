@@ -12,6 +12,7 @@ import { ExampleBadge, Pill, VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { SystemFields } from "@/components/compliance/SystemFields";
+import { ControlEditForm, DeleteRecordForm, ObligationEditForm } from "@/components/compliance/RecordForms";
 import {
   addComponentAction,
   addControlAction,
@@ -20,7 +21,6 @@ import {
   deleteComponentAction,
   deleteDependencyAction,
   saveImpactAssessmentAction,
-  updateControlAction,
   updateObligationStatusAction,
   updateSystemAction,
 } from "@/app/actions/compliance";
@@ -49,6 +49,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const controls = c.listControls(db, system.id);
   const gaps = c.gapAnalysis(obligations, controls);
   const sources = getSourcesByIds(db, obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x)));
+  const srcOptions = tab === "obligations" ? sourceOptions(db) : [];
 
   return (
     <div>
@@ -86,6 +87,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             <SystemFields orgs={c.listOrganizations(db)} value={system} />
             {ws.readOnly ? null : <SubmitButton>Save inventory record</SubmitButton>}
           </ActionForm>
+          {ws.readOnly ? null : <DeleteRecordForm ws={ws.key} entity="system" id={system.id} what="this system" />}
           {Object.keys(system.pluginData ?? {}).length ? (
             <div className="card mt-4 text-xs">
               <div className="mb-1 font-semibold">Plugin record (ai-governance-legal, unreviewed)</div>
@@ -161,6 +163,14 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             </table>
           </div>
           {obligations.length === 0 ? <p className="mt-2 text-sm text-muted">Not assessed: no obligations recorded for this system yet.</p> : null}
+          {ws.readOnly || obligations.length === 0 ? null : (
+            <>
+              <h3 className="h3 mt-8 mb-2">Edit or delete an obligation</h3>
+              <div className="space-y-2">
+                {obligations.map((o) => <ObligationEditForm key={o.id} ws={ws.key} systemId={system.id} obligation={o} sourceOptions={srcOptions} />)}
+              </div>
+            </>
+          )}
           {ws.readOnly ? null : (<>
           <h3 className="h3 mt-8 mb-2">Add an obligation</h3>
           <ActionForm action={addObligationAction} className="grid gap-2 md:grid-cols-3">
@@ -168,7 +178,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             <input type="hidden" name="systemId" value={system.id} />
             <select name="sourceId" className="input" aria-label="Legal source">
               <option value="">— no library source —</option>
-              {sourceOptions(db).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              {srcOptions.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
             <input name="provision" className="input" placeholder="Article or provision" aria-label="Provision" required />
             <input name="actor" className="input" placeholder="Applicable actor" aria-label="Actor" required />
@@ -197,28 +207,19 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         <Section title="Control register">
           <div className="space-y-3">
             {controls.map((ctl) => {
+              if (!ws.readOnly) return <ControlEditForm key={ctl.id} ws={ws.key} systemId={system.id} control={ctl} obligations={obligations} />;
               const ob = obligations.find((o) => o.id === ctl.obligationId);
               return (
-                <ActionForm key={ctl.id} action={updateControlAction} className="card grid gap-2 md:grid-cols-4">
-                  {W}
-                  <input type="hidden" name="id" value={ctl.id} />
-                  <input type="hidden" name="systemId" value={system.id} />
-                  <div className="md:col-span-4">
-                    <div className="font-medium">{ctl.description}</div>
-                    <div className="text-xs text-muted">
-                      Purpose: {ctl.purpose || "—"} · Owner: {ctl.owner || "—"} · Related obligation: {ob ? ob.provision : "none"} · Review date: {ctl.reviewDate ?? "—"}
-                    </div>
+                <div key={ctl.id} className="card" data-testid={`control-${ctl.id}`}>
+                  <div className="font-medium">{ctl.description}</div>
+                  <div className="text-xs text-muted">
+                    Status: {ctl.status} · Purpose: {ctl.purpose || "—"} · Owner: {ctl.owner || "—"} · Related obligation: {ob ? ob.provision : ctl.obligationId ? "deleted obligation" : "none"} · Review date: {ctl.reviewDate ?? "—"} · Testing: {ctl.testingMethod || "—"} · Evidence: {ctl.evidence || "—"}
                   </div>
-                  <select name="status" defaultValue={ctl.status} className="input" aria-label="Control status">
-                    {["design", "implemented", "tested", "ineffective"].map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <input name="testingMethod" defaultValue={ctl.testingMethod} className="input" placeholder="Testing method" aria-label="Testing method" />
-                  <input name="evidence" defaultValue={ctl.evidence} className="input" placeholder="Evidence" aria-label="Evidence" />
-                  <div><SubmitButton primary={false}>Update</SubmitButton></div>
-                </ActionForm>
+                </div>
               );
             })}
           </div>
+          {controls.length === 0 ? <p className="text-sm text-muted">No controls recorded for this system yet.</p> : null}
           {ws.readOnly ? null : (<>
           <h3 className="h3 mt-8 mb-2">Add a control</h3>
           <ActionForm action={addControlAction} className="grid gap-2 md:grid-cols-3">
@@ -278,6 +279,12 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             </div>
           }
         >
+          <p className="mb-3 text-sm">
+            With the optional Change log annex (every recorded edit, deletion and restore, from the audit trail):{" "}
+            <a className="link" data-testid="export-report-changelog-md" href={`/api/export/audit/${system.id}?ws=${ws.key}&format=md&changelog=1`}>Markdown</a> ·{" "}
+            <a className="link" data-testid="export-report-changelog-docx" href={`/api/export/audit/${system.id}?ws=${ws.key}&format=docx&changelog=1`}>Word</a> ·{" "}
+            <a className="link" href={`/api/export/engagement/${org.id}?ws=${ws.key}&format=docx&changelog=1`}>Engagement report (Word)</a>
+          </p>
           <pre className="card overflow-x-auto text-xs whitespace-pre-wrap" data-testid="report-preview">{auditMarkdown(db, system.id)}</pre>
         </Section>
       ) : null}

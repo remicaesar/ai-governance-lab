@@ -1,0 +1,122 @@
+/**
+ * Audit trail of the compliance records.
+ *
+ * Every service in lib/services/compliance.ts that creates, edits, deletes or
+ * restores an organisation, system, component, dependency, impact assessment,
+ * obligation or control writes one audit_log row in the same transaction as
+ * the change. The row goes into the database the change was made in, so a
+ * client matter's trail lives only in that matter's file.
+ *
+ * Screenings are not audited here: each screening is already its own
+ * immutable, timestamped row in `classifications`.
+ */
+import { asc } from "drizzle-orm";
+import type { DB } from "@/lib/db/open";
+import * as s from "@/lib/db/schema";
+import { getMatterInfo } from "@/lib/services/matters";
+
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control"] as const;
+export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
+export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
+  organization: "Organisation",
+  system: "System",
+  component: "Component",
+  dependency: "Dependency",
+  impact_assessment: "Impact assessment",
+  obligation: "Obligation",
+  control: "Control",
+};
+
+export type AuditAction = "create" | "update" | "delete" | "restore";
+export type AuditRow = typeof s.auditLog.$inferSelect;
+type Snapshot = Record<string, unknown>;
+
+/** The name recorded on audit rows: the matter's "prepared by", else "owner" (also in the study database). */
+export function auditActor(db: DB): string {
+  return getMatterInfo(db)?.preparedBy.trim() || "owner";
+}
+
+/** Bookkeeping columns that change on every save and do not count as a change. */
+const IGNORED_FIELDS = new Set(["updatedAt"]);
+
+/** Field names whose values differ between two snapshots of the same record. */
+export function changedFields(before: Snapshot | null, after: Snapshot | null): string[] {
+  const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  return [...keys].filter((k) => !IGNORED_FIELDS.has(k) && JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after?.[k] ?? null));
+}
+
+/**
+ * Runs `fn` in a transaction (a savepoint when already inside one) and hands it
+ * the transaction as a DB, so a change and its audit row commit together.
+ */
+export function inTransaction<T>(db: DB, fn: (tx: DB) => T): T {
+  return db.transaction((tx) => fn(tx as unknown as DB));
+}
+
+/** Writes one audit row. Call it inside the transaction that makes the change. */
+export function recordAudit(db: DB, entity: AuditEntity, entityId: number, action: AuditAction, before: object | null, after: object | null): AuditRow {
+  return db
+    .insert(s.auditLog)
+    .values({ entity, entityId, action, before: (before as Snapshot | null) ?? null, after: (after as Snapshot | null) ?? null, actor: auditActor(db) })
+    .returning()
+    .get();
+}
+
+/** Every audit row in this workspace, oldest first. */
+export function listAudit(db: DB): AuditRow[] {
+  return db.select().from(s.auditLog).orderBy(asc(s.auditLog.id)).all();
+}
+
+const num = (v: unknown) => (typeof v === "number" ? v : null);
+
+/** True when the audit row concerns the given system or one of its own records. */
+export function auditConcernsSystem(row: AuditRow, systemId: number): boolean {
+  if (row.entity === "system") return row.entityId === systemId;
+  if (row.entity === "organization") return false;
+  for (const snap of [row.after, row.before]) {
+    if (!snap) continue;
+    if (num(snap.systemId) === systemId) return true;
+    if (row.entity === "dependency" && num(snap.dependsOnSystemId) === systemId) return true;
+  }
+  return false;
+}
+
+/** The audit rows for one system and its records (obligations, controls, components, dependencies, impact assessment). */
+export function auditForSystem(db: DB, systemId: number): AuditRow[] {
+  return listAudit(db).filter((r) => auditConcernsSystem(r, systemId));
+}
+
+/** The audit rows for one organisation and for every system recorded under it, deleted systems included. */
+export function auditForOrganization(db: DB, organizationId: number, systemIds: number[]): AuditRow[] {
+  const ids = new Set(systemIds);
+  return listAudit(db).filter((r) => (r.entity === "organization" && r.entityId === organizationId) || [...ids].some((id) => auditConcernsSystem(r, id)));
+}
+
+/** A short human label for the record an audit row concerns, from its snapshot. */
+export function auditRecordLabel(row: AuditRow): string {
+  const snap = row.after ?? row.before ?? {};
+  const pick = (k: string) => (typeof snap[k] === "string" && (snap[k] as string).trim() ? (snap[k] as string) : "");
+  const detail = pick("provision") || pick("name") || pick("description") || "";
+  return `${AUDIT_ENTITY_LABELS[row.entity as AuditEntity] ?? row.entity} #${row.entityId}${detail ? ` (${detail})` : ""}`;
+}
+
+const show = (v: unknown) => (v === null || v === undefined || v === "" ? "(empty)" : typeof v === "string" ? v : JSON.stringify(v));
+
+/** What changed, in full (nothing is shortened): one line per changed field for an edit. */
+export function auditDetails(row: AuditRow): string {
+  switch (row.action) {
+    case "create":
+      return "Created.";
+    case "restore":
+      return "Restored.";
+    case "delete": {
+      if (!row.after) return "Removed.";
+      const reason = typeof row.after.deletedReason === "string" ? row.after.deletedReason.trim() : "";
+      return `Deleted${reason ? ` — reason: ${reason}` : ""}.`;
+    }
+    default:
+      return changedFields(row.before, row.after)
+        .map((k) => `${k}: ${show(row.before?.[k])} → ${show(row.after?.[k])}`)
+        .join("\n");
+  }
+}
