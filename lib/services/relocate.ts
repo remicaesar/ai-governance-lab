@@ -14,9 +14,9 @@
  *     if any target file already exists the run stops before copying anything;
  *   - every copy is checked with PRAGMA integrity_check.
  *
- * The only file written beside the originals is a RELOCATED.txt marker, and
- * only when the destination is the app-data directory the app looks in by
- * default; it tells the app to stop using the repository copy.
+ * The only file written beside the originals is a RELOCATED.txt marker,
+ * written once every copy has passed its check; it tells the app to stop
+ * using the repository copy.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -40,7 +40,7 @@ export type RelocateResult = {
   copied: RelocatedFile[];
   /** Directories under the matters folder that are not matters and were left alone. */
   skipped: string[];
-  /** The marker written beside the originals, or null when none was written. */
+  /** The marker written beside the originals, or null when a copy failed its check. */
   marker: string | null;
   ok: boolean;
 };
@@ -49,8 +49,6 @@ export type RelocateInput = {
   fromDbPath: string;
   fromMattersDir: string;
   toDir: string;
-  /** Write the RELOCATED.txt marker beside the original database (only when toDir is the default app-data directory). */
-  writeMarker: boolean;
   now?: Date;
 };
 
@@ -135,7 +133,7 @@ export async function relocateData(input: RelocateInput): Promise<RelocateResult
 
   const ok = copied.every((c) => c.integrity === "ok");
   let marker: string | null = null;
-  if (ok && input.writeMarker) {
+  if (ok) {
     marker = path.join(path.dirname(fromDb), RELOCATED_MARKER);
     const when = (input.now ?? new Date()).toISOString();
     fs.writeFileSync(

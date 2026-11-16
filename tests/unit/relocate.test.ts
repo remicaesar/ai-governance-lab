@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -54,7 +55,7 @@ afterEach(() => {
 describe("relocate data", () => {
   it("copies the study database and every matter, the copies pass integrity_check, and the originals are byte-identical", async () => {
     const before = snapshot(from);
-    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to, writeMarker: false });
+    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to });
 
     expect(r.ok).toBe(true);
     expect(r.copied.map((x) => [x.kind, x.slug, x.integrity])).toEqual([
@@ -64,10 +65,12 @@ describe("relocate data", () => {
     ]);
     expect(r.skipped).toEqual(["not-a-matter"]);
     expect(r.copied.find((x) => x.slug === "alpha-review")!.workingFiles).toBe(1);
-    expect(r.marker).toBeNull();
+    expect(r.marker).toBe(path.join(from, RELOCATED_MARKER));
 
-    // Nothing at the source changed or disappeared.
-    expect(snapshot(from)).toEqual(before);
+    // Nothing at the source changed or disappeared; the marker is the only addition.
+    const after = snapshot(from);
+    delete after[RELOCATED_MARKER];
+    expect(after).toEqual(before);
 
     // The copies hold the records.
     const study = new Database(path.join(to, "aigl.sqlite"), { readonly: true });
@@ -87,7 +90,7 @@ describe("relocate data", () => {
     expect(fs.statSync(path.join(from, "aigl.sqlite-wal")).size).toBeGreaterThan(0);
     const mainBefore = hash(path.join(from, "aigl.sqlite"));
     try {
-      const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to, writeMarker: false });
+      const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to });
       expect(r.ok).toBe(true);
       expect(hash(path.join(from, "aigl.sqlite"))).toBe(mainBefore);
       const copy = new Database(path.join(to, "aigl.sqlite"), { readonly: true });
@@ -98,19 +101,10 @@ describe("relocate data", () => {
     }
   });
 
-  it("writes the marker beside the originals only when asked, without touching them", async () => {
-    const before = snapshot(from);
-    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to, writeMarker: true });
-    expect(r.marker).toBe(path.join(from, RELOCATED_MARKER));
-    const after = snapshot(from);
-    delete after[RELOCATED_MARKER];
-    expect(after).toEqual(before);
-  });
-
   it("refuses to overwrite anything at the destination and copies nothing in that case", async () => {
     fs.mkdirSync(path.join(to, "matters", "beta-review"), { recursive: true });
     fs.writeFileSync(path.join(to, "matters", "beta-review", "matter.sqlite"), "existing");
-    await expect(relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to, writeMarker: true })).rejects.toThrow(/Refusing to overwrite/);
+    await expect(relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to })).rejects.toThrow(/Refusing to overwrite/);
     expect(fs.existsSync(path.join(to, "aigl.sqlite"))).toBe(false);
     expect(fs.existsSync(path.join(to, "matters", "alpha-review"))).toBe(false);
     expect(fs.readFileSync(path.join(to, "matters", "beta-review", "matter.sqlite"), "utf8")).toBe("existing");
@@ -118,7 +112,49 @@ describe("relocate data", () => {
   });
 
   it("refuses when there is no study database, or when the destination is the source", async () => {
-    await expect(relocateData({ fromDbPath: path.join(tmp, "missing.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to, writeMarker: false })).rejects.toThrow(/No study database/);
-    await expect(relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: from, writeMarker: false })).rejects.toThrow(/already is/);
+    await expect(relocateData({ fromDbPath: path.join(tmp, "missing.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to })).rejects.toThrow(/No study database/);
+    await expect(relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: from })).rejects.toThrow(/already is/);
+  });
+});
+
+describe("npm run data:relocate", () => {
+  const root = path.resolve(__dirname, "..", "..");
+  function run(env: Record<string, string>) {
+    const home = path.join(tmp, "home");
+    fs.mkdirSync(home, { recursive: true });
+    const childEnv: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_DATA_HOME: path.join(home, "xdg") };
+    for (const k of Object.keys(childEnv)) if (k.startsWith("AIGL_")) delete childEnv[k];
+    return spawnSync(path.join(root, "node_modules", ".bin", "tsx"), ["--tsconfig", path.join(root, "tsconfig.json"), path.join(root, "scripts", "relocate-data.ts")], {
+      cwd: path.join(tmp, "repo"),
+      env: { ...childEnv, ...env },
+      encoding: "utf8",
+    });
+  }
+
+  it("refuses, copies nothing and writes no marker when AIGL_DB_PATH picks the repository database", () => {
+    const before = snapshot(from);
+    const r = run({ AIGL_DB_PATH: "./data/local/aigl.sqlite" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/AIGL_DB_PATH/);
+    expect(snapshot(from)).toEqual(before);
+    expect(fs.existsSync(path.join(tmp, "home", "Library"))).toBe(false);
+    expect(fs.existsSync(path.join(tmp, "home", "xdg"))).toBe(false);
+  });
+
+  it("refuses when AIGL_MATTERS_DIR would keep winning after relocation", () => {
+    const before = snapshot(from);
+    const r = run({ AIGL_MATTERS_DIR: "./data/local/matters" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/AIGL_MATTERS_DIR/);
+    expect(snapshot(from)).toEqual(before);
+  });
+
+  it("relocates a repository database chosen by default into the app-data directory and writes the marker", () => {
+    const r = run({});
+    expect(r.status, r.stderr).toBe(0);
+    expect(fs.existsSync(path.join(from, RELOCATED_MARKER))).toBe(true);
+    const appData = process.platform === "darwin" ? path.join(tmp, "home", "Library", "Application Support", "ai-governance-lab") : path.join(tmp, "home", "xdg", "ai-governance-lab");
+    expect(fs.existsSync(path.join(appData, "aigl.sqlite"))).toBe(true);
+    expect(fs.existsSync(path.join(appData, "matters", "beta-review", "matter.sqlite"))).toBe(true);
   });
 });

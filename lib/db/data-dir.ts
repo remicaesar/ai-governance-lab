@@ -51,7 +51,7 @@ export type DataLocation = {
   legacyDbPath: string;
   /** True when the database in use is the one inside the repository folder (show the relocate notice). */
   usingRepositoryData: boolean;
-  /** True when a database still exists inside the repository folder but is no longer the one in use. */
+  /** True when the repository database was relocated (RELOCATED.txt beside it), still exists and is not the one in use. */
   staleRepositoryCopy: boolean;
 };
 
@@ -88,6 +88,7 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
   const appDataDir = defaultAppDataDir({ env, home: input.home, platform: input.platform });
   const legacyDbPath = repositoryDbPath(cwd);
   const explicitDataDir = env.AIGL_DATA_DIR ? path.resolve(cwd, env.AIGL_DATA_DIR) : null;
+  const relocated = exists(path.join(path.dirname(legacyDbPath), RELOCATED_MARKER));
 
   let source: DataLocationSource;
   let dbPath: string;
@@ -97,7 +98,7 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
   } else if (explicitDataDir) {
     source = "AIGL_DATA_DIR";
     dbPath = path.join(explicitDataDir, DB_FILE_NAME);
-  } else if (exists(legacyDbPath) && !exists(path.join(path.dirname(legacyDbPath), RELOCATED_MARKER))) {
+  } else if (exists(legacyDbPath) && !relocated) {
     source = "repository";
     dbPath = legacyDbPath;
   } else {
@@ -119,7 +120,7 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
     appDataDir,
     legacyDbPath,
     usingRepositoryData,
-    staleRepositoryCopy: !usingRepositoryData && exists(legacyDbPath),
+    staleRepositoryCopy: !usingRepositoryData && relocated && exists(legacyDbPath),
   };
 }
 

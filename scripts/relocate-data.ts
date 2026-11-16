@@ -1,32 +1,44 @@
 /**
- * npm run data:relocate [-- --to <dir>]
+ * npm run data:relocate
  *
  * Copies the study database and every client-matter file out of the
- * repository folder (data/local/) into the app-data directory, or into
- * <dir>. Online backup, then PRAGMA integrity_check on every copy, then a
- * summary. It never deletes or changes the originals and never overwrites
- * anything at the destination. Run it yourself, ideally with the server
- * stopped so that no write lands after the copy.
+ * repository folder (data/local/) into the app-data directory. Online backup,
+ * then PRAGMA integrity_check on every copy, then a summary and a
+ * RELOCATED.txt marker beside the originals so the app switches to the copy.
+ * It never deletes or changes the originals and never overwrites anything at
+ * the destination. Run it yourself, ideally with the server stopped so that
+ * no write lands after the copy.
  */
 import path from "node:path";
 import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { relocateData } from "@/lib/services/relocate";
 
-function arg(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  return i === -1 ? undefined : process.argv[i + 1];
+function refuse(message: string): never {
+  console.error(message);
+  process.exit(1);
 }
 
 async function main() {
   const loc = resolveDataLocation();
-  if (!loc.usingRepositoryData) {
+  if (loc.source !== "repository") {
+    if (loc.usingRepositoryData) {
+      refuse(
+        `The app uses ${displayPath(loc.dbPath)} because ${loc.source} points at it, so relocating would not switch the app. ` +
+          `Remove ${loc.source} from your shell and .env.local, then run this command again. Nothing was copied.`,
+      );
+    }
     console.log(`Nothing to relocate: the app uses ${displayPath(loc.dbPath)} (chosen by ${loc.source}), not the repository folder.`);
     return;
   }
-  const to = path.resolve(arg("--to") ?? loc.appDataDir);
-  const toIsDefault = to === path.resolve(loc.appDataDir);
+  if (process.env.AIGL_MATTERS_DIR) {
+    refuse(
+      `AIGL_MATTERS_DIR is set, so the app would keep using ${displayPath(loc.mattersDir)} after relocation. ` +
+        `Remove AIGL_MATTERS_DIR from your shell and .env.local, then run this command again. Nothing was copied.`,
+    );
+  }
+  const to = loc.appDataDir;
   console.log(`Copying ${displayPath(loc.dbPath)} and the matters in ${displayPath(loc.mattersDir)} to ${displayPath(to)} …`);
-  const r = await relocateData({ fromDbPath: loc.dbPath, fromMattersDir: loc.mattersDir, toDir: to, writeMarker: toIsDefault });
+  const r = await relocateData({ fromDbPath: loc.dbPath, fromMattersDir: loc.mattersDir, toDir: to });
 
   for (const c of r.copied) {
     const label = c.kind === "study" ? "study database" : `matter ${c.slug}`;
@@ -35,15 +47,11 @@ async function main() {
   }
   if (r.skipped.length) console.log(`  left alone (not matter folders): ${r.skipped.join(", ")}`);
   console.log("The originals were not changed or deleted. Earlier backups in backups/ were not copied.");
-  if (!r.ok) {
+  if (!r.ok || !r.marker) {
     console.error("At least one copy failed its integrity check. The app keeps using the repository folder; investigate before retrying.");
     process.exit(1);
   }
-  if (r.marker) {
-    console.log(`Wrote ${displayPath(r.marker)}: restart the app and it will use ${displayPath(to)}.`);
-  } else {
-    console.log(`To use the copy, set AIGL_DATA_DIR=${to} in your shell (the npm scripts read it from there) and in .env.local (the app reads it from there), then restart the app.`);
-  }
+  console.log(`Wrote ${displayPath(r.marker)}: restart the app and it will use ${displayPath(to)}.`);
   console.log(`Once you have checked the copy, you may delete ${displayPath(path.dirname(loc.dbPath))} yourself; this command never does.`);
 }
 

@@ -106,8 +106,18 @@ describe("data location", () => {
       backupsDir: path.join(dataDir, "backups"),
       reportsDir: path.join(dataDir, "reports"),
       usingRepositoryData: false,
-      staleRepositoryCopy: true,
+      staleRepositoryCopy: false,
     });
+  });
+
+  it("describes a repository database as a leftover copy only once it has been relocated", () => {
+    const legacy = repoDb();
+    const elsewhere = { AIGL_DATA_DIR: path.join(tmp, "elsewhere") };
+    expect(resolveDataLocation({ env: elsewhere, cwd: repo, home, platform: "darwin" }).staleRepositoryCopy).toBe(false);
+    expect(resolveDataLocation({ env: { AIGL_DB_PATH: path.join(tmp, "scratch.sqlite") }, cwd: repo, home, platform: "darwin" }).staleRepositoryCopy).toBe(false);
+
+    fs.writeFileSync(path.join(path.dirname(legacy), RELOCATED_MARKER), "relocated");
+    expect(resolveDataLocation({ env: elsewhere, cwd: repo, home, platform: "darwin" }).staleRepositoryCopy).toBe(true);
   });
 
   it("displays paths relative to the checkout, with ~ for the home directory, else absolute", () => {
