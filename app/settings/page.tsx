@@ -1,11 +1,11 @@
-import path from "node:path";
 import fs from "node:fs";
 import { getDb } from "@/lib/db";
-import { resolveDbPath } from "@/lib/db/open";
+import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import * as s from "@/lib/db/schema";
 import { getModelService } from "@/lib/services/llm";
 import { VERIFICATION_DEFINITIONS, VERIFICATION_STATUSES, VERIFICATION_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { DataLocationNotice } from "@/components/layout/DataLocationNotice";
 import { VerificationBadge, Pill } from "@/components/ui/Badges";
 import { sql } from "drizzle-orm";
 
@@ -18,20 +18,33 @@ const PLUGINS = [
   { name: "law-student", status: "not installed", use: "Socratic drilling, IRAC practice and study plans. Install only with your approval: in Claude Code run /plugin install law-student@claude-for-legal (marketplace already added), then restart Claude Code." },
 ];
 
+const LOCATION_SOURCE = {
+  AIGL_DB_PATH: "the AIGL_DB_PATH environment variable",
+  AIGL_DATA_DIR: "the AIGL_DATA_DIR environment variable",
+  "app-data": "the default app-data directory",
+  repository: "an existing database inside the repository folder (see the notice above)",
+} as const;
+
 export default function SettingsPage() {
   const db = getDb();
-  const file = resolveDbPath();
-  const size = fs.existsSync(file) ? fs.statSync(file).size : 0;
+  const loc = resolveDataLocation();
+  const file = loc.dbPath;
+  const size = fs.existsSync(/* turbopackIgnore: true */ file) ? fs.statSync(/* turbopackIgnore: true */ file).size : 0;
   const seed = db.select().from(s.meta).all();
   const migrations = db.all<{ id: number; hash: string; created_at: number }>(sql`select id, hash, created_at from __drizzle_migrations order by id`);
   const model = getModelService().status();
   return (
     <div>
       <PageHeader title="Settings, data and policies" subtitle="Where your data lives, how to back it up, what leaves this machine (nothing, in this release), and how the legal plugins fit in." />
+      <DataLocationNotice loc={loc} />
       <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Local data">
           <dl className="grid grid-cols-[10rem_1fr] gap-1 text-sm">
-            <dt className="text-muted">Database file</dt><dd className="break-all font-mono text-xs">{path.relative(process.cwd(), file) || file}</dd>
+            <dt className="text-muted">Database file</dt><dd className="break-all font-mono text-xs" data-testid="db-path">{displayPath(file)}</dd>
+            <dt className="text-muted">Chosen by</dt><dd>{LOCATION_SOURCE[loc.source]}</dd>
+            <dt className="text-muted">Client matters</dt><dd className="break-all font-mono text-xs">{displayPath(loc.mattersDir)}</dd>
+            <dt className="text-muted">Backups</dt><dd className="break-all font-mono text-xs">{displayPath(loc.backupsDir)}</dd>
+            <dt className="text-muted">Generated reports</dt><dd className="break-all font-mono text-xs">{displayPath(loc.reportsDir)}</dd>
             <dt className="text-muted">Size</dt><dd>{(size / 1024).toFixed(0)} KB</dd>
             <dt className="text-muted">Migrations applied</dt><dd>{migrations.length}</dd>
             <dt className="text-muted">Reference seed</dt><dd>{seed.map((m) => `${m.key}=${m.value}`).join(", ") || "—"}</dd>
@@ -39,7 +52,7 @@ export default function SettingsPage() {
           <h3 className="h3 mt-4 mb-1">Backup and export</h3>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li><a className="link" href="/api/export/backup">Download a full JSON backup of the study database</a> (every table; client matters are not in it).</li>
-            <li>Or run <code>npm run backup</code> to copy the study SQLite file to <code>backups/</code> (git-ignored) using SQLite&apos;s online backup.</li>
+            <li>Or run <code>npm run backup</code> to copy the study SQLite file to <code>{displayPath(loc.backupsDir)}</code> using SQLite&apos;s online backup.</li>
             <li>Client matters are separate files: back up, export or delete each one on the <a className="link" href="/matters">Client matters</a> page, or run <code>npm run backup -- --matter &lt;slug&gt;</code>.</li>
             <li>
               <a className="link" href="/api/export/library">Library (JSON)</a> ·{" "}

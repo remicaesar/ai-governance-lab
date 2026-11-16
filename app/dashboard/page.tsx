@@ -5,9 +5,12 @@ import { dashboardData, listQuizAttempts } from "@/lib/services/progress";
 import { latestAttemptPerQuiz } from "@/lib/assessment/competency";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { DataLocationNotice } from "@/components/layout/DataLocationNotice";
+import { resolveDataLocation } from "@/lib/db/data-dir";
 import { Pill } from "@/components/ui/Badges";
 import { CompetencyBars } from "@/components/visualizations/CompetencyBars";
 import { startSessionAction } from "@/app/actions/learning";
+import { ActionForm } from "@/components/ui/ActionForm";
 
 export const metadata = { title: "Dashboard" };
 
@@ -36,7 +39,7 @@ export default function DashboardPage() {
               Session open: {d.openSession.focus} — complete it
             </Link>
           ) : (
-            <form action={startSessionAction} className="flex gap-2">
+            <ActionForm action={startSessionAction} className="flex gap-2">
               <label htmlFor="focus" className="sr-only">
                 Session focus
               </label>
@@ -44,10 +47,11 @@ export default function DashboardPage() {
               <button className="btn-primary" type="submit">
                 Start study session
               </button>
-            </form>
+            </ActionForm>
           )
         }
       />
+      <DataLocationNotice loc={resolveDataLocation()} />
 
       <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Lessons completed" value={`${d.totals.lessonsCompleted}`} hint={`${d.totals.lessonsStarted} started`} />

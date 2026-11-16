@@ -3,13 +3,17 @@ import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3"
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveDataLocation } from "./data-dir";
 import * as schema from "./schema";
 import { seedReferenceData } from "./seed";
 
 export type DB = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
+export { resolveDataLocation, displayPath, type DataLocation } from "./data-dir";
+
+/** The study database file (see lib/db/data-dir.ts for the resolution order). */
 export function resolveDbPath(): string {
-  return process.env.AIGL_DB_PATH ?? path.join(process.cwd(), "data", "local", "aigl.sqlite");
+  return resolveDataLocation().dbPath;
 }
 
 /**
@@ -18,7 +22,7 @@ export function resolveDbPath(): string {
  * so a test or alternative study database never touches the real matters.
  */
 export function resolveMattersDir(): string {
-  return process.env.AIGL_MATTERS_DIR ?? path.join(path.dirname(path.resolve(resolveDbPath())), "matters");
+  return resolveDataLocation().mattersDir;
 }
 
 export function migrationsFolder(): string {
@@ -32,7 +36,7 @@ export function migrationsFolder(): string {
  * Pass ":memory:" for tests.
  */
 export function openDatabase(file: string, opts: { seed?: boolean } = {}): DB {
-  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (file !== ":memory:") fs.mkdirSync(/* turbopackIgnore: true */ path.dirname(file), { recursive: true });
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");

@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/db-setup.ts",
     "backup": "tsx scripts/backup.ts",
+    "data:relocate": "tsx scripts/relocate-data.ts",
     "journal:export": "tsx scripts/journal-export.ts",
     "sources:check": "tsx scripts/check-source-urls.ts",
     "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts"
