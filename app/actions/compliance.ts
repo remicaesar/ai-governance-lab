@@ -278,7 +278,7 @@ export async function importPluginInventoryAction(_prev: ActionResult | null, fd
     revalidatePath("/compliance");
     return {
       ok: true,
-      message: `Imported ${r.created.length} system(s) into ${ws.kind === "matter" ? `matter "${ws.key}"` : "the study workspace"} with provenance${r.skipped.length ? `; skipped ${r.skipped.length} already imported (${r.skipped.join(", ")})` : ""}. Review each record; no classification was imported.`,
+      message: c.pluginImportMessage(r, ws.kind === "matter" ? `matter "${ws.key}"` : "the study workspace"),
     };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };

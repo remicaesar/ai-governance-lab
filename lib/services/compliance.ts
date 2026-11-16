@@ -745,7 +745,16 @@ function normaliseAutonomy(v: string): (typeof AUTONOMY_LEVELS)[number] | "" {
   return (AUTONOMY_LEVELS as readonly string[]).includes(t) ? (t as (typeof AUTONOMY_LEVELS)[number]) : "";
 }
 
-export type PluginImportResult = { created: number[]; skipped: string[] };
+/** `skipped`: plugin ids already imported and visible; `skippedDeleted`: plugin ids whose imported system is deleted (restore it from Deleted records). */
+export type PluginImportResult = { created: number[]; skipped: string[]; skippedDeleted: string[] };
+
+export function pluginImportMessage(r: PluginImportResult, target: string): string {
+  const skipped = r.skipped.length ? `; skipped ${r.skipped.length} already imported (${r.skipped.join(", ")})` : "";
+  const deleted = r.skippedDeleted.length
+    ? `; skipped ${r.skippedDeleted.length} whose system was deleted (${r.skippedDeleted.join(", ")}): restore it from Deleted records on the Compliance Lab page instead of importing it again`
+    : "";
+  return `Imported ${r.created.length} system(s) into ${target} with provenance${skipped}${deleted}. Review each record; no classification was imported.`;
+}
 
 export function importPluginInventory(db: DB, yamlText: string, organizationId: number, fileLabel: string): PluginImportResult {
   if (Buffer.byteLength(yamlText, "utf8") > 500_000) throw new Error("File exceeds the 500 KB limit.");
@@ -753,14 +762,18 @@ export function importPluginInventory(db: DB, yamlText: string, organizationId: 
   const parsed = z.object({ systems: z.array(pluginSystemSchema).max(500) }).parse(data);
   if (!getOrganization(db, organizationId)) throw new Error("Unknown organisation.");
   const stages = ["planned", "in_development", "in_production", "deprecated"] as const;
-  // Deleted systems count too: a record that was imported and then deleted is restored, not imported twice.
-  const existingIds = new Set(db.select().from(s.aiSystems).all().map((x) => x.pluginData?.id).filter((x): x is string => typeof x === "string"));
+  // Deleted systems count too: a record imported and then deleted is skipped, not imported twice; the user restores it from Deleted records.
+  const existing = new Map<string, boolean>();
+  for (const x of db.select().from(s.aiSystems).all()) {
+    const pid = x.pluginData?.id;
+    if (typeof pid === "string") existing.set(pid, (existing.get(pid) ?? false) || isRecordVisible(db, "system", x.id));
+  }
   const today = new Date().toISOString().slice(0, 10);
-  const result: PluginImportResult = { created: [], skipped: [] };
+  const result: PluginImportResult = { created: [], skipped: [], skippedDeleted: [] };
   db.transaction((tx) => {
     for (const p of parsed.systems) {
-      if (p.id && existingIds.has(p.id)) {
-        result.skipped.push(p.id);
+      if (p.id && existing.has(p.id)) {
+        (existing.get(p.id) ? result.skipped : result.skippedDeleted).push(p.id);
         continue;
       }
       const lifecycleStage = (stages as readonly string[]).includes(p.status) ? (p.status as (typeof stages)[number]) : "planned";
