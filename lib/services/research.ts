@@ -72,12 +72,13 @@ export function linkSource(db: DB, projectId: number, sourceId: string, role: st
   db.insert(s.researchProjectSources).values({ projectId, sourceId, role, note }).onConflictDoNothing().run();
 }
 
-export function setSourceReviewStatus(db: DB, projectId: number, sourceId: string, reviewStatus: string) {
+/** Returns the number of rows updated (0 when the source is not linked to the project). */
+export function setSourceReviewStatus(db: DB, projectId: number, sourceId: string, reviewStatus: string): number {
   if (!["to_read", "read", "annotated"].includes(reviewStatus)) throw new Error("Invalid status.");
-  db.update(s.researchProjectSources)
+  return db.update(s.researchProjectSources)
     .set({ reviewStatus })
     .where(and(eq(s.researchProjectSources.projectId, projectId), eq(s.researchProjectSources.sourceId, sourceId)))
-    .run();
+    .run().changes;
 }
 
 export function listNotes(db: DB, projectId: number) {
@@ -91,8 +92,9 @@ export function addNote(db: DB, projectId: number, body: string) {
 export function listMilestones(db: DB, projectId: number) {
   return db.select().from(s.researchMilestones).where(eq(s.researchMilestones.projectId, projectId)).orderBy(s.researchMilestones.id).all();
 }
-export function toggleMilestone(db: DB, id: number, done: boolean) {
-  db.update(s.researchMilestones).set({ completedAt: done ? new Date().toISOString() : null }).where(eq(s.researchMilestones.id, id)).run();
+/** Returns the number of rows updated (0 for an unknown milestone). */
+export function toggleMilestone(db: DB, id: number, done: boolean): number {
+  return db.update(s.researchMilestones).set({ completedAt: done ? new Date().toISOString() : null }).where(eq(s.researchMilestones.id, id)).run().changes;
 }
 export function addMilestone(db: DB, projectId: number, title: string, dueDate: string | null) {
   if (!title.trim()) throw new Error("Milestone title is required.");

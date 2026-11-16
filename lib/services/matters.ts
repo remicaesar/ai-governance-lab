@@ -129,7 +129,8 @@ export class MatterStore {
   sizeOf(slug: string): number {
     const p = this.paths(slug);
     let total = 0;
-    for (const f of [p.db, `${p.db}-wal`, `${p.db}-shm`]) if (fs.existsSync(f)) total += fs.statSync(f).size;
+    // The matters directory is user data, chosen at run time: keep it out of build tracing.
+    for (const f of [p.db, `${p.db}-wal`, `${p.db}-shm`]) if (fs.existsSync(/* turbopackIgnore: true */ f)) total += fs.statSync(/* turbopackIgnore: true */ f).size;
     return total;
   }
 

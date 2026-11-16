@@ -68,11 +68,16 @@ export async function addComponentAction(_prev: ActionResult | null, fd: FormDat
   }
 }
 
-export async function deleteComponentAction(fd: FormData) {
-  const ws = workspaceFromForm(fd);
-  const systemId = Number(str(fd, "systemId"));
-  c.deleteComponent(ws.db, systemId, Number(str(fd, "id")));
-  revalidatePath(`/compliance/systems/${systemId}`);
+export async function deleteComponentAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    const systemId = Number(str(fd, "systemId"));
+    if (!c.deleteComponent(ws.db, systemId, Number(str(fd, "id")))) throw new Error("Unknown component; it may already have been removed.");
+    revalidatePath(`/compliance/systems/${systemId}`);
+    return { ok: true, message: "Component removed." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function addDependencyAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -87,11 +92,16 @@ export async function addDependencyAction(_prev: ActionResult | null, fd: FormDa
   }
 }
 
-export async function deleteDependencyAction(fd: FormData) {
-  const ws = workspaceFromForm(fd);
-  const systemId = Number(str(fd, "systemId"));
-  c.deleteDependency(ws.db, systemId, Number(str(fd, "id")));
-  revalidatePath(`/compliance/systems/${systemId}`);
+export async function deleteDependencyAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    const systemId = Number(str(fd, "systemId"));
+    if (!c.deleteDependency(ws.db, systemId, Number(str(fd, "id")))) throw new Error("Unknown dependency; it may already have been removed.");
+    revalidatePath(`/compliance/systems/${systemId}`);
+    return { ok: true, message: "Dependency removed." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function saveClassificationAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -144,15 +154,20 @@ export async function addObligationAction(_prev: ActionResult | null, fd: FormDa
   }
 }
 
-export async function updateObligationStatusAction(fd: FormData) {
-  const ws = workspaceFromForm(fd);
-  const systemId = Number(str(fd, "systemId"));
-  const status = str(fd, "implementationStatus");
-  if (!["not_started", "in_progress", "implemented", "not_applicable", "unclear"].includes(status)) return;
-  const ob = c.listObligations(ws.db, systemId).find((o) => o.id === Number(str(fd, "id")));
-  if (!ob) return;
-  c.updateObligationStatus(ws.db, ob.id, status);
-  revalidatePath(`/compliance/systems/${systemId}`);
+export async function updateObligationStatusAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    const systemId = Number(str(fd, "systemId"));
+    const status = str(fd, "implementationStatus");
+    if (!["not_started", "in_progress", "implemented", "not_applicable", "unclear"].includes(status)) throw new Error("Invalid implementation status.");
+    const ob = c.listObligations(ws.db, systemId).find((o) => o.id === Number(str(fd, "id")));
+    if (!ob) throw new Error("Unknown obligation.");
+    c.updateObligationStatus(ws.db, ob.id, status);
+    revalidatePath(`/compliance/systems/${systemId}`);
+    return { ok: true, message: `Status set to ${status}.` };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function addControlAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {

@@ -166,8 +166,9 @@ export function saveFeedback(
     .run();
 }
 
-export function setInPortfolio(db: DB, id: number, inPortfolio: boolean) {
-  db.update(s.writtenWork).set({ inPortfolio }).where(eq(s.writtenWork.id, id)).run();
+/** Returns the number of rows updated (0 for an unknown piece of written work). */
+export function setInPortfolio(db: DB, id: number, inPortfolio: boolean): number {
+  return db.update(s.writtenWork).set({ inPortfolio }).where(eq(s.writtenWork.id, id)).run().changes;
 }
 
 // ---------------------------------------------------------------- sessions & journal

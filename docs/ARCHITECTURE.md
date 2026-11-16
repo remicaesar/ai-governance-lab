@@ -6,8 +6,8 @@ A single Next.js 16 (App Router) application with local SQLite databases: one st
 
 ```
 Browser ──HTTP (127.0.0.1)──> Next.js server
-                                ├─ Server Components  → lib/services/* → Drizzle → SQLite (data/local/aigl.sqlite,
-                                │                       or data/local/matters/<slug>/matter.sqlite for a matter)
+                                ├─ Server Components  → lib/services/* → Drizzle → SQLite (<data>/aigl.sqlite,
+                                │                       or <data>/matters/<slug>/matter.sqlite for a matter)
                                 ├─ Server Actions      (app/actions/*)  → validate (Zod) → lib/services/* → SQLite
                                 ├─ Route handlers      (app/api/export/*, app/api/matters/*) → Markdown / Word / JSON / SQLite downloads
                                 └─ Content loaders     (lib/content/*)  → data/curriculum, data/case-studies (files)
@@ -17,7 +17,7 @@ Browser ──HTTP (127.0.0.1)──> Next.js server
 
 | Concern | Choice | Version |
 |---|---|---|
-| Framework | Next.js (App Router, Turbopack) | 16.4.3 |
+| Framework | Next.js (App Router, Turbopack) | 16.4.5 |
 | UI | React, Tailwind CSS v4 | 19.3.0, 4.3.x |
 | Language | TypeScript (strict) | 5.9.x |
 | Database | SQLite via better-sqlite3 | better-sqlite3 13.0.3 (SQLite 3.53.4) |
@@ -38,6 +38,26 @@ Browser ──HTTP (127.0.0.1)──> Next.js server
 - **Artifacts/tools**: `artifact_specs`, `act_article_notes`; `meta` for seed version.
 
 Migrations live in `drizzle/` and run automatically when a database is opened (`lib/db/open.ts`) — the study database and every matter file share one schema. The reference seed (`lib/db/seed.ts`) inserts missing records only, and only into the study database.
+
+## Data locations
+
+`lib/db/data-dir.ts` decides where the user's data lives; nothing there creates or moves files. `<data>` is chosen in this order:
+
+1. `AIGL_DB_PATH` — an explicit study database file (`<data>` is its folder);
+2. `AIGL_DATA_DIR` — an explicit data directory;
+3. `<repo>/data/local/` — only if `aigl.sqlite` already exists there and has not been relocated (installations from before the app-data directory). It stays in use, with a notice on Settings and the dashboard, until the user runs `npm run data:relocate`;
+4. the app-data directory: `~/Library/Application Support/ai-governance-lab` on macOS, `$XDG_DATA_HOME/ai-governance-lab` (default `~/.local/share/ai-governance-lab`) elsewhere.
+
+| What | Where |
+|---|---|
+| Study database | `<data>/aigl.sqlite` |
+| Client matters | `<data>/matters/<slug>/` (`AIGL_MATTERS_DIR` wins) |
+| Backups (`npm run backup`, the matter backup button) | `<data>/backups/` (`<repo>/backups/` while the repository folder is in use) |
+| Generated reports (`npm run journal:export`) | `<data>/reports/` (`<repo>/progress/learning-journal/` while the repository folder is in use) |
+
+`npm run data:relocate` (`scripts/relocate-data.ts`, `lib/services/relocate.ts`) copies the study database and every matter to the app-data directory: a byte copy of a cleanly closed file, or SQLite's online backup while a `-wal` file is present; `PRAGMA integrity_check` on every copy; a printed summary. It refuses to overwrite anything at the destination, never deletes or changes the originals, and writes `RELOCATED.txt` beside the originals so the app switches to the copy. It runs only when the repository database was chosen by default: if `AIGL_DB_PATH`, `AIGL_DATA_DIR` or `AIGL_MATTERS_DIR` is set, in the shell or in the checkout's `.env` files (read with `@next/env`, as Next reads them), it refuses and asks for the variable to be removed first, since the variable would keep winning after the copy. Once relocated, Settings and the dashboard note that the old folder remains; deleting it is left to the user.
+
+Runtime data paths are excluded from Turbopack's output tracing (`/* turbopackIgnore: true */` on the dynamic file-system calls), so `next build` does not trace the whole project.
 
 ## Workspaces
 
@@ -62,7 +82,7 @@ Migrations live in `drizzle/` and run automatically when a database is opened (`
 - Uploads: library JSON ≤ 1 MB (`.json` only), plugin inventory YAML ≤ 500 KB (`.yaml/.yml`, alias count limited). Parsed as data only; nothing is executed. Imported sources are forced to UNVERIFIED with provenance.
 - Markdown is rendered with react-markdown without raw HTML.
 - No external requests from the server at runtime. `scripts/check-source-urls.ts` makes outbound requests only when you run it.
-- `.env*` (except `.env.example`), databases (including `data/local/matters/`), backups and generated exports are git-ignored.
+- By default the user's data lives outside the code checkout (see "Data locations"), so a checkout in a synced folder does not sync client files. `.env*` (except `.env.example`), databases (including a legacy `data/local/`), backups and generated exports are git-ignored.
 
 ## What leaves the machine
 
@@ -70,5 +90,7 @@ Nothing, in this release. `lib/services/llm.ts` defines a model-service interfac
 
 ## Testing
 
-- Unit (`tests/unit`, Vitest): pure logic and services against in-memory SQLite, a file-backed reopen test for persistence, matter isolation (a record in one matter is invisible in another; backup, export and delete of one matter leave the others byte-identical), report completeness (every recorded field appears untruncated in Markdown and in the Word XML), the intake and the plugin round trip.
-- End-to-end (`tests/e2e`, Playwright): starts `next start` on port 3100 with a throwaway database in `tests/.tmp/`, runs the first user journey, restarts the server and re-checks persisted state, sweeps core routes, and runs a matter journey (intake → screening → obligation → control → Markdown and Word reports → isolation from the study workspace → delete) with matters under `tests/.tmp/matters/`.
+- Unit (`tests/unit`, Vitest): pure logic and services against in-memory SQLite, a file-backed reopen test for persistence, matter isolation (a record in one matter is invisible in another; backup, export and delete of one matter leave the others byte-identical), report completeness (every recorded field appears untruncated in Markdown and in the Word XML), the intake and the plugin round trip, data-location resolution, and relocation (copies pass `integrity_check`; originals stay byte-identical).
+- Server actions (`tests/unit/actions`, Vitest): `harness.ts` calls actions with the `FormData` a real form sends, against databases in a temporary directory, with `next/cache`, `next/headers` and `next/navigation` replaced by stand-ins. Every new form should get a test here or in e2e that submits its real field names.
+- End-to-end (`tests/e2e`, Playwright): starts `next start` on port 3100 (or `AIGL_E2E_PORT`) with a throwaway database in `tests/.tmp/`, runs the first user journey, restarts the server and re-checks persisted state, sweeps core routes, runs a matter journey (intake → screening → obligation → control → Markdown and Word reports → isolation from the study workspace → delete) with matters under `tests/.tmp/matters/`, and checks that switching systems in the screening wizard never carries one system's answers to another.
+- CI (`.github/workflows/ci.yml`, Node 22 on `ubuntu-latest`): `npm ci`, type check, lint, unit tests, build and e2e (the runner's Google Chrome) on every pull request and on `main`. All data stays under `tests/.tmp`; nothing is uploaded.

@@ -172,8 +172,9 @@ export function addComponent(db: DB, systemId: number, input: z.input<typeof com
   return db.insert(s.systemComponents).values({ ...componentInputSchema.parse(input), systemId }).returning().get();
 }
 
-export function deleteComponent(db: DB, systemId: number, id: number) {
-  db.delete(s.systemComponents).where(and(eq(s.systemComponents.id, id), eq(s.systemComponents.systemId, systemId))).run();
+/** Returns the number of rows removed (0 when the component is not this system's). */
+export function deleteComponent(db: DB, systemId: number, id: number): number {
+  return db.delete(s.systemComponents).where(and(eq(s.systemComponents.id, id), eq(s.systemComponents.systemId, systemId))).run().changes;
 }
 
 export function listDependencies(db: DB, systemId: number) {
@@ -186,8 +187,9 @@ export function addDependency(db: DB, systemId: number, dependsOnSystemId: numbe
   return db.insert(s.systemDependencies).values({ systemId, dependsOnSystemId, nature: nature.slice(0, 2000) }).returning().get();
 }
 
-export function deleteDependency(db: DB, systemId: number, id: number) {
-  db.delete(s.systemDependencies).where(and(eq(s.systemDependencies.id, id), eq(s.systemDependencies.systemId, systemId))).run();
+/** Returns the number of rows removed (0 when the dependency is not this system's). */
+export function deleteDependency(db: DB, systemId: number, id: number): number {
+  return db.delete(s.systemDependencies).where(and(eq(s.systemDependencies.id, id), eq(s.systemDependencies.systemId, systemId))).run().changes;
 }
 
 // ---------------------------------------------------------------- classification

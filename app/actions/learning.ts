@@ -62,13 +62,19 @@ export async function submitQuizAction(_prev: QuizActionState, fd: FormData): Pr
   }
 }
 
-export async function setLessonCompleteAction(fd: FormData) {
-  const slug = str(fd, "slug");
-  assertLesson(slug);
-  progress.setLessonCompleted(getDb(), slug, str(fd, "completed") === "1");
-  revalidatePath(`/academy/lessons/${slug}`);
-  revalidatePath("/academy");
-  revalidatePath("/dashboard");
+export async function setLessonCompleteAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const slug = str(fd, "slug");
+    assertLesson(slug);
+    const completed = str(fd, "completed") === "1";
+    progress.setLessonCompleted(getDb(), slug, completed);
+    revalidatePath(`/academy/lessons/${slug}`);
+    revalidatePath("/academy");
+    revalidatePath("/dashboard");
+    return { ok: true, message: completed ? "Lesson marked complete." : "Lesson marked not complete." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 /** Saves written work for a lesson exercise or a case-study exercise. */
@@ -129,17 +135,30 @@ export async function saveFeedbackAction(_prev: ActionResult | null, fd: FormDat
   }
 }
 
-export async function togglePortfolioAction(fd: FormData) {
-  const id = Number(str(fd, "workId"));
-  progress.setInPortfolio(getDb(), id, str(fd, "inPortfolio") === "1");
-  revalidatePath("/portfolio");
+export async function togglePortfolioAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "workId"));
+    const inPortfolio = str(fd, "inPortfolio") === "1";
+    if (!progress.setInPortfolio(getDb(), id, inPortfolio)) throw new Error("Unknown written work.");
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${id}`);
+    return { ok: true, message: inPortfolio ? "Added to the portfolio selection." : "Removed from the portfolio selection." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
-export async function startSessionAction(fd: FormData) {
-  const focus = str(fd, "focus").trim().slice(0, 300) || "General study";
-  progress.startSession(getDb(), focus);
-  revalidatePath("/dashboard");
-  revalidatePath("/academy/journal");
+export async function startSessionAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const focus = str(fd, "focus").trim().slice(0, 300) || "General study";
+    const db = getDb();
+    const already = progress.getOpenSession(db);
+    const session = progress.startSession(db, focus);
+    revalidatePath("/", "layout");
+    return { ok: true, message: already ? `A session is already open: ${session.focus}.` : `Session started: ${session.focus}.` };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
 }
 
 export async function completeSessionAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {

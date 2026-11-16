@@ -143,7 +143,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
                       <div className="text-muted">Owner: {o.controlOwner || "—"}</div>
                     </td>
                     <td>
-                      <form action={updateObligationStatusAction} className="flex flex-col gap-1">
+                      <ActionForm action={updateObligationStatusAction} className="flex flex-col gap-1">
                         {W}
                         <input type="hidden" name="id" value={o.id} />
                         <input type="hidden" name="systemId" value={system.id} />
@@ -151,7 +151,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
                           {["not_started", "in_progress", "implemented", "not_applicable", "unclear"].map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
                         <button className="btn py-0.5 text-xs" type="submit">Update</button>
-                      </form>
+                      </ActionForm>
                     </td>
                     <td className="text-xs whitespace-nowrap">{o.deadline ?? "—"}</td>
                     <td><VerificationBadge status={o.verificationStatus} /></td>
@@ -326,12 +326,12 @@ function ComponentsAndDependencies({ db, ws, systemId }: { db: DB; ws: Workspace
                 <strong>{x.name}</strong> <Pill>{x.kind}</Pill>
                 <span className="text-xs text-muted">{[x.supplier, x.modelVersion, x.description].filter(Boolean).join(" · ")}</span>
                 {ws.readOnly ? null : (
-                  <form action={deleteComponentAction}>
+                  <ActionForm action={deleteComponentAction}>
                     {W}
                     <input type="hidden" name="systemId" value={systemId} />
                     <input type="hidden" name="id" value={x.id} />
                     <button className="text-xs text-muted underline" type="submit">remove</button>
-                  </form>
+                  </ActionForm>
                 )}
               </li>
             ))}
@@ -361,12 +361,12 @@ function ComponentsAndDependencies({ db, ws, systemId }: { db: DB; ws: Workspace
                 <Link className="link" href={wsHref(`/compliance/systems/${d.dependsOnSystemId}`, ws.key)}>{name.get(d.dependsOnSystemId)}</Link>
                 <span className="text-xs text-muted">{d.nature}</span>
                 {ws.readOnly ? null : (
-                  <form action={deleteDependencyAction}>
+                  <ActionForm action={deleteDependencyAction}>
                     {W}
                     <input type="hidden" name="systemId" value={systemId} />
                     <input type="hidden" name="id" value={d.id} />
                     <button className="text-xs text-muted underline" type="submit">remove</button>
-                  </form>
+                  </ActionForm>
                 )}
               </li>
             ))}

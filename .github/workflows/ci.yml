@@ -1,0 +1,59 @@
+# The gate every pull request must pass before it is merged: type check,
+# lint, unit tests, a production build and the end-to-end journeys against
+# that build. All data the jobs create lives under tests/.tmp in the
+# checkout; nothing is uploaded as an artifact.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Keep every database, matter file and backup inside the checkout's
+      # throwaway test directory (the e2e server sets its own paths too).
+      AIGL_DATA_DIR: ${{ github.workspace }}/tests/.tmp/ci-data
+      AIGL_DB_PATH: ${{ github.workspace }}/tests/.tmp/ci-data/aigl.sqlite
+      AIGL_MATTERS_DIR: ${{ github.workspace }}/tests/.tmp/ci-data/matters
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Playwright drives the runner's preinstalled Google Chrome
+      # (channel "chrome"), so no browser download is needed.
+      - name: Check Google Chrome is present
+        run: google-chrome --version
+
+      - name: End-to-end tests
+        run: npm run test:e2e

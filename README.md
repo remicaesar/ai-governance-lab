@@ -39,7 +39,9 @@ npm run build
 npm run start          # http://127.0.0.1:3000
 ```
 
-The study database is created on first request at `data/local/aigl.sqlite`; migrations and reference data are applied automatically (or run `npm run db:setup`, which also migrates every matter file). Client matters live in `data/local/matters/<slug>/matter.sqlite`, created from the Client Matters page. The server binds to `127.0.0.1` only. Set `AIGL_DB_PATH` / `AIGL_MATTERS_DIR` to use other locations (see `.env.example`).
+Your data lives outside the code folder, in the app-data directory: `~/Library/Application Support/ai-governance-lab` on macOS, `$XDG_DATA_HOME/ai-governance-lab` (default `~/.local/share/ai-governance-lab`) elsewhere. The study database (`aigl.sqlite`) is created there on first request; migrations and reference data are applied automatically (or run `npm run db:setup`, which also migrates every matter file). Client matters live in its `matters/<slug>/matter.sqlite`, created from the Client Matters page; backups go to its `backups/` and the journal export to its `reports/`. Settings shows the paths in use. The server binds to `127.0.0.1` only. Set `AIGL_DATA_DIR` to use another directory, or `AIGL_DB_PATH` / `AIGL_MATTERS_DIR` for individual locations (see `.env.example`).
+
+**Upgrading from an earlier version.** If a database already exists at `data/local/aigl.sqlite` inside the checkout, the app keeps using it and shows a notice on Settings and the dashboard. To move it, stop the server and run `npm run data:relocate`: it copies the study database and every matter into the app-data directory, runs SQLite's `integrity_check` on each copy, prints a summary and leaves a `RELOCATED.txt` marker so the app uses the copy from then on. If `AIGL_DB_PATH`, `AIGL_DATA_DIR` or `AIGL_MATTERS_DIR` is set (in the shell or in `.env.local`), it copies nothing until you remove that variable, because the variable would keep winning over the copy. It never deletes or changes the originals and never overwrites existing data; delete `data/local/` yourself once you have checked the copy.
 
 ## Checks
 
@@ -47,8 +49,10 @@ The study database is created on first request at `data/local/aigl.sqlite`; migr
 npm run typecheck
 npm run lint
 npm test               # Vitest unit tests
-npm run build && npm run test:e2e   # Playwright: first user journey, restart persistence, route sweep, matter create-to-report journey
+npm run build && npm run test:e2e   # Playwright: first user journey, restart persistence, route sweep, matter journey, wizard system switch
 ```
+
+The e2e suite starts its own server on port 3100; set `AIGL_E2E_PORT` to use another port (for example when two checkouts run e2e at once). CI (`.github/workflows/ci.yml`) runs all of the above on every pull request.
 
 ## Directory architecture
 
@@ -71,11 +75,11 @@ data/
   jurisdictions/       comparison matrix seed
   frameworks/          EU AI Act structure (generated from the Official Journal texts)
   seed/                sources.json, developments.json
-  local/               the study database and matters/<slug>/ client-matter files (git-ignored)
+  local/               only on installations from before the app-data directory: the old study database and matters (git-ignored)
 drizzle/               SQL migrations
 knowledge-base/  research/  compliance-workspace/  artifacts/  portfolio/  progress/
                        Human-editable working folders (see each README)
-scripts/               db-setup, backup, journal-export, check-source-urls, extract-ai-act-structure
+scripts/               db-setup, backup, relocate-data, journal-export, check-source-urls, extract-ai-act-structure
 tests/unit, tests/e2e  Vitest and Playwright
 docs/                  Architecture, curriculum, source policy, workflows, matters, artifacts, roadmap, development log
 .claude/skills/        Project skills for Claude Code
@@ -90,10 +94,10 @@ docs/                  Architecture, curriculum, source policy, workflows, matte
 
 ## Backup and export
 
-- `npm run backup` — consistent online backup of the study database to `backups/aigl-<timestamp>.sqlite`; `npm run backup -- --matter <slug>` backs up one matter to `backups/matters/`.
+- `npm run backup` — consistent online backup of the study database to `<data>/backups/aigl-<timestamp>.sqlite`; `npm run backup -- --matter <slug>` backs up one matter to `<data>/backups/matters/` (`<data>` is the data directory shown on Settings).
 - Settings → "Download a full JSON backup" (every table of the study database) — `/api/export/backup`. Matters: back up, download or export each on the Client Matters page.
 - Library JSON, written work / journal / research / audit Markdown from the respective pages.
-- Restore: stop the server, delete `data/local/aigl.sqlite-wal` and `-shm` if present, and copy a `backups/*.sqlite` file to `data/local/aigl.sqlite` (or point `AIGL_DB_PATH` at it). The JSON backup is for portability and inspection; there is no automated JSON restore yet.
+- Restore: stop the server, delete `<data>/aigl.sqlite-wal` and `-shm` if present, and copy a `<data>/backups/*.sqlite` file to `<data>/aigl.sqlite` (or point `AIGL_DB_PATH` at it). The JSON backup is for portability and inspection; there is no automated JSON restore yet.
 
 ## Known limitations
 
@@ -101,7 +105,7 @@ docs/                  Architecture, curriculum, source policy, workflows, matte
 - Source verification was performed by an automated fetch-and-check in the build session on 2026-11-01; a human spot-check is recommended. Sources that could not be fetched (Council of Europe, ISO, ICO, CFPB, Colorado legislature, Turkish strategy page, mevzuat.gov.tr content) are UNVERIFIED.
 - Türkiye coverage is thin and mostly UNVERIFIED pending access to consolidated texts.
 - The screening wizard is a rules-based aid (EU AI Act plus GDPR/CCD2 pointers, and a US federal/state module whose provision references are unverified pointers); it is not a classification engine.
-- Obligations are recorded per system and a control links to one obligation; there is no edit or delete for obligations, controls, systems or organisations yet (see `docs/ROADMAP.md`).
+- Obligations are recorded per system and a control links to one obligation. Systems can be edited in full, and a system's components and dependencies can be removed; obligations can only change status, and controls only status, evidence and testing method; organisations cannot be edited; nothing (organisations, systems, obligations, controls) can be deleted yet, and there is no audit trail (see `docs/ROADMAP.md`).
 - Open-ended work is never machine-graded: no model integration is enabled.
 - Automated regulatory monitoring is not implemented (adapter interface only).
 - No authentication: the app is single-user and listens on 127.0.0.1 only.

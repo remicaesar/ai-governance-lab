@@ -194,14 +194,14 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             </ActionForm>
           </Section>
           <Section title="Completion">
-            <form action={setLessonCompleteAction} className="space-y-2">
+            <ActionForm action={setLessonCompleteAction} className="space-y-2">
               <input type="hidden" name="slug" value={slug} />
               <input type="hidden" name="completed" value={completed ? "0" : "1"} />
               <p className="text-xs text-muted">Mark complete only when you have read the lesson and its primary readings and attempted the quiz. {attempts.length ? `${attempts.length} quiz attempt(s) saved.` : "No quiz attempt saved yet."}</p>
               <SubmitButton primary={!completed} data-testid="lesson-complete-button">
                 {completed ? "Mark as not complete" : "Mark lesson complete"}
               </SubmitButton>
-            </form>
+            </ActionForm>
           </Section>
         </aside>
       </div>

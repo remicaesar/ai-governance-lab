@@ -38,13 +38,13 @@ export default async function WorkPage({ params }: { params: Promise<{ id: strin
             <a className="btn-primary" href={`/api/export/written/${w.id}`} data-testid="export-md">
               Export to Markdown
             </a>
-            <form action={togglePortfolioAction}>
+            <ActionForm action={togglePortfolioAction}>
               <input type="hidden" name="workId" value={w.id} />
               <input type="hidden" name="inPortfolio" value={w.inPortfolio ? "0" : "1"} />
               <button className="btn" type="submit">
                 {w.inPortfolio ? "Remove from portfolio selection" : "Add to portfolio selection"}
               </button>
-            </form>
+            </ActionForm>
           </>
         }
       />
