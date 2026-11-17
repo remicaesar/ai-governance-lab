@@ -58,7 +58,7 @@ export type AdapterContext = {
   watched: WatchedAct[];
 };
 
-/** problems: requests that failed or were blocked (the run may have missed documents); notes: other facts worth reporting. */
+/** problems: requests that failed or were blocked, or results left unread (the run may have missed documents); notes: other facts worth reporting. */
 export type AdapterResult = { candidates: MonitoringCandidate[]; requests: AdapterRequest[]; problems: string[]; notes: string[] };
 
 export interface MonitoringAdapter {

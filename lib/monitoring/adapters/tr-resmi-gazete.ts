@@ -7,7 +7,7 @@
  */
 import type { AdapterContext, AdapterResult, MonitoringAdapter, MonitoringCandidate } from "../types";
 import { decodeEntities, normaliseText } from "@/lib/sources/normalise";
-import { evidenceOf, fetchChecked } from "./common";
+import { daysBefore, evidenceOf, fetchChecked } from "./common";
 
 export const RG_BASE = "https://www.resmigazete.gov.tr/eskiler/";
 /** Days scanned per run at most (one request each). */
@@ -97,7 +97,7 @@ export const resmiGazeteAdapter: MonitoringAdapter = {
       res.candidates.push(...rgCandidates(f.text, day, url, ctx, f.hash));
     }
     res.notes.push(`scanned ${days.length} day(s) from ${days.at(-1) ?? ctx.since} to ${days[0] ?? ctx.today}${missing ? `; ${missing} without an issue page (404)` : ""}`);
-    if (days.length === RG_MAX_DAYS && days.at(-1)! > ctx.since) res.notes.push(`only the newest ${RG_MAX_DAYS} days were scanned`);
+    if (days.length === RG_MAX_DAYS && days.at(-1)! > ctx.since) res.problems.push(`only the newest ${RG_MAX_DAYS} days were scanned; issues from ${ctx.since} to ${daysBefore(days.at(-1)!, 1)} were not, so the last-run date was not advanced (pass --since ${days.at(-1)} to accept that gap)`);
     return res;
   },
 };

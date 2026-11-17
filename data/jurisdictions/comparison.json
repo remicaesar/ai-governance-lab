@@ -199,7 +199,7 @@
       "id": "tr-competition_innovation",
       "jurisdiction": "TR",
       "dimension": "competition_innovation",
-      "summary": "Innovation policy is set by national strategy documents: the 2021-2025 national AI strategy (not retrievable by script; unverified) and the Türkiye AI Action Plan 2026-2030 issued by Presidential Circular (Resmî Gazete, 18 August 2026). Competition-law treatment of AI markets falls under the Competition Authority's general powers (no AI-specific rules confirmed).",
+      "summary": "Innovation policy is set by national strategy documents, including the Türkiye AI Action Plan 2026-2030 issued by Presidential Circular (Resmî Gazete, 18 August 2026). Competition-law treatment of AI markets falls under the Competition Authority's general powers (no AI-specific rules confirmed).",
       "nature": "interpretation",
       "sourceIds": ["tr-ai-action-plan-2026-2030", "tr-rekabet-index"],
       "verificationStatus": "VERIFIED",

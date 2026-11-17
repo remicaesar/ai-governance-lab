@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import * as s from "@/lib/db/schema";
 import { seedReferenceData } from "@/lib/db/seed";
 import { cellarAdapter, cellarCandidates, cellarUrl } from "@/lib/monitoring/adapters/eu-cellar";
-import { federalRegisterAdapter, frSearchUrl } from "@/lib/monitoring/adapters/federal-register";
-import { resmiGazeteAdapter, rgDays, rgDayUrl } from "@/lib/monitoring/adapters/tr-resmi-gazete";
-import { govukAdapter, govukSearchUrl } from "@/lib/monitoring/adapters/uk-govuk";
+import { FR_MAX_PAGES, federalRegisterAdapter, frSearchUrl } from "@/lib/monitoring/adapters/federal-register";
+import { RG_MAX_DAYS, resmiGazeteAdapter, rgDays, rgDayUrl } from "@/lib/monitoring/adapters/tr-resmi-gazete";
+import { GOVUK_MAX_PAGES, govukAdapter, govukSearchUrl } from "@/lib/monitoring/adapters/uk-govuk";
 import { discover, discoveryReportMarkdown } from "@/lib/monitoring/discover";
 import type { AdapterContext } from "@/lib/monitoring/types";
 import { acceptCandidate, celexWatchList, dismissCandidate, getCandidate, lastDiscoveryRun, listCandidates } from "@/lib/services/monitoring";
@@ -101,6 +101,85 @@ describe("discovery adapters on recorded responses", () => {
     const none = await resmiGazeteAdapter.poll(ctx({ http, since: "2026-11-17", today: "2026-11-17" }));
     expect(none.candidates).toEqual([]);
     expect(rgDays("2026-01-01", "2026-11-17")).toHaveLength(31);
+  });
+});
+
+describe("discovery windows: nothing in the window is left unread without a problem", () => {
+  /** A stand-in for the Cellar endpoint that applies the query's own date filter to the recorded rows. */
+  const cellarEndpoint = () =>
+    (async (url: string) => {
+      const query = new URL(url).searchParams.get("query") ?? "";
+      const from = /\?date >= "(\d{4}-\d{2}-\d{2})"/.exec(query)![1];
+      const body = JSON.parse(mon("cellar-sparql-since-2024-01-01.json").toString("utf8")) as { results: { bindings: { date?: { value: string } }[] } };
+      body.results.bindings = body.results.bindings.filter((b) => (b.date?.value ?? "").slice(0, 10) >= from);
+      return { status: 200, url, contentType: "application/sparql-results+json", body: Buffer.from(JSON.stringify(body)) };
+    }) as AdapterContext["http"];
+
+  it("EU Cellar: an amending act dated before the last run but not yet queued is still found", async () => {
+    // Regulation (EU) 2026/1744 is dated 2026-07-08; the last run was on 2026-07-10.
+    const r = await cellarAdapter.poll(ctx({ http: cellarEndpoint(), since: "2026-07-10", watched: [AI_ACT], knownCelex: new Set(["32024R1689", "02024R1689-20260727"]) }));
+    expect(r.problems).toEqual([]);
+    expect(r.candidates.map((c) => c.candidateKey)).toContain("celex:32026R1744");
+  });
+
+  it("Federal Register: stopping at the page limit with pages left is a problem, and the last-run date stays put", async () => {
+    const first = JSON.parse(mon("federal-register-search-trimmed.json").toString("utf8")) as Record<string, unknown>;
+    const pageUrl = (n: number) => `https://www.federalregister.gov/api/v1/documents.json?page=${n}`;
+    const page = (n: number): Route => ({ body: JSON.stringify({ ...first, count: 900, next_page_url: pageUrl(n + 1) }), contentType: "application/json" });
+    const routes: Record<string, Route> = { [frSearchUrl("2026-10-18")]: page(1) };
+    for (let n = 2; n <= FR_MAX_PAGES; n++) routes[pageUrl(n)] = page(n);
+    const r = await federalRegisterAdapter.poll(ctx({ http: fakeHttp(routes) }));
+    expect(r.requests).toHaveLength(FR_MAX_PAGES);
+    expect(r.problems.join(" ")).toMatch(/stopped after 5 pages of 900 matching documents/);
+    expect(r.problems.join(" ")).not.toMatch(/later --since/);
+
+    const db = seeded();
+    const run = await discover(db, { http: fakeHttp(routes), adapters: ["us-federal-register"], since: "2026-10-18", now: at("2026-11-17T09:00:00Z") });
+    expect(run.adapters[0].complete).toBe(false);
+    expect(lastDiscoveryRun(db, "us-federal-register")).toBeNull();
+  });
+
+  const govukPage = (total: number, results: unknown[]): Route => ({ body: JSON.stringify({ total, results }), contentType: "application/json" });
+  const govukResults = () => (JSON.parse(mon("govuk-search-since-2026-10-18.json").toString("utf8")) as { results: { link: string }[] }).results;
+
+  it("GOV.UK: pages through every result with the start parameter", async () => {
+    const all = govukResults();
+    const tail = all.map((r) => ({ ...r, link: `${r.link}-older` }));
+    const http = fakeHttp({ [govukSearchUrl("2026-10-18")]: govukPage(all.length * 2, all), [govukSearchUrl("2026-10-18", all.length)]: govukPage(all.length * 2, tail) });
+    const r = await govukAdapter.poll(ctx({ http }));
+    expect(r.problems).toEqual([]);
+    expect(http.calls).toHaveLength(2);
+    expect(r.candidates.some((c) => c.url.endsWith("/agentic-ai-and-consumers-older"))).toBe(true);
+  });
+
+  it("GOV.UK: more results than were read is a problem, and the last-run date stays put", async () => {
+    const all = govukResults();
+    const routes: Record<string, Route> = {};
+    for (let n = 0; n < GOVUK_MAX_PAGES; n++) routes[govukSearchUrl("2026-10-18", n * all.length)] = govukPage(100_000, all);
+    const r = await govukAdapter.poll(ctx({ http: fakeHttp(routes) }));
+    expect(r.requests).toHaveLength(GOVUK_MAX_PAGES);
+    expect(r.problems.join(" ")).toMatch(new RegExp(`100000 results match but only the newest ${GOVUK_MAX_PAGES * all.length} were read`));
+
+    // A page that comes back empty before the reported total is reached is a problem too.
+    const short = await govukAdapter.poll(ctx({ http: fakeHttp({ [govukSearchUrl("2026-10-18")]: govukPage(all.length + 5, all), [govukSearchUrl("2026-10-18", all.length)]: govukPage(all.length + 5, []) }) }));
+    expect(short.problems.join(" ")).toMatch(/only the newest 8 were read/);
+
+    const db = seeded();
+    const run = await discover(db, { http: fakeHttp(routes), adapters: ["uk-govuk"], since: "2026-10-18", now: at("2026-11-17T09:00:00Z") });
+    expect(run.adapters[0].complete).toBe(false);
+    expect(lastDiscoveryRun(db, "uk-govuk")).toBeNull();
+  });
+
+  it("Resmî Gazete: a window longer than the day limit is a problem, and the last-run date stays put", async () => {
+    const http = fakeHttp({});
+    const r = await resmiGazeteAdapter.poll(ctx({ http, since: "2026-09-01", today: "2026-11-17" }));
+    expect(r.requests).toHaveLength(RG_MAX_DAYS);
+    expect(r.problems.join(" ")).toMatch(/issues from 2026-09-01 to 2026-10-17 were not.*--since 2026-10-18/);
+
+    const db = seeded();
+    const run = await discover(db, { http, adapters: ["tr-resmi-gazete"], since: "2026-09-01", now: at("2026-11-17T09:00:00Z") });
+    expect(run.adapters[0].complete).toBe(false);
+    expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBeNull();
   });
 });
 

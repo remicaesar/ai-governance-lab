@@ -2,22 +2,26 @@
  * EU: a CELEX watch-list over the Publications Office's Cellar SPARQL
  * endpoint. For each EU act in the library (a record whose fetch recipe is a
  * CELEX number of an act, sector 3), it asks Cellar for acts that amend it
- * and for consolidated versions of it, dated on or after `since`. Anything
- * not already in the library is a "newer version" candidate tied to the
- * watched record.
+ * and for consolidated versions of it, dated up to a year before `since`
+ * (an act's document date precedes its publication and indexing in Cellar,
+ * so a filter on the last-run date alone would miss it). Anything not
+ * already in the library or already queued is a "newer version" candidate
+ * tied to the watched record.
  *
  * SPARQL was chosen over EUR-Lex consolidated-version listings because
  * EUR-Lex answers scripts with an empty HTTP 202 challenge (verified
  * 2026-11-17), while the Cellar endpoint returns JSON.
  */
 import type { AdapterContext, AdapterResult, MonitoringAdapter, MonitoringCandidate, WatchedAct } from "../types";
-import { evidenceOf, fetchChecked, oneLine, parseJsonOf } from "./common";
+import { daysBefore, evidenceOf, fetchChecked, oneLine, parseJsonOf } from "./common";
 
 export const CELLAR_SPARQL = "https://publications.europa.eu/webapi/rdf/sparql";
 /** An act's CELEX number (sector 3: legislation), e.g. 32024R1689. */
 export const ACT_CELEX = /^3[0-9]{4}[RLD][0-9]{4}$/;
 /** Watched acts per query (keeps the GET URL short). */
 const BATCH = 20;
+/** Days before `since` that the query also covers, for acts dated before the last run but indexed after it. */
+export const CELLAR_LOOKBACK_DAYS = 365;
 
 export function cellarQuery(celexes: string[], since: string): string {
   const values = celexes.map((c) => `"${c}"^^xsd:string`).join(" ");
@@ -31,7 +35,7 @@ SELECT DISTINCT ?watched ?celex ?date ?rel ?title WHERE {
   ?act cdm:resource_legal_id_celex ?celex .
   OPTIONAL { ?act cdm:work_date_document ?date }
   OPTIONAL { ?e cdm:expression_belongs_to_work ?act ; cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> ; cdm:expression_title ?title }
-  FILTER (BOUND(?date) && ?date >= "${since}"^^xsd:date)
+  FILTER (BOUND(?date) && ?date >= "${daysBefore(since, CELLAR_LOOKBACK_DAYS)}"^^xsd:date)
 } ORDER BY DESC(?date) LIMIT 500`;
 }
 
@@ -116,7 +120,7 @@ export const cellarAdapter: MonitoringAdapter = {
   label: "EU Publications Office (Cellar SPARQL watch-list)",
   jurisdiction: "EU",
   endpoint: CELLAR_SPARQL,
-  scope: "Amending acts and new consolidated versions of every EU act in the library that has a CELEX fetch recipe, dated since the last run.",
+  scope: "Amending acts and new consolidated versions of every EU act in the library that has a CELEX fetch recipe, dated up to a year before the last run.",
   async poll(ctx): Promise<AdapterResult> {
     const res: AdapterResult = { candidates: [], requests: [], problems: [], notes: [] };
     const watched = ctx.watched.filter((w) => ACT_CELEX.test(w.celex));

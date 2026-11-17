@@ -6,8 +6,8 @@
  * each candidate in the Policy Observatory.
  *
  * Each adapter reads documents dated since its last complete run (a run
- * whose requests all succeeded), or since `--since`, or the last 30 days on
- * the first run. CLI only: the Next.js server never imports this module.
+ * whose requests all succeeded and left nothing in its window unread), or
+ * since `--since`, or the last 30 days on the first run. CLI only: the Next.js server never imports this module.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,7 +41,7 @@ export type AdapterRun = {
   found: number;
   queued: number;
   alreadyKnown: number;
-  /** False when a request failed or was blocked: the last-run date is then not advanced. */
+  /** False when a request failed or was blocked, or results in the window were left unread: the last-run date is then not advanced. */
   complete: boolean;
 };
 

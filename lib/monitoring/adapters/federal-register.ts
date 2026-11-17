@@ -105,7 +105,7 @@ export const federalRegisterAdapter: MonitoringAdapter = {
       res.candidates.push(...got.candidates);
       skipped += got.skipped;
       const next = typeof doc.next_page_url === "string" && doc.next_page_url.startsWith("https://www.federalregister.gov/api/v1/") ? doc.next_page_url : null;
-      if (next && page === FR_MAX_PAGES - 1) res.notes.push(`stopped after ${FR_MAX_PAGES} pages; ${doc.count ?? "more"} documents match — run again with a later --since`);
+      if (next && page === FR_MAX_PAGES - 1) res.problems.push(`stopped after ${FR_MAX_PAGES} pages of ${doc.count ?? "more"} matching documents; the oldest in the window were not read, so the last-run date was not advanced`);
       url = next;
     }
     if (skipped) res.notes.push(`${skipped} document(s) mention AI only in their full text (not the title or abstract) and were not queued`);

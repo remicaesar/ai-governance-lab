@@ -11,17 +11,21 @@ import { AI_TERMS_EN, evidenceOf, fetchChecked, oneLine, parseJsonOf } from "./c
 export const GOVUK_SEARCH = "https://www.gov.uk/api/search.json";
 /** Organisations whose AI publications are watched (GOV.UK organisation slugs). */
 export const GOVUK_ORGANISATIONS = ["department-for-science-innovation-and-technology", "ai-security-institute", "competition-and-markets-authority"];
+/** Results per request, and requests per run at most. */
+const GOVUK_PAGE_SIZE = 100;
+export const GOVUK_MAX_PAGES = 10;
 const FIELDS = ["title", "link", "public_timestamp", "format", "content_store_document_type", "description", "organisations"];
 /** Formats that are data or housekeeping rather than policy, guidance or law. */
 export const GOVUK_EXCLUDED_FORMATS = new Set(["official_statistics", "national_statistics", "statistical_data_set", "transparency", "foi_release", "notice", "algorithmic_transparency_record", "corporate_report", "case_study", "speech"]);
 
-export function govukSearchUrl(since: string): string {
+export function govukSearchUrl(since: string, start = 0): string {
   const q = new URLSearchParams();
   q.set("q", "artificial intelligence");
   for (const o of GOVUK_ORGANISATIONS) q.append("filter_organisations[]", o);
   q.set("filter_public_timestamp", `from:${since}`);
   q.set("order", "-public_timestamp");
-  q.set("count", "100");
+  q.set("count", String(GOVUK_PAGE_SIZE));
+  if (start) q.set("start", String(start));
   for (const f of FIELDS) q.append("fields[]", f);
   return `${GOVUK_SEARCH}?${q.toString()}`;
 }
@@ -77,18 +81,28 @@ export const govukAdapter: MonitoringAdapter = {
   scope: `AI publications since the last run from ${GOVUK_ORGANISATIONS.join(", ")}: policy papers, guidance, consultations, reports and announcements (statistics and transparency data excluded).`,
   async poll(ctx): Promise<AdapterResult> {
     const res: AdapterResult = { candidates: [], requests: [], problems: [], notes: [] };
-    const url = govukSearchUrl(ctx.since);
-    const f = await fetchChecked(ctx.http, url, { headers: { Accept: "application/json" } });
-    res.requests.push(f.request);
-    if (!f.ok) {
-      res.problems.push(`${url}: ${f.problem}`);
-      return res;
+    let start = 0;
+    let total = 0;
+    let skipped = 0;
+    for (let n = 0; n < GOVUK_MAX_PAGES; n++) {
+      const url = govukSearchUrl(ctx.since, start);
+      const f = await fetchChecked(ctx.http, url, { headers: { Accept: "application/json" } });
+      res.requests.push(f.request);
+      if (!f.ok) {
+        res.problems.push(`${url}: ${f.problem}`);
+        return res;
+      }
+      const page = parseJsonOf(f.text, url) as { total?: number; results?: unknown[] };
+      const got = govukCandidates(page, ctx, f.hash);
+      res.candidates.push(...got.candidates);
+      skipped += got.skipped;
+      total = page.total ?? 0;
+      const read = page.results?.length ?? 0;
+      start += read;
+      if (!read || start >= total) break;
     }
-    const page = parseJsonOf(f.text, url) as { total?: number; results?: unknown[] };
-    const got = govukCandidates(page, ctx, f.hash);
-    res.candidates.push(...got.candidates);
-    if (got.skipped) res.notes.push(`${got.skipped} result(s) were statistics, transparency data or not about AI on their face, and were not queued`);
-    if ((page.total ?? 0) > (page.results?.length ?? 0)) res.notes.push(`${page.total} results match; only the newest ${page.results?.length ?? 0} were read — run again with a later --since`);
+    if (skipped) res.notes.push(`${skipped} result(s) were statistics, transparency data or not about AI on their face, and were not queued`);
+    if (total > start) res.problems.push(`${total} results match but only the newest ${start} were read; the older ones were not, so the last-run date was not advanced`);
     return res;
   },
 };
