@@ -135,11 +135,25 @@ describe("compliance lab services", () => {
     const [first] = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml").created;
     c.softDeleteRecord(db, "system", first, "Imported by mistake");
     const r = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml");
-    expect(r).toEqual({ created: [], skipped: ["inv-2"], skippedDeleted: ["inv-1"] });
+    expect(r).toEqual({ created: [], skipped: ["inv-2"], skippedDeleted: [{ id: "inv-1", restore: 'system "Triage bot"' }] });
     expect(c.getSystem(db, first)).toBeNull();
     const msg = c.pluginImportMessage(r, "the study workspace");
     expect(msg).toContain("skipped 1 already imported (inv-2)");
-    expect(msg).toContain("skipped 1 whose system was deleted (inv-1): restore it from Deleted records on the Compliance Lab page");
+    expect(msg).toContain('skipped inv-1: restore system "Triage bot" from Deleted records on the Compliance Lab page');
+  });
+
+  it("re-importing a plugin record hidden by a deleted organisation names the organisation to restore", () => {
+    const db = memoryDb();
+    const orgA = c.createOrganization(db, { name: "Org A" });
+    const orgB = c.createOrganization(db, { name: "Org B" });
+    const yaml = ["systems:", "  - id: inv-1", "    name: Triage bot"].join("\n");
+    const [first] = c.importPluginInventory(db, yaml, orgA.id, "ai-systems.yaml").created;
+    c.softDeleteRecord(db, "organization", orgA.id);
+    const r = c.importPluginInventory(db, yaml, orgB.id, "ai-systems.yaml");
+    expect(r).toEqual({ created: [], skipped: [], skippedDeleted: [{ id: "inv-1", restore: 'organisation "Org A"' }] });
+    expect(c.listDeletedRecords(db).map((d) => [d.entity, d.id])).toEqual([["organization", orgA.id]]);
+    expect(c.getSystem(db, first)).toBeNull();
+    expect(c.pluginImportMessage(r, "the study workspace")).toContain('skipped inv-1: restore organisation "Org A" from Deleted records on the Compliance Lab page');
   });
 
   it("produces a draft audit report that disclaims compliance and lists items for legal review", () => {

@@ -745,14 +745,15 @@ function normaliseAutonomy(v: string): (typeof AUTONOMY_LEVELS)[number] | "" {
   return (AUTONOMY_LEVELS as readonly string[]).includes(t) ? (t as (typeof AUTONOMY_LEVELS)[number]) : "";
 }
 
-/** `skipped`: plugin ids already imported and visible; `skippedDeleted`: plugin ids whose imported system is deleted (restore it from Deleted records). */
-export type PluginImportResult = { created: number[]; skipped: string[]; skippedDeleted: string[] };
+/**
+ * `skipped`: plugin ids already imported and visible. `skippedDeleted`: plugin ids whose imported system is hidden,
+ * with the record to restore from Deleted records — the system itself, or the deleted organisation that hides it.
+ */
+export type PluginImportResult = { created: number[]; skipped: string[]; skippedDeleted: { id: string; restore: string }[] };
 
 export function pluginImportMessage(r: PluginImportResult, target: string): string {
   const skipped = r.skipped.length ? `; skipped ${r.skipped.length} already imported (${r.skipped.join(", ")})` : "";
-  const deleted = r.skippedDeleted.length
-    ? `; skipped ${r.skippedDeleted.length} whose system was deleted (${r.skippedDeleted.join(", ")}): restore it from Deleted records on the Compliance Lab page instead of importing it again`
-    : "";
+  const deleted = r.skippedDeleted.map((d) => `; skipped ${d.id}: restore ${d.restore} from Deleted records on the Compliance Lab page instead of importing it again`).join("");
   return `Imported ${r.created.length} system(s) into ${target} with provenance${skipped}${deleted}. Review each record; no classification was imported.`;
 }
 
@@ -763,17 +764,24 @@ export function importPluginInventory(db: DB, yamlText: string, organizationId: 
   if (!getOrganization(db, organizationId)) throw new Error("Unknown organisation.");
   const stages = ["planned", "in_development", "in_production", "deprecated"] as const;
   // Deleted systems count too: a record imported and then deleted is skipped, not imported twice; the user restores it from Deleted records.
-  const existing = new Map<string, boolean>();
+  const existing = new Map<string, string | null>();
   for (const x of db.select().from(s.aiSystems).all()) {
     const pid = x.pluginData?.id;
-    if (typeof pid === "string") existing.set(pid, (existing.get(pid) ?? false) || isRecordVisible(db, "system", x.id));
+    if (typeof pid !== "string" || existing.get(pid) === null) continue;
+    if (isRecordVisible(db, "system", x.id)) existing.set(pid, null);
+    else if (!existing.has(pid)) {
+      const org = getOrganization(db, x.organizationId, { includeDeleted: true });
+      existing.set(pid, x.deletedAt || !org ? `system "${x.name}"` : `organisation "${org.name}"`);
+    }
   }
   const today = new Date().toISOString().slice(0, 10);
   const result: PluginImportResult = { created: [], skipped: [], skippedDeleted: [] };
   db.transaction((tx) => {
     for (const p of parsed.systems) {
       if (p.id && existing.has(p.id)) {
-        (existing.get(p.id) ? result.skipped : result.skippedDeleted).push(p.id);
+        const restore = existing.get(p.id);
+        if (restore) result.skippedDeleted.push({ id: p.id, restore });
+        else result.skipped.push(p.id);
         continue;
       }
       const lifecycleStage = (stages as readonly string[]).includes(p.status) ? (p.status as (typeof stages)[number]) : "planned";
