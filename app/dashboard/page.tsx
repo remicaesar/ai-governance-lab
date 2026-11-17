@@ -96,86 +96,6 @@ export default async function DashboardPage() {
       <DataLocationNotice loc={resolveDataLocation()} />
 
       <div className="grid gap-4 xl:grid-cols-12">
-        {/* ------------------------------------------------ the intensive */}
-        <section className="panel xl:col-span-12" aria-labelledby="roadmap-h">
-          <PanelHead id="roadmap-h" title="Eight-week intensive" href="/academy" link="Academy">
-            <span className="num">{d.totals.lessonsCompleted}</span> of <span className="num">{plural(totalLessons, "lesson")}</span> completed · {plural(d.totals.quizAttempts, "quiz attempt")} ·{" "}
-            {plural(d.totals.writtenWork, "piece")} of written work · {plural(d.last7Days.sessionsCompleted, "session")} completed in 7 days
-          </PanelHead>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
-            {weeks.map((w) => {
-              const p = d.weeks.find((x) => x.week === w.number)!;
-              return (
-                <li key={w.number}>
-                  <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-md bg-bg px-3 py-2.5 transition-colors hover:bg-surface-2" data-testid={`week-card-${w.number}`}>
-                    <span className="text-xs text-muted">Week {w.number}</span>
-                    <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
-                      {w.title}
-                    </span>
-                    <span className="mt-auto pt-2.5">
-                      {p.total > 0 ? (
-                        <>
-                          <LessonUnits slugs={w.lessons} status={progress} />
-                          <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
-                            {p.completed}/{p.total} lessons completed
-                          </span>
-                        </>
-                      ) : (
-                        <span className="block text-xs text-muted">Outline only</span>
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        {/* ------------------------------------------------ legal clock */}
-        <section className="panel xl:col-span-12" aria-labelledby="clock-h" data-testid="legal-clock-panel">
-          <PanelHead id="clock-h" title="Legal clock" href="/policy/timeline" link="Policy timeline">
-            {plural(keyDates.length, "key date")} · {KEY_DATES_VERSION}
-          </PanelHead>
-          <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="min-w-0">
-              {next ? (
-                <Lead figure={next.daysFromToday} unit={next.daysFromToday === 1 ? "day" : "days"} noun={`to ${fmt(next.date)}`}>
-                  {next.label} ({next.instrumentName})
-                </Lead>
-              ) : (
-                <p className="mb-4 text-sm text-muted">No key date lies ahead.</p>
-              )}
-              <LegalClock today={today} dates={keyDates.map((k) => ({ key: k.key, date: k.date, kind: k.kind, label: k.label, instrument: k.instrumentName }))} deadlines={deadlineMarks} />
-              <div className="mt-2">
-                <LegalClockLegend passed={passed.length > 0} />
-              </div>
-            </div>
-            <div className="min-w-0">
-              {passed.length ? (
-                <p className="mb-3 text-[13px] text-bad" data-testid="passed-deadlines">
-                  {plural(passed.length, "deadline")} passed without the obligation being implemented: {[...new Set(passed.map((p) => fmt(p.date)))].join(", ")}.
-                </p>
-              ) : null}
-              <h3 className="mb-1 text-[13px] font-medium text-ink">Ahead</h3>
-              <ul className="divide-y divide-rule">
-                {ahead.slice(0, 4).map((k) => (
-                  <li key={k.key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2 text-[13px]">
-                    <span className="num text-ink">{fmt(k.date)}</span>
-                    <span className="min-w-0">
-                      <span className="line-clamp-2 text-ink">{k.label}</span>
-                      <span className="text-xs text-muted">
-                        {k.instrumentName}
-                        {k.condition ? " · conditional" : ""}
-                      </span>
-                    </span>
-                    <span className="num text-right text-xs whitespace-nowrap text-muted">{k.obligations ? `${plural(k.obligations, "obligation")}` : "—"}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
         {/* ------------------------------------------------ compliance posture */}
         <section className="panel xl:col-span-6" aria-labelledby="posture-h" data-testid="compliance-posture">
           <PanelHead id="posture-h" title="Compliance posture" href={wsHref("/compliance", ws.key)} link="Compliance Lab">
@@ -283,6 +203,86 @@ export default async function DashboardPage() {
               ) : null}
             </div>
           </div>
+        </section>
+
+        {/* ------------------------------------------------ legal clock */}
+        <section className="panel xl:col-span-12" aria-labelledby="clock-h" data-testid="legal-clock-panel">
+          <PanelHead id="clock-h" title="Legal clock" href="/policy/timeline" link="Policy timeline">
+            {plural(keyDates.length, "key date")} · {KEY_DATES_VERSION}
+          </PanelHead>
+          <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="min-w-0">
+              {next ? (
+                <Lead figure={next.daysFromToday} unit={next.daysFromToday === 1 ? "day" : "days"} noun={`to ${fmt(next.date)}`}>
+                  {next.label} ({next.instrumentName})
+                </Lead>
+              ) : (
+                <p className="mb-4 text-sm text-muted">No key date lies ahead.</p>
+              )}
+              <LegalClock today={today} dates={keyDates.map((k) => ({ key: k.key, date: k.date, kind: k.kind, label: k.label, instrument: k.instrumentName }))} deadlines={deadlineMarks} />
+              <div className="mt-2">
+                <LegalClockLegend passed={passed.length > 0} />
+              </div>
+            </div>
+            <div className="min-w-0">
+              {passed.length ? (
+                <p className="mb-3 text-[13px] text-bad" data-testid="passed-deadlines">
+                  {plural(passed.length, "deadline")} passed without the obligation being implemented: {[...new Set(passed.map((p) => fmt(p.date)))].join(", ")}.
+                </p>
+              ) : null}
+              <h3 className="mb-1 text-[13px] font-medium text-ink">Ahead</h3>
+              <ul className="divide-y divide-rule">
+                {ahead.slice(0, 4).map((k) => (
+                  <li key={k.key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2 text-[13px]">
+                    <span className="num text-ink">{fmt(k.date)}</span>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-ink">{k.label}</span>
+                      <span className="text-xs text-muted">
+                        {k.instrumentName}
+                        {k.condition ? " · conditional" : ""}
+                      </span>
+                    </span>
+                    <span className="num text-right text-xs whitespace-nowrap text-muted">{k.obligations ? `${plural(k.obligations, "obligation")}` : "—"}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------ the intensive */}
+        <section className="panel xl:col-span-12" aria-labelledby="roadmap-h">
+          <PanelHead id="roadmap-h" title="Eight-week intensive" href="/academy" link="Academy">
+            <span className="num">{d.totals.lessonsCompleted}</span> of <span className="num">{plural(totalLessons, "lesson")}</span> completed · {plural(d.totals.quizAttempts, "quiz attempt")} ·{" "}
+            {plural(d.totals.writtenWork, "piece")} of written work · {plural(d.last7Days.sessionsCompleted, "session")} completed in 7 days
+          </PanelHead>
+          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+            {weeks.map((w) => {
+              const p = d.weeks.find((x) => x.week === w.number)!;
+              return (
+                <li key={w.number}>
+                  <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-md bg-bg px-3 py-2.5 transition-colors hover:bg-surface-2" data-testid={`week-card-${w.number}`}>
+                    <span className="text-xs text-muted">Week {w.number}</span>
+                    <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
+                      {w.title}
+                    </span>
+                    <span className="mt-auto pt-2.5">
+                      {p.total > 0 ? (
+                        <>
+                          <LessonUnits slugs={w.lessons} status={progress} />
+                          <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
+                            {p.completed}/{p.total} lessons completed
+                          </span>
+                        </>
+                      ) : (
+                        <span className="block text-xs text-muted">Outline only</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
         </section>
 
         {/* ------------------------------------------------ discovery */}

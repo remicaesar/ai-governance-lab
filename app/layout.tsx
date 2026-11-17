@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+// Inter, self-hosted from the npm package (weight and optical-size axes); nothing is fetched at runtime.
+import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
 import { MobileNav, Sidebar } from "@/components/navigation/Sidebar";
 import { ActiveMatterBanner } from "@/components/layout/WorkspaceBanner";

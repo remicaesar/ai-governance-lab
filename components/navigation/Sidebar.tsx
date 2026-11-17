@@ -56,7 +56,7 @@ function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 rounded-md">
       <Mark />
-      <span className="font-serif text-[17px] leading-tight font-semibold tracking-tight text-ink">AI Governance Lab</span>
+      <span className="text-[15px] leading-tight font-semibold tracking-tight text-ink">AI Governance Lab</span>
     </Link>
   );
 }

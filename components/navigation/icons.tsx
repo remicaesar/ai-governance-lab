@@ -101,7 +101,7 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
 /** The product's mark: the section sign of a statute, in the data hue. */
 export function Mark({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent font-serif text-[19px] leading-none text-accent-contrast ${className}`}>
+    <span aria-hidden="true" className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-[17px] leading-none font-semibold text-accent-contrast ${className}`}>
       §
     </span>
   );
