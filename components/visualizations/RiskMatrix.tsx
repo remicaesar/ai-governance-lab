@@ -18,7 +18,9 @@ export function RiskMatrix({ data, title, testId }: { data: RiskMatrixData; titl
   const x = scaleBand<number>({ domain: [1, 2, 3, 4, 5], range: [0, W - M.left - M.right], padding: 0.06 });
   const y = scaleBand<number>({ domain: [5, 4, 3, 2, 1], range: [0, H - M.top - M.bottom], padding: 0.06 });
   const placed = data.cells.filter((c) => c.refs.length);
-  const desc = placed.length ? placed.map((c) => `${c.refs.join(", ")} at likelihood ${c.likelihood}, severity ${c.severity}`).join("; ") : "No risk has a score of this kind yet.";
+  const desc = placed.length
+    ? placed.map((c) => `${c.refs.join(", ")} at likelihood ${c.likelihood}, severity ${c.severity}`).join("; ")
+    : "No risk has a score of this kind yet.";
   const id = testId ?? title.replace(/\W+/g, "-").toLowerCase();
   return (
     <figure className="w-full max-w-md" data-testid={testId}>
