@@ -13,7 +13,7 @@ Branch `fm/aigl-m8-registers`. Migration `0007_ia_registers`. How the registers 
 - **Scores**: both likelihood and severity, or neither (also for the residual pair). The band (1–4 low, 5–9 medium, 10–16 high, 20–25 very high) is indicative and labelled as not a legal threshold.
 - **Templates** add only rows whose description is not already in the register, so a second application adds nothing. The rows are generic prompts that cite no provision.
 - **Files**: the study workspace has no `files/` folder, so file evidence and uploads are refused there. A path is checked on save only when it changes, so a file moved later does not block editing other fields; the tab flags a recorded file that is no longer there. Uploads go to `files/uploads/` with an extension allow-list and a 10 MB cap; `experimental.serverActions.bodySizeLimit` is set to `11mb` for the multipart overhead (the Next default is 1 MB). Nothing reads, parses or serves file contents.
-- **From a gap**: the server looks the finding up again in the current gap analysis by kind, obligation and control; the form's text is not trusted. One action per finding.
+- **From a gap**: the server looks the finding up again in the current gap analysis by kind, obligation and control; the form's text is not trusted. One action per finding, matched on the finding's kind and the obligation and control stored at creation (`gap_obligation_id`, `gap_control_id`), not on the action's editable links.
 - **New dependencies**: `@visx/group` and `@visx/scale` 4.0.0 (2026-06-11), pinned exactly. The matrix is rendered on the server as SVG with the theme's colour tokens; no client JavaScript.
 
 ## 2026-11-17 — source refresh command (M5)
