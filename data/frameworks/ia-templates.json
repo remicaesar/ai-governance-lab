@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "note": "Starting points for an impact assessment's risk register, by type of system. Applying a template adds draft risk rows only: no likelihood, severity, owner or control is filled in, and every row must be reviewed, rewritten for the system and scored by the assessor. The rows are generic prompts written for this project; they cite no legal provision and are not a statement of what the law requires.",
+  "templates": [
+    {
+      "key": "credit-eligibility",
+      "label": "Credit or eligibility decision",
+      "description": "A system that scores, ranks or decides whether a person gets credit, insurance, a benefit or another service.",
+      "risks": [
+        {
+          "category": "discrimination",
+          "description": "Scores or decisions differ by protected characteristic, directly or through proxies in the input data (postcode, employment history, device or spending patterns).",
+          "affectedPersons": "Applicants, in particular groups under-represented in the training data"
+        },
+        {
+          "category": "fundamental_rights",
+          "description": "An applicant is refused or offered worse terms without a meaningful explanation or an effective way to contest the outcome and obtain human review.",
+          "affectedPersons": "Applicants refused or offered adverse terms"
+        },
+        {
+          "category": "privacy",
+          "description": "More personal data is collected, inferred or retained than the decision needs, or data is reused for purposes the applicant was not told about.",
+          "affectedPersons": "Applicants and co-applicants"
+        },
+        {
+          "category": "reliability",
+          "description": "Model performance degrades as the applicant population or economic conditions drift from the training period, without monitoring that would detect it.",
+          "affectedPersons": "Applicants; the deploying organisation"
+        },
+        {
+          "category": "financial_contractual",
+          "description": "Wrong decisions cause credit losses or redress costs, and the contract with the model supplier does not allocate responsibility for model errors, updates or audit access.",
+          "affectedPersons": "The deploying organisation; applicants owed redress"
+        },
+        {
+          "category": "third_party_data",
+          "description": "Data obtained from credit bureaux or other third-party sources is inaccurate or out of date, and the affected person cannot see or correct it.",
+          "affectedPersons": "Applicants whose third-party records are used"
+        }
+      ]
+    },
+    {
+      "key": "generative-assistant",
+      "label": "Generative assistant",
+      "description": "A chat or drafting assistant built on a general-purpose or foundation model that answers questions or produces text for users.",
+      "risks": [
+        {
+          "category": "reliability",
+          "description": "The assistant produces confident but wrong statements (fabricated facts, citations or figures) that users rely on.",
+          "affectedPersons": "Users and the people their decisions affect"
+        },
+        {
+          "category": "security",
+          "description": "Prompt injection through user input or retrieved content makes the assistant ignore its instructions, reveal its system prompt or disclose data from other sessions.",
+          "affectedPersons": "Users; the deploying organisation"
+        },
+        {
+          "category": "privacy",
+          "description": "Personal or confidential data entered by users is logged, retained or used for model training beyond what users were told.",
+          "affectedPersons": "Users and people mentioned in their prompts"
+        },
+        {
+          "category": "fundamental_rights",
+          "description": "Users are not told they are interacting with an AI system, or generated content is presented as human-written.",
+          "affectedPersons": "Users and recipients of generated content"
+        },
+        {
+          "category": "discrimination",
+          "description": "Outputs reproduce stereotypes or treat users differently by language, dialect or stated characteristics.",
+          "affectedPersons": "Users, in particular minority-language speakers"
+        },
+        {
+          "category": "financial_contractual",
+          "description": "The model supplier's terms allow changes to the model, data use or availability without notice, and limit the supplier's liability for outputs.",
+          "affectedPersons": "The deploying organisation"
+        }
+      ]
+    },
+    {
+      "key": "agent-actions",
+      "label": "Agent taking actions",
+      "description": "A system that plans and executes actions through tools (payments, messages, record changes, code execution) with or without per-action human approval.",
+      "risks": [
+        {
+          "category": "security",
+          "description": "Injected instructions in emails, web pages or documents the agent reads cause it to take actions its user did not intend (agent misuse through indirect prompt injection).",
+          "affectedPersons": "The user; recipients and counterparties of the agent's actions"
+        },
+        {
+          "category": "safety",
+          "description": "The agent takes an irreversible action (a payment, a deletion, a message sent) in error, and there is no approval gate, limit or kill switch that would have stopped it.",
+          "affectedPersons": "The user; third parties affected by the action"
+        },
+        {
+          "category": "security",
+          "description": "The agent's credentials or tool permissions are broader than its task needs, so a compromised or confused agent can reach systems and data outside its scope.",
+          "affectedPersons": "The deploying organisation; data subjects in connected systems"
+        },
+        {
+          "category": "reliability",
+          "description": "Multi-step plans fail partway and leave records in an inconsistent state, without logs detailed enough to reconstruct what the agent did and why.",
+          "affectedPersons": "The deploying organisation; people whose records are changed"
+        },
+        {
+          "category": "financial_contractual",
+          "description": "Losses from an agent's action fall between the deployer, the agent supplier and the tool provider because the contracts do not allocate responsibility for autonomous actions.",
+          "affectedPersons": "The deploying organisation; counterparties"
+        },
+        {
+          "category": "third_party_data",
+          "description": "The agent reads or forwards personal data of third parties (contacts, correspondents) who have no relationship with the deployer and were not informed.",
+          "affectedPersons": "Third parties whose data the agent processes"
+        }
+      ]
+    },
+    {
+      "key": "biometric",
+      "label": "Biometric identification or categorisation",
+      "description": "A system that identifies, verifies or categorises people from facial images, voice, gait or other biometric data.",
+      "risks": [
+        {
+          "category": "fundamental_rights",
+          "description": "People are identified or tracked in places where they do not expect it, chilling lawful activity and freedom of assembly.",
+          "affectedPersons": "Members of the public in the monitored area"
+        },
+        {
+          "category": "discrimination",
+          "description": "Error rates (false matches and false non-matches) differ by skin tone, age, sex or disability, so some groups are wrongly flagged or wrongly refused more often.",
+          "affectedPersons": "Groups with higher error rates"
+        },
+        {
+          "category": "privacy",
+          "description": "Biometric templates or images are retained longer than needed, reused for other purposes, or shared with third parties.",
+          "affectedPersons": "Everyone whose biometric data is captured"
+        },
+        {
+          "category": "security",
+          "description": "The system is defeated by presentation attacks (photos, masks, synthetic voice) or the template store is breached, and biometric data cannot be reissued like a password.",
+          "affectedPersons": "Enrolled individuals; the deploying organisation"
+        },
+        {
+          "category": "third_party_data",
+          "description": "Bystanders who are not the subject of the check have their biometric data captured and processed.",
+          "affectedPersons": "Bystanders"
+        }
+      ]
+    },
+    {
+      "key": "employment-screening",
+      "label": "Employment screening",
+      "description": "A system that sources, screens, ranks or assesses job candidates or workers (CV filtering, video interviews, performance or promotion scoring).",
+      "risks": [
+        {
+          "category": "discrimination",
+          "description": "Ranking or filtering reproduces historical hiring patterns and disadvantages candidates by sex, age, ethnicity or disability, including through proxies such as career gaps.",
+          "affectedPersons": "Candidates and workers, in particular protected groups"
+        },
+        {
+          "category": "fundamental_rights",
+          "description": "Candidates are rejected without knowing an automated system was involved, without an explanation and without access to a human reviewer.",
+          "affectedPersons": "Rejected candidates; assessed workers"
+        },
+        {
+          "category": "privacy",
+          "description": "The system collects or infers data unrelated to the job (social media activity, emotions from video, health indicators).",
+          "affectedPersons": "Candidates and workers"
+        },
+        {
+          "category": "reliability",
+          "description": "Scores are not validated against actual job performance, so they measure something other than suitability for the role.",
+          "affectedPersons": "Candidates; the hiring organisation"
+        },
+        {
+          "category": "other",
+          "description": "Workers and their representatives are not informed or consulted before the system is used to assess or monitor them.",
+          "affectedPersons": "Workers and worker representatives"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pill } from "@/components/ui/Badges";
 import * as c from "@/lib/services/compliance";
 
@@ -11,7 +12,10 @@ export function GapFindings({
   obligations,
   controls,
   hygieneOnly = false,
+  renderAction,
 }: {
+  /** Rendered under each substantive finding (the system page: create a remediation action from it). */
+  renderAction?: (gap: c.Gap) => ReactNode;
   /** Show only the record-hygiene list (the organisation page; substantive findings are shown per system). */
   hygieneOnly?: boolean;
   gaps: c.Gap[];
@@ -43,7 +47,7 @@ export function GapFindings({
                     {o?.systemId === null ? <span className="ml-2 text-xs text-muted">(organisation-level)</span> : null}
                     <span className="text-muted"> — {o && o.obligation.length > 120 ? `${o.obligation.slice(0, 120)}…` : o?.obligation}</span>
                   </div>
-                  <FindingRows gaps={g.gaps} />
+                  <FindingRows gaps={g.gaps} renderAction={renderAction} />
                 </div>
               );
             })}
@@ -91,7 +95,7 @@ function SeverityPill({ severity }: { severity: c.Gap["severity"] }) {
   return <Pill tone={severity === "high" ? "bad" : severity === "medium" ? "warn" : "neutral"}>{severity}</Pill>;
 }
 
-function FindingRows({ gaps }: { gaps: c.Gap[] }) {
+function FindingRows({ gaps, renderAction }: { gaps: c.Gap[]; renderAction?: (gap: c.Gap) => ReactNode }) {
   return (
     <ul className="space-y-1 text-sm">
       {gaps.map((g, i) => (
@@ -99,6 +103,7 @@ function FindingRows({ gaps }: { gaps: c.Gap[] }) {
           <SeverityPill severity={g.severity} />
           <span className="text-xs text-muted">{g.kind.replace(/_/g, " ")}</span>
           <span>{g.message}</span>
+          {renderAction ? <span className="basis-full pl-1">{renderAction(g)}</span> : null}
         </li>
       ))}
     </ul>

@@ -545,8 +545,10 @@ export function updateObligationStatus(db: DB, id: number, implementationStatus:
  * A control with the obligations it addresses: `obligationIds` are the live
  * ones (they count in the gap analysis); `deletedObligationIds` are links to
  * obligations deleted since, kept so that a restore brings the link back.
+ * `evidenceItemIds` are the evidence-register items linked to it
+ * (lib/services/evidence.ts); they count as evidence in the gap analysis.
  */
-export type LinkedControl = ControlRow & { obligationIds: number[]; deletedObligationIds: number[] };
+export type LinkedControl = ControlRow & { obligationIds: number[]; deletedObligationIds: number[]; evidenceItemIds: number[] };
 
 function allLinkIds(db: DB, controlId: number): number[] {
   return db
@@ -565,12 +567,18 @@ function withLinks(db: DB, rows: ControlRow[]): LinkedControl[] {
     .from(s.controlObligations)
     .where(inArray(s.controlObligations.controlId, rows.map((r) => r.id)))
     .all();
+  const evidence = db
+    .select()
+    .from(s.evidenceControls)
+    .where(inArray(s.evidenceControls.controlId, rows.map((r) => r.id)))
+    .all();
   const live = new Map<number, Set<number>>();
   return rows.map((r) => {
     if (!live.has(r.organizationId)) live.set(r.organizationId, liveObligationIds(db, r.organizationId));
     const ids = links.filter((l) => l.controlId === r.id).map((l) => l.obligationId).sort((a, b) => a - b);
     const liveIds = live.get(r.organizationId)!;
-    return { ...r, obligationIds: ids.filter((x) => liveIds.has(x)), deletedObligationIds: ids.filter((x) => !liveIds.has(x)) };
+    const evidenceItemIds = evidence.filter((l) => l.controlId === r.id).map((l) => l.evidenceId).sort((a, b) => a - b);
+    return { ...r, obligationIds: ids.filter((x) => liveIds.has(x)), deletedObligationIds: ids.filter((x) => !liveIds.has(x)), evidenceItemIds };
   });
 }
 
@@ -655,7 +663,7 @@ export function addControl(db: DB, arg: ScopeArg, input: z.input<typeof controlI
     const row = tx.insert(s.controls).values({ ...v, ...scope }).returning().get();
     setLinks(tx, row.id, [], obligationIds);
     recordAudit(tx, "control", row.id, "create", null, { ...row, obligationIds });
-    return { ...row, obligationIds, deletedObligationIds: [] };
+    return { ...row, obligationIds, deletedObligationIds: [], evidenceItemIds: [] };
   });
 }
 
@@ -866,6 +874,11 @@ export function assessObligations(db: DB, rows: ObligationRow[]): AssessedObliga
 
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
 
+/** A control has evidence when its evidence field is filled in or an evidence-register item is linked to it. */
+export function hasEvidence(c: Pick<LinkedControl, "evidence"> & { evidenceItemIds?: number[] }): boolean {
+  return Boolean(c.evidence.trim()) || (c.evidenceItemIds?.length ?? 0) > 0;
+}
+
 /**
  * Compares recorded obligations and controls. Purely mechanical: it reports
  * what is missing in the records, not legal conclusions. Pass the obligations
@@ -874,7 +887,9 @@ const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
  *
  * Per obligation, a design-stage control yields one finding, "not yet
  * implemented"; "no evidence" is about operating (implemented or tested)
- * controls only, and a testing method is expected once a control operates.
+ * controls only, and is cleared by a filled-in evidence field or a linked
+ * evidence-register item (hasEvidence); a testing method is expected once a
+ * control operates.
  * Findings about a voluntary commitment (a non-binding framework, a technical
  * standard, or an obligation marked voluntary) are capped at "low" and say
  * they are not legal gaps. Substantive findings come first, then by severity.
@@ -896,7 +911,7 @@ export function gapAnalysis(obligations: GapObligation[], controls: LinkedContro
     if (!linked.length) add("substantive", "no_control", "high", `No control recorded for: ${label}`);
     if (linked.some((c) => c.status === "ineffective")) add("substantive", "control_ineffective", "high", `A control was recorded as ineffective for: ${label}`);
     if (linked.some((c) => c.status === "design")) add("substantive", "control_not_implemented", "medium", `Not yet implemented — a control is still at design stage for: ${label}`);
-    if (operating.length && operating.every((c) => !c.evidence.trim())) add("substantive", "no_evidence", "high", `Controls are in operation but no evidence is recorded for: ${label}`);
+    if (operating.length && operating.every((c) => !hasEvidence(c))) add("substantive", "no_evidence", "high", `Controls are in operation but no evidence is recorded for: ${label}`);
     if (o.openQuestion.trim()) add("substantive", "open_question", "medium", `Unresolved legal or factual question (${o.provision}): ${o.openQuestion}`);
     if (o.implementationStatus === "unclear") add("substantive", "status_unclear", "medium", `Implementation status unclear for: ${label}`);
     // Callers pass obligations through withEffectiveBasis, so this is the basis as it stands today, not as first recorded.

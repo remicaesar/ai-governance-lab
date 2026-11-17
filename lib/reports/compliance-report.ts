@@ -12,7 +12,24 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { auditDetails, auditForOrganization, auditForSystem, auditRecordLabel, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
+import { EVIDENCE_KIND_LABELS, evidenceLocationText, evidenceRef, listEvidence, type EvidenceKind, type LinkedEvidence } from "@/lib/services/evidence";
+import {
+  LIKELIHOOD_LABELS,
+  RISK_BAND_LABELS,
+  RISK_CATEGORY_LABELS,
+  RISK_STATUS_LABELS,
+  SEVERITY_LABELS,
+  listRisks,
+  riskBand,
+  riskMatrix,
+  riskRef,
+  riskScore,
+  type LinkedRisk,
+  type RiskCategory,
+  type RiskStatus,
+} from "@/lib/services/impact";
 import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
+import { REMEDIATION_STATUS_LABELS, listRemediation, remediationRef, type RemediationRow, type RemediationStatus } from "@/lib/services/remediation";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
 import { provisionChecksBySource, type ProvisionCheckRow } from "@/lib/services/provisions";
 import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block, type ReportDoc } from "./document";
@@ -34,6 +51,12 @@ export type SystemReportData = {
   dependedOnBy: { name: string; nature: string }[];
   classification: Classification | null;
   impactAssessment: IARow | null;
+  /** The impact assessment's risk register, in register order (R1, R2, …). */
+  risks: LinkedRisk[];
+  /** The evidence register, in register order (E1, E2, …). */
+  evidence: LinkedEvidence[];
+  /** The remediation plan, in plan order (A1, A2, …). */
+  remediation: RemediationRow[];
   /** Every obligation that applies: the system's own, then the organisation-level ones (systemId null). */
   obligations: ReportObligation[];
   /** The controls that can address them: the system's own, then the organisation-level ones. */
@@ -64,6 +87,9 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     dependedOnBy: allDeps.filter((d) => d.dependsOnSystemId === systemId).map((d) => ({ name: names.get(d.systemId) ?? `#${d.systemId}`, nature: d.nature })),
     classification: c.latestClassification(db, systemId),
     impactAssessment: c.getImpactAssessment(db, systemId),
+    risks: listRisks(db, systemId),
+    evidence: listEvidence(db, systemId),
+    remediation: listRemediation(db, systemId),
     obligations,
     controls,
     gaps,
@@ -195,6 +221,7 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
     B.push({ t: "kv", rows: [["Review status", ia.reviewStatus], ["Reviewer", orNot(ia.reviewer)], ["Provenance", orNot(ia.provenance)]] });
     B.push({ t: "kv", rows: c.IA_FIELDS.map(([k, label]) => [label, ia[k]?.trim() ? ia[k] : "not completed"]) });
   } else B.push({ t: "p", text: "No impact assessment recorded." });
+  B.push(...riskRegisterBlocks(d));
 
   section("Findings by obligation");
   B.push({
@@ -211,7 +238,7 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
       B.push({ t: "p", text: `Recorded once for ${d.organization.name} and applying to every system of the organisation: its full record is under "Cross-cutting obligations" in this report. Its controls and findings for this system follow.` });
     else B.push({ t: "kv", rows: obligationRows(o, sourceById, d.organization) });
     const linked = d.controls.filter((x) => x.obligationIds.includes(o.id));
-    if (linked.length) B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Testing method", "Evidence", "Review date"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.status, x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? ""]) });
+    if (linked.length) B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Testing method", "Evidence", "Review date"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.status, x.owner, x.testingMethod, controlEvidenceText(x, d.evidence), x.reviewDate ?? ""]) });
     else B.push({ t: "p", text: "No control is linked to this obligation." });
     const gaps = d.gaps.filter((g) => g.obligationId === o.id && g.category === "substantive");
     B.push(gaps.length ? { t: "ul", items: gaps.map(gapLine) } : { t: "p", text: "No substantive findings for this obligation." });
@@ -222,9 +249,12 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
     B.push({
       t: "table",
       head: ["Control", "Recorded for", "Purpose", "Obligations addressed", "Owner", "Testing method", "Evidence", "Review date", "Status"],
-      rows: d.controls.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.purpose, addressedText(x, d.obligations), x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
+      rows: d.controls.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.purpose, addressedText(x, d.obligations), x.owner, x.testingMethod, controlEvidenceText(x, d.evidence), x.reviewDate ?? "", x.status]),
     });
   } else B.push({ t: "p", text: "No controls recorded." });
+
+  section("Evidence register");
+  B.push(...evidenceRegisterBlocks(d));
 
   section("Gap analysis summary");
   const sub = (sev: c.Gap["severity"]) => String(c.countGaps(d.gaps, "substantive", sev));
@@ -235,6 +265,9 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
     if (voluntary) B.push({ t: "p", text: `${voluntary} finding(s) concern voluntary commitments (non-binding frameworks, technical standards or obligations marked voluntary); they are not legal gaps and are never rated above low.` });
     if (!d.gaps.length) B.push({ t: "p", text: "No gaps detected in the recorded data. This does not mean that no gaps exist." });
   }
+
+  section("Remediation plan");
+  B.push(...remediationBlocks(d));
 
   section("Recommendations");
   const highs = d.gaps.filter((g) => g.category === "substantive" && g.severity === "high");
@@ -269,6 +302,122 @@ function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string {
     unchecked.length ? `recorded as not verified: ${unchecked.join(", ")}` : "",
   ].filter(Boolean);
   return `${src.title}${src.url ? ` <${src.url}>` : ""} — ${src.verificationStatus}${src.lastVerifiedDate ? `, checked ${src.lastVerifiedDate}` : ""}; ${provisions.join("; ")} (library id ${src.id}${src.origin === "library-snapshot" ? ", copied from the study library" : ""})`;
+}
+
+/**
+ * A control's evidence as printed: its evidence field and the evidence-register
+ * items linked to it, named by reference from this system's register (an item
+ * of another system's register is counted, not named). With no register
+ * (null), linked items are counted.
+ */
+function controlEvidenceText(x: c.LinkedControl, evidence: LinkedEvidence[] | null): string {
+  const refs = new Map((evidence ?? []).map((e, i) => [e.id, `${evidenceRef(i)} ${e.title}`]));
+  const named = x.evidenceItemIds.filter((id) => refs.has(id)).map((id) => refs.get(id)!);
+  const others = x.evidenceItemIds.length - named.length;
+  const otherText = !others ? "" : evidence ? `${others} evidence item(s) recorded for another system` : `${others} linked evidence item(s) (see each system's evidence register)`;
+  const parts = [x.evidence.trim(), ...named, otherText].filter(Boolean);
+  return parts.length ? parts.join("; ") : "none";
+}
+
+const score = (l: number | null, sv: number | null) => {
+  const n = riskScore(l, sv);
+  return n === null ? "not scored" : `${n} (${RISK_BAND_LABELS[riskBand(n)]}; L${l} × S${sv})`;
+};
+
+/** The risk register and its likelihood × severity matrices (inherent and residual), as tables. */
+export function riskRegisterBlocks(d: Pick<SystemReportData, "risks" | "controls">): Block[] {
+  const B: Block[] = [{ t: "h", level: 3, text: "Risk register" }];
+  if (!d.risks.length) {
+    B.push({ t: "p", text: "No risk rows recorded. The narrative fields above are the only record of the risks." });
+    return B;
+  }
+  const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
+  B.push({
+    t: "p",
+    text: "Likelihood (L) and severity (S) are rated 1–5 by the assessor; the score is L × S, with an indicative band (1–4 low, 5–9 medium, 10–16 high, 20–25 very high) that is not a legal threshold. Draft rows from a template are unscored prompts that have not been assessed.",
+  });
+  B.push({
+    t: "table",
+    head: ["Ref", "Category", "Risk", "Affected persons", "Inherent score", "Residual score", "Owner", "Linked controls", "Status"],
+    rows: d.risks.map((r, i) => [
+      riskRef(i),
+      RISK_CATEGORY_LABELS[r.category as RiskCategory] ?? r.category,
+      r.description,
+      orNot(r.affectedPersons),
+      score(r.likelihood, r.severity),
+      score(r.residualLikelihood, r.residualSeverity),
+      orNot(r.owner),
+      r.controlIds.length ? r.controlIds.map((id) => ctl.get(id) ?? `control #${id}`).join("\n") : "none",
+      `${RISK_STATUS_LABELS[r.status as RiskStatus] ?? r.status}${r.origin === "template" ? " — added from a template" : ""}`,
+    ]),
+  });
+  for (const which of ["inherent", "residual"] as const) {
+    const m = riskMatrix(d.risks, which);
+    B.push({ t: "h", level: 4, text: `Likelihood × severity matrix (${which})` });
+    B.push({
+      t: "table",
+      head: ["Severity \\ Likelihood", ...LIKELIHOOD_LABELS.map((l, i) => `${i + 1} ${l}`)],
+      rows: [5, 4, 3, 2, 1].map((sv) => [`${sv} ${SEVERITY_LABELS[sv - 1]}`, ...[1, 2, 3, 4, 5].map((l) => m.cells.find((x) => x.severity === sv && x.likelihood === l)!.refs.join(", ") || "—")]),
+    });
+    if (m.unscored.length) B.push({ t: "p", style: "small", text: `Not placed (no ${which} score recorded): ${m.unscored.join(", ")}.` });
+  }
+  return B;
+}
+
+/** The evidence register: each item, where it is, and the controls it supports. */
+export function evidenceRegisterBlocks(d: Pick<SystemReportData, "evidence" | "controls">): Block[] {
+  if (!d.evidence.length) return [{ t: "p", text: "No evidence items recorded. Evidence written into a control's or an obligation's evidence field is printed with that record." }];
+  const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
+  return [
+    { t: "p", text: "Evidence items recorded for this system. A file location is a path in the matter's own files folder; the report lists the items and does not assess their contents." },
+    {
+      t: "table",
+      head: ["Ref", "Kind", "Title", "Location", "Date", "Provider", "Supports controls", "Description"],
+      rows: d.evidence.map((e, i) => [
+        evidenceRef(i),
+        EVIDENCE_KIND_LABELS[e.kind as EvidenceKind] ?? e.kind,
+        e.title,
+        evidenceLocationText(e),
+        orNot(e.evidenceDate),
+        orNot(e.provider),
+        e.controlIds.length ? e.controlIds.map((id) => ctl.get(id) ?? `control #${id}`).join("\n") : "none",
+        orNot(e.description),
+      ]),
+    },
+  ];
+}
+
+/** The remediation plan: each action, what it is linked to, and the finding it was created from. */
+export function remediationBlocks(d: Pick<SystemReportData, "remediation" | "obligations" | "controls" | "risks">): Block[] {
+  if (!d.remediation.length) return [{ t: "p", text: "No remediation actions recorded." }];
+  const ob = new Map(d.obligations.map((o) => [o.id, o.provision]));
+  const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
+  const risk = new Map(d.risks.map((r, i) => [r.id, riskRef(i)]));
+  const links = (a: RemediationRow) =>
+    [
+      a.obligationId !== null ? `Obligation: ${ob.get(a.obligationId) ?? `#${a.obligationId} (deleted or no longer applicable)`}` : "",
+      a.controlId !== null ? `Control: ${ctl.get(a.controlId) ?? `#${a.controlId} (deleted)`}` : "",
+      a.riskId !== null ? `Risk: ${risk.get(a.riskId) ?? `#${a.riskId}`}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n") || "none";
+  return [
+    { t: "p", text: "Actions recorded to close findings or treat risks. An action created from a gap-analysis finding keeps that finding as it read when the action was created." },
+    {
+      t: "table",
+      head: ["Ref", "Action", "Linked to", "From finding", "Owner", "Due date", "Priority", "Status"],
+      rows: d.remediation.map((a, i) => [
+        remediationRef(i),
+        a.description.trim() ? `${a.title}\n${a.description}` : a.title,
+        links(a),
+        a.gapKind ? `[${a.gapKind.replace(/_/g, " ")}] ${a.gapMessage}` : "recorded by hand",
+        orNot(a.owner),
+        a.dueDate ? `${a.dueDate}${a.dueDateBasis ? ` — ${a.dueDateBasis}` : ""}` : a.dueDateBasis ? `no date — ${a.dueDateBasis}` : NOT_RECORDED,
+        a.priority,
+        REMEDIATION_STATUS_LABELS[a.status as RemediationStatus] ?? a.status,
+      ]),
+    },
+  ];
 }
 
 const gapLine = (g: c.Gap) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`;
@@ -483,7 +632,7 @@ export function buildEngagementReport(
       B.push({ t: "kv", rows: obligationRows(o, orgSources, organization) });
       const linked = orgLevel.controls.filter((x) => x.obligationIds.includes(o.id));
       if (linked.length)
-        B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Evidence"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation (all systems)" : (orgLevel.systemNames.get(x.systemId) ?? `system #${x.systemId}`), x.status, x.owner, x.evidence || "none"]) });
+        B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Evidence"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation (all systems)" : (orgLevel.systemNames.get(x.systemId) ?? `system #${x.systemId}`), x.status, x.owner, controlEvidenceText(x, null)]) });
       else B.push({ t: "p", text: "No control is linked to this obligation." });
       if (systems.length)
         B.push({

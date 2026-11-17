@@ -3,8 +3,9 @@
  *
  * Every service in lib/services/compliance.ts that creates, edits, deletes or
  * restores an organisation, system, component, dependency, impact assessment,
- * obligation or control writes one audit_log row in the same transaction as
- * the change. The row goes into the database the change was made in, so a
+ * obligation or control, and every service in lib/services/{impact,evidence,
+ * remediation}.ts that changes a risk, an evidence item or a remediation
+ * action, writes one audit_log row in the same transaction as the change. The row goes into the database the change was made in, so a
  * client matter's trail lives only in that matter's file.
  *
  * Screenings are not audited here: each screening is already its own
@@ -15,7 +16,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 
-export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control"] as const;
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation"] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   organization: "Organisation",
@@ -25,6 +26,9 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   impact_assessment: "Impact assessment",
   obligation: "Obligation",
   control: "Control",
+  risk: "Risk",
+  evidence: "Evidence item",
+  remediation: "Remediation action",
 };
 
 export type AuditAction = "create" | "update" | "delete" | "restore";
@@ -89,7 +93,8 @@ export function auditConcernsOrganizationLevel(row: AuditRow, organizationId: nu
 
 /**
  * The audit rows for one system and its records (obligations, controls,
- * components, dependencies, impact assessment), and, when its organisation is
+ * components, dependencies, impact assessment, risks, evidence items,
+ * remediation actions; their snapshots carry the systemId), and, when its organisation is
  * given, for the organisation-level obligations and controls that apply to it.
  */
 export function auditForSystem(db: DB, systemId: number, organizationId?: number): AuditRow[] {
@@ -108,7 +113,7 @@ export function auditForOrganization(db: DB, organizationId: number, systemIds: 
 export function auditRecordLabel(row: AuditRow): string {
   const snap = row.after ?? row.before ?? {};
   const pick = (k: string) => (typeof snap[k] === "string" && (snap[k] as string).trim() ? (snap[k] as string) : "");
-  const detail = pick("provision") || pick("name") || pick("description") || "";
+  const detail = pick("provision") || pick("name") || pick("title") || pick("description") || "";
   return `${AUDIT_ENTITY_LABELS[row.entity as AuditEntity] ?? row.entity} #${row.entityId}${detail ? ` (${detail})` : ""}`;
 }
 

@@ -1,5 +1,21 @@
 # Development log
 
+## 2026-11-17 — impact-assessment risk register, evidence register, remediation plan (M8)
+
+Branch `fm/aigl-m8-registers`. Migration `0007_ia_registers`. How the registers work is in `docs/COMPLIANCE_WORKFLOWS.md` (steps 4, 7 and 9); this entry records the decisions only.
+
+### Decisions
+
+- **Tables**: `ia_risks` (linked to the impact assessment; adding a risk to a system with none creates an empty draft assessment, audited) with `ia_risk_controls`; `evidence_items` (one system) with `evidence_controls`; `remediation_actions` (one system; obligation, control and risk links `ON DELETE SET NULL`). All five are in `fullBackup`. The plan's text left open whether evidence and actions may be organisation-level; they belong to one system, and may link the organisation-level obligations and controls that apply to it.
+- **Removal is a hard delete with an audit row** (like components and dependencies), not a soft delete: the plan did not extend M2's soft delete to these records. The audit snapshot of a risk carries `systemId` and `controlIds`, so a system's Change log annex finds it.
+- **Links to records deleted since**: lists show only links to live controls in the system's scope; saving a risk or evidence form keeps a stored link to a control that is no longer live (the form cannot show it), and a remediation action keeps an unchanged link to an obligation or control deleted since.
+- **"No evidence"**: an operating control has evidence when its evidence field is filled in or an evidence item is linked to it (`hasEvidence`). Controls now carry `evidenceItemIds`.
+- **Scores**: both likelihood and severity, or neither (also for the residual pair). The band (1–4 low, 5–9 medium, 10–16 high, 20–25 very high) is indicative and labelled as not a legal threshold.
+- **Templates** add only rows whose description is not already in the register, so a second application adds nothing. The rows are generic prompts that cite no provision.
+- **Files**: the study workspace has no `files/` folder, so file evidence and uploads are refused there. A path is checked on save only when it changes, so a file moved later does not block editing other fields; the tab flags a recorded file that is no longer there. Uploads go to `files/uploads/` with an extension allow-list and a 10 MB cap; `experimental.serverActions.bodySizeLimit` is set to `11mb` for the multipart overhead (the Next default is 1 MB). Nothing reads, parses or serves file contents.
+- **From a gap**: the server looks the finding up again in the current gap analysis by kind, obligation and control; the form's text is not trusted. One action per finding.
+- **New dependencies**: `@visx/group` and `@visx/scale` 4.0.0 (2026-06-11), pinned exactly. The matrix is rendered on the server as SVG with the theme's colour tokens; no client JavaScript.
+
 ## 2026-11-17 — source refresh command (M5)
 
 Branch `fm/aigl-m5-refresh`. Migration `0006_source_checks`. How the refresh works is in `docs/SOURCE_POLICY.md` ("Source refresh"); this entry records the decisions only.

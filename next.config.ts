@@ -4,6 +4,11 @@ import type { NextConfig } from "next";
 // SQLite database per request, so pages are rendered dynamically.
 const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3"],
+  // Evidence uploads into a matter's files/ folder are capped at 10 MB
+  // (lib/services/evidence.ts, MAX_UPLOAD_BYTES); leave room for multipart overhead.
+  experimental: {
+    serverActions: { bodySizeLimit: "11mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -550,6 +550,136 @@ export const controlObligations = sqliteTable(
 );
 
 /**
+ * One row of an impact assessment's risk register. Scores are 1–5 and null
+ * until assessed: a row added from a template (data/frameworks/ia-templates.json)
+ * starts as an unscored draft. Removing a row is a hard delete; its audit row
+ * keeps what was removed.
+ */
+export const iaRisks = sqliteTable(
+  "ia_risks",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    impactAssessmentId: integer("impact_assessment_id")
+      .notNull()
+      .references(() => impactAssessments.id, { onDelete: "cascade" }),
+    /** fundamental_rights | privacy | discrimination | safety | security | reliability | financial_contractual | third_party_data | other */
+    category: text("category").notNull(),
+    description: text("description").notNull(),
+    affectedPersons: text("affected_persons").notNull().default(""),
+    likelihood: integer("likelihood"),
+    severity: integer("severity"),
+    residualLikelihood: integer("residual_likelihood"),
+    residualSeverity: integer("residual_severity"),
+    owner: text("owner").notNull().default(""),
+    /** draft | open | treated | accepted | closed */
+    status: text("status").notNull().default("open"),
+    /** user | template */
+    origin: text("origin").notNull().default("user"),
+    /** The template that added the row (origin "template"), else null. */
+    templateKey: text("template_key"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("ia_risks_ia_idx").on(t.impactAssessmentId)],
+);
+
+/** Which controls treat a risk (many-to-many). Lists skip links to controls that are not live. */
+export const iaRiskControls = sqliteTable(
+  "ia_risk_controls",
+  {
+    riskId: integer("risk_id")
+      .notNull()
+      .references(() => iaRisks.id, { onDelete: "cascade" }),
+    controlId: integer("control_id")
+      .notNull()
+      .references(() => controls.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.riskId, t.controlId] }), index("ia_risk_controls_control_idx").on(t.controlId)],
+);
+
+/**
+ * A piece of evidence recorded for a system: a file in the matter's own
+ * `files/` folder (location is the path relative to it) or an external
+ * reference. Linked to the controls it supports; an operating control with a
+ * linked evidence item has evidence for the gap analysis.
+ */
+export const evidenceItems = sqliteTable(
+  "evidence_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    systemId: integer("system_id")
+      .notNull()
+      .references(() => aiSystems.id, { onDelete: "cascade" }),
+    /** document | policy | log | test_result | screenshot | contract | attestation | other */
+    kind: text("kind").notNull().default("document"),
+    title: text("title").notNull(),
+    /** file (a path under the matter's files/ folder) | external (a reference outside the app) */
+    locationType: text("location_type").notNull(),
+    location: text("location").notNull(),
+    /** The date the evidence bears (YYYY-MM-DD), or null. */
+    evidenceDate: text("evidence_date"),
+    /** Who supplied or produced it. */
+    provider: text("provider").notNull().default(""),
+    description: text("description").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("evidence_items_system_idx").on(t.systemId)],
+);
+
+/** Which controls an evidence item supports (many-to-many). */
+export const evidenceControls = sqliteTable(
+  "evidence_controls",
+  {
+    evidenceId: integer("evidence_id")
+      .notNull()
+      .references(() => evidenceItems.id, { onDelete: "cascade" }),
+    controlId: integer("control_id")
+      .notNull()
+      .references(() => controls.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.evidenceId, t.controlId] }), index("evidence_controls_control_idx").on(t.controlId)],
+);
+
+/**
+ * The remediation plan of a system: actions created from a gap finding (the
+ * finding's kind and text are kept as they were at creation) or by hand,
+ * optionally linked to an obligation, a control and a risk.
+ */
+export const remediationActions = sqliteTable(
+  "remediation_actions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    systemId: integer("system_id")
+      .notNull()
+      .references(() => aiSystems.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    obligationId: integer("obligation_id").references(() => obligations.id, { onDelete: "set null" }),
+    controlId: integer("control_id").references(() => controls.id, { onDelete: "set null" }),
+    riskId: integer("risk_id").references(() => iaRisks.id, { onDelete: "set null" }),
+    /** The gap-analysis finding kind the action was created from (origin "gap"), else null. */
+    gapKind: text("gap_kind"),
+    gapMessage: text("gap_message").notNull().default(""),
+    owner: text("owner").notNull().default(""),
+    dueDate: text("due_date"),
+    /** Why the date: an internal deadline, or a key date of the law. */
+    dueDateBasis: text("due_date_basis").notNull().default(""),
+    /** high | medium | low */
+    priority: text("priority").notNull().default("medium"),
+    /** open | in_progress | done | risk_accepted */
+    status: text("status").notNull().default("open"),
+    /** user | gap */
+    origin: text("origin").notNull().default("user"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("remediation_actions_system_idx").on(t.systemId)],
+);
+
+/**
  * Append-only change history of the compliance records, written by the
  * services in the same transaction as the change itself, so each workspace's
  * file (the study database or one matter) carries its own trail. `before` is
@@ -561,7 +691,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
