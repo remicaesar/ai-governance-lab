@@ -315,6 +315,9 @@ export const IA_FIELDS = [
   ["residualRisks", "Residual risks"],
   ["riskOwners", "Risk owners"],
   ["evidenceRequirements", "Evidence requirements"],
+  ["usagePeriod", "Period and frequency of use"],
+  ["governanceAndComplaints", "Internal governance and complaint mechanisms"],
+  ["dpiaReference", "Data protection impact assessment (DPIA) reference"],
 ] as const;
 export type IAField = (typeof IA_FIELDS)[number][0];
 

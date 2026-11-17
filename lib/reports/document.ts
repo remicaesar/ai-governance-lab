@@ -4,6 +4,8 @@
  * files, so the two formats cannot drift apart. All text is plain text: user
  * content is never interpreted as markup by either renderer.
  */
+import { TEMPLATE } from "./template";
+
 export type Block =
   | { t: "h"; level: 1 | 2 | 3 | 4; text: string }
   | { t: "p"; text: string; style?: "legend" | "note" | "small" }
@@ -17,11 +19,17 @@ export type ReportDoc = {
   title: string;
   /** Confidentiality legend printed at the top and in every page header, or null. */
   legend: string | null;
+  /**
+   * The document-control block (version, status, review and version history),
+   * printed right after the title. It is kept apart from the body so the body
+   * can be fingerprinted on its own (lib/services/report-issues.ts).
+   */
+  control?: Block[];
   blocks: Block[];
 };
 
-/** The neutral legend for client-matter exports (no firm name or letterhead). */
-export const CONFIDENTIALITY_LEGEND = "Confidential - draft for review by counsel";
+/** The neutral legend for client-matter exports (no firm name or letterhead); defined in ./template. */
+export const CONFIDENTIALITY_LEGEND = TEMPLATE.legend;
 
 export const NOT_RECORDED = "not recorded";
 
@@ -35,7 +43,7 @@ export function shiftHeadings(blocks: Block[], by: number): Block[] {
 /** Every piece of text in a document, in order — used by tests to prove nothing is dropped. */
 export function documentText(doc: ReportDoc): string {
   const out: string[] = [doc.title, doc.legend ?? ""];
-  for (const b of doc.blocks) {
+  for (const b of [...(doc.control ?? []), ...doc.blocks]) {
     if (b.t === "h" || b.t === "p") out.push(b.text);
     else if (b.t === "kv") for (const [k, v] of b.rows) out.push(k, v);
     else if (b.t === "ul") out.push(...b.items);

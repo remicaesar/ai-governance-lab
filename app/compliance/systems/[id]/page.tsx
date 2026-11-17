@@ -263,6 +263,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
               <a className="btn-primary" data-testid="export-report-md" href={`/api/export/audit/${system.id}?ws=${ws.key}&format=md`}>Export Markdown</a>
               <a className="btn" data-testid="export-report-docx" href={`/api/export/audit/${system.id}?ws=${ws.key}&format=docx`}>Export Word</a>
               <a className="btn" href={`/api/export/engagement/${org.id}?ws=${ws.key}&format=docx`}>Engagement report (Word)</a>
+              <Link className="btn" href={href(`/compliance/reports?product=system-report&subject=${system.id}`)} data-testid="report-versions">Versions and other reports</Link>
             </div>
           }
         >

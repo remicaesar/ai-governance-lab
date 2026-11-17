@@ -1,8 +1,9 @@
 /**
  * Word (.docx) rendering of a ReportDoc with the `docx` library — generated
  * locally in this process; nothing is sent to a conversion service. The
- * template is deliberately neutral: no letterhead or firm name, the
- * confidentiality legend (when the document has one) in every page header.
+ * template identity (font, creator, letterhead lines) comes from ./template;
+ * it is deliberately neutral, with the confidentiality legend (when the
+ * document has one) in every page header.
  */
 import {
   AlignmentType,
@@ -24,8 +25,9 @@ import {
   type ISectionOptions,
 } from "docx";
 import type { Block, ReportDoc } from "./document";
+import { TEMPLATE } from "./template";
 
-const FONT = "Calibri";
+const FONT = TEMPLATE.font;
 const HEADINGS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4] as const;
 
 /** One run per line, joined with line breaks, so multi-line values keep their shape. */
@@ -71,8 +73,9 @@ function block(b: Block): (Paragraph | Table)[] {
 export async function renderDocx(doc: ReportDoc): Promise<Buffer> {
   const children: (Paragraph | Table)[] = [];
   if (doc.legend) children.push(...block({ t: "p", text: doc.legend, style: "legend" }));
+  for (const l of TEMPLATE.letterhead) children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: runs(l, { bold: true }) }));
   children.push(new Paragraph({ heading: HeadingLevel.TITLE, children: runs(doc.title) }));
-  for (const b of doc.blocks) children.push(...block(b));
+  for (const b of [...(doc.control ?? []), ...doc.blocks]) children.push(...block(b));
 
   const section: ISectionOptions = {
     properties: { page: { margin: { top: 1200, bottom: 1200, left: 1200, right: 1200 } } },
@@ -85,7 +88,7 @@ export async function renderDocx(doc: ReportDoc): Promise<Buffer> {
     children,
   };
   const file = new Document({
-    creator: "AI Governance Lab (local)",
+    creator: TEMPLATE.creator,
     title: doc.title,
     description: doc.legend ?? "Draft report",
     styles: { default: { document: { run: { font: FONT, size: 21 } } } },
