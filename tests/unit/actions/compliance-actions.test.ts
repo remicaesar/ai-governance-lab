@@ -78,11 +78,26 @@ describe("compliance server actions with real form data", () => {
     const ctl = c.listControls(getDb(), SYSTEM).find((x) => x.description.startsWith("ACTION-TEST-CONTROL"))!;
     expect(ctl.status).toBe("design");
 
-    const updated = await submit(updateControlAction, { ws: "study", id: String(ctl.id), systemId: String(SYSTEM), status: "tested", testingMethod: "Quarterly sample review", evidence: "Review log 2026-Q4" });
+    // The control card's edit form (components/compliance/RecordForms.tsx) sends every field of the control.
+    const controlForm = (over: Record<string, string>) => ({
+      ws: "study",
+      id: String(ctl.id),
+      systemId: String(SYSTEM),
+      description: ctl.description,
+      obligationId: String(ob.id),
+      purpose: "",
+      owner: "",
+      reviewDate: "",
+      status: "design",
+      testingMethod: "",
+      evidence: "",
+      ...over,
+    });
+    const updated = await submit(updateControlAction, controlForm({ status: "tested", testingMethod: "Quarterly sample review", evidence: "Review log 2026-Q4" }));
     expect(updated).toEqual({ kind: "result", result: { ok: true, message: "Control updated." } });
     expect(c.listControls(getDb(), SYSTEM).find((x) => x.id === ctl.id)).toMatchObject({ status: "tested", testingMethod: "Quarterly sample review", evidence: "Review log 2026-Q4" });
 
-    const bad = await submit(updateControlAction, { ws: "study", id: String(ctl.id), systemId: String(SYSTEM), status: "certified", testingMethod: "", evidence: "" });
+    const bad = await submit(updateControlAction, controlForm({ status: "certified" }));
     expect(bad).toEqual({ kind: "result", result: { ok: false, message: "Invalid status." } });
   });
 

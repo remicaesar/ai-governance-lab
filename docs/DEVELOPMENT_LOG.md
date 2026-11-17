@@ -1,5 +1,18 @@
 # Development log
 
+## 2026-11-17 — edit, soft delete and audit trail (M2)
+
+Branch `fm/aigl-m2-audit`. Migration `0003_edit_soft_delete_audit`.
+
+### Decisions
+
+- **Soft delete, not hard delete**: `deleted_at` and `deleted_reason` on organisations, systems, obligations and controls. Deletion does not cascade: a deleted organisation hides its systems and a deleted system hides its records through the list and get functions, so restoring the parent brings back exactly what was there, and records deleted on their own stay deleted. The Deleted records panel lists only records deleted directly and says when one stays hidden behind a deleted parent. Components and dependencies keep their existing hard removal; the audit row keeps what was removed.
+- **Audit trail**: `audit_log` (time, entity, id, action, before/after JSON, actor) written by the services in `lib/services/compliance.ts` inside the same transaction as the change (a savepoint inside the intake and plugin-import transactions). Covered: organisations, systems, components, dependencies, impact assessments, obligations, controls. Screenings are not duplicated into it: each is already an immutable row. The actor is the matter's "prepared by", else "owner"; a save that changes nothing writes nothing. Seeded records have no creation entry.
+- **Edits re-validate**: an obligation edit re-applies the verification cap; a control may only be newly linked to a live obligation of its own system, and an unchanged link to an obligation deleted since is kept (the gap analysis and the report count it as unlinked).
+- **Change log annex**: opt-in (`?changelog=1` on the report exports), per system or per organisation; it prints each change in full, deleted records included. The default report is unchanged.
+- **Backup coverage**: `BACKUP_TABLES` in `lib/services/backup.ts`; `tests/unit/backup.test.ts` fails for any table in the schema or the migrated database that the JSON backup misses (N19).
+- A plugin re-import skips records whose system was deleted or is hidden by a deleted organisation, and its message names the record to restore from Deleted records (no duplicate, no automatic restore).
+
 ## 2026-11-17 — baseline hardening (M1)
 
 Branch `fm/aigl-m1-baseline`.

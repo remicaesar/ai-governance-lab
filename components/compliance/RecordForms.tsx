@@ -1,0 +1,254 @@
+import { ActionForm } from "@/components/ui/ActionForm";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { deleteRecordAction, restoreRecordAction, updateControlAction, updateObligationAction, updateOrganizationAction } from "@/app/actions/compliance";
+import * as c from "@/lib/services/compliance";
+
+/**
+ * Edit, delete and restore forms for the Compliance Lab's records. Every form
+ * names its workspace in a hidden `ws` field (see lib/db/workspace.ts), and
+ * every write is audited by the services it calls.
+ */
+
+const WS = ({ ws }: { ws: string }) => <input type="hidden" name="ws" value={ws} />;
+
+const BASIS_OPTIONS = [
+  ["UNVERIFIED", "Basis unverified"],
+  ["VERIFIED", "Basis verified (only kept if the source is VERIFIED)"],
+  ["REQUIRES_UPDATE", "Basis requires update"],
+] as const;
+
+/** Soft delete with an optional reason. The record moves to the Deleted records panel, from which it can be restored. */
+export function DeleteRecordForm({ ws, entity, id, systemId, what }: { ws: string; entity: c.SoftDeleteEntity; id: number; systemId?: number; what: string }) {
+  return (
+    <details className="mt-2 text-sm" data-testid={`delete-${entity}-${id}`}>
+      <summary className="cursor-pointer text-xs text-muted underline">Delete {what}</summary>
+      <ActionForm action={deleteRecordAction} className="mt-2 flex flex-wrap items-end gap-2">
+        <WS ws={ws} />
+        <input type="hidden" name="entity" value={entity} />
+        <input type="hidden" name="id" value={id} />
+        {systemId !== undefined ? <input type="hidden" name="systemId" value={systemId} /> : null}
+        <div className="min-w-64 flex-1">
+          <label className="label" htmlFor={`del-${entity}-${id}`}>Reason for deleting (optional, kept in the audit trail)</label>
+          <input id={`del-${entity}-${id}`} name="reason" className="input" maxLength={1000} />
+        </div>
+        <SubmitButton primary={false} pendingLabel="Deleting…">Delete {what}</SubmitButton>
+      </ActionForm>
+      <p className="mt-1 text-xs text-muted">Nothing is erased: the record leaves lists, the gap analysis, reports and the plugin export, and can be restored from Deleted records on the Compliance Lab page.</p>
+    </details>
+  );
+}
+
+export function OrganizationEditForm({ ws, org, matter }: { ws: string; org: c.OrganizationRow; matter: boolean }) {
+  const id = (k: string) => `org-${org.id}-${k}`;
+  return (
+    <details className="w-full text-sm" data-testid={`edit-organization-${org.id}`}>
+      <summary className="cursor-pointer text-xs text-muted underline">Edit or delete</summary>
+      <ActionForm action={updateOrganizationAction} className="card mt-2 grid gap-2 sm:grid-cols-2">
+        <WS ws={ws} />
+        <input type="hidden" name="id" value={org.id} />
+        <div>
+          <label className="label" htmlFor={id("name")}>Organisation name</label>
+          <input id={id("name")} name="name" className="input" defaultValue={org.name} required />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("jurisdiction")}>Jurisdiction</label>
+          <input id={id("jurisdiction")} name="jurisdiction" className="input" defaultValue={org.jurisdiction} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("sector")}>Sector</label>
+          <input id={id("sector")} name="sector" className="input" defaultValue={org.sector} />
+        </div>
+        {matter ? (
+          <div>
+            <label className="label" htmlFor={id("orgType")}>Organisation type</label>
+            <select id={id("orgType")} name="orgType" className="input" defaultValue={org.orgType}>
+              {c.ORG_TYPES.map((t) => <option key={t} value={t}>{c.ORG_TYPE_LABELS[t]}</option>)}
+            </select>
+          </div>
+        ) : null}
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor={id("description")}>Description</label>
+          <textarea id={id("description")} name="description" rows={2} className="input" defaultValue={org.description} />
+        </div>
+        <div><SubmitButton primary={false}>Save organisation</SubmitButton></div>
+      </ActionForm>
+      <DeleteRecordForm ws={ws} entity="organization" id={org.id} what="organisation" />
+    </details>
+  );
+}
+
+export function ObligationEditForm({ ws, systemId, obligation: o, sourceOptions }: { ws: string; systemId: number; obligation: c.ObligationRow; sourceOptions: { id: string; label: string }[] }) {
+  const id = (k: string) => `ob-${o.id}-${k}`;
+  const options = o.sourceId && !sourceOptions.some((x) => x.id === o.sourceId) ? [{ id: o.sourceId, label: o.sourceId }, ...sourceOptions] : sourceOptions;
+  return (
+    <details className="card text-sm" data-testid={`edit-obligation-${o.id}`}>
+      <summary className="cursor-pointer">
+        <span className="font-medium">{o.provision}</span> <span className="text-muted">— {o.obligation.length > 100 ? `${o.obligation.slice(0, 100)}…` : o.obligation}</span>
+      </summary>
+      <ActionForm action={updateObligationAction} className="mt-3 grid gap-2 md:grid-cols-3">
+        <WS ws={ws} />
+        <input type="hidden" name="id" value={o.id} />
+        <input type="hidden" name="systemId" value={systemId} />
+        <div>
+          <label className="label" htmlFor={id("sourceId")}>Legal source</label>
+          <select id={id("sourceId")} name="sourceId" className="input" defaultValue={o.sourceId ?? ""}>
+            <option value="">— no library source —</option>
+            {options.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor={id("provision")}>Provision</label>
+          <input id={id("provision")} name="provision" className="input" defaultValue={o.provision} required />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("actor")}>Actor</label>
+          <input id={id("actor")} name="actor" className="input" defaultValue={o.actor} required />
+        </div>
+        <div className="md:col-span-3">
+          <label className="label" htmlFor={id("obligation")}>Obligation</label>
+          <textarea id={id("obligation")} name="obligation" rows={2} className="input" defaultValue={o.obligation} required />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("applicabilityRationale")}>Applicability rationale</label>
+          <textarea id={id("applicabilityRationale")} name="applicabilityRationale" rows={2} className="input" defaultValue={o.applicabilityRationale} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("requiredControls")}>Required controls</label>
+          <textarea id={id("requiredControls")} name="requiredControls" rows={2} className="input" defaultValue={o.requiredControls} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("evidence")}>Evidence</label>
+          <textarea id={id("evidence")} name="evidence" rows={2} className="input" defaultValue={o.evidence} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("controlOwner")}>Control owner</label>
+          <input id={id("controlOwner")} name="controlOwner" className="input" defaultValue={o.controlOwner} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("implementationStatus")}>Implementation status</label>
+          <select id={id("implementationStatus")} name="implementationStatus" className="input" defaultValue={o.implementationStatus}>
+            {c.IMPLEMENTATION_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor={id("deadline")}>Deadline (YYYY-MM-DD)</label>
+          <input id={id("deadline")} name="deadline" className="input" defaultValue={o.deadline ?? ""} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("verificationStatus")}>Basis verification</label>
+          <select id={id("verificationStatus")} name="verificationStatus" className="input" defaultValue={o.verificationStatus}>
+            {BASIS_OPTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </select>
+        </div>
+        <div className="md:col-span-3">
+          <label className="label" htmlFor={id("openQuestion")}>Open question</label>
+          <textarea id={id("openQuestion")} name="openQuestion" rows={2} className="input" defaultValue={o.openQuestion} />
+        </div>
+        <div><SubmitButton primary={false}>Save obligation</SubmitButton></div>
+      </ActionForm>
+      <DeleteRecordForm ws={ws} entity="obligation" id={o.id} systemId={systemId} what="obligation" />
+    </details>
+  );
+}
+
+const CONTROL_STATUSES = ["design", "implemented", "tested", "ineffective"] as const;
+
+export function ControlEditForm({ ws, systemId, control: ctl, obligations }: { ws: string; systemId: number; control: c.ControlRow; obligations: c.ObligationRow[] }) {
+  const id = (k: string) => `ctl-${ctl.id}-${k}`;
+  // Keep a link to an obligation deleted since, so saving the form does not silently unlink it.
+  const linkedDeleted = ctl.obligationId !== null && !obligations.some((o) => o.id === ctl.obligationId);
+  return (
+    <div className="card" data-testid={`control-${ctl.id}`}>
+      <ActionForm action={updateControlAction} className="grid gap-2 md:grid-cols-4">
+        <WS ws={ws} />
+        <input type="hidden" name="id" value={ctl.id} />
+        <input type="hidden" name="systemId" value={systemId} />
+        <div className="md:col-span-3">
+          <label className="label" htmlFor={id("description")}>Control description</label>
+          <input id={id("description")} name="description" className="input" defaultValue={ctl.description} required />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("obligationId")}>Related obligation</label>
+          <select id={id("obligationId")} name="obligationId" className="input" defaultValue={ctl.obligationId ?? ""}>
+            <option value="">— no obligation —</option>
+            {linkedDeleted ? <option value={ctl.obligationId!}>(deleted obligation #{ctl.obligationId})</option> : null}
+            {obligations.map((o) => <option key={o.id} value={o.id}>{o.provision}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor={id("purpose")}>Purpose</label>
+          <input id={id("purpose")} name="purpose" className="input" defaultValue={ctl.purpose} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("owner")}>Owner</label>
+          <input id={id("owner")} name="owner" className="input" defaultValue={ctl.owner} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("reviewDate")}>Review date (YYYY-MM-DD)</label>
+          <input id={id("reviewDate")} name="reviewDate" className="input" defaultValue={ctl.reviewDate ?? ""} />
+        </div>
+        <div>
+          <label className="label" htmlFor={id("status")}>Status</label>
+          <select id={id("status")} name="status" defaultValue={ctl.status} className="input">
+            {CONTROL_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <label className="label" htmlFor={id("testingMethod")}>Testing method</label>
+          <input id={id("testingMethod")} name="testingMethod" defaultValue={ctl.testingMethod} className="input" />
+        </div>
+        <div className="md:col-span-2">
+          <label className="label" htmlFor={id("evidence")}>Evidence</label>
+          <input id={id("evidence")} name="evidence" defaultValue={ctl.evidence} className="input" />
+        </div>
+        <div><SubmitButton primary={false}>Save control</SubmitButton></div>
+      </ActionForm>
+      <DeleteRecordForm ws={ws} entity="control" id={ctl.id} systemId={systemId} what="control" />
+    </div>
+  );
+}
+
+/** Records deleted directly in this workspace, with a restore button (none in a closed matter). */
+export function DeletedRecordsPanel({ ws, records, readOnly }: { ws: string; records: c.DeletedRecord[]; readOnly: boolean }) {
+  if (!records.length) return <p className="text-sm text-muted">No deleted records in this workspace.</p>;
+  return (
+    <div className="overflow-x-auto">
+      <table className="table" data-testid="deleted-records">
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th>Record</th>
+            <th>Where</th>
+            <th>Deleted (UTC)</th>
+            <th>Reason</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {records.map((r) => (
+            <tr key={`${r.entity}-${r.id}`} data-testid={`deleted-${r.entity}-${r.id}`}>
+              <td className="text-xs">{c.SOFT_DELETE_LABELS[r.entity]}</td>
+              <td className="text-sm">{r.label}</td>
+              <td className="text-xs">
+                {r.context}
+                {r.hiddenBy ? <div className="mt-1 text-warn">Stays hidden after a restore while its {r.hiddenBy} is deleted.</div> : null}
+              </td>
+              <td className="text-xs whitespace-nowrap">{r.deletedAt.slice(0, 16).replace("T", " ")}</td>
+              <td className="text-xs">{r.deletedReason || <span className="text-muted">none given</span>}</td>
+              <td>
+                {readOnly ? null : (
+                  <ActionForm action={restoreRecordAction}>
+                    <WS ws={ws} />
+                    <input type="hidden" name="entity" value={r.entity} />
+                    <input type="hidden" name="id" value={r.id} />
+                    <SubmitButton primary={false} pendingLabel="Restoring…">Restore</SubmitButton>
+                  </ActionForm>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

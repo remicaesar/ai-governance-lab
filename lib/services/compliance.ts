@@ -1,10 +1,22 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNotNull, isNull } from "drizzle-orm";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { RULESET_VERSION, screen, type ScreeningAnswers, type ScreeningResult } from "@/lib/assessment/classification";
+import { changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import { isMatterDb } from "@/lib/services/matters";
+
+/**
+ * Soft delete: organisations, systems, obligations and controls carry
+ * deleted_at. Every list and getter here returns live records only — a
+ * system is also hidden while its organisation is deleted — so deleted records
+ * leave the pages, the gap analysis, the reports and the plugin export. Pass
+ * { includeDeleted: true } where a deleted record must still be found (the
+ * Deleted records panel, restore). Every write records an audit_log row in the
+ * same transaction (lib/services/audit.ts).
+ */
+type GetOpts = { includeDeleted?: boolean };
 
 export type SystemRow = typeof s.aiSystems.$inferSelect;
 export type ObligationRow = typeof s.obligations.$inferSelect;
@@ -31,7 +43,7 @@ export function enumOr<const T extends readonly [string, ...string[]]>(values: T
 }
 
 export function listOrganizations(db: DB) {
-  return db.select().from(s.organizations).orderBy(s.organizations.id).all();
+  return db.select().from(s.organizations).where(isNull(s.organizations.deletedAt)).orderBy(s.organizations.id).all();
 }
 
 export const organizationInputSchema = z.object({
@@ -50,26 +62,53 @@ export const organizationInputSchema = z.object({
 export function createOrganization(db: DB, input: z.input<typeof organizationInputSchema>) {
   const v = organizationInputSchema.parse(input);
   if (!isMatterDb(db)) v.orgType = "fictional";
-  return db.insert(s.organizations).values(v).returning().get();
+  return inTransaction(db, (tx) => {
+    const row = tx.insert(s.organizations).values(v).returning().get();
+    recordAudit(tx, "organization", row.id, "create", null, row);
+    return row;
+  });
 }
 
+/** Edits an organisation. Returns false (and writes nothing) when no field changed. */
+export function updateOrganization(db: DB, id: number, input: z.input<typeof organizationInputSchema>): boolean {
+  const v = organizationInputSchema.parse(input);
+  if (!isMatterDb(db)) v.orgType = "fictional";
+  const before = getOrganization(db, id);
+  if (!before) throw new Error("Unknown organisation.");
+  if (!changedFields(before, { ...before, ...v }).length) return false;
+  return inTransaction(db, (tx) => {
+    const after = tx.update(s.organizations).set(v).where(eq(s.organizations.id, id)).returning().get();
+    recordAudit(tx, "organization", id, "update", before, after);
+    return true;
+  });
+}
+
+/** Live systems (neither the system nor its organisation deleted), optionally of one organisation. */
 export function listSystems(db: DB, organizationId?: number) {
-  const q = db.select().from(s.aiSystems);
-  return (organizationId ? q.where(eq(s.aiSystems.organizationId, organizationId)) : q).orderBy(s.aiSystems.id).all();
+  return db
+    .select(getTableColumns(s.aiSystems))
+    .from(s.aiSystems)
+    .innerJoin(s.organizations, eq(s.organizations.id, s.aiSystems.organizationId))
+    .where(and(isNull(s.aiSystems.deletedAt), isNull(s.organizations.deletedAt), organizationId ? eq(s.aiSystems.organizationId, organizationId) : undefined))
+    .orderBy(s.aiSystems.id)
+    .all();
 }
 
-export function getSystem(db: DB, id: number) {
-  return db.select().from(s.aiSystems).where(eq(s.aiSystems.id, id)).get() ?? null;
+export function getSystem(db: DB, id: number, opts: GetOpts = {}) {
+  const row = db.select().from(s.aiSystems).where(eq(s.aiSystems.id, id)).get() ?? null;
+  if (!row || opts.includeDeleted) return row;
+  return !row.deletedAt && getOrganization(db, row.organizationId) ? row : null;
 }
 
-export function getOrganization(db: DB, id: number) {
-  return db.select().from(s.organizations).where(eq(s.organizations.id, id)).get() ?? null;
+export function getOrganization(db: DB, id: number, opts: GetOpts = {}) {
+  const row = db.select().from(s.organizations).where(eq(s.organizations.id, id)).get() ?? null;
+  return row && (opts.includeDeleted || !row.deletedAt) ? row : null;
 }
 
 export function getExampleSystem(db: DB, exampleKey: string) {
-  const org = db.select().from(s.organizations).where(eq(s.organizations.exampleKey, exampleKey)).get();
+  const org = db.select().from(s.organizations).where(and(eq(s.organizations.exampleKey, exampleKey), isNull(s.organizations.deletedAt))).get();
   if (!org) return null;
-  return db.select().from(s.aiSystems).where(eq(s.aiSystems.organizationId, org.id)).get() ?? null;
+  return listSystems(db, org.id)[0] ?? null;
 }
 
 export const EU_NEXUS_VALUES = ["yes", "no", "depends", "unknown"] as const;
@@ -139,16 +178,28 @@ export const SYSTEM_FIELD_LABELS = [
   ["documentation", "Relevant documentation"],
 ] as const;
 
-export function createSystem(db: DB, input: z.input<typeof systemInputSchema>, origin = "user", provenance = "") {
+export function createSystem(db: DB, input: z.input<typeof systemInputSchema>, origin = "user", provenance = "", pluginData: Record<string, unknown> = {}) {
   const v = systemInputSchema.parse(input);
   if (!getOrganization(db, v.organizationId)) throw new Error("Unknown organisation.");
-  return db.insert(s.aiSystems).values({ ...v, origin, provenance }).returning().get();
+  return inTransaction(db, (tx) => {
+    const row = tx.insert(s.aiSystems).values({ ...v, origin, provenance, pluginData }).returning().get();
+    recordAudit(tx, "system", row.id, "create", null, row);
+    return row;
+  });
 }
 
-export function updateSystem(db: DB, id: number, input: z.input<typeof systemInputSchema>) {
+/** Edits a system's inventory record. Returns false (and writes nothing) when no field changed. */
+export function updateSystem(db: DB, id: number, input: z.input<typeof systemInputSchema>): boolean {
   const v = systemInputSchema.parse(input);
+  const before = getSystem(db, id);
+  if (!before) throw new Error("Unknown system.");
   if (!getOrganization(db, v.organizationId)) throw new Error("Unknown organisation.");
-  db.update(s.aiSystems).set({ ...v, updatedAt: new Date().toISOString() }).where(eq(s.aiSystems.id, id)).run();
+  if (!changedFields(before, { ...before, ...v }).length) return false;
+  return inTransaction(db, (tx) => {
+    const after = tx.update(s.aiSystems).set({ ...v, updatedAt: new Date().toISOString() }).where(eq(s.aiSystems.id, id)).returning().get();
+    recordAudit(tx, "system", id, "update", before, after);
+    return true;
+  });
 }
 
 // ---------------------------------------------------------------- components & dependencies (agentic systems)
@@ -169,27 +220,56 @@ export function listComponents(db: DB, systemId: number) {
 
 export function addComponent(db: DB, systemId: number, input: z.input<typeof componentInputSchema>) {
   if (!getSystem(db, systemId)) throw new Error("Unknown system.");
-  return db.insert(s.systemComponents).values({ ...componentInputSchema.parse(input), systemId }).returning().get();
+  const v = componentInputSchema.parse(input);
+  return inTransaction(db, (tx) => {
+    const row = tx.insert(s.systemComponents).values({ ...v, systemId }).returning().get();
+    recordAudit(tx, "component", row.id, "create", null, row);
+    return row;
+  });
 }
 
-/** Returns the number of rows removed (0 when the component is not this system's). */
+/** Returns the number of rows removed (0 when the component is not this system's). The audit row keeps what was removed. */
 export function deleteComponent(db: DB, systemId: number, id: number): number {
-  return db.delete(s.systemComponents).where(and(eq(s.systemComponents.id, id), eq(s.systemComponents.systemId, systemId))).run().changes;
+  const before = db.select().from(s.systemComponents).where(and(eq(s.systemComponents.id, id), eq(s.systemComponents.systemId, systemId))).get();
+  if (!before) return 0;
+  return inTransaction(db, (tx) => {
+    const n = tx.delete(s.systemComponents).where(eq(s.systemComponents.id, id)).run().changes;
+    recordAudit(tx, "component", id, "delete", before, null);
+    return n;
+  });
 }
 
+/** The system's dependencies on other live systems (a dependency on a deleted system is hidden with it). */
 export function listDependencies(db: DB, systemId: number) {
-  return db.select().from(s.systemDependencies).where(eq(s.systemDependencies.systemId, systemId)).orderBy(s.systemDependencies.id).all();
+  const live = new Set(listSystems(db).map((x) => x.id));
+  return db
+    .select()
+    .from(s.systemDependencies)
+    .where(eq(s.systemDependencies.systemId, systemId))
+    .orderBy(s.systemDependencies.id)
+    .all()
+    .filter((d) => live.has(d.dependsOnSystemId));
 }
 
 export function addDependency(db: DB, systemId: number, dependsOnSystemId: number, nature: string) {
   if (systemId === dependsOnSystemId) throw new Error("A system cannot depend on itself.");
   if (!getSystem(db, systemId) || !getSystem(db, dependsOnSystemId)) throw new Error("Both systems must be registered in this workspace.");
-  return db.insert(s.systemDependencies).values({ systemId, dependsOnSystemId, nature: nature.slice(0, 2000) }).returning().get();
+  return inTransaction(db, (tx) => {
+    const row = tx.insert(s.systemDependencies).values({ systemId, dependsOnSystemId, nature: nature.slice(0, 2000) }).returning().get();
+    recordAudit(tx, "dependency", row.id, "create", null, row);
+    return row;
+  });
 }
 
-/** Returns the number of rows removed (0 when the dependency is not this system's). */
+/** Returns the number of rows removed (0 when the dependency is not this system's). The audit row keeps what was removed. */
 export function deleteDependency(db: DB, systemId: number, id: number): number {
-  return db.delete(s.systemDependencies).where(and(eq(s.systemDependencies.id, id), eq(s.systemDependencies.systemId, systemId))).run().changes;
+  const before = db.select().from(s.systemDependencies).where(and(eq(s.systemDependencies.id, id), eq(s.systemDependencies.systemId, systemId))).get();
+  if (!before) return 0;
+  return inTransaction(db, (tx) => {
+    const n = tx.delete(s.systemDependencies).where(eq(s.systemDependencies.id, id)).run().changes;
+    recordAudit(tx, "dependency", id, "delete", before, null);
+    return n;
+  });
 }
 
 // ---------------------------------------------------------------- classification
@@ -244,15 +324,29 @@ export function saveImpactAssessment(
   if (!["draft", "in_review", "reviewed_internal"].includes(input.reviewStatus)) throw new Error("Invalid review status.");
   if (input.reviewStatus === "reviewed_internal" && !input.reviewer.trim()) throw new Error("Record the reviewer's name before marking the assessment reviewed.");
   const existing = getImpactAssessment(db, systemId);
-  const values = { ...input, updatedAt: new Date().toISOString() };
-  if (existing) db.update(s.impactAssessments).set(values).where(eq(s.impactAssessments.id, existing.id)).run();
-  else db.insert(s.impactAssessments).values({ systemId, ...input }).run();
+  if (existing && !changedFields(existing, { ...existing, ...input }).length) return;
+  inTransaction(db, (tx) => {
+    if (existing) {
+      const after = tx.update(s.impactAssessments).set({ ...input, updatedAt: new Date().toISOString() }).where(eq(s.impactAssessments.id, existing.id)).returning().get();
+      recordAudit(tx, "impact_assessment", existing.id, "update", existing, after);
+    } else {
+      const row = tx.insert(s.impactAssessments).values({ systemId, ...input }).returning().get();
+      recordAudit(tx, "impact_assessment", row.id, "create", null, row);
+    }
+  });
 }
 
 // ---------------------------------------------------------------- obligations & controls
 
+/** The system's live obligations. */
 export function listObligations(db: DB, systemId: number) {
-  return db.select().from(s.obligations).where(eq(s.obligations.systemId, systemId)).orderBy(s.obligations.id).all();
+  return db.select().from(s.obligations).where(and(eq(s.obligations.systemId, systemId), isNull(s.obligations.deletedAt))).orderBy(s.obligations.id).all();
+}
+
+/** A live obligation of a live system, or null. */
+export function getObligation(db: DB, systemId: number, id: number) {
+  if (!getSystem(db, systemId)) return null;
+  return db.select().from(s.obligations).where(and(eq(s.obligations.id, id), eq(s.obligations.systemId, systemId), isNull(s.obligations.deletedAt))).get() ?? null;
 }
 
 export const obligationInputSchema = z.object({
@@ -290,26 +384,74 @@ export function ensureSourceInWorkspace(db: DB, sourceId: string, library?: DB) 
     .get();
 }
 
-export function addObligation(db: DB, systemId: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
-  const v = obligationInputSchema.parse(input);
-  if (!getSystem(db, systemId)) throw new Error("Unknown system.");
+type ObligationValues = z.output<typeof obligationInputSchema>;
+
+/**
+ * The verification cap: an obligation cannot be more verified than the source
+ * it rests on, and one with no library source cannot be VERIFIED at all. In a
+ * matter, a study-library source is copied into the matter file first.
+ */
+function capBasisVerification(db: DB, v: ObligationValues, library?: DB) {
   if (v.sourceId) {
-    const src = ensureSourceInWorkspace(db, v.sourceId, opts.library);
+    const src = ensureSourceInWorkspace(db, v.sourceId, library);
     if (!src) throw new Error("Unknown source id.");
-    // An obligation cannot be more verified than the source it rests on.
     if (v.verificationStatus === "VERIFIED" && src.verificationStatus !== "VERIFIED") v.verificationStatus = "UNVERIFIED";
   } else if (v.verificationStatus === "VERIFIED") {
     v.verificationStatus = "UNVERIFIED";
   }
-  return db.insert(s.obligations).values({ ...v, systemId }).returning().get();
 }
 
-export function updateObligationStatus(db: DB, id: number, implementationStatus: string) {
-  db.update(s.obligations).set({ implementationStatus }).where(eq(s.obligations.id, id)).run();
+export function addObligation(db: DB, systemId: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
+  const v = obligationInputSchema.parse(input);
+  if (!getSystem(db, systemId)) throw new Error("Unknown system.");
+  return inTransaction(db, (tx) => {
+    capBasisVerification(tx, v, opts.library);
+    const row = tx.insert(s.obligations).values({ ...v, systemId }).returning().get();
+    recordAudit(tx, "obligation", row.id, "create", null, row);
+    return row;
+  });
 }
 
+/**
+ * Edits every field of an obligation, re-applying the verification cap.
+ * `changed` is false (and nothing is written) when the form changed nothing.
+ */
+export function updateObligation(db: DB, systemId: number, id: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}): { row: ObligationRow; changed: boolean } {
+  const v = obligationInputSchema.parse(input);
+  const before = getObligation(db, systemId, id);
+  if (!before) throw new Error("Unknown obligation.");
+  return inTransaction(db, (tx) => {
+    capBasisVerification(tx, v, opts.library);
+    if (!changedFields(before, { ...before, ...v }).length) return { row: before, changed: false };
+    const after = tx.update(s.obligations).set(v).where(eq(s.obligations.id, id)).returning().get();
+    recordAudit(tx, "obligation", id, "update", before, after);
+    return { row: after, changed: true };
+  });
+}
+
+export const IMPLEMENTATION_STATUSES = ["not_started", "in_progress", "implemented", "not_applicable", "unclear"] as const;
+
+/** Sets only the implementation status. Returns false when it already had that status. */
+export function updateObligationStatus(db: DB, id: number, implementationStatus: string): boolean {
+  const before = db.select().from(s.obligations).where(and(eq(s.obligations.id, id), isNull(s.obligations.deletedAt))).get();
+  if (!before) throw new Error("Unknown obligation.");
+  if (before.implementationStatus === implementationStatus) return false;
+  return inTransaction(db, (tx) => {
+    const after = tx.update(s.obligations).set({ implementationStatus }).where(eq(s.obligations.id, id)).returning().get();
+    recordAudit(tx, "obligation", id, "update", before, after);
+    return true;
+  });
+}
+
+/** The system's live controls. */
 export function listControls(db: DB, systemId: number) {
-  return db.select().from(s.controls).where(eq(s.controls.systemId, systemId)).orderBy(s.controls.id).all();
+  return db.select().from(s.controls).where(and(eq(s.controls.systemId, systemId), isNull(s.controls.deletedAt))).orderBy(s.controls.id).all();
+}
+
+/** A live control of a live system, or null. */
+export function getControl(db: DB, systemId: number, id: number) {
+  if (!getSystem(db, systemId)) return null;
+  return db.select().from(s.controls).where(and(eq(s.controls.id, id), eq(s.controls.systemId, systemId), isNull(s.controls.deletedAt))).get() ?? null;
 }
 
 export const controlInputSchema = z.object({
@@ -326,24 +468,169 @@ export const controlInputSchema = z.object({
 export function addControl(db: DB, systemId: number, input: z.input<typeof controlInputSchema>) {
   const v = controlInputSchema.parse(input);
   if (!getSystem(db, systemId)) throw new Error("Unknown system.");
-  if (v.obligationId !== null) {
-    const ob = db.select().from(s.obligations).where(eq(s.obligations.id, v.obligationId)).get();
-    if (!ob || ob.systemId !== systemId) throw new Error("The related obligation belongs to another system.");
-  }
-  return db.insert(s.controls).values({ ...v, systemId }).returning().get();
+  if (v.obligationId !== null && !getObligation(db, systemId, v.obligationId)) throw new Error("The related obligation belongs to another system or was deleted.");
+  return inTransaction(db, (tx) => {
+    const row = tx.insert(s.controls).values({ ...v, systemId }).returning().get();
+    recordAudit(tx, "control", row.id, "create", null, row);
+    return row;
+  });
 }
 
-export function updateControl(db: DB, id: number, input: { status?: string; evidence?: string; testingMethod?: string }) {
-  db.update(s.controls).set(input).where(eq(s.controls.id, id)).run();
+/**
+ * Edits every field of a control (owner, purpose, review date, link,
+ * testing, evidence, status). A new link must be to a live obligation of the
+ * same system; an unchanged link to an obligation deleted since is kept.
+ * Returns false (and writes nothing) when no field changed.
+ */
+export function updateControl(db: DB, systemId: number, id: number, input: z.input<typeof controlInputSchema>): boolean {
+  const v = controlInputSchema.parse(input);
+  const before = getControl(db, systemId, id);
+  if (!before) throw new Error("Unknown control.");
+  if (v.obligationId !== null && v.obligationId !== before.obligationId && !getObligation(db, systemId, v.obligationId))
+    throw new Error("The related obligation belongs to another system or was deleted.");
+  if (!changedFields(before, { ...before, ...v }).length) return false;
+  return inTransaction(db, (tx) => {
+    const after = tx.update(s.controls).set(v).where(eq(s.controls.id, id)).returning().get();
+    recordAudit(tx, "control", id, "update", before, after);
+    return true;
+  });
+}
+
+// ---------------------------------------------------------------- soft delete and restore
+
+export const SOFT_DELETE_ENTITIES = ["organization", "system", "obligation", "control"] as const;
+export type SoftDeleteEntity = (typeof SOFT_DELETE_ENTITIES)[number];
+export const SOFT_DELETE_LABELS: Record<SoftDeleteEntity, string> = { organization: "Organisation", system: "System", obligation: "Obligation", control: "Control" };
+
+type SoftRow = { id: number; deletedAt: string | null; deletedReason: string };
+
+function getAnyRecord(db: DB, entity: SoftDeleteEntity, id: number): SoftRow | null {
+  switch (entity) {
+    case "organization":
+      return db.select().from(s.organizations).where(eq(s.organizations.id, id)).get() ?? null;
+    case "system":
+      return db.select().from(s.aiSystems).where(eq(s.aiSystems.id, id)).get() ?? null;
+    case "obligation":
+      return db.select().from(s.obligations).where(eq(s.obligations.id, id)).get() ?? null;
+    case "control":
+      return db.select().from(s.controls).where(eq(s.controls.id, id)).get() ?? null;
+  }
+}
+
+function setDeletion(db: DB, entity: SoftDeleteEntity, id: number, deletedAt: string | null, deletedReason: string): SoftRow {
+  const values = { deletedAt, deletedReason };
+  switch (entity) {
+    case "organization":
+      return db.update(s.organizations).set(values).where(eq(s.organizations.id, id)).returning().get();
+    case "system":
+      return db.update(s.aiSystems).set(values).where(eq(s.aiSystems.id, id)).returning().get();
+    case "obligation":
+      return db.update(s.obligations).set(values).where(eq(s.obligations.id, id)).returning().get();
+    case "control":
+      return db.update(s.controls).set(values).where(eq(s.controls.id, id)).returning().get();
+  }
+}
+
+/**
+ * Soft-deletes a record: it leaves every list, the gap analysis, the reports
+ * and the plugin export, and appears in the Deleted records panel. Deleting
+ * an organisation hides its systems; deleting a system hides its records.
+ * Nothing is erased, and restoreRecord brings it back.
+ */
+export function softDeleteRecord(db: DB, entity: SoftDeleteEntity, id: number, reason = "") {
+  const before = getAnyRecord(db, entity, id);
+  const what = SOFT_DELETE_LABELS[entity].toLowerCase();
+  if (!before) throw new Error(`Unknown ${what}.`);
+  if (before.deletedAt) throw new Error(`This ${what} is already deleted.`);
+  return inTransaction(db, (tx) => {
+    const after = setDeletion(tx, entity, id, new Date().toISOString(), reason.trim().slice(0, 1000));
+    recordAudit(tx, entity, id, "delete", before, after);
+    return after;
+  });
+}
+
+/** Restores a soft-deleted record. */
+export function restoreRecord(db: DB, entity: SoftDeleteEntity, id: number) {
+  const before = getAnyRecord(db, entity, id);
+  const what = SOFT_DELETE_LABELS[entity].toLowerCase();
+  if (!before) throw new Error(`Unknown ${what}.`);
+  if (!before.deletedAt) throw new Error(`This ${what} is not deleted.`);
+  return inTransaction(db, (tx) => {
+    const after = setDeletion(tx, entity, id, null, "");
+    recordAudit(tx, entity, id, "restore", before, after);
+    return after;
+  });
+}
+
+/** True when the record shows in lists and reports: it is not deleted and neither is its organisation or system. */
+export function isRecordVisible(db: DB, entity: SoftDeleteEntity, id: number): boolean {
+  switch (entity) {
+    case "organization":
+      return getOrganization(db, id) !== null;
+    case "system":
+      return getSystem(db, id) !== null;
+    case "obligation": {
+      const row = db.select({ systemId: s.obligations.systemId }).from(s.obligations).where(eq(s.obligations.id, id)).get();
+      return row ? getObligation(db, row.systemId, id) !== null : false;
+    }
+    case "control": {
+      const row = db.select({ systemId: s.controls.systemId }).from(s.controls).where(eq(s.controls.id, id)).get();
+      return row ? getControl(db, row.systemId, id) !== null : false;
+    }
+  }
+}
+
+export type DeletedRecord = {
+  entity: SoftDeleteEntity;
+  id: number;
+  label: string;
+  deletedAt: string;
+  deletedReason: string;
+  /** Where the record sat (organisation or system name). */
+  context: string;
+  /** The deleted organisation or system (e.g. `system "X"`) that keeps this record hidden even after a restore, or null. */
+  hiddenBy: string | null;
+};
+
+/** Every record deleted directly (not the ones only hidden by a deleted parent), newest first. */
+export function listDeletedRecords(db: DB): DeletedRecord[] {
+  const out: DeletedRecord[] = [];
+  const orgs = new Map(db.select().from(s.organizations).all().map((o) => [o.id, o]));
+  const systems = new Map(db.select().from(s.aiSystems).all().map((x) => [x.id, x]));
+  const systemHiddenBy = (systemId: number): string | null => {
+    const sys = systems.get(systemId);
+    if (!sys) return null;
+    if (sys.deletedAt) return `system "${sys.name}"`;
+    return orgs.get(sys.organizationId)?.deletedAt ? `organisation "${orgs.get(sys.organizationId)!.name}"` : null;
+  };
+  for (const o of orgs.values()) {
+    if (!o.deletedAt) continue;
+    const n = [...systems.values()].filter((x) => x.organizationId === o.id && !x.deletedAt).length;
+    out.push({ entity: "organization", id: o.id, label: o.name, deletedAt: o.deletedAt, deletedReason: o.deletedReason, context: n ? `${n} system(s) hidden with it` : "no systems", hiddenBy: null });
+  }
+  for (const x of systems.values()) {
+    if (!x.deletedAt) continue;
+    const org = orgs.get(x.organizationId);
+    out.push({ entity: "system", id: x.id, label: x.name, deletedAt: x.deletedAt, deletedReason: x.deletedReason, context: org?.name ?? "", hiddenBy: org?.deletedAt ? `organisation "${org.name}"` : null });
+  }
+  for (const o of db.select().from(s.obligations).where(isNotNull(s.obligations.deletedAt)).all())
+    out.push({ entity: "obligation", id: o.id, label: `${o.provision} — ${o.obligation}`, deletedAt: o.deletedAt!, deletedReason: o.deletedReason, context: systems.get(o.systemId)?.name ?? "", hiddenBy: systemHiddenBy(o.systemId) });
+  for (const c of db.select().from(s.controls).where(isNotNull(s.controls.deletedAt)).all())
+    out.push({ entity: "control", id: c.id, label: c.description, deletedAt: c.deletedAt!, deletedReason: c.deletedReason, context: systems.get(c.systemId)?.name ?? "", hiddenBy: systemHiddenBy(c.systemId) });
+  return out.sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
 }
 
 // ---------------------------------------------------------------- gap analysis
 
 export type Gap = { kind: string; severity: "high" | "medium" | "low"; message: string; obligationId?: number; controlId?: number };
 
-/** Compares recorded obligations and controls. Purely mechanical: it reports what is missing in the records, not legal conclusions. */
+/**
+ * Compares recorded obligations and controls. Purely mechanical: it reports what is missing in the records, not legal conclusions.
+ * Pass the system's live obligations and controls; a control whose obligation is not among them (deleted) counts as unlinked.
+ */
 export function gapAnalysis(obligations: ObligationRow[], controls: ControlRow[]): Gap[] {
   const gaps: Gap[] = [];
+  const liveObligationIds = new Set(obligations.map((o) => o.id));
   for (const o of obligations) {
     if (o.implementationStatus === "not_applicable") continue;
     const linked = controls.filter((c) => c.obligationId === o.id);
@@ -363,6 +650,7 @@ export function gapAnalysis(obligations: ObligationRow[], controls: ControlRow[]
   for (const c of controls) {
     if (!c.testingMethod.trim()) gaps.push({ kind: "no_test", severity: "medium", message: `No testing method for control: ${c.description}`, controlId: c.id });
     if (c.obligationId === null) gaps.push({ kind: "orphan_control", severity: "low", message: `Control not linked to any obligation: ${c.description}`, controlId: c.id });
+    else if (!liveObligationIds.has(c.obligationId)) gaps.push({ kind: "orphan_control", severity: "low", message: `Control linked to a deleted obligation: ${c.description}`, controlId: c.id });
   }
   const order = { high: 0, medium: 1, low: 2 };
   return gaps.sort((a, b) => order[a.severity] - order[b.severity]);
@@ -457,7 +745,17 @@ function normaliseAutonomy(v: string): (typeof AUTONOMY_LEVELS)[number] | "" {
   return (AUTONOMY_LEVELS as readonly string[]).includes(t) ? (t as (typeof AUTONOMY_LEVELS)[number]) : "";
 }
 
-export type PluginImportResult = { created: number[]; skipped: string[] };
+/**
+ * `skipped`: plugin ids already imported and visible. `skippedDeleted`: plugin ids whose imported system is hidden,
+ * with the record to restore from Deleted records — the system itself, or the deleted organisation that hides it.
+ */
+export type PluginImportResult = { created: number[]; skipped: string[]; skippedDeleted: { id: string; restore: string }[] };
+
+export function pluginImportMessage(r: PluginImportResult, target: string): string {
+  const skipped = r.skipped.length ? `; skipped ${r.skipped.length} already imported (${r.skipped.join(", ")})` : "";
+  const deleted = r.skippedDeleted.map((d) => `; skipped ${d.id}: restore ${d.restore} from Deleted records on the Compliance Lab page instead of importing it again`).join("");
+  return `Imported ${r.created.length} system(s) into ${target} with provenance${skipped}${deleted}. Review each record; no classification was imported.`;
+}
 
 export function importPluginInventory(db: DB, yamlText: string, organizationId: number, fileLabel: string): PluginImportResult {
   if (Buffer.byteLength(yamlText, "utf8") > 500_000) throw new Error("File exceeds the 500 KB limit.");
@@ -465,13 +763,25 @@ export function importPluginInventory(db: DB, yamlText: string, organizationId: 
   const parsed = z.object({ systems: z.array(pluginSystemSchema).max(500) }).parse(data);
   if (!getOrganization(db, organizationId)) throw new Error("Unknown organisation.");
   const stages = ["planned", "in_development", "in_production", "deprecated"] as const;
-  const existingIds = new Set(listSystems(db).map((x) => x.pluginData?.id).filter((x): x is string => typeof x === "string"));
+  // Deleted systems count too: a record imported and then deleted is skipped, not imported twice; the user restores it from Deleted records.
+  const existing = new Map<string, string | null>();
+  for (const x of db.select().from(s.aiSystems).all()) {
+    const pid = x.pluginData?.id;
+    if (typeof pid !== "string" || existing.get(pid) === null) continue;
+    if (isRecordVisible(db, "system", x.id)) existing.set(pid, null);
+    else if (!existing.has(pid)) {
+      const org = getOrganization(db, x.organizationId, { includeDeleted: true });
+      existing.set(pid, x.deletedAt || !org ? `system "${x.name}"` : `organisation "${org.name}"`);
+    }
+  }
   const today = new Date().toISOString().slice(0, 10);
-  const result: PluginImportResult = { created: [], skipped: [] };
+  const result: PluginImportResult = { created: [], skipped: [], skippedDeleted: [] };
   db.transaction((tx) => {
     for (const p of parsed.systems) {
-      if (p.id && existingIds.has(p.id)) {
-        result.skipped.push(p.id);
+      if (p.id && existing.has(p.id)) {
+        const restore = existing.get(p.id);
+        if (restore) result.skippedDeleted.push({ id: p.id, restore });
+        else result.skipped.push(p.id);
         continue;
       }
       const lifecycleStage = (stages as readonly string[]).includes(p.status) ? (p.status as (typeof stages)[number]) : "planned";
@@ -518,8 +828,8 @@ export function importPluginInventory(db: DB, yamlText: string, organizationId: 
         },
         "plugin-import",
         `Imported from ${fileLabel} (ai-governance-legal ai-inventory format${p.id ? `, record ${p.id}` : ""}) on ${today}. Plugin analysis is unreviewed draft content.`,
+        pluginData,
       );
-      if (Object.keys(pluginData).length) tx.update(s.aiSystems).set({ pluginData }).where(eq(s.aiSystems.id, row.id)).run();
       for (const c of p.components ?? []) {
         const kind = (COMPONENT_KINDS as readonly string[]).includes(c.kind ?? "") ? (c.kind as (typeof COMPONENT_KINDS)[number]) : "other";
         addComponent(tx as unknown as DB, row.id, { name: c.name, kind, supplier: c.supplier || c.provider, modelVersion: c.model_version || c.version, description: c.description });

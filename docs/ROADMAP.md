@@ -25,7 +25,9 @@ Status key: **done** (implemented and tested), **partial**, **planned**.
 | Agentic inventory: autonomy, tools/actions, reversibility, approval gates, kill switch, sub-processors, retention, components, dependencies | done |
 | Plugin import/export with extended fields; matter-to-plugin-workspace mapping documented (`docs/MATTERS.md`) | done; plugin cold-start interviews are the owner's to run |
 
-Open from the same gap list (not built in m2): organisation-level obligations and many-to-many control mapping; edit and soft-delete for obligations, controls, systems and organisations; provision-level verification flags; gap-analysis noise reduction (substantive vs record-hygiene findings, voluntary frameworks); structured impact-assessment risk rows; library sub-jurisdictions and source types for private rulebooks and uniform laws; deadlines tied to application dates; prepared-by/reviewed-by history and versioning of exports; a letterhead template once firm details exist.
+Open from the same gap list (not built in m2): organisation-level obligations and many-to-many control mapping; provision-level verification flags; gap-analysis noise reduction (substantive vs record-hygiene findings, voluntary frameworks); structured impact-assessment risk rows; library sub-jurisdictions and source types for private rulebooks and uniform laws; deadlines tied to application dates; prepared-by/reviewed-by history and versioning of exports; a letterhead template once firm details exist.
+
+Built since (2026-11-17): edit forms for organisations, obligations (re-applying the verification cap) and controls; soft delete and restore of organisations, systems, obligations and controls, with a Deleted records panel; an `audit_log` written in the same transaction as each change, in the workspace's own file; an optional Change log annex in the reports; a test that the JSON backup covers every table.
 
 ## Recommended next milestone: Week 2 as full content
 

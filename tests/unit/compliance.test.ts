@@ -114,7 +114,7 @@ describe("compliance lab services", () => {
     expect(a.pluginData).toMatchObject({ id: "sys-010", role: "provider", tier: "limited", custom_plugin_field: "kept" });
     expect(b.euNexus).toBe("no");
     expect(c.listComponents(db, a.id)).toEqual([expect.objectContaining({ name: "Router", kind: "agent", modelVersion: "v2" })]);
-    expect(c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml")).toEqual({ created: [], skipped: ["sys-010", "sys-011"] });
+    expect(c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml")).toEqual({ created: [], skipped: ["sys-010", "sys-011"], skippedDeleted: [] });
 
     // Export back in the plugin's shape and re-import into a fresh database: nothing is lost.
     const out = c.exportPluginInventory(db, org.id);
@@ -126,6 +126,34 @@ describe("compliance lab services", () => {
     for (const k of ["euNexus", "euNexusBasis", "provider", "intendedUsers", "dataCategories", "decisionRole", "humanOversight", "autonomyLevel", "toolsAndActions"] as const) expect(round[k], k).toBe(a[k]);
     expect(round.pluginData).toMatchObject({ id: "sys-010", role: "provider", tier: "limited", custom_plugin_field: "kept" });
     expect(c.listComponents(fresh, round.id)).toHaveLength(1);
+  });
+
+  it("re-importing a plugin record whose system was deleted skips it and points to Deleted records", () => {
+    const db = memoryDb();
+    const org = c.listOrganizations(db)[0];
+    const yaml = ["systems:", "  - id: inv-1", "    name: Triage bot", "  - id: inv-2", "    name: Scoring model"].join("\n");
+    const [first] = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml").created;
+    c.softDeleteRecord(db, "system", first, "Imported by mistake");
+    const r = c.importPluginInventory(db, yaml, org.id, "ai-systems.yaml");
+    expect(r).toEqual({ created: [], skipped: ["inv-2"], skippedDeleted: [{ id: "inv-1", restore: 'system "Triage bot"' }] });
+    expect(c.getSystem(db, first)).toBeNull();
+    const msg = c.pluginImportMessage(r, "the study workspace");
+    expect(msg).toContain("skipped 1 already imported (inv-2)");
+    expect(msg).toContain('skipped inv-1: restore system "Triage bot" from Deleted records on the Compliance Lab page');
+  });
+
+  it("re-importing a plugin record hidden by a deleted organisation names the organisation to restore", () => {
+    const db = memoryDb();
+    const orgA = c.createOrganization(db, { name: "Org A" });
+    const orgB = c.createOrganization(db, { name: "Org B" });
+    const yaml = ["systems:", "  - id: inv-1", "    name: Triage bot"].join("\n");
+    const [first] = c.importPluginInventory(db, yaml, orgA.id, "ai-systems.yaml").created;
+    c.softDeleteRecord(db, "organization", orgA.id);
+    const r = c.importPluginInventory(db, yaml, orgB.id, "ai-systems.yaml");
+    expect(r).toEqual({ created: [], skipped: [], skippedDeleted: [{ id: "inv-1", restore: 'organisation "Org A"' }] });
+    expect(c.listDeletedRecords(db).map((d) => [d.entity, d.id])).toEqual([["organization", orgA.id]]);
+    expect(c.getSystem(db, first)).toBeNull();
+    expect(c.pluginImportMessage(r, "the study workspace")).toContain('skipped inv-1: restore organisation "Org A" from Deleted records on the Compliance Lab page');
   });
 
   it("produces a draft audit report that disclaims compliance and lists items for legal review", () => {

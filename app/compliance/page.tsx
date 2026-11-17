@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { pageWorkspace, wsHref } from "@/lib/db/workspace";
-import { ORG_TYPES, ORG_TYPE_LABELS, listOrganizations, listSystems, latestClassification, type OrgType } from "@/lib/services/compliance";
+import { ORG_TYPES, ORG_TYPE_LABELS, listDeletedRecords, listOrganizations, listSystems, latestClassification, type OrgType } from "@/lib/services/compliance";
 import { INDICATION_LABELS } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { ExampleBadge, Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { DeletedRecordsPanel, OrganizationEditForm } from "@/components/compliance/RecordForms";
 import { createOrganizationAction, importPluginInventoryAction } from "@/app/actions/compliance";
 
 export const metadata = { title: "Compliance Lab" };
@@ -16,6 +17,7 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
   const db = ws.db;
   const orgs = listOrganizations(db);
   const systems = listSystems(db);
+  const deleted = listDeletedRecords(db);
   const matter = ws.kind === "matter";
   return (
     <div>
@@ -103,8 +105,17 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
                   ·{" "}
                   <a className="link" href={`/api/export/engagement/${o.id}?ws=${ws.key}&format=docx`} data-testid={`engagement-docx-${o.id}`}>
                     Word
+                  </a>{" "}
+                  · with change log:{" "}
+                  <a className="link" href={`/api/export/engagement/${o.id}?ws=${ws.key}&format=md&changelog=1`} data-testid={`engagement-changelog-md-${o.id}`}>
+                    Markdown
+                  </a>{" "}
+                  ·{" "}
+                  <a className="link" href={`/api/export/engagement/${o.id}?ws=${ws.key}&format=docx&changelog=1`}>
+                    Word
                   </a>
                 </span>
+                {ws.readOnly ? null : <OrganizationEditForm ws={ws.key} org={o} matter={matter} />}
               </li>
             ))}
           </ul>
@@ -171,6 +182,12 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
           </p>
         </Section>
       </div>
+      <Section title={`Deleted records (${deleted.length})`} id="deleted-records">
+        <p className="mb-3 text-sm text-muted">
+          Deleted organisations, systems, obligations and controls are kept, with their audit trail, but leave every list, the gap analysis, the reports and the plugin export. A deleted organisation hides its systems; a deleted system hides its records. Restore puts a record back exactly as it was.
+        </p>
+        <DeletedRecordsPanel ws={ws.key} records={deleted} readOnly={ws.readOnly} />
+      </Section>
     </div>
   );
 }

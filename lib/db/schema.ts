@@ -13,6 +13,15 @@ import { integer, primaryKey, real, sqliteTable, text, index } from "drizzle-orm
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 const createdAt = () => text("created_at").notNull().default(now);
 const updatedAt = () => text("updated_at").notNull().default(now);
+/**
+ * Soft delete: a record with deleted_at set leaves every list, the gap
+ * analysis, reports and the plugin export, and is shown in the Compliance
+ * Lab's "Deleted records" panel, from which it can be restored.
+ */
+const softDelete = () => ({
+  deletedAt: text("deleted_at"),
+  deletedReason: text("deleted_reason").notNull().default(""),
+});
 
 /** Key/value metadata (e.g. reference-data seed version). */
 export const meta = sqliteTable("meta", {
@@ -199,6 +208,7 @@ export const organizations = sqliteTable("organizations", {
   /** fictional | real_client | own_company. Only "fictional" is allowed in the study database. */
   orgType: text("org_type").notNull().default("fictional"),
   exampleKey: text("example_key"), // set for seeded example scenarios
+  ...softDelete(),
   createdAt: createdAt(),
 });
 
@@ -236,6 +246,7 @@ export const aiSystems = sqliteTable("ai_systems", {
   provenance: text("provenance").notNull().default(""),
   /** Plugin-only fields kept verbatim from an ai-governance-legal record (id, role, tier, bases, review date) for export back. */
   pluginData: text("plugin_data", { mode: "json" }).$type<Record<string, unknown>>().notNull().default(sql`'{}'`),
+  ...softDelete(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -323,6 +334,7 @@ export const obligations = sqliteTable("obligations", {
   deadline: text("deadline"),
   verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
   openQuestion: text("open_question").notNull().default(""),
+  ...softDelete(),
   createdAt: createdAt(),
 });
 
@@ -339,8 +351,33 @@ export const controls = sqliteTable("controls", {
   evidence: text("evidence").notNull().default(""),
   reviewDate: text("review_date"),
   status: text("status").notNull().default("design"), // design | implemented | tested | ineffective
+  ...softDelete(),
   createdAt: createdAt(),
 });
+
+/**
+ * Append-only change history of the compliance records, written by the
+ * services in the same transaction as the change itself, so each workspace's
+ * file (the study database or one matter) carries its own trail. `before` is
+ * null for a creation, `after` is null for a hard removal (components and
+ * dependencies). The actor is the matter's "prepared by" name, or "owner".
+ */
+export const auditLog = sqliteTable(
+  "audit_log",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    at: text("at").notNull().default(now),
+    /** organization | system | component | dependency | impact_assessment | obligation | control */
+    entity: text("entity").notNull(),
+    entityId: integer("entity_id").notNull(),
+    /** create | update | delete | restore */
+    action: text("action").notNull(),
+    before: text("before", { mode: "json" }).$type<Record<string, unknown>>(),
+    after: text("after", { mode: "json" }).$type<Record<string, unknown>>(),
+    actor: text("actor").notNull(),
+  },
+  (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)],
+);
 
 // ---------------------------------------------------------------------------
 // Policy observatory
