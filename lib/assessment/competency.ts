@@ -50,7 +50,9 @@ export function assessedCompetencies(attempts: AttemptLike[]): AssessedCompetenc
   });
 }
 
+export const REVISION_THRESHOLD = 70;
+
 /** A competency needs revision when there is evidence and the latest-attempt rate is below the threshold. */
-export function competenciesNeedingRevision(assessed: AssessedCompetency[], threshold = 70): AssessedCompetency[] {
+export function competenciesNeedingRevision(assessed: AssessedCompetency[], threshold = REVISION_THRESHOLD): AssessedCompetency[] {
   return assessed.filter((a) => a.percent !== null && a.percent < threshold);
 }

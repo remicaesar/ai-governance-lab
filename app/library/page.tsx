@@ -3,18 +3,16 @@ import { getDb } from "@/lib/db";
 import { allSubJurisdictions, allSubjects, listSources } from "@/lib/services/library";
 import { pendingReferenceUpdates } from "@/lib/services/reference-data";
 import { freshnessIndex, listReviewItems, needsAttention } from "@/lib/services/source-checks";
-import { OutcomeBadge, WarningList } from "@/components/library/Freshness";
+import { FRESHNESS_TONES, OutcomeBadge, WarningList } from "@/components/library/Freshness";
 import { JURISDICTIONS, JURISDICTION_LABELS, SOURCE_TYPES, SOURCE_TYPE_LABELS, VERIFICATION_STATUSES, VERIFICATION_LABELS, subJurisdictionLabel, type SourceType } from "@/lib/models/taxonomy";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { importSourcesAction } from "@/app/actions/library";
-import { FRESHNESS_STATES, FRESHNESS_STATE_LABELS, freshnessOverview, libraryCoverage, type FreshnessState } from "@/lib/services/overview";
-import { StackedBar, Swatch, type Segment } from "@/components/visualizations/StackedBar";
+import { FRESHNESS_STATES, FRESHNESS_STATE_LABELS, freshnessOverview, libraryCoverage } from "@/lib/services/overview";
+import { StackedBar, Swatch } from "@/components/visualizations/StackedBar";
 import { CoverageBars } from "@/components/visualizations/CoverageBars";
-
-const FRESHNESS_TONES: Record<FreshnessState, Segment["tone"]> = { failing: "bad", changed: "warn", overdue: "hue", other: "hatch", verified: "grey", unverified: "track" };
 
 /** The library URL with one filter replaced (and the others kept). */
 function withFilter(sp: Record<string, string | undefined>, key: string, value: string | null): string {
@@ -89,7 +87,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               <p className="mt-0.5 text-xs text-muted">All {overview.total} records · select a jurisdiction to filter the list</p>
             </div>
             {filter.jurisdiction ? (
-              <Link href={withFilter(sp, "jurisdiction", null)} className="link shrink-0 text-[13px]">
+              <Link href={withFilter({ ...sp, sub: undefined }, "jurisdiction", null)} className="link shrink-0 text-[13px]">
                 All jurisdictions
               </Link>
             ) : null}
@@ -98,7 +96,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             rows={coverage.map((r) => ({
               key: r.jurisdiction,
               label: JURISDICTION_LABELS[r.jurisdiction as (typeof JURISDICTIONS)[number]] ?? r.jurisdiction,
-              href: withFilter(sp, "jurisdiction", r.jurisdiction),
+              href: withFilter({ ...sp, sub: undefined }, "jurisdiction", r.jurisdiction),
               verified: r.VERIFIED,
               unverified: r.UNVERIFIED,
               requiresUpdate: r.REQUIRES_UPDATE,

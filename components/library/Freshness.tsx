@@ -5,6 +5,10 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Pill } from "@/components/ui/Badges";
 import { resolveReviewItemAction } from "@/app/actions/library";
+import type { FreshnessState } from "@/lib/services/overview";
+import type { Tone } from "@/components/visualizations/StackedBar";
+
+export const FRESHNESS_TONES: Record<FreshnessState, Tone> = { failing: "bad", changed: "warn", overdue: "hue", other: "hatch", verified: "grey", unverified: "track" };
 
 const OUTCOME_TONE: Record<CheckOutcome, "ok" | "neutral" | "warn" | "bad" | "info"> = { ok: "ok", unchanged: "ok", changed: "warn", blocked: "bad", failed: "bad" };
 

@@ -14,20 +14,19 @@ import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { DataLocationNotice } from "@/components/layout/DataLocationNotice";
 import { resolveDataLocation } from "@/lib/db/data-dir";
 import { CompetencyBars } from "@/components/visualizations/CompetencyBars";
-import { StackedBar, Swatch as StateSwatch, type Segment } from "@/components/visualizations/StackedBar";
+import { StackedBar, Swatch as StateSwatch } from "@/components/visualizations/StackedBar";
 import { scaleBand } from "@visx/scale";
 import { FindingsBars } from "@/components/visualizations/FindingsBars";
 import { LegalClock, LegalClockLegend } from "@/components/visualizations/LegalClock";
 import { startSessionAction } from "@/app/actions/learning";
 import { ActionForm } from "@/components/ui/ActionForm";
+import { FRESHNESS_TONES } from "@/components/library/Freshness";
 
 export const metadata = { title: "Dashboard" };
 
 const fmt = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const inDays = (n: number) => (n === 0 ? "today" : n > 0 ? `in ${plural(n, "day")}` : `${plural(-n, "day")} ago`);
-
-const FRESHNESS_TONES: Record<FreshnessState, Segment["tone"]> = { failing: "bad", changed: "warn", overdue: "hue", other: "hatch", verified: "grey", unverified: "track" };
 
 export default async function DashboardPage() {
   const db = getDb();
@@ -149,7 +148,7 @@ export default async function DashboardPage() {
                 </div>
                 <FindingsBars
                   testId="findings-by-system"
-                  rows={c.gaps.bySystem.map((s) => ({ ...s, href: `${wsHref(`/compliance/systems/${s.id}`, ws.key)}${ws.kind === "study" ? "?" : "&"}tab=gaps` }))}
+                  rows={c.gaps.bySystem.map((s) => ({ ...s, href: wsHref(`/compliance/systems/${s.id}?tab=gaps`, ws.key) }))}
                 />
                 {c.systems > 5 ? (
                   <Link href={wsHref("/compliance", ws.key)} className="link mt-2 inline-block text-[13px]">

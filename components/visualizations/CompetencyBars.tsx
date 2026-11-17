@@ -1,9 +1,6 @@
 import { scaleLinear } from "@visx/scale";
 import { COMPETENCIES, COMPETENCY_LABELS, type Competency } from "@/lib/models/taxonomy";
-import type { AssessedCompetency } from "@/lib/assessment/competency";
-
-/** Below this share of correct answers a competency is listed for revision (lib/assessment/competency.ts). */
-const REVISION_THRESHOLD = 70;
+import { REVISION_THRESHOLD, type AssessedCompetency } from "@/lib/assessment/competency";
 
 /**
  * Two separate measures per competency, never merged:
