@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import * as s from "@/lib/db/schema";
@@ -18,7 +19,8 @@ import { memoryDb } from "./helpers";
 
 const legislation: SourceLike = { sourceType: "binding_legislation", url: "https://example.org/act", verificationStatus: "VERIFIED", lastVerifiedDate: "2026-11-01", reviewIntervalMonths: 12, fetchRecipe: "celex", fetchTarget: "32024R1689", licenceClass: "open", fetchRecipeOrigin: "seed" };
 let n = 0;
-const check = (checkedAt: string, outcome: string, documentHash: string | null = "a".repeat(64), provisionHashes: Record<string, string | null> = {}): CheckLike => ({ id: ++n, checkedAt, outcome, recipe: "celex", documentHash, provisionHashes, origin: "refresh" });
+const PO = "https://publications.europa.eu/resource/celex/32024R1689";
+const check = (checkedAt: string, outcome: string, documentHash: string | null = "a".repeat(64), provisionHashes: Record<string, string | null> = {}, endpoint = PO): CheckLike => ({ id: ++n, checkedAt, outcome, recipe: "celex", endpoint, documentHash, provisionHashes, origin: "refresh" });
 const kinds = (f: ReturnType<typeof freshness>) => f.warnings.map((w) => w.kind);
 
 describe("freshness warnings", () => {
@@ -52,7 +54,7 @@ describe("freshness warnings", () => {
     const b = "b".repeat(64);
     const p1 = "1".repeat(64);
     const p2 = "2".repeat(64);
-    const provisions = [{ provision: "Art. 113", status: "VERIFIED", verifiedDate: "2026-11-01", excerptHash: null }];
+    const provisions = [{ provision: "Art. 113", status: "VERIFIED", verifiedDate: "2026-11-01" }];
     const same = freshness(legislation, provisions, [check("2026-11-10T08:00:00Z", "ok", b, { "Art. 113": p1 }), check("2026-11-16T08:00:00Z", "unchanged", b, { "Art. 113": p1 })], "2026-11-17");
     expect(kinds(same)).toEqual([]);
     const changed = freshness(legislation, provisions, [check("2026-11-10T08:00:00Z", "ok", b, { "Art. 113": p1 }), check("2026-11-16T08:00:00Z", "changed", "c".repeat(64), { "Art. 113": p2 })], "2026-11-17");
@@ -64,6 +66,39 @@ describe("freshness warnings", () => {
     expect(kinds(reverified)).toEqual([]);
     // An unverified record has no baseline to differ from.
     expect(freshness({ ...legislation, verificationStatus: "UNVERIFIED", lastVerifiedDate: null }, [], [check("2026-11-10T08:00:00Z", "ok", b), check("2026-11-16T08:00:00Z", "changed", "c".repeat(64))], "2026-11-17").documentChanged).toBe(false);
+  });
+
+  it("changed_since_verified never compares readings from two endpoints", () => {
+    const b = "b".repeat(64);
+    const p1 = "1".repeat(64);
+    const p2 = "2".repeat(64);
+    const fallback = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689";
+    const provisions = [{ provision: "Art. 113", status: "VERIFIED", verifiedDate: "2026-11-01" }];
+    const viaFallback = freshness(legislation, provisions, [check("2026-11-10T08:00:00Z", "ok", b, { "Art. 113": p1 }), check("2026-11-16T08:00:00Z", "ok", "c".repeat(64), { "Art. 113": p2 }, fallback)], "2026-11-17");
+    expect(viaFallback.documentChanged).toBe(false);
+    expect(viaFallback.changedProvisions).toEqual([]);
+    const backOnPrimary = freshness(legislation, provisions, [check("2026-11-03T08:00:00Z", "ok", b, { "Art. 113": p1 }), check("2026-11-10T08:00:00Z", "ok", "c".repeat(64), { "Art. 113": p2 }, fallback), check("2026-11-16T08:00:00Z", "ok", b, { "Art. 113": p1 })], "2026-11-17");
+    expect(kinds(backOnPrimary)).toEqual([]);
+  });
+
+  it("a verification recorded later on the same day as a changed reading clears changed_since_verified", () => {
+    const h1 = "1".repeat(64);
+    const h2 = "2".repeat(64);
+    const p1 = "3".repeat(64);
+    const p2 = "4".repeat(64);
+    const checks = [check("2026-11-10T09:00:00.000Z", "ok", h1, { "Art. 113": p1 }), check("2026-11-16T09:00:00.000Z", "unchanged", h1, { "Art. 113": p1 }), check("2026-11-16T15:00:00.000Z", "changed", h2, { "Art. 113": p2 })];
+    const verifiedOn16 = { ...legislation, lastVerifiedDate: "2026-11-16" };
+    const provisions = [{ provision: "Art. 113", status: "VERIFIED", verifiedDate: "2026-11-16" }];
+    const v = (createdAt: string, method = "manual") => ({ id: ++n, scope: "source", method, provisions: ["Art. 113"], verifiedDate: "2026-11-16", createdAt });
+    const after = freshness(verifiedOn16, provisions, checks, "2026-11-17", [v("2026-11-01T10:00:00.000Z"), v("2026-11-16T16:00:00.000Z")]);
+    expect(after.documentChanged).toBe(false);
+    expect(after.changedProvisions).toEqual([]);
+    expect(kinds(after)).toEqual([]);
+    const between = freshness(verifiedOn16, provisions, checks, "2026-11-17", [v("2026-11-16T08:00:00.000Z")]);
+    expect(between.documentChanged).toBe(true);
+    expect(between.changedProvisions).toEqual(["Art. 113"]);
+    // A seed (build-session) verification has no time of its own: the date decides.
+    expect(freshness(verifiedOn16, provisions, checks, "2026-11-17", [v("2026-11-17T08:00:00.000Z", "build-session")]).documentChanged).toBe(true);
   });
 });
 
@@ -143,16 +178,46 @@ describe("CLI and schedule", () => {
 });
 
 describe("no network from the Next.js server", () => {
-  it("no page, route, action or component imports the fetchers or the refresh", () => {
-    const offenders: string[] = [];
-    const walk = (dir: string) => {
-      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-        const p = path.join(dir, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (/\.(ts|tsx)$/.test(e.name) && /lib\/sources\/(fetchers|refresh|pdf)|from "unpdf"/.test(fs.readFileSync(p, "utf8"))) offenders.push(p);
+  const root = process.cwd();
+  const config = ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config;
+  const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
+  const fetcherModule = (file: string) => {
+    const rel = path.relative(root, file).split(path.sep).join("/");
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || /(^|\/)node_modules\/unpdf\//.test(rel);
+  };
+
+  /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
+  const reachable = (entries: string[]) => {
+    const seen = new Set<string>();
+    const queue = [...entries];
+    while (queue.length) {
+      const file = queue.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (file.includes(`${path.sep}node_modules${path.sep}`) || !/\.(ts|tsx|mts|js|jsx|mjs)$/.test(file)) continue;
+      for (const ref of ts.preProcessFile(fs.readFileSync(file, "utf8"), true, true).importedFiles) {
+        const resolved = ts.resolveModuleName(ref.fileName, file, options, ts.sys).resolvedModule?.resolvedFileName;
+        if (resolved) queue.push(path.resolve(resolved));
       }
-    };
-    for (const d of ["app", "components"]) walk(path.join(process.cwd(), d));
-    expect(offenders).toEqual([]);
+    }
+    return [...seen];
+  };
+
+  const sourceFiles = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name);
+      return e.isDirectory() ? sourceFiles(p) : /\.(ts|tsx)$/.test(e.name) ? [p] : [];
+    });
+
+  it("follows imports far enough to find the fetchers and unpdf from the refresh CLI", () => {
+    const fromCli = reachable([path.join(root, "scripts", "refresh-sources.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/sources/refresh.ts", "lib/sources/pdf.ts", "lib/sources/fetchers/index.ts"]));
+    expect(fromCli.some((f) => f.includes("node_modules/unpdf/"))).toBe(true);
+  });
+
+  it("no page, route, action or component reaches the fetchers, the refresh, the PDF reader or unpdf", () => {
+    const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
+    expect(entries.length).toBeGreaterThan(0);
+    expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);
   });
 });

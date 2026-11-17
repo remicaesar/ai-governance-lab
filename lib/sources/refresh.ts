@@ -1,8 +1,8 @@
 /**
  * The source refresh (`npm run sources:refresh`): fetches each library
  * record by its recipe, normalises and hashes the text and each verified
- * provision's excerpt, compares them with the previous check, and records
- * the result:
+ * provision's excerpt, compares them with the previous reading from the same
+ * endpoint and recipe, and records the result:
  *
  * - one append-only `source_checks` row per record checked;
  * - a review item for changed content or a changed provision, and for a
@@ -174,7 +174,9 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
       if (inexact.length) notes.push(`located at a wider level: ${inexact.join("; ")}`);
     }
 
-    const previous = [...history].reverse().find((c) => isSuccessOutcome(c.outcome) && c.documentHash) ?? null;
+    const readings = [...history].reverse().filter((c) => isSuccessOutcome(c.outcome) && c.documentHash);
+    const previous = readings.find((c) => c.endpoint === fetched.endpoint && c.recipe === recipe.recipe) ?? null;
+    if (!fetched.problem && !previous && readings.length) notes.push(`first reading from ${fetched.endpoint} (${recipe.recipe}); earlier readings came from ${readings[0].endpoint} (${readings[0].recipe}) and are not compared`);
     const outcome: CheckOutcome = fetched.problem ? fetched.problem.kind : !previous ? "ok" : previous.documentHash === documentHash ? "unchanged" : "changed";
     const changedProvisions =
       outcome === "changed" && previous ? Object.keys(provisionHashes).filter((p) => p in previous.provisionHashes && previous.provisionHashes[p] !== provisionHashes[p]) : [];
@@ -192,7 +194,6 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
       } else {
         diffSummary = recipe.licence === "open" ? "document hash changed (no cached copy of the previous text to diff against)" : "document hash changed (text not stored: metadata-only licence)";
       }
-      if (previous && previous.recipe !== recipe.recipe) diffSummary += `; the recipe changed from ${previous.recipe} to ${recipe.recipe}`;
       if (changedProvisions.length) diffSummary += `; provisions changed: ${changedProvisions.join(", ")}`;
     }
     if (dir && text) {

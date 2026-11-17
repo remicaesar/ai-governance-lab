@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import * as s from "@/lib/db/schema";
 import type { DB } from "@/lib/db/open";
 import { createSource, getSource, recordVerification, updateSourceMetadata } from "@/lib/services/library";
@@ -10,16 +11,20 @@ import {
   changedCitedProvisions,
   exportSourceChecks,
   importSourceChecks,
+  insertCheck,
   listChecks,
   listReviewItems,
   readCheckDiff,
   sourceFreshness,
 } from "@/lib/services/source-checks";
 import { refreshSources, runReportMarkdown, writeRunReport } from "@/lib/sources/refresh";
+import { seedReferenceData } from "@/lib/db/seed";
+import { sourceChecksFileSchema } from "@/lib/validation/source-checks";
 import { fakeHttp, fixture } from "./source-fixtures";
 import { memoryDb, metadataOf } from "./helpers";
 
 const OJ = "https://publications.europa.eu/resource/celex/32024R1689";
+const EURLEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689";
 const FR_PAGE = "https://www.federalregister.gov/documents/2025/01/31/2025-02172/removing-barriers-to-american-leadership-in-artificial-intelligence";
 const XHTML = "application/xhtml+xml;charset=UTF-8";
 
@@ -45,6 +50,7 @@ function addActCopy(db: DB) {
     { verificationStatus: "VERIFIED", verificationNotes: "Test check of Art. 113 and Annex III point 5(b) against the OJ XHTML fixture.", verifiedBy: "Test verifier", scope: "source", provisions: "Art. 113; Annex III point 5(b)", method: "manual" },
     "2026-11-01",
   );
+  db.update(s.sourceVerifications).set({ createdAt: "2026-11-01T12:00:00.000Z" }).where(eq(s.sourceVerifications.sourceId, "test-act-copy")).run();
 }
 
 /** The fixture with Article 113's text edited (a different application date). */
@@ -132,6 +138,56 @@ describe("sources:refresh", () => {
     expect(listReviewItems(db, { status: "open" }).map((i) => i.kind)).toEqual(["content_changed"]);
     expect(r.diffSummary).toMatch(/no cached copy/);
     expect(sourceFreshness(db, "test-act-copy", "2026-11-17")!.documentChanged).toBe(true);
+  });
+
+  it("compares a reading only with an earlier reading from the same endpoint: the EUR-Lex fallback is a first reading, not a change", async () => {
+    const db = memoryDb();
+    addActCopy(db);
+    const xhtml = fixture("celex-32024R1689-excerpt.xhtml");
+    const fallbackHtml = xhtml.replace(/<body([^>]*)>/, "<body$1><p>EUR-Lex HTML rendition of document 32024R1689, with its own navigation text.</p>");
+    let primaryUp = true;
+    const http = fakeHttp({
+      [OJ]: () => (primaryUp ? { body: xhtml, contentType: XHTML } : { status: 503, body: "<html><head><title>Service unavailable</title></head><body>down</body></html>" }),
+      [EURLEX]: { body: fallbackHtml },
+    });
+    const outcome = async (iso: string) => (await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir: null, now: at(iso) })).results[0];
+
+    const r1 = await outcome("2026-11-10T09:00:00Z");
+    expect(r1).toMatchObject({ outcome: "ok", endpoint: OJ });
+    primaryUp = false;
+    const r2 = await outcome("2026-11-17T09:00:00Z");
+    expect(r2).toMatchObject({ outcome: "ok", endpoint: EURLEX, changedProvisions: [], reviewItemId: null });
+    expect(r2.documentHash).not.toBe(r1.documentHash);
+    expect(r2.detail).toMatch(/first reading from https:\/\/eur-lex/);
+    expect(sourceFreshness(db, "test-act-copy", "2026-11-17")!.warnings.map((w) => w.kind)).toEqual([]);
+    primaryUp = true;
+    expect((await outcome("2026-11-24T09:00:00Z")).outcome).toBe("unchanged");
+    primaryUp = false;
+    expect((await outcome("2026-12-01T09:00:00Z")).outcome).toBe("unchanged");
+    expect(listReviewItems(db)).toEqual([]);
+    expect(sourceFreshness(db, "test-act-copy", "2026-12-01")!.warnings.map((w) => w.kind)).toEqual([]);
+  });
+
+  it("a verification recorded after a changed reading clears changed_since_verified at once, on the same day", async () => {
+    const db = memoryDb();
+    addActCopy(db);
+    let body = fixture("celex-32024R1689-excerpt.xhtml");
+    const http = fakeHttp({ [OJ]: () => ({ body, contentType: XHTML }) });
+    await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir: null, now: at("2026-11-16T09:00:00Z") });
+    body = changedArt113();
+    await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir: null, now: at("2026-11-16T15:00:00Z") });
+    expect(sourceFreshness(db, "test-act-copy", "2026-11-16")!.warnings.map((w) => w.kind)).toContain("changed_since_verified");
+    recordVerification(
+      db,
+      "test-act-copy",
+      { verificationStatus: "VERIFIED", verificationNotes: "Re-read Art. 113 and Annex III point 5(b) after the change.", verifiedBy: "Test verifier", scope: "source", provisions: "Art. 113; Annex III point 5(b)", method: "manual" },
+      "2026-11-16",
+    );
+    db.update(s.sourceVerifications).set({ createdAt: "2026-11-16T16:00:00.000Z" }).where(eq(s.sourceVerifications.note, "Re-read Art. 113 and Annex III point 5(b) after the change.")).run();
+    const f = sourceFreshness(db, "test-act-copy", "2026-11-16")!;
+    expect(f.documentChanged).toBe(false);
+    expect(f.changedProvisions).toEqual([]);
+    expect(f.warnings.map((w) => w.kind)).toEqual([]);
   });
 
   it("records the Federal Register block page as blocked (never ok) with one check-failing item, and warns after two failures", async () => {
@@ -272,7 +328,40 @@ describe("data/seed/source-checks.json", () => {
     expect(listChecks(b, "uk-ai-opportunities-action-plan")).toEqual(localBefore);
   });
 
-  it("rejects a malformed file", () => {
-    expect(() => importSourceChecks(memoryDb(), { format: "something-else", checks: [] })).toThrow();
+  it("exports only schema-valid entries: over-long text is cut to the limit and over-long provision keys are dropped", () => {
+    const a = memoryDb();
+    const longKey = `Art. ${"9".repeat(400)}`;
+    insertCheck(a, {
+      sourceId: "eu-ai-act-2024-1689",
+      runId: "2099-03-01T09:00:00.000Z",
+      checkedAt: "2099-03-01T09:00:00.000Z",
+      origin: "refresh",
+      recipe: "celex",
+      endpoint: `${OJ}?${"q".repeat(3000)}`,
+      outcome: "changed",
+      documentHash: "d".repeat(64),
+      provisionHashes: { "Art. 113": "e".repeat(64), [longKey]: "f".repeat(64) },
+      diffSummary: `12 lines changed; provisions changed: ${Array.from({ length: 400 }, (_, i) => `Art. ${i + 1}`).join(", ")}`,
+      detail: "x".repeat(5000),
+    });
+    const file = JSON.parse(JSON.stringify(exportSourceChecks(a)));
+    expect(sourceChecksFileSchema.safeParse(file).success).toBe(true);
+    const entry = file.checks.find((c: { sourceId: string }) => c.sourceId === "eu-ai-act-2024-1689");
+    expect(entry.diffSummary).toHaveLength(2000);
+    expect(entry.endpoint).toHaveLength(2000);
+    expect(entry.detail).toHaveLength(2000);
+    expect(Object.keys(entry.provisionHashes)).toEqual(["Art. 113"]);
+    const b = memoryDb();
+    expect(importSourceChecks(b, file)).toMatchObject({ imported: expect.any(Number), invalid: false });
+    expect(listChecks(b, "eu-ai-act-2024-1689")[0]).toMatchObject({ origin: "reference", checkedAt: "2099-03-01T09:00:00.000Z", diffSummary: entry.diffSummary });
+  });
+
+  it("imports nothing from a malformed file, and a malformed file does not stop the database from opening", () => {
+    const db = memoryDb();
+    const before = db.select().from(s.sourceChecks).all().length;
+    expect(importSourceChecks(db, { format: "something-else", checks: [] })).toEqual({ imported: 0, skipped: 0, invalid: true });
+    const tooLong = { format: "ai-governance-lab/source-checks@1", exportedAt: "2099-01-01T00:00:00.000Z", checks: [{ sourceId: "eu-ai-act-2024-1689", checkedAt: "2099-01-01T00:00:00.000Z", recipe: "celex", outcome: "changed", diffSummary: "y".repeat(2001) }] };
+    expect(() => seedReferenceData(db, undefined, tooLong)).not.toThrow();
+    expect(db.select().from(s.sourceChecks).all().length).toBe(before);
   });
 });

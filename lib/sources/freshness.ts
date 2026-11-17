@@ -7,9 +7,12 @@
  * Baselines. "Changed since verified" compares the newest successful check
  * with the text as it stood when the record or provision was verified. The
  * app cannot know that text for a verification made before any check, so the
- * baseline is the first successful check on or after the verification date
- * (for a provision: its stored excerpt hash, which the refresh fills from that
- * same check). Recording a new verification moves the baseline forward.
+ * baseline is the first successful check made after the verification was
+ * recorded (its timestamp; the verification date only for seed and migrated
+ * records, which carry no time of their own), read from the same endpoint and
+ * recipe as the newest check: two endpoints serve different markup, so their
+ * hashes are never compared. Recording a new verification moves the baseline
+ * forward.
  */
 import { addDays, cadenceDays, effectiveRecipe, type EffectiveRecipe } from "./recipes";
 
@@ -50,12 +53,15 @@ export type CheckLike = {
   checkedAt: string;
   outcome: string;
   recipe: string;
+  endpoint: string;
   documentHash: string | null;
   provisionHashes: Record<string, string | null>;
   origin: string;
 };
 
-export type ProvisionLike = { provision: string; status: string; verifiedDate: string | null; excerptHash: string | null };
+export type ProvisionLike = { provision: string; status: string; verifiedDate: string | null };
+
+export type VerificationLike = { id: number; scope: string; method: string; provisions: string[]; verifiedDate: string | null; createdAt: string };
 
 export type SourceLike = {
   sourceType: string;
@@ -98,13 +104,20 @@ export function sortChecks<T extends CheckLike>(checks: T[]): T[] {
   return [...checks].sort((a, b) => (a.checkedAt === b.checkedAt ? a.id - b.id : a.checkedAt < b.checkedAt ? -1 : 1));
 }
 
-/** The provision's baseline hash: the stored excerpt hash, else the first successful check on or after its verification that located it. */
-export function provisionBaseline(p: ProvisionLike, ascending: CheckLike[]): string | null {
-  if (p.excerptHash) return p.excerptHash;
-  const since = p.verifiedDate ?? "";
-  for (const c of ascending) if (isSuccess(c) && dateOf(c.checkedAt) >= since && typeof c.provisionHashes[p.provision] === "string") return c.provisionHashes[p.provision];
-  return null;
+/** When a verification was recorded: its timestamp, or only its date for seed and migrated records. */
+type Since = { at: string } | { date: string };
+
+const TIMELESS_METHODS = new Set(["build-session", "migrated"]);
+
+function sinceOf(v: VerificationLike | undefined, date: string | null): Since {
+  return v && !TIMELESS_METHODS.has(v.method) ? { at: v.createdAt } : { date: date ?? "" };
 }
+
+const checkedSince = (c: CheckLike, since: Since) => ("at" in since ? c.checkedAt > since.at : dateOf(c.checkedAt) >= since.date);
+
+const sameReading = (a: CheckLike, b: CheckLike) => a.endpoint === b.endpoint && a.recipe === b.recipe;
+
+const newestFirst = (vs: VerificationLike[]) => [...vs].sort((a, b) => (a.createdAt === b.createdAt ? b.id - a.id : a.createdAt < b.createdAt ? 1 : -1));
 
 /** Warnings from recorded verification metadata alone (the pre-refresh warnings). */
 export function verificationWarnings(row: Pick<SourceLike, "verificationStatus" | "lastVerifiedDate" | "reviewIntervalMonths">, today: string): Warning[] {
@@ -119,7 +132,7 @@ export function verificationWarnings(row: Pick<SourceLike, "verificationStatus" 
   return out;
 }
 
-export function freshness(row: SourceLike, provisions: ProvisionLike[], checks: CheckLike[], today: string): Freshness {
+export function freshness(row: SourceLike, provisions: ProvisionLike[], checks: CheckLike[], today: string, verifications: VerificationLike[] = []): Freshness {
   const recipe = effectiveRecipe(row);
   const days = cadenceDays(row.sourceType, recipe.recipe);
   const asc = sortChecks(checks);
@@ -129,19 +142,23 @@ export function freshness(row: SourceLike, provisions: ProvisionLike[], checks: 
   const nextDue = lastChecked ? addDays(lastChecked.checkedAt, days) : today;
   const warnings = verificationWarnings(row, today);
 
-  // Changed since verified: document and each verified provision against its baseline.
+  // Changed since verified: document and each verified provision against its baseline, read from the newest check's endpoint.
   let documentChanged = false;
   const changedProvisions: string[] = [];
+  const comparable = lastSuccessful ? successes.filter((c) => sameReading(c, lastSuccessful)) : [];
+  const history = newestFirst(verifications);
   if (row.verificationStatus !== "UNVERIFIED" && row.lastVerifiedDate && lastSuccessful) {
-    const baseline = successes.find((c) => dateOf(c.checkedAt) >= row.lastVerifiedDate!);
+    const since = sinceOf(history.find((v) => v.scope === "source"), row.lastVerifiedDate);
+    const baseline = comparable.find((c) => checkedSince(c, since));
     documentChanged = Boolean(baseline && baseline.id !== lastSuccessful.id && baseline.documentHash !== lastSuccessful.documentHash);
   }
   if (lastSuccessful) {
     for (const p of provisions) {
-      if (p.status !== "VERIFIED") continue;
-      const base = provisionBaseline(p, asc);
-      if (!base || !(p.provision in lastSuccessful.provisionHashes)) continue;
-      if (lastSuccessful.provisionHashes[p.provision] !== base) changedProvisions.push(p.provision);
+      if (p.status !== "VERIFIED" || !(p.provision in lastSuccessful.provisionHashes)) continue;
+      const key = p.provision.toLowerCase();
+      const since = sinceOf(history.find((v) => v.provisions.some((q) => q.toLowerCase() === key)), p.verifiedDate);
+      const base = comparable.find((c) => checkedSince(c, since) && typeof c.provisionHashes[p.provision] === "string")?.provisionHashes[p.provision];
+      if (base && lastSuccessful.provisionHashes[p.provision] !== base) changedProvisions.push(p.provision);
     }
   }
   if (documentChanged || changedProvisions.length) {

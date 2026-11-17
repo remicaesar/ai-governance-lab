@@ -132,11 +132,13 @@ export function freshnessIndex(db: DB, day = today()): Map<string, SourceFreshne
   const checks = checksBySource(db);
   const provisions = new Map<string, (typeof s.sourceProvisions.$inferSelect)[]>();
   for (const p of db.select().from(s.sourceProvisions).all()) provisions.set(p.sourceId, [...(provisions.get(p.sourceId) ?? []), p]);
+  const verifications = new Map<string, (typeof s.sourceVerifications.$inferSelect)[]>();
+  for (const v of db.select().from(s.sourceVerifications).all()) verifications.set(v.sourceId, [...(verifications.get(v.sourceId) ?? []), v]);
   const open = new Map<string, number>();
   for (const i of listReviewItems(db, { status: "open" })) open.set(i.sourceId, (open.get(i.sourceId) ?? 0) + 1);
   const out = new Map<string, SourceFreshness>();
   for (const row of db.select().from(s.sources).all()) {
-    out.set(row.id, { ...freshness(row, provisions.get(row.id) ?? [], checks.get(row.id) ?? [], day), openItems: open.get(row.id) ?? 0 });
+    out.set(row.id, { ...freshness(row, provisions.get(row.id) ?? [], checks.get(row.id) ?? [], day, verifications.get(row.id) ?? []), openItems: open.get(row.id) ?? 0 });
   }
   return out;
 }
@@ -145,7 +147,8 @@ export function sourceFreshness(db: DB, sourceId: string, day = today()): Source
   const row = db.select().from(s.sources).where(eq(s.sources.id, sourceId)).get();
   if (!row) return null;
   const provisions = db.select().from(s.sourceProvisions).where(eq(s.sourceProvisions.sourceId, sourceId)).all();
-  return { ...freshness(row, provisions, listChecks(db, sourceId), day), openItems: listReviewItems(db, { status: "open", sourceId }).length };
+  const verifications = db.select().from(s.sourceVerifications).where(eq(s.sourceVerifications.sourceId, sourceId)).all();
+  return { ...freshness(row, provisions, listChecks(db, sourceId), day, verifications), openItems: listReviewItems(db, { status: "open", sourceId }).length };
 }
 
 /** A record needs attention when it carries any warning or an open review item. */
@@ -170,6 +173,9 @@ export function changedCitedProvisions(library: DB, sourceId: string | null, cit
 
 // ---------------------------------------------------------------- data/seed/source-checks.json
 
+const EXPORT_TEXT_MAX = 2000;
+const EXPORT_PROVISION_MAX = 300;
+
 /**
  * The newest check of each reference (seed) source, for the committed
  * data/seed/source-checks.json. Checks carried in from that file are not
@@ -186,27 +192,31 @@ export function exportSourceChecks(db: DB, now = new Date()): SourceChecksFile {
       sourceId,
       checkedAt: newest.checkedAt,
       recipe: newest.recipe as ExportedCheck["recipe"],
-      endpoint: newest.endpoint,
+      endpoint: newest.endpoint.slice(0, EXPORT_TEXT_MAX),
       httpStatus: newest.httpStatus,
       outcome: newest.outcome as ExportedCheck["outcome"],
       documentHash: newest.documentHash,
-      provisionHashes: newest.provisionHashes,
-      diffSummary: newest.diffSummary,
-      detail: newest.detail.slice(0, 2000),
+      provisionHashes: Object.fromEntries(Object.entries(newest.provisionHashes).filter(([k]) => k.length <= EXPORT_PROVISION_MAX)),
+      diffSummary: newest.diffSummary.slice(0, EXPORT_TEXT_MAX),
+      detail: newest.detail.slice(0, EXPORT_TEXT_MAX),
     });
   }
   out.sort((a, b) => a.sourceId.localeCompare(b.sourceId));
-  return { format: "ai-governance-lab/source-checks@1", exportedAt: now.toISOString(), note: "Newest check per reference source, written by npm run sources:export-checks. Imported on start when newer than the local checks; never changes a verification status.", checks: out };
+  return sourceChecksFileSchema.parse({ format: "ai-governance-lab/source-checks@1", exportedAt: now.toISOString(), note: "Newest check per reference source, written by npm run sources:export-checks. Imported on start when newer than the local checks; never changes a verification status.", checks: out });
 }
 
 /**
  * Carries the checks in data/seed/source-checks.json into a study database:
  * an entry is inserted only when the database holds the source and has no
  * check of it at or after the entry's time, so a newer local check is never
- * overwritten or outranked. Imported rows raise no review items.
+ * overwritten or outranked. Imported rows raise no review items. A file that
+ * fails validation is not imported at all (`invalid` is true), so a bad export
+ * never stops the database from opening.
  */
-export function importSourceChecks(db: DB, file: unknown): { imported: number; skipped: number } {
-  const parsed = sourceChecksFileSchema.parse(file);
+export function importSourceChecks(db: DB, file: unknown): { imported: number; skipped: number; invalid: boolean } {
+  const result = sourceChecksFileSchema.safeParse(file);
+  if (!result.success) return { imported: 0, skipped: 0, invalid: true };
+  const parsed = result.data;
   const known = new Set(db.select({ id: s.sources.id }).from(s.sources).all().map((r) => r.id));
   const newest = new Map<string, string>();
   for (const c of db.select({ sourceId: s.sourceChecks.sourceId, checkedAt: s.sourceChecks.checkedAt }).from(s.sourceChecks).all()) {
@@ -223,7 +233,7 @@ export function importSourceChecks(db: DB, file: unknown): { imported: number; s
     newest.set(c.sourceId, c.checkedAt);
     imported++;
   }
-  return { imported, skipped };
+  return { imported, skipped, invalid: false };
 }
 
 // ---------------------------------------------------------------- cached text and diffs (open-licence sources only)
