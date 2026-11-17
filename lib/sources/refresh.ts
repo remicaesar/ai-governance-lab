@@ -8,8 +8,7 @@
  * - a review item for changed content or a changed provision, and for a
  *   failing check (one open item per record at a time);
  * - for open-licence records, the normalised text, excerpts and a unified
- *   diff in the local cache (outside the repository);
- * - the baseline excerpt hash of a verified provision that has none yet.
+ *   diff in the local cache (outside the repository).
  *
  * It never changes a verification status, note, verifier or date, and it
  * never touches the `sources` table. Statuses change only through a recorded
@@ -17,7 +16,6 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { and, eq, isNull } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { listProvisionChecks } from "@/lib/services/provisions";
@@ -213,13 +211,6 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
         reviewItemId = createReviewItem(t, { sourceId: row.id, checkId: check.id, kind, summary }).id;
       } else if ((outcome === "blocked" || outcome === "failed") && !hasOpenItem(t, row.id, "check_failing")) {
         reviewItemId = createReviewItem(t, { sourceId: row.id, checkId: check.id, kind: "check_failing", summary: `Check ${outcome}: ${fetched.problem?.reason ?? "no detail"}` }).id;
-      }
-      // Baseline for verified provisions that have none yet: the hash seen on or after the verification.
-      for (const p of verified) {
-        const h = provisionHashes[p.provision];
-        if (typeof h === "string" && !p.excerptHash && checkedAt.slice(0, 10) >= (p.verifiedDate ?? "")) {
-          t.update(s.sourceProvisions).set({ excerptHash: h }).where(and(eq(s.sourceProvisions.id, p.id), isNull(s.sourceProvisions.excerptHash))).run();
-        }
       }
     });
     const saved = check as CheckRow | null;

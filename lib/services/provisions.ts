@@ -34,8 +34,6 @@ export function provisionRefs(text: string): string[] {
 /**
  * Inserts or updates one check per provision (matched case-insensitively on
  * the canonical reference). Checks for provisions not named are left as they are.
- * A new decision clears the stored excerpt hash, so the next source refresh
- * takes the text as it stands after this verification as the new baseline.
  */
 export function upsertProvisionChecks(db: DB, sourceId: string, checks: ProvisionCheckInput[]): void {
   const existing = new Map(listProvisionChecks(db, sourceId).map((r) => [r.provision.toLowerCase(), r]));
@@ -44,7 +42,7 @@ export function upsertProvisionChecks(db: DB, sourceId: string, checks: Provisio
     const prior = existing.get(c.provision.toLowerCase());
     if (prior) {
       db.update(s.sourceProvisions)
-        .set({ status: c.status, note: c.note, verifiedBy: c.verifiedBy, verifiedDate: c.verifiedDate, excerptHash: null, updatedAt: now })
+        .set({ status: c.status, note: c.note, verifiedBy: c.verifiedBy, verifiedDate: c.verifiedDate, updatedAt: now })
         .where(eq(s.sourceProvisions.id, prior.id))
         .run();
     } else {

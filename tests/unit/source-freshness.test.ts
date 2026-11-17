@@ -81,6 +81,21 @@ describe("freshness warnings", () => {
     expect(kinds(backOnPrimary)).toEqual([]);
   });
 
+  it("a change seen on one endpoint stays flagged when the next reading comes from the other endpoint", () => {
+    const fallback = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689";
+    const provisions = [{ provision: "Art. 113", status: "VERIFIED", verifiedDate: "2026-11-01" }];
+    const t0 = [{ id: ++n, scope: "source", method: "manual", provisions: ["Art. 113"], verifiedDate: "2026-11-01", createdAt: "2026-11-01T10:00:00.000Z" }];
+    const checks = [
+      check("2026-11-03T09:00:00.000Z", "ok", "1".repeat(64), { "Art. 113": "3".repeat(64) }),
+      check("2026-11-10T09:00:00.000Z", "changed", "2".repeat(64), { "Art. 113": "4".repeat(64) }),
+      check("2026-11-16T09:00:00.000Z", "ok", "5".repeat(64), { "Art. 113": "6".repeat(64) }, fallback),
+    ];
+    const f = freshness(legislation, provisions, checks, "2026-11-17", t0);
+    expect(f.documentChanged).toBe(true);
+    expect(f.changedProvisions).toEqual(["Art. 113"]);
+    expect(kinds(f)).toEqual(["changed_since_verified"]);
+  });
+
   it("a verification recorded later on the same day as a changed reading clears changed_since_verified", () => {
     const h1 = "1".repeat(64);
     const h2 = "2".repeat(64);

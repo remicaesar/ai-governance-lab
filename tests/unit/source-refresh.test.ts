@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 import * as s from "@/lib/db/schema";
 import type { DB } from "@/lib/db/open";
 import { createSource, getSource, recordVerification, updateSourceMetadata } from "@/lib/services/library";
-import { listProvisionChecks } from "@/lib/services/provisions";
 import {
   changedCitedProvisions,
   exportSourceChecks,
@@ -95,8 +94,6 @@ describe("sources:refresh", () => {
     expect(Object.keys(r1.provisionHashes).sort()).toEqual(["Annex III point 5(b)", "Art. 113"]);
     expect(Object.values(r1.provisionHashes).every((h) => typeof h === "string")).toBe(true);
     expect(listReviewItems(db)).toHaveLength(0);
-    // The baseline of each verified provision is the first reading after its verification.
-    expect(listProvisionChecks(db, "test-act-copy").every((p) => p.excerptHash === r1.provisionHashes[p.provision])).toBe(true);
 
     const r2 = (await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir, now: at("2026-11-17T09:00:00Z") })).results[0];
     expect(r2.outcome).toBe("unchanged");
@@ -265,7 +262,6 @@ describe("sources:refresh", () => {
     expect(db.select().from(s.sourceChecks).all().length).toBe(before);
     expect(listReviewItems(db)).toEqual([]);
     expect(fs.readdirSync(cacheDir)).toEqual([]);
-    expect(listProvisionChecks(db, "test-act-copy").every((p) => p.excerptHash === null)).toBe(true);
   });
 
   it("stores text only for open-licence records", async () => {

@@ -9,10 +9,11 @@
  * app cannot know that text for a verification made before any check, so the
  * baseline is the first successful check made after the verification was
  * recorded (its timestamp; the verification date only for seed and migrated
- * records, which carry no time of their own), read from the same endpoint and
- * recipe as the newest check: two endpoints serve different markup, so their
- * hashes are never compared. Recording a new verification moves the baseline
- * forward.
+ * records, which carry no time of their own), taken separately for each
+ * endpoint and recipe and compared with that endpoint's newest reading: two
+ * endpoints serve different markup, so their hashes are never compared, and a
+ * change seen on one endpoint stays flagged whichever endpoint answers next.
+ * Recording a new verification moves the baseline forward.
  */
 import { addDays, cadenceDays, effectiveRecipe, type EffectiveRecipe } from "./recipes";
 
@@ -115,7 +116,28 @@ function sinceOf(v: VerificationLike | undefined, date: string | null): Since {
 
 const checkedSince = (c: CheckLike, since: Since) => ("at" in since ? c.checkedAt > since.at : dateOf(c.checkedAt) >= since.date);
 
-const sameReading = (a: CheckLike, b: CheckLike) => a.endpoint === b.endpoint && a.recipe === b.recipe;
+/**
+ * True when, on any one endpoint and recipe, the newest successful reading
+ * differs from the first one after `since` that has a value. Readings from
+ * two endpoints are never compared with each other, and a later reading from
+ * one endpoint never hides a change seen on another. `read` returns undefined
+ * when a reading did not look for the value, null when it could not locate it.
+ */
+function changedOnAnyEndpoint(ascendingSuccesses: CheckLike[], since: Since, read: (c: CheckLike) => string | null | undefined): boolean {
+  const groups = new Map<string, CheckLike[]>();
+  for (const c of ascendingSuccesses) {
+    if (!checkedSince(c, since)) continue;
+    const k = `${c.recipe}\n${c.endpoint}`;
+    groups.set(k, [...(groups.get(k) ?? []), c]);
+  }
+  for (const group of groups.values()) {
+    const base = group.find((c) => typeof read(c) === "string");
+    const newest = group.at(-1)!;
+    const now = read(newest);
+    if (base && newest !== base && now !== undefined && now !== read(base)) return true;
+  }
+  return false;
+}
 
 const newestFirst = (vs: VerificationLike[]) => [...vs].sort((a, b) => (a.createdAt === b.createdAt ? b.id - a.id : a.createdAt < b.createdAt ? 1 : -1));
 
@@ -142,24 +164,18 @@ export function freshness(row: SourceLike, provisions: ProvisionLike[], checks: 
   const nextDue = lastChecked ? addDays(lastChecked.checkedAt, days) : today;
   const warnings = verificationWarnings(row, today);
 
-  // Changed since verified: document and each verified provision against its baseline, read from the newest check's endpoint.
+  // Changed since verified: per endpoint and recipe, the first reading after the verification against that endpoint's newest reading.
   let documentChanged = false;
   const changedProvisions: string[] = [];
-  const comparable = lastSuccessful ? successes.filter((c) => sameReading(c, lastSuccessful)) : [];
   const history = newestFirst(verifications);
-  if (row.verificationStatus !== "UNVERIFIED" && row.lastVerifiedDate && lastSuccessful) {
-    const since = sinceOf(history.find((v) => v.scope === "source"), row.lastVerifiedDate);
-    const baseline = comparable.find((c) => checkedSince(c, since));
-    documentChanged = Boolean(baseline && baseline.id !== lastSuccessful.id && baseline.documentHash !== lastSuccessful.documentHash);
+  if (row.verificationStatus !== "UNVERIFIED" && row.lastVerifiedDate) {
+    documentChanged = changedOnAnyEndpoint(successes, sinceOf(history.find((v) => v.scope === "source"), row.lastVerifiedDate), (c) => c.documentHash);
   }
-  if (lastSuccessful) {
-    for (const p of provisions) {
-      if (p.status !== "VERIFIED" || !(p.provision in lastSuccessful.provisionHashes)) continue;
-      const key = p.provision.toLowerCase();
-      const since = sinceOf(history.find((v) => v.provisions.some((q) => q.toLowerCase() === key)), p.verifiedDate);
-      const base = comparable.find((c) => checkedSince(c, since) && typeof c.provisionHashes[p.provision] === "string")?.provisionHashes[p.provision];
-      if (base && lastSuccessful.provisionHashes[p.provision] !== base) changedProvisions.push(p.provision);
-    }
+  for (const p of provisions) {
+    if (p.status !== "VERIFIED") continue;
+    const key = p.provision.toLowerCase();
+    const since = sinceOf(history.find((v) => v.provisions.some((q) => q.toLowerCase() === key)), p.verifiedDate);
+    if (changedOnAnyEndpoint(successes, since, (c) => (p.provision in c.provisionHashes ? c.provisionHashes[p.provision] : undefined))) changedProvisions.push(p.provision);
   }
   if (documentChanged || changedProvisions.length) {
     const what = changedProvisions.length ? `provision${changedProvisions.length === 1 ? "" : "s"} ${changedProvisions.join(", ")}` : "the document";

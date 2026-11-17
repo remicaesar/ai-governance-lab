@@ -89,7 +89,7 @@ A record without a recipe gets one derived from its URL (`pdf` for a `.pdf` URL,
 
 Every response passes block-page detection (`lib/sources/blockpage.ts`): an HTTP 401/403/406/407/429/451, an empty 202, or a small page whose title or body is a challenge ("Request Access", "Just a moment", "Request Rejected", "Attention Required", …) is **blocked**, never a reading. Text is normalised (markup stripped, one line per block, whitespace collapsed; page numbers removed from PDFs, by position in the page margins and by line) and hashed with SHA-256. For each **verified** provision check on the record, the provision's excerpt is located (article, annex, section or Turkish *MADDE* heading, then paragraph, point and sub-point; headings quoted inside an amendment are skipped) and hashed; a provision that cannot be located, or only at a wider level, is noted.
 
-Each check is an append-only `source_checks` row: when, origin (refresh, manual, reference), recipe, endpoint, HTTP status, outcome (**ok** for a first reading, **unchanged**, **changed**, **blocked**, **failed**), document hash, per-provision hashes, a diff summary and detail. A run also writes `report.md` and `report.json` under `<data>/reports/sources/<run>/`.
+Each check is an append-only `source_checks` row: when, origin (refresh, manual, reference), recipe, endpoint, HTTP status, outcome (**ok** for a first reading, **unchanged**, **changed**, **blocked**, **failed**), document hash, per-provision hashes, a diff summary and detail. A reading is compared only with the previous reading from the same endpoint and recipe: when a record is read from a different endpoint than before (for example the EUR-Lex fallback after the Publications Office), the outcome is **ok** with a note that it is a first reading from that endpoint, because two endpoints serve different markup. A run also writes `report.md` and `report.json` under `<data>/reports/sources/<run>/`.
 
 ### Review queue
 
@@ -112,12 +112,12 @@ Warnings are derived on read from the record, its provision checks and its sourc
 | Requires update | the status is REQUIRES UPDATE |
 | No verification date | a reviewed status without a date |
 | Re-verification overdue | `lastVerifiedDate` + `reviewIntervalMonths` has passed |
-| Changed since verified | the newest successful check's document hash, or a verified provision's excerpt hash, differs from its baseline |
+| Changed since verified | on any one endpoint and recipe, the newest successful check's document hash, or a verified provision's excerpt hash, differs from its baseline on that endpoint |
 | Check failing | the last two checks were blocked or failed |
 | Check overdue | never checked, or the check cadence has passed: legislation and consolidated texts 7 days; regulator guidance, policy documents and indexes 14; frameworks, standards and judgments 30; scholarship and commentary 180 |
 | Manual check due | a manual record never checked, or its cadence (at least 30 days) has passed |
 
-**Baseline.** The app cannot know the text as it stood when a verification was made before any check. The baseline is therefore the first successful check on or after the verification date (for a provision, its stored excerpt hash, which the refresh fills from that check). Recording a new verification of a provision clears its stored hash, so the next check sets a new baseline. A change between a verification and the first check after it is not detected.
+**Baseline.** The app cannot know the text as it stood when a verification was made before any check. The baseline is therefore, for each endpoint and recipe, the first successful check from that endpoint made after the verification was recorded (the time of the newest verification of the record, or of the provision, from `source_verifications`; only the verification date for seed and migrated verifications, which carry no time of their own). Each endpoint's baseline is compared with that endpoint's newest successful check; readings from two endpoints are never compared, and a change seen on one endpoint stays flagged whichever endpoint answers next. Recording a new verification moves every baseline forward. A change between a verification and the first check after it is not detected.
 
 The library lists every warning with a **needs attention** filter (any warning or open review item); the source page adds the check history and diffs; the dashboard has a source-freshness card; an obligation shows **basis may have changed** when a verified provision it cites (or one of its parts) changed since verified.
 
