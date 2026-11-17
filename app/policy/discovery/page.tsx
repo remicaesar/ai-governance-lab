@@ -100,7 +100,7 @@ export default function DiscoveryQueuePage() {
             <tr>
               <th>Adapter</th>
               <th>Looks for</th>
-              <th>Last complete run</th>
+              <th>Read through (next run starts here)</th>
             </tr>
           </thead>
           <tbody>

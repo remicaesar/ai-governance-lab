@@ -46,11 +46,15 @@ export function celexWatchList(db: DB): { watched: WatchedAct[]; knownCelex: Set
 
 const lastRunKey = (id: AdapterId) => `discovery_last_run:${id}`;
 
-/** The date of the last complete run of an adapter (null: never run). */
+/**
+ * The date up to which the adapter has read its window completely: today after a full read,
+ * the read-through date after a read cap, unchanged after a failed or blocked request (null: never run).
+ */
 export function lastDiscoveryRun(db: DB, id: AdapterId): string | null {
   return db.select().from(s.meta).where(eq(s.meta.key, lastRunKey(id))).get()?.value ?? null;
 }
 
+/** Records the date up to which the adapter has read its window completely (see lastDiscoveryRun). */
 export function setLastDiscoveryRun(db: DB, id: AdapterId, isoDate: string) {
   db.insert(s.meta)
     .values({ key: lastRunKey(id), value: isoDate })

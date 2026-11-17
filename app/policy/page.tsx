@@ -123,7 +123,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
                 <li key={a.id} className="card">
                   <div className="flex items-center justify-between gap-2">
                     <span>{a.label}</span>
-                    <Pill tone="neutral">last run: {lastDiscoveryRun(db, a.id) ?? "never"}</Pill>
+                    <Pill tone="neutral">{(() => { const d = lastDiscoveryRun(db, a.id); return d ? `read through: ${d}` : "not run yet"; })()}</Pill>
                   </div>
                   <div className="text-xs break-all text-muted">{a.endpoint}</div>
                 </li>
