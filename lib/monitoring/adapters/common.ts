@@ -51,6 +51,13 @@ export function evidenceOf(fields: [string, unknown][]): string {
 /** Terms that make a document relevant to AI governance (English sources). */
 export const AI_TERMS_EN = /\bartificial intelligence\b|\bA\.?I\b|\bmachine[- ]learning\b|\bautomated decision|\balgorithm(?:ic|s)?\b|\blarge language models?\b|\bfoundation models?\b|\bfrontier (?:AI|models?)\b/i;
 
+/** True when `v` is a real calendar date written YYYY-MM-DD (rejects 2026-13-45, 2026-02-30). */
+export function isIsoDate(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
 /** ISO date of `days` before `isoDate`. */
 export function daysBefore(isoDate: string, days: number): string {
   const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);

@@ -17,6 +17,7 @@
  * agent "ai-governance-lab source check (local)".
  */
 import { openDatabase, resolveDataLocation } from "@/lib/db/open";
+import { isIsoDate } from "@/lib/monitoring/adapters/common";
 import { discover, discoveryReportMarkdown, writeDiscoveryReport } from "@/lib/monitoring/discover";
 import { ADAPTER_IDS, type AdapterId } from "@/lib/monitoring/types";
 import { defaultHttp, politeHttp } from "@/lib/sources/fetchers/http";
@@ -40,7 +41,7 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (a.startsWith("--since=")) o.since = a.slice(8);
     else throw new Error(`Unknown option ${a}`);
   }
-  if (o.since !== null && !/^\d{4}-\d{2}-\d{2}$/.test(o.since)) throw new Error("--since must be a date (YYYY-MM-DD).");
+  if (o.since !== null && !isIsoDate(o.since)) throw new Error("--since must be a date (YYYY-MM-DD).");
   return o;
 }
 

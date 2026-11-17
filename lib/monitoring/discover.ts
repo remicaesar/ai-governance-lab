@@ -18,7 +18,7 @@ import type { DB } from "@/lib/db/open";
 import { celexWatchList, lastDiscoveryRun, queueCandidates, setLastDiscoveryRun, type CandidateRow } from "@/lib/services/monitoring";
 import type { Http } from "@/lib/sources/http-types";
 import { ADAPTERS } from "./adapters";
-import { daysBefore } from "./adapters/common";
+import { daysBefore, isIsoDate } from "./adapters/common";
 import type { AdapterId, AdapterRequest } from "./types";
 
 /** Days looked back on an adapter's first run. */
@@ -58,7 +58,7 @@ export async function discover(db: DB, opts: DiscoverOptions): Promise<Discovery
   const today = startedAt.slice(0, 10);
   const log = opts.log ?? (() => {});
   const wanted = opts.adapters?.length ? new Set(opts.adapters) : null;
-  if (opts.since && !/^\d{4}-\d{2}-\d{2}$/.test(opts.since)) throw new Error("--since must be a date (YYYY-MM-DD).");
+  if (opts.since !== undefined && !isIsoDate(opts.since)) throw new Error("--since must be a date (YYYY-MM-DD).");
   const { watched, knownCelex } = celexWatchList(db);
   const run: DiscoveryRun = { runId: startedAt, startedAt, finishedAt: startedAt, adapters: [], queued: [] };
 

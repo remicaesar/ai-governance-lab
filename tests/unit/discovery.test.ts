@@ -13,6 +13,7 @@ import type { AdapterContext } from "@/lib/monitoring/types";
 import { acceptCandidate, celexWatchList, dismissCandidate, getCandidate, lastDiscoveryRun, listCandidates, setLastDiscoveryRun } from "@/lib/services/monitoring";
 import { sourceFreshness } from "@/lib/services/source-checks";
 import { sha256 } from "@/lib/sources/normalise";
+import { parseArgs } from "@/scripts/discover";
 import { memoryDb } from "./helpers";
 import { fakeHttp, fixture, type Route } from "./source-fixtures";
 
@@ -206,6 +207,17 @@ describe("discovery windows: nothing in the window is left unread without a prob
     expect(second.adapters[0]).toMatchObject({ since: "2026-10-31", complete: true, readThrough: null });
     expect(second.queued.map((c) => c.candidateKey)).toEqual(["rg:2026/11/20261110-6.pdf"]);
     expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBe("2026-11-17");
+  });
+
+  it("an impossible --since date is rejected before any adapter runs, so no cursor moves", async () => {
+    const db = seeded();
+    setLastDiscoveryRun(db, "tr-resmi-gazete", "2026-09-30");
+    for (const since of ["2026-13-45", "2026-02-30", "2026-00-10"]) {
+      await expect(discover(db, { http: fakeHttp({}), adapters: ["tr-resmi-gazete"], since, now: at("2026-11-17T09:00:00Z") })).rejects.toThrow(/--since must be a date/);
+      expect(() => parseArgs(["--since", since])).toThrow(/--since must be a date/);
+    }
+    expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBe("2026-09-30");
+    expect(parseArgs(["--since", "2028-02-29"]).since).toBe("2028-02-29");
   });
 });
 
