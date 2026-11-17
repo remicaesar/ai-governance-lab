@@ -56,7 +56,7 @@ export function conditionHolds(cond: CatalogueCondition, r: ScreeningResult, ans
     case "provider_or_deployer":
       return r.roles.provider === "indicated" || r.roles.deployer === "indicated";
     case "annex_iii_area_5":
-      return answers["hr_annex_iii_area"] === "5" && yes(answers, "hr_annex_iii_listed") && !(answers["hr_profiling"] === "no" && yes(answers, "hr_derogation"));
+      return answers["hr_annex_iii_area"] === "5" && yes(answers, "hr_annex_iii_listed") && (yes(answers, "hr_profiling") || (answers["hr_profiling"] === "no" && answers["hr_derogation"] === "no"));
     case "interacts_with_people":
       return yes(answers, "t_interacts");
     case "generates_synthetic_content":

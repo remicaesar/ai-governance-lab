@@ -123,6 +123,21 @@ describe("obligation proposals from a screening", () => {
     expect(b.screening!.result.highRisk.status).toBe("indicated");
     expect(ids(b)).toContain("aia-26-1");
     expect(ids(b)).not.toContain("aia-27-1");
+    const unknownProfiling = system(db, "CATALOGUE-TEST profiling unknown (fictional)");
+    c.saveClassification(db, unknownProfiling.id, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes", hr_profiling: "unknown" }, "");
+    const u = cat.systemProposals(db, unknownProfiling.id);
+    expect(u.screening!.result.highRisk.status).toBe("indicated");
+    expect(ids(u)).toContain("aia-26-1");
+    expect(ids(u)).not.toContain("aia-27-1");
+    const unknownDerogation = system(db, "CATALOGUE-TEST derogation unknown (fictional)");
+    c.saveClassification(db, unknownDerogation.id, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes", hr_profiling: "no", hr_derogation: "unknown" }, "");
+    const d = cat.systemProposals(db, unknownDerogation.id);
+    expect(d.screening!.result.highRisk.status).toBe("indicated");
+    expect(ids(d)).toContain("aia-26-1");
+    expect(ids(d)).not.toContain("aia-27-1");
+    const noDerogation = system(db, "CATALOGUE-TEST no derogation (fictional)");
+    c.saveClassification(db, noDerogation.id, { ...HIGH_RISK_DEPLOYER, hr_profiling: "no", hr_derogation: "no" }, "");
+    expect(ids(cat.systemProposals(db, noDerogation.id))).toContain("aia-27-1");
   });
 
   it("ties high-risk deadlines to the Annex I date on the Annex I route", () => {
