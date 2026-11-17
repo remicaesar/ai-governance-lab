@@ -173,9 +173,10 @@ export async function updateObligationAction(_prev: ActionResult | null, fd: For
   try {
     const ws = workspaceFromForm(fd);
     const systemId = Number(str(fd, "systemId"));
-    const { row, changed } = c.updateObligation(ws.db, systemId, Number(str(fd, "id")), fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
+    const { row, changed, basis, requestedVerificationStatus } = c.updateObligation(ws.db, systemId, Number(str(fd, "id")), fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
     revalidatePath(`/compliance/systems/${systemId}`);
-    return { ok: true, message: `${changed ? "Obligation saved" : "No changes to save"} (basis recorded as ${row.verificationStatus}).` };
+    if (!changed) return { ok: true, message: `No changes to save (basis recorded as ${row.verificationStatus}).` };
+    return { ok: true, message: c.obligationBasisMessage({ ...row, basis, requestedVerificationStatus }, "saved") };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

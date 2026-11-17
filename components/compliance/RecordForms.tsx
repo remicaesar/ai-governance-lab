@@ -2,6 +2,7 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { deleteRecordAction, restoreRecordAction, updateControlAction, updateObligationAction, updateOrganizationAction } from "@/app/actions/compliance";
 import * as c from "@/lib/services/compliance";
+import type { ProvisionBasis } from "@/lib/sources/provisions";
 
 /**
  * Edit, delete and restore forms for the Compliance Lab's records. Every form
@@ -13,7 +14,7 @@ const WS = ({ ws }: { ws: string }) => <input type="hidden" name="ws" value={ws}
 
 const BASIS_OPTIONS = [
   ["UNVERIFIED", "Basis unverified"],
-  ["VERIFIED", "Basis verified (only kept if the source is VERIFIED)"],
+  ["VERIFIED", "Basis verified (kept only if the cited provision is verified on the source)"],
   ["REQUIRES_UPDATE", "Basis requires update"],
 ] as const;
 
@@ -77,7 +78,17 @@ export function OrganizationEditForm({ ws, org, matter }: { ws: string; org: c.O
   );
 }
 
-export function ObligationEditForm({ ws, systemId, obligation: o, sourceOptions }: { ws: string; systemId: number; obligation: c.ObligationRow; sourceOptions: { id: string; label: string }[] }) {
+export function ObligationEditForm({
+  ws,
+  systemId,
+  obligation: o,
+  sourceOptions,
+}: {
+  ws: string;
+  systemId: number;
+  obligation: c.ObligationRow & { recordedVerificationStatus?: string; basis?: ProvisionBasis };
+  sourceOptions: { id: string; label: string }[];
+}) {
   const id = (k: string) => `ob-${o.id}-${k}`;
   const options = o.sourceId && !sourceOptions.some((x) => x.id === o.sourceId) ? [{ id: o.sourceId, label: o.sourceId }, ...sourceOptions] : sourceOptions;
   return (
@@ -136,9 +147,14 @@ export function ObligationEditForm({ ws, systemId, obligation: o, sourceOptions 
         </div>
         <div>
           <label className="label" htmlFor={id("verificationStatus")}>Basis verification</label>
-          <select id={id("verificationStatus")} name="verificationStatus" className="input" defaultValue={o.verificationStatus}>
+          <select id={id("verificationStatus")} name="verificationStatus" className="input" defaultValue={o.recordedVerificationStatus ?? o.verificationStatus}>
             {BASIS_OPTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
+          {o.basis ? (
+            <p className="mt-1 text-xs text-muted" data-testid={`derived-basis-${o.id}`}>
+              Shown today as {o.verificationStatus}: {o.basis.reason}
+            </p>
+          ) : null}
         </div>
         <div className="md:col-span-3">
           <label className="label" htmlFor={id("openQuestion")}>Open question</label>

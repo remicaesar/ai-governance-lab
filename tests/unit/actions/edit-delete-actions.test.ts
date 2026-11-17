@@ -12,7 +12,7 @@ import { getDb } from "@/lib/db";
 import { getMatterStore } from "@/lib/db/workspace";
 import { listAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
-import { listSources } from "@/lib/services/library";
+import { listSources, setVerification } from "@/lib/services/library";
 
 withTempData();
 
@@ -57,10 +57,32 @@ describe("edit, delete and restore actions with real form data", () => {
     const ob = c.listObligations(getDb(), SYSTEM)[0];
     const unverified = listSources(getDb()).find((x) => x.verificationStatus === "UNVERIFIED")!;
     const out = await submit(updateObligationAction, obligationEditForm(ob, { obligation: "EDITED-OBLIGATION-ACTION text", sourceId: unverified.id, verificationStatus: "VERIFIED", deadline: "" }));
-    expect(out).toEqual({ kind: "result", result: { ok: true, message: "Obligation saved (basis recorded as UNVERIFIED)." } });
+    expect(out).toEqual({ kind: "result", result: { ok: true, message: "Obligation saved (basis recorded as UNVERIFIED, not VERIFIED: The source itself is not verified.)" } });
     expect(c.getObligation(getDb(), SYSTEM, ob.id)).toMatchObject({ obligation: "EDITED-OBLIGATION-ACTION text", sourceId: unverified.id, verificationStatus: "UNVERIFIED", deadline: null });
     const missing = await submit(updateObligationAction, obligationEditForm(ob, { provision: "" }));
     expect(missing.kind === "result" && missing.result.ok).toBe(false);
+  });
+
+  it("names the unverified provision when an edit asks for VERIFIED on it", async () => {
+    const ob = c.listObligations(getDb(), SYSTEM)[2];
+    const out = await submit(updateObligationAction, obligationEditForm(ob, { sourceId: "eu-gdpr-2016-679", provision: "Art. 14", verificationStatus: "VERIFIED" }));
+    expect(out).toEqual({ kind: "result", result: { ok: true, message: "Obligation saved (basis recorded as UNVERIFIED, not VERIFIED: Art. 14 is not recorded as verified on this source.)" } });
+    const ok = await submit(updateObligationAction, obligationEditForm(c.getObligation(getDb(), SYSTEM, ob.id)!, { provision: "Art. 22(1)", verificationStatus: "VERIFIED" }));
+    expect(ok).toEqual({ kind: "result", result: { ok: true, message: "Obligation saved (basis recorded as VERIFIED)." } });
+  });
+
+  it("an edit of an unrelated field after a source downgrade keeps the recorded basis, so re-verifying restores it", async () => {
+    const db = getDb();
+    const ob = c.listObligations(db, SYSTEM)[3];
+    await submit(updateObligationAction, obligationEditForm(ob, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", verificationStatus: "VERIFIED" }));
+    setVerification(db, "eu-gdpr-2016-679", { verificationStatus: "REQUIRES_UPDATE", verificationNotes: "Fictional test: amendment reported.", verifiedBy: "Test Reviewer" });
+    const shown = c.withEffectiveBasis(db, [c.getObligation(db, SYSTEM, ob.id)!])[0];
+    expect(shown.verificationStatus).toBe("REQUIRES_UPDATE");
+    const form = obligationEditForm(shown, { controlOwner: "EDITED-OWNER only", verificationStatus: shown.recordedVerificationStatus });
+    expect(await submit(updateObligationAction, form)).toMatchObject({ kind: "result", result: { ok: true } });
+    expect(c.getObligation(db, SYSTEM, ob.id)).toMatchObject({ controlOwner: "EDITED-OWNER only", verificationStatus: "VERIFIED" });
+    setVerification(db, "eu-gdpr-2016-679", { verificationStatus: "VERIFIED", verificationNotes: "Fictional test: re-read against the OJ text after the report.", verifiedBy: "Test Reviewer" });
+    expect(c.withEffectiveBasis(db, [c.getObligation(db, SYSTEM, ob.id)!])[0].verificationStatus).toBe("VERIFIED");
   });
 
   it("deletes an obligation with a reason, then restores it from the Deleted records panel", async () => {

@@ -406,9 +406,9 @@ function capBasisVerification(db: DB, v: ObligationValues, library?: DB): Provis
 }
 
 /** The confirmation an obligation form shows: the stored basis, and why it is lower than requested. */
-export function obligationBasisMessage(row: { verificationStatus: string; requestedVerificationStatus: string; basis: ProvisionBasis }): string {
-  if (row.requestedVerificationStatus === row.verificationStatus) return `Obligation added (basis recorded as ${row.verificationStatus}).`;
-  return `Obligation added (basis recorded as ${row.verificationStatus}, not ${row.requestedVerificationStatus}: ${row.basis.reason})`;
+export function obligationBasisMessage(row: { verificationStatus: string; requestedVerificationStatus: string; basis: ProvisionBasis }, verb: "added" | "saved" = "added"): string {
+  if (row.requestedVerificationStatus === row.verificationStatus) return `Obligation ${verb} (basis recorded as ${row.verificationStatus}).`;
+  return `Obligation ${verb} (basis recorded as ${row.verificationStatus}, not ${row.requestedVerificationStatus}: ${row.basis.reason})`;
 }
 
 export function addObligation(db: DB, systemId: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
@@ -426,17 +426,30 @@ export function addObligation(db: DB, systemId: number, input: z.input<typeof ob
 /**
  * Edits every field of an obligation, re-applying the verification cap.
  * `changed` is false (and nothing is written) when the form changed nothing.
+ * Also returns the basis and the status requested, as addObligation does.
+ * The cap is re-applied only when the basis claim (source, provision or
+ * requested status) changes, so editing another field never stores a
+ * downgrade that is derived from the source's current state.
  */
-export function updateObligation(db: DB, systemId: number, id: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}): { row: ObligationRow; changed: boolean } {
+export function updateObligation(
+  db: DB,
+  systemId: number,
+  id: number,
+  input: z.input<typeof obligationInputSchema>,
+  opts: { library?: DB } = {},
+): { row: ObligationRow; changed: boolean; basis: ProvisionBasis; requestedVerificationStatus: string } {
   const v = obligationInputSchema.parse(input);
   const before = getObligation(db, systemId, id);
   if (!before) throw new Error("Unknown obligation.");
+  const requestedVerificationStatus = v.verificationStatus;
   return inTransaction(db, (tx) => {
-    capBasisVerification(tx, v, opts.library);
-    if (!changedFields(before, { ...before, ...v }).length) return { row: before, changed: false };
+    const sameClaim = before.sourceId === v.sourceId && before.provision === v.provision && before.verificationStatus === v.verificationStatus;
+    const basis = capBasisVerification(tx, v, opts.library);
+    if (sameClaim) v.verificationStatus = requestedVerificationStatus;
+    if (!changedFields(before, { ...before, ...v }).length) return { row: before, changed: false, basis, requestedVerificationStatus };
     const after = tx.update(s.obligations).set(v).where(eq(s.obligations.id, id)).returning().get();
     recordAudit(tx, "obligation", id, "update", before, after);
-    return { row: after, changed: true };
+    return { row: after, changed: true, basis, requestedVerificationStatus };
   });
 }
 
