@@ -5,8 +5,8 @@
  * touches the network.
  */
 
-export type HttpResponse = { status: number; url: string; contentType: string | null; body: Buffer; /** Seconds from a Retry-After header, when present. */ retryAfter?: number | null };
-export type Http = (url: string, headers?: Record<string, string>) => Promise<HttpResponse>;
+import type { Http } from "../http-types";
+export type { Http, HttpResponse } from "../http-types";
 
 export const USER_AGENT = "ai-governance-lab source check (local)";
 export const TIMEOUT_MS = 45_000;

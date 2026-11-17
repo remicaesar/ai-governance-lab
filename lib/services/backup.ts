@@ -43,6 +43,7 @@ export const BACKUP_TABLES = {
   systemDependencies: s.systemDependencies,
   comparisonEntries: s.comparisonEntries,
   regulatoryDevelopments: s.regulatoryDevelopments,
+  developmentCandidates: s.developmentCandidates,
   researchProjects: s.researchProjects,
   researchProjectSources: s.researchProjectSources,
   researchNotes: s.researchNotes,

@@ -71,6 +71,13 @@
       "when": 1794907721351,
       "tag": "0009_m9_report_issues",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1794911667529,
+      "tag": "0010_development_candidates",
+      "breakpoints": true
     }
   ]
 }

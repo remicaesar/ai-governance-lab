@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { listComparisonEntries, listDevelopments } from "@/lib/services/policy";
 import { listSources } from "@/lib/services/library";
-import { MONITORING_ADAPTERS } from "@/lib/services/monitoring";
+import { ADAPTER_INFO, lastDiscoveryRun, listCandidates } from "@/lib/services/monitoring";
 import { DEVELOPMENT_EVENT_TYPES, EVENT_TYPE_LABELS, JURISDICTION_LABELS, type DevelopmentEventType, type Jurisdiction } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
@@ -20,15 +20,17 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
   const entries = listComparisonEntries(db);
   const devs = listDevelopments(db, { order: "desc", jurisdiction: sp.j });
   const shown = sp.type ? devs.filter((d) => d.eventType === sp.type) : devs;
+  const openCandidates = listCandidates(db, { status: "open" }).length;
   return (
     <div>
       <PageHeader
         title="AI Policy Observatory"
-        subtitle="Comparative analysis, legislative development records and a manual development workflow. Nothing here updates itself: every record was entered from a source on a stated date. Real-time monitoring is not implemented."
+        subtitle="Comparative analysis, legislative development records, a manual development workflow and a discovery queue. Nothing here updates itself: every record was entered from a source on a stated date, and candidates found by npm run sources:discover wait in the discovery queue until a person accepts or dismisses them."
         actions={
           <>
             <Link className="btn-primary" href="/policy/matrix">Comparison matrix</Link>
             <Link className="btn" href="/policy/timeline">Timeline</Link>
+            <Link className="btn" href="/policy/discovery">Discovery queue{openCandidates ? ` (${openCandidates})` : ""}</Link>
           </>
         }
       />
@@ -78,7 +80,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
                     <div className="text-xs text-muted">
                       {d.instrumentStatus}
                       {d.sourceId ? <> · <Link className="link" href={`/library/${d.sourceId}`}>source</Link></> : d.url ? <> · <a className="link" href={d.url} target="_blank" rel="noopener noreferrer">source</a></> : null}
-                      {d.origin === "user" ? " · manual entry" : ""}
+                      {d.origin === "user" ? " · manual entry" : d.origin === "monitor" ? " · accepted from the discovery queue" : ""}
                     </div>
                     {d.stakeholders ? <div className="text-xs">Stakeholders: {d.stakeholders}</div> : null}
                     {d.impactNotes ? <div className="text-xs">Impact: {d.impactNotes}</div> : null}
@@ -112,13 +114,18 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
               <p className="text-xs text-muted">Stored as UNVERIFIED until you verify the linked source.</p>
             </ActionForm>
           </Section>
-          <Section title="Automated monitoring (not implemented)">
-            <p className="mb-2 text-sm text-muted">Adapter interface for future official-source monitoring. None of these retrieve anything yet; a real adapter needs retrieval, document verification and human review before records are created.</p>
+          <Section title="Discovery (official endpoints)">
+            <p className="mb-2 text-sm text-muted">
+              <code>npm run sources:discover</code> (run from a terminal) queries these endpoints and queues what it finds. The app never fetches anything, and nothing becomes a development until you accept it in the <Link className="link" href="/policy/discovery">discovery queue</Link> ({openCandidates} open).
+            </p>
             <ul className="space-y-1 text-sm">
-              {MONITORING_ADAPTERS.map((a) => (
+              {ADAPTER_INFO.map((a) => (
                 <li key={a.id} className="card">
-                  <div className="flex items-center justify-between gap-2"><span>{a.label}</span><Pill tone="warn">not implemented</Pill></div>
-                  <div className="text-xs break-all text-muted">Planned endpoint: {a.plannedEndpoint}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span>{a.label}</span>
+                    <Pill tone="neutral">last run: {lastDiscoveryRun(db, a.id) ?? "never"}</Pill>
+                  </div>
+                  <div className="text-xs break-all text-muted">{a.endpoint}</div>
                 </li>
               ))}
             </ul>

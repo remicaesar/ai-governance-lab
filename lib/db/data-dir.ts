@@ -16,8 +16,9 @@
  * user relocates it, so a database created in app-data by some other run never
  * silently replaces the one the user has been working in.
  *
- * Source-refresh run reports go to <data>/reports/sources/ and the cache of
- * fetched text to <data>/cache/; while the repository folder is in use they go
+ * Source-refresh run reports go to <data>/reports/sources/, discovery run
+ * reports to <data>/reports/discovery/ and the cache of fetched text to
+ * <data>/cache/; while the repository folder is in use they go
  * to the app-data directory instead, so fetched text is never written inside
  * the checkout.
  *
@@ -50,6 +51,8 @@ export type DataLocation = {
   reportsDir: string;
   /** Where `npm run sources:refresh` writes its Markdown and JSON run reports. */
   sourceReportsDir: string;
+  /** Where `npm run sources:discover` writes its Markdown and JSON run reports. */
+  discoveryReportsDir: string;
   /** Local cache of fetched open-licence source text, provision excerpts and diffs (sources:refresh). */
   cacheDir: string;
   /** Which rule chose the database. */
@@ -126,6 +129,7 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
     backupsDir: base ? path.join(base, "backups") : path.join(cwd, "backups"),
     reportsDir: base ? path.join(base, "reports") : path.join(cwd, "progress", "learning-journal"),
     sourceReportsDir: path.join(base ?? appDataDir, "reports", "sources"),
+    discoveryReportsDir: path.join(base ?? appDataDir, "reports", "discovery"),
     cacheDir: path.join(base ?? appDataDir, "cache"),
     source,
     appDataDir,

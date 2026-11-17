@@ -20,6 +20,7 @@
     "sources:refresh": "tsx scripts/refresh-sources.ts",
     "sources:export-checks": "tsx scripts/export-source-checks.ts",
     "sources:schedule": "tsx scripts/schedule-sources.ts",
+    "sources:discover": "tsx scripts/discover.ts",
     "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts"
   },
   "dependencies": {

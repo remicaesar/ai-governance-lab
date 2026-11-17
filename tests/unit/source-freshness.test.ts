@@ -198,7 +198,7 @@ describe("no network from the Next.js server", () => {
   const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
   const fetcherModule = (file: string) => {
     const rel = path.relative(root, file).split(path.sep).join("/");
-    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || /(^|\/)node_modules\/unpdf\//.test(rel);
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || /(^|\/)node_modules\/unpdf\//.test(rel);
   };
 
   /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
@@ -230,7 +230,12 @@ describe("no network from the Next.js server", () => {
     expect(fromCli.some((f) => f.includes("node_modules/unpdf/"))).toBe(true);
   });
 
-  it("no page, route, action or component reaches the fetchers, the refresh, the PDF reader or unpdf", () => {
+  it("follows imports far enough to find the fetchers and the discovery run from the discover CLI", () => {
+    const fromCli = reachable([path.join(root, "scripts", "discover.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/monitoring/discover.ts", "lib/sources/fetchers/http.ts"]));
+  });
+
+  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the PDF reader or unpdf", () => {
     const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
     expect(entries.length).toBeGreaterThan(0);
     expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);

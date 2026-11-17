@@ -40,7 +40,7 @@ export const FETCH_RECIPE_LABELS: Record<FetchRecipe, string> = {
 
 /** Placeholder text for the target field of each recipe. */
 export const FETCH_TARGET_HINTS: Record<FetchRecipe, string> = {
-  celex: "CELEX number, e.g. 32024R1689",
+  celex: "CELEX number, e.g. 32024R1689 (a consolidated version: 02024R1689-20260727)",
   ecfr: "title-12/part-1005",
   "federal-register": "document number, e.g. 2025-02172",
   "govuk-content": "path, e.g. /government/publications/ai-opportunities-action-plan",
@@ -64,7 +64,7 @@ export const RECIPE_ORIGINS = ["default", "seed", "user"] as const;
 export type RecipeOrigin = (typeof RECIPE_ORIGINS)[number];
 
 const TARGET_PATTERNS: Partial<Record<FetchRecipe, { re: RegExp; example: string }>> = {
-  celex: { re: /^[0-9CE][0-9]{4}[A-Z]{1,2}[0-9]{4}(?:\([0-9]{1,3}\))?$/, example: "32024R1689" },
+  celex: { re: /^[0-9CE][0-9]{4}[A-Z]{1,2}[0-9]{4}(?:\([0-9]{1,3}\))?(?:-[0-9]{8})?$/, example: "32024R1689" },
   ecfr: { re: /^title-[0-9]{1,2}\/part-[0-9]{1,5}$/, example: "title-12/part-1005" },
   "federal-register": { re: /^[0-9]{4}-[0-9]{4,6}$/, example: "2025-02172" },
   "govuk-content": { re: /^\/[a-z0-9][a-z0-9\-/]*$/, example: "/government/publications/ai-opportunities-action-plan" },
