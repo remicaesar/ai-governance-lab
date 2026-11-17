@@ -140,7 +140,7 @@ const BASE_QUESTIONS: Question[] = [
  * that could not be checked keeps its caveat on the finding it supports; it is
  * a pointer for research, not a citation to rely on.
  */
-const CHECKED = "2026-11-17";
+export const CHECKED = "2026-11-17";
 const US_QUESTIONS: Question[] = [
   { id: "us_nexus", group: "us_federal", text: "Is the system offered to, or used to make decisions about, people or businesses in the United States, or is the organisation established there?", help: "Gate for the US module: its questions count only when this is answered Yes.", ref: "US federal and state law (jurisdictional screen)" },
   {
