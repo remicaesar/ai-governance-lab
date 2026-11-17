@@ -48,7 +48,6 @@ const ACTION_LABELS: Record<string, string> = {
   reference_insert: "Added from reference data",
   reference_update: "Reference update applied",
   reference_accepted: "Reference version accepted",
-  reference_kept: "Local version kept",
   snapshot_refresh: "Matter snapshot refreshed",
 };
 
@@ -109,14 +108,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
             <ActionForm action={decideReferenceUpdateAction}>
               <input type="hidden" name="entity" value="source" />
               <input type="hidden" name="key" value={s.id} />
-              <input type="hidden" name="decision" value="accept" />
               <SubmitButton>Accept the reference version</SubmitButton>
-            </ActionForm>
-            <ActionForm action={decideReferenceUpdateAction}>
-              <input type="hidden" name="entity" value="source" />
-              <input type="hidden" name="key" value={s.id} />
-              <input type="hidden" name="decision" value="keep" />
-              <SubmitButton primary={false}>Keep my version</SubmitButton>
             </ActionForm>
           </div>
         </section>
@@ -192,7 +184,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
           </Section>
           <Section title={`Provision checks (${checks.length})`}>
             <p className="mb-2 text-xs text-muted">
-              An obligation citing this source is VERIFIED only when the source is VERIFIED and every provision it cites falls under a VERIFIED check here (a check for Art. 26 covers Art. 26(1); one for Art. 26(1) does not cover Art. 26). A weaker check on a part lowers the whole.
+              An obligation citing this source is VERIFIED only when the source is VERIFIED and every provision it cites falls under a VERIFIED check here (a check for Art. 26 covers Art. 26(1); one for Art. 26(1) does not cover Art. 26). The weakest check that covers a provision decides: a weaker check on a part lowers the whole, and a narrower check cannot lift a weaker check recorded on its parent — re-record the parent instead. A provision qualified by another instrument (&quot;AI Act Art. 4&quot; on an amending regulation) needs a check for that instrument.
             </p>
             {checks.length ? (
               <div className="overflow-x-auto">

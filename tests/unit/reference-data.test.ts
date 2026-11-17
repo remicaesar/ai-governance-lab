@@ -5,6 +5,7 @@ import developmentsFile from "@/data/seed/developments.json";
 import comparisonFile from "@/data/jurisdictions/comparison.json";
 import * as s from "@/lib/db/schema";
 import { seedReferenceData } from "@/lib/db/seed";
+import * as c from "@/lib/services/compliance";
 import * as lib from "@/lib/services/library";
 import { listProvisionChecks } from "@/lib/services/provisions";
 import {
@@ -71,7 +72,45 @@ describe("versioned reference data", () => {
     expect(changes(db, GDPR)).toHaveLength(1);
   });
 
-  it("never overwrites a locally edited record: it flags the newer version with a diff, and accept or keep resolves it", () => {
+  it("a revision that drops a provision check removes it from an untouched record, lists the removal, and lowers obligations citing it", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const ob = c.addObligation(db, sys.id, { sourceId: GDPR, provision: "Art. 99(2)", obligation: "DROPPED-CHECK-TEST", actor: "controller", verificationStatus: "VERIFIED" });
+    expect(ob.verificationStatus).toBe("VERIFIED");
+    const seed = seedWith((raw) => {
+      const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
+      rec.rev = 2;
+      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => p !== "Art. 99(2)");
+    });
+    seedReferenceData(db, seed);
+    expect(listProvisionChecks(db, GDPR).map((k) => k.provision)).not.toContain("Art. 99(2)");
+    const h = changes(db, GDPR);
+    expect(h[0]).toMatchObject({ action: "reference_update" });
+    expect(h[0].changes).toEqual([{ field: "provision Art. 99(2)", from: expect.stringMatching(/^VERIFIED/), to: null }]);
+    const effective = c.withEffectiveBasis(db, c.listObligations(db, sys.id)).find((o) => o.id === ob.id)!;
+    expect(effective.verificationStatus).toBe("UNVERIFIED");
+    expect(effective.basis.reason).toBe("Art. 99(2) is not recorded as verified on this source.");
+  });
+
+  it("lists the provision checks accepting a reference version would remove, and accepting takes its checks exactly", () => {
+    const db = memoryDb();
+    const current = lib.getSource(db, GDPR)!;
+    lib.updateSourceMetadata(db, GDPR, metadataOf(current, { title: `${current.title} (local)` }));
+    const seed = seedWith((raw) => {
+      const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
+      rec.rev = 2;
+      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => p !== "Art. 99(2)");
+    });
+    seedReferenceData(db, seed);
+    expect(listProvisionChecks(db, GDPR).map((k) => k.provision)).toContain("Art. 99(2)");
+    const [pending] = pendingReferenceUpdates(db, seed);
+    expect(pending.changes).toContainEqual({ field: "provision Art. 99(2)", from: expect.stringMatching(/^VERIFIED/), to: null });
+    decideReferenceUpdate(db, "source", GDPR, "owner", seed);
+    expect(listProvisionChecks(db, GDPR).map((k) => k.provision)).not.toContain("Art. 99(2)");
+    expect(changes(db, GDPR)[0].changes).toContainEqual({ field: "provision Art. 99(2)", from: expect.stringMatching(/^VERIFIED/), to: null });
+  });
+
+  it("never overwrites a locally edited record: it flags the newer version with a diff until it is accepted", () => {
     const db = memoryDb();
     const current = lib.getSource(db, GDPR)!;
     lib.updateSourceMetadata(db, GDPR, metadataOf(current, { subjects: [...current.subjects, "local-tag"] }));
@@ -88,36 +127,14 @@ describe("versioned reference data", () => {
     expect(pending[0]).toMatchObject({ entity: "source", key: GDPR, fromRev: 1, toRev: 2 });
     expect(pending[0].changes.map((c) => c.field).sort()).toEqual(["subjects", "url"]);
 
-    decideReferenceUpdate(db, "source", GDPR, "accept", "owner", seed);
+    seedReferenceData(db, seed);
+    expect(pendingReferenceUpdates(db, seed)).toHaveLength(1);
+    decideReferenceUpdate(db, "source", GDPR, "owner", seed);
     expect(lib.getSource(db, GDPR)).toMatchObject({ url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng" });
     expect(lib.getSource(db, GDPR)?.subjects).not.toContain("local-tag");
     expect(pendingReferenceUpdates(db, seed)).toEqual([]);
     expect(changes(db, GDPR).map((c) => c.action)).toEqual(["reference_accepted", "edit"]);
-    expect(() => decideReferenceUpdate(db, "source", GDPR, "keep", "owner", seed)).toThrow(/already been decided/);
-  });
-
-  it("keeping the local version records the decision and offers the next revision again", () => {
-    const db = memoryDb();
-    const current = lib.getSource(db, GDPR)!;
-    lib.updateSourceMetadata(db, GDPR, metadataOf(current, { title: `${current.title} (local)` }));
-    const rev2 = seedWith((raw) => {
-      const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
-      rec.authority = "European Parliament and Council (REV 2)";
-    });
-    seedReferenceData(db, rev2);
-    decideReferenceUpdate(db, "source", GDPR, "keep", "owner", rev2);
-    expect(lib.getSource(db, GDPR)?.title).toBe(`${current.title} (local)`);
-    expect(pendingReferenceUpdates(db, rev2)).toEqual([]);
-    expect(changes(db, GDPR)[0]).toMatchObject({ action: "reference_kept" });
-    const rev3 = seedWith((raw) => {
-      const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 3;
-      rec.authority = "European Parliament and Council (REV 3)";
-    });
-    seedReferenceData(db, rev3);
-    expect(lib.getSource(db, GDPR)?.authority).toBe(current.authority);
-    expect(pendingReferenceUpdates(db, rev3).map((p) => p.toRev)).toEqual([3]);
+    expect(() => decideReferenceUpdate(db, "source", GDPR, "owner", seed)).toThrow(/already been accepted/);
   });
 
   it("a reference update that changes the verification decision appends it to the verification history", () => {
@@ -125,17 +142,17 @@ describe("versioned reference data", () => {
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
       rec.rev = 2;
-      rec.verificationNotes = `${rec.verificationNotes} Art. 14 re-read against the OJ text on 2026-11-20.`;
+      rec.verificationStatus = "REQUIRES_UPDATE";
+      rec.verificationNotes = `${rec.verificationNotes} Superseded text noted; re-read needed (fictional test).`;
       (rec.verifiedProvisions as unknown[]).push("Art. 14");
-      rec.verification = { by: "Claude (agent, fictional-test-task), counsel to re-check", date: "2026-11-20", method: "agent" };
     });
     seedReferenceData(db, seed);
     const history = lib.listVerificationHistory(db, GDPR);
     expect(history).toHaveLength(2);
-    expect(history[0]).toMatchObject({ method: "agent", verifiedDate: "2026-11-20", verifiedBy: "Claude (agent, fictional-test-task), counsel to re-check" });
+    expect(history[0]).toMatchObject({ status: "REQUIRES_UPDATE", method: "build-session", verifiedDate: seed.run.date, verifiedBy: seed.run.verifier });
     expect(history[0].provisions).toContain("Art. 14");
-    expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 14")).toMatchObject({ status: "VERIFIED", verifiedDate: "2026-11-20" });
-    expect(lib.getSource(db, GDPR)).toMatchObject({ lastVerifiedDate: "2026-11-20", verificationStatus: "VERIFIED" });
+    expect(listProvisionChecks(db, GDPR).find((k) => k.provision === "Art. 14")).toMatchObject({ status: "VERIFIED", verifiedDate: seed.run.date });
+    expect(lib.getSource(db, GDPR)).toMatchObject({ verificationStatus: "REQUIRES_UPDATE" });
   });
 
   it("brings a database seeded before revisions were tracked up to date, without touching records edited there", () => {
@@ -176,16 +193,15 @@ describe("versioned reference data", () => {
       const c = raw.comparison.entries.find((x) => x.id === cmpId)!;
       c.rev = 2;
       c.summary = `${c.summary} (REV-2-TEST)`;
-      c.asOf = "2026-11-17";
     });
     seedReferenceData(db, seed);
     const dev = db.select().from(s.regulatoryDevelopments).where(eq(s.regulatoryDevelopments.seedKey, devKey)).get()!;
     expect(dev).toMatchObject({ instrumentStatus: "In force (REV-2-TEST)", seedRev: 2 });
     const cmp = db.select().from(s.comparisonEntries).where(eq(s.comparisonEntries.id, cmpId)).get()!;
-    expect(cmp).toMatchObject({ asOf: "2026-11-17", seedRev: 2 });
+    expect(cmp).toMatchObject({ asOf: comparisonFile.asOf, seedRev: 2 });
     expect(cmp.summary).toMatch(/REV-2-TEST/);
     expect(changes(db, devKey, "development")[0]).toMatchObject({ action: "reference_update" });
-    expect(changes(db, cmpId, "comparison")[0].changes.map((c) => c.field).sort()).toEqual(["asOf", "summary"]);
+    expect(changes(db, cmpId, "comparison")[0].changes.map((c) => c.field)).toEqual(["summary"]);
   });
 
   it("records a reference record added to an existing database, and never touches user records", () => {

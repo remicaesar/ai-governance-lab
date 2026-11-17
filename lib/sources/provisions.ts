@@ -14,10 +14,13 @@
  *
  * The parser errs towards strictness. When it cannot expand a range it keeps
  * the less specific parent reference, which a narrower check does not cover;
- * an unknown token is never read as a provision it might not be. Instrument
- * names ("GDPR", "Reg. (EU) 2026/1744", "CJEU C-634/21") are not provision
- * references and are skipped. Text with no recognisable reference at all is
- * compared as a whole, and only an identical check covers it.
+ * an unknown token is never read as a provision it might not be. An
+ * instrument designation immediately before a reference ("GDPR Art. 22(1)",
+ * "Reg. (EU) 2026/1744 Art. 1(5)") is part of that reference's identity: it
+ * is covered only by a check for the same instrument, or by an unqualified
+ * check when it names the source record's own instrument. Other instrument
+ * names ("CJEU C-634/21") are skipped. Text with no recognisable reference at
+ * all is compared as a whole, and only an identical check covers it.
  */
 import { lowerStatus, VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 
@@ -63,6 +66,11 @@ const NESTED_PARAGRAPH = /\s+(?:sub-?)?(?:paragraphs?|paras?\.?)\s*([0-9]+[a-z]{
 const HEAD_RANGE = /\s*(?:-|to)\s*([0-9]+)(?![A-Za-z0-9/(])/iy;
 const CONTINUATION = /\s*(?:,|;|and|&)\s*(?=[0-9])/iy;
 
+const QUALIFIER_SRC = String.raw`(?:(?:UK\s+)?GDPR|AI\s+Act)(?![A-Za-z0-9])|(?:Regulation|Reg\.?|Directive|Dir\.?)\s*(?:\(\s*(?:EU|EC|EEC)\s*\)\s*|(?:EU|EC|EEC)\s+)?(?:No\.?\s*)?\d{2,4}\/\d{1,4}(?:\/(?:EU|EC|EEC))?(?![A-Za-z0-9/])`;
+const QUALIFIER = new RegExp(QUALIFIER_SRC, "iy");
+const QUALIFIED_REF = new RegExp(String.raw`^(${QUALIFIER_SRC}) (?=(?:Art\.|Annex|Sec\.|Recital|Chapter|Title|Part|Schedule) )`, "i");
+const LEADING_INSTRUMENT = new RegExp(String.raw`^(?:${QUALIFIER_SRC})`, "i");
+
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"];
 
 function at(re: RegExp, s: string, i: number): RegExpExecArray | null {
@@ -98,6 +106,33 @@ function matchHead(s: string, i: number): { kind: string; end: number } | null {
     if (m) return { kind, end: i + m[0].length };
   }
   return null;
+}
+
+function matchQualifier(s: string, i: number): { text: string; end: number } | null {
+  if (i > 0 && /[A-Za-z0-9]/.test(s[i - 1])) return null;
+  const m = at(QUALIFIER, s, i);
+  return m ? { text: m[0], end: i + m[0].length } : null;
+}
+
+/** A comparable identity for an instrument designation: GDPR, "Reg. (EU) 2016/679" and "Regulation 2016/679" are one instrument. */
+export function instrumentKey(designation: string): string {
+  const t = normaliseCitation(designation).toLowerCase();
+  if (t === "gdpr") return "regulation 2016/679";
+  if (t === "ai act") return "regulation 2024/1689";
+  const m = /^(reg|regulation|dir|directive)\.?\s*(?:\((?:eu|ec|eec)\)\s*|(?:eu|ec|eec)\s+)?(?:no\.?\s*)?(\d{2,4}\/\d{1,4})/.exec(t);
+  return m ? `${m[1].startsWith("reg") ? "regulation" : "directive"} ${m[2]}` : t;
+}
+
+/** The instrument a source record is, from the designation its title starts with ("Regulation (EU) 2016/679 …"); null when it is not one. */
+export function recordInstrument(title: string | null | undefined): string | null {
+  const m = LEADING_INSTRUMENT.exec(normaliseCitation(title ?? ""));
+  return m ? instrumentKey(m[0]) : null;
+}
+
+/** Splits a canonical reference into its instrument designation (if any) and the provision itself. */
+export function splitReference(ref: string): { instrument: string | null; provision: string } {
+  const m = QUALIFIED_REF.exec(ref);
+  return m ? { instrument: m[1], provision: ref.slice(m[0].length) } : { instrument: null, provision: ref };
 }
 
 function matchNumber(s: string, i: number, kind: string): { num: string; end: number } | null {
@@ -183,6 +218,14 @@ export function parseProvisions(text: string): ParsedProvisions {
   const refs: string[] = [];
   let i = 0;
   while (i < s.length && refs.length < MAX_REFS) {
+    let qualifier = "";
+    const q = matchQualifier(s, i);
+    if (q) {
+      i = q.end;
+      if (!matchHead(s, i + (s[i] === " " ? 1 : 0))) continue;
+      i += s[i] === " " ? 1 : 0;
+      qualifier = `${q.text} `;
+    }
     const head = matchHead(s, i);
     if (!head) {
       i++;
@@ -209,20 +252,20 @@ export function parseProvisions(text: string): ParsedProvisions {
     if (hr && base === `${kind} ${n.num}`) {
       const exp = expandRange(n.num, hr[1]);
       if (exp) {
-        refs.push(...exp.map((x) => `${kind} ${x}`));
+        refs.push(...exp.map((x) => `${qualifier}${kind} ${x}`));
         i = j + hr[0].length;
         continue;
       }
     }
     let chain = readChain(s, j, base);
-    refs.push(...chain.refs);
+    refs.push(...chain.refs.map((ref) => qualifier + ref));
     i = chain.end;
     // "Art. 3(3), 3(11)", "Arts. 22 and 99": bare numbers continue the same head kind.
     for (let c = at(CONTINUATION, s, i); c && refs.length < MAX_REFS; c = at(CONTINUATION, s, i)) {
       n = matchNumber(s, i + c[0].length, kind);
       if (!n) break;
       chain = readChain(s, n.end, `${kind} ${n.num}`);
-      refs.push(...chain.refs);
+      refs.push(...chain.refs.map((ref) => qualifier + ref));
       i = chain.end;
     }
   }
@@ -233,13 +276,19 @@ export function parseProvisions(text: string): ParsedProvisions {
 
 /**
  * True when a check recorded for `checked` covers the cited reference: the
- * same provision, or one of its parts. Both arguments are canonical refs.
+ * same provision of the same instrument, or one of its parts. Both arguments
+ * are canonical refs; an unqualified ref belongs to `own`, the instrument of
+ * the source record the check is recorded on (null when it is not one).
  */
-export function covers(checked: string, cited: string, structured = true): boolean {
-  const v = checked.toLowerCase();
-  const c = cited.toLowerCase();
+export function covers(checked: string, cited: string, structured = true, own: string | null = null): boolean {
+  if (!structured) return checked.toLowerCase() === cited.toLowerCase();
+  const a = splitReference(checked);
+  const b = splitReference(cited);
+  if ((a.instrument ? instrumentKey(a.instrument) : own) !== (b.instrument ? instrumentKey(b.instrument) : own)) return false;
+  const v = a.provision.toLowerCase();
+  const c = b.provision.toLowerCase();
   if (c === v) return true;
-  if (!structured || !c.startsWith(v)) return false;
+  if (!c.startsWith(v)) return false;
   const next = c[v.length];
   return next === "(" || next === " ";
 }
@@ -259,11 +308,13 @@ const SOURCE_PHRASE: Record<VerificationStatus, string> = { VERIFIED: "verified"
 /**
  * The verification status a cited provision can claim on a source: the
  * source's own status when it is not VERIFIED; otherwise the lowest status
- * among the cited references, each taken from the most specific check that
- * covers it and lowered by any weaker check on one of its parts. A reference
- * no check covers is UNVERIFIED.
+ * among the cited references, each the lowest status among every check that
+ * covers it (broader ones included, so a narrower check cannot lift a weaker
+ * one on its parent) and lowered by any weaker check on one of its parts. A
+ * reference no check covers is UNVERIFIED; "checked as" names the most
+ * specific covering check.
  */
-export function deriveProvisionBasis(source: { verificationStatus: string } | null, checks: ProvisionCheck[], cited: string): ProvisionBasis {
+export function deriveProvisionBasis(source: { verificationStatus: string; title?: string | null } | null, checks: ProvisionCheck[], cited: string): ProvisionBasis {
   if (!source) return { status: "UNVERIFIED", refs: [], reason: "No library source is linked." };
   const sourceStatus = asStatus(source.verificationStatus);
   const parsed = parseProvisions(cited);
@@ -275,12 +326,14 @@ export function deriveProvisionBasis(source: { verificationStatus: string } | nu
     };
   }
   if (!parsed.refs.length) return { status: "UNVERIFIED", refs: [], reason: "No provision is cited." };
+  const own = recordInstrument(source.title);
   const refs: RefBasis[] = parsed.refs.map((ref) => {
-    const ancestors = checks.filter((k) => covers(k.provision, ref, parsed.structured)).sort((a, b) => b.provision.length - a.provision.length);
-    if (!ancestors.length) return { ref, status: "UNVERIFIED", checkedAs: null };
-    let status = asStatus(ancestors[0].status);
-    if (parsed.structured) for (const k of checks) if (covers(ref, k.provision)) status = lowerStatus(status, asStatus(k.status));
-    return { ref, status, checkedAs: ancestors[0].provision };
+    const covering = checks.filter((k) => covers(k.provision, ref, parsed.structured, own));
+    if (!covering.length) return { ref, status: "UNVERIFIED", checkedAs: null };
+    let status = covering.reduce<VerificationStatus>((acc, k) => lowerStatus(acc, asStatus(k.status)), "VERIFIED");
+    if (parsed.structured) for (const k of checks) if (covers(ref, k.provision, true, own)) status = lowerStatus(status, asStatus(k.status));
+    const mostSpecific = covering.reduce((a, b) => (splitReference(b.provision).provision.length > splitReference(a.provision).provision.length ? b : a));
+    return { ref, status, checkedAs: mostSpecific.provision };
   });
   const status = refs.reduce<VerificationStatus>((acc, r) => lowerStatus(acc, r.status), "VERIFIED");
   const unchecked = refs.filter((r) => r.status === "UNVERIFIED" && !r.checkedAs).map((r) => r.ref);

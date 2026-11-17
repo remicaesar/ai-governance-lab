@@ -116,8 +116,6 @@ export const seedSourceRecordSchema = z
     ...sourceRecordFields,
     rev: z.number().int().min(1).default(1),
     verifiedProvisions: z.array(seedProvisionSchema).max(300).default([]),
-    /** Overrides the file-level verificationRun for this record (e.g. a later agent re-check). */
-    verification: z.object({ by: text(300), date: partialDate, method: z.enum(VERIFICATION_METHODS) }).optional(),
   })
   .superRefine(checkSubJurisdiction);
 export type SeedSourceRecord = z.output<typeof seedSourceRecordSchema>;

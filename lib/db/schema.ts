@@ -121,7 +121,7 @@ export const sourceVerifications = sqliteTable(
 /**
  * Append-only history of changes to reference records (sources, regulatory
  * developments, comparison entries): local metadata edits, reference-data
- * updates applied, accepted or declined, and matter snapshot refreshes.
+ * updates applied or accepted, and matter snapshot refreshes.
  */
 export const referenceChanges = sqliteTable(
   "reference_changes",
@@ -131,7 +131,7 @@ export const referenceChanges = sqliteTable(
     entity: text("entity").notNull(),
     /** Source id, development seed key or comparison entry id. */
     entityKey: text("entity_key").notNull(),
-    /** edit | reference_insert | reference_update | reference_accepted | reference_kept | snapshot_refresh */
+    /** edit | reference_insert | reference_update | reference_accepted | snapshot_refresh */
     action: text("action").notNull(),
     changes: text("changes", { mode: "json" }).$type<{ field: string; from: unknown; to: unknown }[]>().notNull().default(sql`'[]'`),
     actor: text("actor").notNull().default(""),

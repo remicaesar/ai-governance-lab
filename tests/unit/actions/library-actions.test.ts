@@ -104,20 +104,16 @@ describe("library server actions with real form data", () => {
     expect(lib.getSource(getDb(), "fictional-state-rule")).toMatchObject({ subJurisdiction: "US-TX", verificationStatus: "UNVERIFIED" });
   });
 
-  it("accepts or keeps a newer reference version of a locally edited record", async () => {
-    // A record edited before revisions were tracked waits for a decision on the shipped revision.
+  it("accepts a newer reference version of a locally edited record", async () => {
+    // A record edited before revisions were tracked waits to be accepted.
     const db = getDb();
-    for (const id of ["edpb-index", "oecd-ai-observatory"]) {
-      db.update(s.sources).set({ seedRev: 0, seedHash: LOCAL_EDIT_MARK, title: `LOCAL TITLE ${id}` }).where(eq(s.sources.id, id)).run();
-    }
-    expect(pendingReferenceUpdates(db).map((p) => p.key).sort()).toEqual(["edpb-index", "oecd-ai-observatory"]);
-    expect(result(await submit(decideReferenceUpdateAction, { entity: "source", key: "edpb-index", decision: "accept" }))).toEqual({ ok: true, message: "Reference version applied (1 change(s)) and recorded in the history." });
+    db.update(s.sources).set({ seedRev: 0, seedHash: LOCAL_EDIT_MARK, title: "LOCAL TITLE edpb-index" }).where(eq(s.sources.id, "edpb-index")).run();
+    expect(pendingReferenceUpdates(db).map((p) => p.key)).toEqual(["edpb-index"]);
+    expect(result(await submit(decideReferenceUpdateAction, { entity: "source", key: "edpb-index" }))).toEqual({ ok: true, message: "Reference version applied (1 change(s)) and recorded in the history." });
     expect(lib.getSource(db, "edpb-index")?.title).not.toMatch(/^LOCAL TITLE/);
-    expect(result(await submit(decideReferenceUpdateAction, { entity: "source", key: "oecd-ai-observatory", decision: "keep" }))).toEqual({ ok: true, message: "Local version kept; the decision is recorded in the history." });
-    expect(lib.getSource(db, "oecd-ai-observatory")?.title).toBe("LOCAL TITLE oecd-ai-observatory");
     expect(pendingReferenceUpdates(db)).toEqual([]);
-    expect(result(await submit(decideReferenceUpdateAction, { entity: "source", key: "edpb-index", decision: "accept" })).ok).toBe(false);
-    expect(result(await submit(decideReferenceUpdateAction, { entity: "nonsense", key: "edpb-index", decision: "accept" })).ok).toBe(false);
+    expect(result(await submit(decideReferenceUpdateAction, { entity: "source", key: "edpb-index" })).ok).toBe(false);
+    expect(result(await submit(decideReferenceUpdateAction, { entity: "nonsense", key: "edpb-index" })).ok).toBe(false);
   });
 
   it("refreshes a matter's copy of a library source, and refuses in a closed matter", async () => {

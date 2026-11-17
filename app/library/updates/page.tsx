@@ -20,10 +20,10 @@ export default function ReferenceUpdatesPage() {
       <PageHeader
         eyebrow={<Link href="/library" className="link">Library</Link>}
         title="Reference updates"
-        subtitle={`Reference data shipped with the app: version ${status.current}; applied to this database: ${status.applied ?? "none yet"}. Updates to records nobody edited here are applied automatically on start and recorded in each record's history. Records you edited are never overwritten: their newer reference versions wait here for your decision.`}
+        subtitle={`Reference data shipped with the app: version ${status.current}; applied to this database: ${status.applied ?? "none yet"}. Updates to records nobody edited here are applied automatically on start and recorded in each record's history. Records you edited are never overwritten: their newer reference versions are listed here, with what accepting would change, until you accept them.`}
       />
       {pending.length === 0 ? (
-        <p className="notice" data-testid="no-reference-updates">No reference update is waiting for a decision.</p>
+        <p className="notice" data-testid="no-reference-updates">No reference update is waiting to be accepted.</p>
       ) : (
         <div className="space-y-6" data-testid="reference-updates">
           {pending.map((p) => (
@@ -36,14 +36,7 @@ export default function ReferenceUpdatesPage() {
                 <ActionForm action={decideReferenceUpdateAction}>
                   <input type="hidden" name="entity" value={p.entity} />
                   <input type="hidden" name="key" value={p.key} />
-                  <input type="hidden" name="decision" value="accept" />
                   <SubmitButton>Accept the reference version</SubmitButton>
-                </ActionForm>
-                <ActionForm action={decideReferenceUpdateAction}>
-                  <input type="hidden" name="entity" value={p.entity} />
-                  <input type="hidden" name="key" value={p.key} />
-                  <input type="hidden" name="decision" value="keep" />
-                  <SubmitButton primary={false}>Keep my version</SubmitButton>
                 </ActionForm>
               </div>
             </Section>

@@ -90,19 +90,17 @@ export async function updateSourceMetadataAction(_prev: ActionResult | null, fd:
   }
 }
 
-/** Accepts a newer reference version over a locally edited record, or keeps the local version. */
+/** Accepts a newer reference version over a locally edited record. */
 export async function decideReferenceUpdateAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const entity = str(fd, "entity");
     if (entity !== "source" && entity !== "development" && entity !== "comparison") throw new Error("Unknown kind of reference record.");
-    const decision = str(fd, "decision");
-    if (decision !== "accept" && decision !== "keep") throw new Error("Choose accept or keep.");
     const key = str(fd, "key");
-    const changes = decideReferenceUpdate(getDb(), entity, key, decision);
+    const changes = decideReferenceUpdate(getDb(), entity, key);
     revalidatePath("/library");
     revalidatePath("/library/updates");
     if (entity === "source") revalidatePath(`/library/${key}`);
-    return { ok: true, message: decision === "accept" ? `Reference version applied (${changes.length} change(s)) and recorded in the history.` : "Local version kept; the decision is recorded in the history." };
+    return { ok: true, message: `Reference version applied (${changes.length} change(s)) and recorded in the history.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

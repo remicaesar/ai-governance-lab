@@ -23,7 +23,7 @@ An obligation's legal basis is VERIFIED only when:
 1. its source record is VERIFIED; and
 2. every provision the obligation cites falls under a VERIFIED provision check on that record.
 
-"Falls under" works on whole components: a check of `Art. 26` covers `Art. 26(1)` and `Art. 26(1)(a)`; a check of `Art. 26(1)` does not cover `Art. 26` as a whole, and nothing about `Art. 2` covers `Art. 26`. The most specific check decides, and a weaker check on a part (for example `Art. 26(3)` marked REQUIRES UPDATE) lowers a citation of the whole article. A citation is split into its references first: `GDPR Art. 22(1)-(3); CJEU C-634/21` is `Art. 22(1)`, `Art. 22(2)` and `Art. 22(3)`; instrument names are ignored. Text with no recognisable reference is compared as a whole, so only an identical check covers it. When the parser cannot expand a range it keeps the parent, which only a broader check covers — it errs towards UNVERIFIED.
+"Falls under" works on whole components: a check of `Art. 26` covers `Art. 26(1)` and `Art. 26(1)(a)`; a check of `Art. 26(1)` does not cover `Art. 26` as a whole, and nothing about `Art. 2` covers `Art. 26`. A cited provision takes the lowest status among every check that covers it, broader ones included, and a weaker check on a part (for example `Art. 26(3)` marked REQUIRES UPDATE) lowers a citation of the whole article. So a REQUIRES UPDATE check on `Art. 26` lowers a citation of `Art. 26(1)` even when `Art. 26(1)` has its own VERIFIED check: a narrower check cannot lift a weaker check recorded on its parent — re-record the parent instead. A citation is split into its references first: `GDPR Art. 22(1)-(3); CJEU C-634/21` is `GDPR Art. 22(1)`, `GDPR Art. 22(2)` and `GDPR Art. 22(3)`. An instrument designation immediately before a reference (`GDPR`, `AI Act`, `Reg. (EU) 2026/1744`, `Directive (EU) 2023/2225`) is part of that reference: it is covered by a check carrying the same instrument (case, spacing and Reg./Regulation are normalised; GDPR is Regulation (EU) 2016/679 and AI Act is Regulation (EU) 2024/1689), or by an unqualified check only when it names the record's own instrument — the designation the record's title starts with. So `AI Act Art. 4` cited on the Regulation (EU) 2026/1744 record is not covered by that record's own `Art. 4` check. Other names (`CJEU C-634/21`) are ignored. Text with no recognisable reference is compared as a whole, so only an identical check covers it. When the parser cannot expand a range it keeps the parent, which only a broader check covers — it errs towards UNVERIFIED.
 
 When an obligation is added asking for VERIFIED and the cited provision is not verified, it is stored UNVERIFIED and the confirmation names the provision. Afterwards the basis shown in the matrix, the gap analysis and reports is the lower of the stored status and what the source supports *today*, so downgrading a source (or marking a provision REQUIRES UPDATE) lowers every obligation resting on it at once. Order: VERIFIED > UNVERIFIED > REQUIRES UPDATE.
 
@@ -47,19 +47,19 @@ Metadata edits (title, URL, legal status, dates, provisions, subjects, interval,
 
 `data/seed/sources.json`, `data/seed/developments.json` and `data/jurisdictions/comparison.json` are reference data. Each record has a `rev` (default 1). To change a record — a corrected URL, a new provision check, a status change after a recorded check — edit it **and increase its `rev`**. On the next start of any study database:
 
-- a record nobody edited in the app is updated and the update is recorded in its history ("Reference update rev N"); a change to the verification decision is also appended to the verification history;
-- a record edited in the app is never overwritten: the newer version is listed on **Library → Reference updates** with a field-by-field diff, to accept or to decline ("keep my version"; later revisions are offered again);
+- a record nobody edited in the app is updated and the update is recorded in its history ("Reference update rev N"); its provision checks become exactly the new revision's set, and checks the revision dropped are listed as removed; a change to the verification decision is also appended to the verification history;
+- a record edited in the app is never overwritten: the newer version is listed on **Library → Reference updates** with a field-by-field diff (including the provision checks accepting would remove) and stays listed until it is accepted; accepting takes the reference version, its provision checks included, exactly;
 - records added to the seed are inserted (and noted in their history when the database already held reference data);
 - user, imported and matter records are never touched; matter copies are refreshed only on request.
 
 Authoring rules for seed changes:
 
 1. Declare provision checks in `verifiedProvisions`: a string is a VERIFIED check (`"Art. 22(1)-(4)"` expands to four checks); an object gives a status and note (`{ "provision": "Art. 35", "status": "UNVERIFIED", "note": "Not re-read." }`).
-2. Give a re-check its own verifier and date with `"verification": { "by": "…", "date": "YYYY-MM-DD", "method": "agent" }`; otherwise the file-level `verificationRun` applies.
-3. Never remove a provision check to withdraw it: set its status (UNVERIFIED or REQUIRES_UPDATE) and say why. An update never deletes checks from a database.
+2. Seed provision checks and the verification history entries a seed update appends take their verifier and date from the file-level `verificationRun`.
+3. Dropping a provision check from the seed removes it from every database that takes the update (automatically, or when the user accepts it). To withdraw a check while keeping the reason, prefer an explicit status (UNVERIFIED or REQUIRES_UPDATE) with a note saying why.
 4. The same VERIFIED rules apply as in the app: a note saying what was checked against which copy, and a named verifier. Content-integrity tests check that every declared provision parses and that VERIFIED provision checks sit only on reviewed records.
 
-`meta.seed_version` stores the reference-data version applied; Settings shows it, with the number of updates waiting for a decision.
+`meta.seed_version` stores the reference-data version applied; Settings shows it, with the number of updates waiting to be accepted.
 
 ## Outdated-source warnings
 

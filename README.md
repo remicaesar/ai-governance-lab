@@ -88,7 +88,7 @@ docs/                  Architecture, curriculum, source policy, workflows, matte
 ## Data management
 
 - **Single source of truth**: structured, mutable data lives only in SQLite — learning, library, policy, research and fictional compliance records in the study database, and each client matter's records in that matter's own file. Lesson text, quizzes and seed data live in version-controlled files; the database refers to them by stable ids.
-- Reference data is inserted if missing (study database only; never into a matter). A newer revision of a reference record is applied on start only if you have not edited that record; otherwise it waits for your decision under Library → Reference updates, so your edits are never overwritten.
+- Reference data is inserted if missing (study database only; never into a matter). A newer revision of a reference record is applied on start only if you have not edited that record; otherwise it is listed under Library → Reference updates until you accept it, so your edits are never overwritten.
 - Schema changes go through Drizzle migrations (`npm run db:generate`), never manual edits.
 - Your database, backups and generated exports are git-ignored.
 

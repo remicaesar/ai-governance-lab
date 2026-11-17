@@ -101,6 +101,7 @@
     },
     {
       "id": "cjeu-c-634-21",
+      "rev": 2,
       "title": "Case C-634/21, OQ v Land Hessen (intervener: SCHUFA Holding AG), judgment of 7 December 2023",
       "authority": "Court of Justice of the European Union (First Chamber)",
       "jurisdiction": "EU",
@@ -118,6 +119,7 @@
     },
     {
       "id": "cjeu-c-203-22",
+      "rev": 2,
       "title": "Case C-203/22, CK v Magistrat der Stadt Wien (other party: Dun & Bradstreet Austria GmbH), judgment of 27 February 2025",
       "authority": "Court of Justice of the European Union (First Chamber)",
       "jurisdiction": "EU",
@@ -169,6 +171,7 @@
     },
     {
       "id": "ec-guidelines-ai-system-definition",
+      "rev": 2,
       "title": "Commission Guidelines on the definition of an artificial intelligence system established by the AI Act",
       "authority": "European Commission",
       "jurisdiction": "EU",
@@ -186,6 +189,7 @@
     },
     {
       "id": "ec-guidelines-prohibited-practices",
+      "rev": 2,
       "title": "Commission Guidelines on prohibited artificial intelligence practices established by the AI Act",
       "authority": "European Commission",
       "jurisdiction": "EU",
@@ -264,6 +268,7 @@
     },
     {
       "id": "edpb-opinion-28-2024",
+      "rev": 2,
       "title": "EDPB Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models",
       "authority": "European Data Protection Board",
       "jurisdiction": "EU",
