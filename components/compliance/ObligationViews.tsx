@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDb, type DB } from "@/lib/db";
 import { listSources } from "@/lib/services/library";
 import * as c from "@/lib/services/compliance";
+import { changedCitedProvisions } from "@/lib/services/source-checks";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -159,6 +160,15 @@ export function ObligationsTable({
                 <VerificationBadge status={o.verificationStatus} />
                 {o.verificationStatus !== o.recordedVerificationStatus ? <div className="mt-1 text-xs text-muted">recorded as {o.recordedVerificationStatus}</div> : null}
                 {o.verificationStatus !== "VERIFIED" ? <div className="mt-1 text-xs text-muted">{o.basis.reason}</div> : null}
+                {(() => {
+                  const changed = changedCitedProvisions(getDb(), o.sourceId, o.provision);
+                  return changed.length ? (
+                    <div className="mt-1 text-xs text-bad" data-testid={`basis-changed-${o.id}`}>
+                      ⚠ Basis may have changed: the source refresh found {changed.join(", ")} changed since verified.{" "}
+                      <Link className="link" href={`/library/${o.sourceId}`}>Check the source</Link>
+                    </div>
+                  ) : null;
+                })()}
               </td>
             </tr>
           ))}

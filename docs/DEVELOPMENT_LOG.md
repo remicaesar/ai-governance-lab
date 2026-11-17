@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-11-17 — source refresh command (M5)
+
+Branch `fm/aigl-m5-refresh`. Migration `0006_source_checks`. How the refresh works is in `docs/SOURCE_POLICY.md` ("Source refresh"); this entry records the decisions only.
+
+### Decisions
+
+- **CLI only, statuses untouched**: `npm run sources:refresh` writes `source_checks` rows, review items, the local cache and a run report, and fills a verified provision's baseline excerpt hash; it never writes the `sources` table. A test runs it over the whole seed registry and compares every status, note, verifier and date before and after. No page, route, action or component imports the fetchers (unit test).
+- **Recipes outside the revision hash**: the fetch recipe columns are not seed-managed state (`SOURCE_STATE_FIELDS`), so adding them did not invalidate the stored `seed_hash` of existing databases, and a recipe change needs no `rev` bump. Seed recipes are applied on every start unless the user set the recipe in the app (`fetch_recipe_origin = user`).
+- **Baselines**: "changed since verified" compares with the first successful check on or after the verification date; a new provision verification clears the stored excerpt hash. A change between a verification and the first check after it cannot be detected (documented).
+- **Provision excerpts**: an article's container ends at the next article in the document's own sequence (the next five numbers, or the same number with a later letter), so articles inserted by an amending act ("Article 75b") do not cut the amending article short. Instrument-qualified references (for example "GDPR Art. 22(1)" on a CJEU record) are not located; the check says so.
+- **Cadence**: by source type (7 / 14 / 30 / 180 days); judgments monthly (the plan named no cadence for them); manual sources at least every 30 days.
+- **Seed recipes after the first live run**: EUR-Lex home (HTTP 202 challenge) and the ISO 42001 catalogue page (403 on 2026-11-17, where the plan's 4.2 table recorded 200) became manual, joining Colorado, Council of Europe, ICO, UNESCO, ISO 23894 and the Federal Register home. The Turkish national AI strategy page stays `html` and currently fails (connection timeout), so it surfaces as failing rather than silently manual.
+- **Politeness**: requests to one host are spaced two seconds apart and an HTTP 429 is retried once after Retry-After (capped at 30 s); the first live run without spacing got 429 from the Commission's site.
+- **`sources:check`** now runs the refresh in reachability-only mode (block-page aware, records nothing); `scripts/check-source-urls.ts` remains as a wrapper keeping its old id filter.
+- **New dependency**: `unpdf` 2.1.0 (2026-10-30), pinned exactly, used only by the CLI.
+- **Not installed**: the launchd job (`npm run sources:schedule`) is rendered and documented; nothing was installed.
+
 ## 2026-11-17 — organisation-level obligations, many-to-many controls, gap analysis rework (M3)
 
 Branch `fm/aigl-m3-obligations`. Migration `0005_org_obligations_control_links`.

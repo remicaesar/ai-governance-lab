@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { JURISDICTIONS, SOURCE_TYPES, SUB_JURISDICTION_RE, VERIFICATION_METHODS, VERIFICATION_SCOPES, VERIFICATION_STATUSES } from "@/lib/models/taxonomy";
+import { FETCH_RECIPES, LICENCE_CLASSES, recipeInputSchema } from "@/lib/sources/recipes";
 import { optionalPartialDate, optionalUrl, partialDate, requiredText, text } from "./common";
 
 /** "" or missing → null; otherwise an upper-case code such as "US-CO". */
@@ -63,11 +64,30 @@ export const sourceMetadataSchema = z
     subjects: sourceRecordFields.subjects,
     provisions: sourceRecordFields.provisions,
     reviewIntervalMonths: z.coerce.number().int().min(1).max(120),
+    /** "" or absent clears the recipe (one is derived from the URL); omitted fields are left as they are. */
+    fetchRecipe: z
+      .union([z.enum(FETCH_RECIPES), z.literal("")])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v || null)),
+    fetchTarget: z
+      .string()
+      .trim()
+      .max(500)
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v || null)),
+    licenceClass: z.enum(LICENCE_CLASSES).optional(),
   })
-  .superRefine(checkSubJurisdiction);
+  .superRefine(checkSubJurisdiction)
+  .superRefine((v, ctx) => {
+    if (!v.fetchRecipe) return;
+    const r = recipeInputSchema.safeParse({ recipe: v.fetchRecipe, target: v.fetchTarget, licence: v.licenceClass });
+    if (!r.success) for (const i of r.error.issues) ctx.addIssue({ code: "custom", path: [i.path[0] === "target" ? "fetchTarget" : "fetchRecipe"], message: i.message });
+  });
 export type SourceMetadataInput = z.input<typeof sourceMetadataSchema>;
 export type SourceMetadata = z.output<typeof sourceMetadataSchema>;
 export const SOURCE_METADATA_FIELDS = Object.keys(sourceMetadataSchema.shape) as (keyof SourceMetadata)[];
+/** The metadata fields that make up a record's fetch recipe. */
+export const RECIPE_FIELDS = ["fetchRecipe", "fetchTarget", "licenceClass"] as const;
 
 /**
  * A verification decision. Rule: VERIFIED needs a note saying what was
@@ -116,6 +136,8 @@ export const seedSourceRecordSchema = z
     ...sourceRecordFields,
     rev: z.number().int().min(1).default(1),
     verifiedProvisions: z.array(seedProvisionSchema).max(300).default([]),
+    /** How sources:refresh fetches the record (lib/sources/recipes.ts). Kept in step with the seed unless edited in the app. */
+    fetch: recipeInputSchema.optional(),
   })
   .superRefine(checkSubJurisdiction);
 export type SeedSourceRecord = z.output<typeof seedSourceRecordSchema>;

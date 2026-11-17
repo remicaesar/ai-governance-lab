@@ -9,8 +9,12 @@ import {
   listReferenceChanges,
   listVerificationHistory,
   snapshotDrift,
-  stalenessWarnings,
 } from "@/lib/services/library";
+import { listChecks, listReviewItems, readCheckDiff, sourceFreshness } from "@/lib/services/source-checks";
+import { resolveDataLocation } from "@/lib/db/data-dir";
+import { FETCH_RECIPES, FETCH_RECIPE_LABELS, FETCH_TARGET_HINTS, LICENCE_CLASSES, LICENCE_LABELS } from "@/lib/sources/recipes";
+import { MANUAL_OUTCOMES, MANUAL_OUTCOME_LABELS } from "@/lib/validation/source-checks";
+import { OutcomeBadge, ReviewItems, WarningList } from "@/components/library/Freshness";
 import { listProvisionChecks } from "@/lib/services/provisions";
 import { pendingReferenceUpdates } from "@/lib/services/reference-data";
 import { getAllLessons, lessonSourceIds } from "@/lib/content/curriculum";
@@ -37,6 +41,7 @@ import {
   addAnnotationAction,
   addCitationAction,
   decideReferenceUpdateAction,
+  recordManualCheckAction,
   recordVerificationAction,
   refreshSnapshotAction,
   updateSourceMetadataAction,
@@ -57,7 +62,12 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
   const db = getDb();
   const s = getSource(db, id);
   if (!s) notFound();
-  const warnings = stalenessWarnings(s);
+  const fresh = sourceFreshness(db, id)!;
+  const warnings = fresh.warnings;
+  const sourceChecks = listChecks(db, id);
+  const reviewItems = listReviewItems(db, { sourceId: id });
+  const cacheDir = resolveDataLocation().cacheDir;
+  const recipe = fresh.recipe;
   const annotations = listAnnotations(db, id);
   const ws = await resolveWorkspace(wsParam).catch(() => resolveWorkspace());
   const matterCopy = ws.kind === "matter" ? getSource(ws.db, id) : null;
@@ -79,6 +89,19 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
     ["Publication date", s.publicationDate ?? "—"],
     ["Effective / application date", s.effectiveDate ?? "—"],
     ["Last verified", s.lastVerifiedDate ?? "never"],
+    [
+      "Last checked",
+      fresh.lastChecked ? (
+        <span data-testid="last-checked">
+          {fresh.lastChecked.checkedAt.slice(0, 10)} <OutcomeBadge outcome={fresh.lastChecked.outcome} /> <span className="text-xs text-muted">({fresh.lastChecked.origin === "reference" ? "carried in from reference data" : fresh.lastChecked.origin})</span>
+        </span>
+      ) : (
+        <span data-testid="last-checked">never</span>
+      ),
+    ],
+    ["Next check due", `${fresh.nextDue} (every ${fresh.cadenceDays} days${recipe.recipe === "manual" ? ", by hand" : ""})`],
+    ["Fetch recipe", `${FETCH_RECIPE_LABELS[recipe.recipe]}${recipe.target ? ` — ${recipe.target}` : ""}${recipe.derived ? " (derived from the URL)" : recipe.origin === "user" ? " (set in the app)" : recipe.origin === "seed" ? " (reference data)" : ""}`],
+    ["Licence class", LICENCE_LABELS[recipe.licence]],
     ["Verified by", s.verifiedBy ?? "—"],
     ["Re-verification interval", `${s.reviewIntervalMonths} months`],
     ["Source URL", s.url ? <a className="link break-all" href={s.url} target="_blank" rel="noopener noreferrer">{s.url}</a> : "—"],
@@ -93,9 +116,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
       <PageHeader eyebrow={<Link href="/library" className="link">Library</Link>} title={s.title} actions={<VerificationBadge status={s.verificationStatus} />} />
       {warnings.length ? (
         <div className="notice-warn mb-6" role="alert">
-          {warnings.map((w) => (
-            <p key={w.kind}>⚠ {w.message}</p>
-          ))}
+          <WarningList warnings={warnings} />
         </div>
       ) : null}
       {pending ? (
@@ -168,6 +189,20 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
                 <Field name="reviewIntervalMonths" label="Re-verify every (months)" value={String(s.reviewIntervalMonths)} />
                 <Field name="subjects" label="Subject tags (comma-separated)" value={s.subjects.join(", ")} />
                 <Field name="provisions" label="Related provisions (separate with ;)" value={s.provisions.join("; ")} wide />
+                <div>
+                  <label className="label" htmlFor="meta-fetchRecipe">Fetch recipe (source refresh)</label>
+                  <select id="meta-fetchRecipe" name="fetchRecipe" className="input" defaultValue={s.fetchRecipe ?? ""}>
+                    <option value="">Derive from the URL</option>
+                    {FETCH_RECIPES.map((r) => <option key={r} value={r}>{r} — {FETCH_TARGET_HINTS[r]}</option>)}
+                  </select>
+                </div>
+                <Field name="fetchTarget" label="Recipe target (CELEX, document number, path or URL)" value={s.fetchTarget ?? ""} />
+                <div className="md:col-span-2">
+                  <label className="label" htmlFor="meta-licenceClass">Licence class</label>
+                  <select id="meta-licenceClass" name="licenceClass" className="input" defaultValue={s.licenceClass === "open" ? "open" : "metadata-only"}>
+                    {LICENCE_CLASSES.map((l) => <option key={l} value={l}>{LICENCE_LABELS[l]}</option>)}
+                  </select>
+                </div>
                 <div className="md:col-span-2">
                   <SubmitButton primary={false}>Save metadata</SubmitButton>
                 </div>
@@ -232,6 +267,64 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
               </ol>
             ) : (
               <p className="text-sm text-muted">No verification decision recorded yet.</p>
+            )}
+          </Section>
+          <Section title={`Review items (${reviewItems.filter((i) => i.status === "open").length} open)`}>
+            <p className="mb-2 text-xs text-muted">Raised by the source refresh when the text or a verified provision changed, or a check failed. Resolving one records why; it never changes the verification status.</p>
+            <ReviewItems items={reviewItems} />
+          </Section>
+          <Section title={`Source checks (${sourceChecks.length})`}>
+            <p className="mb-2 text-xs text-muted">
+              Every check by <code>npm run sources:refresh</code>, by hand, or carried in from reference data. A check records what the endpoint returned (a block page counts as blocked, not as a reading) and hashes of the normalised text and of each verified provision. It never changes a status. Diffs are kept only for open-licence texts, in the local cache.
+            </p>
+            {sourceChecks.length ? (
+              <div className="overflow-x-auto">
+                <table className="table text-xs" data-testid="source-checks">
+                  <thead>
+                    <tr>
+                      <th>When</th>
+                      <th>By</th>
+                      <th>Outcome</th>
+                      <th>HTTP</th>
+                      <th>Provisions</th>
+                      <th>Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sourceChecks.map((c) => {
+                      const diff = c.diffSummary && c.outcome === "changed" ? readCheckDiff(cacheDir, s.id, c.id) : null;
+                      const located = Object.values(c.provisionHashes).filter(Boolean).length;
+                      const total = Object.keys(c.provisionHashes).length;
+                      return (
+                        <tr key={c.id}>
+                          <td className="whitespace-nowrap">{c.checkedAt.slice(0, 16).replace("T", " ")}</td>
+                          <td className="whitespace-nowrap">
+                            {c.origin === "manual" ? `${c.checkedBy ?? "—"} (manual)` : c.origin === "reference" ? "reference data" : "refresh"}
+                            <div className="text-muted">{c.recipe}</div>
+                          </td>
+                          <td><OutcomeBadge outcome={c.outcome} /></td>
+                          <td>{c.httpStatus ?? "—"}</td>
+                          <td className="whitespace-nowrap">{total ? `${located}/${total} located` : "—"}</td>
+                          <td className="min-w-64">
+                            {c.endpoint ? <div className="break-all text-muted">{c.endpoint}</div> : null}
+                            {c.diffSummary ? <div>{c.diffSummary}</div> : null}
+                            {c.detail ? <div className="whitespace-pre-wrap">{c.detail}</div> : null}
+                            {c.documentHash ? <div className="font-mono text-muted" title={c.documentHash}>sha256 {c.documentHash.slice(0, 12)}…</div> : null}
+                            {diff ? (
+                              <details className="mt-1">
+                                <summary className="cursor-pointer">Show diff</summary>
+                                <pre className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-surface-2 p-2 text-[11px]" data-testid={`diff-${c.id}`}>{diff}</pre>
+                              </details>
+                            ) : null}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">Never checked. Run <code>npm run sources:refresh -- --ids {s.id}</code>{recipe.recipe === "manual" ? ", or record a manual check" : ""}.</p>
             )}
           </Section>
           <Section title={`Record history (${changes.length})`}>
@@ -370,6 +463,21 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
             ) : (
               <p className="text-sm text-muted">Not referenced by any lesson.</p>
             )}
+          </Section>
+          <Section title="Record a manual check">
+            <p className="mb-2 text-xs text-muted">For a source the refresh cannot read (recipe: manual), or any source you looked at yourself. It adds a check to the history{recipe.recipe === "manual" ? " and clears the manual-check reminder" : ""}; it does not change the status.</p>
+            <ActionForm action={recordManualCheckAction} className="space-y-2">
+              <input type="hidden" name="sourceId" value={s.id} />
+              <label className="label" htmlFor="mc-outcome">What you found</label>
+              <select id="mc-outcome" name="outcome" className="input" defaultValue="unchanged">
+                {MANUAL_OUTCOMES.map((o) => <option key={o} value={o}>{MANUAL_OUTCOME_LABELS[o]}</option>)}
+              </select>
+              <label className="label" htmlFor="mc-note">What you looked at</label>
+              <textarea id="mc-note" name="note" rows={3} className="input" placeholder="e.g. Opened the bill page on …; no new version or amendment listed." />
+              <label className="label" htmlFor="mc-by">Checked by</label>
+              <input id="mc-by" name="checkedBy" className="input" placeholder="Your name" />
+              <SubmitButton primary={false}>Record manual check</SubmitButton>
+            </ActionForm>
           </Section>
           <Section title="Record a verification">
             <p className="mb-2 text-xs text-muted">Record what you checked against an authoritative copy. Every decision is kept in the history. VERIFIED requires a note and a verifier name. <Pill>never automatic</Pill></p>

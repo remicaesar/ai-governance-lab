@@ -11,15 +11,23 @@ import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
 import type { DB } from "./open";
 import fintechCase from "@/data/case-studies/fintech-credit-scoring/case.json";
+import sourceChecksFile from "@/data/seed/source-checks.json";
 import { applyReferenceSeed, loadReferenceSeed, type ReferenceSeed } from "@/lib/services/reference-data";
+import { importSourceChecks } from "@/lib/services/source-checks";
 
 type Db = BetterSQLite3Database<typeof schema>;
 
-export function seedReferenceData(db: Db, seed: ReferenceSeed = loadReferenceSeed()): void {
+/**
+ * `checks` is data/seed/source-checks.json: the newest check of each reference
+ * source from the agent runs, imported when newer than this database's own
+ * checks (never over them).
+ */
+export function seedReferenceData(db: Db, seed: ReferenceSeed = loadReferenceSeed(), checks: unknown = sourceChecksFile): void {
   const sourceIds = new Set(seed.sources.map((s) => s.id));
   db.transaction((tx) => {
     applyReferenceSeed(tx as unknown as DB, seed);
     seedFintechCase(tx as unknown as Db, sourceIds);
+    importSourceChecks(tx as unknown as DB, checks);
   });
 }
 

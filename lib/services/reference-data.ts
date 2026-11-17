@@ -216,7 +216,7 @@ const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
   insert(db, rec, st, seed) {
     const { provisionChecks, ...fields } = st;
     db.insert(s.sources)
-      .values({ id: rec.id, ...fields, localFile: rec.localFile, notes: rec.notes, origin: "seed", provenance: "data/seed/sources.json" })
+      .values({ id: rec.id, ...fields, ...seedRecipeFields(rec), localFile: rec.localFile, notes: rec.notes, origin: "seed", provenance: "data/seed/sources.json" })
       .run();
     for (const c of provisionChecks) db.insert(s.sourceProvisions).values({ sourceId: rec.id, ...c }).run();
     appendSeedVerification(db, rec, st, seed);
@@ -282,6 +282,41 @@ const comparisonAdapter: Adapter<SeedComparison, CmpRow, CmpState> = {
   write: (db, row, _rec, st) => void db.update(s.comparisonEntries).set(st).where(eq(s.comparisonEntries.id, row.id)).run(),
   setMeta: (db, key, rev, hash) => void db.update(s.comparisonEntries).set({ seedRev: rev, seedHash: hash }).where(eq(s.comparisonEntries.id, key)).run(),
 };
+
+// ---------------------------------------------------------------- fetch recipes
+
+/** The recipe columns a seed record declares (all null when it declares none). */
+function seedRecipeFields(rec: SeedSourceRecord) {
+  return rec.fetch
+    ? { fetchRecipe: rec.fetch.recipe, fetchTarget: rec.fetch.target, licenceClass: rec.fetch.licence, fetchRecipeOrigin: "seed" }
+    : { fetchRecipe: null, fetchTarget: null, licenceClass: null, fetchRecipeOrigin: "default" };
+}
+
+/**
+ * Keeps the fetch recipe of every seed record in step with the seed, unless
+ * the user set it in the app (fetchRecipeOrigin "user"). Recipes sit outside
+ * the revision hash on purpose: a recipe says how to read a source, not what
+ * it says, so changing one neither needs a revision nor makes the record
+ * count as edited. A change to an existing recipe is noted in the record's
+ * history. Returns the number of records changed.
+ */
+export function applySeedRecipes(db: DB, seed: ReferenceSeed): number {
+  let changed = 0;
+  for (const rec of seed.sources) {
+    const row = getSource(db, rec.id);
+    if (!row || row.origin !== "seed" || row.fetchRecipeOrigin === "user") continue;
+    const want = seedRecipeFields(rec);
+    const fields = ["fetchRecipe", "fetchTarget", "licenceClass", "fetchRecipeOrigin"] as const;
+    const changes = fields.filter((f) => (row[f] ?? null) !== (want[f] ?? null)).map((f) => ({ field: f, from: row[f], to: want[f] }));
+    if (!changes.length) continue;
+    db.update(s.sources).set(want).where(eq(s.sources.id, rec.id)).run();
+    if (row.fetchRecipe !== null) {
+      logReferenceChange(db, { entity: "source", entityKey: rec.id, action: "reference_update", changes, actor: "reference data", note: "Fetch recipe updated from reference data; content and verification unchanged." });
+    }
+    changed++;
+  }
+  return changed;
+}
 
 // ---------------------------------------------------------------- applying the seed
 
@@ -349,6 +384,7 @@ export function applyReferenceSeed(db: DB, seed: ReferenceSeed): ApplyResult {
   const opts = { logInserts: stored !== null, checkExisting: stored !== seed.version };
   const res: ApplyResult = { inserted: 0, updated: 0, flagged: 0 };
   applyAll(db, sourceAdapter, seed.sources, seed, opts, res);
+  applySeedRecipes(db, seed);
   applyAll(db, comparisonAdapter, seed.comparison, seed, opts, res);
   applyAll(db, developmentAdapter, seed.developments, seed, opts, res);
   db.insert(s.meta)

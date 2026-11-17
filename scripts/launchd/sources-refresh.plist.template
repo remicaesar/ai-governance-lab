@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Optional weekly source refresh for AI Governance Lab (macOS launchd).
+  Not installed by default. Rendered and installed only by
+  "npm run sources:schedule" with the install option, and removed with the
+  uninstall option. It runs the source refresh for records that are due,
+  which records checks and review items and never changes a verification
+  status.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{LABEL}}</string>
+  <key>WorkingDirectory</key>
+  <string>{{REPO_DIR}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{NPM}}</string>
+    <string>run</string>
+    <string>sources:refresh</string>
+    <string>--</string>
+    <string>--due-only</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>{{PATH}}</string>
+{{EXTRA_ENV}}  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>{{WEEKDAY}}</integer>
+    <key>Hour</key>
+    <integer>{{HOUR}}</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>{{LOG}}</string>
+  <key>StandardErrorPath</key>
+  <string>{{LOG}}</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

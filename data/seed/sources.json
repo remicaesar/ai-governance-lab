@@ -38,7 +38,8 @@
         "Art. 99(3)-(5)",
         { "provision": "Art. 113", "status": "REQUIRES_UPDATE", "note": "Original dates checked on 2026-11-01; amended by Regulation (EU) 2026/1744 Art. 1(40) (see that record)." }
       ],
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "celex", "target": "32024R1689", "licence": "open"}
     },
     {
       "id": "eu-ai-omnibus-2026-1744",
@@ -56,7 +57,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force).",
       "verifiedProvisions": ["Art. 1(5)", "Art. 1(6)", "Art. 1(7)", "Art. 1(13)", "Art. 1(39)", "Art. 1(40)", "Art. 4"],
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "celex", "target": "32026R1744", "licence": "open"}
     },
     {
       "id": "eu-gdpr-2016-679",
@@ -79,7 +81,8 @@
         { "provision": "Art. 15(1)(h)", "status": "UNVERIFIED", "note": "Listed for orientation; not re-read in the 2026-11-01 run." },
         { "provision": "Art. 35", "status": "UNVERIFIED", "note": "Listed for orientation; not re-read in the 2026-11-01 run." }
       ],
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "celex", "target": "32016R0679", "licence": "open"}
     },
     {
       "id": "eu-ccd2-2023-2225",
@@ -97,7 +100,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32023L2225) fetched 2026-11-01: title and date (18 October 2023; OJ 30.10.2023); Art. 18(1) (thorough creditworthiness assessment) and 18(3) (information basis; special categories of data under GDPR Art. 9(1) excluded); Art. 48(1) (adopt by 20 November 2025, apply from 20 November 2026). Art. 18's provisions on automated processing were not re-read in this run.",
       "verifiedProvisions": ["Art. 18(1)", "Art. 18(3)", "Art. 48(1)"],
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "celex", "target": "32023L2225", "licence": "open"}
     },
     {
       "id": "cjeu-c-634-21",
@@ -115,7 +119,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Operative part, case number, parties, chamber and date checked against the judgment text (CELEX 62021CJ0634) fetched 2026-11-01.",
       "verifiedProvisions": [{ "provision": "GDPR Art. 22(1)", "status": "VERIFIED", "note": "The operative part, which interprets this provision, was checked against the judgment text." }],
-      "reviewIntervalMonths": 24
+      "reviewIntervalMonths": 24,
+      "fetch": {"recipe": "celex", "target": "62021CJ0634", "licence": "open"}
     },
     {
       "id": "cjeu-c-203-22",
@@ -136,7 +141,8 @@
         { "provision": "GDPR Art. 15(1)(h)", "status": "VERIFIED", "note": "Operative part point 1, which interprets this provision, was checked against the judgment text." },
         { "provision": "Directive (EU) 2016/943 Art. 2(1)", "status": "UNVERIFIED", "note": "Operative part point 2 (trade secrets) was read only in part." }
       ],
-      "reviewIntervalMonths": 24
+      "reviewIntervalMonths": 24,
+      "fetch": {"recipe": "celex", "target": "62022CJ0203", "licence": "open"}
     },
     {
       "id": "ec-ai-act-policy-page",
@@ -151,7 +157,8 @@
       "notes": "Official Commission summary and index of AI Act resources. Its timeline statements are secondary to the legal text.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Fetched 2026-11-01. Confirmed statements: AI Act entered into force on 1 August 2024; prohibited practices and AI literacy applied from 2 February 2025; GPAI obligations from 2 August 2025; Annex III high-risk rules from 2 December 2027 and Annex I from 2 August 2028 following the AI Omnibus; the page lists nine prohibited practices, the ninth (non-consensual intimate content / CSAM generation) taking effect in December 2026.",
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-ai-omnibus-news-2026",
@@ -167,7 +174,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Fetched 2026-11-01: page states the AI Omnibus entered into force on 27 July 2026, proposed on 19 November 2025; Annex III rules apply from 2 December 2027, Annex I from 2 August 2028.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-guidelines-ai-system-definition",
@@ -185,7 +193,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and publication date (6 February 2025) from the Commission publication page, fetched 2026-11-01. The content of the guidelines was not reviewed in this project.",
       "verifiedProvisions": [{ "provision": "AI Act Art. 3(1)", "status": "UNVERIFIED", "note": "Only the title and publication date were verified; the content of the guidelines was not reviewed." }],
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-guidelines-prohibited-practices",
@@ -203,7 +212,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and publication date (4 February 2025) from the Commission publication page, fetched 2026-11-01. Content not reviewed in this project.",
       "verifiedProvisions": [{ "provision": "AI Act Art. 5", "status": "UNVERIFIED", "note": "Only the title and publication date were verified; the content of the guidelines was not reviewed." }],
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-gpai-code-of-practice",
@@ -219,7 +229,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Fetched 2026-11-01: page states the code was published on 10 July 2025 and that the Commission and AI Board confirmed it as an adequate voluntary tool.",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-ai-office",
@@ -234,7 +245,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Page fetched 2026-11-01 (title 'European AI Office'). Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "eurlex-index",
@@ -249,7 +261,8 @@
       "notes": "Automated requests to eur-lex.europa.eu returned an empty HTTP 202 challenge during the build; open it in a browser. Machine retrieval works through publications.europa.eu/resource/celex/<CELEX>.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Not fetched successfully by the build session (HTTP 202, empty body).",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "edpb-index",
@@ -264,7 +277,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Home page fetched 2026-11-01. Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "edpb-opinion-28-2024",
@@ -282,7 +296,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and month (December 2024) from the EDPB page fetched 2026-11-01. Content not reviewed in this project.",
       "verifiedProvisions": [{ "provision": "GDPR Art. 64(2)", "status": "UNVERIFIED", "note": "Only the title and month were verified; the content of the opinion was not reviewed." }],
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "nist-ai-rmf-1-0",
@@ -302,7 +317,8 @@
         { "provision": "Part 1 §3", "status": "VERIFIED", "note": "The listed trustworthiness characteristics." },
         { "provision": "Part 2", "status": "VERIFIED", "note": "The four Core functions (GOVERN, MAP, MEASURE, MANAGE) and that GOVERN applies across all stages; nothing else in Part 2." }
       ],
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "pdf", "licence": "open"}
     },
     {
       "id": "nist-ai-600-1",
@@ -318,7 +334,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope: title and date (July 2024) from the PDF fetched 2026-11-01. Content not reviewed.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "pdf", "licence": "open"}
     },
     {
       "id": "nist-ai-rmf-index",
@@ -333,7 +350,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Page fetched 2026-11-01. Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "us-eo-14179",
@@ -350,7 +368,8 @@
       "notes": "Classified as 'binding_legislation' only in the sense of a binding executive instrument; it does not regulate private parties directly.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Federal Register page fetched 2026-11-01: title, date of order (January 23, 2025), publication 01/31/2025, citation 90 FR 8741, document 2025-02172; text directs identification of actions taken pursuant to EO 14110 that are inconsistent with the order's policy.",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "federal-register", "target": "2025-02172", "licence": "open"}
     },
     {
       "id": "us-eo-14110",
@@ -367,7 +386,8 @@
       "notes": "Of historical interest for comparative study. EO 14179 (verified) orders review of actions taken under EO 14110.",
       "verificationStatus": "REQUIRES_UPDATE",
       "verificationNotes": "Federal Register page fetched 2026-11-01 (title and date confirmed). Marked REQUIRES_UPDATE because later instruments indicate it is no longer operative; fetch and record the revoking order before relying on its status.",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "federal-register", "target": "2023-24283", "licence": "open"}
     },
     {
       "id": "us-ai-action-plan-2025",
@@ -383,7 +403,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope: title and date (July 2025) from the PDF fetched 2026-11-01. Content not reviewed.",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "pdf", "licence": "open"}
     },
     {
       "id": "us-federal-register-index",
@@ -398,7 +419,8 @@
       "notes": "The topic URL tried during the build returned HTTP 404; document pages (e.g. EO 14179) fetched normally.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Home page not fetched in this run.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "us-colorado-sb24-205",
@@ -414,7 +436,8 @@
       "notes": "Included as a state-law reference point. Its effective date has reportedly been changed by later legislation; do not rely on any date until verified.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Fetch failed on 2026-11-01 (HTTP 406).",
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "us-cfpb-ai-credit-denials",
@@ -429,7 +452,8 @@
       "notes": "Comparative reference for the credit-scoring case study. Agency guidance may have been withdrawn or changed; verify.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Fetch blocked on 2026-11-01 (HTTP 403).",
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "uk-ai-white-paper-2023",
@@ -445,7 +469,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "GOV.UK page fetched 2026-11-01: title; datePublished 2023-03-29.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "govuk-content", "target": "/government/publications/ai-regulation-a-pro-innovation-approach", "licence": "open"}
     },
     {
       "id": "uk-ai-regulation-response-2024",
@@ -461,7 +486,8 @@
       "notes": "Sets out five cross-sectoral principles for existing regulators to interpret and apply within their remits.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "GOV.UK page fetched 2026-11-01: title; datePublished 2024-02-06; the five principles (safety, security and robustness; appropriate transparency and explainability; fairness; accountability and governance; contestability and redress) and the statement that existing regulators interpret and apply them within their remits.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "govuk-content", "target": "/government/consultations/ai-regulation-a-pro-innovation-approach-policy-proposals/outcome/a-pro-innovation-approach-to-ai-regulation-government-response", "licence": "open"}
     },
     {
       "id": "uk-ai-opportunities-action-plan",
@@ -477,7 +503,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "GOV.UK page fetched 2026-11-01: title; datePublished 2025-01-13.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "govuk-content", "target": "/government/publications/ai-opportunities-action-plan", "licence": "open"}
     },
     {
       "id": "uk-ico-ai-data-protection",
@@ -492,7 +519,8 @@
       "notes": "UK data protection law has been amended since this guidance was first issued; check the current version and its review status.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Fetch blocked on 2026-11-01 (HTTP 403 bot challenge).",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "oecd-ai-principles",
@@ -508,7 +536,8 @@
       "notes": "The OECD definition of 'AI system' is closely aligned with AI Act Art. 3(1); compare the two texts word by word.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "oecd.ai page fetched 2026-11-01: adopted May 2019; updated May 2024; the definition 'An AI system is a machine-based system that, for explicit or implicit objectives, infers, from the input it receives, how to generate outputs such as predictions, content, recommendations, or decisions that can influence physical or virtual environments. Different AI systems vary in their levels of autonomy and adaptiveness after deployment.'",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "oecd-ai-observatory",
@@ -523,7 +552,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Home page fetched 2026-11-01. Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "coe-framework-convention-ai",
@@ -538,7 +568,8 @@
       "notes": "Check the Council of Europe Treaty Office chart of signatures and ratifications before stating its status for any State.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Fetch blocked on 2026-11-01 (HTTP 403 Cloudflare challenge).",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "unesco-ai-ethics-recommendation",
@@ -554,7 +585,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "UNESCO page fetched 2026-11-01: states adoption by UNESCO's 193 Member States in November 2021.",
-      "reviewIntervalMonths": 24
+      "reviewIntervalMonths": 24,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "iso-iec-42001-2023",
@@ -570,7 +602,8 @@
       "notes": "Copyrighted standard. This project records metadata only and never reproduces standard text.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403). Metadata from general knowledge; confirm on the ISO catalogue page.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "iso-iec-23894-2023",
@@ -586,7 +619,8 @@
       "notes": "Copyrighted standard. Metadata only.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403).",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "tr-resmi-gazete",
@@ -601,7 +635,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Home page fetched 2026-11-01 (title 'T.C. Resmî Gazete'). Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "tr-kvkk-index",
@@ -616,7 +651,8 @@
       "notes": "kvkk.gov.tr may return its home page for unknown URLs; always check the page title before treating a fetch as a hit.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Home page fetched 2026-11-01 (title 'KVKK | Kişisel Verileri Koruma Kurumu'). Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "tr-law-6698",
@@ -631,7 +667,8 @@
       "notes": "Check the consolidated text on mevzuat.gov.tr, including any recent amendments, before relying on article wording.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "mevzuat.gov.tr page fetched 2026-11-01 but the law text is rendered by JavaScript and was not present in the response; content not confirmed.",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "mevzuat-pdf", "target": "1.5.6698", "licence": "open"}
     },
     {
       "id": "tr-kvkk-ai-recommendations",
@@ -646,7 +683,8 @@
       "notes": "Publication date not recorded.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope: title confirmed from the PDF the page links to (fetched 2026-11-01). Date and content not reviewed.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "tr-rekabet-index",
@@ -661,7 +699,8 @@
       "notes": "",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Home page fetched 2026-11-01 (title 'Rekabet Kurumu - Anasayfa'). Used only as an index.",
-      "reviewIntervalMonths": 12
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "tr-national-ai-strategy",
@@ -676,7 +715,8 @@
       "notes": "Check whether a newer strategy or action plan has replaced the version you are reading.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Fetch failed on 2026-11-01 (connection error).",
-      "reviewIntervalMonths": 6
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "tr-ai-bill-proposal",
@@ -691,7 +731,8 @@
       "notes": "Placeholder pointer to the parliamentary record. Find the specific bill (teklif) number and its committee status on tbmm.gov.tr before citing it.",
       "verificationStatus": "UNVERIFIED",
       "verificationNotes": "Not fetched. No specific bill is identified by this record.",
-      "reviewIntervalMonths": 3
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
     },
     {
       "id": "kleinberg-2016-tradeoffs",
@@ -707,7 +748,8 @@
       "notes": "Formalises three fairness conditions for probabilistic classification and proves that, except in highly constrained special cases, no method satisfies all three simultaneously.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "arXiv abstract page fetched 2026-11-01: title, authors, submission date 2016-09-19, and the abstract statement summarised in the notes.",
-      "reviewIntervalMonths": 60
+      "reviewIntervalMonths": 60,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "chouldechova-2017-disparate-impact",
@@ -723,7 +765,8 @@
       "notes": "Shows that several fairness criteria applied to recidivism prediction instruments cannot all be satisfied simultaneously when prevalence differs across groups.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "arXiv abstract page fetched 2026-11-01: title, author, date, and the abstract statement summarised in the notes.",
-      "reviewIntervalMonths": 60
+      "reviewIntervalMonths": 60,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "vaswani-2017-attention",
@@ -739,7 +782,8 @@
       "notes": "Introduces the Transformer architecture, based solely on attention mechanisms, dispensing with recurrence and convolutions.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "arXiv abstract page fetched 2026-11-01: title, first authors, date, abstract statement summarised in the notes.",
-      "reviewIntervalMonths": 60
+      "reviewIntervalMonths": 60,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     },
     {
       "id": "lewis-2020-rag",
@@ -755,7 +799,8 @@
       "notes": "Combines a pre-trained language model with access to an explicit non-parametric memory (retrieval) to address limits on accessing and updating knowledge stored in parameters and on providing provenance.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "arXiv abstract page fetched 2026-11-01: title, first authors, date, and the abstract's framing summarised in the notes.",
-      "reviewIntervalMonths": 60
+      "reviewIntervalMonths": 60,
+      "fetch": {"recipe": "html", "licence": "metadata-only"}
     }
   ]
 }
