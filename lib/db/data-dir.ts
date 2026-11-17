@@ -17,8 +17,9 @@
  * silently replaces the one the user has been working in.
  *
  * Source-refresh run reports go to <data>/reports/sources/ and the cache of
- * fetched text to <data>/cache/ (data/local/ while the repository folder is
- * in use, which git ignores).
+ * fetched text to <data>/cache/; while the repository folder is in use they go
+ * to the app-data directory instead, so fetched text is never written inside
+ * the checkout.
  *
  * <app-data> is ~/Library/Application Support/ai-governance-lab on macOS and
  * $XDG_DATA_HOME/ai-governance-lab (default ~/.local/share) elsewhere, so the
@@ -124,9 +125,8 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
     mattersDir: env.AIGL_MATTERS_DIR ? path.resolve(cwd, env.AIGL_MATTERS_DIR) : path.join(path.dirname(dbPath), "matters"),
     backupsDir: base ? path.join(base, "backups") : path.join(cwd, "backups"),
     reportsDir: base ? path.join(base, "reports") : path.join(cwd, "progress", "learning-journal"),
-    // While the repository folder is in use these stay in its git-ignored data/local/.
-    sourceReportsDir: base ? path.join(base, "reports", "sources") : path.join(path.dirname(legacyDbPath), "reports", "sources"),
-    cacheDir: base ? path.join(base, "cache") : path.join(path.dirname(legacyDbPath), "cache"),
+    sourceReportsDir: path.join(base ?? appDataDir, "reports", "sources"),
+    cacheDir: path.join(base ?? appDataDir, "cache"),
     source,
     appDataDir,
     legacyDbPath,
