@@ -30,12 +30,14 @@ async function recordVerification(page: Page, f: { scope: "source" | "provisions
 
 async function addObligation(page: Page, provision: string, text: string) {
   await page.goto("/compliance/systems/1?tab=obligations");
-  await page.getByLabel("Legal source").selectOption("eu-gdpr-2016-679");
-  await page.getByLabel("Provision").fill(provision);
-  await page.getByLabel("Actor").fill("controller");
-  await page.getByLabel("Obligation", { exact: true }).fill(text);
-  await page.getByLabel("Basis verification").selectOption("VERIFIED");
-  await page.getByRole("button", { name: "Add obligation" }).click();
+  // The page also holds an edit form per obligation with the same labels.
+  const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Add obligation" }) });
+  await form.getByLabel("Legal source").selectOption("eu-gdpr-2016-679");
+  await form.getByLabel("Provision").fill(provision);
+  await form.getByLabel("Actor").fill("controller");
+  await form.getByLabel("Obligation", { exact: true }).fill(text);
+  await form.getByLabel("Basis verification").selectOption("VERIFIED");
+  await form.getByRole("button", { name: "Add obligation" }).click();
 }
 
 test("library filters by sub-jurisdiction", async ({ page }) => {

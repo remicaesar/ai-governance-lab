@@ -7,6 +7,7 @@ import { changedFields, listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
 import * as c from "@/lib/services/compliance";
 import { listSources } from "@/lib/services/library";
+import { listProvisionChecks } from "@/lib/services/provisions";
 import { MatterStore } from "@/lib/services/matters";
 import { documentText } from "@/lib/reports/document";
 import { engagementReport, systemReport } from "@/lib/reports/compliance-report";
@@ -63,19 +64,24 @@ function matterWithSystem(slug: string, preparedBy = "Fictional Analyst") {
 const auditRowsFor = (db: DB, entity: string, id: number) => listAudit(db).filter((r) => r.entity === entity && r.entityId === id);
 
 describe("editing obligations", () => {
-  it("editing an obligation to VERIFIED on an UNVERIFIED source stores UNVERIFIED; a VERIFIED source keeps it", () => {
+  it("editing an obligation to VERIFIED stores UNVERIFIED unless its source and cited provision are VERIFIED", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     const ob = c.listObligations(db, sys.id)[0];
     const unverified = listSources(db).find((x) => x.verificationStatus === "UNVERIFIED")!;
-    const verified = listSources(db).find((x) => x.verificationStatus === "VERIFIED")!;
+    const verified = listSources(db).find((x) => x.verificationStatus === "VERIFIED" && listProvisionChecks(db, x.id).some((p) => p.status === "VERIFIED"))!;
+    const checked = listProvisionChecks(db, verified.id).find((p) => p.status === "VERIFIED")!.provision;
 
     const r1 = c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), sourceId: unverified.id, verificationStatus: "VERIFIED" });
     expect(r1.row.verificationStatus).toBe("UNVERIFIED");
     expect(c.getObligation(db, sys.id, ob.id)!.verificationStatus).toBe("UNVERIFIED");
 
-    const r2 = c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), sourceId: verified.id, verificationStatus: "VERIFIED" });
+    const r2 = c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), sourceId: verified.id, provision: checked, verificationStatus: "VERIFIED" });
     expect(r2.row.verificationStatus).toBe("VERIFIED");
+
+    // The edit re-applies the provision-level cap: a VERIFIED source does not cover a provision it has no check for.
+    const r2b = c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), sourceId: verified.id, provision: "Art. 9999", verificationStatus: "VERIFIED" });
+    expect(r2b.row.verificationStatus).toBe("UNVERIFIED");
 
     const r3 = c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), sourceId: "", verificationStatus: "VERIFIED" });
     expect(r3.row.verificationStatus).toBe("UNVERIFIED");
