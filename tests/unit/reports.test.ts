@@ -7,6 +7,7 @@ import { naReasonKey } from "@/lib/assessment/classification";
 import { openDatabase, type DB } from "@/lib/db/open";
 import * as c from "@/lib/services/compliance";
 import { MatterStore } from "@/lib/services/matters";
+import { setVerification } from "@/lib/services/library";
 import { CONFIDENTIALITY_LEGEND, documentText } from "@/lib/reports/document";
 import { engagementReport, systemReport } from "@/lib/reports/compliance-report";
 import { renderMarkdown } from "@/lib/reports/render-markdown";
@@ -114,6 +115,17 @@ describe("per-system report", () => {
     expect(md).toMatch(/is fictional and used for teaching/);
     expect(md).toMatch(/not an audit opinion, a certification or a statement that the organisation is compliant/);
     expect(md).not.toContain(CONFIDENTIALITY_LEGEND);
+  });
+
+  it("a downgraded source's cited provisions name the source status, not a missing provision check", () => {
+    const study = openDatabase(":memory:");
+    const sys = c.getExampleSystem(study, "fintech-credit-scoring")!;
+    setVerification(study, "eu-gdpr-2016-679", { verificationStatus: "REQUIRES_UPDATE", verificationNotes: "Fictional test: amendment reported.", verifiedBy: "Reviewer" });
+    const md = renderMarkdown(systemReport(study, sys.id)!);
+    const line = md.split("\n").find((l) => l.includes("Cited provision status") && l.includes("Art. 22(1)"));
+    expect(line).toBeDefined();
+    expect(line).toMatch(/REQUIRES_UPDATE \(source REQUIRES_UPDATE\)/);
+    expect(line).not.toContain("no provision check recorded");
   });
 });
 

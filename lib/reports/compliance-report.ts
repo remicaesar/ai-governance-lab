@@ -201,7 +201,7 @@ export function systemReportBody(d: SystemReportData): Block[] {
       t: "kv",
       rows: [
         ["Legal source", src ? `${src.title} — source ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
-        ["Cited provision status", o.basis.refs.length ? o.basis.refs.map((r) => `${r.ref}: ${r.status}${r.checkedAs && r.checkedAs !== r.ref ? ` (checked as ${r.checkedAs})` : r.checkedAs ? "" : " (no provision check recorded)"}`).join("; ") : "none"],
+        ["Cited provision status", o.basis.refs.length ? o.basis.refs.map((r) => `${r.ref}: ${r.status}${r.checkedAs && r.checkedAs !== r.ref ? ` (checked as ${r.checkedAs})` : r.checkedAs ? "" : src && src.verificationStatus !== "VERIFIED" ? ` (source ${src.verificationStatus})` : " (no provision check recorded)"}`).join("; ") : "none"],
         ["Provision", o.provision],
         ["Obligation", o.obligation],
         ["Actor", o.actor],
