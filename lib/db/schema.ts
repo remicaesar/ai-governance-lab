@@ -100,7 +100,11 @@ export const sourceProvisions = sqliteTable(
     note: text("note").notNull().default(""),
     verifiedBy: text("verified_by"),
     verifiedDate: text("verified_date"),
-    /** SHA-256 of the normalised provision text at the check (filled by the source refresh, when available). */
+    /**
+     * Unused: the source refresh no longer writes it, and the change baseline
+     * comes from `source_verifications` and `source_checks` (lib/sources/freshness.ts).
+     * Kept to avoid a migration; existing values are ignored.
+     */
     excerptHash: text("excerpt_hash"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
