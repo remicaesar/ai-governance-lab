@@ -20,8 +20,7 @@ import { RULESET_VERSION, US_RULESET_VERSION, type ScreeningAnswers, type Screen
 import { CATALOGUE, CATALOGUE_VERSION, KEY_DATES_VERSION, type CatalogueCondition, type CatalogueEntry } from "@/lib/content/frameworks";
 import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
-import { provisionBasis, provisionRefs } from "@/lib/services/provisions";
-import { covers } from "@/lib/sources/provisions";
+import { provisionBasis } from "@/lib/services/provisions";
 
 export type ProposalDecisionRow = typeof s.obligationProposals.$inferSelect;
 
@@ -57,7 +56,7 @@ export function conditionHolds(cond: CatalogueCondition, r: ScreeningResult, ans
     case "provider_or_deployer":
       return r.roles.provider === "indicated" || r.roles.deployer === "indicated";
     case "annex_iii_area_5":
-      return answers["hr_annex_iii_area"] === "5";
+      return answers["hr_annex_iii_area"] === "5" && yes(answers, "hr_annex_iii_listed") && !(answers["hr_profiling"] === "no" && yes(answers, "hr_derogation"));
     case "interacts_with_people":
       return yes(answers, "t_interacts");
     case "generates_synthetic_content":
@@ -100,8 +99,6 @@ export type Proposal = {
   scope: c.RecordScope;
   deadlineKey: string | null;
   because: string[];
-  /** Live obligations already recorded in scope that cite the same source and an overlapping provision (a hint, not a match). */
-  alreadyRecorded: c.ObligationRow[];
 };
 
 export type DecidedProposal = ProposalDecisionRow & { entry: CatalogueEntry | null; obligationLive: boolean };
@@ -128,13 +125,6 @@ export function listDecisions(db: DB, systemId: number): ProposalDecisionRow[] {
   return [...own, ...org].sort((a, b) => b.id - a.id);
 }
 
-/** Same source, and one of the two provisions falls under the other ("Art. 26(1)" and "Art. 26(1)-(2)", or "Art. 26"). */
-function overlaps(o: c.ObligationRow, entry: CatalogueEntry): boolean {
-  if (o.sourceId !== entry.sourceId) return false;
-  const mine = provisionRefs(entry.provision);
-  return provisionRefs(o.provision).some((r) => mine.some((m) => covers(m, r) || covers(r, m)));
-}
-
 /** The proposals for one system from its latest screening, and the decisions already taken. */
 export function systemProposals(db: DB, systemId: number, catalogue: readonly CatalogueEntry[] = CATALOGUE): SystemProposals {
   const sys = c.getSystem(db, systemId);
@@ -145,7 +135,6 @@ export function systemProposals(db: DB, systemId: number, catalogue: readonly Ca
   const decided: DecidedProposal[] = decisions.map((d) => ({ ...d, entry: catalogue.find((e) => e.id === d.entryId) ?? null, obligationLive: d.obligationId !== null && live.has(d.obligationId) }));
   const decidedKey = new Set(decisions.map((d) => `${d.systemId ?? "org"}::${d.entryId}`));
   const r = screening.result;
-  const applicable = c.listApplicableObligations(db, systemId);
   const pending: Proposal[] = [];
   for (const entry of catalogue) {
     if (!entry.when.every((cond) => conditionHolds(cond, r, screening.answers))) continue;
@@ -156,7 +145,6 @@ export function systemProposals(db: DB, systemId: number, catalogue: readonly Ca
       scope,
       deadlineKey: entryDeadlineKey(entry, r),
       because: entry.when.map((cond) => CONDITION_LABELS[cond]),
-      alreadyRecorded: applicable.filter((o) => (o.systemId === null) === (scope.systemId === null) && overlaps(o, entry)),
     });
   }
   return { screening, rescreen: rescreenReasons(screening), pending, decided };
@@ -231,18 +219,3 @@ export function rejectProposal(db: DB, systemId: number, entryId: string, reason
   });
 }
 
-/**
- * Reopens a decision so the entry is proposed again: a rejection, or an
- * acceptance whose obligation has since been deleted. The audit trail keeps
- * the decision removed.
- */
-export function reopenProposal(db: DB, systemId: number, decisionId: number): void {
-  const d = systemProposals(db, systemId).decided.find((x) => x.id === decisionId);
-  if (!d) throw new Error("Unknown decision for this system.");
-  if (d.decision === "accepted" && d.obligationLive) throw new Error("The accepted obligation is still recorded; delete it first if the proposal should be decided again.");
-  inTransaction(db, (tx) => {
-    const before = tx.select().from(s.obligationProposals).where(eq(s.obligationProposals.id, d.id)).get() ?? null;
-    tx.delete(s.obligationProposals).where(eq(s.obligationProposals.id, d.id)).run();
-    recordAudit(tx, "obligation_proposal", d.id, "delete", before, null);
-  });
-}

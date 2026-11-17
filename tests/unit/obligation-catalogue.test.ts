@@ -110,6 +110,21 @@ describe("obligation proposals from a screening", () => {
     expect(p).not.toContain("aia-27-1");
   });
 
+  it("does not propose Art. 27 when high risk rests on Annex I alone, or the Art. 6(3) derogation takes area 5 out", () => {
+    const notListed = system(db);
+    c.saveClassification(db, notListed.id, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes", hr_annex_iii_listed: "no" }, "");
+    const a = cat.systemProposals(db, notListed.id);
+    expect(a.screening!.result.highRisk.status).toBe("indicated");
+    expect(ids(a)).toContain("aia-26-1");
+    expect(ids(a)).not.toContain("aia-27-1");
+    const derogated = system(db, "CATALOGUE-TEST derogated scoring (fictional)");
+    c.saveClassification(db, derogated.id, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes", hr_profiling: "no", hr_derogation: "yes" }, "");
+    const b = cat.systemProposals(db, derogated.id);
+    expect(b.screening!.result.highRisk.status).toBe("indicated");
+    expect(ids(b)).toContain("aia-26-1");
+    expect(ids(b)).not.toContain("aia-27-1");
+  });
+
   it("ties high-risk deadlines to the Annex I date on the Annex I route", () => {
     const sys = system(db);
     c.saveClassification(db, sys.id, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes" }, "");
@@ -172,14 +187,6 @@ describe("obligation proposals from a screening", () => {
     expect(md).toContain("Obligation catalogue: considered, not applied");
     expect(md).toContain("REJECT-REASON the deployer is not within Annex III point 5(b) or (c)");
     expect(md).toMatch(/Proposed by the screening and not yet decided: .*Use in accordance with the instructions for use \(Art\. 26\(1\)\)/);
-    // Reopening proposes it again; an accepted obligation still recorded cannot be reopened.
-    cat.reopenProposal(db, sys.id, p.decided[0].id);
-    expect(ids(cat.systemProposals(db, sys.id))).toContain("aia-27-1");
-    const { decision, obligation } = cat.acceptProposal(db, sys.id, "aia-26-6", { obligation: "Logs", actor: "deployer" });
-    expect(() => cat.reopenProposal(db, sys.id, decision.id)).toThrow(/still recorded/);
-    c.softDeleteRecord(db, "obligation", obligation.id, "test");
-    cat.reopenProposal(db, sys.id, decision.id);
-    expect(ids(cat.systemProposals(db, sys.id))).toContain("aia-26-6");
   });
 
   it("the report prints an accepted obligation's provenance and the key date its deadline is tied to", () => {

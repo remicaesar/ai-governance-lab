@@ -6,7 +6,7 @@ vi.mock("next/cache", async () => (await import("./harness")).nextCacheMock);
 vi.mock("next/headers", async () => (await import("./harness")).nextHeadersMock);
 vi.mock("next/navigation", async () => (await import("./harness")).nextNavigationMock);
 
-import { acceptProposalAction, addObligationAction, rejectProposalAction, reopenProposalAction, updateObligationAction } from "@/app/actions/compliance";
+import { acceptProposalAction, addObligationAction, rejectProposalAction, updateObligationAction } from "@/app/actions/compliance";
 import { setMatterStatusAction } from "@/app/actions/matters";
 import { getDb } from "@/lib/db";
 import { getMatterStore } from "@/lib/db/workspace";
@@ -75,7 +75,7 @@ describe("obligation-catalogue proposal actions with real form data", () => {
     expect(c.listObligations(getDb(), sys.id)).toHaveLength(0);
   });
 
-  it("rejects with a reason, refuses a rejection without one, and reopens", async () => {
+  it("rejects with a reason and refuses a rejection without one", async () => {
     const sys = screenedSystem();
     const empty = await submit(rejectProposalAction, { ws: "study", systemId: String(sys.id), entryId: "gdpr-35", reason: "" });
     expect(empty).toMatchObject({ kind: "result", result: { ok: false } });
@@ -84,9 +84,7 @@ describe("obligation-catalogue proposal actions with real form data", () => {
     const decided = cat.systemProposals(getDb(), sys.id).decided;
     expect(decided).toHaveLength(1);
     expect(decided[0]).toMatchObject({ decision: "rejected", reason: "ACTION-REJECT DPIA already recorded" });
-    const again = await submit(reopenProposalAction, { ws: "study", systemId: String(sys.id), decisionId: String(decided[0].id) });
-    expect(again).toMatchObject({ kind: "result", result: { ok: true } });
-    expect(cat.systemProposals(getDb(), sys.id).pending.map((p) => p.entry.id)).toContain("gdpr-35");
+    expect(cat.systemProposals(getDb(), sys.id).pending.map((p) => p.entry.id)).not.toContain("gdpr-35");
   });
 
   it("the add and edit obligation forms tie a deadline to a key date", async () => {

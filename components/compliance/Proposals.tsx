@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { DeadlineFields } from "@/components/compliance/RecordForms";
-import { acceptProposalAction, rejectProposalAction, reopenProposalAction } from "@/app/actions/compliance";
+import { acceptProposalAction, rejectProposalAction } from "@/app/actions/compliance";
 
 /** The re-screen flag: shown when the latest screening was saved under an older ruleset or older key dates. */
 export function RescreenFlag({ reasons, wizardHref }: { reasons: string[]; wizardHref: string | null }) {
@@ -93,11 +93,6 @@ export function ProposalsPanel({
                   <div className="mt-1 text-xs">Proposed because: {p.because.join("; ")}.</div>
                   <div className="mt-1 text-xs">Deadline: {kd ? keyDateLabel(kd) : "none tied to a key date"}.</div>
                   {p.scope.systemId === null ? <div className="mt-1 text-xs text-muted">Accepting records it once for the organisation; it then applies to every system of the organisation.</div> : null}
-                  {p.alreadyRecorded.length ? (
-                    <div className="mt-1 text-xs text-warn" data-testid={`proposal-overlap-${e.id}`}>
-                      Possibly recorded already: {p.alreadyRecorded.map((o) => `${o.provision} — ${o.obligation.slice(0, 80)}`).join("; ")}. Reject it with that reason if so.
-                    </div>
-                  ) : null}
                   {readOnly ? (
                     <p className="mt-2">{e.obligation}</p>
                   ) : (
@@ -168,7 +163,6 @@ export function ProposalsPanel({
                   <th>Decision</th>
                   <th>Reason or obligation</th>
                   <th>Decided</th>
-                  <th />
                 </tr>
               </thead>
               <tbody>
@@ -182,16 +176,6 @@ export function ProposalsPanel({
                     <td className="text-xs">{d.decision === "rejected" ? d.reason : d.obligationLive ? "Obligation recorded (see the matrix below)." : "The obligation has since been deleted."}</td>
                     <td className="text-xs whitespace-nowrap">
                       {d.createdAt.slice(0, 10)} · {d.decidedBy}
-                    </td>
-                    <td>
-                      {readOnly || (d.decision === "accepted" && d.obligationLive) ? null : (
-                        <ActionForm action={reopenProposalAction}>
-                          {W}
-                          <input type="hidden" name="systemId" value={systemId} />
-                          <input type="hidden" name="decisionId" value={d.id} />
-                          <button className="btn py-0.5 text-xs" type="submit">Reopen</button>
-                        </ActionForm>
-                      )}
                     </td>
                   </tr>
                 ))}

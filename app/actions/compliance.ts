@@ -332,16 +332,3 @@ export async function rejectProposalAction(_prev: ActionResult | null, fd: FormD
     return { ok: false, message: errorMessage(e) };
   }
 }
-
-/** Reopens a decision so the entry is proposed again (form fields: ws, systemId, decisionId). */
-export async function reopenProposalAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
-  try {
-    const ws = workspaceFromForm(fd);
-    cat.reopenProposal(ws.db, Number(str(fd, "systemId")), Number(str(fd, "decisionId")));
-    revalidatePath("/compliance", "layout");
-    revalidatePath("/matters", "layout");
-    return { ok: true, message: "Decision reopened; the entry is proposed again." };
-  } catch (e) {
-    return { ok: false, message: errorMessage(e) };
-  }
-}

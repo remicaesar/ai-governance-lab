@@ -520,7 +520,6 @@ export const obligations = sqliteTable("obligations", {
  * "considered, not applied"). Undecided proposals are not stored; they are
  * derived from the latest screening. A system entry's decision belongs to the
  * system; an organisation-level entry's (system_id null) to the organisation.
- * Reopening a decision removes the row (the audit trail keeps it).
  */
 export const obligationProposals = sqliteTable(
   "obligation_proposals",
