@@ -24,8 +24,13 @@
     "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts"
   },
   "dependencies": {
+    "@visx/axis": "4.0.0",
+    "@visx/grid": "4.0.0",
     "@visx/group": "4.0.0",
+    "@visx/responsive": "4.0.0",
     "@visx/scale": "4.0.0",
+    "@visx/shape": "4.0.0",
+    "@visx/text": "4.0.0",
     "better-sqlite3": "^13.0.3",
     "docx": "9.11.0",
     "drizzle-orm": "^0.45.4",

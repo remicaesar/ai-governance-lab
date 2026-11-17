@@ -26,11 +26,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="flex min-h-screen">
           <Sidebar />
-          <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10">
+          <div className="min-w-0 flex-1">
             <MobileNav />
-            <ActiveMatterBanner />
-            {children}
-          </main>
+            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 md:px-8 md:pt-8 xl:px-10">
+              <ActiveMatterBanner />
+              {children}
+            </main>
+          </div>
         </div>
       </body>
     </html>
