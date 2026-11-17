@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getAllLessons, getProgram, getQuiz, getTracks, lessonSourceIds } from "@/lib/content/curriculum";
-import { getCase } from "@/lib/content/cases";
+import { listCases } from "@/lib/content/cases";
 import sourcesFile from "@/data/seed/sources.json";
 import comparison from "@/data/jurisdictions/comparison.json";
 import developments from "@/data/seed/developments.json";
-import caseFile from "@/data/case-studies/fintech-credit-scoring/case.json";
 import structure from "@/data/frameworks/eu-ai-act-structure.json";
 import { loadReferenceSeed, seedProvisionChecks } from "@/lib/services/reference-data";
 import { parseProvisions } from "@/lib/sources/provisions";
@@ -39,10 +38,10 @@ describe("curriculum content integrity", () => {
     for (const l of getAllLessons()) lessonSourceIds(l).forEach((id) => referenced.add(id));
     for (const w of getProgram().weeks) w.readings.forEach((r) => referenced.add(r.sourceId));
     for (const l of getAllLessons()) getQuiz(l.quizId!)!.questions.forEach((q) => q.sourceRef && referenced.add(q.sourceRef.sourceId));
-    getCase("fintech-credit-scoring")!.exercises.forEach((e) => e.sourceIds.forEach((id) => referenced.add(id)));
+    for (const c of listCases()) c.exercises.forEach((e) => e.sourceIds.forEach((id) => referenced.add(id)));
     comparison.entries.forEach((e) => e.sourceIds.forEach((id) => referenced.add(id)));
     developments.developments.forEach((d) => referenced.add(d.sourceId));
-    caseFile.obligations.forEach((o) => referenced.add(o.sourceId));
+    for (const c of listCases()) c.pack.obligations.forEach((o) => referenced.add(o.sourceId));
     const missing = [...referenced].filter((id) => !sourceIds.has(id));
     expect(missing).toEqual([]);
   });

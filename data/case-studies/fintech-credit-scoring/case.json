@@ -1,33 +1,92 @@
 {
-  "seedVersion": 1,
-  "exampleKey": "fintech-credit-scoring",
+  "rev": 2,
   "organization": {
     "name": "Quillmere Credit B.V. (fictional)",
     "description": "Fictional consumer lender established in the Netherlands, lending to consumers in NL, BE and DE and licensing its score to two retail partners. Teaching scenario only.",
     "jurisdiction": "EU",
     "sector": "Consumer credit"
   },
-  "system": {
-    "name": "QPD Engine (fictional)",
-    "businessPurpose": "Estimate 12-month probability of default for consumer loan applicants and support approve / decline / pricing decisions.",
-    "jurisdiction": "EU (NL, BE, DE)",
-    "modelType": "Gradient-boosted decision trees; third-party transaction categoriser; vendor general-purpose model behind a chat assistant",
-    "provider": "Developed in-house by Quillmere; categoriser and chat model from vendors",
-    "intendedUsers": "Quillmere underwriters; two retail partners via API",
-    "dataCategories": "Application data, credit-bureau data, categorised open-banking transactions, device/session metadata, postcode-level aggregates",
-    "deploymentContext": "Online consumer credit applications (app, web, partner checkout)",
-    "decisionRole": "Automatic approval below 4% PD and automatic decline above 18% PD; underwriter review in between; pricing by PD band",
-    "humanOversight": "Six underwriters review the middle band (median 3 minutes); overrides logged but not analysed; automatic declines not reviewed",
-    "lifecycleStage": "in_production",
-    "responsibleOwner": "Head of Credit Risk (fictional role)",
-    "documentation": "Model card (2024, outdated); quarterly retraining notes; no instructions for use for partners"
-  },
-  "impactAssessment": {
-    "intendedPurpose": "Support creditworthiness assessment and pricing for unsecured consumer loans (EUR 500 - 15,000).",
-    "affectedPersons": "Loan applicants in NL, BE and DE, including thin-file applicants (young adults, recent migrants); partner customers at checkout.",
-    "riskOwners": "",
-    "reviewStatus": "draft"
-  },
+  "systems": [
+    {
+      "key": "qpd-engine",
+      "name": "QPD Engine (fictional)",
+      "businessPurpose": "Estimate 12-month probability of default for consumer loan applicants and support approve / decline / pricing decisions.",
+      "jurisdiction": "EU (NL, BE, DE)",
+      "modelType": "Gradient-boosted decision trees; third-party transaction categoriser; vendor general-purpose model behind a chat assistant",
+      "provider": "Developed in-house by Quillmere; categoriser and chat model from vendors",
+      "intendedUsers": "Quillmere underwriters; two retail partners via API",
+      "dataCategories": "Application data, credit-bureau data, categorised open-banking transactions, device/session metadata, postcode-level aggregates",
+      "deploymentContext": "Online consumer credit applications (app, web, partner checkout)",
+      "decisionRole": "Automatic approval below 4% PD and automatic decline above 18% PD; underwriter review in between; pricing by PD band",
+      "humanOversight": "Six underwriters review the middle band (median 3 minutes); overrides logged but not analysed; automatic declines not reviewed",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "Head of Credit Risk (fictional role)",
+      "documentation": "Model card (2024, outdated); quarterly retraining notes; no instructions for use for partners",
+      "impactAssessment": {
+        "intendedPurpose": "Support creditworthiness assessment and pricing for unsecured consumer loans (EUR 500 - 15,000).",
+        "affectedPersons": "Loan applicants in NL, BE and DE, including thin-file applicants (young adults, recent migrants); partner customers at checkout.",
+        "riskOwners": "",
+        "reviewStatus": "draft"
+      }
+    },
+    {
+      "key": "fraud-screen",
+      "sinceRev": 2,
+      "name": "QFS Fraud Screen (fictional)",
+      "businessPurpose": "Flag suspected application fraud (identity theft, synthetic identities, mule accounts) before credit scoring; flagged applications are declined automatically.",
+      "jurisdiction": "EU (NL, BE, DE)",
+      "modelType": "Vendor-supplied anomaly and identity-risk model (model family not disclosed by the vendor)",
+      "provider": "Third-party fraud-analytics vendor (fictional, not named in the file); configured and operated by Quillmere",
+      "intendedUsers": "Quillmere fraud operations team",
+      "dataCategories": "Application data, device fingerprint and session metadata, IP geolocation, consortium fraud signals supplied by the vendor",
+      "deploymentContext": "Runs on every online application before QPD Engine scores it",
+      "decisionRole": "Applications above the vendor's fraud threshold are declined automatically, with the same 'did not meet our lending criteria' email as credit declines",
+      "humanOversight": "None for automatic declines; fraud operations review a weekly sample of 20 flags for vendor tuning only",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "Head of Fraud Operations (fictional role)",
+      "documentation": "Vendor data sheet (marketing level); no instructions for use; threshold set at onboarding in 2023 and not revisited",
+      "euNexus": "yes",
+      "euNexusBasis": "Used by an EU-established lender on EU applicants."
+    },
+    {
+      "key": "help-assistant",
+      "sinceRev": 2,
+      "name": "Quillmere Help Assistant (fictional)",
+      "businessPurpose": "Answer applicants' questions on the website about products, the application process and, since 2026, why an application was declined.",
+      "jurisdiction": "EU (NL, BE, DE)",
+      "modelType": "General-purpose large language model accessed through a vendor API, with retrieval over Quillmere's FAQ and the applicant's decision record",
+      "provider": "Built and branded by Quillmere on a vendor's general-purpose model",
+      "intendedUsers": "Loan applicants and customers (members of the public)",
+      "dataCategories": "Chat transcripts; the applicant's application status, PD band and top-5 reason codes retrieved at run time",
+      "deploymentContext": "Website chat widget labelled 'Quillmere Help'",
+      "decisionRole": "Explains decisions; takes no credit decisions; can open a complaint ticket",
+      "humanOversight": "Transcripts reviewed only after a complaint",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "Head of Product (fictional role)",
+      "documentation": "Prompt and retrieval configuration in the product repository; no record of the vendor model version in use",
+      "euNexus": "yes",
+      "euNexusBasis": "Offered on Quillmere's EU website to EU applicants.",
+      "autonomyLevel": "assistive",
+      "toolsAndActions": "Reads the applicant's decision record; opens a complaint ticket in the customer-service system.",
+      "subProcessors": "General-purpose model vendor (establishment not recorded in the file)",
+      "dataRetention": "Transcripts kept 12 months by Quillmere; vendor retention not recorded",
+      "components": [
+        {
+          "name": "General-purpose language model",
+          "kind": "model",
+          "supplier": "Model vendor (not recorded)",
+          "modelVersion": "",
+          "description": "Accessed through the vendor's API; the version in use is not recorded."
+        },
+        {
+          "name": "Decision-record retrieval",
+          "kind": "tool",
+          "supplier": "Quillmere",
+          "description": "Retrieves the applicant's status, PD band and reason codes for the answer."
+        }
+      ]
+    }
+  ],
   "obligations": [
     {
       "key": "aia-classification",
@@ -185,7 +244,7 @@
       "controlOwner": "HR + Compliance",
       "implementationStatus": "in_progress",
       "deadline": "",
-      "verificationStatus": "VERIFIED",
+      "verificationStatus": "UNVERIFIED",
       "openQuestion": ""
     },
     {
@@ -236,9 +295,135 @@
     }
   ],
   "controls": [
-    { "obligationKeys": ["aia-classification", "aia-provider-role"], "description": "Documented AI Act classification decision for QPD Engine and the fraud model", "purpose": "Record role and risk-tier analysis", "owner": "Compliance", "testingMethod": "Second-line review of memo", "evidence": "", "status": "design" },
-    { "obligationKeys": ["aia-26-5"], "description": "Monthly model performance dashboard", "purpose": "Detect performance degradation", "owner": "Model Risk", "testingMethod": "Monthly sign-off", "evidence": "Dashboard export (overall approval and default rates only)", "status": "implemented" },
-    { "obligationKeys": ["aia-26-1-2"], "description": "Underwriter override logging", "purpose": "Record human interventions", "owner": "Head of Underwriting", "testingMethod": "", "evidence": "", "status": "implemented" },
-    { "obligationKeys": ["aia-4"], "description": "AI literacy training module for underwriters", "purpose": "Support AI literacy (Art. 4 as amended)", "owner": "HR", "testingMethod": "Attendance tracking", "evidence": "", "status": "design" }
+    {
+      "key": "classification-memo",
+      "obligationKeys": [
+        "aia-classification",
+        "aia-provider-role"
+      ],
+      "description": "Documented AI Act classification decision for QPD Engine and the fraud model",
+      "purpose": "Record role and risk-tier analysis",
+      "owner": "Compliance",
+      "testingMethod": "Second-line review of memo",
+      "evidence": "",
+      "status": "design"
+    },
+    {
+      "key": "performance-dashboard",
+      "obligationKeys": [
+        "aia-26-5"
+      ],
+      "description": "Monthly model performance dashboard",
+      "purpose": "Detect performance degradation",
+      "owner": "Model Risk",
+      "testingMethod": "Monthly sign-off",
+      "evidence": "Dashboard export (overall approval and default rates only)",
+      "status": "implemented"
+    },
+    {
+      "key": "override-logging",
+      "obligationKeys": [
+        "aia-26-1-2"
+      ],
+      "description": "Underwriter override logging",
+      "purpose": "Record human interventions",
+      "owner": "Head of Underwriting",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "implemented"
+    },
+    {
+      "key": "literacy-training",
+      "obligationKeys": [
+        "aia-4"
+      ],
+      "description": "AI literacy training module for underwriters",
+      "purpose": "Support AI literacy (Art. 4 as amended)",
+      "owner": "HR",
+      "testingMethod": "Attendance tracking",
+      "evidence": "",
+      "status": "design"
+    }
+  ],
+  "risks": [
+    {
+      "key": "proxy-discrimination",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "category": "discrimination",
+      "description": "Postcode-level aggregates and categorised transactions act as proxies for nationality, ethnic origin or age, so thin-file applicants (young adults, recent migrants) are declined or priced higher without a credit reason.",
+      "affectedPersons": "Thin-file applicants; applicants from postcode clusters with high migrant populations",
+      "likelihood": 4,
+      "severity": 4,
+      "owner": "",
+      "status": "open",
+      "controlKeys": []
+    },
+    {
+      "key": "inferred-special-category",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "category": "privacy",
+      "description": "Transaction categories (healthcare, donations, trade-union dues) reveal special-category data that then feeds features and the score.",
+      "affectedPersons": "All applicants who share open-banking data",
+      "status": "draft",
+      "controlKeys": []
+    },
+    {
+      "key": "segment-degradation",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "category": "reliability",
+      "description": "Performance degrades for segments the training data under-represents, unseen because monitoring is aggregate-only.",
+      "affectedPersons": "Thin-file and recently migrated applicants",
+      "likelihood": 3,
+      "severity": 3,
+      "owner": "Model Risk",
+      "status": "treated",
+      "controlKeys": [
+        "performance-dashboard"
+      ]
+    },
+    {
+      "key": "no-contest-route",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "category": "fundamental_rights",
+      "description": "Automatic declines (PD above 18%) are never reviewed by a person and applicants have no route to contest them or obtain an explanation of the logic involved.",
+      "affectedPersons": "Declined applicants",
+      "likelihood": 4,
+      "severity": 4,
+      "owner": "DPO",
+      "status": "open",
+      "controlKeys": []
+    }
+  ],
+  "evidence": [
+    {
+      "key": "dashboard-export-2026-09",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "kind": "test_result",
+      "title": "Monthly performance dashboard export, September 2026",
+      "externalRef": "Quillmere model-risk share: MRM/dashboards/2026-09 (fictional)",
+      "evidenceDate": "2026-10-06",
+      "provider": "Model Risk",
+      "description": "Overall approval and default rates only; no segment breakdown.",
+      "controlKeys": [
+        "performance-dashboard"
+      ]
+    },
+    {
+      "key": "model-card-2024",
+      "sinceRev": 2,
+      "system": "qpd-engine",
+      "kind": "document",
+      "title": "QPD Engine model card (2024)",
+      "externalRef": "Quillmere data-science wiki: QPD/model-card-2024 (fictional)",
+      "evidenceDate": "2024-03-15",
+      "provider": "Data Science",
+      "description": "Describes the 2024 model; four quarterly retrainings since are not reflected.",
+      "controlKeys": []
+    }
   ]
 }

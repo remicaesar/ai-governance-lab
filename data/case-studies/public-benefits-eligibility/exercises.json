@@ -1,0 +1,57 @@
+{
+  "caseId": "public-benefits-eligibility",
+  "exercises": [
+    {
+      "id": "fria",
+      "title": "Exercise 1 — Fundamental rights impact assessment for the Eligibility Assistant",
+      "week": 7,
+      "prompt": "Prepare the fundamental rights impact assessment that AI Act Art. 27 requires of Velderhaven for the Eligibility Assistant. In the Compliance Lab, complete the system's impact assessment so that it answers each element of Art. 27(1), score the risk register and link each risk to the controls that treat it, and correct the obligations matrix where the 2025 DPIA is claimed for the FRIA. Then write a covering note (about 1,200 words) to the department's director: what the FRIA found, how it relates to the 2025 DPIA, which facts are missing and who must supply them (the supplier, the department, national law), what must change before the system may be used after the high-risk duties apply, and which statements of the project board are wrong.",
+      "guidance": [
+        "List the Art. 27(1) elements. Which of them does a DPIA address, and which does it not?",
+        "Is Velderhaven a 'body governed by public law' within Art. 27(1)? What turns on it?",
+        "The supplier's instructions recommend reviewing automatic refusals. What follows for the deployer under Art. 26(1) when it configures the system differently?",
+        "Who can tell you whether the systems were placed on the market before the high-risk duties apply, and why does that matter for the transitional provisions?",
+        "A caseworker agreement rate of 93%: evidence of good recommendations, or of automation bias? What would tell you which?"
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744", "eu-gdpr-2016-679", "cjeu-c-634-21", "edpb-index", "coe-framework-convention-ai"],
+      "answerLabel": "Your FRIA covering note",
+      "links": [
+        { "label": "Impact assessment and risk register", "target": "impact", "system": "eligibility-assistant" },
+        { "label": "Obligations matrix (draft)", "target": "obligations", "system": "eligibility-assistant" },
+        { "label": "Gap analysis", "target": "gaps", "system": "eligibility-assistant" },
+        { "label": "System report", "target": "report", "system": "eligibility-assistant" }
+      ],
+      "rubric": [
+        { "id": "elements", "criterion": "Art. 27(1) coverage", "description": "Answers every element of Art. 27(1) from the facts, and says where the facts run out.", "maxScore": 4 },
+        { "id": "dpia", "criterion": "FRIA and DPIA", "description": "Explains accurately what the DPIA does and does not cover and corrects the records that claim otherwise.", "maxScore": 4 },
+        { "id": "rights", "criterion": "Rights analysis", "description": "Identifies the rights engaged (social assistance, non-discrimination, good administration, data protection, effective remedy) and the specific harms, including automation bias and proxies.", "maxScore": 4 },
+        { "id": "actions", "criterion": "Actions and responsibility", "description": "Allocates actions between the supplier, the department and the national legislator, with dates tied to when the duties apply.", "maxScore": 4 },
+        { "id": "framing", "criterion": "Framing", "description": "A draft for review that never states or implies compliance; text distinguished from interpretation.", "maxScore": 4 }
+      ]
+    },
+    {
+      "id": "policy-brief",
+      "title": "Exercise 2 — Policy brief on risk scoring in social security",
+      "week": 4,
+      "prompt": "Write a policy brief (about 1,500 words) for a national legislator considering rules on the use of risk scores to select benefit recipients for investigation. Set out three options: (a) prohibit the practice; (b) rely on the AI Act's high-risk regime plus GDPR; (c) authorise it in national law with specific safeguards (state which). For each option, present the strongest case for it, its costs and who bears them, its enforcement and capacity needs, and the evidence that would change your view. Use the Velderhaven Overpayment Risk Score as the running example, and recommend one option.",
+      "guidance": [
+        "What does the fairness literature in the library show about choosing between calibration and equal error rates? Which choice would a social security agency be making implicitly?",
+        "A model trained on past investigations learns where investigators looked. How would each option deal with that feedback loop?",
+        "What does the Council of Europe Framework Convention add, and what is its status for the Member State?",
+        "State the strongest version of the argument for the option you reject."
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "coe-framework-convention-ai", "oecd-ai-principles", "kleinberg-2016-tradeoffs", "chouldechova-2017-disparate-impact"],
+      "answerLabel": "Your policy brief",
+      "links": [
+        { "label": "Overpayment Risk Score record", "target": "inventory", "system": "overpayment-score" },
+        { "label": "Its risk register", "target": "impact", "system": "overpayment-score" }
+      ],
+      "rubric": [
+        { "id": "options", "criterion": "Options analysis", "description": "Each option is stated precisely, with its strongest case, its costs and who bears them.", "maxScore": 4 },
+        { "id": "evidence", "criterion": "Use of evidence", "description": "Uses the technical literature accurately (feedback loops, fairness trade-offs) and states what evidence would change the recommendation.", "maxScore": 4 },
+        { "id": "institutions", "criterion": "Institutional design", "description": "Addresses enforcement, oversight capacity and the interaction with the AI Act and data protection law.", "maxScore": 4 },
+        { "id": "recommendation", "criterion": "Recommendation", "description": "A clear, reasoned recommendation that engages with the strongest counter-argument.", "maxScore": 4 }
+      ]
+    }
+  ]
+}

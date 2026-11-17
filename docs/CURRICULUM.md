@@ -33,7 +33,7 @@ Weeks 2–8 deliberately contain no pre-written deep content: lessons will be wr
 
 ## Connection to the Compliance Lab
 
-The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. Weeks 2, 6 and 7 reuse the same case (classification, controls and gap analysis, impact assessment and audit report).
+The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. The assignments of Weeks 2, 5, 6 and 7 are Quillmere exercises too (role and classification memo, framework-to-law crosswalk, gap analysis and remediation plan, draft audit report); each week's `assignment.exerciseRef` links to its exercise on `/compliance/cases/fintech-credit-scoring`. The other case packs (employment screening, agentic payments assistant, public-sector benefits) add exercises for Weeks 2, 3, 4, 6 and 7; they are listed on `/compliance/cases`.
 
 ## Adding content
 

@@ -1,4 +1,4 @@
-import { getCaseExercise } from "@/lib/content/cases";
+import { caseHref, getCase, getCaseExercise } from "@/lib/content/cases";
 import { getLesson } from "@/lib/content/curriculum";
 
 /** Resolves the prompt, rubric and sources behind a written-work record. */
@@ -6,8 +6,8 @@ export function workContext(w: { contextType: string; contextId: string; exercis
   if (w.contextType === "case_study") {
     const ex = getCaseExercise(w.contextId, w.exerciseId);
     return {
-      label: `Case study: ${w.contextId}`,
-      href: `/compliance/case-study#${w.exerciseId}`,
+      label: `Case study: ${getCase(w.contextId)?.title ?? w.contextId}`,
+      href: caseHref(w.contextId, w.exerciseId),
       prompt: ex?.prompt,
       rubric: ex?.rubric ?? [],
       sourceIds: ex?.sourceIds ?? [],

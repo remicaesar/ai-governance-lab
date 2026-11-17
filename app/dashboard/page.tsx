@@ -155,7 +155,7 @@ export default function DashboardPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Recent written work" actions={<Link href="/portfolio" className="link text-sm">Portfolio →</Link>}>
           {d.recentWork.length === 0 ? (
-            <p className="text-sm text-muted">Nothing saved yet. Start with the <Link className="link" href="/compliance/case-study">fintech case exercise</Link>.</p>
+            <p className="text-sm text-muted">Nothing saved yet. Start with the <Link className="link" href="/compliance/cases/fintech-credit-scoring">fintech case exercise</Link>.</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {d.recentWork.map((w) => (

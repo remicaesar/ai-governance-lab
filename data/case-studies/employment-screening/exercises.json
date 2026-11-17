@@ -1,0 +1,51 @@
+{
+  "caseId": "employment-screening",
+  "exercises": [
+    {
+      "id": "screening-memo",
+      "title": "Exercise 1 — Prohibition, classification and roles memo",
+      "week": 2,
+      "prompt": "Write a memo (about 1,200 words) to Corvane's board on its two systems. For each of the six statements in the Head of Legal Operations' note, say whether it is correct, incorrect or undetermined on the facts and why, with pinpoint citations. Your memo must (1) screen Interview Insight against the Art. 5 prohibitions before anything else; (2) classify Rank under Art. 6(2) and Annex III, dealing with the Art. 6(3) derogation; (3) assign the roles of Corvane, the client employers and the interview vendor; (4) say which duties already apply and which apply from the deferred date. Run the Risk Assessment Wizard on both systems and save the screenings with your assumptions in the analyst notes. List the facts you would request first.",
+      "guidance": [
+        "Read the definition of an emotion recognition system in Art. 3 next to Art. 5(1)(f). Is 'enthusiasm' an emotion or an intention, and does it matter?",
+        "Do candidates in a recruitment process fall within the 'workplace' area of Art. 5(1)(f)? What do the Commission's guidelines on prohibited practices say, and what is their legal status?",
+        "Corvane is not the employer. Does that change whether it is a deployer of Rank, and who owes the Art. 26(7) information duty?",
+        "Which provisions of the AI Act already apply today, whatever happens to the high-risk timetable?",
+        "Is consent in a job application 'freely given'? Which Art. 22(2) basis is left?"
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744", "ec-guidelines-prohibited-practices", "ec-guidelines-ai-system-definition", "eu-gdpr-2016-679", "cjeu-c-634-21"],
+      "answerLabel": "Your memo to the board",
+      "links": [
+        { "label": "Screen Corvane Rank in the wizard", "target": "wizard", "system": "rank" },
+        { "label": "Screen Interview Insight in the wizard", "target": "wizard", "system": "interview-insight" },
+        { "label": "Obligations matrix (draft)", "target": "obligations", "system": "rank" }
+      ],
+      "rubric": [
+        { "id": "prohibition", "criterion": "Prohibition screen", "description": "Analyses Art. 5(1)(f) with the Art. 3 definitions and the guidelines, reaches a calibrated view on Interview Insight and says what facts would settle it.", "maxScore": 4 },
+        { "id": "classification", "criterion": "High-risk classification", "description": "Classifies Rank under Annex III point 4(a) and handles Art. 6(3) and the profiling carve-out precisely.", "maxScore": 4 },
+        { "id": "roles", "criterion": "Roles", "description": "Assigns provider and deployer roles to Corvane, the clients and the vendor, and allocates the Art. 26 duties, including Art. 26(7), with reasons.", "maxScore": 4 },
+        { "id": "timing", "criterion": "Timing and data protection", "description": "Separates duties that already apply (Art. 4, Art. 5, the GDPR) from deferred ones, and analyses Art. 22 and consent correctly.", "maxScore": 4 },
+        { "id": "communication", "criterion": "Board communication", "description": "Clear conclusions and next steps for a board; distinguishes text from interpretation.", "maxScore": 4 }
+      ]
+    },
+    {
+      "id": "us-comparative",
+      "title": "Exercise 2 — EU and US comparison for the screening tools",
+      "week": 3,
+      "prompt": "Compare how the EU and the two US jurisdictions in this case regulate Corvane's tools. First find the official text of the US pointers in section 5 of the scenario, add each one to the library as UNVERIFIED with an honest note, and verify the specific provisions you rely on. Then write a comparative note (about 1,500 words) covering scope (which tools and which actors are caught), the duties (audits, notices, consent, impact assessment, human review), enforcement, and timing. Say clearly where a US requirement has no EU equivalent and the other way round, and mark every statement you could not verify against primary text.",
+      "guidance": [
+        "Who owes the duty in each regime: the developer, the employer, or the employment agency?",
+        "Is a bias audit the same thing as the AI Act's risk management and data governance duties? What does each one test, and who sees the result?",
+        "A source you have only heard of is not a source. What is the status of every instrument you cite on the date you write?"
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-gdpr-2016-679", "us-eo-14179", "us-ai-action-plan-2025", "nist-ai-rmf-1-0"],
+      "answerLabel": "Your comparative note",
+      "links": [{ "label": "Corvane organisation page", "target": "organization" }],
+      "rubric": [
+        { "id": "sources", "criterion": "Source discipline", "description": "Every US instrument is located in its official text, recorded in the library as UNVERIFIED and verified at provision level before it is relied on.", "maxScore": 4 },
+        { "id": "comparison", "criterion": "Comparative analysis", "description": "Compares scope, duty holders, duties, enforcement and timing accurately and symmetrically.", "maxScore": 4 },
+        { "id": "method", "criterion": "Method", "description": "Separates law, guidance and interpretation; states the date of the law relied on.", "maxScore": 4 }
+      ]
+    }
+  ]
+}

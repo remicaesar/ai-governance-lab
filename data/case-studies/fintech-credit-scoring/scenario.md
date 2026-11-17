@@ -4,6 +4,8 @@ title: "Quillmere Credit (fictional): an AI creditworthiness system in EU consum
 status: example
 fictional: true
 asOf: "2026-11-01"
+order: 1
+summary: "A Dutch consumer lender's credit-scoring model, fraud screen and chat assistant: Annex III point 5(b), GDPR Article 22 and CCD2. The running case of the eight-week intensive (Weeks 1, 2, 5, 6 and 7)."
 ---
 
 > **Fictional scenario.** Quillmere Credit, its products, staff and data are invented for teaching. Nothing here describes a real company. Nothing in this case study is a statement that any organisation is or is not legally compliant, and no checklist here is a certification.
@@ -48,6 +50,9 @@ The file is incomplete. Good analysis identifies which missing facts change the 
 
 ## 5. How this case connects to the Academy
 
-- Week 1 lessons on AI systems, failure modes and governance give the technical vocabulary (scores, thresholds, proxies, explanations).
-- Week 2 (EU AI Act architecture and roles) and Week 7 (end-to-end compliance simulation) reuse this case.
-- The Compliance Lab holds Quillmere's inventory record, an obligations matrix, controls and a draft impact assessment that you complete.
+- Week 1 lessons on AI systems, failure modes and governance give the technical vocabulary (scores, thresholds, proxies, explanations). Exercise 1 is the issue-spotting memo.
+- Week 2 (EU AI Act architecture and roles): the role and classification memo for the three systems, using the Risk Assessment Wizard.
+- Week 5 (frameworks and standards): the framework-to-law crosswalk.
+- Week 6 (operational compliance): the gap analysis and remediation plan.
+- Week 7 (end-to-end simulation): the completed impact assessment and the draft audit report.
+- The Compliance Lab holds Quillmere's three systems (QPD Engine, QFS Fraud Screen and Quillmere Help Assistant), an obligations matrix, controls, a draft impact assessment with a partly completed risk register, and two evidence items. All of them are drafts with deliberate gaps for you to find and complete.

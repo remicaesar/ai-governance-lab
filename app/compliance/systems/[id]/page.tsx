@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { caseHref } from "@/lib/content/cases";
 import { getDb, type DB } from "@/lib/db";
 import { getMatterStore, pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
@@ -82,7 +83,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         actions={
           <>
             {org.exampleKey ? <ExampleBadge /> : null}
-            {org.exampleKey && ws.kind === "study" ? <Link className="btn" href="/compliance/case-study">Case study</Link> : null}
+            {org.exampleKey && ws.kind === "study" ? <Link className="btn" href={caseHref(org.exampleKey)}>Case study</Link> : null}
             {ws.readOnly ? <Pill tone="warn">closed matter — read-only</Pill> : <Link className="btn" href={href(`/compliance/wizard?system=${system.id}`)}>Run wizard</Link>}
           </>
         }

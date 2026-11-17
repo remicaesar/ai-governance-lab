@@ -1,0 +1,59 @@
+{
+  "caseId": "agentic-payments-assistant",
+  "exercises": [
+    {
+      "id": "value-chain-memo",
+      "title": "Exercise 1 — Value chain and transparency memo",
+      "week": 2,
+      "prompt": "Write a memo (about 1,200 words) to Tidewren's founders answering the CTO's six statements. Map the AI value chain: who is the provider of the general-purpose model, who is the provider of the AI system, and who is the deployer, when a consumer uses the app? Then set out what the AI Act requires of each, with pinpoints: Art. 50 for the chat and for the emails the agent drafts; the Chapter V duties of the model provider and what Tidewren is entitled to receive from it; Art. 4. Explain why the agent is or is not high-risk, and what follows if it is not. Close with a one-page list of the questions Tidewren should put to its model vendor and to its payment partner.",
+      "guidance": [
+        "Read Art. 3(3) and 3(4) closely. Can a consumer using the app for their own household be a 'deployer'?",
+        "Which of the CTO's statements confuses the model with the system?",
+        "Art. 50(1) has an 'unless obvious' clause. Obvious to whom, and from what?",
+        "What is the legal status of the General-Purpose AI Code of Practice, and what can a downstream provider rely on if the model vendor signed it?",
+        "Not high-risk does not mean unregulated. Which other duties attach to an agent that moves money?"
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744", "ec-gpai-code-of-practice", "ec-ai-office", "ec-guidelines-ai-system-definition"],
+      "answerLabel": "Your memo to the founders",
+      "links": [
+        { "label": "Agent inventory record", "target": "inventory", "system": "errands-agent" },
+        { "label": "Screen the agent in the wizard", "target": "wizard", "system": "errands-agent" },
+        { "label": "Obligations matrix (draft)", "target": "obligations", "system": "errands-agent" }
+      ],
+      "rubric": [
+        { "id": "chain", "criterion": "Value chain", "description": "Distinguishes the general-purpose model from the AI system and assigns provider and deployer roles from the Art. 3 definitions, with reasons.", "maxScore": 4 },
+        { "id": "duties", "criterion": "Duties", "description": "States the Art. 50, Chapter V and Art. 4 duties accurately, with pinpoints and the dates they apply from, flagging provisions not yet verified.", "maxScore": 4 },
+        { "id": "beyond", "criterion": "Beyond the AI Act", "description": "Identifies that payment, consumer and data protection law carry much of the risk, without overstating what was verified.", "maxScore": 4 },
+        { "id": "questions", "criterion": "Questions for counterparties", "description": "Asks the vendor and the payment partner questions whose answers would change the analysis.", "maxScore": 4 }
+      ]
+    },
+    {
+      "id": "agent-controls",
+      "title": "Exercise 2 — Agent risk register and control design",
+      "week": 6,
+      "prompt": "Redesign the controls for Tidewren's agent. In the Compliance Lab: complete the agentic fields of the inventory record where the facts allow; score the unscored risks and correct any risk status that the linked controls do not support; design controls for prompt injection, payee changes, wrong payments and the kill switch, each with an owner, a testing method and the evidence that would prove it operates; link them to the obligations and risks they address; and add remediation actions with owners and dates. Then write a note (about 800 words) explaining which risk is treated by which control, what residual risk remains, and how the losses from the September incident should be allocated between the user, Tidewren, the payment partner and the model vendor under the contracts you would want in place. Mark every legal statement about payment law as a pointer to be verified.",
+      "guidance": [
+        "The approval screen shows the payee's name but not the account number. What exactly does the approval gate check?",
+        "Is the September incident a prompt-injection problem, a payment-authorisation problem, or both? What would have stopped it?",
+        "A penetration test that excluded the agent is evidence of what?",
+        "What would you test to show the global kill switch works, and how often?",
+        "Which of these controls belong to the model vendor, and how would Tidewren know they operate?"
+      ],
+      "sourceIds": ["eu-ai-act-2024-1689", "nist-ai-600-1", "nist-ai-rmf-1-0", "eu-gdpr-2016-679", "edpb-opinion-28-2024"],
+      "answerLabel": "Your control design note",
+      "links": [
+        { "label": "Inventory (agentic fields)", "target": "inventory", "system": "errands-agent" },
+        { "label": "Risk register", "target": "impact", "system": "errands-agent" },
+        { "label": "Controls register", "target": "controls", "system": "errands-agent" },
+        { "label": "Gap analysis", "target": "gaps", "system": "errands-agent" },
+        { "label": "Remediation plan", "target": "remediation", "system": "errands-agent" }
+      ],
+      "rubric": [
+        { "id": "controls", "criterion": "Control design", "description": "Each control is specific, owned, testable and linked to the risks and obligations it addresses; agent-specific risks (injection, tool misuse, irreversibility) are covered.", "maxScore": 4 },
+        { "id": "register", "criterion": "Risk register", "description": "Scores and statuses are justified; no risk is marked treated by a control that does not treat it.", "maxScore": 4 },
+        { "id": "allocation", "criterion": "Loss allocation", "description": "Allocates the incident's loss through contract and law, separating what is verified from pointers.", "maxScore": 4 },
+        { "id": "residual", "criterion": "Residual risk", "description": "States the residual risk honestly and who would have to accept it.", "maxScore": 4 }
+      ]
+    }
+  ]
+}

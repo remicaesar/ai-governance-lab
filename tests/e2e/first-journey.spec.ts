@@ -64,20 +64,23 @@ test("first user journey (steps 1–15)", async ({ page }) => {
 
   // 8. Open the fictional fintech case study.
   await page.getByRole("link", { name: "Compliance Lab" }).first().click();
-  await page.getByRole("link", { name: "Fintech case study" }).click();
+  await page.getByRole("link", { name: "Case studies" }).click();
+  await expect(page).toHaveURL(/\/compliance\/cases$/);
+  await page.getByTestId("case-fintech-credit-scoring").getByRole("link", { name: /Quillmere Credit/ }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Quillmere Credit");
   await expect(page.getByText("Fictional example").first()).toBeVisible();
 
   // 9–10. Issue-spotting exercise: write and save a written answer.
-  await page.getByLabel("Your issue-spotting memo").fill(MEMO);
-  await page.getByRole("button", { name: "Save answer" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /Saved \(record #\d+/ })).toBeVisible();
+  const exercise1 = page.getByTestId("exercise-issue-spotting-1");
+  await exercise1.getByLabel("Your issue-spotting memo").fill(MEMO);
+  await exercise1.getByRole("button", { name: "Save answer" }).click();
+  await expect(exercise1.getByRole("status").filter({ hasText: /Saved \(record #\d+/ })).toBeVisible();
 
   // 11. Review the relevant source references.
-  const sources = page.getByTestId("case-sources").locator("li");
+  const sources = exercise1.getByTestId("case-sources").locator("li");
   await expect(sources).toHaveCount(7);
-  await expect(page.getByTestId("case-sources")).toContainText("Verified");
-  await page.getByTestId("case-sources").getByRole("link", { name: /Case C-634\/21/ }).click();
+  await expect(exercise1.getByTestId("case-sources")).toContainText("Verified");
+  await exercise1.getByTestId("case-sources").getByRole("link", { name: /Case C-634\/21/ }).click();
   await expect(page.getByRole("heading", { name: "Verification record" })).toBeVisible();
   // The note appears in the verification record and again in its history entry.
   await expect(page.getByText(/Operative part, case number/).first()).toBeVisible();
@@ -89,7 +92,7 @@ test("first user journey (steps 1–15)", async ({ page }) => {
   await page.getByLabel("What I studied (saved to the journal)").fill("Lesson 1 and the fintech issue-spotting memo");
   await page.getByLabel("Where I struggled").fill("Whether middle-band review is meaningful human involvement");
   await page.getByTestId("complete-session").click();
-  await expect(page.getByTestId("last-completed-session")).toContainText("Week 1: fintech case issue-spotting");
+  await expect(page.getByTestId("last-completed-session")).toContainText("Case study: Quillmere Credit");
 
   // 13–14. Return to the dashboard and see updated progress.
   await page.getByRole("link", { name: "Dashboard" }).first().click();
@@ -125,13 +128,14 @@ test("the journey persists after an application restart", async ({ page }) => {
 });
 
 test("core routes respond without errors", async ({ page }) => {
-  const routes = ["/", "/dashboard", "/academy", "/academy/weeks/1", "/academy/weeks/8", "/academy/journal", "/library", "/library?sub=US-CO", "/library/eu-ai-act-2024-1689", "/library/new", "/library/updates", "/compliance", "/compliance/case-study", "/compliance/wizard", "/compliance/systems/1", "/compliance/systems/1?tab=classification", "/compliance/systems/1?tab=impact", "/compliance/systems/1?tab=obligations", "/compliance/systems/1?tab=controls", "/compliance/systems/1?tab=gaps", "/compliance/systems/1?tab=report", "/compliance/systems/new", "/compliance/orgs/1", "/compliance/reports", "/compliance/reports?product=impact-assessment&subject=1", "/compliance/reports?product=engagement-report&subject=1", "/matters", "/matters/new", "/policy", "/policy/matrix", "/policy/timeline", "/research", "/progress", "/artifacts", "/tools/ai-act-explorer", "/tools/ai-act-explorer?art=27", "/portfolio", "/settings"];
+  const routes = ["/", "/dashboard", "/academy", "/academy/weeks/1", "/academy/weeks/8", "/academy/journal", "/library", "/library?sub=US-CO", "/library/eu-ai-act-2024-1689", "/library/new", "/library/updates", "/compliance", "/compliance/case-study", "/compliance/cases", "/compliance/cases/fintech-credit-scoring", "/compliance/cases/employment-screening", "/compliance/cases/agentic-payments-assistant", "/compliance/cases/public-benefits-eligibility", "/compliance/wizard", "/compliance/systems/1", "/compliance/systems/1?tab=classification", "/compliance/systems/1?tab=impact", "/compliance/systems/1?tab=obligations", "/compliance/systems/1?tab=controls", "/compliance/systems/1?tab=gaps", "/compliance/systems/1?tab=report", "/compliance/systems/new", "/compliance/orgs/1", "/compliance/reports", "/compliance/reports?product=impact-assessment&subject=1", "/compliance/reports?product=engagement-report&subject=1", "/matters", "/matters/new", "/policy", "/policy/matrix", "/policy/timeline", "/research", "/progress", "/artifacts", "/tools/ai-act-explorer", "/tools/ai-act-explorer?art=27", "/portfolio", "/settings"];
   for (const r of routes) {
     const res = await page.goto(r);
     expect(res?.status(), r).toBe(200);
     await expect(page.locator("h1").first(), r).toBeVisible();
   }
   const missing = await page.goto("/library/does-not-exist");
+  expect((await page.goto("/compliance/cases/no-such-case"))?.status()).toBe(404);
   expect(missing?.status()).toBe(404);
   expect((await page.goto("/compliance/orgs/999"))?.status()).toBe(404);
 });
@@ -147,7 +151,7 @@ test("wizard screening saves and shows an indication, not a classification", asy
 
 test("pages fit a 390px phone viewport without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/dashboard", "/academy/lessons/w1-l2-failure-modes", "/compliance/case-study", "/library/eu-ai-act-2024-1689", "/library/updates", "/research", "/settings", "/matters", "/matters/new", "/compliance", "/compliance/systems/1?tab=inventory", "/compliance/orgs/1"]) {
+  for (const r of ["/dashboard", "/academy/lessons/w1-l2-failure-modes", "/compliance/case-study", "/compliance/cases", "/compliance/cases/agentic-payments-assistant", "/library/eu-ai-act-2024-1689", "/library/updates", "/research", "/settings", "/matters", "/matters/new", "/compliance", "/compliance/systems/1?tab=inventory", "/compliance/orgs/1"]) {
     await page.goto(r);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, r).toBeLessThanOrEqual(0);
