@@ -11,7 +11,7 @@ Branch `fm/aigl-m2-audit`. Migration `0003_edit_soft_delete_audit`.
 - **Edits re-validate**: an obligation edit re-applies the verification cap; a control may only be newly linked to a live obligation of its own system, and an unchanged link to an obligation deleted since is kept (the gap analysis and the report count it as unlinked).
 - **Change log annex**: opt-in (`?changelog=1` on the report exports), per system or per organisation; it prints each change in full, deleted records included. The default report is unchanged.
 - **Backup coverage**: `BACKUP_TABLES` in `lib/services/backup.ts`; `tests/unit/backup.test.ts` fails for any table in the schema or the migrated database that the JSON backup misses (N19).
-- A plugin re-import skips records whose system was deleted (restore it instead of importing a duplicate).
+- A plugin re-import skips records whose system was deleted or is hidden by a deleted organisation, and its message names the record to restore from Deleted records (no duplicate, no automatic restore).
 
 ## 2026-11-17 — baseline hardening (M1)
 
