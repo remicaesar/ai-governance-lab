@@ -1,11 +1,11 @@
 {
   "format": "ai-governance-lab/source-checks@1",
-  "exportedAt": "2026-11-17T07:12:11.348Z",
+  "exportedAt": "2026-11-17T09:12:02.623Z",
   "note": "Newest check per reference source, written by npm run sources:export-checks. Imported on start when newer than the local checks; never changes a verification status.",
   "checks": [
     {
       "sourceId": "chouldechova-2017-disparate-impact",
-      "checkedAt": "2026-11-17T07:11:08.986Z",
+      "checkedAt": "2026-11-17T09:07:34.166Z",
       "recipe": "html",
       "endpoint": "https://arxiv.org/abs/1703.00056",
       "httpStatus": 200,
@@ -17,7 +17,7 @@
     },
     {
       "sourceId": "cjeu-c-203-22",
-      "checkedAt": "2026-11-17T07:11:09.630Z",
+      "checkedAt": "2026-11-17T09:07:34.927Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/62022CJ0203",
       "httpStatus": 200,
@@ -31,7 +31,7 @@
     },
     {
       "sourceId": "cjeu-c-634-21",
-      "checkedAt": "2026-11-17T07:11:11.350Z",
+      "checkedAt": "2026-11-17T09:07:36.511Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/62021CJ0634",
       "httpStatus": 200,
@@ -45,7 +45,7 @@
     },
     {
       "sourceId": "ec-ai-act-policy-page",
-      "checkedAt": "2026-11-17T07:11:11.521Z",
+      "checkedAt": "2026-11-17T09:07:36.632Z",
       "recipe": "html",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
       "httpStatus": 200,
@@ -57,7 +57,7 @@
     },
     {
       "sourceId": "ec-ai-office",
-      "checkedAt": "2026-11-17T07:11:13.452Z",
+      "checkedAt": "2026-11-17T09:07:38.748Z",
       "recipe": "metadata-only",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/policies/ai-office",
       "httpStatus": 200,
@@ -69,7 +69,7 @@
     },
     {
       "sourceId": "ec-ai-omnibus-news-2026",
-      "checkedAt": "2026-11-17T07:11:15.419Z",
+      "checkedAt": "2026-11-17T09:07:41.047Z",
       "recipe": "html",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force",
       "httpStatus": 200,
@@ -80,8 +80,44 @@
       "detail": ""
     },
     {
+      "sourceId": "ec-code-of-practice-ai-generated-content",
+      "checkedAt": "2026-11-17T09:07:43.138Z",
+      "recipe": "html",
+      "endpoint": "https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "8ae16bd51ad0820bed0e2a8a57a580dc8369f71f913abb4f9d7362965aa4b5ce",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "ec-draft-guidance-serious-incidents",
+      "checkedAt": "2026-11-17T09:07:55.016Z",
+      "recipe": "html",
+      "endpoint": "https://digital-strategy.ec.europa.eu/en/consultations/ai-act-commission-issues-draft-guidance-and-reporting-template-serious-ai-incidents-and-seeks",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "0ce746960ddf3bfff9f49590a03fe3a7715864fe6a091a72f967da1b2fe86d43",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "ec-draft-guidelines-high-risk-classification",
+      "checkedAt": "2026-11-17T09:07:56.690Z",
+      "recipe": "html",
+      "endpoint": "https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "6f21737823260ee4dd27eb159bb517c6b5945fd9ee2d0fc2de5a4defcef0f2bb",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "ec-gpai-code-of-practice",
-      "checkedAt": "2026-11-17T07:11:17.518Z",
+      "checkedAt": "2026-11-17T09:08:08.806Z",
       "recipe": "html",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai",
       "httpStatus": 200,
@@ -92,8 +128,20 @@
       "detail": ""
     },
     {
+      "sourceId": "ec-gpai-training-content-template",
+      "checkedAt": "2026-11-17T09:08:11.144Z",
+      "recipe": "html",
+      "endpoint": "https://digital-strategy.ec.europa.eu/en/library/explanatory-notice-and-template-public-summary-training-content-general-purpose-ai-models",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "4f96ba05817314f84ec9f00b8fe192dc94798ef3618c0380d2d4c71378530599",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "ec-guidelines-ai-system-definition",
-      "checkedAt": "2026-11-17T07:11:19.443Z",
+      "checkedAt": "2026-11-17T09:08:23.339Z",
       "recipe": "html",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application",
       "httpStatus": 200,
@@ -104,8 +152,20 @@
       "detail": ""
     },
     {
+      "sourceId": "ec-guidelines-gpai-scope",
+      "checkedAt": "2026-11-17T09:08:25.311Z",
+      "recipe": "html",
+      "endpoint": "https://digital-strategy.ec.europa.eu/en/news/commission-publishes-guidelines-providers-general-purpose-ai-models",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "90d12e32c5c16d8656fd3ed7685ad29d03f7ed8c0581d99ff9b30c192012c091",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "ec-guidelines-prohibited-practices",
-      "checkedAt": "2026-11-17T07:11:21.381Z",
+      "checkedAt": "2026-11-17T09:08:37.019Z",
       "recipe": "html",
       "endpoint": "https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
       "httpStatus": 200,
@@ -117,7 +177,7 @@
     },
     {
       "sourceId": "edpb-index",
-      "checkedAt": "2026-11-17T07:11:21.726Z",
+      "checkedAt": "2026-11-17T09:08:37.602Z",
       "recipe": "metadata-only",
       "endpoint": "https://www.edpb.europa.eu/edpb_en",
       "httpStatus": 200,
@@ -129,7 +189,7 @@
     },
     {
       "sourceId": "edpb-opinion-28-2024",
-      "checkedAt": "2026-11-17T07:11:23.493Z",
+      "checkedAt": "2026-11-17T09:08:39.130Z",
       "recipe": "html",
       "endpoint": "https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en",
       "httpStatus": 200,
@@ -140,8 +200,36 @@
       "detail": ""
     },
     {
+      "sourceId": "edpb-wp248-dpia",
+      "checkedAt": "2026-11-17T09:08:43.580Z",
+      "recipe": "pdf",
+      "endpoint": "https://ec.europa.eu/newsroom/article29/redirection/document/47711",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "9d300cdadd441db852d8129f04697069069040252adf55f72cf96a3a94989950",
+      "provisionHashes": {
+        "Chapter III": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Chapter III"
+    },
+    {
+      "sourceId": "edpb-wp251-automated-decisions",
+      "checkedAt": "2026-11-17T09:08:45.517Z",
+      "recipe": "pdf",
+      "endpoint": "https://ec.europa.eu/newsroom/article29/redirection/document/49826",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "cbb426a5651174bfd8dccb5381e93b3dccc690ec81a74ae4b8f584b7785fd314",
+      "provisionHashes": {
+        "Chapter IV": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Chapter IV"
+    },
+    {
       "sourceId": "eu-ai-act-2024-1689",
-      "checkedAt": "2026-11-17T07:11:24.371Z",
+      "checkedAt": "2026-11-17T09:08:46.350Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32024R1689",
       "httpStatus": 200,
@@ -177,8 +265,27 @@
       "detail": ""
     },
     {
+      "sourceId": "eu-ai-act-consolidated",
+      "checkedAt": "2026-11-17T09:08:47.866Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "6766f74690f9d406b184d07aa494a1ef1ad52275958e402edf46d29da24f6c13",
+      "provisionHashes": {
+        "Art. 111(4)": "ea9d40b2715b8fd45c7818a7d6e6b0ff3530bbd3703054a1770d413371807006",
+        "Art. 113": "c0092c835488cfbc8fc715b76b7bc9fb77a64578cf5dd1bd37689d7341cf1185",
+        "Art. 4": "09b82dcea595aac93ad7e6591ad6fd8bd7d74449819dba3e7649f24048b98617",
+        "Art. 4a(1)": "a187ec761bf00deac4513eb5405eab7bc16efdb64495ce3c77761b122a0283b1",
+        "Art. 5(1)(ba)": "b444e0edd83157fd1ff48bb7f02c09868c288c691ccedfac4cb340ccfe7fef6e",
+        "Art. 5(1)(bb)": "6ed0c94864a0458e1d4915d1836e94f8beaf68c697fd26fb3ddf49165689c388"
+      },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "eu-ai-omnibus-2026-1744",
-      "checkedAt": "2026-11-17T07:11:25.804Z",
+      "checkedAt": "2026-11-17T09:08:49.988Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32026R1744",
       "httpStatus": 200,
@@ -198,7 +305,7 @@
     },
     {
       "sourceId": "eu-ccd2-2023-2225",
-      "checkedAt": "2026-11-17T07:11:27.802Z",
+      "checkedAt": "2026-11-17T09:08:51.874Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32023L2225",
       "httpStatus": 200,
@@ -213,26 +320,66 @@
       "detail": ""
     },
     {
+      "sourceId": "eu-cra-2024-2847",
+      "checkedAt": "2026-11-17T09:08:53.908Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/32024R2847",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "47e0a1ac78a21080c09acc591427a60acd1f8a235302a4d2f8844f53142504fd",
+      "provisionHashes": {
+        "Art. 71": "fe485e9d8bedaaec152c46bb30593a05b6054db4af6e5ca85fe817e9ce815ac7"
+      },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "eu-gdpr-2016-679",
-      "checkedAt": "2026-11-17T07:11:29.867Z",
+      "checkedAt": "2026-11-17T09:08:55.858Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32016R0679",
       "httpStatus": 200,
       "outcome": "unchanged",
       "documentHash": "cd7e9f238567e71605ee5d7a1e39b7fbe7026a9c48ce86e2dfdb1e66a925a6a6",
       "provisionHashes": {
+        "Art. 14(1)": "b66417fb355a3a3e7e54e4949ec86603e35138020dcd56b26a45ab0316b3b9eb",
+        "Art. 14(2)": "ba085d548fe4dcd0719decfeed3bb358e679eefa7aa3f14a5b9dde333ca687b7",
+        "Art. 14(3)": "199345890cf928177f7e3ff88743f334a83b946463184fe85a0a17fb5d475d73",
+        "Art. 15(1)": "b4e1e29f468a0775856d1c385952deb43545e168ccbaf96b80a3b2ee822db130",
         "Art. 22(1)": "adc30509c1d5ceb901be26ceb048d3c60d65d9b81d85d6d77c436a6212b9847c",
         "Art. 22(2)": "20030cdf0e4f00122c28d92783c1d2dec97d7011cd28b5381f62837a89b5dbfb",
         "Art. 22(3)": "ed4828e2bbe93a85a9d8fd99821e96e978cb1f28b3f512d18525b1547e3cde2b",
         "Art. 22(4)": "ac92be1fb5790643de7645fb2441aa961628fadf1105fe5791b4387ca2076e7c",
+        "Art. 3": "fe5206a4cc3cb6b321b145db74545432d3982bbaa8737f0daab38bc7fe3fc500",
+        "Art. 35(1)": "b20cfe2bd6c3c5510c099b54694f6188d0d0a539d84c1748292213b4f31083c2",
+        "Art. 35(3)": "db2706e788d3e4e6c755bc06a6ff003986b61bcc8bdfd09089048617a42fd234",
+        "Art. 35(7)": "2c8a0c3b9d8968c1f84d1f21e261d090e091096c5f7bed7782660feb0185ff7b",
         "Art. 99(2)": "223f3353c0a32f978b1a8942265ad963dc18a476ef5d915d8158b720a72d070c"
       },
       "diffSummary": "",
       "detail": ""
     },
     {
+      "sourceId": "eu-pld-2024-2853",
+      "checkedAt": "2026-11-17T09:08:57.799Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/32024L2853",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "d4790b3a1690a06de948a25ac6755bdffc516577d7c06141e6d83f2030fa8605",
+      "provisionHashes": {
+        "Art. 1": "110ab3627729e7e509f7e382a917bc0362dd173fe24000749d4acdbf21f2671d",
+        "Art. 2(1)": "b9b09168efd6ff3e87e217fb877d6c8730ef37d138eb1efa3453880e9628961f",
+        "Art. 21": "b8358c9171160d7f01919b8e76e967dadcb26a881ba1eb9ad7c19f7667098f1e",
+        "Art. 22(1)": "768389f92f72659e0eaf935b399c2b4221128eee1fd40bd4b6f52aa7631f6c75",
+        "Art. 4(1)": "42f2a05491e7c5523627ee34374b8d49d71ea4de8120c995881d005cf9863aa5"
+      },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "kleinberg-2016-tradeoffs",
-      "checkedAt": "2026-11-17T07:11:30.104Z",
+      "checkedAt": "2026-11-17T09:08:58.029Z",
       "recipe": "html",
       "endpoint": "https://arxiv.org/abs/1609.05807",
       "httpStatus": 200,
@@ -244,7 +391,7 @@
     },
     {
       "sourceId": "lewis-2020-rag",
-      "checkedAt": "2026-11-17T07:11:31.950Z",
+      "checkedAt": "2026-11-17T09:08:59.917Z",
       "recipe": "html",
       "endpoint": "https://arxiv.org/abs/2005.11401",
       "httpStatus": 200,
@@ -255,8 +402,20 @@
       "detail": ""
     },
     {
+      "sourceId": "nist-ai-100-2-e2025",
+      "checkedAt": "2026-11-17T09:09:01.455Z",
+      "recipe": "pdf",
+      "endpoint": "https://doi.org/10.6028/NIST.AI.100-2e2025",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "04af4e98ab4c32b70a5453ad86ef285e0cca4da5c2004824b53ed545729986ea",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "nist-ai-600-1",
-      "checkedAt": "2026-11-17T07:11:33.674Z",
+      "checkedAt": "2026-11-17T09:09:03.217Z",
       "recipe": "pdf",
       "endpoint": "https://doi.org/10.6028/NIST.AI.600-1",
       "httpStatus": 200,
@@ -268,7 +427,7 @@
     },
     {
       "sourceId": "nist-ai-rmf-1-0",
-      "checkedAt": "2026-11-17T07:11:34.559Z",
+      "checkedAt": "2026-11-17T09:09:05.378Z",
       "recipe": "pdf",
       "endpoint": "https://doi.org/10.6028/NIST.AI.100-1",
       "httpStatus": 200,
@@ -283,7 +442,7 @@
     },
     {
       "sourceId": "nist-ai-rmf-index",
-      "checkedAt": "2026-11-17T07:11:35.094Z",
+      "checkedAt": "2026-11-17T09:09:05.937Z",
       "recipe": "metadata-only",
       "endpoint": "https://www.nist.gov/itl/ai-risk-management-framework",
       "httpStatus": 200,
@@ -295,7 +454,7 @@
     },
     {
       "sourceId": "oecd-ai-observatory",
-      "checkedAt": "2026-11-17T07:11:35.309Z",
+      "checkedAt": "2026-11-17T09:09:06.249Z",
       "recipe": "metadata-only",
       "endpoint": "https://oecd.ai/en/",
       "httpStatus": 200,
@@ -307,7 +466,7 @@
     },
     {
       "sourceId": "oecd-ai-principles",
-      "checkedAt": "2026-11-17T07:11:37.265Z",
+      "checkedAt": "2026-11-17T09:09:08.111Z",
       "recipe": "html",
       "endpoint": "https://oecd.ai/en/ai-principles",
       "httpStatus": 200,
@@ -318,20 +477,32 @@
       "detail": ""
     },
     {
-      "sourceId": "tr-ai-bill-proposal",
-      "checkedAt": "2026-11-17T07:11:37.553Z",
-      "recipe": "metadata-only",
-      "endpoint": "https://www.tbmm.gov.tr/",
+      "sourceId": "tr-ai-action-plan-2026-2030",
+      "checkedAt": "2026-11-17T09:09:08.358Z",
+      "recipe": "pdf",
+      "endpoint": "https://www.resmigazete.gov.tr/eskiler/2026/08/20260818-8.pdf",
       "httpStatus": 200,
-      "outcome": "unchanged",
-      "documentHash": "26deb2997a3ae346852851676a0abb28dc165837d5a8ad528dae1f4b8f1881be",
+      "outcome": "ok",
+      "documentHash": "69025ed448de8e04e2fd23959ea161c30b39899fa4978f342b917f16ad3bc0e4",
       "provisionHashes": {},
       "diffSummary": "",
       "detail": ""
     },
     {
+      "sourceId": "tr-ai-bill-proposal",
+      "checkedAt": "2026-11-17T09:09:08.638Z",
+      "recipe": "metadata-only",
+      "endpoint": "https://www.tbmm.gov.tr/Yasama/KanunTeklifi/e21539a0-888a-4500-81be-01904a918c53",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "1d8c5970bcb1c1177eaa7c9c30f98d913e096880fff75b1f3569ae9d2ceb8cff",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": "first reading from https://www.tbmm.gov.tr/Yasama/KanunTeklifi/e21539a0-888a-4500-81be-01904a918c53 (metadata-only); earlier readings came from https://www.tbmm.gov.tr/ (metadata-only) and are not compared"
+    },
+    {
       "sourceId": "tr-kvkk-ai-recommendations",
-      "checkedAt": "2026-11-17T07:11:41.331Z",
+      "checkedAt": "2026-11-17T09:09:11.669Z",
       "recipe": "html",
       "endpoint": "https://www.kvkk.gov.tr/Icerik/7048/Yapay-Zeka-Alaninda-Kisisel-Verilerin-Korunmasina-Dair-Tavsiyeler",
       "httpStatus": 200,
@@ -342,8 +513,20 @@
       "detail": ""
     },
     {
+      "sourceId": "tr-kvkk-generative-ai-guide-2025",
+      "checkedAt": "2026-11-17T09:09:12.312Z",
+      "recipe": "html",
+      "endpoint": "https://www.kvkk.gov.tr/Icerik/8547/uretken-yapay-zeka-ve-kisisel-verilerin-korunmasi-rehberi-15-soruda",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "d77dfdc4546473fde7228e2fe14385870ee1835753977efcf75f0b90a2122cd9",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "tr-kvkk-index",
-      "checkedAt": "2026-11-17T07:11:42.311Z",
+      "checkedAt": "2026-11-17T09:09:14.312Z",
       "recipe": "metadata-only",
       "endpoint": "https://www.kvkk.gov.tr/",
       "httpStatus": 200,
@@ -355,31 +538,25 @@
     },
     {
       "sourceId": "tr-law-6698",
-      "checkedAt": "2026-11-17T07:11:42.558Z",
+      "checkedAt": "2026-11-17T09:09:14.631Z",
       "recipe": "mevzuat-pdf",
       "endpoint": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6698.pdf",
       "httpStatus": 200,
       "outcome": "unchanged",
       "documentHash": "45a7a0f18c54dbe4684b6814ebaa09b6a52e3ccbc46b5fc9af0f352536450bce",
-      "provisionHashes": {},
+      "provisionHashes": {
+        "Art. 11": "d481343255fd732c2bc8ef5d773391c58f28b5cad225a8a1fc207355b38bb373",
+        "Art. 3": "824375fd7206cfd5909818290d0858f60832daea0f8fab8f75cd9f19d1995fb1",
+        "Art. 4": "9b676a5e2a86b60103b7bad2c608a65ea46175033eb7eb0810fa3fc7c4fdd50a",
+        "Art. 5": "e919bda126d066810046a6df1a2572691180b41a49a782ebd13b7deba622e9cc",
+        "Art. 6": "a9e519f8b5237c4890bfbee6b679f5be1465ee720d15e6e9b3702027e3a8a079"
+      },
       "diffSummary": "",
       "detail": ""
     },
     {
-      "sourceId": "tr-national-ai-strategy",
-      "checkedAt": "2026-11-17T07:11:52.826Z",
-      "recipe": "html",
-      "endpoint": "https://cbddo.gov.tr/en/nais",
-      "httpStatus": null,
-      "outcome": "failed",
-      "documentHash": null,
-      "provisionHashes": {},
-      "diffSummary": "",
-      "detail": "request failed: fetch failed"
-    },
-    {
       "sourceId": "tr-rekabet-index",
-      "checkedAt": "2026-11-17T07:11:52.948Z",
+      "checkedAt": "2026-11-17T09:09:14.756Z",
       "recipe": "metadata-only",
       "endpoint": "https://www.rekabet.gov.tr/",
       "httpStatus": 200,
@@ -391,7 +568,7 @@
     },
     {
       "sourceId": "tr-resmi-gazete",
-      "checkedAt": "2026-11-17T07:11:53.088Z",
+      "checkedAt": "2026-11-17T09:09:14.868Z",
       "recipe": "metadata-only",
       "endpoint": "https://www.resmigazete.gov.tr/",
       "httpStatus": 200,
@@ -403,7 +580,7 @@
     },
     {
       "sourceId": "uk-ai-opportunities-action-plan",
-      "checkedAt": "2026-11-17T07:11:53.331Z",
+      "checkedAt": "2026-11-17T09:09:15.198Z",
       "recipe": "govuk-content",
       "endpoint": "https://www.gov.uk/api/content/government/publications/ai-opportunities-action-plan",
       "httpStatus": 200,
@@ -415,7 +592,7 @@
     },
     {
       "sourceId": "uk-ai-regulation-response-2024",
-      "checkedAt": "2026-11-17T07:11:55.220Z",
+      "checkedAt": "2026-11-17T09:09:17.175Z",
       "recipe": "govuk-content",
       "endpoint": "https://www.gov.uk/api/content/government/consultations/ai-regulation-a-pro-innovation-approach-policy-proposals/outcome/a-pro-innovation-approach-to-ai-regulation-government-response",
       "httpStatus": 200,
@@ -426,8 +603,20 @@
       "detail": ""
     },
     {
+      "sourceId": "uk-ai-security-institute",
+      "checkedAt": "2026-11-17T09:09:19.025Z",
+      "recipe": "govuk-content",
+      "endpoint": "https://www.gov.uk/api/content/government/organisations/ai-security-institute",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "63e5741d677012704f892161e4871fc5d2a7e4e42333e538d139779602da279c",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "uk-ai-white-paper-2023",
-      "checkedAt": "2026-11-17T07:11:57.147Z",
+      "checkedAt": "2026-11-17T09:09:20.961Z",
       "recipe": "govuk-content",
       "endpoint": "https://www.gov.uk/api/content/government/publications/ai-regulation-a-pro-innovation-approach",
       "httpStatus": 200,
@@ -438,8 +627,44 @@
       "detail": ""
     },
     {
+      "sourceId": "uk-data-protection-act-2018",
+      "checkedAt": "2026-11-17T09:09:21.427Z",
+      "recipe": "legislation-gov-uk",
+      "endpoint": "https://www.legislation.gov.uk/ukpga/2018/12/data.xml",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "74a49be784c39b81ef9a3c6350a4a68ab946c13911eeeaf5ff585e9ce82cbfd9",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "uk-data-use-and-access-act-2025",
+      "checkedAt": "2026-11-17T09:09:23.163Z",
+      "recipe": "legislation-gov-uk",
+      "endpoint": "https://www.legislation.gov.uk/ukpga/2025/18/data.xml",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "01b96a5564c5b32862be9307b59be163473a049dcc0161879327422e00895691",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "uk-gdpr",
+      "checkedAt": "2026-11-17T09:09:25.417Z",
+      "recipe": "legislation-gov-uk",
+      "endpoint": "https://www.legislation.gov.uk/eur/2016/679/data.xml",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "48cc5daae1ace53aa0f1cfa5df964bd91542a9394d8012d03bc6302ec9667395",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "us-ai-action-plan-2025",
-      "checkedAt": "2026-11-17T07:11:57.652Z",
+      "checkedAt": "2026-11-17T09:09:25.913Z",
       "recipe": "pdf",
       "endpoint": "https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf",
       "httpStatus": 200,
@@ -450,8 +675,20 @@
       "detail": ""
     },
     {
+      "sourceId": "us-ca-cppa-admt-regulations",
+      "checkedAt": "2026-11-17T09:09:26.915Z",
+      "recipe": "html",
+      "endpoint": "https://cppa.ca.gov/regulations/ccpa_updates.html",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "909df1ed36e48bf750cec4edea9c5b6773d4b8e60a95755f832aa68c36340f64",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "us-cfpb-ai-credit-denials",
-      "checkedAt": "2026-11-17T07:11:57.747Z",
+      "checkedAt": "2026-11-17T09:09:27.162Z",
       "recipe": "html",
       "endpoint": "https://www.consumerfinance.gov/about-us/newsroom/cfpb-issues-guidance-on-credit-denials-by-lenders-using-artificial-intelligence/",
       "httpStatus": 200,
@@ -462,8 +699,59 @@
       "detail": ""
     },
     {
+      "sourceId": "us-cfpb-circular-2022-03",
+      "checkedAt": "2026-11-17T09:09:29.421Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2022/06/14/2022-12729.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "770450717b0d7a6bdd441bbc363e0e55906853448a0c78e2ac692554e483a162",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-cfpb-circular-2023-03",
+      "checkedAt": "2026-11-17T09:09:33.517Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2024/04/17/2024-08003.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "de868a147ed50ff48b9685f28eef105663b191781849f2cd521d630ed9066a29",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-cfpb-guidance-withdrawal-2025",
+      "checkedAt": "2026-11-17T09:09:37.347Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2025/05/12/2025-08286.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "0166da123e342ad2e72435bd57a09c54548112fcba5eb09593d80c3a27f20b61",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-ecoa-15-usc-1691",
+      "checkedAt": "2026-11-17T09:09:37.976Z",
+      "recipe": "html",
+      "endpoint": "https://www.govinfo.gov/link/uscode/15/1691?link-type=html",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "3f82fd403c3a3180c3dc48efa06f04fb960e7966f7b206e06f6587423d1fd43d",
+      "provisionHashes": {
+        "Sec. 1691(a)": "454d5e4e4921f51a75324d747d62703f33a0900fa2cb5a7f6e35240cd108c0de",
+        "Sec. 1691(d)(2)": "454d5e4e4921f51a75324d747d62703f33a0900fa2cb5a7f6e35240cd108c0de"
+      },
+      "diffSummary": "",
+      "detail": "located at a wider level: Sec. 1691(a) → Sec. 1691; Sec. 1691(d)(2) → Sec. 1691"
+    },
+    {
       "sourceId": "us-eo-14110",
-      "checkedAt": "2026-11-17T07:11:59.933Z",
+      "checkedAt": "2026-11-17T09:09:41.359Z",
       "recipe": "federal-register",
       "endpoint": "https://www.federalregister.gov/documents/full_text/text/2023/11/01/2023-24283.txt",
       "httpStatus": 200,
@@ -474,8 +762,22 @@
       "detail": ""
     },
     {
+      "sourceId": "us-eo-14148",
+      "checkedAt": "2026-11-17T09:09:45.465Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2025/01/28/2025-01901.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "84d289f7ffe84b696e0bff5264ef948df7e614c80b2541b18554510dc6f43da0",
+      "provisionHashes": {
+        "Sec. 2": "39424edd9c8e340e8f224f3e36c7eb81eb606a6ec72caf65ac2220dfda705725"
+      },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "us-eo-14179",
-      "checkedAt": "2026-11-17T07:12:03.907Z",
+      "checkedAt": "2026-11-17T09:09:49.327Z",
       "recipe": "federal-register",
       "endpoint": "https://www.federalregister.gov/documents/full_text/text/2025/01/31/2025-02172.txt",
       "httpStatus": 200,
@@ -486,8 +788,161 @@
       "detail": ""
     },
     {
+      "sourceId": "us-fcra-15-usc-1681",
+      "checkedAt": "2026-11-17T09:09:49.837Z",
+      "recipe": "html",
+      "endpoint": "https://www.govinfo.gov/link/uscode/15/1681?link-type=html",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "e41b237edc2f91134bc68dab8784d0f972d95182750527c4758d05030ef3bf7d",
+      "provisionHashes": {
+        "Sec. 1681b": null,
+        "Sec. 1681e(b)": null,
+        "Sec. 1681m(a)": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Sec. 1681b, Sec. 1681e(b), Sec. 1681m(a)"
+    },
+    {
+      "sourceId": "us-ftc-act-s5",
+      "checkedAt": "2026-11-17T09:09:51.758Z",
+      "recipe": "html",
+      "endpoint": "https://www.govinfo.gov/link/uscode/15/45?link-type=html",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "ca95a7588c5a859e305b88bb8a318ddfeb4a1d9fdefa547843fdf8412d172574",
+      "provisionHashes": {
+        "Sec. 45(a)(1)": "11ded880daebe8ef70654a8a840717a98520b5635271d63ec512aaee5a67cbc1",
+        "Sec. 45(a)(2)": "11ded880daebe8ef70654a8a840717a98520b5635271d63ec512aaee5a67cbc1"
+      },
+      "diffSummary": "",
+      "detail": "located at a wider level: Sec. 45(a)(1) → Sec. 45; Sec. 45(a)(2) → Sec. 45"
+    },
+    {
+      "sourceId": "us-glba-15-usc-6801",
+      "checkedAt": "2026-11-17T09:09:53.694Z",
+      "recipe": "html",
+      "endpoint": "https://www.govinfo.gov/link/uscode/15/6801?link-type=html",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "2bf37f8df86a83119b324e6cc5c4f8d253cad0fa13a2df92d186aedaccacadf6",
+      "provisionHashes": {
+        "Sec. 6801(a)": "ba01c2803739bb5c0668a787f5b87f0a74aa4338cf28b319f443a7fb2b7d7c3b",
+        "Sec. 6803": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Sec. 6803; located at a wider level: Sec. 6801(a) → Sec. 6801"
+    },
+    {
+      "sourceId": "us-nyc-ll144-aedt",
+      "checkedAt": "2026-11-17T09:09:54.687Z",
+      "recipe": "html",
+      "endpoint": "https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "8b969da589cb1772d5690ea56d185d01736a206b060dde234d753b4c91ae53fd",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-omb-m-25-21",
+      "checkedAt": "2026-11-17T09:09:55.309Z",
+      "recipe": "pdf",
+      "endpoint": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "ee5bae5d11a2ec929da52adeb64130542602fde832998bef5f9f265b66dd3391",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-omb-m-25-22",
+      "checkedAt": "2026-11-17T09:09:56.823Z",
+      "recipe": "pdf",
+      "endpoint": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-22-Driving-Efficient-Acquisition-of-Artificial-Intelligence-in-Government.pdf",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "195fd6d5b0ec30066b53c1fd73cec1f748d099d3b12f7d68aeb6ab7f7c67e155",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-reg-b-12-cfr-1002",
+      "checkedAt": "2026-11-17T09:09:57.261Z",
+      "recipe": "ecfr",
+      "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-12.json?part=1002",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "88b45d950149f52006cf7aa80c9e00fae494572724d88a76de52369ffb4eed63",
+      "provisionHashes": {
+        "Sec. 1002.9(a)(1)": null,
+        "Sec. 1002.9(a)(2)": null,
+        "Sec. 1002.9(b)(2)": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Sec. 1002.9(a)(1), Sec. 1002.9(a)(2), Sec. 1002.9(b)(2)"
+    },
+    {
+      "sourceId": "us-reg-d-17-cfr-230-500",
+      "checkedAt": "2026-11-17T09:09:58.973Z",
+      "recipe": "ecfr",
+      "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-17.json?part=230",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "faf29199fdd333c6bb2462a6f968b847b4fc9089ba930ee52db873000f5dbc01",
+      "provisionHashes": {
+        "Sec. 230.502(c)": null,
+        "Sec. 230.506": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Sec. 230.502(c), Sec. 230.506"
+    },
+    {
+      "sourceId": "us-reg-e-12-cfr-1005",
+      "checkedAt": "2026-11-17T09:10:00.970Z",
+      "recipe": "ecfr",
+      "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-12.json?part=1005",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "946f2de6f8103a52729d1dac63722d87a705de4af1dffb41752933029a5eab04",
+      "provisionHashes": {
+        "Sec. 1005.1(a)": null,
+        "Sec. 1005.11(a)(1)": null,
+        "Sec. 1005.6(a)": null
+      },
+      "diffSummary": "",
+      "detail": "not located in the text: Sec. 1005.1(a), Sec. 1005.11(a)(1), Sec. 1005.6(a)"
+    },
+    {
+      "sourceId": "us-tx-hb149-traiga",
+      "checkedAt": "2026-11-17T09:10:01.588Z",
+      "recipe": "metadata-only",
+      "endpoint": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=89R&Bill=HB149",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "15c8934e58dec7bdc4ebe69ca19e37cb06e00d1d342326f1b7ff0e3b308edf7b",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-wa-rcw-19-375",
+      "checkedAt": "2026-11-17T09:10:03.013Z",
+      "recipe": "html",
+      "endpoint": "https://app.leg.wa.gov/RCW/default.aspx?cite=19.375",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "2c1750c0a2539c1864ab2fcf35b82004fa67749cc3a8fe68cecc868823d2dcec",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "vaswani-2017-attention",
-      "checkedAt": "2026-11-17T07:12:04.144Z",
+      "checkedAt": "2026-11-17T09:10:03.296Z",
       "recipe": "html",
       "endpoint": "https://arxiv.org/abs/1706.03762",
       "httpStatus": 200,

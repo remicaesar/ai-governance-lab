@@ -172,7 +172,7 @@
       "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
       "subjects": ["cybersecurity", "products-with-digital-elements", "implementation-timeline"],
       "provisions": ["Art. 71"],
-      "notes": "Relevant where an AI system is a product with digital elements; read with AI Act Art. 15 (accuracy, robustness and cybersecurity).",
+      "notes": "Relevant where an AI system is a product with digital elements; read with AI Act Art. 15 (accuracy, robustness and cybersecurity). Cellar records Regulation (EU) 2025/327 (European Health Data Space) as amending this Regulation (its title: '… and amending Directive 2011/24/EU and Regulation (EU) 2024/2847'; found by the eu-cellar discovery adapter on 2026-11-17); the amendment was not read.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked on 2026-11-17 against the OJ text (CELEX 32024R2847) from the Publications Office: title and date (23 October 2024; OJ L, 2024/2847, 20.11.2024); Art. 71(1)-(2) (entry into force; application from 11 December 2027, Art. 14 from 11 September 2026, Chapter IV (Arts. 35-51) from 11 June 2026).",
       "verifiedProvisions": ["Art. 71"],
@@ -774,24 +774,6 @@
       "rev": 1
     },
     {
-      "id": "us-ca-sb53",
-      "title": "California SB 53 (2025-2026 session), frontier AI transparency bill",
-      "authority": "California State Legislature",
-      "subJurisdiction": "US-CA",
-      "sourceType": "binding_legislation",
-      "legalStatus": "Status NOT verified (leginfo.legislature.ca.gov refuses scripted requests)",
-      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB53",
-      "subjects": ["us-state-law", "frontier-ai", "transparency"],
-      "provisions": [],
-      "notes": "Check the bill page by hand before stating its status or content.",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Fetch blocked on 2026-11-17 (HTTP 403). The bill page exists at this address only per the legislature's URL scheme; nothing about it is confirmed.",
-      "fetch": {"recipe": "manual", "licence": "metadata-only"},
-      "jurisdiction": "US",
-      "reviewIntervalMonths": 6,
-      "rev": 1
-    },
-    {
       "id": "us-nyc-ll144-aedt",
       "title": "NYC Department of Consumer and Worker Protection: Automated Employment Decision Tools (Local Law 144 of 2021)",
       "authority": "New York City Department of Consumer and Worker Protection",
@@ -844,7 +826,7 @@
       "provisions": [],
       "notes": "Press release announcing Circular 2023-03 (see us-cfpb-circular-2023-03). Both AI adverse-action circulars (2022-03 and 2023-03) are listed in the CFPB's withdrawal of guidance documents applicable as of 12 May 2025 (us-cfpb-guidance-withdrawal-2025). The statutory and Regulation B duties they discussed (15 U.S.C. 1691(d); 12 CFR 1002.9) remain; read those records.",
       "verificationStatus": "REQUIRES_UPDATE",
-      "verificationNotes": "The press release itself could not be fetched (HTTP 403, 2026-11-01 and 2026-11-17). On 2026-11-17 the Federal Register text of FR Doc. 2025-08286 ('Interpretive Rules, Policy Statements, and Advisory Opinions; Withdrawal', 90 FR 20084, 12 May 2025) was checked: 'Other Guidance' items 7 (Circular 2023-03) and 14 (Circular 2022-03); 'The withdrawals are applicable as of May 12, 2025.' The guidance this page announces is withdrawn.",
+      "verificationNotes": "The press release itself was not re-read: it could not be fetched on 2026-11-01 (HTTP 403), and although the source refresh reads it on 2026-11-17 (HTTP 200), its text was not reviewed. On 2026-11-17 the Federal Register text of FR Doc. 2025-08286 ('Interpretive Rules, Policy Statements, and Advisory Opinions; Withdrawal', 90 FR 20084, 12 May 2025) was checked: 'Other Guidance' items 7 (Circular 2023-03) and 14 (Circular 2022-03); 'The withdrawals are applicable as of May 12, 2025.' The guidance this page announces is withdrawn.",
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "html", "licence": "open"},
       "verification": {
@@ -1251,23 +1233,6 @@
       "verificationNotes": "Existence confirmed on legislation.gov.uk on 2026-11-17 (contents page); text not reviewed.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "legislation-gov-uk", "target": "eur/2016/679", "licence": "open"},
-      "rev": 1
-    },
-    {
-      "id": "uk-ico-automated-decisions-guidance",
-      "title": "ICO guidance on automated decision-making and profiling",
-      "authority": "Information Commissioner's Office",
-      "jurisdiction": "UK",
-      "sourceType": "regulatory_guidance",
-      "legalStatus": "Regulator guidance (being updated for the Data (Use and Access) Act 2025 — not verified)",
-      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making-and-profiling/",
-      "subjects": ["uk-data-protection", "automated-decision-making"],
-      "provisions": [],
-      "notes": "ico.org.uk answers scripts with a challenge page; check by hand.",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Fetch blocked on 2026-11-17 (HTTP 403 challenge). Existence not confirmed by this project.",
-      "reviewIntervalMonths": 6,
-      "fetch": {"recipe": "manual", "licence": "metadata-only"},
       "rev": 1
     },
     {

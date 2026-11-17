@@ -22,7 +22,7 @@ const json = (name: string): Route => ({ body: mon(name), contentType: "applicat
 const html1254 = (name: string): Route => ({ body: mon(name), contentType: "text/html; charset=windows-1254" });
 
 const at = (iso: string) => () => new Date(iso);
-const AI_ACT = { sourceId: "eu-ai-act-2024-1689", celex: "32024R1689", title: "Regulation (EU) 2024/1689 (AI Act)" };
+const AI_ACT = { sourceId: "eu-ai-act-2024-1689", celex: "32024R1689", title: "Regulation (EU) 2024/1689 (AI Act)", publicationDate: "2024-07-12" };
 
 function ctx(over: Partial<AdapterContext> & Pick<AdapterContext, "http">): AdapterContext {
   return { since: "2026-10-18", today: "2026-11-17", now: at("2026-11-17T09:00:00Z"), knownCelex: new Set(), watched: [], ...over };
@@ -70,7 +70,9 @@ describe("discovery adapters on recorded responses", () => {
     const r = await cellarAdapter.poll(ctx({ http, since: "2024-01-01", watched: [AI_ACT], knownCelex: new Set(["32024R1689", "32026R1744"]) }));
     expect(r.problems).toEqual([]);
     // The consolidated versions of the acts the AI Act amended (02020L1828-…, 02013R0168-…) are not about the AI Act.
-    expect(r.candidates.map((c) => c.candidateKey).sort()).toEqual(["celex:02024R1689-20240712", "celex:02024R1689-20260727"]);
+    // The initial consolidated version (12.7.2024, the OJ date) restates the OJ text and is not reported.
+    expect(r.candidates.map((c) => c.candidateKey).sort()).toEqual(["celex:02024R1689-20260727"]);
+    expect(cellarCandidates(JSON.parse(mon("cellar-sparql-since-2024-01-01.json").toString("utf8")), [{ ...AI_ACT, publicationDate: null }], { now: at("2026-11-17T09:00:00Z"), knownCelex: new Set(["32026R1744"]) }, "h").candidates.map((c) => c.candidateKey)).toContain("celex:02024R1689-20240712");
     const v = r.candidates.find((c) => c.candidateKey === "celex:02024R1689-20260727")!;
     expect(v).toMatchObject({ kind: "newer_version", relatedSourceId: "eu-ai-act-2024-1689", eventDate: "2026-07-27", eventType: "publication", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727" });
     expect(v.evidenceExcerpt).toContain("02024R1689-20260727 act_consolidated_consolidates_resource_legal 32024R1689");

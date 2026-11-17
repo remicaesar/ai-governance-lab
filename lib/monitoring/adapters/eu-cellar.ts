@@ -53,7 +53,9 @@ export function eurlexUrl(celex: string): string {
  * a consolidated version OF the watched act (CELEX 0yyyyXnnnn-date); Cellar
  * also links the consolidated versions of other acts that the watched act
  * amended. Rows already in the library (`knownCelex`) are skipped, and so is
- * a consolidated version older than one already in the library.
+ * a consolidated version older than one already in the library, and the
+ * initial consolidated version dated on the act's own publication date (it
+ * restates the Official Journal text).
  */
 export function cellarCandidates(body: unknown, watched: WatchedAct[], ctx: Pick<AdapterContext, "now" | "knownCelex">, contentHash: string): { candidates: MonitoringCandidate[]; skipped: number } {
   const rows = ((body as { results?: { bindings?: Binding[] } }).results?.bindings ?? []).map((b) => ({
@@ -79,7 +81,8 @@ export function cellarCandidates(body: unknown, watched: WatchedAct[], ctx: Pick
     const isConsolidated = r.rel === "consolidates";
     if (isConsolidated && !r.celex.startsWith(consolidatedPrefix(w.celex))) continue;
     if (r.rel !== "amends" && !isConsolidated) continue;
-    if (ctx.knownCelex.has(r.celex) || (isConsolidated && r.celex.slice(-8) < newestKnown(w))) {
+    const initial = isConsolidated && Boolean(w.publicationDate) && r.date <= (w.publicationDate ?? "");
+    if (ctx.knownCelex.has(r.celex) || initial || (isConsolidated && r.celex.slice(-8) < newestKnown(w))) {
       skipped++;
       continue;
     }

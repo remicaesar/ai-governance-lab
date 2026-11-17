@@ -55,19 +55,21 @@ test("a provision check is recorded with history and lets an obligation on that 
   await page.goto("/library/eu-gdpr-2016-679");
   const checks = page.getByTestId("provision-checks");
   await expect(checks.getByRole("row", { name: /Art\. 22\(1\)/ })).toContainText("Verified");
-  await expect(checks.getByRole("row", { name: /Art\. 35/ })).toContainText("Unverified");
+  await expect(checks.getByRole("row", { name: /Art\. 35\(1\)/ })).toContainText("Verified");
+  // Art. 6 has no provision check on the record yet.
+  await expect(checks.getByRole("row", { name: /Art\. 6 / })).toHaveCount(0);
 
-  await addObligation(page, "Art. 14(1)", "E2E-ART14 inform the data subject (before the check)");
-  await expect(page.getByRole("status").filter({ hasText: "Obligation added" })).toContainText("basis recorded as UNVERIFIED, not VERIFIED: Art. 14(1) is not recorded as verified on this source.");
+  await addObligation(page, "Art. 6(1)", "E2E-ART6 identify a lawful basis (before the check)");
+  await expect(page.getByRole("status").filter({ hasText: "Obligation added" })).toContainText("basis recorded as UNVERIFIED, not VERIFIED: Art. 6(1) is not recorded as verified on this source.");
 
   await page.goto("/library/eu-gdpr-2016-679");
-  await recordVerification(page, { scope: "provisions", status: "VERIFIED", provisions: "Art. 14", note: "E2E fictional check: read Art. 14 in the OJ text.", by: "E2E Reviewer" });
-  await expect(page.getByRole("status").filter({ hasText: "Provision check" })).toContainText("Provisions recorded as verified: Art. 14.");
+  await recordVerification(page, { scope: "provisions", status: "VERIFIED", provisions: "Art. 6", note: "E2E fictional check: read Art. 6 in the OJ text.", by: "E2E Reviewer" });
+  await expect(page.getByRole("status").filter({ hasText: "Provision check" })).toContainText("Provisions recorded as verified: Art. 6.");
   await page.reload();
-  await expect(page.getByTestId("provision-checks").getByRole("row", { name: /Art\. 14 / })).toContainText("E2E Reviewer");
+  await expect(page.getByTestId("provision-checks").getByRole("row", { name: /Art\. 6 / })).toContainText("E2E Reviewer");
   await expect(page.getByTestId("verification-history").locator("li").first()).toContainText("provisions only");
 
-  await addObligation(page, "Art. 14(1)", "E2E-ART14 inform the data subject (after the check)");
+  await addObligation(page, "Art. 6(1)", "E2E-ART6 identify a lawful basis (after the check)");
   await expect(page.getByRole("status").filter({ hasText: "Obligation added" })).toHaveText("Obligation added (basis recorded as VERIFIED).");
 });
 
@@ -76,7 +78,7 @@ test("downgrading the source lowers the basis shown for its obligations", async 
   await recordVerification(page, { scope: "source", status: "REQUIRES_UPDATE", note: "E2E fictional: amendment reported, re-read needed.", by: "E2E Reviewer" });
   await expect(page.getByRole("status").filter({ hasText: "Record status" })).toContainText("Record status set to Requires update");
   await page.goto("/compliance/systems/1?tab=obligations");
-  const row = page.getByRole("row", { name: /E2E-ART14 inform the data subject \(after the check\)/ });
+  const row = page.getByRole("row", { name: /E2E-ART6 identify a lawful basis \(after the check\)/ });
   await expect(row).toContainText("Requires update");
   await expect(row).toContainText("recorded as VERIFIED");
   await page.goto("/compliance/systems/1?tab=gaps");

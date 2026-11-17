@@ -63,7 +63,7 @@ describe("library rules", () => {
     expect(us).toContain("us-colorado-sb24-205");
     expect(us).toContain("nist-ai-rmf-1-0");
     expect(lib.allSubJurisdictions(db)).toEqual(["US-CA", "US-CO", "US-NY", "US-TX", "US-WA"]);
-    expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-CA" }).map((s) => s.id).sort()).toEqual(["us-ca-cppa-admt-regulations", "us-ca-sb53"]);
+    expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-CA" }).map((s) => s.id)).toEqual(["us-ca-cppa-admt-regulations"]);
     expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-IL" })).toEqual([]);
   });
 

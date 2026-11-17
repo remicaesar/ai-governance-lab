@@ -42,7 +42,8 @@ export type MonitoringCandidate = {
 export type AdapterRequest = { url: string; status: number | null; bytes: number | null; problem: string | null };
 
 /** A library record whose CELEX number the EU adapter watches for amending acts and new consolidated versions. */
-export type WatchedAct = { sourceId: string; celex: string; title: string };
+/** publicationDate: the act's OJ date, when recorded; its first "consolidated version" restates that text and is not reported. */
+export type WatchedAct = { sourceId: string; celex: string; title: string; publicationDate?: string | null };
 
 export type AdapterContext = {
   /** The client to use: politeHttp(defaultHttp) in the CLI, recorded fixtures in tests. */

@@ -45,5 +45,5 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 - **JSON restore** from the full backup (currently backup only).
 - **Spaced revision**: schedule re-attempts of missed questions; revision queue on the dashboard.
 - **Citation records from editors**: insert `[[src:id|pinpoint]]` in written work and research drafts, creating citation records automatically.
-- **Monitoring adapter #1**: EU Cellar/EUR-Lex retrieval for a watch-list of CELEX numbers, with content hashing, verification excerpts and a human review queue before any development record is created.
+- **More discovery adapters**: US state legislatures, the ICO and EU guidance pages (the M6 adapters cover the Federal Register, EU acts in the library through Cellar, GOV.UK and the Resmî Gazete).
 - **Optional model integration** behind `lib/services/llm.ts`: rubric feedback on written work, off by default, with the exact data sent documented and every output labelled as model-generated.

@@ -27,13 +27,17 @@ export const ADAPTER_INFO = ADAPTERS.map((a) => ({ id: a.id, label: a.label, jur
 
 /** EU acts in the library with a CELEX recipe (watched for amendments and new consolidated versions), and every CELEX number already in the library. */
 export function celexWatchList(db: DB): { watched: WatchedAct[]; knownCelex: Set<string> } {
-  const rows = db.select({ id: s.sources.id, title: s.sources.title, recipe: s.sources.fetchRecipe, target: s.sources.fetchTarget }).from(s.sources).orderBy(s.sources.id).all();
+  const rows = db
+    .select({ id: s.sources.id, title: s.sources.title, recipe: s.sources.fetchRecipe, target: s.sources.fetchTarget, publicationDate: s.sources.publicationDate })
+    .from(s.sources)
+    .orderBy(s.sources.id)
+    .all();
   const knownCelex = new Set<string>();
   const watched: WatchedAct[] = [];
   for (const r of rows) {
     if (r.recipe !== "celex" || !r.target) continue;
     knownCelex.add(r.target);
-    if (ACT_CELEX.test(r.target) && !watched.some((w) => w.celex === r.target)) watched.push({ sourceId: r.id, celex: r.target, title: r.title });
+    if (ACT_CELEX.test(r.target) && !watched.some((w) => w.celex === r.target)) watched.push({ sourceId: r.id, celex: r.target, title: r.title, publicationDate: r.publicationDate });
   }
   return { watched, knownCelex };
 }
