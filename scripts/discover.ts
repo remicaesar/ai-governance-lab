@@ -3,7 +3,7 @@
  * as candidates for review. It NEVER creates a development, a library record
  * or a verification by itself.
  *
- *   npm run sources:discover                          every adapter, since its last complete run
+ *   npm run sources:discover                          every adapter, from the date it has read through
  *   npm run sources:discover -- --adapters a,b        only these adapters
  *                                                     (us-federal-register, eu-cellar, uk-govuk, tr-resmi-gazete)
  *   npm run sources:discover -- --since 2026-10-01    look back to this date (applies to every adapter in the run;
