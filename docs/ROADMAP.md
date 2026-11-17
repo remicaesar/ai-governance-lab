@@ -47,4 +47,3 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 - **Citation records from editors**: insert `[[src:id|pinpoint]]` in written work and research drafts, creating citation records automatically.
 - **Monitoring adapter #1**: EU Cellar/EUR-Lex retrieval for a watch-list of CELEX numbers, with content hashing, verification excerpts and a human review queue before any development record is created.
 - **Optional model integration** behind `lib/services/llm.ts`: rubric feedback on written work, off by default, with the exact data sent documented and every output labelled as model-generated.
-- **Additional case studies**: employment screening (Annex III point 4), GPAI provider, public-sector benefits eligibility (Annex III point 5(a)).

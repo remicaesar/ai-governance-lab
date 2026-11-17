@@ -23,11 +23,313 @@
         "ec-guidelines-ai-system-definition"
       ],
       "rubric": [
-        { "id": "issues", "criterion": "Issue identification", "description": "Addresses all seven statements and spots at least two issues the compliance team missed (e.g. partners' roles, fraud auto-declines, inferred special-category data, log retention).", "maxScore": 4 },
-        { "id": "law", "criterion": "Accuracy of legal sources", "description": "Cites the correct provisions with pinpoints; uses the amended Art. 113 dates; does not overstate what a provision says.", "maxScore": 4 },
-        { "id": "facts", "criterion": "Handling of missing facts", "description": "Identifies which unknown facts are outcome-determinative instead of assuming them (licence status, partner use, quality of human review).", "maxScore": 4 },
-        { "id": "reasoning", "criterion": "Quality of reasoning", "description": "Separates text from interpretation; addresses counter-arguments; reaches calibrated conclusions.", "maxScore": 4 },
-        { "id": "communication", "criterion": "Professional communication", "description": "Clear prioritisation for a General Counsel; concise; actionable next steps.", "maxScore": 4 }
+        {
+          "id": "issues",
+          "criterion": "Issue identification",
+          "description": "Addresses all seven statements and spots at least two issues the compliance team missed (e.g. partners' roles, fraud auto-declines, inferred special-category data, log retention).",
+          "maxScore": 4
+        },
+        {
+          "id": "law",
+          "criterion": "Accuracy of legal sources",
+          "description": "Cites the correct provisions with pinpoints; uses the amended Art. 113 dates; does not overstate what a provision says.",
+          "maxScore": 4
+        },
+        {
+          "id": "facts",
+          "criterion": "Handling of missing facts",
+          "description": "Identifies which unknown facts are outcome-determinative instead of assuming them (licence status, partner use, quality of human review).",
+          "maxScore": 4
+        },
+        {
+          "id": "reasoning",
+          "criterion": "Quality of reasoning",
+          "description": "Separates text from interpretation; addresses counter-arguments; reaches calibrated conclusions.",
+          "maxScore": 4
+        },
+        {
+          "id": "communication",
+          "criterion": "Professional communication",
+          "description": "Clear prioritisation for a General Counsel; concise; actionable next steps.",
+          "maxScore": 4
+        }
+      ],
+      "answerLabel": "Your issue-spotting memo",
+      "links": [
+        {
+          "label": "QPD Engine inventory record",
+          "target": "inventory",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Obligations matrix (draft)",
+          "target": "obligations",
+          "system": "qpd-engine"
+        }
+      ]
+    },
+    {
+      "id": "role-classification-2",
+      "title": "Exercise 2 — Role and classification memo for the three systems",
+      "week": 2,
+      "prompt": "Write a role and classification memo (about 1,500 words) to Quillmere's General Counsel on the three Quillmere systems in the Compliance Lab: QPD Engine, QFS Fraud Screen and Quillmere Help Assistant. First run the Risk Assessment Wizard on each system and save the screening, recording in the analyst notes every fact you had to assume. Then, for each system, set out: (1) whether it is an AI system; (2) who is its provider, deployer or other operator, including the two retail partners and the vendors; (3) the classification route: the Art. 5 screen, Art. 6(1) and 6(2) with Annex III, the Art. 6(3) derogation and its profiling carve-out, Art. 50, and the general-purpose AI model provisions; (4) from when the resulting obligations apply under Art. 113 as amended by Regulation (EU) 2026/1744. Close with the missing facts that would change a classification, ranked by how much they matter.",
+      "guidance": [
+        "Annex III point 5(b) carves out AI systems used to detect financial fraud. Does that carve-out reach a fraud model whose flag ends the credit application, and does its automatic decline make it part of the credit decision?",
+        "For the assistant, separate the general-purpose model (the vendor's) from the AI system Quillmere builds on it and offers under its own name. Who is the provider of which?",
+        "The obligations matrix records the Art. 50(1) duty against QPD Engine. Once you have classified the assistant, is that the right system?",
+        "The wizard gives a screening indication, not a classification. Where did you disagree with it, and why?",
+        "Keep classification ('is it high-risk?') apart from timing ('from when do the duties apply?')."
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "ec-guidelines-ai-system-definition",
+        "ec-guidelines-prohibited-practices",
+        "ec-gpai-code-of-practice",
+        "ec-ai-act-policy-page"
+      ],
+      "answerLabel": "Your role and classification memo",
+      "links": [
+        {
+          "label": "Screen QPD Engine in the wizard",
+          "target": "wizard",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Screen QFS Fraud Screen in the wizard",
+          "target": "wizard",
+          "system": "fraud-screen"
+        },
+        {
+          "label": "Screen Quillmere Help Assistant in the wizard",
+          "target": "wizard",
+          "system": "help-assistant"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "roles",
+          "criterion": "Roles in the value chain",
+          "description": "Assigns provider, deployer and other roles per system, including the partners and the vendors, from Art. 3 and the facts; says which facts would change a role.",
+          "maxScore": 4
+        },
+        {
+          "id": "classification",
+          "criterion": "Classification analysis",
+          "description": "Works through Art. 5, Art. 6(1)–(3) with Annex III, Art. 50 and the GPAI provisions for each system; handles the fraud-detection carve-out and the profiling carve-out precisely.",
+          "maxScore": 4
+        },
+        {
+          "id": "timing",
+          "criterion": "Application dates",
+          "description": "Separates entry into force from application and uses Art. 113 as amended by Regulation (EU) 2026/1744, with pinpoints.",
+          "maxScore": 4
+        },
+        {
+          "id": "facts",
+          "criterion": "Use of the wizard and missing facts",
+          "description": "Saved a screening for each system with analyst notes; identifies the outcome-determinative missing facts instead of assuming them.",
+          "maxScore": 4
+        },
+        {
+          "id": "communication",
+          "criterion": "Professional communication",
+          "description": "A memo a General Counsel can act on: conclusions first, calibrated, text distinguished from interpretation.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
+      "id": "framework-crosswalk-5",
+      "title": "Exercise 3 — Framework-to-law crosswalk",
+      "week": 5,
+      "prompt": "Build a framework-to-law crosswalk for QPD Engine. For every obligation in the system's obligations matrix (including the organisation-level AI literacy obligation), map it to the NIST AI RMF Core function or functions (Govern, Map, Measure, Manage) whose activities would produce the evidence for it, and say what a certified ISO/IEC 42001 management system would add at the organisational level (work from the standard's public description and your own knowledge; do not reproduce its text). Add a last column: where would following the framework still leave the legal obligation unmet? Export the table to Markdown, and add a note of about 300 words on why conformity with a voluntary framework is not legal compliance.",
+      "guidance": [
+        "Which RMF function would produce evidence that logs are kept for at least six months (Art. 26(6))? Does any function require a retention period at all?",
+        "Where does the framework ask for something the law does not, and does that matter for a deployer's legal file?",
+        "If you record a framework-based commitment as an obligation in the Lab, the gap analysis treats it as voluntary. Why is that the right design?",
+        "The chat assistant runs on a general-purpose model. What does the Generative AI Profile (NIST AI 600-1) add that the RMF Core does not?"
+      ],
+      "sourceIds": [
+        "nist-ai-rmf-1-0",
+        "nist-ai-600-1",
+        "iso-iec-42001-2023",
+        "eu-ai-act-2024-1689",
+        "eu-gdpr-2016-679"
+      ],
+      "answerLabel": "Your crosswalk and note",
+      "links": [
+        {
+          "label": "QPD Engine obligations matrix",
+          "target": "obligations",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Quillmere organisation-level obligations",
+          "target": "organization"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "coverage",
+          "criterion": "Coverage",
+          "description": "Maps every obligation in the matrix, organisation-level ones included.",
+          "maxScore": 4
+        },
+        {
+          "id": "mapping",
+          "criterion": "Accuracy of the mapping",
+          "description": "Maps to the right RMF functions and categories with reasons; describes ISO/IEC 42001 accurately without quoting it.",
+          "maxScore": 4
+        },
+        {
+          "id": "gaps",
+          "criterion": "Where frameworks fall short",
+          "description": "Identifies concretely where framework conformity leaves a legal duty unmet (retention periods, explanation rights, FRIA content, special-category data).",
+          "maxScore": 4
+        },
+        {
+          "id": "voluntary",
+          "criterion": "Law versus voluntary frameworks",
+          "description": "Explains clearly why a voluntary framework is evidence of good practice, not legal compliance.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
+      "id": "gap-remediation-6",
+      "title": "Exercise 4 — Gap analysis and remediation plan",
+      "week": 6,
+      "prompt": "Run the gap analysis for QPD Engine and for the Quillmere organisation and turn it into a remediation plan. In the Compliance Lab: complete the controls register so that every obligation has at least one control with an owner, a testing method and evidence; score the unscored rows of the impact assessment's risk register and link each risk to the controls that treat it; record evidence items for the operating controls; then create remediation actions, from gap findings where possible, each with an owner, a due date tied to the date the obligation applies, and a priority. Finally, write a memo of about 1,000 words explaining your priorities: which findings are substantive and which are record hygiene, which risks you would treat and which you would accept, and on whose authority.",
+      "guidance": [
+        "The risk register says the segment-degradation risk is 'treated' by the monthly dashboard. The dashboard reports overall rates only. Is the risk treated?",
+        "One evidence item is a model card from 2024, before four retrainings. What does it prove about the control today?",
+        "Which deadline comes first? Check the application dates of each obligation against its source before you set due dates.",
+        "A design-stage control without evidence is one finding, not two. What does the gap analysis need before it can say a control operates?",
+        "Who in Quillmere has the authority to accept a residual risk to applicants' rights, and should anyone?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-gdpr-2016-679",
+        "eu-ccd2-2023-2225",
+        "cjeu-c-634-21"
+      ],
+      "answerLabel": "Your remediation memo",
+      "links": [
+        {
+          "label": "Controls register",
+          "target": "controls",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Impact assessment and risk register",
+          "target": "impact",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Evidence register",
+          "target": "evidence",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Gap analysis",
+          "target": "gaps",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Remediation plan",
+          "target": "remediation",
+          "system": "qpd-engine"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "register",
+          "criterion": "Controls and evidence",
+          "description": "Every obligation has a control with an owner, testing method and evidence; evidence items are current and linked to the controls they prove.",
+          "maxScore": 4
+        },
+        {
+          "id": "risks",
+          "criterion": "Risk register",
+          "description": "Unscored risks are scored with reasons; risk statuses match what the linked controls actually do.",
+          "maxScore": 4
+        },
+        {
+          "id": "plan",
+          "criterion": "Remediation plan",
+          "description": "Actions are specific, owned, dated against the applicable dates, and prioritised; findings are traced to actions.",
+          "maxScore": 4
+        },
+        {
+          "id": "judgement",
+          "criterion": "Prioritisation and risk acceptance",
+          "description": "Separates substantive findings from record hygiene; explains risk acceptance and who may decide it, without implying compliance.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
+      "id": "audit-report-7",
+      "title": "Exercise 5 — Draft audit report with a limitations section",
+      "week": 7,
+      "prompt": "Complete the impact assessment for QPD Engine, covering fundamental rights, data protection and the relationship between the fundamental rights impact assessment under AI Act Art. 27 and a GDPR data protection impact assessment. Then export the system report (Report tab) and the engagement report (organisation page), and edit them into a draft audit report with an executive summary and a limitations section. The report must list every item that requires independent legal review, every obligation whose basis is UNVERIFIED and why, and every fact you assumed. It must not state or imply that Quillmere is compliant.",
+      "guidance": [
+        "Walk through each element Art. 27(1) requires. Which of them can you answer from the file, and which only by asking Quillmere?",
+        "Check the current text of Art. 27(4) as amended by Regulation (EU) 2026/1744 before you describe how the FRIA and the DPIA interact.",
+        "The library records GDPR Art. 35 as not yet verified at provision level. What does that mean for how your report may rely on it?",
+        "Read your executive summary back: could any sentence be read as a statement that Quillmere complies?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-gdpr-2016-679",
+        "cjeu-c-203-22",
+        "edpb-index"
+      ],
+      "answerLabel": "Your draft audit report",
+      "links": [
+        {
+          "label": "Impact assessment",
+          "target": "impact",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "System report",
+          "target": "report",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Organisation page and engagement report",
+          "target": "organization"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "assessment",
+          "criterion": "Impact assessment",
+          "description": "Covers every Art. 27(1) element and the data-protection analysis, with the FRIA and DPIA relationship stated from the current text.",
+          "maxScore": 4
+        },
+        {
+          "id": "findings",
+          "criterion": "Findings",
+          "description": "Findings follow from the records and the gap analysis, prioritised and traced to obligations and sources.",
+          "maxScore": 4
+        },
+        {
+          "id": "limitations",
+          "criterion": "Limitations and legal review",
+          "description": "Lists the assumptions, the unverified bases and the items for independent legal review, explicitly.",
+          "maxScore": 4
+        },
+        {
+          "id": "framing",
+          "criterion": "No compliance claims",
+          "description": "Never states or implies compliance or certification; framed as a draft for review by counsel.",
+          "maxScore": 4
+        }
       ]
     }
   ]

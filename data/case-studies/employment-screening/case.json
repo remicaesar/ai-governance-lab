@@ -1,0 +1,308 @@
+{
+  "rev": 1,
+  "organization": {
+    "name": "Corvane Talent Ltd (fictional)",
+    "description": "Fictional recruitment-process outsourcer registered in Ireland, screening applicants for employers in Ireland, Germany, New York City and Illinois. Teaching scenario only.",
+    "jurisdiction": "EU",
+    "sector": "Recruitment and staffing"
+  },
+  "systems": [
+    {
+      "key": "rank",
+      "name": "Corvane Rank (fictional)",
+      "businessPurpose": "Rank every job application against the advertisement and the client's must-have criteria; recruiters see the top 30 per vacancy and the rest are rejected automatically after 14 days unless opened.",
+      "jurisdiction": "EU (IE, DE); US (New York City, Illinois)",
+      "modelType": "Learning-to-rank model trained on 2021-2025 shortlisting and hiring outcomes, over text embeddings from a third-party general-purpose model",
+      "provider": "Developed in-house by Corvane; embedding model from a vendor",
+      "intendedUsers": "Corvane recruiters acting for client employers",
+      "dataCategories": "CV text, work history including employment gaps, education, distance from the site, client-supplied 'culture fit' keywords",
+      "deploymentContext": "High-volume hiring for retail, logistics and contact-centre roles",
+      "decisionRole": "Determines which applications a recruiter sees; applications ranked below 30 are rejected automatically after 14 days unless a recruiter opened them",
+      "humanOversight": "Recruiters review the top 30 for about 60 vacancies each; applications outside the top 30 are rarely opened",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "Chief Operating Officer (fictional role)",
+      "documentation": "Internal design note (2023); no instructions for use for recruiters; client contracts silent on AI",
+      "euNexus": "yes",
+      "euNexusBasis": "Corvane is established in Ireland and screens applicants for jobs in Ireland and Germany.",
+      "components": [
+        { "name": "Ranking model", "kind": "model", "supplier": "Corvane", "modelVersion": "2025-Q3 retrain", "description": "Trained on past shortlisting and hiring outcomes." },
+        { "name": "Text embedding model", "kind": "model", "supplier": "General-purpose model vendor (not recorded)", "modelVersion": "", "description": "Turns CVs and job advertisements into vectors; accessed through the vendor's API." }
+      ],
+      "impactAssessment": {
+        "intendedPurpose": "Prioritise applications for recruiter review in high-volume hiring.",
+        "affectedPersons": "Job applicants in Ireland, Germany, New York City and Illinois, including career returners, older applicants and applicants with disabilities.",
+        "reviewStatus": "draft"
+      }
+    },
+    {
+      "key": "interview-insight",
+      "name": "Corvane Interview Insight (fictional)",
+      "businessPurpose": "Score one-way video interviews for communication, problem solving and enthusiasm, and produce a highlights reel for recruiters.",
+      "jurisdiction": "EU (IE, DE); US (New York City, Illinois)",
+      "modelType": "Vendor speech-to-text plus vendor scoring models using voice and facial-expression features",
+      "provider": "Licensed from a vendor established outside the EU (fictional, not named in the file)",
+      "intendedUsers": "Corvane recruiters",
+      "dataCategories": "Video and audio of the candidate, answer transcripts, derived scores",
+      "deploymentContext": "First-round interviews for every vacancy with more than 50 applicants",
+      "decisionRole": "Recruiters watch the top 10 by score; candidates below are rejected with the standard rejection email",
+      "humanOversight": "Recruiters see the scores next to the video; no guidance on when to depart from them",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "Head of Recruitment Operations (fictional role)",
+      "documentation": "Vendor product sheet; two-page vendor bias review summary (2024)",
+      "euNexus": "yes",
+      "euNexusBasis": "Used by an Irish company on applicants for jobs in Ireland and Germany.",
+      "components": [
+        { "name": "Interview scoring service", "kind": "service", "supplier": "Interview-analytics vendor (not named)", "modelVersion": "", "description": "Returns communication, problem-solving and enthusiasm scores; the features behind 'enthusiasm' are not documented." }
+      ],
+      "impactAssessment": {
+        "intendedPurpose": "Assess candidates' first-round interview answers at scale.",
+        "affectedPersons": "Candidates invited to a video interview, including non-native speakers and candidates with speech, hearing or facial differences.",
+        "reviewStatus": "draft"
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "key": "aia-annex-iii-4",
+      "system": "rank",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 6(2) and Annex III point 4(a)",
+      "obligation": "Treat AI systems intended to be used for the recruitment or selection of natural persons, in particular to analyse and filter job applications and to evaluate candidates, as high-risk, unless the Art. 6(3) derogation applies; it cannot apply where the system profiles natural persons.",
+      "actor": "Provider and deployer",
+      "applicabilityRationale": "Rank filters applications and decides which ones a recruiter sees. Draft view: within Annex III point 4(a); ranking candidates on their personal history is likely profiling. Annex III point 4 has not been verified in the library yet.",
+      "requiredControls": "Documented classification decision per system; trigger for re-classification when clients change criteria.",
+      "evidence": "Classification memo",
+      "controlOwner": "Legal Operations",
+      "implementationStatus": "not_started",
+      "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": "Does the automatic rejection after 14 days make Rank more than a preparatory tool?"
+    },
+    {
+      "key": "aia-26-1-2",
+      "system": "rank",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 26(1)-(2)",
+      "obligation": "Use the high-risk system in accordance with its instructions for use; assign human oversight to natural persons with the necessary competence, training, authority and support.",
+      "actor": "Deployer",
+      "applicabilityRationale": "Corvane uses Rank under its own authority when screening for clients. Whether each client is also a deployer is open.",
+      "requiredControls": "Instructions for use for recruiters; oversight workload and authority framework.",
+      "evidence": "Instructions for use; training records",
+      "controlOwner": "",
+      "implementationStatus": "not_started",
+      "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Can a recruiter with 60 vacancies exercise meaningful oversight over applications outside the top 30?"
+    },
+    {
+      "key": "aia-26-7",
+      "system": "rank",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 26(7)",
+      "obligation": "Before putting into service or using a high-risk AI system at the workplace, deployers who are employers inform workers' representatives and the affected workers that they will be subject to the system.",
+      "actor": "Deployer (employer)",
+      "applicabilityRationale": "Recorded by the compliance team against Corvane. Corvane is not the candidates' employer; whether this duty reaches applicants, and whose duty it is, is not analysed.",
+      "requiredControls": "Information to works councils of German clients.",
+      "evidence": "",
+      "controlOwner": "Client Services",
+      "implementationStatus": "unclear",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": "Is this the client employers' duty rather than Corvane's, and does it cover job applicants?"
+    },
+    {
+      "key": "aia-5-1-f",
+      "system": "interview-insight",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 5(1)(f)",
+      "obligation": "Do not place on the market, put into service or use AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except for medical or safety reasons.",
+      "actor": "Provider and deployer",
+      "applicabilityRationale": "The 'enthusiasm' score is computed from tone of voice and facial expression. Whether it infers an emotion, and whether candidates in recruitment are in the 'workplace' area, decides whether the use is prohibited.",
+      "requiredControls": "Prohibition screen before any use; vendor confirmation of the features behind each score.",
+      "evidence": "",
+      "controlOwner": "Legal Operations",
+      "implementationStatus": "unclear",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": "What exactly does the vendor's 'enthusiasm' model infer, and from which biometric data?"
+    },
+    {
+      "key": "gdpr-22",
+      "system": "rank",
+      "sourceId": "eu-gdpr-2016-679",
+      "provision": "GDPR Art. 22(1)-(3)",
+      "obligation": "Decisions based solely on automated processing with legal or similarly significant effects require an Art. 22(2) basis and, for contract or explicit consent, suitable safeguards including at least human intervention, the right to express a view and to contest.",
+      "actor": "Controller (Corvane and/or the client employer)",
+      "applicabilityRationale": "Applications ranked below 30 are rejected automatically unless a recruiter opened them. The compliance team relies on consent in the application form.",
+      "requiredControls": "Art. 22(2) basis analysis; human review route for automatic rejections; contest procedure.",
+      "evidence": "Legal basis memo",
+      "controlOwner": "DPO",
+      "implementationStatus": "in_progress",
+      "deadline": "",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Can consent given in a job application be freely given, and who is the controller of the rejection decision?"
+    },
+    {
+      "key": "gdpr-35",
+      "system": "interview-insight",
+      "sourceId": "eu-gdpr-2016-679",
+      "provision": "GDPR Art. 35",
+      "obligation": "Carry out a data protection impact assessment before processing likely to result in a high risk to the rights and freedoms of natural persons, in particular systematic and extensive evaluation based on automated processing.",
+      "actor": "Controller",
+      "applicabilityRationale": "Video analysis of candidates at scale. Art. 35 has not been verified at provision level in the library.",
+      "requiredControls": "DPIA covering both systems.",
+      "evidence": "",
+      "controlOwner": "DPO",
+      "implementationStatus": "not_started",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": ""
+    },
+    {
+      "key": "aia-4",
+      "scope": "organization",
+      "sourceId": "eu-ai-omnibus-2026-1744",
+      "provision": "AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5))",
+      "obligation": "Providers and deployers take measures to support the development of AI literacy of staff and others dealing with AI systems on their behalf; no guarantee of a specific level is required.",
+      "actor": "Provider and deployer",
+      "applicabilityRationale": "Applies to Corvane as provider of Rank and deployer of both systems.",
+      "requiredControls": "AI literacy programme for recruiters and client-services staff.",
+      "evidence": "",
+      "controlOwner": "HR",
+      "implementationStatus": "not_started",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": ""
+    },
+    {
+      "key": "nist-measure",
+      "system": "interview-insight",
+      "sourceId": "nist-ai-rmf-1-0",
+      "provision": "Part 2",
+      "obligation": "Measure and document bias in the interview scores across demographic groups, following the Measure function of the AI RMF Core.",
+      "actor": "Deployer (voluntary commitment)",
+      "applicabilityRationale": "Corvane told its US clients it follows the NIST AI RMF. A voluntary framework, not a legal duty.",
+      "requiredControls": "Annual bias measurement of Interview Insight scores.",
+      "evidence": "Vendor bias review summary (2024)",
+      "controlOwner": "Recruitment Operations",
+      "implementationStatus": "in_progress",
+      "deadline": "",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Does a vendor review from 2024 tell you anything about Corvane's candidates in 2026?",
+      "voluntary": true
+    }
+  ],
+  "controls": [
+    {
+      "key": "recruiter-review",
+      "system": "rank",
+      "obligationKeys": ["aia-26-1-2"],
+      "description": "Recruiter reviews the top-30 shortlist for each vacancy",
+      "purpose": "Human oversight of the ranking",
+      "owner": "Head of Recruitment Operations",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "implemented"
+    },
+    {
+      "key": "consent-clause",
+      "system": "rank",
+      "obligationKeys": ["gdpr-22"],
+      "description": "Consent clause in the online application form covering automated screening",
+      "purpose": "Lawful basis for automated screening",
+      "owner": "DPO",
+      "testingMethod": "Annual review of the form text",
+      "evidence": "Application form v3",
+      "status": "implemented"
+    },
+    {
+      "key": "vendor-bias-review",
+      "system": "interview-insight",
+      "obligationKeys": ["nist-measure"],
+      "description": "Vendor bias review of the interview scoring models kept on file",
+      "purpose": "Evidence that the scores do not disadvantage protected groups",
+      "owner": "Recruitment Operations",
+      "testingMethod": "",
+      "evidence": "Vendor summary (2024)",
+      "status": "implemented"
+    },
+    {
+      "key": "literacy-elearning",
+      "scope": "organization",
+      "obligationKeys": ["aia-4"],
+      "description": "AI literacy e-learning module for recruiters",
+      "purpose": "Support AI literacy (Art. 4 as amended)",
+      "owner": "",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "design"
+    }
+  ],
+  "risks": [
+    {
+      "key": "career-gap-penalty",
+      "system": "rank",
+      "category": "discrimination",
+      "description": "The ranking learned from past hiring outcomes penalises employment gaps and age-correlated features, disadvantaging women returning from care, older applicants and applicants with disabilities.",
+      "affectedPersons": "Career returners, older applicants, applicants with disabilities",
+      "likelihood": 4,
+      "severity": 4,
+      "owner": "",
+      "status": "open"
+    },
+    {
+      "key": "silent-rejection",
+      "system": "rank",
+      "category": "fundamental_rights",
+      "description": "Applicants ranked below 30 are rejected without any person looking at their application and without being told how to ask for a review.",
+      "affectedPersons": "Most applicants for each vacancy",
+      "status": "draft"
+    },
+    {
+      "key": "speech-and-face-bias",
+      "system": "interview-insight",
+      "category": "discrimination",
+      "description": "Scores from voice and facial expression disadvantage non-native speakers and candidates with speech, hearing or facial differences.",
+      "affectedPersons": "Non-native speakers; candidates with disabilities",
+      "likelihood": 4,
+      "severity": 5,
+      "owner": "Recruitment Operations",
+      "status": "treated",
+      "controlKeys": ["vendor-bias-review"]
+    },
+    {
+      "key": "emotion-inference",
+      "system": "interview-insight",
+      "category": "fundamental_rights",
+      "description": "The 'enthusiasm' score may infer emotions from biometric data in a recruitment setting.",
+      "affectedPersons": "All candidates who record a video interview",
+      "status": "draft"
+    }
+  ],
+  "evidence": [
+    {
+      "key": "vendor-bias-summary",
+      "system": "interview-insight",
+      "kind": "attestation",
+      "title": "Vendor bias review summary (2 pages)",
+      "externalRef": "Corvane contract folder: vendors/interview-analytics/bias-summary-2024 (fictional)",
+      "evidenceDate": "2024-05-20",
+      "provider": "Interview-analytics vendor",
+      "description": "Aggregate results on the vendor's own test population; no figures for Corvane's candidates; method not described.",
+      "controlKeys": ["vendor-bias-review"]
+    },
+    {
+      "key": "application-form-v3",
+      "system": "rank",
+      "kind": "document",
+      "title": "Online application form, version 3 (consent wording)",
+      "externalRef": "Corvane careers platform configuration: forms/application-v3 (fictional)",
+      "evidenceDate": "2025-02-01",
+      "provider": "Legal Operations",
+      "description": "Includes the sentence 'I consent to the automated processing of my application'.",
+      "controlKeys": ["consent-clause"]
+    }
+  ]
+}

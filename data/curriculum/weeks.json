@@ -63,7 +63,7 @@
         { "sourceId": "ec-ai-act-policy-page", "note": "Index of implementation documents." }
       ],
       "exercises": ["Classify QPD Engine, the fraud model and the chat assistant using the Risk Assessment Wizard; record what facts are missing.", "Use the EU AI Act Explorer to list every article amended by Regulation (EU) 2026/1744 that affects a deployer."],
-      "assignment": { "title": "Role and classification memo for the three Quillmere systems (1,500 words)" },
+      "assignment": { "title": "Role and classification memo for the three Quillmere systems (1,500 words)", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "role-classification-2" } },
       "selfAssessment": ["I can explain why Art. 6(3) cannot rescue a profiling system.", "I can give the correct application date for any AI Act provision and cite its source."],
       "deliverable": "Saved classification for each fictional system; memo in the portfolio.",
       "lessons": []
@@ -125,7 +125,7 @@
         { "sourceId": "iso-iec-23894-2023", "note": "" }
       ],
       "exercises": ["Map QPD Engine's obligations matrix rows to NIST AI RMF functions."],
-      "assignment": { "title": "Framework-to-law crosswalk for the credit scoring case" },
+      "assignment": { "title": "Framework-to-law crosswalk for the credit scoring case", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "framework-crosswalk-5" } },
       "selfAssessment": ["I can explain why conformity with a voluntary framework is not legal compliance."],
       "deliverable": "Crosswalk table exported to Markdown.",
       "lessons": []
@@ -143,7 +143,7 @@
         { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35." }
       ],
       "exercises": ["Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence."],
-      "assignment": { "title": "Gap analysis and remediation plan for Quillmere" },
+      "assignment": { "title": "Gap analysis and remediation plan for Quillmere", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "gap-remediation-6" } },
       "selfAssessment": ["Each control I write states how it would be tested and what evidence proves it ran."],
       "deliverable": "Gap analysis report draft in the Compliance Lab.",
       "lessons": []
@@ -163,7 +163,7 @@
         { "sourceId": "cjeu-c-203-22", "note": "" }
       ],
       "exercises": ["Complete the Quillmere impact assessment and generate the draft audit report."],
-      "assignment": { "title": "Audit report (draft) with a limitations section" },
+      "assignment": { "title": "Audit report (draft) with a limitations section", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "audit-report-7" } },
       "selfAssessment": ["My report never states or implies that the organisation is compliant."],
       "deliverable": "Exported audit report in the portfolio.",
       "lessons": []

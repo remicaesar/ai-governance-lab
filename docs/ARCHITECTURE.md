@@ -75,7 +75,7 @@ Obligations and controls carry `organization_id` and a nullable `system_id` (nul
 | Data | Lives in | Notes |
 |---|---|---|
 | Lesson text, quizzes, weeks, tracks | `data/curriculum/` (git) | Validated by Zod on load; tests check every cited source exists. |
-| Case-study narrative, exercises, rubric | `data/case-studies/` (git) | Seeded records copied into SQLite once. |
+| Case packs: narrative, seeded records, exercises, rubrics | `data/case-studies/<id>/` (git) | Records seeded into the study database once per pack; a pack `rev` bump adds the records introduced since and never changes or re-creates existing ones (`lib/services/case-packs.ts`). |
 | Reference sources, developments, comparison cells | seed files (git) → SQLite | After seeding, SQLite is authoritative. A record's `rev` bump reaches existing databases; user edits are never overwritten (the update is offered for review instead). |
 | Everything the user creates | SQLite only | Exported on demand; generated exports are git-ignored. |
 | A client matter's records | That matter's own SQLite file | Never in the study database; backed up, exported and deleted per matter. |

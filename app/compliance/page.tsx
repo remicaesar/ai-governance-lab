@@ -32,8 +32,8 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
         actions={
           <>
             {!matter ? (
-              <Link href="/compliance/case-study" className="btn-primary">
-                Fintech case study
+              <Link href="/compliance/cases" className="btn-primary">
+                Case studies
               </Link>
             ) : null}
             <Link href={wsHref("/compliance/systems/new", ws.key)} className="btn">

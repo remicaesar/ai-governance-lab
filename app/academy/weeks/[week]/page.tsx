@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { caseHref } from "@/lib/content/cases";
 import { getDb } from "@/lib/db";
 import { getWeek, getLesson, getTracks } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
@@ -60,7 +61,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
               <p className="font-semibold">{w.assignment.title}</p>
               {w.assignment.exerciseRef ? (
                 <p className="mt-1">
-                  <Link className="link" href={`/compliance/case-study#${w.assignment.exerciseRef.exerciseId}`}>
+                  <Link className="link" href={caseHref(w.assignment.exerciseRef.caseId, w.assignment.exerciseRef.exerciseId)}>
                     Open the case exercise →
                   </Link>
                 </p>

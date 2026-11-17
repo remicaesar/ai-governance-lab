@@ -92,7 +92,7 @@ describe("compliance lab services", () => {
     expect(c.withEffectiveBasis(db, [ob])[0].verificationStatus).toBe("REQUIRES_UPDATE");
   });
 
-  it("every seeded case obligation recorded VERIFIED rests on verified provisions, except the AI Act Art. 4 citation on the amending regulation", () => {
+  it("every seeded case obligation recorded VERIFIED rests on verified provisions (none is lowered on display)", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     const lowered: string[] = [];
@@ -100,7 +100,7 @@ describe("compliance lab services", () => {
       if (o.verificationStatus === o.recordedVerificationStatus) continue;
       lowered.push(`${o.sourceId} | ${o.provision} | ${o.verificationStatus} | ${o.basis.reason}`);
     }
-    expect(lowered).toEqual(["eu-ai-omnibus-2026-1744 | AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5)) | UNVERIFIED | AI Act Art. 4 is not recorded as verified on this source."]);
+    expect(lowered).toEqual([]);
   });
 
   it("adds an obligation submitted the way the form submits it (missing fields arrive as empty strings)", () => {

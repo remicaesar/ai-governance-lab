@@ -1,0 +1,248 @@
+{
+  "rev": 1,
+  "organization": {
+    "name": "Tidewren Labs Oy (fictional)",
+    "description": "Fictional Finnish start-up offering a household-admin AI assistant that pays bills, to consumers in FI, SE and NL and in a small US pilot. Teaching scenario only.",
+    "jurisdiction": "EU",
+    "sector": "Consumer software and payments"
+  },
+  "systems": [
+    {
+      "key": "errands-agent",
+      "name": "Tidewren Errands Agent (fictional)",
+      "businessPurpose": "Find bills in the user's inbox and pay them, book appointments and cancel unwanted subscriptions on the user's behalf.",
+      "jurisdiction": "EU (FI, SE, NL); US pilot",
+      "modelType": "Third-party general-purpose large language model with tool use, accessed through the vendor's API; not fine-tuned",
+      "provider": "Built, branded and operated by Tidewren on a vendor's general-purpose model",
+      "intendedUsers": "Consumers (members of the public)",
+      "dataCategories": "Users' emails (including third parties' personal data), bills, bank account and payee details, calendar entries, chat history",
+      "deploymentContext": "Consumer mobile app, EUR 6 a month",
+      "decisionRole": "Initiates payments to recurring payees under EUR 150 without asking; proposes other payments for approval",
+      "humanOversight": "User approval for new payees and amounts above EUR 150; per-user pause switch",
+      "lifecycleStage": "in_production",
+      "responsibleOwner": "CTO (fictional role)",
+      "documentation": "System prompt and tool definitions in the code repository; no record of the model version in use; no instructions for users beyond the onboarding screens",
+      "euNexus": "yes",
+      "euNexusBasis": "Tidewren is established in Finland and offers the app to consumers in the EU.",
+      "autonomyLevel": "human_on_the_loop",
+      "toolsAndActions": "Read inbox (exposure to untrusted content); extract payment details from bills; initiate payments through the payment partner (financial loss); read and write calendar; browse merchant websites to cancel subscriptions (unintended contract actions).",
+      "reversibility": "Executed credit transfers generally cannot be recalled by the payer; US pilot ACH debits follow the partner's rules.",
+      "approvalGates": "Approval in the app for new payees and amounts above EUR 150; the approval screen shows payee name and amount, not the account number.",
+      "killSwitch": "Per-user pause. A global switch for the payment tool exists in code and has never been tested.",
+      "subProcessors": "General-purpose model vendor (outside the EU); EU payment-initiation partner; US bank-data aggregator and payments partner; email providers' APIs",
+      "dataRetention": "Tool-call logs 30 days; model inputs and outputs not kept; chat history kept until the account is closed",
+      "components": [
+        { "name": "General-purpose language model", "kind": "model", "supplier": "Model vendor (outside the EU, not named)", "modelVersion": "", "description": "Version not pinned; the vendor updates it without notice." },
+        { "name": "Bill extraction prompt", "kind": "agent", "supplier": "Tidewren", "description": "Extracts amount, due date, payee and account number from bills." },
+        { "name": "Payment tool", "kind": "tool", "supplier": "EU payment-initiation partner; US payments partner", "description": "Initiates payments from the user's account." },
+        { "name": "Browser tool", "kind": "tool", "supplier": "Tidewren", "description": "Opens merchant websites to cancel subscriptions." }
+      ],
+      "impactAssessment": {
+        "intendedPurpose": "Reduce the time consumers spend on household bills and subscriptions.",
+        "affectedPersons": "App users; senders of the emails the agent reads; payees and merchants.",
+        "securityRisks": "Prompt injection through emails is 'handled by the model vendor'.",
+        "reviewStatus": "draft"
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "key": "aia-provider-role",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 3(3)",
+      "obligation": "A natural or legal person that develops an AI system, or has it developed, and places it on the market or puts it into service under its own name or trademark is a provider of that AI system.",
+      "actor": "Provider",
+      "applicabilityRationale": "Tidewren builds the agent on a vendor's model and offers it under its own name. Draft view: Tidewren is the provider of the AI system; the vendor is the provider of the general-purpose model.",
+      "requiredControls": "Role map for the agent and its components.",
+      "evidence": "Role analysis memo",
+      "controlOwner": "CTO",
+      "implementationStatus": "not_started",
+      "deadline": "",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Does anything in the vendor's terms make the vendor a provider of the agent as well?"
+    },
+    {
+      "key": "aia-50-1",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 50(1)",
+      "obligation": "AI systems intended to interact directly with natural persons must be designed so that people are informed they are interacting with an AI system, unless obvious.",
+      "actor": "Provider",
+      "applicabilityRationale": "Users chat with the agent; merchants receive emails the agent drafts.",
+      "requiredControls": "AI disclosure in the chat; decision on marking AI-drafted emails.",
+      "evidence": "Screenshot of disclosure",
+      "controlOwner": "Product",
+      "implementationStatus": "in_progress",
+      "deadline": "",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Is 'Tidewren assistant' enough to make it obvious to a consumer? Do merchants 'interact directly' with the system?"
+    },
+    {
+      "key": "aia-53-downstream",
+      "sourceId": "eu-ai-act-2024-1689",
+      "provision": "Art. 53(1)(b)",
+      "obligation": "Providers of general-purpose AI models make information and documentation available to providers of AI systems who intend to integrate the model, so that they understand its capabilities and limitations and can comply with their own obligations.",
+      "actor": "General-purpose model provider (the vendor); Tidewren as downstream provider",
+      "applicabilityRationale": "Tidewren needs the vendor's documentation to assess the agent. Art. 53 has not been verified in the library.",
+      "requiredControls": "Request and file the vendor's downstream documentation; contract clause on model changes.",
+      "evidence": "",
+      "controlOwner": "CTO",
+      "implementationStatus": "not_started",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": "Is the vendor's model in scope of Chapter V at all, and has it supplied anything?"
+    },
+    {
+      "key": "gdpr-22",
+      "sourceId": "eu-gdpr-2016-679",
+      "provision": "GDPR Art. 22(1)",
+      "obligation": "The data subject has the right not to be subject to a decision based solely on automated processing which produces legal effects concerning them or similarly significantly affects them.",
+      "actor": "Controller",
+      "applicabilityRationale": "Automatic payments are made without the user's involvement. Whether paying a bill the user owes is a 'decision' with legal effects on the user is not analysed.",
+      "requiredControls": "",
+      "evidence": "",
+      "controlOwner": "",
+      "implementationStatus": "unclear",
+      "deadline": "",
+      "verificationStatus": "VERIFIED",
+      "openQuestion": "Is the user's own instruction a decision 'about' them, and what about third parties whose data is in the emails?"
+    },
+    {
+      "key": "aia-4",
+      "scope": "organization",
+      "sourceId": "eu-ai-omnibus-2026-1744",
+      "provision": "AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5))",
+      "obligation": "Providers and deployers take measures to support the development of AI literacy of staff and others dealing with AI systems on their behalf; no guarantee of a specific level is required.",
+      "actor": "Provider and deployer",
+      "applicabilityRationale": "Applies to Tidewren as provider of the agent.",
+      "requiredControls": "AI literacy for engineering and customer support.",
+      "evidence": "",
+      "controlOwner": "",
+      "implementationStatus": "not_started",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": ""
+    },
+    {
+      "key": "gpai-code",
+      "sourceId": "ec-gpai-code-of-practice",
+      "provision": "Transparency chapter (model documentation)",
+      "obligation": "Rely on the model vendor's commitments under the General-Purpose AI Code of Practice for documentation of the model.",
+      "actor": "Model vendor (voluntary signatory)",
+      "applicabilityRationale": "The CTO relies on the vendor having signed the Code. A voluntary instrument; whether the vendor signed it, and which chapters, is not confirmed.",
+      "requiredControls": "",
+      "evidence": "",
+      "controlOwner": "CTO",
+      "implementationStatus": "implemented",
+      "deadline": "",
+      "verificationStatus": "UNVERIFIED",
+      "openQuestion": "What does signing the Code oblige the vendor to do for Tidewren, if anything?",
+      "voluntary": true
+    }
+  ],
+  "controls": [
+    {
+      "key": "approval-gate",
+      "obligationKeys": ["gdpr-22"],
+      "description": "User approval in the app for new payees and payments above EUR 150",
+      "purpose": "Human approval of risky payments",
+      "owner": "Head of Payments",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "implemented"
+    },
+    {
+      "key": "chat-header",
+      "obligationKeys": ["aia-50-1"],
+      "description": "Chat window headed 'Tidewren assistant'",
+      "purpose": "Tell users who they are talking to",
+      "owner": "Product",
+      "testingMethod": "Design review",
+      "evidence": "App screenshot (October 2026)",
+      "status": "implemented"
+    },
+    {
+      "key": "vendor-docs-request",
+      "obligationKeys": ["aia-53-downstream"],
+      "description": "Request the model vendor's documentation for downstream providers",
+      "purpose": "Understand the model's capabilities and limits",
+      "owner": "CTO",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "design"
+    },
+    {
+      "key": "global-kill-switch",
+      "description": "Global switch disabling the payment tool for all users",
+      "purpose": "Stop all payments if the agent misbehaves",
+      "owner": "",
+      "testingMethod": "",
+      "evidence": "",
+      "status": "design"
+    }
+  ],
+  "risks": [
+    {
+      "key": "prompt-injection-payee",
+      "system": "errands-agent",
+      "category": "security",
+      "description": "Instructions hidden in an email lead the agent to add an attacker's account as a payee or change an existing payee's account (it happened in September 2026).",
+      "affectedPersons": "App users",
+      "likelihood": 4,
+      "severity": 4,
+      "owner": "",
+      "status": "open",
+      "controlKeys": ["approval-gate"]
+    },
+    {
+      "key": "wrong-payment",
+      "system": "errands-agent",
+      "category": "reliability",
+      "description": "The agent misreads an amount, a due date or a duplicate bill and pays the wrong sum or pays twice.",
+      "affectedPersons": "App users",
+      "likelihood": 3,
+      "severity": 3,
+      "owner": "Head of Payments",
+      "status": "treated",
+      "controlKeys": ["approval-gate"]
+    },
+    {
+      "key": "loss-allocation",
+      "system": "errands-agent",
+      "category": "financial_contractual",
+      "description": "Losses from mistaken or induced payments fall between the user, Tidewren, the payment partner and the model vendor, with no agreed allocation.",
+      "affectedPersons": "App users; Tidewren",
+      "status": "draft"
+    },
+    {
+      "key": "third-party-emails",
+      "system": "errands-agent",
+      "category": "third_party_data",
+      "description": "The agent sends emails from third parties (correspondents, family members) to a model vendor outside the EU.",
+      "affectedPersons": "People who email the app's users",
+      "status": "draft"
+    }
+  ],
+  "evidence": [
+    {
+      "key": "pen-test-2026",
+      "system": "errands-agent",
+      "kind": "test_result",
+      "title": "Penetration test of the Tidewren web and mobile apps",
+      "externalRef": "Tidewren security folder: assessments/pentest-2026-05 (fictional)",
+      "evidenceDate": "2026-05-12",
+      "provider": "External security tester (not named)",
+      "description": "Covers authentication and the app's own APIs; the agent, its tools and prompt injection were out of scope."
+    },
+    {
+      "key": "vendor-terms",
+      "system": "errands-agent",
+      "kind": "contract",
+      "title": "Model vendor API terms accepted online",
+      "externalRef": "Tidewren contracts register: vendors/model-api-terms (fictional)",
+      "evidenceDate": "2025-09-01",
+      "provider": "Model vendor",
+      "description": "Click-through terms; nothing negotiated on data use, model changes or downstream documentation.",
+      "controlKeys": ["vendor-docs-request"]
+    }
+  ]
+}

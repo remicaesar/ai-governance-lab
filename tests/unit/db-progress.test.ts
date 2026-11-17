@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDatabase } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getQuiz } from "@/lib/content/curriculum";
+import { listCases } from "@/lib/content/cases";
 import * as progress from "@/lib/services/progress";
 import { seedReferenceData } from "@/lib/db/seed";
 import { memoryDb, tempDbFile } from "./helpers";
@@ -10,7 +11,8 @@ describe("migrations and reference seed", () => {
   it("seeds reference data and no learning progress", () => {
     const db = memoryDb();
     expect(db.select().from(s.sources).all().length).toBeGreaterThanOrEqual(40);
-    expect(db.select().from(s.aiSystems).all()).toHaveLength(1);
+    // Only the fictional case packs' systems.
+    expect(db.select().from(s.aiSystems).all()).toHaveLength(listCases().reduce((n, c) => n + c.pack.systems.length, 0));
     expect(db.select().from(s.lessonProgress).all()).toHaveLength(0);
     expect(db.select().from(s.quizAttempts).all()).toHaveLength(0);
     expect(db.select().from(s.writtenWork).all()).toHaveLength(0);
@@ -23,7 +25,7 @@ describe("migrations and reference seed", () => {
     seedReferenceData(db);
     seedReferenceData(db);
     expect(db.select().from(s.sources).all().length).toBe(before);
-    expect(db.select().from(s.organizations).all()).toHaveLength(1);
+    expect(db.select().from(s.organizations).all()).toHaveLength(listCases().length);
     expect(db.select().from(s.regulatoryDevelopments).all().length).toBe(34);
     expect(db.select().from(s.sources).all().every((r) => r.notes === "my edit")).toBe(true);
   });
