@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb, type DB } from "@/lib/db";
-import { pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
+import { getMatterStore, pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
 import { auditMarkdown } from "@/lib/services/reports";
+import { listEvidence, listMatterFiles } from "@/lib/services/evidence";
+import { listRisks } from "@/lib/services/impact";
+import { actionForGap, listRemediation, remediationRef } from "@/lib/services/remediation";
 import { getSourcesByIds, snapshotDrift } from "@/lib/services/library";
 import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, type Finding } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -15,6 +18,7 @@ import { SystemFields } from "@/components/compliance/SystemFields";
 import { ControlEditForm, DeleteRecordForm, ObligationEditForm } from "@/components/compliance/RecordForms";
 import { AddControlForm, AddObligationForm, ControlSummary, ObligationsTable, sourceOptions } from "@/components/compliance/ObligationViews";
 import { GapFindings } from "@/components/compliance/GapFindings";
+import { EvidenceRegister, GapRemediation, RemediationPlan, RiskRegister } from "@/components/compliance/RegisterViews";
 import {
   addComponentAction,
   addDependencyAction,
@@ -30,7 +34,9 @@ const TABS = [
   ["impact", "Impact assessment"],
   ["obligations", "Obligations matrix"],
   ["controls", "Controls"],
+  ["evidence", "Evidence"],
   ["gaps", "Gap analysis"],
+  ["remediation", "Remediation plan"],
   ["report", "Report"],
 ] as const;
 
@@ -54,6 +60,10 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const sources = getSourcesByIds(db, citedIds);
   const drift = ws.kind === "matter" ? snapshotDrift(db, getDb(), citedIds) : [];
   const srcOptions = tab === "obligations" ? sourceOptions(db) : [];
+  // The matter's own files/ folder (the study workspace has none).
+  const filesDir = ws.kind === "matter" ? getMatterStore().paths(ws.key).files : null;
+  const evidence = listEvidence(db, system.id);
+  const actions = listRemediation(db, system.id);
 
   return (
     <div>
@@ -78,7 +88,17 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         {TABS.map(([k, label]) => (
           <Link key={k} href={href(`/compliance/systems/${system.id}?tab=${k}`)} aria-current={tab === k ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
             {label}
-            {k === "gaps" ? ` (${gaps.length})` : k === "obligations" ? ` (${applicable.length})` : k === "controls" ? ` (${inScope.length})` : ""}
+            {k === "gaps"
+              ? ` (${gaps.length})`
+              : k === "obligations"
+                ? ` (${applicable.length})`
+                : k === "controls"
+                  ? ` (${inScope.length})`
+                  : k === "evidence"
+                    ? ` (${evidence.length})`
+                    : k === "remediation"
+                      ? ` (${actions.length})`
+                      : ""}
           </Link>
         ))}
       </nav>
@@ -112,7 +132,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
 
       {tab === "classification" ? <ClassificationTab db={db} ws={ws} systemId={system.id} /> : null}
 
-      {tab === "impact" ? <ImpactTab db={db} ws={ws} systemId={system.id} /> : null}
+      {tab === "impact" ? <ImpactTab db={db} ws={ws} systemId={system.id} controls={inScope} /> : null}
 
       {tab === "obligations" ? (
         <Section title="Obligations matrix">
@@ -184,6 +204,18 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         </Section>
       ) : null}
 
+      {tab === "evidence" ? (
+        <Section title="Evidence register">
+          <EvidenceRegister ws={ws.key} systemId={system.id} items={evidence} controls={inScope} files={listMatterFiles(filesDir)} filesDir={filesDir} readOnly={ws.readOnly} />
+        </Section>
+      ) : null}
+
+      {tab === "remediation" ? (
+        <Section title="Remediation plan">
+          <RemediationPlan ws={ws.key} systemId={system.id} actions={actions} obligations={applicable} controls={inScope} risks={listRisks(db, system.id)} readOnly={ws.readOnly} />
+        </Section>
+      ) : null}
+
       {tab === "gaps" ? (
         <Section title="Compliance gap analysis">
           <p className="notice mb-4">
@@ -194,7 +226,15 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
           ) : gaps.length === 0 ? (
             <p className="text-sm text-muted">No gaps detected in the recorded data. This does not mean that no gaps exist.</p>
           ) : (
-            <GapFindings gaps={gaps} obligations={applicable} controls={inScope} />
+            <GapFindings
+              gaps={gaps}
+              obligations={applicable}
+              controls={inScope}
+              renderAction={(g) => {
+                const a = actionForGap(actions, g);
+                return <GapRemediation ws={ws.key} systemId={system.id} gap={g} existing={a ? { ref: remediationRef(actions.indexOf(a)), status: a.status } : null} planHref={href(`/compliance/systems/${system.id}?tab=remediation`)} readOnly={ws.readOnly} />;
+              }}
+            />
           )}
         </Section>
       ) : null}
@@ -398,7 +438,7 @@ function ClassificationTab({ db, ws, systemId }: { db: DB; ws: Workspace; system
   );
 }
 
-function ImpactTab({ db, ws, systemId }: { db: DB; ws: Workspace; systemId: number }) {
+function ImpactTab({ db, ws, systemId, controls }: { db: DB; ws: Workspace; systemId: number; controls: c.LinkedControl[] }) {
   const ia = c.getImpactAssessment(db, systemId);
   return (
     <Section title="AI impact assessment">
@@ -433,6 +473,7 @@ function ImpactTab({ db, ws, systemId }: { db: DB; ws: Workspace; systemId: numb
         </div>
         {ws.readOnly ? null : <SubmitButton>Save impact assessment</SubmitButton>}
       </ActionForm>
+      <RiskRegister ws={ws.key} systemId={systemId} risks={listRisks(db, systemId)} controls={controls} readOnly={ws.readOnly} />
     </Section>
   );
 }
