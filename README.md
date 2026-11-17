@@ -74,12 +74,13 @@ data/
   case-studies/        fictional fintech case (scenario, seeded records, exercises)
   jurisdictions/       comparison matrix seed
   frameworks/          EU AI Act structure (generated from the Official Journal texts)
-  seed/                sources.json, developments.json
+  seed/                sources.json (with fetch recipes), developments.json, source-checks.json (newest check per source)
   local/               only on installations from before the app-data directory: the old study database and matters (git-ignored)
 drizzle/               SQL migrations
 knowledge-base/  research/  compliance-workspace/  artifacts/  portfolio/  progress/
                        Human-editable working folders (see each README)
-scripts/               db-setup, backup, relocate-data, journal-export, check-source-urls, extract-ai-act-structure
+scripts/               db-setup, backup, relocate-data, journal-export, refresh-sources (and check-source-urls),
+                       export-source-checks, schedule-sources (+ launchd template), extract-ai-act-structure
 tests/unit, tests/e2e  Vitest and Playwright
 docs/                  Architecture, curriculum, source policy, workflows, matters, artifacts, roadmap, development log
 .claude/skills/        Project skills for Claude Code
@@ -92,6 +93,18 @@ docs/                  Architecture, curriculum, source policy, workflows, matte
 - Schema changes go through Drizzle migrations (`npm run db:generate`), never manual edits.
 - Your database, backups and generated exports are git-ignored.
 
+## Keeping sources fresh
+
+`npm run sources:refresh` fetches each library record by its fetch recipe (the official machine-readable endpoint first: the Publications Office by CELEX number, the Federal Register and eCFR APIs, the GOV.UK Content API, legislation.gov.uk XML, the mevzuat.gov.tr PDF; otherwise the page or PDF), detects block pages, hashes the normalised text and each verified provision, and records an append-only check. Changed text, a changed provision and failing checks go to **Library → Review queue**; the library, each source page and the dashboard show "last checked" and freshness warnings, and an obligation shows "basis may have changed" when a provision it relies on changed. **A refresh never changes a verification status**: a person (or an agent acting as Research Source Verifier) reads the text and records a verification.
+
+- `npm run sources:refresh -- --due-only` checks only the records that are due (legislation weekly, guidance fortnightly, frameworks, standards and judgments monthly, scholarship twice a year); `--ids a,b` picks records; `--report` also prints the run report. Run reports go to `<data>/reports/sources/`, cached open-licence text and diffs to `<data>/cache/`.
+- `npm run sources:check` is the same fetch in reachability-only mode: it records nothing.
+- Manual sources (sites that refuse scripts, such as the Colorado legislature or the ICO) are never fetched; record a manual check on their page.
+- `npm run sources:export-checks` writes `data/seed/source-checks.json`, which every installation imports on start when newer than its own checks, so agent runs reach your app as "last checked" dates.
+- Optional: `npm run sources:schedule` prints a weekly launchd job; `-- --install` installs it and `-- --uninstall` removes it. Nothing is scheduled unless you install it.
+
+The refresh is the only part of the project that makes network requests, and only when you run it: HTTP GET to the official endpoints with the user agent `ai-governance-lab source check (local)`. The app server never fetches anything. See `docs/SOURCE_POLICY.md`.
+
 ## Backup and export
 
 - `npm run backup` — consistent online backup of the study database to `<data>/backups/aigl-<timestamp>.sqlite`; `npm run backup -- --matter <slug>` backs up one matter to `<data>/backups/matters/` (`<data>` is the data directory shown on Settings).
@@ -102,12 +115,12 @@ docs/                  Architecture, curriculum, source policy, workflows, matte
 ## Known limitations
 
 - Weeks 2–8 are outlines with source indexes; their lessons are not yet written.
-- Source verification was performed by an automated fetch-and-check in the build session on 2026-11-01; a human spot-check is recommended. Sources that could not be fetched (Council of Europe, ISO, ICO, CFPB, Colorado legislature, Turkish strategy page, mevzuat.gov.tr content) are UNVERIFIED.
+- Source verification was performed by an automated fetch-and-check in the build session on 2026-11-01; a human spot-check is recommended. Sources that could not be fetched (Council of Europe, ISO, ICO, CFPB, Colorado legislature, Turkish strategy page, mevzuat.gov.tr content) are UNVERIFIED. The source refresh's "changed since verified" compares with the first check after a verification, so a change between a verification and that first check is not detected.
 - Türkiye coverage is thin and mostly UNVERIFIED pending access to consolidated texts.
 - The screening wizard is a rules-based aid (EU AI Act plus GDPR/CCD2 pointers, and a US federal/state module whose provision references are unverified pointers); it is not a classification engine.
 - Obligations and controls are recorded per system or once for the organisation, and a control can address several obligations; the gap analysis is mechanical and treats obligations on non-binding frameworks or technical standards as voluntary (see `docs/COMPLIANCE_WORKFLOWS.md`). Organisations, systems, obligations and controls can be edited in full and soft-deleted (restored from the Deleted records panel); there is no hard delete of a single record, only of a whole matter. The audit trail records every change in the workspace's own database file, with the matter's "prepared by" name (or "owner") as the actor; it is single-user and does not authenticate who made a change.
 - Open-ended work is never machine-graded: no model integration is enabled.
-- Automated regulatory monitoring is not implemented (adapter interface only).
+- Automated regulatory monitoring (discovering new instruments) is not implemented (adapter interface only); the source refresh detects changes to records already in the library.
 - No authentication: the app is single-user and listens on 127.0.0.1 only.
 - Claude Artifact publishing was not exercised (see `docs/ARTIFACTS.md`).
 

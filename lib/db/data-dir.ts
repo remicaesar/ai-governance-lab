@@ -16,6 +16,11 @@
  * user relocates it, so a database created in app-data by some other run never
  * silently replaces the one the user has been working in.
  *
+ * Source-refresh run reports go to <data>/reports/sources/ and the cache of
+ * fetched text to <data>/cache/; while the repository folder is in use they go
+ * to the app-data directory instead, so fetched text is never written inside
+ * the checkout.
+ *
  * <app-data> is ~/Library/Application Support/ai-governance-lab on macOS and
  * $XDG_DATA_HOME/ai-governance-lab (default ~/.local/share) elsewhere, so the
  * user's records never live inside the code checkout, which may sit in a
@@ -43,6 +48,10 @@ export type DataLocation = {
   backupsDir: string;
   /** Where generated reports (the learning-journal export) are written. */
   reportsDir: string;
+  /** Where `npm run sources:refresh` writes its Markdown and JSON run reports. */
+  sourceReportsDir: string;
+  /** Local cache of fetched open-licence source text, provision excerpts and diffs (sources:refresh). */
+  cacheDir: string;
   /** Which rule chose the database. */
   source: DataLocationSource;
   /** The app-data directory for this machine, whether or not it is in use. */
@@ -116,6 +125,8 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
     mattersDir: env.AIGL_MATTERS_DIR ? path.resolve(cwd, env.AIGL_MATTERS_DIR) : path.join(path.dirname(dbPath), "matters"),
     backupsDir: base ? path.join(base, "backups") : path.join(cwd, "backups"),
     reportsDir: base ? path.join(base, "reports") : path.join(cwd, "progress", "learning-journal"),
+    sourceReportsDir: path.join(base ?? appDataDir, "reports", "sources"),
+    cacheDir: path.join(base ?? appDataDir, "cache"),
     source,
     appDataDir,
     legacyDbPath,

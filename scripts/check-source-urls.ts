@@ -1,33 +1,14 @@
 /**
- * Reachability report for library source URLs. It NEVER changes a
- * verification status: a reachable URL proves nothing about content. Use the
- * report to decide which records to re-verify by hand.
+ * Kept for existing references: the reachability report is now
+ * `npm run sources:refresh -- --reachability-only`, which fetches each record
+ * by its recipe with block-page detection and records nothing. It NEVER
+ * changes a verification status.
  *   npm run sources:check            (all records)
  *   npm run sources:check -- eu-ai   (ids containing "eu-ai")
  */
-import { openDatabase, resolveDbPath } from "@/lib/db/open";
-import { listSources } from "@/lib/services/library";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 
-const filter = process.argv[2] ?? "";
-const db = openDatabase(resolveDbPath());
-const rows = listSources(db).filter((s) => s.url && s.id.includes(filter));
-
-async function check(url: string) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 20000);
-  try {
-    const r = await fetch(url, { method: "GET", redirect: "follow", signal: ctl.signal, headers: { "User-Agent": "ai-governance-lab source check (local)" } });
-    const body = await r.text();
-    const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(body)?.[1]?.replace(/\s+/g, " ").trim().slice(0, 90) ?? "";
-    return `${r.status} ${body.length}B ${title}`;
-  } catch (e) {
-    return `ERROR ${(e as Error).message}`;
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-(async () => {
-  for (const s of rows) console.log(`${s.verificationStatus.padEnd(15)} ${s.id.padEnd(40)} ${await check(s.url!)}`);
-  console.log("\nReachability only. Statuses were not changed.");
-})();
+const script = path.join(process.cwd(), "scripts", "refresh-sources.ts");
+const r = spawnSync(path.join(process.cwd(), "node_modules", ".bin", "tsx"), [script, "--reachability-only", ...process.argv.slice(2)], { stdio: "inherit" });
+process.exit(r.status ?? 1);

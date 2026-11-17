@@ -76,7 +76,7 @@ export default function SettingsPage() {
         <ul className="space-y-1 text-sm">
           {VERIFICATION_STATUSES.map((v) => <li key={v}><VerificationBadge status={v} /> <strong>{VERIFICATION_LABELS[v]}:</strong> {VERIFICATION_DEFINITIONS[v]}</li>)}
         </ul>
-        <p className="mt-2 text-sm text-muted">A status is never set to VERIFIED automatically. Imports always arrive UNVERIFIED. Verification is recorded per record and per provision, and every decision is kept in the record&apos;s history; an obligation&apos;s basis is VERIFIED only when every provision it cites is. Re-verification warnings come only from the recorded verification date and interval. Full policy: <code>docs/SOURCE_POLICY.md</code>.</p>
+        <p className="mt-2 text-sm text-muted">A status is never set to VERIFIED automatically. Imports always arrive UNVERIFIED. Verification is recorded per record and per provision, and every decision is kept in the record&apos;s history; an obligation&apos;s basis is VERIFIED only when every provision it cites is. Re-verification warnings come from the recorded verification date and interval; freshness warnings (changed since verified, check failing or overdue, manual check due) come from the checks recorded by <code>npm run sources:refresh</code>, by hand or from reference data, and never change a status. The app itself makes no network requests. Full policy: <code>docs/SOURCE_POLICY.md</code>.</p>
       </Section>
       <Section title="Claude for Legal plugins" id="plugins">
         <table className="table">

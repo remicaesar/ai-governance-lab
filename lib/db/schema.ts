@@ -63,6 +63,18 @@ export const sources = sqliteTable(
     seedRev: integer("seed_rev"),
     /** Hash of the seed-managed fields right after that revision was applied; a different current hash means a local edit. */
     seedHash: text("seed_hash"),
+    /**
+     * How `npm run sources:refresh` fetches the record (lib/sources/recipes.ts):
+     * celex | ecfr | federal-register | govuk-content | legislation-gov-uk |
+     * mevzuat-pdf | html | pdf | metadata-only | manual; null derives one from the URL.
+     */
+    fetchRecipe: text("fetch_recipe"),
+    /** The recipe's target: a CELEX number, a document number, a path, or a URL (null: the record's URL). */
+    fetchTarget: text("fetch_target"),
+    /** open (text and excerpts may be cached) | metadata-only (hashes only); null counts as metadata-only. */
+    licenceClass: text("licence_class"),
+    /** default (never set) | seed (from data/seed, kept in step with it) | user (edited in the app; the seed no longer changes it). */
+    fetchRecipeOrigin: text("fetch_recipe_origin").notNull().default("default"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -88,7 +100,11 @@ export const sourceProvisions = sqliteTable(
     note: text("note").notNull().default(""),
     verifiedBy: text("verified_by"),
     verifiedDate: text("verified_date"),
-    /** SHA-256 of the normalised provision text at the check (filled by the source refresh, when available). */
+    /**
+     * Unused: the source refresh no longer writes it, and the change baseline
+     * comes from `source_verifications` and `source_checks` (lib/sources/freshness.ts).
+     * Kept to avoid a migration; existing values are ignored.
+     */
     excerptHash: text("excerpt_hash"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -139,6 +155,70 @@ export const referenceChanges = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("reference_changes_entity_idx").on(t.entity, t.entityKey)],
+);
+
+/**
+ * Append-only record of every check of a source made by `npm run
+ * sources:refresh`, recorded by hand (a manual source), or carried in from
+ * data/seed/source-checks.json. A check never changes a verification status.
+ */
+export const sourceChecks = sqliteTable(
+  "source_checks",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** Groups the checks of one refresh run (its timestamp); "" for a manual check. */
+    runId: text("run_id").notNull().default(""),
+    checkedAt: text("checked_at").notNull(),
+    /** refresh | manual | reference (imported from data/seed/source-checks.json) */
+    origin: text("origin").notNull(),
+    recipe: text("recipe").notNull(),
+    /** The URL actually requested last (after any fallback). */
+    endpoint: text("endpoint").notNull().default(""),
+    httpStatus: integer("http_status"),
+    /** ok (first successful check) | unchanged | changed | blocked | failed */
+    outcome: text("outcome").notNull(),
+    /** SHA-256 of the normalised document text (null when nothing usable was fetched). */
+    documentHash: text("document_hash"),
+    /** Canonical provision → SHA-256 of its normalised excerpt, or null when it could not be located. */
+    provisionHashes: text("provision_hashes", { mode: "json" }).$type<Record<string, string | null>>().notNull().default(sql`'{}'`),
+    diffSummary: text("diff_summary").notNull().default(""),
+    /** Why a check was blocked or failed, what a manual check found, or other detail. */
+    detail: text("detail").notNull().default(""),
+    bytes: integer("bytes"),
+    /** The person who recorded a manual check. */
+    checkedBy: text("checked_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("source_checks_source_idx").on(t.sourceId, t.checkedAt)],
+);
+
+/**
+ * Items a refresh raises for a person to look at: changed content, a changed
+ * provision, a failing check. Resolving one records a reason; it never
+ * changes the source's status (record a verification for that).
+ */
+export const sourceReviewItems = sqliteTable(
+  "source_review_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    checkId: integer("check_id").references(() => sourceChecks.id, { onDelete: "set null" }),
+    /** content_changed | provision_changed | check_failing */
+    kind: text("kind").notNull(),
+    summary: text("summary").notNull(),
+    /** open | resolved */
+    status: text("status").notNull().default("open"),
+    resolution: text("resolution").notNull().default(""),
+    resolvedBy: text("resolved_by"),
+    resolvedAt: text("resolved_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("source_review_items_status_idx").on(t.status), index("source_review_items_source_idx").on(t.sourceId)],
 );
 
 export const sourceAnnotations = sqliteTable("source_annotations", {

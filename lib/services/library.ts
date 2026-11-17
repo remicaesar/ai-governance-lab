@@ -3,6 +3,7 @@ import { and, desc, eq, isNotNull, like, or, type SQL } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import {
+  RECIPE_FIELDS,
   SOURCE_METADATA_FIELDS,
   sourceMetadataSchema,
   sourceRecordSchema,
@@ -13,6 +14,7 @@ import {
   type VerificationUpdateInput,
 } from "@/lib/validation/sources";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
+import { verificationWarnings, type Warning } from "@/lib/sources/freshness";
 import { listProvisionChecks, provisionRefs, replaceProvisionChecks, upsertProvisionChecks, type ProvisionCheckRow } from "./provisions";
 
 export type SourceRow = typeof s.sources.$inferSelect;
@@ -165,12 +167,16 @@ export function updateSourceMetadata(db: DB, id: string, input: SourceMetadataIn
   const before = getSource(db, id);
   if (!before) throw new Error("Unknown source.");
   const v = sourceMetadataSchema.parse(input);
-  const changes: FieldChange[] = SOURCE_METADATA_FIELDS.filter((f) => !same(before[f], v[f])).map((f) => ({ field: f, from: before[f], to: v[f] }));
+  // An unset licence class means metadata-only, which is what the form shows for it.
+  const current = (f: (typeof SOURCE_METADATA_FIELDS)[number]) => (f === "licenceClass" ? (before.licenceClass ?? "metadata-only") : before[f]);
+  const changes: FieldChange[] = SOURCE_METADATA_FIELDS.filter((f) => v[f] !== undefined && !same(current(f), v[f])).map((f) => ({ field: f, from: before[f], to: v[f] }));
   if (!changes.length) return changes;
+  // A recipe edited here is the user's from now on: reference data no longer changes it.
+  const recipeEdited = changes.some((c) => (RECIPE_FIELDS as readonly string[]).includes(c.field));
   db.transaction((tx) => {
     const t = tx as unknown as DB;
     t.update(s.sources)
-      .set({ ...v, updatedAt: new Date().toISOString() })
+      .set({ ...v, ...(recipeEdited ? { fetchRecipeOrigin: "user" } : {}), updatedAt: new Date().toISOString() })
       .where(eq(s.sources.id, id))
       .run();
     logReferenceChange(t, { entity: "source", entityKey: id, action: "edit", changes, actor, note: "Metadata edited in the library; verification status unchanged." });
@@ -334,25 +340,15 @@ export function refreshSnapshot(matterDb: DB, library: DB, sourceId: string, act
 
 // ---------------------------------------------------------------- outdated warnings
 
-export type StalenessWarning = { kind: "never_verified" | "review_overdue" | "requires_update"; message: string };
+export type StalenessWarning = Warning;
 
-function addMonths(isoDate: string, months: number): string {
-  const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() + months);
-  return d.toISOString().slice(0, 10);
-}
-
-/** Warnings derived only from recorded metadata — no network checks are implied. */
+/**
+ * Warnings derived only from recorded verification metadata (requires
+ * update, no verification date, re-verification overdue). The freshness
+ * warnings that also use source checks are in lib/services/source-checks.ts.
+ */
 export function stalenessWarnings(row: Pick<SourceRow, "verificationStatus" | "lastVerifiedDate" | "reviewIntervalMonths">, today = new Date().toISOString().slice(0, 10)): StalenessWarning[] {
-  const out: StalenessWarning[] = [];
-  if (row.verificationStatus === "REQUIRES_UPDATE") out.push({ kind: "requires_update", message: "Marked as requiring update: evidence indicates it may be superseded or outdated." });
-  if (!row.lastVerifiedDate) {
-    if (row.verificationStatus !== "UNVERIFIED") out.push({ kind: "never_verified", message: "No verification date recorded." });
-  } else {
-    const due = addMonths(row.lastVerifiedDate, row.reviewIntervalMonths);
-    if (due <= today) out.push({ kind: "review_overdue", message: `Re-verification was due on ${due} (interval ${row.reviewIntervalMonths} months from ${row.lastVerifiedDate}).` });
-  }
-  return out;
+  return verificationWarnings(row, today);
 }
 
 // ---------------------------------------------------------------- annotations & citations

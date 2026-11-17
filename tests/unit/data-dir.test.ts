@@ -81,6 +81,17 @@ describe("data location", () => {
     });
   });
 
+  it("puts the source-refresh cache and run reports in app-data, never inside the checkout, while the repository database is in use", () => {
+    repoDb();
+    const appData = defaultAppDataDir({ env: {}, home, platform: "darwin" });
+    for (const loc of [resolveDataLocation({ env: {}, cwd: repo, home, platform: "darwin" }), resolveDataLocation({ env: { AIGL_DB_PATH: "data/local/aigl.sqlite" }, cwd: repo, home, platform: "darwin" })]) {
+      expect(loc.usingRepositoryData).toBe(true);
+      expect(loc.cacheDir).toBe(path.join(appData, "cache"));
+      expect(loc.sourceReportsDir).toBe(path.join(appData, "reports", "sources"));
+      for (const dir of [loc.cacheDir, loc.sourceReportsDir]) expect(path.relative(repo, dir).startsWith("..")).toBe(true);
+    }
+  });
+
   it("keeps the repository database even when an app-data database also exists, until it is relocated", () => {
     const legacy = repoDb();
     const appData = defaultAppDataDir({ env: {}, home, platform: "darwin" });

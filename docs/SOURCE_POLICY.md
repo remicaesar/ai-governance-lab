@@ -8,7 +8,7 @@
 | **UNVERIFIED** | Metadata or content has not been confirmed. | Default for every new record and every import. |
 | **REQUIRES UPDATE** | Evidence indicates a previously reviewed source may be superseded, amended or outdated. | Manually, with a note giving the evidence. |
 
-Statuses are never assigned automatically, and never because Claude generated or remembered a reference. `npm run sources:check` reports URL reachability only and never changes a status.
+Statuses are never assigned automatically, and never because Claude generated or remembered a reference. The source refresh (`npm run sources:refresh`, below) records checks and review items and never changes a status; `npm run sources:check` is its reachability-only mode and records nothing.
 
 ## Scope of a verification
 
@@ -61,9 +61,65 @@ Authoring rules for seed changes:
 
 `meta.seed_version` stores the reference-data version applied; Settings shows it, with the number of updates waiting to be accepted.
 
+## Source refresh: how sources stay current
+
+`npm run sources:refresh` (`lib/sources/refresh.ts`) is a command-line tool. The app server never fetches anything; the refresh makes HTTP GET requests to official endpoints, with the user agent `ai-governance-lab source check (local)`, only when someone runs it (by hand, by an agent's recurring task, or by the optional launchd job).
+
+### Fetch recipes
+
+Each record has a fetch recipe (`fetch` in `data/seed/sources.json`; editable under "Edit metadata"). It names the stable machine-readable endpoint first, then a fallback:
+
+| Recipe | Target | Endpoint |
+|---|---|---|
+| `celex` | CELEX number | Publications Office XHTML (`Accept: application/xhtml+xml` **and** `Accept-Language: en`; without the language header it answers 400), then the EUR-Lex HTML page |
+| `federal-register` | document number | Federal Register API JSON (stable fields only; `page_views` is excluded) and the document's raw text. Never the HTML page, which serves scripts a "Request Access" page |
+| `ecfr` | `title-N/part-N` | eCFR versioner API (amendment dates) |
+| `govuk-content` | path | GOV.UK Content API (title, description, body, documents, change history; not `updated_at`) |
+| `legislation-gov-uk` | `type/year/number` | legislation.gov.uk `data.xml` (metadata block dropped) |
+| `mevzuat-pdf` | `tertip.type.number` | mevzuat.gov.tr PDF text (the HTML page renders its text with JavaScript) |
+| `html`, `pdf` | URL (default: the record's URL) | the page's main content, or the PDF's text |
+| `metadata-only` | URL | the page title and description only (indexes; never any text) |
+| `manual` | — | never fetched: checked by hand (Colorado legislature, Council of Europe, ICO, UNESCO, ISO, EUR-Lex home, Federal Register home) |
+
+A record without a recipe gets one derived from its URL (`pdf` for a `.pdf` URL, else `html`; `manual` without a URL) and is treated as metadata-only. A recipe set in the app is the user's: reference data stops changing it. Recipes in the seed are kept in step on start without a revision bump; a change to an existing recipe is noted in the record history.
+
+**Licence class.** `open` (official texts that may be reused: EU legislation and Commission pages under Decision 2011/833/EU, US federal works, UK Open Government Licence, Turkish legislation texts as published on mevzuat.gov.tr) or `metadata-only` (everything else: scholarship, international organisations, standards, guidance whose reuse terms were not checked). The normalised text, provision excerpts and diffs are cached in `<data>/cache/` only for open-licence records; for the others only hashes are kept. The licence classes in the seed are this project's reading of each publisher's reuse terms (not checked against each publisher's terms page), not legal advice; set a record to metadata-only if in doubt.
+
+### What a check records
+
+Every response passes block-page detection (`lib/sources/blockpage.ts`): an HTTP 401/403/406/407/429/451, an empty 202, or a small page whose title or body is a challenge ("Request Access", "Just a moment", "Request Rejected", "Attention Required", …) is **blocked**, never a reading. Text is normalised (markup stripped, one line per block, whitespace collapsed; page numbers removed from PDFs, by position in the page margins and by line) and hashed with SHA-256. For each **verified** provision check on the record, the provision's excerpt is located (article, annex, section or Turkish *MADDE* heading, then paragraph, point and sub-point; headings quoted inside an amendment are skipped) and hashed; a provision that cannot be located, or only at a wider level, is noted.
+
+Each check is an append-only `source_checks` row: when, origin (refresh, manual, reference), recipe, endpoint, HTTP status, outcome (**ok** for a first reading, **unchanged**, **changed**, **blocked**, **failed**), document hash, per-provision hashes, a diff summary and detail. A reading is compared only with the previous reading from the same endpoint and recipe: when a record is read from a different endpoint than before (for example the EUR-Lex fallback after the Publications Office), the outcome is **ok** with a note that it is a first reading from that endpoint, because two endpoints serve different markup. A run also writes `report.md` and `report.json` under `<data>/reports/sources/<run>/`.
+
+### Review queue
+
+A **changed** check raises a review item (provision changed, when a verified provision's excerpt changed; otherwise content changed); a **blocked** or **failed** check raises a check-failing item unless one is already open. Library → Review queue lists them. Resolving an item records a reason and who resolved it. **Neither a check nor resolving an item changes a status**: to act on a change, read the text and record a verification (or REQUIRES UPDATE).
+
+### Manual checks
+
+Records with the `manual` recipe are never fetched. Open the source, look for a new version or amendment, and use "Record a manual check" on its page (what you found, what you looked at, who checked). A "changed" finding raises a review item.
+
+### Checks shipped with the app
+
+`npm run sources:export-checks` writes `data/seed/source-checks.json`: the newest refresh or manual check of each reference record. Every study database imports an entry on start only if it has no check of that record at or after the entry's time, so a newer local check is never overwritten. Imported checks raise no review items. This is how an agent's refresh run (recurring task R1) reaches the owner's app as "last checked" dates.
+
 ## Outdated-source warnings
 
-Each record has `lastVerifiedDate` and `reviewIntervalMonths`. The library shows a warning when the interval has elapsed, or when the status is REQUIRES UPDATE. Warnings come only from recorded metadata — the app does not check the web.
+Warnings are derived on read from the record, its provision checks and its source checks (`lib/sources/freshness.ts`):
+
+| Warning | When |
+|---|---|
+| Requires update | the status is REQUIRES UPDATE |
+| No verification date | a reviewed status without a date |
+| Re-verification overdue | `lastVerifiedDate` + `reviewIntervalMonths` has passed |
+| Changed since verified | on any one endpoint and recipe, the newest successful check's document hash, or a verified provision's excerpt hash, differs from its baseline on that endpoint |
+| Check failing | the last two checks were blocked or failed |
+| Check overdue | never checked, or the check cadence has passed: legislation and consolidated texts 7 days; regulator guidance, policy documents and indexes 14; frameworks, standards and judgments 30; scholarship and commentary 180 |
+| Manual check due | a manual record never checked, or its cadence (at least 30 days) has passed |
+
+**Baseline.** The app cannot know the text as it stood when a verification was made before any check. The baseline is therefore, for each endpoint and recipe, the first successful check from that endpoint made after the verification was recorded (the time of the newest verification of the record, or of the provision, from `source_verifications`; only the verification date for seed and migrated verifications, which carry no time of their own). Each endpoint's baseline is compared with that endpoint's newest successful check; readings from two endpoints are never compared, and a change seen on one endpoint stays flagged whichever endpoint answers next. Recording a new verification moves every baseline forward. A change between a verification and the first check after it is not detected.
+
+The library lists every warning with a **needs attention** filter (any warning or open review item); the source page adds the check history and diffs; the dashboard has a source-freshness card; an obligation shows **basis may have changed** when a verified provision it cites (or one of its parts) changed since verified.
 
 ## Rules for content authors (human or Claude)
 

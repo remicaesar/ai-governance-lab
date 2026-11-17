@@ -49,6 +49,9 @@ function metadataForm(id: string, over: Record<string, string> = {}) {
     reviewIntervalMonths: String(r.reviewIntervalMonths),
     subjects: r.subjects.join(", "),
     provisions: r.provisions.join("; "),
+    fetchRecipe: r.fetchRecipe ?? "",
+    fetchTarget: r.fetchTarget ?? "",
+    licenceClass: r.licenceClass === "open" ? "open" : "metadata-only",
     ...over,
   };
 }

@@ -11,6 +11,8 @@ export const BACKUP_TABLES = {
   sources: s.sources,
   sourceProvisions: s.sourceProvisions,
   sourceVerifications: s.sourceVerifications,
+  sourceChecks: s.sourceChecks,
+  sourceReviewItems: s.sourceReviewItems,
   referenceChanges: s.referenceChanges,
   sourceAnnotations: s.sourceAnnotations,
   citationRecords: s.citationRecords,

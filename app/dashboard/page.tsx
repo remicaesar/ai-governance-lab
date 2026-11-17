@@ -10,6 +10,8 @@ import { resolveDataLocation } from "@/lib/db/data-dir";
 import { Pill } from "@/components/ui/Badges";
 import { CompetencyBars } from "@/components/visualizations/CompetencyBars";
 import { startSessionAction } from "@/app/actions/learning";
+import { freshnessIndex, latestRun, listReviewItems, needsAttention } from "@/lib/services/source-checks";
+import { WARNING_LABELS, type WarningKind } from "@/lib/sources/freshness";
 import { ActionForm } from "@/components/ui/ActionForm";
 
 export const metadata = { title: "Dashboard" };
@@ -23,6 +25,14 @@ export default function DashboardPage() {
   const lessonTitle = new Map(lessons.map((l) => [l.slug, l.title]));
 
   // Lessons whose latest quiz attempt is below the pass mark.
+  const fresh = [...freshnessIndex(db).values()];
+  const attention = fresh.filter(needsAttention).length;
+  const warningCounts = new Map<WarningKind, number>();
+  for (const f of fresh) for (const w of f.warnings) warningCounts.set(w.kind, (warningCounts.get(w.kind) ?? 0) + 1);
+  const openItems = listReviewItems(db, { status: "open" }).length;
+  const run = latestRun(db);
+  const lastCheck = fresh.map((f) => f.lastChecked?.checkedAt ?? "").sort().at(-1) || null;
+
   const weakLessons = latestAttemptPerQuiz(listQuizAttempts(db))
     .map((a) => ({ a, quiz: getQuiz(a.quizId) }))
     .filter(({ a, quiz }) => quiz && a.percent < quiz.passPercent);
@@ -118,6 +128,29 @@ export default function DashboardPage() {
           )}
         </Section>
       </div>
+
+      <Section title="Source freshness" actions={<Link href="/library?attention=1" className="link text-sm">Needs attention →</Link>}>
+        <div className="card text-sm" data-testid="source-freshness-card">
+          <p>
+            <span className="text-2xl font-semibold tabular-nums">{attention}</span> of {fresh.length} library records need attention ·{" "}
+            <Link href="/library/review" className="link">
+              {openItems} open review item{openItems === 1 ? "" : "s"}
+            </Link>
+          </p>
+          {warningCounts.size ? (
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+              {[...warningCounts].map(([k, n]) => (
+                <li key={k}>
+                  {WARNING_LABELS[k]}: {n}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="mt-2 text-xs text-muted">
+            {run ? `Last refresh here: ${run.checkedAt.slice(0, 16).replace("T", " ")}.` : "No refresh has run in this database."} {lastCheck ? `Newest check on record: ${lastCheck.slice(0, 10)}.` : "No checks on record."} Checks come from <code>npm run sources:refresh</code> or from reference data; they never change a status.
+          </p>
+        </div>
+      </Section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Recent written work" actions={<Link href="/portfolio" className="link text-sm">Portfolio →</Link>}>

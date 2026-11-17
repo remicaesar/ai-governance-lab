@@ -7,6 +7,7 @@ import { workspaceByKey, workspaceFromForm } from "@/lib/db/workspace";
 import { ensureSourceInWorkspace } from "@/lib/services/compliance";
 import * as lib from "@/lib/services/library";
 import { decideReferenceUpdate } from "@/lib/services/reference-data";
+import { recordManualCheck, resolveReviewItem } from "@/lib/services/source-checks";
 import { splitList } from "@/lib/validation/common";
 import { VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import { errorMessage, str, type ActionResult } from "./util";
@@ -81,10 +82,45 @@ export async function updateSourceMetadataAction(_prev: ActionResult | null, fd:
       subjects: splitList(str(fd, "subjects")),
       provisions: splitList(str(fd, "provisions"), /;|\n/),
       reviewIntervalMonths: str(fd, "reviewIntervalMonths") || "6",
+      ...(fd.has("fetchRecipe") ? { fetchRecipe: str(fd, "fetchRecipe") as never, fetchTarget: str(fd, "fetchTarget"), licenceClass: (str(fd, "licenceClass") || "metadata-only") as never } : {}),
     });
     revalidatePath(`/library/${id}`);
     revalidatePath("/library");
     return { ok: true, message: changes.length ? `Saved ${changes.length} change(s): ${changes.map((c) => c.field).join(", ")}. Verification status unchanged.` : "No changes to save." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/**
+ * Records a check made by hand (the way a manual source is kept fresh). It is
+ * added to the record's check history; a "changed" finding opens a review
+ * item. The verification status is not changed.
+ */
+export async function recordManualCheckAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = str(fd, "sourceId");
+    const r = recordManualCheck(getDb(), id, { outcome: str(fd, "outcome") as never, note: str(fd, "note"), checkedBy: str(fd, "checkedBy") });
+    revalidatePath(`/library/${id}`);
+    revalidatePath("/library");
+    revalidatePath("/library/review");
+    return { ok: true, message: `Manual check recorded (${r.check.outcome}).${r.item ? " A review item was opened." : ""} Verification status unchanged.` };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/** Resolves a review-queue item with a reason; the source's status is not changed. */
+export async function resolveReviewItemAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "id"));
+    if (!Number.isInteger(id) || id < 1) throw new Error("Unknown review item.");
+    const item = resolveReviewItem(getDb(), id, { reason: str(fd, "reason"), resolvedBy: str(fd, "resolvedBy") });
+    revalidatePath("/library/review");
+    revalidatePath(`/library/${item.sourceId}`);
+    revalidatePath("/library");
+    revalidatePath("/dashboard");
+    return { ok: true, message: "Review item resolved and the reason recorded. The source's verification status is unchanged; record a verification if the text needs re-checking." };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

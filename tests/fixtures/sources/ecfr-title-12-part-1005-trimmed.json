@@ -1,0 +1,89 @@
+{
+ "content_versions": [
+  {
+   "date": "2017-01-01",
+   "amendment_date": "2017-01-01",
+   "issue_date": "2017-01-01",
+   "identifier": "1005.34",
+   "name": "\u00a7 1005.34   Procedures for cancellation and refund of remittance transfers.",
+   "part": "1005",
+   "substantive": true,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  },
+  {
+   "date": "2017-01-01",
+   "amendment_date": "2017-01-01",
+   "issue_date": "2017-01-01",
+   "identifier": "1005.35",
+   "name": "\u00a7 1005.35   Acts of agents.",
+   "part": "1005",
+   "substantive": true,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  },
+  {
+   "date": "2017-01-01",
+   "amendment_date": "2017-01-01",
+   "issue_date": "2017-01-01",
+   "identifier": "1005.36",
+   "name": "\u00a7 1005.36   Transfers scheduled before the date of transfer.",
+   "part": "1005",
+   "substantive": true,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  },
+  {
+   "date": "2020-06-05",
+   "amendment_date": "2020-06-05",
+   "issue_date": "2020-06-05",
+   "identifier": "1005.36",
+   "name": "\u00a7 1005.36   Transfers scheduled before the date of transfer.",
+   "part": "1005",
+   "substantive": true,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  },
+  {
+   "date": "2020-07-21",
+   "amendment_date": "2020-07-21",
+   "issue_date": "2020-07-21",
+   "identifier": "1005.36",
+   "name": "\u00a7 1005.36   Transfers scheduled before the date of transfer.",
+   "part": "1005",
+   "substantive": true,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  },
+  {
+   "date": "2020-07-21",
+   "amendment_date": "2020-07-21",
+   "issue_date": "2023-03-29",
+   "identifier": "1005.36",
+   "name": "\u00a7 1005.36   Transfers scheduled before the date of transfer.",
+   "part": "1005",
+   "substantive": false,
+   "removed": false,
+   "subpart": "B",
+   "title": "12",
+   "type": "section"
+  }
+ ],
+ "meta": {
+  "title": "12",
+  "part": "1005",
+  "result_count": "6",
+  "latest_amendment_date": "2025-10-01",
+  "latest_issue_date": "2025-10-01"
+ }
+}
