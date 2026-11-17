@@ -130,7 +130,7 @@ export function ScreeningWizard({
           <h2 className="h2">Review and save</h2>
           {previous?.analystNotes ? (
             <div className="card text-sm" data-testid="previous-notes">
-              <div className="text-xs font-semibold text-muted uppercase">Notes from the previous screening (read-only)</div>
+              <div className="text-xs font-medium text-muted">Notes from the previous screening (read-only)</div>
               <p className="whitespace-pre-wrap">{previous.analystNotes}</p>
             </div>
           ) : null}
@@ -158,7 +158,7 @@ export function ScreeningWizard({
           <Row key={m.id} label={`${m.label} module`} value={m.gate === "indicated" ? `${m.findings.length} finding(s)` : "not run (gate not answered yes)"} />
         ))}
         <div className="card text-sm">
-          <div className="text-xs font-semibold text-muted uppercase">Outstanding factual questions</div>
+          <div className="text-xs font-medium text-muted">Outstanding factual questions</div>
           <div className="text-2xl font-semibold tabular-nums">{result.outstandingQuestions.length}</div>
         </div>
       </aside>
@@ -169,7 +169,7 @@ export function ScreeningWizard({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="card text-sm">
-      <div className="text-xs font-semibold text-muted uppercase">{label}</div>
+      <div className="text-xs font-medium text-muted">{label}</div>
       <div>{value}</div>
     </div>
   );

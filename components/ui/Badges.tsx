@@ -1,6 +1,6 @@
 import { NATURE_LABELS, VERIFICATION_LABELS, type Nature, type VerificationStatus } from "@/lib/models/taxonomy";
 
-const base = "inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase whitespace-nowrap";
+const base = "inline-flex flex-none items-center rounded px-1.5 py-px text-xs font-medium whitespace-nowrap";
 
 export function VerificationBadge({ status }: { status: string }) {
   const s = status as VerificationStatus;
@@ -14,13 +14,13 @@ export function VerificationBadge({ status }: { status: string }) {
 
 export function NatureBadge({ nature }: { nature: string }) {
   const n = nature as Nature;
-  const cls = n === "law" ? "bg-info-bg text-accent" : n === "interpretation" ? "bg-surface-2 text-muted border border-line" : "bg-warn-bg text-warn";
+  const cls = n === "law" ? "bg-info-bg text-accent" : n === "interpretation" ? "bg-surface-2 text-muted" : "bg-warn-bg text-warn";
   return <span className={`${base} ${cls}`}>{NATURE_LABELS[n] ?? nature}</span>;
 }
 
 export function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "ok" | "warn" | "bad" | "info" }) {
   const cls = {
-    neutral: "bg-surface-2 text-muted border border-line",
+    neutral: "bg-surface-2 text-muted",
     ok: "bg-ok-bg text-ok",
     warn: "bg-warn-bg text-warn",
     bad: "bg-bad-bg text-bad",

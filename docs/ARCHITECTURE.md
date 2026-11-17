@@ -19,6 +19,7 @@ Browser ──HTTP (127.0.0.1)──> Next.js server
 |---|---|---|
 | Framework | Next.js (App Router, Turbopack) | 16.4.5 |
 | UI | React, Tailwind CSS v4 | 19.3.0, 4.3.x |
+| Charts and type | visx (`@visx/group`, `@visx/scale`, `@visx/responsive`, pinned); Inter self-hosted from `@fontsource-variable/inter` (no runtime fetch) | 4.0.0; 5.3.0 |
 | Language | TypeScript (strict) | 5.9.x |
 | Database | SQLite via better-sqlite3 | better-sqlite3 13.0.3 (SQLite 3.53.4) |
 | ORM / migrations | Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 |

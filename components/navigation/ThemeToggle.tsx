@@ -35,7 +35,7 @@ export function ThemeToggle() {
   return (
     <label className="flex items-center justify-between gap-2 text-xs text-muted">
       Theme
-      <select className="input w-auto py-0.5 text-xs" value={theme} onChange={(e) => set(e.target.value as Theme)} aria-label="Colour theme">
+      <select name="theme" className="input w-auto py-0.5 text-xs" value={theme} onChange={(e) => set(e.target.value as Theme)} aria-label="Colour theme">
         <option value="system">System</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
