@@ -292,7 +292,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
                   </thead>
                   <tbody>
                     {sourceChecks.map((c) => {
-                      const diff = c.diffSummary && c.outcome === "changed" ? readCheckDiff(cacheDir, s.id, c.id) : null;
+                      const diff = c.diffSummary && c.outcome === "changed" ? readCheckDiff(cacheDir, s.id, c, sourceChecks) : null;
                       const located = Object.values(c.provisionHashes).filter(Boolean).length;
                       const total = Object.keys(c.provisionHashes).length;
                       return (

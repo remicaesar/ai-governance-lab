@@ -19,12 +19,12 @@ import path from "node:path";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { listProvisionChecks } from "@/lib/services/provisions";
-import { createReviewItem, hasOpenItem, insertCheck, listChecks, sourceCacheDir, type CheckRow } from "@/lib/services/source-checks";
+import { createReviewItem, diffFileName, hasOpenItem, insertCheck, listChecks, sourceCacheDir, type CheckRow } from "@/lib/services/source-checks";
 import { lineDiff } from "./diff";
 import { extractProvision } from "./excerpt";
 import { runRecipe } from "./fetchers";
 import type { Http } from "./fetchers/http";
-import { sortChecks, SUCCESS_OUTCOMES, type CheckOutcome } from "./freshness";
+import { previousReading, sortChecks, SUCCESS_OUTCOMES, type CheckOutcome } from "./freshness";
 import { sha256 } from "./normalise";
 import { addDays, cadenceDays, effectiveRecipe, type EffectiveRecipe } from "./recipes";
 
@@ -173,7 +173,7 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
     }
 
     const readings = [...history].reverse().filter((c) => isSuccessOutcome(c.outcome) && c.documentHash);
-    const previous = readings.find((c) => c.endpoint === fetched.endpoint && c.recipe === recipe.recipe) ?? null;
+    const previous = previousReading(history, fetched.endpoint, recipe.recipe);
     if (!fetched.problem && !previous && readings.length) notes.push(`first reading from ${fetched.endpoint} (${recipe.recipe}); earlier readings came from ${readings[0].endpoint} (${readings[0].recipe}) and are not compared`);
     const outcome: CheckOutcome = fetched.problem ? fetched.problem.kind : !previous ? "ok" : previous.documentHash === documentHash ? "unchanged" : "changed";
     const changedProvisions =
@@ -214,7 +214,8 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
       }
     });
     const saved = check as CheckRow | null;
-    if (dir && diffText && saved) writeFileSafe(path.join(dir, "diffs", `${saved.id}.diff`), diffText);
+    const diffFile = previous && documentHash ? diffFileName(previous.documentHash, documentHash) : null;
+    if (dir && diffText && diffFile) writeFileSafe(path.join(dir, "diffs", diffFile), diffText);
     run.results.push({ ...base, outcome, documentHash, provisionHashes, changedProvisions, diffSummary, detail, checkId: saved?.id ?? null, reviewItemId });
     log(`  ${outcome}${detail ? ` — ${detail}` : ""}`);
   }

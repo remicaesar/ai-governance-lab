@@ -141,6 +141,11 @@ function changedOnAnyEndpoint(ascendingSuccesses: CheckLike[], since: Since, rea
 
 const newestFirst = (vs: VerificationLike[]) => [...vs].sort((a, b) => (a.createdAt === b.createdAt ? b.id - a.id : a.createdAt < b.createdAt ? 1 : -1));
 
+/** The newest successful reading among `ascending` from this endpoint and recipe: the one a new reading from there is compared with. */
+export function previousReading<T extends CheckLike>(ascending: T[], endpoint: string, recipe: string): T | null {
+  return [...ascending].reverse().find((c) => isSuccess(c) && c.endpoint === endpoint && c.recipe === recipe) ?? null;
+}
+
 /** Warnings from recorded verification metadata alone (the pre-refresh warnings). */
 export function verificationWarnings(row: Pick<SourceLike, "verificationStatus" | "lastVerifiedDate" | "reviewIntervalMonths">, today: string): Warning[] {
   const out: Warning[] = [];

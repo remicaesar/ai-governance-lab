@@ -110,7 +110,8 @@ describe("sources:refresh", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ kind: "provision_changed", sourceId: "test-act-copy", checkId: r3.checkId });
     expect(items[0].summary).toMatch(/Art\. 113/);
-    const diff = readCheckDiff(cacheDir, "test-act-copy", r3.checkId!);
+    const checks = listChecks(db, "test-act-copy");
+    const diff = readCheckDiff(cacheDir, "test-act-copy", checks.find((c) => c.id === r3.checkId)!, checks);
     expect(diff).toContain("-");
     expect(diff).toContain("2 December 2027");
 
@@ -120,6 +121,33 @@ describe("sources:refresh", () => {
     // An obligation citing a part of Art. 113 shows "basis may have changed"; one citing Annex III does not.
     expect(changedCitedProvisions(db, "test-act-copy", "Art. 113(c)", "2026-11-24")).toEqual(["Art. 113"]);
     expect(changedCitedProvisions(db, "test-act-copy", "Annex III point 5(b)", "2026-11-24")).toEqual([]);
+  });
+
+  it("two databases sharing one cache directory each read their own diff, even for the same check id", async () => {
+    const cacheDir = tempDir();
+    const changedIn = async (changed: string) => {
+      const db = memoryDb();
+      addActCopy(db);
+      let body = fixture("celex-32024R1689-excerpt.xhtml");
+      const http = fakeHttp({ [OJ]: () => ({ body, contentType: XHTML }) });
+      await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir, now: at("2026-11-10T09:00:00Z") });
+      body = changed;
+      const r = (await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir, now: at("2026-11-17T09:00:00Z") })).results[0];
+      expect(r.outcome).toBe("changed");
+      return { db, checkId: r.checkId! };
+    };
+    const a = await changedIn(changedArt113());
+    const b = await changedIn(changedAnnexPoint1());
+    expect(b.checkId).toBe(a.checkId);
+    const diffOf = ({ db, checkId }: { db: DB; checkId: number }) => {
+      const checks = listChecks(db, "test-act-copy");
+      return readCheckDiff(cacheDir, "test-act-copy", checks.find((c) => c.id === checkId)!, checks);
+    };
+    const diffA = diffOf(a);
+    const diffB = diffOf(b);
+    expect(diffA).toContain("2 December 2027");
+    expect(diffB).toMatch(/\+.*remote biometric identification system\b(?!s)/);
+    expect(diffB).not.toContain("2 December 2027");
   });
 
   it("flags a document change outside the verified provisions as content changed, not provision changed", async () => {

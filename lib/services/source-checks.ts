@@ -12,7 +12,7 @@ import path from "node:path";
 import { and, desc, eq } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
-import { freshness, sortChecks, type Freshness } from "@/lib/sources/freshness";
+import { freshness, previousReading, sortChecks, type CheckLike, type Freshness } from "@/lib/sources/freshness";
 import { covers, parseProvisions, recordInstrument } from "@/lib/sources/provisions";
 import { effectiveRecipe } from "@/lib/sources/recipes";
 import {
@@ -245,11 +245,26 @@ export function sourceCacheDir(cacheDir: string, sourceId: string): string | nul
   return SAFE_ID.test(sourceId) ? path.join(cacheDir, "sources", sourceId) : null;
 }
 
-/** The unified diff a refresh stored for a check, when the source's licence allowed storing text. */
-export function readCheckDiff(cacheDir: string, sourceId: string, checkId: number): string | null {
+const SHA256 = /^[0-9a-f]{64}$/;
+
+/** File name of the diff between two readings, by content: `<previous hash>-<new hash>.diff`; null unless both are SHA-256 hashes. */
+export function diffFileName(fromHash: string | null, toHash: string | null): string | null {
+  return fromHash && toHash && SHA256.test(fromHash) && SHA256.test(toHash) ? `${fromHash}-${toHash}.diff` : null;
+}
+
+/**
+ * The unified diff a refresh stored for a changed check, when the source's
+ * licence allowed storing text: the diff from the previous reading from the
+ * same endpoint and recipe (found in `checks`, the source's check history) to
+ * this one.
+ */
+export function readCheckDiff<T extends CheckLike>(cacheDir: string, sourceId: string, check: T, checks: T[]): string | null {
   const dir = sourceCacheDir(cacheDir, sourceId);
-  if (!dir || !Number.isInteger(checkId) || checkId < 1) return null;
-  const file = path.join(dir, "diffs", `${checkId}.diff`);
+  const asc = sortChecks(checks);
+  const at = asc.findIndex((c) => c.id === check.id);
+  const name = at >= 0 ? diffFileName(previousReading(asc.slice(0, at), check.endpoint, check.recipe)?.documentHash ?? null, check.documentHash) : null;
+  if (!dir || !name) return null;
+  const file = path.join(dir, "diffs", name);
   try {
     return fs.readFileSync(/* turbopackIgnore: true */ file, "utf8");
   } catch {
