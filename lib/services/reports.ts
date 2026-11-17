@@ -3,8 +3,8 @@ import { getAllLessons, getQuiz } from "@/lib/content/curriculum";
 import { latestAttemptPerQuiz, assessedCompetencies } from "@/lib/assessment/competency";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { journalToMarkdown } from "@/lib/exports/markdown";
-import { systemReport } from "@/lib/reports/compliance-report";
 import { renderMarkdown } from "@/lib/reports/render-markdown";
+import { workingCopy } from "./report-issues";
 import { listJournal, listLessonProgress, listQuizAttempts, listWrittenWork, getOpenSession, latestSelfRatings } from "./progress";
 
 /** Plain-language summary of the learner's actual record, for the journal export and Claude Code. */
@@ -40,10 +40,10 @@ export function journalMarkdown(db: DB): string {
   return journalToMarkdown(listJournal(db, 500), { generatedAt: new Date().toISOString(), summaryLines: progressSummaryLines(db) });
 }
 
-/** The full per-system report as Markdown (null when the system does not exist in this database). */
+/** The full per-system report as Markdown, with its working-copy document-control block (null when the system does not exist in this database). */
 export function auditMarkdown(db: DB, systemId: number): string | null {
-  const doc = systemReport(db, systemId);
-  return doc ? renderMarkdown(doc) : null;
+  const built = workingCopy(db, "system-report", systemId);
+  return built ? renderMarkdown(built.doc) : null;
 }
 
 export { fullBackup } from "./backup";

@@ -23,13 +23,12 @@
  * only in that matter).
  */
 import crypto from "node:crypto";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 import { auditForOrganization, auditForSystem, auditRecordLabel, changedFields, inTransaction, type AuditRow } from "@/lib/services/audit";
-import * as c from "@/lib/services/compliance";
 import { PRODUCT_IDS, getProduct, type BuiltProduct, type Product } from "@/lib/reports/catalogue";
 import { controlBlocks, type IssueRow } from "@/lib/reports/control";
 import { renderCsv } from "@/lib/reports/csv";
@@ -76,11 +75,6 @@ function build(db: DB, product: Product, subjectId: number, preparedOn: string):
 
 export function listIssues(db: DB, product: string, subjectId: number): IssueRow[] {
   return db.select().from(s.reportIssues).where(and(eq(s.reportIssues.product, product), eq(s.reportIssues.subjectId, subjectId))).orderBy(asc(s.reportIssues.version)).all();
-}
-
-/** Every version in this workspace, newest first. */
-export function listAllIssues(db: DB): IssueRow[] {
-  return db.select().from(s.reportIssues).orderBy(desc(s.reportIssues.id)).all();
 }
 
 export function getIssue(db: DB, id: number): IssueRow | null {
@@ -229,8 +223,3 @@ export function issueVersion(db: DB, id: number, opts: { issuedOn?: string } = {
   });
 }
 
-/** The subjects a product can be prepared for in this workspace (live systems or organisations). */
-export function productSubjects(db: DB, productId: string): { id: number; name: string; organizationId: number }[] {
-  const product = productOf(productId);
-  return product.subject === "system" ? c.listSystems(db).map((x) => ({ id: x.id, name: x.name, organizationId: x.organizationId })) : c.listOrganizations(db).map((o) => ({ id: o.id, name: o.name, organizationId: o.id }));
-}

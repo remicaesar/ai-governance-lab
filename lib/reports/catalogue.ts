@@ -9,7 +9,7 @@
 import type { DB } from "@/lib/db/open";
 import * as c from "@/lib/services/compliance";
 import { safeFilename } from "@/lib/exports/markdown";
-import { buildEngagementReport, loadSystemReportData, systemReport, type ReportOptions } from "./compliance-report";
+import { engagementReport, loadSystemReportData, systemReport, type ReportOptions } from "./compliance-report";
 import type { CsvTable } from "./csv";
 import type { ReportDoc } from "./document";
 import {
@@ -22,8 +22,6 @@ import {
   obligationsRegisterCsv,
   remediationPlanCsv,
 } from "./products";
-import { auditForOrganization } from "@/lib/services/audit";
-import * as s from "@/lib/db/schema";
 
 export const PRODUCT_FORMATS = ["md", "docx", "csv"] as const;
 export type ProductFormat = (typeof PRODUCT_FORMATS)[number];
@@ -72,17 +70,7 @@ export const PRODUCTS = [
     formats: ["md", "docx"],
     fileStem: "engagement-report",
     changeLog: true,
-    build: (db, id, ctx) => {
-      const d = loadOrganizationProductData(db, id, ctx.preparedOn);
-      if (!d) return null;
-      let changeLog = null;
-      if (ctx.changeLog) {
-        // Every system ever recorded under the organisation, deleted ones included: the trail keeps them.
-        const ever = db.select({ id: s.aiSystems.id, organizationId: s.aiSystems.organizationId }).from(s.aiSystems).all();
-        changeLog = auditForOrganization(db, id, ever.filter((x) => x.organizationId === id).map((x) => x.id));
-      }
-      return orgBuilt(buildEngagementReport(d.organization, d.systems, d.matter, d.preparedOn, changeLog, d.orgLevel));
-    },
+    build: (db, id, ctx) => orgBuilt(engagementReport(db, id, ctx)),
   },
   {
     id: "executive-summary",
