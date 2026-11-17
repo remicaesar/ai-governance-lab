@@ -65,6 +65,14 @@ describe("provision references", () => {
     expect(recordInstrument("Regulation (EU) 2016/679 (General Data Protection Regulation)")).toBe(instrumentKey("GDPR"));
     expect(recordInstrument("Regulation (EU) 2026/1744 amending Regulations (EU) 2024/1689, (EU) 2018/1139")).toBe(instrumentKey("Reg. (EU) 2026/1744"));
     expect(recordInstrument("Case C-634/21, OQ v Land Hessen")).toBeNull();
+    expect(recordInstrument("AI Act — Shaping Europe's digital future (European Commission policy page)")).toBeNull();
+  });
+
+  it("does not treat a page whose title starts with a short name as that instrument", () => {
+    const page = { verificationStatus: "VERIFIED", title: "AI Act — Shaping Europe's digital future (European Commission policy page)" };
+    expect(deriveProvisionBasis(page, [{ provision: "Art. 6", status: "VERIFIED" }], "AI Act Art. 6(2)").status).toBe("UNVERIFIED");
+    const act = { verificationStatus: "VERIFIED", title: "Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)" };
+    expect(deriveProvisionBasis(act, [{ provision: "Art. 26(1)", status: "VERIFIED" }], "AI Act Art. 26(1)").status).toBe("VERIFIED");
   });
 });
 

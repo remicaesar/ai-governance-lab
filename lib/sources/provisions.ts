@@ -66,10 +66,11 @@ const NESTED_PARAGRAPH = /\s+(?:sub-?)?(?:paragraphs?|paras?\.?)\s*([0-9]+[a-z]{
 const HEAD_RANGE = /\s*(?:-|to)\s*([0-9]+)(?![A-Za-z0-9/(])/iy;
 const CONTINUATION = /\s*(?:,|;|and|&)\s*(?=[0-9])/iy;
 
-const QUALIFIER_SRC = String.raw`(?:(?:UK\s+)?GDPR|AI\s+Act)(?![A-Za-z0-9])|(?:Regulation|Reg\.?|Directive|Dir\.?)\s*(?:\(\s*(?:EU|EC|EEC)\s*\)\s*|(?:EU|EC|EEC)\s+)?(?:No\.?\s*)?\d{2,4}\/\d{1,4}(?:\/(?:EU|EC|EEC))?(?![A-Za-z0-9/])`;
+const NUMBERED_INSTRUMENT_SRC = String.raw`(?:Regulation|Reg\.?|Directive|Dir\.?)\s*(?:\(\s*(?:EU|EC|EEC)\s*\)\s*|(?:EU|EC|EEC)\s+)?(?:No\.?\s*)?\d{2,4}\/\d{1,4}(?:\/(?:EU|EC|EEC))?(?![A-Za-z0-9/])`;
+const QUALIFIER_SRC = String.raw`(?:(?:UK\s+)?GDPR|AI\s+Act)(?![A-Za-z0-9])|${NUMBERED_INSTRUMENT_SRC}`;
 const QUALIFIER = new RegExp(QUALIFIER_SRC, "iy");
 const QUALIFIED_REF = new RegExp(String.raw`^(${QUALIFIER_SRC}) (?=(?:Art\.|Annex|Sec\.|Recital|Chapter|Title|Part|Schedule) )`, "i");
-const LEADING_INSTRUMENT = new RegExp(String.raw`^(?:${QUALIFIER_SRC})`, "i");
+const LEADING_INSTRUMENT = new RegExp(String.raw`^(?:${NUMBERED_INSTRUMENT_SRC})`, "i");
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"];
 
@@ -123,7 +124,7 @@ export function instrumentKey(designation: string): string {
   return m ? `${m[1].startsWith("reg") ? "regulation" : "directive"} ${m[2]}` : t;
 }
 
-/** The instrument a source record is, from the designation its title starts with ("Regulation (EU) 2016/679 …"); null when it is not one. */
+/** The instrument a source record is, from the numbered designation its title starts with ("Regulation (EU) 2016/679 …", never a short name such as "AI Act"); null when it is not one. */
 export function recordInstrument(title: string | null | undefined): string | null {
   const m = LEADING_INSTRUMENT.exec(normaliseCitation(title ?? ""));
   return m ? instrumentKey(m[0]) : null;
