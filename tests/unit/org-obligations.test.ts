@@ -151,6 +151,18 @@ describe("organisation-level obligations", () => {
     // A system's own obligation keeps its full record in its annex.
     expect(count(text, "SYSTEM-RATIONALE-MARKER")).toBe(1);
   });
+
+  it("the record hygiene of organisation-level records is in the engagement report once, not in every system annex", () => {
+    const db = memoryDb();
+    const { org, a, b } = orgWithTwoSystems(db);
+    c.addObligation(db, { organizationId: org.id }, ob("AI Act Art. 4", { controlOwner: "" }));
+    c.addControl(db, { organizationId: org.id }, { obligationIds: [], description: "UNLINKED-ORG-CONTROL-MARKER", status: "implemented" });
+    for (const sys of [a, b]) expect(c.systemGapView(db, sys.id).gaps.some((g) => g.controlId !== undefined)).toBe(false);
+    const text = documentText(engagementReport(db, org.id)!);
+    expect(count(text, "Control not linked to any obligation: UNLINKED-ORG-CONTROL-MARKER")).toBe(1);
+    expect(count(text, "No testing method for control: UNLINKED-ORG-CONTROL-MARKER")).toBe(1);
+    expect(count(text, "No control owner recorded for: AI Act Art. 4")).toBe(1);
+  });
 });
 
 describe("gap analysis: substance versus record hygiene", () => {

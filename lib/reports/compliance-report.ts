@@ -404,17 +404,18 @@ export function systemReport(db: DB, systemId: number, opts: ReportOptions = {})
 const normKey = (o: c.ObligationRow) => `${o.sourceId ?? ""}::${o.provision.toLowerCase().replace(/\s+/g, " ").trim()}`;
 
 /** The organisation-level records an engagement report prints once: obligations, the controls linked to them, and their sources. */
-export type OrganizationLevelData = { obligations: ReportObligation[]; controls: c.LinkedControl[]; sources: SourceRow[]; systemNames: Map<number, string> };
+export type OrganizationLevelData = { obligations: ReportObligation[]; controls: c.LinkedControl[]; ownControls: c.LinkedControl[]; sources: SourceRow[]; systemNames: Map<number, string> };
 
-const NO_ORG_LEVEL: OrganizationLevelData = { obligations: [], controls: [], sources: [], systemNames: new Map() };
+const NO_ORG_LEVEL: OrganizationLevelData = { obligations: [], controls: [], ownControls: [], sources: [], systemNames: new Map() };
 
 export function loadOrganizationLevelData(db: DB, organizationId: number): OrganizationLevelData {
   const obligations = c.assessObligations(db, c.listOrganizationObligations(db, organizationId));
   const ids = new Set(obligations.map((o) => o.id));
   const systems = c.listSystems(db, organizationId);
-  const controls = [...c.listOrganizationControls(db, organizationId), ...systems.flatMap((x) => c.listControls(db, x.id))].filter((x) => x.obligationIds.some((id) => ids.has(id)));
+  const ownControls = c.listOrganizationControls(db, organizationId);
+  const controls = [...ownControls, ...systems.flatMap((x) => c.listControls(db, x.id))].filter((x) => x.obligationIds.some((id) => ids.has(id)));
   const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
-  return { obligations, controls, sources: [...getSourcesByIds(db, citedIds).values()], systemNames: new Map(systems.map((x) => [x.id, x.name])) };
+  return { obligations, controls, ownControls, sources: [...getSourcesByIds(db, citedIds).values()], systemNames: new Map(systems.map((x) => [x.id, x.name])) };
 }
 
 export function buildEngagementReport(
@@ -494,6 +495,10 @@ export function buildEngagementReport(
           }),
         });
     });
+  }
+  if (orgLevel.obligations.length || orgLevel.ownControls.length) {
+    B.push({ t: "h", level: 3, text: "Record hygiene of the organisation-level records" });
+    B.push(...hygieneBlocks({ gaps: c.gapAnalysis(orgLevel.obligations, orgLevel.ownControls), obligations: orgLevel.obligations, controls: orgLevel.ownControls }));
   }
   const groups = new Map<string, { o: c.ObligationRow; systems: { name: string; status: string; verification: string }[] }>();
   for (const d of systems)
@@ -575,7 +580,7 @@ export function buildEngagementReport(
     B.push({ t: "h", level: 2, text: `Annex A${i + 1} — ${d.system.name}` });
     B.push(...shiftHeadings(systemReportBody(d, { orgLevelByReference: true }), 1));
     B.push({ t: "h", level: 3, text: "Record hygiene" });
-    B.push(...hygieneBlocks(d));
+    B.push(...hygieneBlocks({ ...d, obligations: d.obligations.filter((o) => o.systemId !== null) }));
   });
 
   if (changeLog) {

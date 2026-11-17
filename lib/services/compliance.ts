@@ -436,11 +436,11 @@ export const obligationInputSchema = z.object({
   deadline: z.string().max(20).default("").transform((v) => v || null),
   verificationStatus: z.enum(["VERIFIED", "UNVERIFIED", "REQUIRES_UPDATE"]).default("UNVERIFIED"),
   openQuestion: z.string().max(4000).default(""),
-  /** A checkbox: "on" (or "true"/"1") when ticked; absent or "" when not. */
+  /** A checkbox: "on" when ticked; absent or "" when not. */
   voluntary: z
-    .union([z.boolean(), z.string()])
+    .union([z.boolean(), z.literal("on"), z.literal("")])
     .optional()
-    .transform((v) => v === true || (typeof v === "string" && ["on", "true", "1", "yes"].includes(v.trim().toLowerCase()))),
+    .transform((v) => v === true || v === "on"),
 });
 
 /**
