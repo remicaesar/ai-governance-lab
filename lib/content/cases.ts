@@ -44,7 +44,11 @@ export const caseExerciseSchema = z.object({
   answerLabel: z.string().default("Your answer"),
   /** Compliance Lab places the exercise is worked in. */
   links: z
-    .array(z.object({ label: z.string(), target: z.enum(EXERCISE_LINK_TARGETS), system: z.string().optional() }))
+    .array(
+      z
+        .object({ label: z.string(), target: z.enum(EXERCISE_LINK_TARGETS), system: z.string().optional() })
+        .refine((l) => (l.target === "organization") === (l.system === undefined), { message: 'A link names a system (by key) unless its target is "organization", which takes none.' }),
+    )
     .default([]),
 });
 export type CaseExercise = z.infer<typeof caseExerciseSchema>;

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { openDatabase, type DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { seedReferenceData } from "@/lib/db/seed";
-import { casePackSchema, getCase, getCaseExercise, listCases, type CasePack } from "@/lib/content/cases";
+import { caseExerciseSchema, casePackSchema, getCase, getCaseExercise, listCases, type CasePack } from "@/lib/content/cases";
 import { getProgram } from "@/lib/content/curriculum";
 import { applyReferenceSeed, loadReferenceSeed } from "@/lib/services/reference-data";
 import { caseRecords, casePackState, seedCasePack } from "@/lib/services/case-packs";
@@ -150,6 +150,15 @@ describe("case pack content", () => {
     expect(bad((p) => (p.obligations[0].deadlineKey = "no-such-key-date"))).toBe(false);
     expect(bad((p) => (p.obligations[0].deadline = "2028-01-01"))).toBe(false); // contradicts its key date
   });
+
+  it("requires an exercise link to name a system unless it targets the organisation, which takes none", () => {
+    const exercise = structuredClone(getCase(QUILLMERE)!.exercises[0]);
+    const withLinks = (links: unknown[]) => caseExerciseSchema.safeParse({ ...exercise, links }).success;
+    expect(withLinks([{ label: "Wizard", target: "wizard", system: "qpd-engine" }, { label: "Organisation", target: "organization" }])).toBe(true);
+    expect(withLinks([{ label: "Wizard", target: "wizard" }])).toBe(false);
+    expect(withLinks([{ label: "Impact assessment", target: "impact" }])).toBe(false);
+    expect(withLinks([{ label: "Organisation", target: "organization", system: "qpd-engine" }])).toBe(false);
+  });
 });
 
 describe("seeding the case packs", () => {
@@ -240,6 +249,73 @@ describe("seeding the case packs", () => {
     // Applying the same revision again adds nothing.
     expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "unchanged", added: 0 });
     expect(counts(db)).toEqual(after);
+  });
+
+  it("a newer revision matches the original records by insertion order, so a renamed system and edited obligations and controls keep their links", () => {
+    const db = referenceOnlyDb();
+    const full = getCase(QUILLMERE)!.pack;
+    seedCasePack(db, QUILLMERE, packAtRev(full, 1));
+    db.delete(s.meta).where(eq(s.meta.key, `case_pack:${QUILLMERE}`)).run();
+    const org = db.select().from(s.organizations).where(eq(s.organizations.exampleKey, QUILLMERE)).get()!;
+    const qpd = c.listSystems(db, org.id)[0];
+    db.update(s.aiSystems).set({ name: "Renamed by the learner (fictional)" }).where(eq(s.aiSystems.id, qpd.id)).run();
+    const first = c.listObligations(db, qpd.id)[0];
+    db.update(s.obligations).set({ provision: "Edited provision" }).where(eq(s.obligations.id, first.id)).run();
+    const dashboard = c.listControls(db, qpd.id).find((x) => x.description === "Monthly model performance dashboard")!;
+    db.update(s.controls).set({ description: "Edited dashboard control" }).where(eq(s.controls.id, dashboard.id)).run();
+
+    seedCasePack(db, QUILLMERE, full);
+    const state = casePackState(db, QUILLMERE)!;
+    expect(state.ids["system:qpd-engine"]).toBe(qpd.id);
+    expect(state.ids[`obligation:${full.obligations[0].key}`]).toBe(first.id);
+    expect(state.ids["control:performance-dashboard"]).toBe(dashboard.id);
+    expect(caseRecords(db, QUILLMERE).systems.get("qpd-engine")?.id).toBe(qpd.id);
+    for (const r of full.risks) expect(state.ids[`risk:${r.key}`]).toBeDefined();
+    expect(c.getControl(db, qpd.id, dashboard.id)!.evidenceItemIds).toEqual([state.ids["evidence:dashboard-export-2026-09"]]);
+  });
+
+  it("a newer revision attaches nothing to a soft-deleted system or control, and skips a soft-deleted organisation until it is restored", () => {
+    const full = getCase(QUILLMERE)!.pack;
+    const atRev1 = () => {
+      const db = referenceOnlyDb();
+      seedCasePack(db, QUILLMERE, packAtRev(full, 1));
+      return { db, ids: casePackState(db, QUILLMERE)!.ids };
+    };
+
+    // A deleted system gets no new risks or evidence.
+    {
+      const { db, ids } = atRev1();
+      c.softDeleteRecord(db, "system", ids["system:qpd-engine"], "learner removed it");
+      const before = counts(db);
+      expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "updated", added: 2 });
+      expect(counts(db).iaRisks).toBe(before.iaRisks);
+      expect(db.select().from(s.evidenceItems).where(eq(s.evidenceItems.systemId, ids["system:qpd-engine"])).all()).toHaveLength(0);
+    }
+
+    // New risks and evidence link only to live controls.
+    {
+      const { db, ids } = atRev1();
+      c.softDeleteRecord(db, "control", ids["control:performance-dashboard"], "learner removed it");
+      seedCasePack(db, QUILLMERE, full);
+      const state = casePackState(db, QUILLMERE)!;
+      expect(state.ids["evidence:dashboard-export-2026-09"]).toBeDefined();
+      expect(db.select().from(s.evidenceControls).where(eq(s.evidenceControls.controlId, ids["control:performance-dashboard"])).all()).toHaveLength(0);
+      expect(db.select().from(s.iaRiskControls).where(eq(s.iaRiskControls.controlId, ids["control:performance-dashboard"])).all()).toHaveLength(0);
+    }
+
+    // A deleted organisation gets nothing; once restored, the revision applies.
+    {
+      const { db } = atRev1();
+      const org = db.select().from(s.organizations).where(eq(s.organizations.exampleKey, QUILLMERE)).get()!;
+      c.softDeleteRecord(db, "organization", org.id, "learner removed it");
+      const before = counts(db);
+      expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "unchanged", added: 0 });
+      expect(counts(db)).toEqual(before);
+      expect(casePackState(db, QUILLMERE)!.rev).toBe(1);
+      c.restoreRecord(db, "organization", org.id);
+      expect(seedCasePack(db, QUILLMERE, full).action).toBe("updated");
+      expect(casePackState(db, QUILLMERE)!.rev).toBe(full.rev);
+    }
   });
 
   it("never re-creates a pack whose organisation was removed, nor records a learner deleted", () => {

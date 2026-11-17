@@ -14,11 +14,15 @@
  * - records already seeded are never changed or re-created. Unlike library
  *   sources, case records are exercise material the learner is meant to edit,
  *   delete and complete, so a newer revision adds to them and never overwrites
- *   them; a record the learner deleted stays deleted.
+ *   them; a record the learner deleted stays deleted, and nothing new is
+ *   attached to it (a deleted organisation gets no newer revision until it is
+ *   restored).
  *
  * A pack seeded before revisions were tracked (the original Quillmere case)
- * counts as revision 1: its records are matched to the existing rows by name,
- * provision or description so later records can link to them.
+ * counts as revision 1: its records are matched to the existing rows in the
+ * order the original seeder inserted them (so learner edits do not break the
+ * match), or by name, provision or description where that order does not fit,
+ * so later records can link to them.
  *
  * Obligations go through the verification cap: VERIFIED only where the cited
  * provision is VERIFIED in this database's library, otherwise UNVERIFIED.
@@ -80,7 +84,7 @@ export function seedCasePack(db: DB, id: string, pack: CasePack): CasePackResult
     return { id, action: "seeded", added };
   }
   if (!state) state = { rev: 1, ids: matchLegacyRecords(db, pack, org.id) };
-  if (state.rev >= pack.rev) {
+  if (state.rev >= pack.rev || org.deletedAt) {
     saveState(db, id, state);
     return { id, action: "unchanged", added: 0 };
   }
@@ -101,8 +105,8 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   };
   const idOf = (prefix: string, key: string | undefined) => (key === undefined ? undefined : state.ids[`${prefix}:${key}`]);
   const firstSystem = pack.systems[0].key;
-  const exists = (table: typeof s.controls | typeof s.aiSystems | typeof s.obligations, rowId: number | undefined) =>
-    rowId !== undefined && db.select({ id: table.id }).from(table).where(eq(table.id, rowId)).get() !== undefined;
+  const live = (table: typeof s.controls | typeof s.aiSystems | typeof s.obligations, rowId: number | undefined) =>
+    rowId !== undefined && db.select({ id: table.id }).from(table).where(and(eq(table.id, rowId), isNull(table.deletedAt))).get() !== undefined;
 
   for (const sys of pack.systems) {
     if (!take("system", sys)) continue;
@@ -129,7 +133,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const o of pack.obligations) {
     if (!take("obligation", o)) continue;
     const systemId = o.scope === "organization" ? null : idOf("system", o.system ?? firstSystem);
-    if (systemId === undefined || (systemId !== null && !exists(s.aiSystems, systemId))) continue;
+    if (systemId === undefined || (systemId !== null && !live(s.aiSystems, systemId))) continue;
     if (!db.select({ id: s.sources.id }).from(s.sources).where(eq(s.sources.id, o.sourceId)).get()) throw new Error(`Case ${id}: obligation ${o.key} references unknown source ${o.sourceId}`);
     // The verification cap, as for obligations recorded in the app.
     const verificationStatus = o.verificationStatus === "VERIFIED" && provisionBasis(db, o.sourceId, o.provision).status !== "VERIFIED" ? "UNVERIFIED" : o.verificationStatus;
@@ -148,7 +152,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const c of pack.controls) {
     if (!take("control", c)) continue;
     const systemId = c.scope === "organization" ? null : idOf("system", c.system ?? firstSystem);
-    if (systemId === undefined || (systemId !== null && !exists(s.aiSystems, systemId))) continue;
+    if (systemId === undefined || (systemId !== null && !live(s.aiSystems, systemId))) continue;
     const { key, obligationKeys, reviewDate } = c;
     const fields = omit(c, ["key", "sinceRev", "scope", "system", "obligationKeys", "reviewDate"]);
     const row = db
@@ -157,18 +161,18 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
       .returning()
       .get();
     state.ids[`control:${key}`] = row.id;
-    const obligationIds = obligationKeys.map((k) => idOf("obligation", k)).filter((x) => exists(s.obligations, x)) as number[];
+    const obligationIds = obligationKeys.map((k) => idOf("obligation", k)).filter((x) => live(s.obligations, x)) as number[];
     for (const obligationId of obligationIds) db.insert(s.controlObligations).values({ controlId: row.id, obligationId }).run();
     audit("control", row.id, { ...row, obligationIds });
     added++;
   }
 
-  const controlIds = (keys: string[]) => keys.map((k) => idOf("control", k)).filter((x) => exists(s.controls, x)) as number[];
+  const controlIds = (keys: string[]) => keys.map((k) => idOf("control", k)).filter((x) => live(s.controls, x)) as number[];
 
   for (const r of pack.risks) {
     if (!take("risk", r)) continue;
     const systemId = idOf("system", r.system);
-    if (systemId === undefined) continue;
+    if (systemId === undefined || !live(s.aiSystems, systemId)) continue;
     const ia = db.select({ id: s.impactAssessments.id }).from(s.impactAssessments).where(eq(s.impactAssessments.systemId, systemId)).get();
     if (!ia) continue;
     const { key, controlKeys } = r;
@@ -184,7 +188,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const e of pack.evidence) {
     if (!take("evidence", e)) continue;
     const systemId = idOf("system", e.system);
-    if (systemId === undefined || !exists(s.aiSystems, systemId)) continue;
+    if (systemId === undefined || !live(s.aiSystems, systemId)) continue;
     const { key, controlKeys, externalRef, evidenceDate } = e;
     const fields = omit(e, ["key", "sinceRev", "system", "controlKeys", "externalRef", "evidenceDate"]);
     const row = db
@@ -203,44 +207,45 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
 
 /**
  * For a pack seeded before revisions were tracked: the ids of its revision-1
- * records still recognisable in the database (deleted ones included).
+ * records still in the database (deleted ones included). The original seeder
+ * inserted the organisation's first system, then the obligations and then the
+ * controls in pack order, so each kind is matched by that order among the
+ * organisation's own rows (lowest ids first) where the rows fit it, and
+ * otherwise by name, provision or description.
  */
 function matchLegacyRecords(db: DB, pack: CasePack, orgId: number): Record<string, number> {
   const ids: Record<string, number> = {};
-  const systems = db.select().from(s.aiSystems).where(eq(s.aiSystems.organizationId, orgId)).orderBy(s.aiSystems.id).all();
-  for (const sys of pack.systems.filter((x) => x.sinceRev === 1)) {
-    const row = systems.find((r) => r.name === sys.name);
-    if (row) ids[`system:${sys.key}`] = row.id;
-  }
+  const rev1 = <T extends { sinceRev: number }>(xs: T[]) => xs.filter((x) => x.sinceRev === 1);
+  const inOrder = <R, T>(rows: R[], records: T[], fits: (row: R, rec: T) => boolean) => records.every((rec, i) => rows[i] !== undefined && fits(rows[i], rec));
   const firstSystem = pack.systems[0].key;
-  for (const o of pack.obligations.filter((x) => x.sinceRev === 1)) {
-    const systemId = o.scope === "organization" ? null : ids[`system:${o.system ?? firstSystem}`];
-    if (systemId === undefined) continue;
-    const row = db
-      .select({ id: s.obligations.id })
-      .from(s.obligations)
-      .where(and(eq(s.obligations.organizationId, orgId), eq(s.obligations.provision, o.provision), systemId === null ? isNull(s.obligations.systemId) : eq(s.obligations.systemId, systemId)))
-      .orderBy(s.obligations.id)
-      .get();
-    if (row) ids[`obligation:${o.key}`] = row.id;
-  }
-  for (const c of pack.controls.filter((x) => x.sinceRev === 1)) {
-    const systemId = c.scope === "organization" ? null : ids[`system:${c.system ?? firstSystem}`];
-    if (systemId === undefined) continue;
-    const row = db
-      .select({ id: s.controls.id })
-      .from(s.controls)
-      .where(and(eq(s.controls.organizationId, orgId), eq(s.controls.description, c.description), systemId === null ? isNull(s.controls.systemId) : eq(s.controls.systemId, systemId)))
-      .orderBy(s.controls.id)
-      .get();
-    if (row) ids[`control:${c.key}`] = row.id;
-  }
-  return ids;
-}
+  const systemIdOf = (r: { scope?: string; system?: string }) => (r.scope === "organization" ? null : ids[`system:${r.system ?? firstSystem}`]);
 
-/** The seeded row id of a pack record, for links from the case page (undefined when it was not seeded here). */
-export function casePackRecordId(db: DB, caseId: string, kind: "system" | "obligation" | "control" | "risk" | "evidence", key: string): number | undefined {
-  return casePackState(db, caseId)?.ids[`${kind}:${key}`];
+  const systems = db.select().from(s.aiSystems).where(eq(s.aiSystems.organizationId, orgId)).orderBy(s.aiSystems.id).all();
+  const packSystems = rev1(pack.systems);
+  const systemsInOrder = inOrder(systems, packSystems, (row) => row.origin === "seed");
+  packSystems.forEach((sys, i) => {
+    const row = systemsInOrder ? systems[i] : systems.find((r) => r.name === sys.name);
+    if (row) ids[`system:${sys.key}`] = row.id;
+  });
+
+  const obligations = db.select().from(s.obligations).where(eq(s.obligations.organizationId, orgId)).orderBy(s.obligations.id).all();
+  const packObligations = rev1(pack.obligations);
+  const obligationsInOrder = inOrder(obligations, packObligations, (row, o) => systemIdOf(o) !== undefined && row.systemId === systemIdOf(o));
+  packObligations.forEach((o, i) => {
+    const systemId = systemIdOf(o);
+    const row = obligationsInOrder ? obligations[i] : obligations.find((r) => systemId !== undefined && r.systemId === systemId && r.provision === o.provision);
+    if (row) ids[`obligation:${o.key}`] = row.id;
+  });
+
+  const controls = db.select().from(s.controls).where(eq(s.controls.organizationId, orgId)).orderBy(s.controls.id).all();
+  const packControls = rev1(pack.controls);
+  const controlsInOrder = inOrder(controls, packControls, (row, c) => systemIdOf(c) !== undefined && row.systemId === systemIdOf(c));
+  packControls.forEach((c, i) => {
+    const systemId = systemIdOf(c);
+    const row = controlsInOrder ? controls[i] : controls.find((r) => systemId !== undefined && r.systemId === systemId && r.description === c.description);
+    if (row) ids[`control:${c.key}`] = row.id;
+  });
+  return ids;
 }
 
 /**
