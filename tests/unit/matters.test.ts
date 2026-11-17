@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as s from "@/lib/db/schema";
 import { openDatabase } from "@/lib/db/open";
 import * as c from "@/lib/services/compliance";
-import { addAnnotation, listAnnotations } from "@/lib/services/library";
+import { addAnnotation, getSource, listAnnotations, listReferenceChanges, refreshSnapshot, setVerification, snapshotDrift } from "@/lib/services/library";
+import { listProvisionChecks } from "@/lib/services/provisions";
 import { MatterStore, assertSlug, isMatterDb, slugify } from "@/lib/services/matters";
 import { fullBackup } from "@/lib/services/backup";
 
@@ -131,5 +132,38 @@ describe("client matters: one SQLite file per matter", () => {
     expect(listAnnotations(study, "eu-ai-act-2024-1689")).toHaveLength(0);
     expect(listAnnotations(db, "eu-ai-act-2024-1689").map((a) => a.body)).toEqual(["CLIENT-SPECIFIC NOTE"]);
     expect(() => c.addObligation(db, sys.id, { sourceId: "no-such-source", provision: "x", obligation: "x", actor: "x" }, { library: study })).toThrow(/Unknown source/);
+  });
+
+  it("copies provision checks with the source, warns when the study library moves on, and refreshes the copy with history in the matter", () => {
+    const study = openDatabase(":memory:");
+    const { db, sys } = seedMatter("beta", "B");
+    const ob = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "SNAPSHOT-TEST", actor: "controller", verificationStatus: "VERIFIED" }, { library: study });
+    expect(ob.verificationStatus).toBe("VERIFIED");
+    expect(listProvisionChecks(db, "eu-gdpr-2016-679").length).toBe(listProvisionChecks(study, "eu-gdpr-2016-679").length);
+    expect(snapshotDrift(db, study)).toEqual([]);
+
+    setVerification(study, "eu-gdpr-2016-679", { verificationStatus: "REQUIRES_UPDATE", verificationNotes: "Fictional test: superseding text reported.", verifiedBy: "Reviewer" });
+    const drift = snapshotDrift(db, study);
+    expect(drift.map((d) => d.sourceId)).toEqual(["eu-gdpr-2016-679"]);
+    expect(drift[0].changes.map((x) => x.field)).toEqual(expect.arrayContaining(["verificationStatus", "verificationNotes", "verifiedBy"]));
+    // Until refreshed, the matter's obligations rest on the matter's own copy.
+    expect(c.withEffectiveBasis(db, c.listObligations(db, sys.id))[0].verificationStatus).toBe("VERIFIED");
+
+    const changes = refreshSnapshot(db, study, "eu-gdpr-2016-679", "Analyst");
+    expect(changes.length).toBe(drift[0].changes.length);
+    expect(getSource(db, "eu-gdpr-2016-679")).toMatchObject({ verificationStatus: "REQUIRES_UPDATE", origin: "library-snapshot" });
+    expect(c.withEffectiveBasis(db, c.listObligations(db, sys.id))[0].verificationStatus).toBe("REQUIRES_UPDATE");
+    expect(listReferenceChanges(db, "source", "eu-gdpr-2016-679")).toMatchObject([{ action: "snapshot_refresh", actor: "Analyst" }]);
+    expect(listReferenceChanges(study, "source", "eu-gdpr-2016-679")).toEqual([]);
+    expect(snapshotDrift(db, study)).toEqual([]);
+    expect(refreshSnapshot(db, study, "eu-gdpr-2016-679")).toEqual([]);
+  });
+
+  it("full backups carry provision checks, verification history and record history", () => {
+    const db = openDatabase(":memory:");
+    const data = fullBackup(db).data;
+    expect(data.sourceProvisions.length).toBeGreaterThan(0);
+    expect(data.sourceVerifications.length).toBeGreaterThan(0);
+    expect(data).toHaveProperty("referenceChanges");
   });
 });

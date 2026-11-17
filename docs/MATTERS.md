@@ -26,7 +26,7 @@ The study database's own backup (`npm run backup`, Settings → JSON backup) con
 
 ## Library sources inside a matter
 
-The research library stays in the study database. When an obligation in a matter cites a library source, the source record is copied into the matter file (origin `library-snapshot`, with the verification status at the time of copying), so the matter carries its own sources. On a library page, while a matter is active, an annotation can be stored in *this matter only*; it is then not visible in the study library or in any other matter.
+The research library stays in the study database. When an obligation in a matter cites a library source, the source record is copied into the matter file (origin `library-snapshot`, with the verification status and provision checks at the time of copying), so the matter carries its own sources and its obligations' bases rest on that copy. On a library page, while a matter is active, an annotation can be stored in *this matter only*; it is then not visible in the study library or in any other matter.
 
 ## Reports
 
@@ -60,5 +60,5 @@ Convention: **one Lab matter = one plugin matter with the same slug** in each pl
 ## Limits
 
 - No automated restore from the JSON export; restore a matter by copying a `.sqlite` backup to `<data>/matters/<slug>/matter.sqlite` while the server is stopped (delete any `-wal` and `-shm` files beside it first).
-- A library snapshot inside a matter is not refreshed when the study library record is later re-verified.
+- A library snapshot inside a matter is not refreshed automatically when the study library record changes. The system page and the library page warn when the matter's copy differs from the study library, and "Refresh the matter's copy" on the library page brings it up to date, recording the change in the matter's own history.
 - No authentication; the app listens on 127.0.0.1 and is single-user.

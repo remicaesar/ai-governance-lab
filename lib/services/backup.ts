@@ -9,6 +9,9 @@ import * as s from "@/lib/db/schema";
 export const BACKUP_TABLES = {
   meta: s.meta,
   sources: s.sources,
+  sourceProvisions: s.sourceProvisions,
+  sourceVerifications: s.sourceVerifications,
+  referenceChanges: s.referenceChanges,
   sourceAnnotations: s.sourceAnnotations,
   citationRecords: s.citationRecords,
   lessonProgress: s.lessonProgress,

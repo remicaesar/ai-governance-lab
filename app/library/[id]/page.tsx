@@ -2,29 +2,78 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { resolveWorkspace } from "@/lib/db/workspace";
-import { getSource, listAnnotations, listCitations, stalenessWarnings } from "@/lib/services/library";
+import {
+  getSource,
+  listAnnotations,
+  listCitations,
+  listReferenceChanges,
+  listVerificationHistory,
+  snapshotDrift,
+  stalenessWarnings,
+} from "@/lib/services/library";
+import { listProvisionChecks } from "@/lib/services/provisions";
+import { pendingReferenceUpdates } from "@/lib/services/reference-data";
 import { getAllLessons, lessonSourceIds } from "@/lib/content/curriculum";
-import { JURISDICTION_LABELS, SOURCE_TYPE_LABELS, VERIFICATION_DEFINITIONS, VERIFICATION_STATUSES, VERIFICATION_LABELS, type Jurisdiction, type SourceType } from "@/lib/models/taxonomy";
+import {
+  JURISDICTIONS,
+  JURISDICTION_LABELS,
+  SOURCE_TYPES,
+  SOURCE_TYPE_LABELS,
+  VERIFICATION_DEFINITIONS,
+  VERIFICATION_METHOD_LABELS,
+  VERIFICATION_STATUSES,
+  VERIFICATION_LABELS,
+  subJurisdictionLabel,
+  type Jurisdiction,
+  type SourceType,
+  type VerificationMethod,
+} from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { VerificationBadge, Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { addAnnotationAction, addCitationAction, setVerificationAction, updateSourceNotesAction } from "@/app/actions/library";
+import { ChangeTable } from "@/components/library/ChangeTable";
+import {
+  addAnnotationAction,
+  addCitationAction,
+  decideReferenceUpdateAction,
+  recordVerificationAction,
+  refreshSnapshotAction,
+  updateSourceMetadataAction,
+  updateSourceNotesAction,
+} from "@/app/actions/library";
 
-export default async function SourcePage({ params }: { params: Promise<{ id: string }> }) {
+const ACTION_LABELS: Record<string, string> = {
+  edit: "Metadata edited",
+  reference_insert: "Added from reference data",
+  reference_update: "Reference update applied",
+  reference_accepted: "Reference version accepted",
+  snapshot_refresh: "Matter snapshot refreshed",
+};
+
+export default async function SourcePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ws?: string }> }) {
   const { id } = await params;
+  const { ws: wsParam } = await searchParams;
   const db = getDb();
   const s = getSource(db, id);
   if (!s) notFound();
   const warnings = stalenessWarnings(s);
   const annotations = listAnnotations(db, id);
-  const ws = await resolveWorkspace();
-  const matterAnnotations = ws.kind === "matter" && getSource(ws.db, id) ? listAnnotations(ws.db, id) : [];
+  const ws = await resolveWorkspace(wsParam).catch(() => resolveWorkspace());
+  const matterCopy = ws.kind === "matter" ? getSource(ws.db, id) : null;
+  const matterAnnotations = matterCopy ? listAnnotations(ws.db, id) : [];
+  const drift = ws.kind === "matter" && matterCopy ? (snapshotDrift(ws.db, db, [id])[0] ?? null) : null;
+  const matterHistory = ws.kind === "matter" && matterCopy ? listReferenceChanges(ws.db, "source", id) : [];
   const citations = listCitations(db, id);
+  const checks = listProvisionChecks(db, id);
+  const history = listVerificationHistory(db, id);
+  const changes = listReferenceChanges(db, "source", id);
+  const pending = pendingReferenceUpdates(db, undefined, { entity: "source", key: id })[0] ?? null;
   const lessons = getAllLessons().filter((l) => lessonSourceIds(l).includes(id));
   const meta: [string, React.ReactNode][] = [
     ["Issuing authority / author", s.authority],
     ["Jurisdiction", JURISDICTION_LABELS[s.jurisdiction as Jurisdiction] ?? s.jurisdiction],
+    ["Sub-jurisdiction", s.subJurisdiction ? subJurisdictionLabel(s.subJurisdiction) : "—"],
     ["Source type", SOURCE_TYPE_LABELS[s.sourceType as SourceType] ?? s.sourceType],
     ["Legal status", s.legalStatus],
     ["Publication date", s.publicationDate ?? "—"],
@@ -37,6 +86,7 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
     ["Subjects", s.subjects.length ? s.subjects.join(", ") : "—"],
     ["Related provisions", s.provisions.length ? s.provisions.join("; ") : "—"],
     ["Origin / provenance", `${s.origin}${s.provenance ? ` — ${s.provenance}` : ""}`],
+    ...(s.origin === "seed" ? ([["Reference revision", s.seedRev === null ? "not yet tracked" : s.seedRev === 0 ? "edited before revisions were tracked" : `rev ${s.seedRev}`]] as [string, React.ReactNode][]) : []),
   ];
   return (
     <div>
@@ -47,6 +97,38 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
             <p key={w.kind}>⚠ {w.message}</p>
           ))}
         </div>
+      ) : null}
+      {pending ? (
+        <section className="notice-warn mb-6" data-testid="reference-update">
+          <p className="mb-2">
+            <strong>Newer reference version available</strong> (rev {pending.toRev}; this record holds {pending.fromRev === 0 ? "a version edited before revisions were tracked" : `rev ${pending.fromRev} with local edits`}). It was not applied because the record was edited here. Review the differences:
+          </p>
+          <ChangeTable changes={pending.changes} fromLabel="This record" toLabel={`Reference rev ${pending.toRev}`} testId="reference-diff" />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <ActionForm action={decideReferenceUpdateAction}>
+              <input type="hidden" name="entity" value="source" />
+              <input type="hidden" name="key" value={s.id} />
+              <SubmitButton>Accept the reference version</SubmitButton>
+            </ActionForm>
+          </div>
+        </section>
+      ) : null}
+      {drift && ws.kind === "matter" ? (
+        <section className="notice-warn mb-6" data-testid="snapshot-drift">
+          <p className="mb-2">
+            Matter <strong>{ws.info.name}</strong> holds its own copy of this source, which differs from the study library. Obligations in the matter rest on the matter&apos;s copy until you refresh it.
+          </p>
+          <ChangeTable changes={drift.changes} fromLabel="Matter copy" toLabel="Study library" testId="snapshot-diff" />
+          {ws.readOnly ? (
+            <p className="mt-2 text-sm">The matter is closed; reopen it to refresh its copy.</p>
+          ) : (
+            <ActionForm action={refreshSnapshotAction} className="mt-2">
+              <input type="hidden" name="ws" value={ws.key} />
+              <input type="hidden" name="sourceId" value={s.id} />
+              <SubmitButton>Refresh the matter&apos;s copy</SubmitButton>
+            </ActionForm>
+          )}
+        </section>
       ) : null}
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
@@ -59,6 +141,38 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
                 </div>
               ))}
             </dl>
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-medium">Edit metadata</summary>
+              <p className="my-2 text-xs text-muted">Edits are recorded in the record history below. They never change the verification status; record a verification for that. {s.origin === "seed" ? "Editing a reference record means later reference updates are offered for review instead of being applied automatically." : ""}</p>
+              <ActionForm action={updateSourceMetadataAction} className="grid gap-2 md:grid-cols-2">
+                <input type="hidden" name="id" value={s.id} />
+                <Field name="title" label="Title" value={s.title} wide />
+                <Field name="authority" label="Issuing authority or author" value={s.authority} />
+                <div>
+                  <label className="label" htmlFor="meta-jurisdiction">Jurisdiction</label>
+                  <select id="meta-jurisdiction" name="jurisdiction" className="input" defaultValue={s.jurisdiction}>
+                    {JURISDICTIONS.map((j) => <option key={j} value={j}>{JURISDICTION_LABELS[j]}</option>)}
+                  </select>
+                </div>
+                <Field name="subJurisdiction" label="Sub-jurisdiction (e.g. US-CO)" value={s.subJurisdiction ?? ""} />
+                <div>
+                  <label className="label" htmlFor="meta-sourceType">Source type</label>
+                  <select id="meta-sourceType" name="sourceType" className="input" defaultValue={s.sourceType}>
+                    {SOURCE_TYPES.map((t) => <option key={t} value={t}>{SOURCE_TYPE_LABELS[t]}</option>)}
+                  </select>
+                </div>
+                <Field name="legalStatus" label="Legal status" value={s.legalStatus} />
+                <Field name="publicationDate" label="Publication date (YYYY[-MM[-DD]])" value={s.publicationDate ?? ""} />
+                <Field name="effectiveDate" label="Effective / application date" value={s.effectiveDate ?? ""} />
+                <Field name="url" label="Source URL (http/https)" value={s.url ?? ""} />
+                <Field name="reviewIntervalMonths" label="Re-verify every (months)" value={String(s.reviewIntervalMonths)} />
+                <Field name="subjects" label="Subject tags (comma-separated)" value={s.subjects.join(", ")} />
+                <Field name="provisions" label="Related provisions (separate with ;)" value={s.provisions.join("; ")} wide />
+                <div className="md:col-span-2">
+                  <SubmitButton primary={false}>Save metadata</SubmitButton>
+                </div>
+              </ActionForm>
+            </details>
           </Section>
           <Section title="Verification record">
             <div className="card text-sm">
@@ -67,6 +181,76 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
               </p>
               <p className="mt-2 whitespace-pre-wrap">{s.verificationNotes || "No verification note recorded."}</p>
             </div>
+          </Section>
+          <Section title={`Provision checks (${checks.length})`}>
+            <p className="mb-2 text-xs text-muted">
+              An obligation citing this source is VERIFIED only when the source is VERIFIED and every provision it cites falls under a VERIFIED check here (a check for Art. 26 covers Art. 26(1); one for Art. 26(1) does not cover Art. 26). The weakest check that covers a provision decides: a weaker check on a part lowers the whole, and a narrower check cannot lift a weaker check recorded on its parent — re-record the parent instead. A provision qualified by another instrument (&quot;AI Act Art. 4&quot; on an amending regulation) needs a check for that instrument.
+            </p>
+            {checks.length ? (
+              <div className="overflow-x-auto">
+                <table className="table text-sm" data-testid="provision-checks">
+                  <thead>
+                    <tr>
+                      <th>Provision</th>
+                      <th>Status</th>
+                      <th>Checked</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {checks.map((k) => (
+                      <tr key={k.id}>
+                        <td className="whitespace-nowrap">{k.provision}</td>
+                        <td><VerificationBadge status={k.status} /></td>
+                        <td className="text-xs">{[k.verifiedDate, k.verifiedBy].filter(Boolean).join(" · ") || "—"}</td>
+                        <td className="text-xs">{k.note || "See the verification note."}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">No provision has been checked on this record, so no obligation citing it can rest on a verified provision.</p>
+            )}
+          </Section>
+          <Section title={`Verification history (${history.length})`}>
+            {history.length ? (
+              <ol className="space-y-2" data-testid="verification-history">
+                {history.map((h) => (
+                  <li key={h.id} className="card text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <VerificationBadge status={h.status} />
+                      <span className="text-xs text-muted">
+                        {h.verifiedDate ?? h.createdAt.slice(0, 10)} · {h.verifiedBy ?? "no verifier recorded"} · {VERIFICATION_METHOD_LABELS[h.method as VerificationMethod] ?? h.method}
+                      </span>
+                      <Pill>{h.scope === "provisions" ? "provisions only" : "whole record"}</Pill>
+                    </div>
+                    {h.provisions.length ? <p className="mt-1 text-xs">Provisions: {h.provisions.join(", ")}</p> : null}
+                    <p className="mt-1 whitespace-pre-wrap text-xs">{h.note || "No note."}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-muted">No verification decision recorded yet.</p>
+            )}
+          </Section>
+          <Section title={`Record history (${changes.length})`}>
+            {changes.length ? (
+              <ol className="space-y-2" data-testid="record-history">
+                {changes.map((c) => (
+                  <li key={c.id} className="card text-sm">
+                    <div className="text-xs text-muted">
+                      {c.createdAt.slice(0, 16).replace("T", " ")} · {ACTION_LABELS[c.action] ?? c.action}
+                      {c.actor ? ` · ${c.actor}` : ""}
+                    </div>
+                    {c.note ? <p className="mt-1 text-xs">{c.note}</p> : null}
+                    {c.changes.length ? <div className="mt-1"><ChangeTable changes={c.changes} fromLabel="Before" toLabel="After" /></div> : null}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-muted">No metadata edits or reference updates recorded.</p>
+            )}
           </Section>
           <Section title="Notes">
             <ActionForm action={updateSourceNotesAction} className="space-y-2">
@@ -88,6 +272,19 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
                   </li>
                 ))}
               </ul>
+              {matterHistory.length ? (
+                <>
+                  <h3 className="h3 mb-1">Matter copy history</h3>
+                  <ol className="space-y-2" data-testid="matter-record-history">
+                    {matterHistory.map((c) => (
+                      <li key={c.id} className="card text-xs">
+                        {c.createdAt.slice(0, 16).replace("T", " ")} · {ACTION_LABELS[c.action] ?? c.action}
+                        {c.actor ? ` · ${c.actor}` : ""} — {c.changes.length} change(s). {c.note}
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              ) : null}
             </Section>
           ) : null}
           <Section title={`Annotations (${annotations.length})`}>
@@ -174,23 +371,44 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
               <p className="text-sm text-muted">Not referenced by any lesson.</p>
             )}
           </Section>
-          <Section title="Change verification status">
-            <p className="mb-2 text-xs text-muted">Record what you checked against an authoritative copy. VERIFIED requires a note and a verifier name. <Pill>manual only</Pill></p>
-            <ActionForm action={setVerificationAction} className="space-y-2">
+          <Section title="Record a verification">
+            <p className="mb-2 text-xs text-muted">Record what you checked against an authoritative copy. Every decision is kept in the history. VERIFIED requires a note and a verifier name. <Pill>never automatic</Pill></p>
+            <ActionForm action={recordVerificationAction} className="space-y-2">
               <input type="hidden" name="id" value={s.id} />
+              <label className="label" htmlFor="vscope">Applies to</label>
+              <select id="vscope" name="scope" className="input" defaultValue="source">
+                <option value="source">The whole record (sets its status)</option>
+                <option value="provisions">Only the provisions listed (record status unchanged)</option>
+              </select>
               <label className="label" htmlFor="vs">Status</label>
               <select id="vs" name="verificationStatus" className="input" defaultValue={s.verificationStatus}>
                 {VERIFICATION_STATUSES.map((v) => <option key={v} value={v}>{VERIFICATION_LABELS[v]}</option>)}
               </select>
+              <label className="label" htmlFor="vp">Provisions checked</label>
+              <input id="vp" name="provisions" className="input" placeholder="e.g. Art. 22(1)-(4); Art. 99(2)" />
               <label className="label" htmlFor="vn">What was checked</label>
               <textarea id="vn" name="verificationNotes" rows={4} className="input" defaultValue="" placeholder="e.g. Read Art. 26 in the consolidated text on EUR-Lex (version of …); confirmed …" />
               <label className="label" htmlFor="vb">Verified by</label>
               <input id="vb" name="verifiedBy" className="input" placeholder="Your name" />
-              <SubmitButton>Save status</SubmitButton>
+              <label className="label" htmlFor="vm">Method</label>
+              <select id="vm" name="method" className="input" defaultValue="manual">
+                <option value="manual">{VERIFICATION_METHOD_LABELS.manual}</option>
+                <option value="agent">{VERIFICATION_METHOD_LABELS.agent}</option>
+              </select>
+              <SubmitButton>Record verification</SubmitButton>
             </ActionForm>
           </Section>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function Field({ name, label, value, wide }: { name: string; label: string; value: string; wide?: boolean }) {
+  return (
+    <div className={wide ? "md:col-span-2" : undefined}>
+      <label className="label" htmlFor={`meta-${name}`}>{label}</label>
+      <input id={`meta-${name}`} name={name} className="input" defaultValue={value} />
     </div>
   );
 }

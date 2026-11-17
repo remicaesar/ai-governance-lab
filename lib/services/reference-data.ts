@@ -1,0 +1,415 @@
+/**
+ * Versioned reference data: library sources, regulatory developments and
+ * comparison entries shipped in data/seed and data/jurisdictions.
+ *
+ * Every seed record carries a revision (`rev`). The database stores, per
+ * record, the revision last applied (`seed_rev`) and a hash of the
+ * seed-managed fields right after it was applied (`seed_hash`). On start:
+ *
+ * - a missing record is inserted;
+ * - when the seed has a newer revision and the stored managed fields still
+ *   match the hash (nobody edited them locally), the update is applied and
+ *   recorded in the record's history ("reference update rev N");
+ * - when the record was edited locally, nothing is overwritten: the update is
+ *   listed as "newer reference version available" with a field diff until the
+ *   user accepts it.
+ *
+ * Records seeded before revisions were tracked (seed_rev null) are compared
+ * with the current seed on the fields the old app could hold: if they match,
+ * the current revision is applied; otherwise they count as locally edited.
+ *
+ * Only records whose origin is "seed" are ever updated. Notes, annotations,
+ * citations and user records are never touched. Matter files are never seeded;
+ * their copies of library sources are refreshed explicitly (library.ts).
+ */
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import type { DB } from "@/lib/db/open";
+import * as s from "@/lib/db/schema";
+import sourcesFile from "@/data/seed/sources.json";
+import developmentsFile from "@/data/seed/developments.json";
+import comparisonFile from "@/data/jurisdictions/comparison.json";
+import { COMPARISON_DIMENSIONS, DEVELOPMENT_EVENT_TYPES, NATURES, VERIFICATION_STATUSES, type VerificationStatus } from "@/lib/models/taxonomy";
+import { parseProvisions } from "@/lib/sources/provisions";
+import { partialDate } from "@/lib/validation/common";
+import { seedSourcesFileSchema, type SeedSourceRecord, type SeedSourcesFile } from "@/lib/validation/sources";
+import {
+  diffSourceState,
+  getSource,
+  logReferenceChange,
+  sourceState,
+  stateHash,
+  verificationChanged,
+  writeSourceState,
+  type FieldChange,
+  type ProvisionCheckState,
+  type SourceRow,
+  type SourceState,
+} from "./library";
+
+// ---------------------------------------------------------------- seed files
+
+const developmentsSchema = z.object({
+  developments: z.array(
+    z.object({
+      key: z.string(),
+      rev: z.number().int().min(1).default(1),
+      jurisdiction: z.string(),
+      title: z.string(),
+      eventType: z.enum(DEVELOPMENT_EVENT_TYPES),
+      eventDate: partialDate,
+      instrumentStatus: z.string(),
+      sourceId: z.string(),
+      verificationStatus: z.enum(VERIFICATION_STATUSES),
+    }),
+  ),
+});
+
+const comparisonSchema = z.object({
+  asOf: z.string(),
+  entries: z.array(
+    z.object({
+      id: z.string(),
+      rev: z.number().int().min(1).default(1),
+      jurisdiction: z.string(),
+      dimension: z.enum(COMPARISON_DIMENSIONS),
+      summary: z.string(),
+      nature: z.enum(NATURES),
+      sourceIds: z.array(z.string()),
+      verificationStatus: z.enum(VERIFICATION_STATUSES),
+    }),
+  ),
+});
+
+export type SeedDevelopment = z.output<typeof developmentsSchema>["developments"][number];
+export type SeedComparison = z.output<typeof comparisonSchema>["entries"][number] & { asOf: string };
+
+export type ReferenceSeed = {
+  /** Identifies the content of all three files; stored in meta.seed_version once applied. */
+  version: string;
+  run: SeedSourcesFile["verificationRun"];
+  sources: SeedSourceRecord[];
+  developments: SeedDevelopment[];
+  comparison: SeedComparison[];
+};
+
+export function buildReferenceSeed(raw: { sources: unknown; developments: unknown; comparison: unknown }): ReferenceSeed {
+  const src = seedSourcesFileSchema.parse(raw.sources);
+  const dev = developmentsSchema.parse(raw.developments).developments;
+  const cmp = comparisonSchema.parse(raw.comparison);
+  const comparison = cmp.entries.map((e) => ({ ...e, asOf: cmp.asOf }));
+  const sourceIds = new Set(src.sources.map((x) => x.id));
+  for (const e of comparison) {
+    const unknown = e.sourceIds.filter((id) => !sourceIds.has(id));
+    if (unknown.length) throw new Error(`comparison entry ${e.id} references unknown sources: ${unknown.join(", ")}`);
+  }
+  for (const d of dev) if (!sourceIds.has(d.sourceId)) throw new Error(`development ${d.key} references unknown source ${d.sourceId}`);
+  const revs = JSON.stringify([src.sources.map((x) => [x.id, x.rev]), dev.map((x) => [x.key, x.rev]), comparison.map((x) => [x.id, x.rev])]);
+  const version = `${src.seedVersion ?? 1}.${stateHash(revs).slice(0, 12)}`;
+  return { version, run: src.verificationRun, sources: src.sources, developments: dev, comparison };
+}
+
+let cached: ReferenceSeed | null = null;
+
+/** The reference data shipped with this version of the app. */
+export function loadReferenceSeed(): ReferenceSeed {
+  cached ??= buildReferenceSeed({ sources: sourcesFile, developments: developmentsFile, comparison: comparisonFile });
+  return cached;
+}
+
+// ---------------------------------------------------------------- what a seed record says
+
+/** The provision checks a seed record declares, expanded to canonical references (later entries win). */
+export function seedProvisionChecks(rec: SeedSourceRecord, run: ReferenceSeed["run"]): ProvisionCheckState[] {
+  const out = new Map<string, ProvisionCheckState>();
+  for (const entry of rec.verifiedProvisions) {
+    const e = typeof entry === "string" ? { provision: entry, status: "VERIFIED" as VerificationStatus, note: "" } : entry;
+    for (const ref of parseProvisions(e.provision).refs) out.set(ref.toLowerCase(), { provision: ref, status: e.status, note: e.note, verifiedBy: run.verifier, verifiedDate: run.date });
+  }
+  return [...out.values()].sort((a, b) => a.provision.toLowerCase().localeCompare(b.provision.toLowerCase()));
+}
+
+export function seedSourceState(rec: SeedSourceRecord, run: ReferenceSeed["run"]): SourceState {
+  const unverified = rec.verificationStatus === "UNVERIFIED";
+  return {
+    title: rec.title,
+    authority: rec.authority,
+    jurisdiction: rec.jurisdiction,
+    subJurisdiction: rec.subJurisdiction,
+    sourceType: rec.sourceType,
+    legalStatus: rec.legalStatus,
+    publicationDate: rec.publicationDate,
+    effectiveDate: rec.effectiveDate,
+    url: rec.url,
+    subjects: rec.subjects,
+    provisions: rec.provisions,
+    reviewIntervalMonths: rec.reviewIntervalMonths,
+    verificationStatus: rec.verificationStatus,
+    verificationNotes: rec.verificationNotes,
+    verifiedBy: unverified ? null : run.verifier,
+    lastVerifiedDate: unverified ? null : run.date,
+    provisionChecks: seedProvisionChecks(rec, run),
+  };
+}
+
+/** Fields an app version without revisions could hold; used to decide whether such a record was edited. */
+const LEGACY_SOURCE_FIELDS = ["title", "authority", "jurisdiction", "sourceType", "legalStatus", "publicationDate", "effectiveDate", "url", "subjects", "provisions", "reviewIntervalMonths", "verificationStatus", "verificationNotes", "verifiedBy", "lastVerifiedDate"] as const;
+
+/** Stored as seed_hash when a record was edited before revisions were tracked: it never matches a real hash. */
+export const LOCAL_EDIT_MARK = "edited-before-revisions";
+
+// ---------------------------------------------------------------- one adapter per kind of reference record
+
+type Entity = "source" | "development" | "comparison";
+type Meta = { origin: string; seedRev: number | null; seedHash: string | null };
+
+type Adapter<Rec, Row extends Meta, State> = {
+  entity: Entity;
+  key(rec: Rec): string;
+  label(rec: Rec): string;
+  rev(rec: Rec): number;
+  find(db: DB, key: string): Row | undefined;
+  state(db: DB, row: Row): State;
+  incoming(rec: Rec, seed: ReferenceSeed): State;
+  /** Fields compared for a record seeded before revisions were tracked. */
+  legacyView(state: State): unknown;
+  diff(current: State, incoming: State): FieldChange[];
+  insert(db: DB, rec: Rec, state: State, seed: ReferenceSeed): void;
+  write(db: DB, row: Row, rec: Rec, state: State, seed: ReferenceSeed): void;
+  setMeta(db: DB, key: string, rev: number, hash: string): void;
+};
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+function genericDiff<T extends Record<string, unknown>>(current: T, incoming: T): FieldChange[] {
+  return Object.keys(incoming)
+    .filter((k) => !sameJson(current[k], incoming[k]))
+    .map((k) => ({ field: k, from: current[k], to: incoming[k] }));
+}
+
+function appendSeedVerification(db: DB, rec: SeedSourceRecord, state: SourceState, seed: ReferenceSeed) {
+  if (state.verificationStatus === "UNVERIFIED" && !state.verifiedBy) return;
+  db.insert(s.sourceVerifications)
+    .values({
+      sourceId: rec.id,
+      scope: "source",
+      status: state.verificationStatus,
+      note: state.verificationNotes,
+      verifiedBy: state.verifiedBy,
+      method: "build-session",
+      provisions: state.provisionChecks.filter((c) => c.status === "VERIFIED").map((c) => c.provision),
+      verifiedDate: state.lastVerifiedDate ?? seed.run.date,
+    })
+    .run();
+}
+
+const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
+  entity: "source",
+  key: (r) => r.id,
+  label: (r) => r.title,
+  rev: (r) => r.rev,
+  find: (db, key) => getSource(db, key) ?? undefined,
+  state: (db, row) => sourceState(db, row),
+  incoming: (rec, seed) => seedSourceState(rec, seed.run),
+  legacyView: (st) => LEGACY_SOURCE_FIELDS.map((f) => st[f]),
+  diff: (a, b) => diffSourceState(a, b, { includeRemovals: true }),
+  insert(db, rec, st, seed) {
+    const { provisionChecks, ...fields } = st;
+    db.insert(s.sources)
+      .values({ id: rec.id, ...fields, localFile: rec.localFile, notes: rec.notes, origin: "seed", provenance: "data/seed/sources.json" })
+      .run();
+    for (const c of provisionChecks) db.insert(s.sourceProvisions).values({ sourceId: rec.id, ...c }).run();
+    appendSeedVerification(db, rec, st, seed);
+  },
+  write(db, row, rec, st, seed) {
+    const before = sourceState(db, row);
+    writeSourceState(db, row.id, st, { replaceChecks: true });
+    if (verificationChanged(before, st)) appendSeedVerification(db, rec, st, seed);
+  },
+  setMeta: (db, key, rev, hash) => void db.update(s.sources).set({ seedRev: rev, seedHash: hash }).where(eq(s.sources.id, key)).run(),
+};
+
+type DevRow = typeof s.regulatoryDevelopments.$inferSelect;
+type DevState = Pick<DevRow, "jurisdiction" | "title" | "eventType" | "eventDate" | "instrumentStatus" | "sourceId" | "verificationStatus">;
+const devState = (r: DevState): DevState => ({
+  jurisdiction: r.jurisdiction,
+  title: r.title,
+  eventType: r.eventType,
+  eventDate: r.eventDate,
+  instrumentStatus: r.instrumentStatus,
+  sourceId: r.sourceId,
+  verificationStatus: r.verificationStatus,
+});
+
+const developmentAdapter: Adapter<SeedDevelopment, DevRow, DevState> = {
+  entity: "development",
+  key: (r) => r.key,
+  label: (r) => r.title,
+  rev: (r) => r.rev,
+  find: (db, key) => db.select().from(s.regulatoryDevelopments).where(eq(s.regulatoryDevelopments.seedKey, key)).get(),
+  state: (_db, row) => devState(row),
+  incoming: (rec) => devState(rec),
+  legacyView: (st) => st,
+  diff: (a, b) => genericDiff(a, b),
+  insert: (db, rec, st) => void db.insert(s.regulatoryDevelopments).values({ ...st, origin: "seed", seedKey: rec.key }).run(),
+  write: (db, row, _rec, st) => void db.update(s.regulatoryDevelopments).set(st).where(eq(s.regulatoryDevelopments.id, row.id)).run(),
+  setMeta: (db, key, rev, hash) => void db.update(s.regulatoryDevelopments).set({ seedRev: rev, seedHash: hash }).where(eq(s.regulatoryDevelopments.seedKey, key)).run(),
+};
+
+type CmpRow = typeof s.comparisonEntries.$inferSelect;
+type CmpState = Pick<CmpRow, "jurisdiction" | "dimension" | "summary" | "nature" | "sourceIds" | "asOf" | "verificationStatus">;
+const cmpState = (r: CmpState): CmpState => ({
+  jurisdiction: r.jurisdiction,
+  dimension: r.dimension,
+  summary: r.summary,
+  nature: r.nature,
+  sourceIds: r.sourceIds,
+  asOf: r.asOf,
+  verificationStatus: r.verificationStatus,
+});
+
+const comparisonAdapter: Adapter<SeedComparison, CmpRow, CmpState> = {
+  entity: "comparison",
+  key: (r) => r.id,
+  label: (r) => `${r.jurisdiction} · ${r.dimension}`,
+  rev: (r) => r.rev,
+  find: (db, key) => db.select().from(s.comparisonEntries).where(eq(s.comparisonEntries.id, key)).get(),
+  state: (_db, row) => cmpState(row),
+  incoming: (rec) => cmpState(rec),
+  legacyView: (st) => st,
+  diff: (a, b) => genericDiff(a, b),
+  insert: (db, rec, st) => void db.insert(s.comparisonEntries).values({ id: rec.id, ...st, origin: "seed" }).run(),
+  write: (db, row, _rec, st) => void db.update(s.comparisonEntries).set(st).where(eq(s.comparisonEntries.id, row.id)).run(),
+  setMeta: (db, key, rev, hash) => void db.update(s.comparisonEntries).set({ seedRev: rev, seedHash: hash }).where(eq(s.comparisonEntries.id, key)).run(),
+};
+
+// ---------------------------------------------------------------- applying the seed
+
+export type ApplyResult = { inserted: number; updated: number; flagged: number };
+
+function applyAll<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, State>, records: Rec[], seed: ReferenceSeed, opts: { logInserts: boolean; checkExisting: boolean }, res: ApplyResult) {
+  for (const rec of records) {
+    const key = a.key(rec);
+    const row = a.find(db, key);
+    const incoming = a.incoming(rec, seed);
+    if (!row) {
+      a.insert(db, rec, incoming, seed);
+      a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+      if (opts.logInserts) logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_insert", changes: [], actor: "reference data", note: `Added from reference data rev ${a.rev(rec)}.` });
+      res.inserted++;
+      continue;
+    }
+    if (!opts.checkExisting || row.origin !== "seed") continue;
+    const current = a.state(db, row);
+    if (row.seedRev === null) {
+      // Seeded before revisions were tracked: adopt the current revision only if nothing the old app could edit differs.
+      if (sameJson(a.legacyView(current), a.legacyView(incoming))) {
+        const changes = a.diff(current, incoming);
+        if (changes.length) {
+          a.write(db, row, rec, incoming, seed);
+          logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_update", changes, actor: "reference data", note: `Reference data rev ${a.rev(rec)} applied to a record seeded before revisions were tracked.` });
+          res.updated++;
+        }
+        a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+      } else {
+        a.setMeta(db, key, 0, LOCAL_EDIT_MARK);
+        res.flagged++;
+      }
+      continue;
+    }
+    if (a.rev(rec) <= row.seedRev) continue;
+    const changes = a.diff(current, incoming);
+    if (stateHash(current) !== row.seedHash) {
+      // Edited locally: never overwritten here; listed by pendingReferenceUpdates. A local
+      // version that already equals the new revision needs no decision, so it is adopted.
+      if (changes.length) res.flagged++;
+      else a.setMeta(db, key, a.rev(rec), stateHash(current));
+      continue;
+    }
+    a.write(db, row, rec, incoming, seed);
+    logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_update", changes, actor: "reference data", note: `Reference update rev ${a.rev(rec)}.` });
+    a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+    res.updated++;
+  }
+}
+
+export const SEED_VERSION_KEY = "seed_version";
+
+export function storedSeedVersion(db: DB): string | null {
+  return db.select().from(s.meta).where(eq(s.meta.key, SEED_VERSION_KEY)).get()?.value ?? null;
+}
+
+/**
+ * Applies the reference seed to a study database: inserts missing records and,
+ * when the stored seed version differs from the seed's, applies newer
+ * revisions to records nobody edited. Runs in the caller's transaction.
+ */
+export function applyReferenceSeed(db: DB, seed: ReferenceSeed): ApplyResult {
+  const stored = storedSeedVersion(db);
+  const opts = { logInserts: stored !== null, checkExisting: stored !== seed.version };
+  const res: ApplyResult = { inserted: 0, updated: 0, flagged: 0 };
+  applyAll(db, sourceAdapter, seed.sources, seed, opts, res);
+  applyAll(db, comparisonAdapter, seed.comparison, seed, opts, res);
+  applyAll(db, developmentAdapter, seed.developments, seed, opts, res);
+  db.insert(s.meta)
+    .values({ key: SEED_VERSION_KEY, value: seed.version })
+    .onConflictDoUpdate({ target: s.meta.key, set: { value: seed.version } })
+    .run();
+  return res;
+}
+
+// ---------------------------------------------------------------- updates waiting to be accepted
+
+export type PendingUpdate = { entity: Entity; key: string; label: string; fromRev: number; toRev: number; changes: FieldChange[] };
+
+function pendingFor<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, State>, records: Rec[], seed: ReferenceSeed): PendingUpdate[] {
+  const out: PendingUpdate[] = [];
+  for (const rec of records) {
+    const key = a.key(rec);
+    const row = a.find(db, key);
+    if (!row || row.origin !== "seed" || row.seedRev === null || a.rev(rec) <= row.seedRev) continue;
+    out.push({ entity: a.entity, key, label: a.label(rec), fromRev: row.seedRev, toRev: a.rev(rec), changes: a.diff(a.state(db, row), a.incoming(rec, seed)) });
+  }
+  return out;
+}
+
+/** Newer reference versions of records that were edited locally (so not applied automatically). */
+export function pendingReferenceUpdates(db: DB, seed: ReferenceSeed = loadReferenceSeed(), filter?: { entity: Entity; key: string }): PendingUpdate[] {
+  const all = [...pendingFor(db, sourceAdapter, seed.sources, seed), ...pendingFor(db, developmentAdapter, seed.developments, seed), ...pendingFor(db, comparisonAdapter, seed.comparison, seed)];
+  return filter ? all.filter((p) => p.entity === filter.entity && p.key === filter.key) : all;
+}
+
+function resolve<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, State>, records: Rec[], seed: ReferenceSeed, key: string, actor: string): FieldChange[] {
+  const rec = records.find((r) => a.key(r) === key);
+  const row = a.find(db, key);
+  if (!rec || !row || row.origin !== "seed") throw new Error("No reference update is available for that record.");
+  if (row.seedRev !== null && a.rev(rec) <= row.seedRev) throw new Error("That reference update has already been accepted.");
+  const changes = a.diff(a.state(db, row), a.incoming(rec, seed));
+  db.transaction((tx) => {
+    const t = tx as unknown as DB;
+    a.write(t, row, rec, a.incoming(rec, seed), seed);
+    a.setMeta(t, key, a.rev(rec), stateHash(a.state(t, a.find(t, key)!)));
+    logReferenceChange(t, { entity: a.entity, entityKey: key, action: "reference_accepted", changes, actor, note: `Reference version rev ${a.rev(rec)} accepted over the local version.` });
+  });
+  return changes;
+}
+
+/** Applies a pending reference update over the local version, recording the decision. */
+export function decideReferenceUpdate(db: DB, entity: Entity, key: string, actor = "owner", seed: ReferenceSeed = loadReferenceSeed()): FieldChange[] {
+  if (entity === "source") return resolve(db, sourceAdapter, seed.sources, seed, key, actor);
+  if (entity === "development") return resolve(db, developmentAdapter, seed.developments, seed, key, actor);
+  return resolve(db, comparisonAdapter, seed.comparison, seed, key, actor);
+}
+
+export type ReferenceDataStatus = { applied: string | null; current: string; upToDate: boolean; pending: number };
+
+/** What the Settings page reports: the reference-data version applied to this database and the updates awaiting a decision. */
+export function referenceDataStatus(db: DB, seed: ReferenceSeed = loadReferenceSeed()): ReferenceDataStatus {
+  const applied = storedSeedVersion(db);
+  return { applied, current: seed.version, upToDate: applied === seed.version, pending: pendingReferenceUpdates(db, seed).length };
+}
+
+/** For tests and diagnostics: the stored revision bookkeeping of one source. */
+export function sourceSeedMeta(db: DB, id: string) {
+  return db.select({ seedRev: s.sources.seedRev, seedHash: s.sources.seedHash }).from(s.sources).where(and(eq(s.sources.id, id), eq(s.sources.origin, "seed"))).get() ?? null;
+}

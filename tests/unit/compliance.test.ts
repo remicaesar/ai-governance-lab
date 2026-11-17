@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import * as c from "@/lib/services/compliance";
 import * as p from "@/lib/services/policy";
+import { setVerification } from "@/lib/services/library";
 import { auditMarkdown } from "@/lib/services/reports";
+import { documentText } from "@/lib/reports/document";
+import { systemReport } from "@/lib/reports/compliance-report";
 import { memoryDb } from "./helpers";
 
 describe("compliance lab services", () => {
@@ -30,6 +33,71 @@ describe("compliance lab services", () => {
     expect(row.verificationStatus).toBe("UNVERIFIED");
     const row2 = c.addObligation(db, sys.id, { sourceId: "", provision: "s. 1", obligation: "x", actor: "deployer", verificationStatus: "VERIFIED" });
     expect(row2.verificationStatus).toBe("UNVERIFIED");
+  });
+
+  it("verifies an obligation's basis per provision: GDPR is verified for Arts. 22 and 99 only", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const art14 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 14", obligation: "PROVISION-TEST inform the data subject", actor: "controller", verificationStatus: "VERIFIED" });
+    expect(art14.verificationStatus).toBe("UNVERIFIED");
+    expect(art14.basis.reason).toBe("Art. 14 is not recorded as verified on this source.");
+    expect(c.obligationBasisMessage(art14)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Art. 14 is not recorded as verified on this source.)");
+    const art22 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "PROVISION-TEST no solely automated decision", actor: "controller", verificationStatus: "VERIFIED" });
+    expect(art22.verificationStatus).toBe("VERIFIED");
+    expect(c.obligationBasisMessage(art22)).toBe("Obligation added (basis recorded as VERIFIED).");
+    // Listed for orientation but never re-read: still not a verified basis.
+    expect(c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 35(1)", obligation: "x", actor: "controller", verificationStatus: "VERIFIED" }).verificationStatus).toBe("UNVERIFIED");
+  });
+
+  it("shows an obligation's basis as the lower of what was recorded and what its source supports today", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const ob = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "DOWNGRADE-TEST", actor: "controller", verificationStatus: "VERIFIED" });
+    const effective = () => c.withEffectiveBasis(db, c.listObligations(db, sys.id)).find((o) => o.id === ob.id)!;
+    expect(effective().verificationStatus).toBe("VERIFIED");
+
+    setVerification(db, "eu-gdpr-2016-679", { verificationStatus: "REQUIRES_UPDATE", verificationNotes: "Fictional test: amendment reported; re-read before relying on it.", verifiedBy: "Reviewer" });
+    expect(effective()).toMatchObject({ verificationStatus: "REQUIRES_UPDATE", recordedVerificationStatus: "VERIFIED" });
+    const gaps = c.gapAnalysis(c.withEffectiveBasis(db, c.listObligations(db, sys.id)), c.listControls(db, sys.id));
+    expect(gaps.find((g) => g.obligationId === ob.id && g.kind === "basis_requires_update")).toBeDefined();
+    const text = documentText(systemReport(db, sys.id)!);
+    expect(text).toContain("REQUIRES_UPDATE (recorded as VERIFIED) — The source itself is marked as requiring update.");
+
+    setVerification(db, "eu-gdpr-2016-679", { verificationStatus: "UNVERIFIED", verificationNotes: "", verifiedBy: "" });
+    expect(effective().verificationStatus).toBe("UNVERIFIED");
+    expect(c.gapAnalysis([effective()], []).some((g) => g.kind === "source_unverified")).toBe(true);
+  });
+
+  it("a provision marked as requiring update lowers the obligations that cite it", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const ob = c.addObligation(db, sys.id, { sourceId: "eu-ai-act-2024-1689", provision: "Art. 113(c)", obligation: "DATES-TEST", actor: "deployer", verificationStatus: "VERIFIED" });
+    expect(ob.verificationStatus).toBe("UNVERIFIED");
+    const eff = c.withEffectiveBasis(db, [ob])[0];
+    expect(eff.verificationStatus).toBe("REQUIRES_UPDATE");
+    expect(eff.basis.reason).toMatch(/Art\. 113\(c\) \(requires update\)/);
+    const text = documentText(systemReport(db, sys.id)!);
+    expect(text).toContain("Art. 113(c): REQUIRES_UPDATE (checked as Art. 113)");
+    expect(text).toMatch(/requiring update: Art\. 113, Art\. 4|requiring update: Art\. 4, Art\. 113/);
+  });
+
+  it("an obligation recorded as requiring update keeps that status (the basis select offers it)", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const ob = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "x", actor: "controller", verificationStatus: "REQUIRES_UPDATE" });
+    expect(ob.verificationStatus).toBe("REQUIRES_UPDATE");
+    expect(c.withEffectiveBasis(db, [ob])[0].verificationStatus).toBe("REQUIRES_UPDATE");
+  });
+
+  it("every seeded case obligation recorded VERIFIED rests on verified provisions, except the AI Act Art. 4 citation on the amending regulation", () => {
+    const db = memoryDb();
+    const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
+    const lowered: string[] = [];
+    for (const o of c.withEffectiveBasis(db, c.listObligations(db, sys.id))) {
+      if (o.verificationStatus === o.recordedVerificationStatus) continue;
+      lowered.push(`${o.sourceId} | ${o.provision} | ${o.verificationStatus} | ${o.basis.reason}`);
+    }
+    expect(lowered).toEqual(["eu-ai-omnibus-2026-1744 | AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5)) | UNVERIFIED | AI Act Art. 4 is not recorded as verified on this source."]);
   });
 
   it("adds an obligation submitted the way the form submits it (missing fields arrive as empty strings)", () => {

@@ -8,7 +8,7 @@
  * hand.
  */
 import { sql } from "drizzle-orm";
-import { integer, primaryKey, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, real, sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 const createdAt = () => text("created_at").notNull().default(now);
@@ -40,6 +40,8 @@ export const sources = sqliteTable(
     title: text("title").notNull(),
     authority: text("authority").notNull(),
     jurisdiction: text("jurisdiction").notNull(),
+    /** State, region or member state inside the jurisdiction, e.g. "US-CO"; null for the jurisdiction as a whole. */
+    subJurisdiction: text("sub_jurisdiction"),
     sourceType: text("source_type").notNull(),
     legalStatus: text("legal_status").notNull().default("unknown"),
     publicationDate: text("publication_date"),
@@ -55,12 +57,88 @@ export const sources = sqliteTable(
     verifiedBy: text("verified_by"),
     /** Months after last verification at which the record is flagged for re-check. */
     reviewIntervalMonths: integer("review_interval_months").notNull().default(6),
-    origin: text("origin").notNull().default("user"), // seed | user | import | plugin
+    origin: text("origin").notNull().default("user"), // seed | user | import | plugin | library-snapshot
     provenance: text("provenance").notNull().default(""),
+    /** Reference-data revision last applied from data/seed (null: seeded before revisions were tracked). */
+    seedRev: integer("seed_rev"),
+    /** Hash of the seed-managed fields right after that revision was applied; a different current hash means a local edit. */
+    seedHash: text("seed_hash"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("sources_type_idx").on(t.sourceType), index("sources_jur_idx").on(t.jurisdiction)],
+  (t) => [index("sources_type_idx").on(t.sourceType), index("sources_jur_idx").on(t.jurisdiction), index("sources_subjur_idx").on(t.subJurisdiction)],
+);
+
+/**
+ * The verification status of one provision of a source ("Art. 22(1)"), as of
+ * the latest check that named it. An obligation's basis is VERIFIED only when
+ * every provision it cites falls under a VERIFIED row here and the source
+ * itself is VERIFIED.
+ */
+export const sourceProvisions = sqliteTable(
+  "source_provisions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** Canonical reference (lib/sources/provisions.ts), e.g. "Art. 26(1)" or "Annex III point 5(b)". */
+    provision: text("provision").notNull(),
+    status: text("status").notNull(),
+    note: text("note").notNull().default(""),
+    verifiedBy: text("verified_by"),
+    verifiedDate: text("verified_date"),
+    /** SHA-256 of the normalised provision text at the check (filled by the source refresh, when available). */
+    excerptHash: text("excerpt_hash"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("source_provisions_source_provision_uq").on(t.sourceId, t.provision)],
+);
+
+/** Append-only history of verification decisions on a source; the latest source-scope entry matches the source's status. */
+export const sourceVerifications = sqliteTable(
+  "source_verifications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** source | provisions */
+    scope: text("scope").notNull().default("source"),
+    status: text("status").notNull(),
+    note: text("note").notNull().default(""),
+    verifiedBy: text("verified_by"),
+    /** manual | agent | build-session | migrated */
+    method: text("method").notNull(),
+    provisions: text("provisions", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    verifiedDate: text("verified_date"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("source_verifications_source_idx").on(t.sourceId)],
+);
+
+/**
+ * Append-only history of changes to reference records (sources, regulatory
+ * developments, comparison entries): local metadata edits, reference-data
+ * updates applied or accepted, and matter snapshot refreshes.
+ */
+export const referenceChanges = sqliteTable(
+  "reference_changes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** source | development | comparison */
+    entity: text("entity").notNull(),
+    /** Source id, development seed key or comparison entry id. */
+    entityKey: text("entity_key").notNull(),
+    /** edit | reference_insert | reference_update | reference_accepted | snapshot_refresh */
+    action: text("action").notNull(),
+    changes: text("changes", { mode: "json" }).$type<{ field: string; from: unknown; to: unknown }[]>().notNull().default(sql`'[]'`),
+    actor: text("actor").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reference_changes_entity_idx").on(t.entity, t.entityKey)],
 );
 
 export const sourceAnnotations = sqliteTable("source_annotations", {
@@ -394,6 +472,9 @@ export const comparisonEntries = sqliteTable("comparison_entries", {
   asOf: text("as_of").notNull(),
   verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
   origin: text("origin").notNull().default("seed"),
+  /** Reference-data revision and managed-field hash, as for sources. */
+  seedRev: integer("seed_rev"),
+  seedHash: text("seed_hash"),
   createdAt: createdAt(),
 });
 
@@ -413,6 +494,9 @@ export const regulatoryDevelopments = sqliteTable("regulatory_developments", {
   impactNotes: text("impact_notes").notNull().default(""),
   origin: text("origin").notNull().default("user"), // seed | user | monitor
   seedKey: text("seed_key"),
+  /** Reference-data revision and managed-field hash, as for sources. */
+  seedRev: integer("seed_rev"),
+  seedHash: text("seed_hash"),
   createdAt: createdAt(),
 });
 

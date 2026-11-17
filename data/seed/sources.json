@@ -22,6 +22,22 @@
       "notes": "Original Official Journal text (OJ L, 2024/1689, 12.7.2024). Read every provision together with the amendments made by Regulation (EU) 2026/1744. A consolidated version has not been checked by this project.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text fetched from the Publications Office (CELEX 32024R1689) on 2026-11-01: title and date (13 June 2024, OJ 12.7.2024); Art. 3(1) definition of 'AI system'; Art. 3(3) 'provider' and 3(4) 'deployer'; Art. 2(1) scope; Art. 4 (original wording, since replaced); Art. 5(1)(a)-(c); Art. 6(1)-(4); Annex III point 5(b) (creditworthiness / credit score, fraud-detection exception); Art. 26(1),(2),(4),(5),(6); Art. 27(1); Art. 50(1)-(2); Art. 86(1); Art. 99(3)-(5); Art. 113 (original dates). Entry into force on 1 August 2024 is stated on the Commission AI Act page (fetched same day).",
+      "verifiedProvisions": [
+        "Art. 2(1)",
+        "Art. 3(1)",
+        "Art. 3(3)",
+        "Art. 3(4)",
+        { "provision": "Art. 4", "status": "REQUIRES_UPDATE", "note": "Original wording checked on 2026-11-01; replaced by Regulation (EU) 2026/1744 Art. 1(5) (see that record)." },
+        "Art. 5(1)(a)-(c)",
+        "Art. 6(1)-(4)",
+        "Annex III point 5(b)",
+        "Art. 26(1),(2),(4),(5),(6)",
+        "Art. 27(1)",
+        "Art. 50(1)-(2)",
+        "Art. 86(1)",
+        "Art. 99(3)-(5)",
+        { "provision": "Art. 113", "status": "REQUIRES_UPDATE", "note": "Original dates checked on 2026-11-01; amended by Regulation (EU) 2026/1744 Art. 1(40) (see that record)." }
+      ],
       "reviewIntervalMonths": 3
     },
     {
@@ -39,6 +55,7 @@
       "notes": "Adopted 8 July 2026; published OJ L 2026/1744 of 24.7.2026; enters into force on the third day following publication (Art. 4). The Commission's news item of 27 July 2026 confirms entry into force on that date.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force).",
+      "verifiedProvisions": ["Art. 1(5)", "Art. 1(6)", "Art. 1(7)", "Art. 1(13)", "Art. 1(39)", "Art. 1(40)", "Art. 4"],
       "reviewIntervalMonths": 3
     },
     {
@@ -56,6 +73,12 @@
       "notes": "Art. 22 governs decisions based solely on automated processing; read with CJEU C-634/21 and C-203/22.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32016R0679) fetched 2026-11-01: OJ L 119, 4.5.2016; Art. 22(1)-(4) wording; Art. 99(2) 'It shall apply from 25 May 2018'. Art. 15(1)(h) and Art. 35 are listed for orientation and were not re-read in this run.",
+      "verifiedProvisions": [
+        "Art. 22(1)-(4)",
+        "Art. 99(2)",
+        { "provision": "Art. 15(1)(h)", "status": "UNVERIFIED", "note": "Listed for orientation; not re-read in the 2026-11-01 run." },
+        { "provision": "Art. 35", "status": "UNVERIFIED", "note": "Listed for orientation; not re-read in the 2026-11-01 run." }
+      ],
       "reviewIntervalMonths": 12
     },
     {
@@ -73,10 +96,12 @@
       "notes": "A directive: obligations reach firms through national transposition. Check the transposing law of the relevant Member State.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32023L2225) fetched 2026-11-01: title and date (18 October 2023; OJ 30.10.2023); Art. 18(1) (thorough creditworthiness assessment) and 18(3) (information basis; special categories of data under GDPR Art. 9(1) excluded); Art. 48(1) (adopt by 20 November 2025, apply from 20 November 2026). Art. 18's provisions on automated processing were not re-read in this run.",
+      "verifiedProvisions": ["Art. 18(1)", "Art. 18(3)", "Art. 48(1)"],
       "reviewIntervalMonths": 6
     },
     {
       "id": "cjeu-c-634-21",
+      "rev": 2,
       "title": "Case C-634/21, OQ v Land Hessen (intervener: SCHUFA Holding AG), judgment of 7 December 2023",
       "authority": "Court of Justice of the European Union (First Chamber)",
       "jurisdiction": "EU",
@@ -89,10 +114,12 @@
       "notes": "Operative ruling: the automated establishment of a probability value by a credit information agency is 'automated individual decision-making' under GDPR Art. 22(1) where a third party 'draws strongly' on it to establish, implement or terminate a contractual relationship.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Operative part, case number, parties, chamber and date checked against the judgment text (CELEX 62021CJ0634) fetched 2026-11-01.",
+      "verifiedProvisions": [{ "provision": "GDPR Art. 22(1)", "status": "VERIFIED", "note": "The operative part, which interprets this provision, was checked against the judgment text." }],
       "reviewIntervalMonths": 24
     },
     {
       "id": "cjeu-c-203-22",
+      "rev": 2,
       "title": "Case C-203/22, CK v Magistrat der Stadt Wien (other party: Dun & Bradstreet Austria GmbH), judgment of 27 February 2025",
       "authority": "Court of Justice of the European Union (First Chamber)",
       "jurisdiction": "EU",
@@ -105,6 +132,10 @@
       "notes": "Operative ruling 1: 'meaningful information about the logic involved' requires explaining 'the procedure and principles actually applied' to obtain the specific result (e.g. a credit profile). Ruling 2 concerns trade secrets and third-party data.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Operative part point 1, case number, parties and date checked against the judgment text (CELEX 62022CJ0203) fetched 2026-11-01. Point 2 (trade secrets procedure) was read only in part.",
+      "verifiedProvisions": [
+        { "provision": "GDPR Art. 15(1)(h)", "status": "VERIFIED", "note": "Operative part point 1, which interprets this provision, was checked against the judgment text." },
+        { "provision": "Directive (EU) 2016/943 Art. 2(1)", "status": "UNVERIFIED", "note": "Operative part point 2 (trade secrets) was read only in part." }
+      ],
       "reviewIntervalMonths": 24
     },
     {
@@ -140,6 +171,7 @@
     },
     {
       "id": "ec-guidelines-ai-system-definition",
+      "rev": 2,
       "title": "Commission Guidelines on the definition of an artificial intelligence system established by the AI Act",
       "authority": "European Commission",
       "jurisdiction": "EU",
@@ -152,10 +184,12 @@
       "notes": "Read the guidelines themselves before relying on any characterisation of them.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and publication date (6 February 2025) from the Commission publication page, fetched 2026-11-01. The content of the guidelines was not reviewed in this project.",
+      "verifiedProvisions": [{ "provision": "AI Act Art. 3(1)", "status": "UNVERIFIED", "note": "Only the title and publication date were verified; the content of the guidelines was not reviewed." }],
       "reviewIntervalMonths": 12
     },
     {
       "id": "ec-guidelines-prohibited-practices",
+      "rev": 2,
       "title": "Commission Guidelines on prohibited artificial intelligence practices established by the AI Act",
       "authority": "European Commission",
       "jurisdiction": "EU",
@@ -168,6 +202,7 @@
       "notes": "Published before Regulation (EU) 2026/1744 added points (ba) and (bb) to Art. 5(1).",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and publication date (4 February 2025) from the Commission publication page, fetched 2026-11-01. Content not reviewed in this project.",
+      "verifiedProvisions": [{ "provision": "AI Act Art. 5", "status": "UNVERIFIED", "note": "Only the title and publication date were verified; the content of the guidelines was not reviewed." }],
       "reviewIntervalMonths": 6
     },
     {
@@ -233,6 +268,7 @@
     },
     {
       "id": "edpb-opinion-28-2024",
+      "rev": 2,
       "title": "EDPB Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models",
       "authority": "European Data Protection Board",
       "jurisdiction": "EU",
@@ -245,6 +281,7 @@
       "notes": "Exact adoption date not recorded; the page shows December 2024.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Scope of verification: title and month (December 2024) from the EDPB page fetched 2026-11-01. Content not reviewed in this project.",
+      "verifiedProvisions": [{ "provision": "GDPR Art. 64(2)", "status": "UNVERIFIED", "note": "Only the title and month were verified; the content of the opinion was not reviewed." }],
       "reviewIntervalMonths": 12
     },
     {
@@ -261,6 +298,10 @@
       "notes": "Free public document.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "PDF fetched from nvlpubs.nist.gov 2026-11-01: title, January 2023 date; the four Core functions GOVERN, MAP, MEASURE, MANAGE (GOVERN applies across all stages); the listed trustworthiness characteristics (valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; fair with harmful bias managed).",
+      "verifiedProvisions": [
+        { "provision": "Part 1 §3", "status": "VERIFIED", "note": "The listed trustworthiness characteristics." },
+        { "provision": "Part 2", "status": "VERIFIED", "note": "The four Core functions (GOVERN, MAP, MEASURE, MANAGE) and that GOVERN applies across all stages; nothing else in Part 2." }
+      ],
       "reviewIntervalMonths": 12
     },
     {
@@ -364,6 +405,7 @@
       "title": "Colorado SB24-205 — Consumer Protections for Artificial Intelligence",
       "authority": "Colorado General Assembly",
       "jurisdiction": "US",
+      "subJurisdiction": "US-CO",
       "sourceType": "binding_legislation",
       "legalStatus": "Status and effective date NOT verified — check the legislature's page",
       "url": "https://leg.colorado.gov/bills/sb24-205",

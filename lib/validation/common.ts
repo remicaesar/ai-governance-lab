@@ -39,10 +39,11 @@ export function formToObject(formData: FormData): Record<string, string> {
   return out;
 }
 
-export function splitList(v: string | undefined | null): string[] {
+/** Splits a form list on commas and new lines, or on `separator` for items that contain commas (provision labels). */
+export function splitList(v: string | undefined | null, separator: RegExp = /[,\n]/): string[] {
   if (!v) return [];
   return v
-    .split(/[,\n]/)
+    .split(separator)
     .map((s) => s.trim())
     .filter(Boolean);
 }
