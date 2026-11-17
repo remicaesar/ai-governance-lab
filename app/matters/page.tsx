@@ -74,10 +74,26 @@ export default async function MattersPage() {
                 </div>
                 <div className="flex flex-wrap gap-3 text-sm">
                   <Link className="link" href={`/matters/${m.slug}`} data-testid={`progress-${m.slug}`}>Progress by system</Link>
-                  <a className="link" href={`/api/matters/${m.slug}/backup`} data-testid={`download-${m.slug}`}>Download matter file (.sqlite)</a>
-                  <a className="link" href={`/api/matters/${m.slug}/export`}>Export JSON</a>
+                  <Link className="link" href={`/compliance/reports?ws=${m.slug}`} data-testid={`reports-${m.slug}`}>Reports</Link>
+                  {m.confidentiality === "heightened" ? null : (
+                    <>
+                      <a className="link" href={`/api/matters/${m.slug}/backup`} data-testid={`download-${m.slug}`}>Download matter file (.sqlite)</a>
+                      <a className="link" href={`/api/matters/${m.slug}/export`}>Export JSON</a>
+                    </>
+                  )}
                   <a className="link" href={`/api/export/plugin-inventory?ws=${m.slug}`}>Export ai-systems.yaml</a>
                 </div>
+                {m.confidentiality === "heightened" ? (
+                  <div className="space-y-2 text-sm" data-testid={`heightened-download-${m.slug}`}>
+                    <p className="text-xs text-muted">Heightened confidentiality: retype the slug <code>{m.slug}</code> to download this matter&apos;s file. Report file names leave out the client&apos;s and the systems&apos; names.</p>
+                    {(["backup", "export"] as const).map((kind) => (
+                      <form key={kind} method="get" action={`/api/matters/${m.slug}/${kind}`} className="flex flex-wrap items-center gap-2">
+                        <input name="confirm" className="input max-w-xs font-mono" autoComplete="off" aria-label={`Retype ${m.slug} to ${kind === "backup" ? "download the matter file" : "export JSON"}`} />
+                        <button type="submit" className="btn" data-testid={`${kind === "backup" ? "download" : "export"}-${m.slug}`}>{kind === "backup" ? "Download matter file (.sqlite)" : "Export JSON"}</button>
+                      </form>
+                    ))}
+                  </div>
+                ) : null}
                 <ActionForm action={backupMatterAction} className="text-sm">
                   <input type="hidden" name="slug" value={m.slug} />
                   <SubmitButton primary={false}>Back up this matter file</SubmitButton>

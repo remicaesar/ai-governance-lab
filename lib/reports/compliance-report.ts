@@ -41,8 +41,12 @@ type Classification = NonNullable<ReturnType<typeof c.latestClassification>>;
 /** An obligation with its basis as it stands on the preparation date (lib/services/provisions.ts) and why it is voluntary, if it is. */
 export type ReportObligation = c.AssessedObligation;
 
-/** Report options. `changeLog` appends the optional "Change log" annex built from the audit trail. */
-export type ReportOptions = { changeLog?: boolean };
+/**
+ * Report options. `changeLog` appends the optional "Change log" annex built
+ * from the audit trail; `preparedOn` (YYYY-MM-DD, default today) is the date
+ * the report is prepared as at, so a stored version can be rebuilt unchanged.
+ */
+export type ReportOptions = { changeLog?: boolean; preparedOn?: string };
 
 export type SystemReportData = {
   matter: MatterInfo | null;
@@ -130,7 +134,13 @@ export function changeLogBlocks(rows: AuditRow[]): Block[] {
 
 // ---------------------------------------------------------------- framing
 
-function framing(matter: MatterInfo | null, organizations: c.OrganizationRow[]): Block[] {
+/**
+ * The opening of every Compliance Lab product: the draft notice, the fictional
+ * or teaching note, and in a matter the matter's identity. Who prepared and
+ * reviewed the document, its version and status are in the document-control
+ * block (lib/reports/control.ts), not here.
+ */
+export function framing(matter: MatterInfo | null, organizations: c.OrganizationRow[]): Block[] {
   const out: Block[] = [];
   const where = matter ? `a local client-matter workspace (matter "${matter.name}")` : "a local study environment";
   out.push({
@@ -149,9 +159,6 @@ function framing(matter: MatterInfo | null, organizations: c.OrganizationRow[]):
         ["Matter", `${matter.name} (${matter.slug})`],
         ["Client", orNot(matter.clientName)],
         ["Confidentiality", matter.confidentiality],
-        ["Prepared by", orNot(matter.preparedBy)],
-        ["Reviewed by", "not yet reviewed — requires review by counsel"],
-        ["Status", "Draft"],
       ],
     });
   }
@@ -300,7 +307,7 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
   return B;
 }
 
-function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string {
+export function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string {
   const byStatus = (st: string) => checks.filter((k) => k.status === st).map((k) => k.provision);
   const verified = byStatus("VERIFIED");
   const outdated = byStatus("REQUIRES_UPDATE");
@@ -396,9 +403,10 @@ export function evidenceRegisterBlocks(d: Pick<SystemReportData, "evidence" | "c
   ];
 }
 
-/** The remediation plan: each action, what it is linked to, and the finding it was created from. */
-export function remediationBlocks(d: Pick<SystemReportData, "remediation" | "obligations" | "controls" | "risks">): Block[] {
-  if (!d.remediation.length) return [{ t: "p", text: "No remediation actions recorded." }];
+export const REMEDIATION_HEAD = ["Ref", "Action", "Linked to", "From finding", "Owner", "Due date", "Priority", "Status"];
+
+/** The remediation plan's rows (REMEDIATION_HEAD), in plan order. */
+export function remediationRows(d: Pick<SystemReportData, "remediation" | "obligations" | "controls" | "risks">): string[][] {
   const ob = new Map(d.obligations.map((o) => [o.id, o.provision]));
   const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
   const risk = new Map(d.risks.map((r, i) => [r.id, riskRef(i)]));
@@ -410,12 +418,7 @@ export function remediationBlocks(d: Pick<SystemReportData, "remediation" | "obl
     ]
       .filter(Boolean)
       .join("\n") || "none";
-  return [
-    { t: "p", text: "Actions recorded to close findings or treat risks. An action created from a gap-analysis finding keeps that finding as it read when the action was created." },
-    {
-      t: "table",
-      head: ["Ref", "Action", "Linked to", "From finding", "Owner", "Due date", "Priority", "Status"],
-      rows: d.remediation.map((a, i) => [
+  return d.remediation.map((a, i) => [
         remediationRef(i),
         a.description.trim() ? `${a.title}\n${a.description}` : a.title,
         links(a),
@@ -424,12 +427,19 @@ export function remediationBlocks(d: Pick<SystemReportData, "remediation" | "obl
         a.dueDate ? `${a.dueDate}${a.dueDateBasis ? ` — ${a.dueDateBasis}` : ""}` : a.dueDateBasis ? `no date — ${a.dueDateBasis}` : NOT_RECORDED,
         a.priority,
         REMEDIATION_STATUS_LABELS[a.status as RemediationStatus] ?? a.status,
-      ]),
-    },
+      ]);
+}
+
+/** The remediation plan: each action, what it is linked to, and the finding it was created from. */
+export function remediationBlocks(d: Pick<SystemReportData, "remediation" | "obligations" | "controls" | "risks">): Block[] {
+  if (!d.remediation.length) return [{ t: "p", text: "No remediation actions recorded." }];
+  return [
+    { t: "p", text: "Actions recorded to close findings or treat risks. An action created from a gap-analysis finding keeps that finding as it read when the action was created." },
+    { t: "table", head: REMEDIATION_HEAD, rows: remediationRows(d) },
   ];
 }
 
-const gapLine = (g: c.Gap) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`;
+export const gapLine = (g: c.Gap) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`;
 
 /** What a control addresses, by provision; links outside this view (another system's obligation) are named as such. */
 function addressedText(x: c.LinkedControl, obligations: { id: number; provision: string }[]): string {
@@ -497,7 +507,7 @@ export function hygieneBlocks(d: Pick<SystemReportData, "gaps" | "obligations" |
   return B;
 }
 
-function legalReviewItems(d: SystemReportData): string[] {
+export function legalReviewItems(d: SystemReportData): string[] {
   const items: string[] = [];
   for (const o of d.obligations) if (o.openQuestion.trim()) items.push(`${o.provision}: ${o.openQuestion}`);
   const r = d.classification?.result;
@@ -573,7 +583,7 @@ export function buildSystemReport(d: SystemReportData): ReportDoc {
 }
 
 export function systemReport(db: DB, systemId: number, opts: ReportOptions = {}): ReportDoc | null {
-  const d = loadSystemReportData(db, systemId, undefined, opts);
+  const d = loadSystemReportData(db, systemId, opts.preparedOn, opts);
   return d ? buildSystemReport(d) : null;
 }
 
@@ -775,7 +785,7 @@ export function buildEngagementReport(
 export function engagementReport(db: DB, organizationId: number, opts: ReportOptions = {}): ReportDoc | null {
   const org = c.getOrganization(db, organizationId);
   if (!org) return null;
-  const preparedOn = new Date().toISOString().slice(0, 10);
+  const preparedOn = opts.preparedOn ?? new Date().toISOString().slice(0, 10);
   const systems = c
     .listSystems(db, organizationId)
     .map((x) => loadSystemReportData(db, x.id, preparedOn))

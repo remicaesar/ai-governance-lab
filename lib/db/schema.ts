@@ -467,6 +467,12 @@ export const impactAssessments = sqliteTable("impact_assessments", {
   residualRisks: text("residual_risks").notNull().default(""),
   riskOwners: text("risk_owners").notNull().default(""),
   evidenceRequirements: text("evidence_requirements").notNull().default(""),
+  /** AI Act Art. 27(1)(b): the period of time within which, and the frequency with which, the system is intended to be used. */
+  usagePeriod: text("usage_period").notNull().default(""),
+  /** AI Act Art. 27(1)(f): the arrangements for internal governance and complaint mechanisms. */
+  governanceAndComplaints: text("governance_and_complaints").notNull().default(""),
+  /** Where the GDPR Art. 35 data protection impact assessment is, if one was carried out (AI Act Art. 27(4)). */
+  dpiaReference: text("dpia_reference").notNull().default(""),
   reviewStatus: text("review_status").notNull().default("draft"), // draft | in_review | reviewed_internal
   reviewer: text("reviewer").notNull().default(""),
   origin: text("origin").notNull().default("user"),
@@ -741,6 +747,47 @@ export const auditLog = sqliteTable(
     actor: text("actor").notNull(),
   },
   (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)],
+);
+
+/**
+ * Versions of a report product (lib/reports/catalogue.ts) prepared, reviewed
+ * and issued from this workspace. Each row keeps the rendered document as it
+ * stood (Markdown, the document model for Word, and CSV for the registers),
+ * the SHA-256 of its body (without the document-control block) and the last
+ * audit_log id it covers, so a later version can summarise what changed.
+ * "Reviewed" records that a named person reviewed the version; it is not a
+ * legal approval.
+ */
+export const reportIssues = sqliteTable(
+  "report_issues",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** A product id from lib/reports/catalogue.ts. */
+    product: text("product").notNull(),
+    /** The system or organisation the product is about (the product says which). */
+    subjectId: integer("subject_id").notNull(),
+    version: integer("version").notNull(),
+    /** draft | reviewed | issued | superseded */
+    status: text("status").notNull().default("draft"),
+    preparedBy: text("prepared_by").notNull().default(""),
+    /** YYYY-MM-DD: the date the content is prepared as at; reviewing and issuing rebuild it with this date. */
+    preparedOn: text("prepared_on").notNull(),
+    reviewedBy: text("reviewed_by").notNull().default(""),
+    reviewedOn: text("reviewed_on"),
+    issuedOn: text("issued_on"),
+    notes: text("notes").notNull().default(""),
+    /** What changed in the audit trail since the previous issued version. */
+    changeSummary: text("change_summary").notNull().default(""),
+    contentHash: text("content_hash").notNull(),
+    markdown: text("markdown").notNull(),
+    doc: text("doc", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    csv: text("csv"),
+    /** The highest audit_log id when the version was prepared. */
+    auditCursor: integer("audit_cursor").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("report_issues_version_idx").on(t.product, t.subjectId, t.version)],
 );
 
 // ---------------------------------------------------------------------------

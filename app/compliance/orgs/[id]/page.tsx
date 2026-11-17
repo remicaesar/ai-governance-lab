@@ -55,6 +55,7 @@ export default async function OrganizationPage({ params, searchParams }: { param
             <Pill tone={org.orgType === "fictional" ? "neutral" : "warn"}>{c.ORG_TYPE_LABELS[org.orgType as c.OrgType] ?? org.orgType}</Pill>
             <a className="btn" href={`/api/export/engagement/${org.id}?ws=${ws.key}&format=md`}>Engagement report (Markdown)</a>
             <a className="btn" href={`/api/export/engagement/${org.id}?ws=${ws.key}&format=docx`}>Engagement report (Word)</a>
+            <Link className="btn" href={href("/compliance/reports")}>All reports</Link>
           </>
         }
       />

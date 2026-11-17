@@ -64,6 +64,13 @@
       "when": 1794906594046,
       "tag": "0008_m7_deadlines_obligation_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1794907721351,
+      "tag": "0009_m9_report_issues",
+      "breakpoints": true
     }
   ]
 }

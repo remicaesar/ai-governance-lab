@@ -1,4 +1,5 @@
 import type { Block, ReportDoc } from "./document";
+import { TEMPLATE } from "./template";
 
 const nl = (s: string) => s.replace(/\r\n?/g, "\n");
 
@@ -31,8 +32,9 @@ function block(b: Block): string[] {
 export function renderMarkdown(doc: ReportDoc): string {
   const lines: string[] = [];
   if (doc.legend) lines.push(`> **${doc.legend}**`, "");
+  for (const l of TEMPLATE.letterhead) lines.push(`**${l}**`, "");
   lines.push(`# ${doc.title}`, "");
-  for (const b of doc.blocks) lines.push(...block(b));
+  for (const b of [...(doc.control ?? []), ...doc.blocks]) lines.push(...block(b));
   if (doc.legend) lines.push("---", `_${doc.legend}_`, "");
   return lines.join("\n");
 }
