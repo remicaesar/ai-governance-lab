@@ -81,15 +81,27 @@ export function auditConcernsSystem(row: AuditRow, systemId: number): boolean {
   return false;
 }
 
-/** The audit rows for one system and its records (obligations, controls, components, dependencies, impact assessment). */
-export function auditForSystem(db: DB, systemId: number): AuditRow[] {
-  return listAudit(db).filter((r) => auditConcernsSystem(r, systemId));
+/** True when the audit row concerns an organisation-level obligation or control of the given organisation. */
+export function auditConcernsOrganizationLevel(row: AuditRow, organizationId: number): boolean {
+  if (row.entity !== "obligation" && row.entity !== "control") return false;
+  return [row.after, row.before].some((snap) => snap !== null && snap.systemId === null && num(snap.organizationId) === organizationId);
 }
 
-/** The audit rows for one organisation and for every system recorded under it, deleted systems included. */
+/**
+ * The audit rows for one system and its records (obligations, controls,
+ * components, dependencies, impact assessment), and, when its organisation is
+ * given, for the organisation-level obligations and controls that apply to it.
+ */
+export function auditForSystem(db: DB, systemId: number, organizationId?: number): AuditRow[] {
+  return listAudit(db).filter((r) => auditConcernsSystem(r, systemId) || (organizationId !== undefined && auditConcernsOrganizationLevel(r, organizationId)));
+}
+
+/** The audit rows for one organisation, its organisation-level records and every system recorded under it, deleted systems included. */
 export function auditForOrganization(db: DB, organizationId: number, systemIds: number[]): AuditRow[] {
   const ids = new Set(systemIds);
-  return listAudit(db).filter((r) => (r.entity === "organization" && r.entityId === organizationId) || [...ids].some((id) => auditConcernsSystem(r, id)));
+  return listAudit(db).filter(
+    (r) => (r.entity === "organization" && r.entityId === organizationId) || auditConcernsOrganizationLevel(r, organizationId) || [...ids].some((id) => auditConcernsSystem(r, id)),
+  );
 }
 
 /** A short human label for the record an audit row concerns, from its snapshot. */

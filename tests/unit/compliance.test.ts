@@ -12,7 +12,10 @@ describe("compliance lab services", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     expect(sys.name).toMatch(/fictional/i);
-    expect(c.listObligations(db, sys.id).length).toBe(13);
+    // 12 of the system's own, and AI literacy (Art. 4) recorded once for the organisation.
+    expect(c.listObligations(db, sys.id).length).toBe(12);
+    expect(c.listOrganizationObligations(db, sys.organizationId).map((o) => o.provision)).toEqual(["AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5))"]);
+    expect(c.listApplicableObligations(db, sys.id).length).toBe(13);
     expect(c.getImpactAssessment(db, sys.id)?.reviewStatus).toBe("draft");
     expect(c.getOrganization(db, sys.organizationId)?.orgType).toBe("fictional");
   });
@@ -20,9 +23,9 @@ describe("compliance lab services", () => {
   it("gap analysis reports missing controls, missing evidence and open questions", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
-    const gaps = c.gapAnalysis(c.listObligations(db, sys.id), c.listControls(db, sys.id));
+    const gaps = c.systemGapView(db, sys.id).gaps;
     const kinds = new Set(gaps.map((g) => g.kind));
-    for (const k of ["no_control", "no_evidence", "open_question", "control_incomplete", "source_unverified"]) expect(kinds.has(k), k).toBe(true);
+    for (const k of ["no_control", "no_evidence", "open_question", "control_not_implemented", "source_unverified"]) expect(kinds.has(k), k).toBe(true);
     expect(gaps[0].severity).toBe("high");
   });
 
@@ -93,7 +96,7 @@ describe("compliance lab services", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     const lowered: string[] = [];
-    for (const o of c.withEffectiveBasis(db, c.listObligations(db, sys.id))) {
+    for (const o of c.withEffectiveBasis(db, c.listApplicableObligations(db, sys.id))) {
       if (o.verificationStatus === o.recordedVerificationStatus) continue;
       lowered.push(`${o.sourceId} | ${o.provision} | ${o.verificationStatus} | ${o.basis.reason}`);
     }

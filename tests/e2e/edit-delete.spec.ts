@@ -52,7 +52,7 @@ test("matter: edit an obligation, delete and restore a control and a system, exp
   await expect(page.getByRole("status").filter({ hasText: "Obligation added" })).toBeVisible();
   await page.getByRole("link", { name: /^Controls/ }).click();
   await page.getByLabel("Description").fill(CONTROL);
-  await page.getByLabel("Related obligation").selectOption({ label: "Art. 50(1)" });
+  await page.locator("form", { has: page.getByRole("button", { name: "Add control" }) }).getByRole("checkbox", { name: "Art. 50(1)" }).check();
   await page.getByRole("button", { name: "Add control" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Control added" })).toBeVisible();
 

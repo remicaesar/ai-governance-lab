@@ -166,6 +166,7 @@
     },
     {
       "key": "aia-4",
+      "scope": "organization",
       "sourceId": "eu-ai-omnibus-2026-1744",
       "provision": "AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5))",
       "obligation": "Providers and deployers take measures to support the development of AI literacy of staff and others dealing with AI systems on their behalf; no guarantee of a specific level is required.",
@@ -226,9 +227,9 @@
     }
   ],
   "controls": [
-    { "obligationKey": "aia-classification", "description": "Documented AI Act classification decision for QPD Engine and the fraud model", "purpose": "Record role and risk-tier analysis", "owner": "Compliance", "testingMethod": "Second-line review of memo", "evidence": "", "status": "design" },
-    { "obligationKey": "aia-26-5", "description": "Monthly model performance dashboard", "purpose": "Detect performance degradation", "owner": "Model Risk", "testingMethod": "Monthly sign-off", "evidence": "Dashboard export (overall approval and default rates only)", "status": "implemented" },
-    { "obligationKey": "aia-26-1-2", "description": "Underwriter override logging", "purpose": "Record human interventions", "owner": "Head of Underwriting", "testingMethod": "", "evidence": "", "status": "implemented" },
-    { "obligationKey": "aia-4", "description": "AI literacy training module for underwriters", "purpose": "Support AI literacy (Art. 4 as amended)", "owner": "HR", "testingMethod": "Attendance tracking", "evidence": "", "status": "design" }
+    { "obligationKeys": ["aia-classification", "aia-provider-role"], "description": "Documented AI Act classification decision for QPD Engine and the fraud model", "purpose": "Record role and risk-tier analysis", "owner": "Compliance", "testingMethod": "Second-line review of memo", "evidence": "", "status": "design" },
+    { "obligationKeys": ["aia-26-5"], "description": "Monthly model performance dashboard", "purpose": "Detect performance degradation", "owner": "Model Risk", "testingMethod": "Monthly sign-off", "evidence": "Dashboard export (overall approval and default rates only)", "status": "implemented" },
+    { "obligationKeys": ["aia-26-1-2"], "description": "Underwriter override logging", "purpose": "Record human interventions", "owner": "Head of Underwriting", "testingMethod": "", "evidence": "", "status": "implemented" },
+    { "obligationKeys": ["aia-4"], "description": "AI literacy training module for underwriters", "purpose": "Support AI literacy (Art. 4 as amended)", "owner": "HR", "testingMethod": "Attendance tracking", "evidence": "", "status": "design" }
   ]
 }

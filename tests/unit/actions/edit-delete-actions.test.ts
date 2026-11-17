@@ -104,7 +104,7 @@ describe("edit, delete and restore actions with real form data", () => {
     const db = getDb();
     const org = c.listOrganizations(db)[0];
     const sys = c.createSystem(db, { organizationId: org.id, name: "Fictional chatbot", businessPurpose: "Answers questions", jurisdiction: "EU" });
-    const ctl = c.addControl(db, sys.id, { obligationId: null, description: "Disclosure banner" });
+    const ctl = c.addControl(db, sys.id, { obligationIds: [], description: "Disclosure banner" });
     await submit(deleteRecordAction, { ws: "study", entity: "control", id: String(ctl.id), systemId: String(sys.id), reason: "" });
     expect(await submit(deleteRecordAction, { ws: "study", entity: "system", id: String(sys.id), reason: "Out of scope" })).toEqual({ kind: "redirect", url: "/compliance?ws=study" });
     expect(c.getSystem(db, sys.id)).toBeNull();

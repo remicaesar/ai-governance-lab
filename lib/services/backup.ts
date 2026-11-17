@@ -27,6 +27,7 @@ export const BACKUP_TABLES = {
   impactAssessments: s.impactAssessments,
   obligations: s.obligations,
   controls: s.controls,
+  controlObligations: s.controlObligations,
   auditLog: s.auditLog,
   matterInfo: s.matterInfo,
   systemComponents: s.systemComponents,

@@ -395,11 +395,17 @@ export const impactAssessments = sqliteTable("impact_assessments", {
   updatedAt: updatedAt(),
 });
 
+/**
+ * An obligation belongs to an organisation. With a system it is that system's
+ * own; without one (system_id null) it is organisation-level and applies to
+ * every system of the organisation, which shows it read-only.
+ */
 export const obligations = sqliteTable("obligations", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  systemId: integer("system_id")
+  organizationId: integer("organization_id")
     .notNull()
-    .references(() => aiSystems.id, { onDelete: "cascade" }),
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  systemId: integer("system_id").references(() => aiSystems.id, { onDelete: "cascade" }),
   sourceId: text("source_id").references(() => sources.id, { onDelete: "set null" }),
   provision: text("provision").notNull(),
   obligation: text("obligation").notNull(),
@@ -412,16 +418,27 @@ export const obligations = sqliteTable("obligations", {
   deadline: text("deadline"),
   verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
   openQuestion: text("open_question").notNull().default(""),
+  /**
+   * Set when the obligation is a voluntary commitment rather than a legal duty.
+   * Obligations whose source is a non-binding framework or a technical
+   * standard are treated as voluntary whatever this says.
+   */
+  voluntary: integer("voluntary", { mode: "boolean" }).notNull().default(false),
   ...softDelete(),
   createdAt: createdAt(),
 });
 
+/**
+ * A control belongs to an organisation and, optionally, to one system (null:
+ * an organisation-level control). Which obligations it addresses is recorded
+ * in control_obligations.
+ */
 export const controls = sqliteTable("controls", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  systemId: integer("system_id")
+  organizationId: integer("organization_id")
     .notNull()
-    .references(() => aiSystems.id, { onDelete: "cascade" }),
-  obligationId: integer("obligation_id").references(() => obligations.id, { onDelete: "set null" }),
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  systemId: integer("system_id").references(() => aiSystems.id, { onDelete: "cascade" }),
   description: text("description").notNull(),
   purpose: text("purpose").notNull().default(""),
   owner: text("owner").notNull().default(""),
@@ -432,6 +449,25 @@ export const controls = sqliteTable("controls", {
   ...softDelete(),
   createdAt: createdAt(),
 });
+
+/**
+ * Which obligations a control addresses (many-to-many). A link stays when
+ * either side is soft-deleted; lists and the gap analysis skip links to
+ * records that are not live.
+ */
+export const controlObligations = sqliteTable(
+  "control_obligations",
+  {
+    controlId: integer("control_id")
+      .notNull()
+      .references(() => controls.id, { onDelete: "cascade" }),
+    obligationId: integer("obligation_id")
+      .notNull()
+      .references(() => obligations.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.controlId, t.obligationId] }), index("control_obligations_obligation_idx").on(t.obligationId)],
+);
 
 /**
  * Append-only change history of the compliance records, written by the

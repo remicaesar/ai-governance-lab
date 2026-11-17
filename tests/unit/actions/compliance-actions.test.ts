@@ -66,7 +66,7 @@ describe("compliance server actions with real form data", () => {
       ws: "study",
       systemId: String(SYSTEM),
       description: "ACTION-TEST-CONTROL operator follows the instructions for use",
-      obligationId: String(ob.id),
+      obligationIds: String(ob.id),
       purpose: "",
       owner: "",
       testingMethod: "",
@@ -74,7 +74,7 @@ describe("compliance server actions with real form data", () => {
       reviewDate: "",
       status: "design",
     });
-    expect(added).toEqual({ kind: "result", result: { ok: true, message: "Control added." } });
+    expect(added).toEqual({ kind: "result", result: { ok: true, message: "Control added, addressing 1 obligation(s)." } });
     const ctl = c.listControls(getDb(), SYSTEM).find((x) => x.description.startsWith("ACTION-TEST-CONTROL"))!;
     expect(ctl.status).toBe("design");
 
@@ -84,7 +84,7 @@ describe("compliance server actions with real form data", () => {
       id: String(ctl.id),
       systemId: String(SYSTEM),
       description: ctl.description,
-      obligationId: String(ob.id),
+      obligationIds: String(ob.id),
       purpose: "",
       owner: "",
       reviewDate: "",

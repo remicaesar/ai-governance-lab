@@ -151,17 +151,31 @@ export async function saveImpactAssessmentAction(_prev: ActionResult | null, fd:
   }
 }
 
-const OBLIGATION_FIELDS = ["sourceId", "provision", "obligation", "actor", "applicabilityRationale", "requiredControls", "evidence", "controlOwner", "implementationStatus", "deadline", "verificationStatus", "openQuestion"] as const;
-const CONTROL_FIELDS = ["obligationId", "description", "purpose", "owner", "testingMethod", "evidence", "reviewDate", "status"] as const;
+const OBLIGATION_FIELDS = ["sourceId", "provision", "obligation", "actor", "applicabilityRationale", "requiredControls", "evidence", "controlOwner", "implementationStatus", "deadline", "verificationStatus", "openQuestion", "voluntary"] as const;
+const CONTROL_FIELDS = ["description", "purpose", "owner", "testingMethod", "evidence", "reviewDate", "status"] as const;
 const fields = (fd: FormData, keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, str(fd, k)]));
+/** A control form's fields; `obligationIds` holds one value per ticked obligation. */
+const controlFields = (fd: FormData) => ({ ...fields(fd, CONTROL_FIELDS), obligationIds: fd.getAll("obligationIds").map(String) });
+
+/**
+ * The scope a record form addresses: a system's own records (hidden field
+ * `systemId`), or organisation-level records (hidden field `organizationId`,
+ * with no `systemId`).
+ */
+function scopeFromForm(fd: FormData): c.ScopeArg {
+  const systemId = str(fd, "systemId");
+  if (systemId) return Number(systemId);
+  const organizationId = Number(str(fd, "organizationId"));
+  if (!Number.isInteger(organizationId) || organizationId <= 0) throw new Error("Choose a system or an organisation.");
+  return { organizationId };
+}
 
 export async function addObligationAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const systemId = Number(str(fd, "systemId"));
     // In a matter, a source picked from the study library is copied into the matter file.
-    const row = c.addObligation(ws.db, systemId, fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
-    revalidatePath(`/compliance/systems/${systemId}`);
+    const row = c.addObligation(ws.db, scopeFromForm(fd), fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
+    revalidatePath("/compliance", "layout");
     return { ok: true, message: c.obligationBasisMessage(row) };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
@@ -172,9 +186,8 @@ export async function addObligationAction(_prev: ActionResult | null, fd: FormDa
 export async function updateObligationAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const systemId = Number(str(fd, "systemId"));
-    const { row, changed, basis, requestedVerificationStatus } = c.updateObligation(ws.db, systemId, Number(str(fd, "id")), fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
-    revalidatePath(`/compliance/systems/${systemId}`);
+    const { row, changed, basis, requestedVerificationStatus } = c.updateObligation(ws.db, scopeFromForm(fd), Number(str(fd, "id")), fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
+    revalidatePath("/compliance", "layout");
     if (!changed) return { ok: true, message: `No changes to save (basis recorded as ${row.verificationStatus}).` };
     return { ok: true, message: c.obligationBasisMessage({ ...row, basis, requestedVerificationStatus }, "saved") };
   } catch (e) {
@@ -185,13 +198,12 @@ export async function updateObligationAction(_prev: ActionResult | null, fd: For
 export async function updateObligationStatusAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const systemId = Number(str(fd, "systemId"));
     const status = str(fd, "implementationStatus");
     if (!(c.IMPLEMENTATION_STATUSES as readonly string[]).includes(status)) throw new Error("Invalid implementation status.");
-    const ob = c.getObligation(ws.db, systemId, Number(str(fd, "id")));
+    const ob = c.getObligation(ws.db, scopeFromForm(fd), Number(str(fd, "id")));
     if (!ob) throw new Error("Unknown obligation.");
     const changed = c.updateObligationStatus(ws.db, ob.id, status);
-    revalidatePath(`/compliance/systems/${systemId}`);
+    revalidatePath("/compliance", "layout");
     return { ok: true, message: changed ? `Status set to ${status}.` : `Status was already ${status}.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
@@ -201,23 +213,22 @@ export async function updateObligationStatusAction(_prev: ActionResult | null, f
 export async function addControlAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const systemId = Number(str(fd, "systemId"));
-    c.addControl(ws.db, systemId, fields(fd, CONTROL_FIELDS) as never);
-    revalidatePath(`/compliance/systems/${systemId}`);
-    return { ok: true, message: "Control added." };
+    const row = c.addControl(ws.db, scopeFromForm(fd), controlFields(fd) as never);
+    revalidatePath("/compliance", "layout");
+    const n = row.obligationIds.length;
+    return { ok: true, message: `Control added${n ? `, addressing ${n} obligation(s)` : " (not yet linked to an obligation)"}.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }
 }
 
-/** Saves every field of a control: description, related obligation, purpose, owner, testing, evidence, review date and status. */
+/** Saves every field of a control: description, the obligations it addresses, purpose, owner, testing, evidence, review date and status. */
 export async function updateControlAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const systemId = Number(str(fd, "systemId"));
     if (!["design", "implemented", "tested", "ineffective"].includes(str(fd, "status"))) throw new Error("Invalid status.");
-    const changed = c.updateControl(ws.db, systemId, Number(str(fd, "id")), fields(fd, CONTROL_FIELDS) as never);
-    revalidatePath(`/compliance/systems/${systemId}`);
+    const changed = c.updateControl(ws.db, scopeFromForm(fd), Number(str(fd, "id")), controlFields(fd) as never);
+    revalidatePath("/compliance", "layout");
     return { ok: true, message: changed ? "Control updated." : "No changes to save." };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
@@ -232,8 +243,9 @@ const softEntity = (fd: FormData): c.SoftDeleteEntity => {
 
 /**
  * Soft-deletes an organisation, system, obligation or control (form fields:
- * ws, entity, id, reason). Deleting a system from its own page redirects to
- * the Compliance Lab, where the Deleted records panel lists it.
+ * ws, entity, id, reason, optional returnToLab). Deleting a system from its own
+ * page, or an organisation from its own page, redirects to the Compliance Lab,
+ * where the Deleted records panel lists it.
  */
 export async function deleteRecordAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   let target: string | null = null;
@@ -246,7 +258,8 @@ export async function deleteRecordAction(_prev: ActionResult | null, fd: FormDat
     c.softDeleteRecord(ws.db, entity, id, str(fd, "reason"));
     revalidatePath("/compliance", "layout");
     message = `${c.SOFT_DELETE_LABELS[entity]} deleted${hiddenSystems ? `; its ${hiddenSystems} system(s) are hidden with it` : ""}. Restore it from Deleted records on the Compliance Lab page.`;
-    if (entity === "system") target = wsHref("/compliance", ws.key);
+    // A system's page, or an organisation's own page (hidden field returnToLab), no longer exists after the delete.
+    if (entity === "system" || (entity === "organization" && str(fd, "returnToLab"))) target = wsHref("/compliance", ws.key);
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

@@ -57,22 +57,30 @@ function seedFintechCase(db: Db, sourceIds: Set<string>): void {
     })
     .run();
 
+  // An obligation with "scope": "organization" is recorded once for the organisation and applies to all its systems.
   const obligationIds = new Map<string, number>();
   for (const o of fintechCase.obligations) {
     if (!sourceIds.has(o.sourceId)) throw new Error(`obligation ${o.key} references unknown source ${o.sourceId}`);
-    const { key, deadline, ...rest } = o;
+    const { key, deadline, scope, ...rest } = o as typeof o & { scope?: string };
     const row = db
       .insert(schema.obligations)
-      .values({ ...rest, systemId: system.id, deadline: deadline || null })
+      .values({ ...rest, organizationId: org.id, systemId: scope === "organization" ? null : system.id, deadline: deadline || null })
       .returning({ id: schema.obligations.id })
       .get();
     obligationIds.set(key, row.id);
   }
 
   for (const c of fintechCase.controls) {
-    const { obligationKey, ...rest } = c;
-    db.insert(schema.controls)
-      .values({ ...rest, systemId: system.id, obligationId: obligationIds.get(obligationKey) ?? null })
-      .run();
+    const { obligationKeys, ...rest } = c;
+    const control = db
+      .insert(schema.controls)
+      .values({ ...rest, organizationId: org.id, systemId: system.id })
+      .returning({ id: schema.controls.id })
+      .get();
+    for (const k of obligationKeys) {
+      const obligationId = obligationIds.get(k);
+      if (obligationId === undefined) throw new Error(`control "${c.description}" references unknown obligation ${k}`);
+      db.insert(schema.controlObligations).values({ controlId: control.id, obligationId }).run();
+    }
   }
 }
