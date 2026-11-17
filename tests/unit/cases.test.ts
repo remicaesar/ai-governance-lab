@@ -290,6 +290,18 @@ describe("seeding the case packs", () => {
       expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "updated", added: 2 });
       expect(counts(db).iaRisks).toBe(before.iaRisks);
       expect(db.select().from(s.evidenceItems).where(eq(s.evidenceItems.systemId, ids["system:qpd-engine"])).all()).toHaveLength(0);
+      // The revision stays pending, so restoring the system brings the skipped records in, once.
+      expect(casePackState(db, QUILLMERE)!.rev).toBe(1);
+      expect(seedCasePack(db, QUILLMERE, full).added).toBe(0);
+      c.restoreRecord(db, "system", ids["system:qpd-engine"]);
+      expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "updated", added: full.risks.length + full.evidence.length });
+      expect(casePackState(db, QUILLMERE)!.rev).toBe(full.rev);
+      expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "unchanged", added: 0 });
+      const qpdIa = db.select().from(s.impactAssessments).where(eq(s.impactAssessments.systemId, ids["system:qpd-engine"])).get()!;
+      const risks = db.select().from(s.iaRisks).where(eq(s.iaRisks.impactAssessmentId, qpdIa.id)).all();
+      expect(risks.map((r) => r.description).sort()).toEqual(full.risks.map((r) => r.description).sort());
+      expect(db.select().from(s.evidenceItems).where(eq(s.evidenceItems.systemId, ids["system:qpd-engine"])).all()).toHaveLength(full.evidence.length);
+      expect(counts(db).aiSystems).toBe(before.aiSystems + 2);
     }
 
     // New risks and evidence link only to live controls.

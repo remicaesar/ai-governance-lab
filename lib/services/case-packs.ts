@@ -15,8 +15,12 @@
  *   sources, case records are exercise material the learner is meant to edit,
  *   delete and complete, so a newer revision adds to them and never overwrites
  *   them; a record the learner deleted stays deleted, and nothing new is
- *   attached to it (a deleted organisation gets no newer revision until it is
- *   restored).
+ *   attached to it. A deleted organisation gets no newer revision until it is
+ *   restored; a record whose parent system is deleted (or whose system has no
+ *   impact assessment) is skipped and the stored revision is not advanced, so
+ *   the revision is applied again on a later start and the skipped records
+ *   are added once the parent is restored (records already added are known by
+ *   key and never duplicated).
  *
  * A pack seeded before revisions were tracked (the original Quillmere case)
  * counts as revision 1: its records are matched to the existing rows in the
@@ -79,7 +83,7 @@ export function seedCasePack(db: DB, id: string, pack: CasePack): CasePackResult
       .returning({ id: s.organizations.id })
       .get().id;
     state = { rev: pack.rev, ids: {} };
-    const added = insertRecords(db, id, pack, orgId, state, () => true, null);
+    const { added } = insertRecords(db, id, pack, orgId, state, () => true, null);
     saveState(db, id, state);
     return { id, action: "seeded", added };
   }
@@ -89,15 +93,20 @@ export function seedCasePack(db: DB, id: string, pack: CasePack): CasePackResult
     return { id, action: "unchanged", added: 0 };
   }
   const from = state.rev;
-  state.rev = pack.rev;
-  const added = insertRecords(db, id, pack, org.id, state, (r) => r.sinceRev > from, `case pack ${id} rev ${pack.rev}`);
+  const { added, deferred } = insertRecords(db, id, pack, org.id, state, (r) => r.sinceRev > from, `case pack ${id} rev ${pack.rev}`);
+  if (!deferred) state.rev = pack.rev;
   saveState(db, id, state);
   return { id, action: "updated", added };
 }
 
-/** Inserts the selected records not seeded yet, records their ids in `state`, and returns how many rows were added. */
-function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state: State, want: (r: { sinceRev: number }) => boolean, auditActor: string | null): number {
+/**
+ * Inserts the selected records not seeded yet and records their ids in `state`.
+ * Returns how many rows were added, and whether any record was deferred
+ * because its parent system is deleted or has no impact assessment.
+ */
+function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state: State, want: (r: { sinceRev: number }) => boolean, auditActor: string | null): { added: number; deferred: boolean } {
   let added = 0;
+  let deferred = false;
   const provenance = `data/case-studies/${id}/case.json`;
   const take = (prefix: string, r: { key: string; sinceRev: number }) => want(r) && state.ids[`${prefix}:${r.key}`] === undefined;
   const audit = (entity: string, entityId: number, after: object) => {
@@ -107,6 +116,11 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   const firstSystem = pack.systems[0].key;
   const live = (table: typeof s.controls | typeof s.aiSystems | typeof s.obligations, rowId: number | undefined) =>
     rowId !== undefined && db.select({ id: table.id }).from(table).where(and(eq(table.id, rowId), isNull(table.deletedAt))).get() !== undefined;
+  const liveSystem = (systemId: number) => {
+    if (live(s.aiSystems, systemId)) return true;
+    deferred = true;
+    return false;
+  };
 
   for (const sys of pack.systems) {
     if (!take("system", sys)) continue;
@@ -133,7 +147,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const o of pack.obligations) {
     if (!take("obligation", o)) continue;
     const systemId = o.scope === "organization" ? null : idOf("system", o.system ?? firstSystem);
-    if (systemId === undefined || (systemId !== null && !live(s.aiSystems, systemId))) continue;
+    if (systemId === undefined || (systemId !== null && !liveSystem(systemId))) continue;
     if (!db.select({ id: s.sources.id }).from(s.sources).where(eq(s.sources.id, o.sourceId)).get()) throw new Error(`Case ${id}: obligation ${o.key} references unknown source ${o.sourceId}`);
     // The verification cap, as for obligations recorded in the app.
     const verificationStatus = o.verificationStatus === "VERIFIED" && provisionBasis(db, o.sourceId, o.provision).status !== "VERIFIED" ? "UNVERIFIED" : o.verificationStatus;
@@ -152,7 +166,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const c of pack.controls) {
     if (!take("control", c)) continue;
     const systemId = c.scope === "organization" ? null : idOf("system", c.system ?? firstSystem);
-    if (systemId === undefined || (systemId !== null && !live(s.aiSystems, systemId))) continue;
+    if (systemId === undefined || (systemId !== null && !liveSystem(systemId))) continue;
     const { key, obligationKeys, reviewDate } = c;
     const fields = omit(c, ["key", "sinceRev", "scope", "system", "obligationKeys", "reviewDate"]);
     const row = db
@@ -172,9 +186,12 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const r of pack.risks) {
     if (!take("risk", r)) continue;
     const systemId = idOf("system", r.system);
-    if (systemId === undefined || !live(s.aiSystems, systemId)) continue;
+    if (systemId === undefined || !liveSystem(systemId)) continue;
     const ia = db.select({ id: s.impactAssessments.id }).from(s.impactAssessments).where(eq(s.impactAssessments.systemId, systemId)).get();
-    if (!ia) continue;
+    if (!ia) {
+      deferred = true;
+      continue;
+    }
     const { key, controlKeys } = r;
     const fields = omit(r, ["key", "sinceRev", "system", "controlKeys"]);
     const row = db.insert(s.iaRisks).values({ ...fields, impactAssessmentId: ia.id, origin: "seed" }).returning().get();
@@ -188,7 +205,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
   for (const e of pack.evidence) {
     if (!take("evidence", e)) continue;
     const systemId = idOf("system", e.system);
-    if (systemId === undefined || !live(s.aiSystems, systemId)) continue;
+    if (systemId === undefined || !liveSystem(systemId)) continue;
     const { key, controlKeys, externalRef, evidenceDate } = e;
     const fields = omit(e, ["key", "sinceRev", "system", "controlKeys", "externalRef", "evidenceDate"]);
     const row = db
@@ -202,7 +219,7 @@ function insertRecords(db: DB, id: string, pack: CasePack, orgId: number, state:
     audit("evidence", row.id, { ...row, controlIds: linked });
     added++;
   }
-  return added;
+  return { added, deferred };
 }
 
 /**
