@@ -54,17 +54,20 @@ export const nextNavigationMock = {
   },
 };
 
+/** A form's fields; an array is a field sent once per value (ticked checkboxes sharing a name). */
+export type FormFields = Record<string, string | number | (string | number)[]>;
+
 /** Builds the FormData a submitted form would send. */
-export function formData(fields: Record<string, string | number>): FormData {
+export function formData(fields: FormFields): FormData {
   const fd = new FormData();
-  for (const [k, v] of Object.entries(fields)) fd.append(k, String(v));
+  for (const [k, v] of Object.entries(fields)) for (const x of Array.isArray(v) ? v : [v]) fd.append(k, String(x));
   return fd;
 }
 
 export type Outcome = { kind: "result"; result: ActionResult } | { kind: "redirect"; url: string };
 
 /** Submits fields to an action with the useActionState signature; a redirect is reported, not thrown. */
-export async function submit(action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>, fields: Record<string, string | number>): Promise<Outcome> {
+export async function submit(action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>, fields: FormFields): Promise<Outcome> {
   try {
     return { kind: "result", result: await action(null, formData(fields)) };
   } catch (e) {

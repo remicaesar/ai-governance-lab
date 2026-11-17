@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, isNotNull, isNull } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -7,7 +7,7 @@ import { RULESET_VERSION, screen, type ScreeningAnswers, type ScreeningResult } 
 import { changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import { isMatterDb } from "@/lib/services/matters";
 import { copySourceSnapshot } from "@/lib/services/library";
-import { provisionBasis, withEffectiveBasis } from "@/lib/services/provisions";
+import { provisionBasis, withEffectiveBasis, type WithBasis } from "@/lib/services/provisions";
 import type { ProvisionBasis } from "@/lib/sources/provisions";
 
 export { withEffectiveBasis };
@@ -343,15 +343,83 @@ export function saveImpactAssessment(
 
 // ---------------------------------------------------------------- obligations & controls
 
-/** The system's live obligations. */
-export function listObligations(db: DB, systemId: number) {
-  return db.select().from(s.obligations).where(and(eq(s.obligations.systemId, systemId), isNull(s.obligations.deletedAt))).orderBy(s.obligations.id).all();
+/**
+ * Obligations and controls are recorded either against one system (its own)
+ * or at organisation level (system_id null). An organisation-level obligation
+ * applies to every system of the organisation: each system lists it, read
+ * only, after its own. A control addresses any number of obligations
+ * (control_obligations); a system's control may address its own obligations
+ * and its organisation's, and an organisation-level control any live
+ * obligation of the organisation.
+ */
+
+/** Where an obligation or control is recorded. `systemId` null: organisation-level. */
+export type RecordScope = { organizationId: number; systemId: number | null };
+/** A system id (the system's own records), or `{ organizationId }` for organisation-level records. */
+export type ScopeArg = number | { organizationId: number };
+
+/** The scope named by `arg`, or null when the system or organisation is unknown or deleted. */
+export function findScope(db: DB, arg: ScopeArg): RecordScope | null {
+  if (typeof arg === "number") {
+    const sys = getSystem(db, arg);
+    return sys ? { organizationId: sys.organizationId, systemId: sys.id } : null;
+  }
+  return getOrganization(db, arg.organizationId) ? { organizationId: arg.organizationId, systemId: null } : null;
 }
 
-/** A live obligation of a live system, or null. */
-export function getObligation(db: DB, systemId: number, id: number) {
-  if (!getSystem(db, systemId)) return null;
-  return db.select().from(s.obligations).where(and(eq(s.obligations.id, id), eq(s.obligations.systemId, systemId), isNull(s.obligations.deletedAt))).get() ?? null;
+function requireScope(db: DB, arg: ScopeArg): RecordScope {
+  const scope = findScope(db, arg);
+  if (!scope) throw new Error(typeof arg === "number" ? "Unknown system." : "Unknown organisation.");
+  return scope;
+}
+
+/** The scope argument that addresses a stored record's own scope. */
+export function scopeOf(row: { organizationId: number; systemId: number | null }): ScopeArg {
+  return row.systemId === null ? { organizationId: row.organizationId } : row.systemId;
+}
+
+function inScope(table: typeof s.obligations | typeof s.controls, scope: RecordScope) {
+  return and(eq(table.organizationId, scope.organizationId), scope.systemId === null ? isNull(table.systemId) : eq(table.systemId, scope.systemId));
+}
+
+/** The live obligations recorded in a scope: a system's own (pass its id), or the organisation-level ones. */
+export function listObligations(db: DB, arg: ScopeArg) {
+  const scope = findScope(db, arg);
+  if (!scope) return [];
+  return db.select().from(s.obligations).where(and(inScope(s.obligations, scope), isNull(s.obligations.deletedAt))).orderBy(s.obligations.id).all();
+}
+
+/** The organisation's live organisation-level obligations. */
+export function listOrganizationObligations(db: DB, organizationId: number) {
+  return listObligations(db, { organizationId });
+}
+
+/** Every obligation that applies to a system: its own, then its organisation's organisation-level ones. */
+export function listApplicableObligations(db: DB, systemId: number) {
+  const sys = getSystem(db, systemId);
+  if (!sys) return [];
+  return [...listObligations(db, systemId), ...listOrganizationObligations(db, sys.organizationId)];
+}
+
+/** A live obligation recorded in the given scope, or null. */
+export function getObligation(db: DB, arg: ScopeArg, id: number) {
+  const scope = findScope(db, arg);
+  if (!scope) return null;
+  return db.select().from(s.obligations).where(and(eq(s.obligations.id, id), inScope(s.obligations, scope), isNull(s.obligations.deletedAt))).get() ?? null;
+}
+
+/** Ids of the organisation's live obligations: not deleted, and (for a system's own) the system is live. */
+function liveObligationIds(db: DB, organizationId: number): Set<number> {
+  const liveSystems = new Set(listSystems(db, organizationId).map((x) => x.id));
+  return new Set(
+    db
+      .select({ id: s.obligations.id, systemId: s.obligations.systemId })
+      .from(s.obligations)
+      .where(and(eq(s.obligations.organizationId, organizationId), isNull(s.obligations.deletedAt)))
+      .all()
+      .filter((o) => o.systemId === null || liveSystems.has(o.systemId))
+      .map((o) => o.id),
+  );
 }
 
 export const obligationInputSchema = z.object({
@@ -368,6 +436,11 @@ export const obligationInputSchema = z.object({
   deadline: z.string().max(20).default("").transform((v) => v || null),
   verificationStatus: z.enum(["VERIFIED", "UNVERIFIED", "REQUIRES_UPDATE"]).default("UNVERIFIED"),
   openQuestion: z.string().max(4000).default(""),
+  /** A checkbox: "on" (or "true"/"1") when ticked; absent or "" when not. */
+  voluntary: z
+    .union([z.boolean(), z.string()])
+    .optional()
+    .transform((v) => v === true || (typeof v === "string" && ["on", "true", "1", "yes"].includes(v.trim().toLowerCase()))),
 });
 
 /**
@@ -411,35 +484,36 @@ export function obligationBasisMessage(row: { verificationStatus: string; reques
   return `Obligation ${verb} (basis recorded as ${row.verificationStatus}, not ${row.requestedVerificationStatus}: ${row.basis.reason})`;
 }
 
-export function addObligation(db: DB, systemId: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
+/** Records an obligation: a system's own (pass the system id) or organisation-level (pass `{ organizationId }`). */
+export function addObligation(db: DB, arg: ScopeArg, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
   const v = obligationInputSchema.parse(input);
-  if (!getSystem(db, systemId)) throw new Error("Unknown system.");
+  const scope = requireScope(db, arg);
   const requestedVerificationStatus = v.verificationStatus;
   return inTransaction(db, (tx) => {
     const basis = capBasisVerification(tx, v, opts.library);
-    const row = tx.insert(s.obligations).values({ ...v, systemId }).returning().get();
+    const row = tx.insert(s.obligations).values({ ...v, ...scope }).returning().get();
     recordAudit(tx, "obligation", row.id, "create", null, row);
     return { ...row, basis, requestedVerificationStatus };
   });
 }
 
 /**
- * Edits every field of an obligation, re-applying the verification cap.
- * `changed` is false (and nothing is written) when the form changed nothing.
- * Also returns the basis and the status requested, as addObligation does.
- * The cap is re-applied only when the basis claim (source, provision or
- * requested status) changes, so editing another field never stores a
- * downgrade that is derived from the source's current state.
+ * Edits every field of an obligation recorded in the given scope, re-applying
+ * the verification cap. `changed` is false (and nothing is written) when the
+ * form changed nothing. Also returns the basis and the status requested, as
+ * addObligation does. The cap is re-applied only when the basis claim (source,
+ * provision or requested status) changes, so editing another field never
+ * stores a downgrade that is derived from the source's current state.
  */
 export function updateObligation(
   db: DB,
-  systemId: number,
+  arg: ScopeArg,
   id: number,
   input: z.input<typeof obligationInputSchema>,
   opts: { library?: DB } = {},
 ): { row: ObligationRow; changed: boolean; basis: ProvisionBasis; requestedVerificationStatus: string } {
   const v = obligationInputSchema.parse(input);
-  const before = getObligation(db, systemId, id);
+  const before = getObligation(db, arg, id);
   if (!before) throw new Error("Unknown obligation.");
   const requestedVerificationStatus = v.verificationStatus;
   return inTransaction(db, (tx) => {
@@ -467,19 +541,87 @@ export function updateObligationStatus(db: DB, id: number, implementationStatus:
   });
 }
 
-/** The system's live controls. */
-export function listControls(db: DB, systemId: number) {
-  return db.select().from(s.controls).where(and(eq(s.controls.systemId, systemId), isNull(s.controls.deletedAt))).orderBy(s.controls.id).all();
+/**
+ * A control with the obligations it addresses: `obligationIds` are the live
+ * ones (they count in the gap analysis); `deletedObligationIds` are links to
+ * obligations deleted since, kept so that a restore brings the link back.
+ */
+export type LinkedControl = ControlRow & { obligationIds: number[]; deletedObligationIds: number[] };
+
+function allLinkIds(db: DB, controlId: number): number[] {
+  return db
+    .select({ id: s.controlObligations.obligationId })
+    .from(s.controlObligations)
+    .where(eq(s.controlObligations.controlId, controlId))
+    .all()
+    .map((r) => r.id)
+    .sort((a, b) => a - b);
 }
 
-/** A live control of a live system, or null. */
-export function getControl(db: DB, systemId: number, id: number) {
-  if (!getSystem(db, systemId)) return null;
-  return db.select().from(s.controls).where(and(eq(s.controls.id, id), eq(s.controls.systemId, systemId), isNull(s.controls.deletedAt))).get() ?? null;
+function withLinks(db: DB, rows: ControlRow[]): LinkedControl[] {
+  if (!rows.length) return [];
+  const links = db
+    .select()
+    .from(s.controlObligations)
+    .where(inArray(s.controlObligations.controlId, rows.map((r) => r.id)))
+    .all();
+  const live = new Map<number, Set<number>>();
+  return rows.map((r) => {
+    if (!live.has(r.organizationId)) live.set(r.organizationId, liveObligationIds(db, r.organizationId));
+    const ids = links.filter((l) => l.controlId === r.id).map((l) => l.obligationId).sort((a, b) => a - b);
+    const liveIds = live.get(r.organizationId)!;
+    return { ...r, obligationIds: ids.filter((x) => liveIds.has(x)), deletedObligationIds: ids.filter((x) => !liveIds.has(x)) };
+  });
+}
+
+/** The live controls recorded in a scope (a system's own, or the organisation-level ones), with their links. */
+export function listControls(db: DB, arg: ScopeArg): LinkedControl[] {
+  const scope = findScope(db, arg);
+  if (!scope) return [];
+  return withLinks(db, db.select().from(s.controls).where(and(inScope(s.controls, scope), isNull(s.controls.deletedAt))).orderBy(s.controls.id).all());
+}
+
+/** The organisation's live organisation-level controls. */
+export function listOrganizationControls(db: DB, organizationId: number): LinkedControl[] {
+  return listControls(db, { organizationId });
+}
+
+/** Every control that can address a system's obligations: its own, then its organisation's organisation-level ones. */
+export function listControlsInScope(db: DB, systemId: number): LinkedControl[] {
+  const sys = getSystem(db, systemId);
+  if (!sys) return [];
+  return [...listControls(db, systemId), ...listOrganizationControls(db, sys.organizationId)];
+}
+
+/** A live control recorded in the given scope, with its links, or null. */
+export function getControl(db: DB, arg: ScopeArg, id: number): LinkedControl | null {
+  const scope = findScope(db, arg);
+  if (!scope) return null;
+  const row = db.select().from(s.controls).where(and(eq(s.controls.id, id), inScope(s.controls, scope), isNull(s.controls.deletedAt))).get();
+  return row ? withLinks(db, [row])[0] : null;
+}
+
+/**
+ * The live obligations a control recorded in this scope may address: for a
+ * system's control, the system's own and the organisation-level ones; for an
+ * organisation-level control, every live obligation of the organisation.
+ */
+export function linkableObligations(db: DB, arg: ScopeArg): ObligationRow[] {
+  const scope = findScope(db, arg);
+  if (!scope) return [];
+  if (scope.systemId !== null) return listApplicableObligations(db, scope.systemId);
+  return [...listOrganizationObligations(db, scope.organizationId), ...listSystems(db, scope.organizationId).flatMap((x) => listObligations(db, x.id))];
 }
 
 export const controlInputSchema = z.object({
-  obligationId: z.coerce.number().int().positive().nullable().catch(null),
+  /** The obligations the control addresses (a form sends one value per ticked box). */
+  obligationIds: z
+    .union([z.array(z.union([z.string(), z.number()])), z.string(), z.number()])
+    .optional()
+    .transform((v) => {
+      const list = v === undefined ? [] : Array.isArray(v) ? v : [v];
+      return [...new Set(list.map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b);
+    }),
   description: z.string().trim().min(1).max(2000),
   purpose: z.string().max(2000).default(""),
   owner: z.string().max(1000).default(""),
@@ -489,33 +631,54 @@ export const controlInputSchema = z.object({
   status: z.enum(["design", "implemented", "tested", "ineffective"]).default("design"),
 });
 
-export function addControl(db: DB, systemId: number, input: z.input<typeof controlInputSchema>) {
-  const v = controlInputSchema.parse(input);
-  if (!getSystem(db, systemId)) throw new Error("Unknown system.");
-  if (v.obligationId !== null && !getObligation(db, systemId, v.obligationId)) throw new Error("The related obligation belongs to another system or was deleted.");
+const LINK_ERROR = "An addressed obligation belongs to another system or organisation, or was deleted.";
+
+/** Throws unless every id in `ids` that is not already linked (`kept`) is an obligation this scope may address. */
+function checkLinks(db: DB, arg: ScopeArg, ids: number[], kept: number[] = []) {
+  const allowed = new Set(linkableObligations(db, arg).map((o) => o.id));
+  if (ids.some((x) => !kept.includes(x) && !allowed.has(x))) throw new Error(LINK_ERROR);
+}
+
+function setLinks(db: DB, controlId: number, from: number[], to: number[]) {
+  const remove = from.filter((x) => !to.includes(x));
+  const add = to.filter((x) => !from.includes(x));
+  if (remove.length) db.delete(s.controlObligations).where(and(eq(s.controlObligations.controlId, controlId), inArray(s.controlObligations.obligationId, remove))).run();
+  if (add.length) db.insert(s.controlObligations).values(add.map((obligationId) => ({ controlId, obligationId }))).run();
+}
+
+/** Records a control (a system's own, or organisation-level) and the obligations it addresses. */
+export function addControl(db: DB, arg: ScopeArg, input: z.input<typeof controlInputSchema>): LinkedControl {
+  const { obligationIds, ...v } = controlInputSchema.parse(input);
+  const scope = requireScope(db, arg);
+  checkLinks(db, arg, obligationIds);
   return inTransaction(db, (tx) => {
-    const row = tx.insert(s.controls).values({ ...v, systemId }).returning().get();
-    recordAudit(tx, "control", row.id, "create", null, row);
-    return row;
+    const row = tx.insert(s.controls).values({ ...v, ...scope }).returning().get();
+    setLinks(tx, row.id, [], obligationIds);
+    recordAudit(tx, "control", row.id, "create", null, { ...row, obligationIds });
+    return { ...row, obligationIds, deletedObligationIds: [] };
   });
 }
 
 /**
- * Edits every field of a control (owner, purpose, review date, link,
- * testing, evidence, status). A new link must be to a live obligation of the
- * same system; an unchanged link to an obligation deleted since is kept.
- * Returns false (and writes nothing) when no field changed.
+ * Edits every field of a control (owner, purpose, review date, testing,
+ * evidence, status) and the obligations it addresses. A new link must be to an
+ * obligation the control's scope may address; a link kept unchanged to an
+ * obligation deleted since stays. Returns false (and writes nothing) when no
+ * field and no link changed. The audit row records the links before and after.
  */
-export function updateControl(db: DB, systemId: number, id: number, input: z.input<typeof controlInputSchema>): boolean {
+export function updateControl(db: DB, arg: ScopeArg, id: number, input: z.input<typeof controlInputSchema>): boolean {
   const v = controlInputSchema.parse(input);
-  const before = getControl(db, systemId, id);
-  if (!before) throw new Error("Unknown control.");
-  if (v.obligationId !== null && v.obligationId !== before.obligationId && !getObligation(db, systemId, v.obligationId))
-    throw new Error("The related obligation belongs to another system or was deleted.");
+  const current = getControl(db, arg, id);
+  if (!current) throw new Error("Unknown control.");
+  const raw = db.select().from(s.controls).where(eq(s.controls.id, id)).get()!;
+  const before = { ...raw, obligationIds: allLinkIds(db, id) };
+  checkLinks(db, arg, v.obligationIds, before.obligationIds);
   if (!changedFields(before, { ...before, ...v }).length) return false;
+  const { obligationIds, ...fields } = v;
   return inTransaction(db, (tx) => {
-    const after = tx.update(s.controls).set(v).where(eq(s.controls.id, id)).returning().get();
-    recordAudit(tx, "control", id, "update", before, after);
+    const updated = tx.update(s.controls).set(fields).where(eq(s.controls.id, id)).returning().get();
+    setLinks(tx, id, before.obligationIds, obligationIds);
+    recordAudit(tx, "control", id, "update", before, { ...updated, obligationIds });
     return true;
   });
 }
@@ -594,12 +757,12 @@ export function isRecordVisible(db: DB, entity: SoftDeleteEntity, id: number): b
     case "system":
       return getSystem(db, id) !== null;
     case "obligation": {
-      const row = db.select({ systemId: s.obligations.systemId }).from(s.obligations).where(eq(s.obligations.id, id)).get();
-      return row ? getObligation(db, row.systemId, id) !== null : false;
+      const row = db.select({ organizationId: s.obligations.organizationId, systemId: s.obligations.systemId }).from(s.obligations).where(eq(s.obligations.id, id)).get();
+      return row ? getObligation(db, scopeOf(row), id) !== null : false;
     }
     case "control": {
-      const row = db.select({ systemId: s.controls.systemId }).from(s.controls).where(eq(s.controls.id, id)).get();
-      return row ? getControl(db, row.systemId, id) !== null : false;
+      const row = db.select({ organizationId: s.controls.organizationId, systemId: s.controls.systemId }).from(s.controls).where(eq(s.controls.id, id)).get();
+      return row ? getControl(db, scopeOf(row), id) !== null : false;
     }
   }
 }
@@ -637,49 +800,162 @@ export function listDeletedRecords(db: DB): DeletedRecord[] {
     const org = orgs.get(x.organizationId);
     out.push({ entity: "system", id: x.id, label: x.name, deletedAt: x.deletedAt, deletedReason: x.deletedReason, context: org?.name ?? "", hiddenBy: org?.deletedAt ? `organisation "${org.name}"` : null });
   }
+  // Organisation-level records sit in their organisation and are hidden only by it.
+  const where = (r: { organizationId: number; systemId: number | null }) =>
+    r.systemId === null ? `${orgs.get(r.organizationId)?.name ?? ""} (organisation-level)` : (systems.get(r.systemId)?.name ?? "");
+  const hiddenBy = (r: { organizationId: number; systemId: number | null }) =>
+    r.systemId !== null ? systemHiddenBy(r.systemId) : orgs.get(r.organizationId)?.deletedAt ? `organisation "${orgs.get(r.organizationId)!.name}"` : null;
   for (const o of db.select().from(s.obligations).where(isNotNull(s.obligations.deletedAt)).all())
-    out.push({ entity: "obligation", id: o.id, label: `${o.provision} — ${o.obligation}`, deletedAt: o.deletedAt!, deletedReason: o.deletedReason, context: systems.get(o.systemId)?.name ?? "", hiddenBy: systemHiddenBy(o.systemId) });
+    out.push({ entity: "obligation", id: o.id, label: `${o.provision} — ${o.obligation}`, deletedAt: o.deletedAt!, deletedReason: o.deletedReason, context: where(o), hiddenBy: hiddenBy(o) });
   for (const c of db.select().from(s.controls).where(isNotNull(s.controls.deletedAt)).all())
-    out.push({ entity: "control", id: c.id, label: c.description, deletedAt: c.deletedAt!, deletedReason: c.deletedReason, context: systems.get(c.systemId)?.name ?? "", hiddenBy: systemHiddenBy(c.systemId) });
+    out.push({ entity: "control", id: c.id, label: c.description, deletedAt: c.deletedAt!, deletedReason: c.deletedReason, context: where(c), hiddenBy: hiddenBy(c) });
   return out.sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
 }
 
 // ---------------------------------------------------------------- gap analysis
 
-export type Gap = { kind: string; severity: "high" | "medium" | "low"; message: string; obligationId?: number; controlId?: number };
+/**
+ * A finding is substantive when it bears on whether the duty is met (no
+ * control, a control not yet implemented or ineffective, no evidence that an
+ * operating control works, an open question, an unclear status, a basis that
+ * may be outdated) and record hygiene when only the record is incomplete (no
+ * owner, no testing method, an unverified source, a control linked to
+ * nothing). Reports print substantive findings by obligation and hygiene in
+ * an annex.
+ */
+export const GAP_CATEGORIES = ["substantive", "record_hygiene"] as const;
+export type GapCategory = (typeof GAP_CATEGORIES)[number];
+export const GAP_CATEGORY_LABELS: Record<GapCategory, string> = { substantive: "Substantive", record_hygiene: "Record hygiene" };
+
+export type Gap = {
+  kind: string;
+  severity: "high" | "medium" | "low";
+  category: GapCategory;
+  message: string;
+  obligationId?: number;
+  controlId?: number;
+  /** Set on findings about a voluntary commitment: they are never above "low" and are not legal gaps. */
+  voluntary?: true;
+};
+
+/** Source types whose obligations are voluntary commitments, not legal duties. */
+export const VOLUNTARY_SOURCE_TYPES: ReadonlySet<string> = new Set(["nonbinding_framework", "technical_standard"]);
+
+/** An obligation as the gap analysis reads it: `voluntaryBasis` says why it is voluntary (null: a legal duty). */
+export type GapObligation = ObligationRow & { voluntaryBasis?: string | null };
 
 /**
- * Compares recorded obligations and controls. Purely mechanical: it reports what is missing in the records, not legal conclusions.
- * Pass the system's live obligations and controls; a control whose obligation is not among them (deleted) counts as unlinked.
+ * Why an obligation is voluntary, or null when it rests on law: it is marked
+ * voluntary, or its source is a non-binding framework or a technical standard.
  */
-export function gapAnalysis(obligations: ObligationRow[], controls: ControlRow[]): Gap[] {
+export function voluntaryBasis(o: Pick<ObligationRow, "voluntary">, sourceType: string | null | undefined): string | null {
+  if (sourceType === "nonbinding_framework") return "its source is a non-binding framework";
+  if (sourceType === "technical_standard") return "its source is a technical standard";
+  return o.voluntary ? "it is marked as a voluntary commitment" : null;
+}
+
+/** An obligation with its basis as it stands today (provisions.ts) and why it is voluntary, if it is. */
+export type AssessedObligation = WithBasis<ObligationRow> & { voluntaryBasis: string | null };
+
+/** Adds the effective basis and the voluntary reason the gap analysis and the reports use. */
+export function assessObligations(db: DB, rows: ObligationRow[]): AssessedObligation[] {
+  const ids = [...new Set(rows.map((o) => o.sourceId).filter((x): x is string => Boolean(x)))];
+  const types = new Map(ids.length ? db.select({ id: s.sources.id, sourceType: s.sources.sourceType }).from(s.sources).where(inArray(s.sources.id, ids)).all().map((r) => [r.id, r.sourceType]) : []);
+  return withEffectiveBasis(db, rows).map((o) => ({ ...o, voluntaryBasis: voluntaryBasis(o, o.sourceId ? types.get(o.sourceId) : null) }));
+}
+
+const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
+
+/**
+ * Compares recorded obligations and controls. Purely mechanical: it reports
+ * what is missing in the records, not legal conclusions. Pass the obligations
+ * in view and the controls that can address them; a control counts for an
+ * obligation when the obligation is among its live links (`obligationIds`).
+ *
+ * Per obligation, a design-stage control yields one finding, "not yet
+ * implemented"; "no evidence" is about operating (implemented or tested)
+ * controls only, and a testing method is expected once a control operates.
+ * Findings about a voluntary commitment (a non-binding framework, a technical
+ * standard, or an obligation marked voluntary) are capped at "low" and say
+ * they are not legal gaps. Substantive findings come first, then by severity.
+ */
+export function gapAnalysis(obligations: GapObligation[], controls: LinkedControl[]): Gap[] {
   const gaps: Gap[] = [];
-  const liveObligationIds = new Set(obligations.map((o) => o.id));
   for (const o of obligations) {
     if (o.implementationStatus === "not_applicable") continue;
-    const linked = controls.filter((c) => c.obligationId === o.id);
+    const vol = o.voluntaryBasis !== undefined ? o.voluntaryBasis : voluntaryBasis(o, null);
     const label = `${o.provision} — ${o.obligation}`;
-    if (linked.length === 0) gaps.push({ kind: "no_control", severity: "high", message: `No control recorded for: ${label}`, obligationId: o.id });
-    if (linked.length > 0 && linked.every((c) => !c.evidence.trim()))
-      gaps.push({ kind: "no_evidence", severity: "high", message: `Controls exist but no evidence is recorded for: ${label}`, obligationId: o.id });
-    if (linked.some((c) => c.status === "design"))
-      gaps.push({ kind: "control_incomplete", severity: "medium", message: `At least one control is still at design stage for: ${label}`, obligationId: o.id });
-    if (linked.some((c) => c.status === "ineffective"))
-      gaps.push({ kind: "control_ineffective", severity: "high", message: `A control was recorded as ineffective for: ${label}`, obligationId: o.id });
-    if (o.openQuestion.trim()) gaps.push({ kind: "open_question", severity: "medium", message: `Unresolved legal or factual question (${o.provision}): ${o.openQuestion}`, obligationId: o.id });
-    if (o.implementationStatus === "unclear") gaps.push({ kind: "status_unclear", severity: "medium", message: `Implementation status unclear for: ${label}`, obligationId: o.id });
+    const add = (category: GapCategory, kind: string, severity: Gap["severity"], message: string) =>
+      gaps.push(
+        vol
+          ? { kind, category, severity: "low", message: `Voluntary commitment, not a legal gap (${vol}). ${message}`, obligationId: o.id, voluntary: true }
+          : { kind, category, severity, message, obligationId: o.id },
+      );
+    const linked = controls.filter((c) => c.obligationIds.includes(o.id));
+    const operating = linked.filter((c) => c.status === "implemented" || c.status === "tested");
+    if (!linked.length) add("substantive", "no_control", "high", `No control recorded for: ${label}`);
+    if (linked.some((c) => c.status === "ineffective")) add("substantive", "control_ineffective", "high", `A control was recorded as ineffective for: ${label}`);
+    if (linked.some((c) => c.status === "design")) add("substantive", "control_not_implemented", "medium", `Not yet implemented — a control is still at design stage for: ${label}`);
+    if (operating.length && operating.every((c) => !c.evidence.trim())) add("substantive", "no_evidence", "high", `Controls are in operation but no evidence is recorded for: ${label}`);
+    if (o.openQuestion.trim()) add("substantive", "open_question", "medium", `Unresolved legal or factual question (${o.provision}): ${o.openQuestion}`);
+    if (o.implementationStatus === "unclear") add("substantive", "status_unclear", "medium", `Implementation status unclear for: ${label}`);
     // Callers pass obligations through withEffectiveBasis, so this is the basis as it stands today, not as first recorded.
-    if (o.verificationStatus === "REQUIRES_UPDATE") gaps.push({ kind: "basis_requires_update", severity: "medium", message: `The legal basis is marked as requiring update (it may be amended or superseded) for: ${label}`, obligationId: o.id });
-    else if (o.verificationStatus !== "VERIFIED") gaps.push({ kind: "source_unverified", severity: "low", message: `The legal basis has not been verified for: ${label}`, obligationId: o.id });
-    if (!o.controlOwner.trim()) gaps.push({ kind: "no_owner", severity: "medium", message: `No control owner recorded for: ${label}`, obligationId: o.id });
+    if (o.verificationStatus === "REQUIRES_UPDATE") add("substantive", "basis_requires_update", "medium", `The legal basis is marked as requiring update (it may be amended or superseded) for: ${label}`);
+    else if (o.verificationStatus !== "VERIFIED") add("record_hygiene", "source_unverified", "low", `The legal basis has not been verified for: ${label}`);
+    if (!o.controlOwner.trim()) add("record_hygiene", "no_owner", "medium", `No control owner recorded for: ${label}`);
   }
   for (const c of controls) {
-    if (!c.testingMethod.trim()) gaps.push({ kind: "no_test", severity: "medium", message: `No testing method for control: ${c.description}`, controlId: c.id });
-    if (c.obligationId === null) gaps.push({ kind: "orphan_control", severity: "low", message: `Control not linked to any obligation: ${c.description}`, controlId: c.id });
-    else if (!liveObligationIds.has(c.obligationId)) gaps.push({ kind: "orphan_control", severity: "low", message: `Control linked to a deleted obligation: ${c.description}`, controlId: c.id });
+    if (c.status !== "design" && !c.testingMethod.trim()) gaps.push({ kind: "no_test", category: "record_hygiene", severity: "medium", message: `No testing method for control: ${c.description}`, controlId: c.id });
+    if (!c.obligationIds.length)
+      gaps.push({
+        kind: "orphan_control",
+        category: "record_hygiene",
+        severity: "low",
+        message: c.deletedObligationIds.length ? `Control linked only to deleted obligations: ${c.description}` : `Control not linked to any obligation: ${c.description}`,
+        controlId: c.id,
+      });
   }
-  const order = { high: 0, medium: 1, low: 2 };
-  return gaps.sort((a, b) => order[a.severity] - order[b.severity]);
+  return gaps.sort((a, b) => (a.category === b.category ? 0 : a.category === "substantive" ? -1 : 1) || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+}
+
+/** The inputs and result of one system's gap analysis. */
+export type SystemGapView = {
+  /** Every obligation that applies to the system: its own, then the organisation-level ones (systemId null). */
+  obligations: AssessedObligation[];
+  /** The controls that can address them: the system's own, then the organisation-level ones. */
+  controls: LinkedControl[];
+  gaps: Gap[];
+};
+
+/**
+ * One system's gap analysis: its own and its organisation's organisation-level
+ * obligations, against its own and the organisation-level controls. Findings
+ * about an organisation-level control's own record (no testing method, no
+ * link) are left to the organisation's page, so they do not repeat in every
+ * system.
+ */
+export function systemGapView(db: DB, systemId: number): SystemGapView {
+  const obligations = assessObligations(db, listApplicableObligations(db, systemId));
+  const controls = listControlsInScope(db, systemId);
+  const orgControls = new Set(controls.filter((c) => c.systemId === null).map((c) => c.id));
+  const gaps = gapAnalysis(obligations, controls).filter((g) => g.controlId === undefined || !orgControls.has(g.controlId));
+  return { obligations, controls, gaps };
+}
+
+/** Findings grouped for display: substantive ones by obligation (in the order given), then record hygiene by obligation and by control. */
+export function groupGaps(gaps: Gap[], obligations: { id: number }[], controls: { id: number }[]) {
+  const by = (category: GapCategory) => {
+    const list = gaps.filter((g) => g.category === category);
+    return {
+      obligations: obligations.map((o) => ({ obligationId: o.id, gaps: list.filter((g) => g.obligationId === o.id) })).filter((x) => x.gaps.length),
+      controls: controls.map((c) => ({ controlId: c.id, gaps: list.filter((g) => g.controlId === c.id) })).filter((x) => x.gaps.length),
+    };
+  };
+  return { substantive: by("substantive"), hygiene: by("record_hygiene") };
+}
+
+export function countGaps(gaps: Gap[], category: GapCategory, severity?: Gap["severity"]): number {
+  return gaps.filter((g) => g.category === category && (!severity || g.severity === severity)).length;
 }
 
 // ---------------------------------------------------------------- plugin import / export

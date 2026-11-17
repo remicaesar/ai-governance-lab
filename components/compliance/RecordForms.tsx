@@ -12,6 +12,63 @@ import type { ProvisionBasis } from "@/lib/sources/provisions";
 
 const WS = ({ ws }: { ws: string }) => <input type="hidden" name="ws" value={ws} />;
 
+/**
+ * Which records a form addresses: a system's own (`systemId`), or the
+ * organisation-level ones (`organizationId` only). See scopeFromForm in
+ * app/actions/compliance.ts.
+ */
+export type FormScope = { systemId: number } | { organizationId: number };
+
+export function ScopeFields({ scope }: { scope: FormScope }) {
+  return "systemId" in scope ? <input type="hidden" name="systemId" value={scope.systemId} /> : <input type="hidden" name="organizationId" value={scope.organizationId} />;
+}
+
+/** How an obligation is named in a picker: its provision, and where it is recorded when that is not obvious. */
+export function obligationOptionLabel(o: Pick<c.ObligationRow, "provision" | "systemId">, systemNames?: Map<number, string>): string {
+  if (o.systemId === null) return `${o.provision} (organisation-level)`;
+  return systemNames ? `${o.provision} (${systemNames.get(o.systemId) ?? `system #${o.systemId}`})` : o.provision;
+}
+
+/**
+ * The obligations a control addresses, as one checkbox per obligation (field
+ * `obligationIds`). Links to obligations deleted since stay ticked, so saving
+ * the form does not silently drop them; untick one to remove it.
+ */
+export function ObligationCheckboxes({
+  idPrefix,
+  obligations,
+  checked = [],
+  deleted = [],
+  systemNames,
+}: {
+  idPrefix: string;
+  obligations: Pick<c.ObligationRow, "id" | "provision" | "systemId">[];
+  checked?: number[];
+  deleted?: number[];
+  systemNames?: Map<number, string>;
+}) {
+  return (
+    <fieldset className="md:col-span-full">
+      <legend className="label">Obligations addressed</legend>
+      {obligations.length === 0 && deleted.length === 0 ? <p className="text-xs text-muted">No obligations recorded yet; the control can be linked later.</p> : null}
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {obligations.map((o) => (
+          <label key={o.id} className="flex items-center gap-1 text-sm" htmlFor={`${idPrefix}-ob-${o.id}`}>
+            <input type="checkbox" id={`${idPrefix}-ob-${o.id}`} name="obligationIds" value={o.id} defaultChecked={checked.includes(o.id)} />
+            {obligationOptionLabel(o, systemNames)}
+          </label>
+        ))}
+        {deleted.map((id) => (
+          <label key={id} className="flex items-center gap-1 text-sm text-muted" htmlFor={`${idPrefix}-ob-${id}`}>
+            <input type="checkbox" id={`${idPrefix}-ob-${id}`} name="obligationIds" value={id} defaultChecked />
+            deleted obligation #{id} (link kept; untick to remove)
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 const BASIS_OPTIONS = [
   ["UNVERIFIED", "Basis unverified"],
   ["VERIFIED", "Basis verified (kept only if the cited provision is verified on the source)"],
@@ -19,7 +76,7 @@ const BASIS_OPTIONS = [
 ] as const;
 
 /** Soft delete with an optional reason. The record moves to the Deleted records panel, from which it can be restored. */
-export function DeleteRecordForm({ ws, entity, id, systemId, what }: { ws: string; entity: c.SoftDeleteEntity; id: number; systemId?: number; what: string }) {
+export function DeleteRecordForm({ ws, entity, id, what, returnToLab = false }: { ws: string; entity: c.SoftDeleteEntity; id: number; what: string; returnToLab?: boolean }) {
   return (
     <details className="mt-2 text-sm" data-testid={`delete-${entity}-${id}`}>
       <summary className="cursor-pointer text-xs text-muted underline">Delete {what}</summary>
@@ -27,7 +84,7 @@ export function DeleteRecordForm({ ws, entity, id, systemId, what }: { ws: strin
         <WS ws={ws} />
         <input type="hidden" name="entity" value={entity} />
         <input type="hidden" name="id" value={id} />
-        {systemId !== undefined ? <input type="hidden" name="systemId" value={systemId} /> : null}
+        {returnToLab ? <input type="hidden" name="returnToLab" value="1" /> : null}
         <div className="min-w-64 flex-1">
           <label className="label" htmlFor={`del-${entity}-${id}`}>Reason for deleting (optional, kept in the audit trail)</label>
           <input id={`del-${entity}-${id}`} name="reason" className="input" maxLength={1000} />
@@ -39,7 +96,7 @@ export function DeleteRecordForm({ ws, entity, id, systemId, what }: { ws: strin
   );
 }
 
-export function OrganizationEditForm({ ws, org, matter }: { ws: string; org: c.OrganizationRow; matter: boolean }) {
+export function OrganizationEditForm({ ws, org, matter, returnToLab = false }: { ws: string; org: c.OrganizationRow; matter: boolean; returnToLab?: boolean }) {
   const id = (k: string) => `org-${org.id}-${k}`;
   return (
     <details className="w-full text-sm" data-testid={`edit-organization-${org.id}`}>
@@ -73,19 +130,19 @@ export function OrganizationEditForm({ ws, org, matter }: { ws: string; org: c.O
         </div>
         <div><SubmitButton primary={false}>Save organisation</SubmitButton></div>
       </ActionForm>
-      <DeleteRecordForm ws={ws} entity="organization" id={org.id} what="organisation" />
+      <DeleteRecordForm ws={ws} entity="organization" id={org.id} what="organisation" returnToLab={returnToLab} />
     </details>
   );
 }
 
 export function ObligationEditForm({
   ws,
-  systemId,
+  scope,
   obligation: o,
   sourceOptions,
 }: {
   ws: string;
-  systemId: number;
+  scope: FormScope;
   obligation: c.ObligationRow & { recordedVerificationStatus?: string; basis?: ProvisionBasis };
   sourceOptions: { id: string; label: string }[];
 }) {
@@ -99,7 +156,7 @@ export function ObligationEditForm({
       <ActionForm action={updateObligationAction} className="mt-3 grid gap-2 md:grid-cols-3">
         <WS ws={ws} />
         <input type="hidden" name="id" value={o.id} />
-        <input type="hidden" name="systemId" value={systemId} />
+        <ScopeFields scope={scope} />
         <div>
           <label className="label" htmlFor={id("sourceId")}>Legal source</label>
           <select id={id("sourceId")} name="sourceId" className="input" defaultValue={o.sourceId ?? ""}>
@@ -160,37 +217,58 @@ export function ObligationEditForm({
           <label className="label" htmlFor={id("openQuestion")}>Open question</label>
           <textarea id={id("openQuestion")} name="openQuestion" rows={2} className="input" defaultValue={o.openQuestion} />
         </div>
+        <VoluntaryField id={id("voluntary")} defaultChecked={o.voluntary} />
         <div><SubmitButton primary={false}>Save obligation</SubmitButton></div>
       </ActionForm>
-      <DeleteRecordForm ws={ws} entity="obligation" id={o.id} systemId={systemId} what="obligation" />
+      <DeleteRecordForm ws={ws} entity="obligation" id={o.id} what="obligation" />
     </details>
+  );
+}
+
+/** The "voluntary commitment" checkbox of an obligation form. */
+export function VoluntaryField({ id, defaultChecked = false }: { id: string; defaultChecked?: boolean }) {
+  return (
+    <div className="md:col-span-3">
+      <label className="flex items-center gap-2 text-sm" htmlFor={id}>
+        <input type="checkbox" id={id} name="voluntary" defaultChecked={defaultChecked} />
+        Voluntary commitment, not a legal duty (findings about it are never rated above low). Obligations citing a non-binding framework or a technical standard are treated as voluntary in any case.
+      </label>
+    </div>
   );
 }
 
 const CONTROL_STATUSES = ["design", "implemented", "tested", "ineffective"] as const;
 
-export function ControlEditForm({ ws, systemId, control: ctl, obligations }: { ws: string; systemId: number; control: c.ControlRow; obligations: c.ObligationRow[] }) {
+/**
+ * Edits a control. `obligations` are the obligations it may address (see
+ * linkableObligations); `systemNames` labels obligations of other systems on
+ * an organisation-level control.
+ */
+export function ControlEditForm({
+  ws,
+  scope,
+  control: ctl,
+  obligations,
+  systemNames,
+}: {
+  ws: string;
+  scope: FormScope;
+  control: c.LinkedControl;
+  obligations: Pick<c.ObligationRow, "id" | "provision" | "systemId">[];
+  systemNames?: Map<number, string>;
+}) {
   const id = (k: string) => `ctl-${ctl.id}-${k}`;
-  // Keep a link to an obligation deleted since, so saving the form does not silently unlink it.
-  const linkedDeleted = ctl.obligationId !== null && !obligations.some((o) => o.id === ctl.obligationId);
   return (
     <div className="card" data-testid={`control-${ctl.id}`}>
       <ActionForm action={updateControlAction} className="grid gap-2 md:grid-cols-4">
         <WS ws={ws} />
         <input type="hidden" name="id" value={ctl.id} />
-        <input type="hidden" name="systemId" value={systemId} />
-        <div className="md:col-span-3">
+        <ScopeFields scope={scope} />
+        <div className="md:col-span-4">
           <label className="label" htmlFor={id("description")}>Control description</label>
           <input id={id("description")} name="description" className="input" defaultValue={ctl.description} required />
         </div>
-        <div>
-          <label className="label" htmlFor={id("obligationId")}>Related obligation</label>
-          <select id={id("obligationId")} name="obligationId" className="input" defaultValue={ctl.obligationId ?? ""}>
-            <option value="">— no obligation —</option>
-            {linkedDeleted ? <option value={ctl.obligationId!}>(deleted obligation #{ctl.obligationId})</option> : null}
-            {obligations.map((o) => <option key={o.id} value={o.id}>{o.provision}</option>)}
-          </select>
-        </div>
+        <ObligationCheckboxes idPrefix={id("links")} obligations={obligations} checked={ctl.obligationIds} deleted={ctl.deletedObligationIds} systemNames={systemNames} />
         <div>
           <label className="label" htmlFor={id("purpose")}>Purpose</label>
           <input id={id("purpose")} name="purpose" className="input" defaultValue={ctl.purpose} />
@@ -219,7 +297,7 @@ export function ControlEditForm({ ws, systemId, control: ctl, obligations }: { w
         </div>
         <div><SubmitButton primary={false}>Save control</SubmitButton></div>
       </ActionForm>
-      <DeleteRecordForm ws={ws} entity="control" id={ctl.id} systemId={systemId} what="control" />
+      <DeleteRecordForm ws={ws} entity="control" id={ctl.id} what="control" />
     </div>
   );
 }

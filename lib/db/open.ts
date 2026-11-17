@@ -39,9 +39,27 @@ export function openDatabase(file: string, opts: { seed?: boolean } = {}): DB {
   if (file !== ":memory:") fs.mkdirSync(/* turbopackIgnore: true */ path.dirname(file), { recursive: true });
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
   const db = drizzle(sqlite, { schema });
-  migrate(db, { migrationsFolder: migrationsFolder() });
+  migrateDatabase(db);
   if (opts.seed !== false) seedReferenceData(db);
   return db;
+}
+
+/**
+ * Applies pending migrations with foreign-key enforcement off, then checks
+ * every foreign key and turns enforcement on. The migrator runs all pending
+ * migrations in one transaction, where `PRAGMA foreign_keys` is a no-op, so a
+ * migration that rebuilds a table (DROP + RENAME) would otherwise fire the
+ * ON DELETE actions of every table referencing it and lose those rows.
+ */
+export function migrateDatabase(db: DB, folder = migrationsFolder()): void {
+  const sqlite = db.$client;
+  sqlite.pragma("foreign_keys = OFF");
+  try {
+    migrate(db, { migrationsFolder: folder });
+    const broken = sqlite.pragma("foreign_key_check") as unknown[];
+    if (broken.length) throw new Error(`Migration left ${broken.length} broken foreign-key reference(s): ${JSON.stringify(broken.slice(0, 5))}`);
+  } finally {
+    sqlite.pragma("foreign_keys = ON");
+  }
 }

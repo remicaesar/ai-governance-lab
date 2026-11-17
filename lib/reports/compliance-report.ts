@@ -14,13 +14,13 @@ import { auditDetails, auditForOrganization, auditForSystem, auditRecordLabel, t
 import * as c from "@/lib/services/compliance";
 import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
-import { provisionChecksBySource, type ProvisionCheckRow, type WithBasis } from "@/lib/services/provisions";
+import { provisionChecksBySource, type ProvisionCheckRow } from "@/lib/services/provisions";
 import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block, type ReportDoc } from "./document";
 
 type IARow = NonNullable<ReturnType<typeof c.getImpactAssessment>>;
 type Classification = NonNullable<ReturnType<typeof c.latestClassification>>;
-/** An obligation with its basis as it stands on the preparation date (lib/services/provisions.ts). */
-export type ReportObligation = WithBasis<c.ObligationRow>;
+/** An obligation with its basis as it stands on the preparation date (lib/services/provisions.ts) and why it is voluntary, if it is. */
+export type ReportObligation = c.AssessedObligation;
 
 /** Report options. `changeLog` appends the optional "Change log" annex built from the audit trail. */
 export type ReportOptions = { changeLog?: boolean };
@@ -34,8 +34,10 @@ export type SystemReportData = {
   dependedOnBy: { name: string; nature: string }[];
   classification: Classification | null;
   impactAssessment: IARow | null;
+  /** Every obligation that applies: the system's own, then the organisation-level ones (systemId null). */
   obligations: ReportObligation[];
-  controls: c.ControlRow[];
+  /** The controls that can address them: the system's own, then the organisation-level ones. */
+  controls: c.LinkedControl[];
   gaps: c.Gap[];
   sources: SourceRow[];
   /** Provision checks recorded on each cited source, by source id. */
@@ -49,9 +51,8 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
   const system = c.getSystem(db, systemId);
   if (!system) return null;
   const organization = c.getOrganization(db, system.organizationId)!;
-  const obligations = c.withEffectiveBasis(db, c.listObligations(db, systemId));
+  const { obligations, controls, gaps } = c.systemGapView(db, systemId);
   const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
-  const controls = c.listControls(db, systemId);
   const names = new Map(c.listSystems(db).map((x) => [x.id, x.name]));
   const allDeps = c.listSystems(db).flatMap((x) => c.listDependencies(db, x.id));
   return {
@@ -65,11 +66,11 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     impactAssessment: c.getImpactAssessment(db, systemId),
     obligations,
     controls,
-    gaps: c.gapAnalysis(obligations, controls),
+    gaps,
     sources: [...getSourcesByIds(db, citedIds).values()],
     provisionChecks: provisionChecksBySource(db, citedIds),
     preparedOn,
-    changeLog: opts.changeLog ? auditForSystem(db, systemId) : null,
+    changeLog: opts.changeLog ? auditForSystem(db, systemId, system.organizationId) : null,
   };
 }
 
@@ -127,8 +128,13 @@ const fmtFindings = (items: Finding[]) => items.map((f) => `${f.text} (${f.ref})
 
 // ---------------------------------------------------------------- per-system body
 
-/** The full per-system body. Section headings are level 2; shift them to embed the body in an annex. */
-export function systemReportBody(d: SystemReportData): Block[] {
+/**
+ * The full per-system body. Section headings are level 2; shift them to embed
+ * the body in an annex. `orgLevelByReference` (the engagement report) prints an
+ * organisation-level obligation's record once, in the cross-cutting section,
+ * and only refers to it here.
+ */
+export function systemReportBody(d: SystemReportData, opts: { orgLevelByReference?: boolean } = {}): Block[] {
   const B: Block[] = [];
   const s = d.system;
   const sourceById = new Map(d.sources.map((x) => [x.id, x]));
@@ -191,59 +197,47 @@ export function systemReportBody(d: SystemReportData): Block[] {
   } else B.push({ t: "p", text: "No impact assessment recorded." });
 
   section("Findings by obligation");
+  B.push({
+    t: "p",
+    text: "Substantive findings (whether a duty is met: controls, implementation, evidence, open questions) are listed under each obligation. Record-hygiene findings (missing owners, testing methods, unverified sources, unlinked controls) are in the Record hygiene annex.",
+  });
   if (!d.obligations.length) {
     B.push({ t: "p", text: "Not assessed: no obligations have been recorded for this system. The absence of findings does not mean that no obligations apply." });
   }
   d.obligations.forEach((o, i) => {
-    const src = o.sourceId ? sourceById.get(o.sourceId) : undefined;
-    B.push({ t: "h", level: 3, text: `Obligation ${i + 1} — ${o.provision} (${o.actor})` });
-    B.push({
-      t: "kv",
-      rows: [
-        ["Legal source", src ? `${src.title} — source ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
-        ["Cited provision status", o.basis.refs.length ? o.basis.refs.map((r) => `${r.ref}: ${r.status}${r.checkedAs && r.checkedAs !== r.ref ? ` (checked as ${r.checkedAs})` : r.checkedAs ? "" : src && src.verificationStatus !== "VERIFIED" ? ` (source ${src.verificationStatus})` : " (no provision check recorded)"}`).join("; ") : "none"],
-        ["Provision", o.provision],
-        ["Obligation", o.obligation],
-        ["Actor", o.actor],
-        ["Applicability rationale", orNot(o.applicabilityRationale)],
-        ["Required controls", orNot(o.requiredControls)],
-        ["Evidence (as recorded)", orNot(o.evidence)],
-        ["Control owner", orNot(o.controlOwner)],
-        ["Implementation status", o.implementationStatus],
-        ["Deadline", orNot(o.deadline)],
-        ["Legal basis verification", o.verificationStatus === o.recordedVerificationStatus ? `${o.verificationStatus} — ${o.basis.reason}` : `${o.verificationStatus} (recorded as ${o.recordedVerificationStatus}) — ${o.basis.reason}`],
-        ["Open question", o.openQuestion.trim() ? o.openQuestion : "none recorded"],
-      ],
-    });
-    const linked = d.controls.filter((x) => x.obligationId === o.id);
-    if (linked.length) B.push({ t: "table", head: ["Linked control", "Status", "Owner", "Testing method", "Evidence", "Review date"], rows: linked.map((x) => [x.description, x.status, x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? ""]) });
+    const orgLevel = o.systemId === null;
+    B.push({ t: "h", level: 3, text: `Obligation ${i + 1} — ${o.provision} (${o.actor})${orgLevel ? " — organisation-level" : ""}` });
+    if (orgLevel && opts.orgLevelByReference)
+      B.push({ t: "p", text: `Recorded once for ${d.organization.name} and applying to every system of the organisation: its full record is under "Cross-cutting obligations" in this report. Its controls and findings for this system follow.` });
+    else B.push({ t: "kv", rows: obligationRows(o, sourceById, d.organization) });
+    const linked = d.controls.filter((x) => x.obligationIds.includes(o.id));
+    if (linked.length) B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Testing method", "Evidence", "Review date"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.status, x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? ""]) });
     else B.push({ t: "p", text: "No control is linked to this obligation." });
-    const gaps = d.gaps.filter((g) => g.obligationId === o.id);
-    B.push(gaps.length ? { t: "ul", items: gaps.map((g) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`) } : { t: "p", text: "No record gaps found for this obligation." });
+    const gaps = d.gaps.filter((g) => g.obligationId === o.id && g.category === "substantive");
+    B.push(gaps.length ? { t: "ul", items: gaps.map(gapLine) } : { t: "p", text: "No substantive findings for this obligation." });
   });
 
   section("Control register");
   if (d.controls.length) {
-    const prov = new Map(d.obligations.map((o) => [o.id, o.provision]));
     B.push({
       t: "table",
-      head: ["Control", "Purpose", "Related obligation", "Owner", "Testing method", "Evidence", "Review date", "Status"],
-      rows: d.controls.map((x) => [x.description, x.purpose, x.obligationId ? (prov.get(x.obligationId) ?? "none (linked obligation deleted)") : "none", x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
+      head: ["Control", "Recorded for", "Purpose", "Obligations addressed", "Owner", "Testing method", "Evidence", "Review date", "Status"],
+      rows: d.controls.map((x) => [x.description, x.systemId === null ? "organisation" : "this system", x.purpose, addressedText(x, d.obligations), x.owner, x.testingMethod, x.evidence || "none", x.reviewDate ?? "", x.status]),
     });
   } else B.push({ t: "p", text: "No controls recorded." });
-  const controlGaps = d.gaps.filter((g) => g.controlId !== undefined);
-  if (controlGaps.length) B.push({ t: "ul", items: controlGaps.map((g) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`) });
 
   section("Gap analysis summary");
-  const count = (sev: string) => d.gaps.filter((g) => g.severity === sev).length;
+  const sub = (sev: c.Gap["severity"]) => String(c.countGaps(d.gaps, "substantive", sev));
   if (!d.obligations.length && !d.controls.length) B.push({ t: "p", text: "Not assessed: nothing has been recorded to compare." });
   else {
-    B.push({ t: "kv", rows: [["High", String(count("high"))], ["Medium", String(count("medium"))], ["Low", String(count("low"))]] });
+    B.push({ t: "kv", rows: [["Substantive — high", sub("high")], ["Substantive — medium", sub("medium")], ["Substantive — low", sub("low")], ["Record hygiene (annex)", String(c.countGaps(d.gaps, "record_hygiene"))]] });
+    const voluntary = d.gaps.filter((g) => g.voluntary).length;
+    if (voluntary) B.push({ t: "p", text: `${voluntary} finding(s) concern voluntary commitments (non-binding frameworks, technical standards or obligations marked voluntary); they are not legal gaps and are never rated above low.` });
     if (!d.gaps.length) B.push({ t: "p", text: "No gaps detected in the recorded data. This does not mean that no gaps exist." });
   }
 
   section("Recommendations");
-  const highs = d.gaps.filter((g) => g.severity === "high");
+  const highs = d.gaps.filter((g) => g.category === "substantive" && g.severity === "high");
   B.push({
     t: "ul",
     items: [
@@ -275,6 +269,56 @@ function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string {
     unchecked.length ? `recorded as not verified: ${unchecked.join(", ")}` : "",
   ].filter(Boolean);
   return `${src.title}${src.url ? ` <${src.url}>` : ""} — ${src.verificationStatus}${src.lastVerifiedDate ? `, checked ${src.lastVerifiedDate}` : ""}; ${provisions.join("; ")} (library id ${src.id}${src.origin === "library-snapshot" ? ", copied from the study library" : ""})`;
+}
+
+const gapLine = (g: c.Gap) => `[${g.severity}] ${g.kind.replace(/_/g, " ")}: ${g.message}`;
+
+/** What a control addresses, by provision; links outside this view (another system's obligation) are named as such. */
+function addressedText(x: c.LinkedControl, obligations: { id: number; provision: string }[]): string {
+  const prov = new Map(obligations.map((o) => [o.id, o.provision]));
+  const parts = x.obligationIds.map((id) => prov.get(id) ?? "an obligation of another system");
+  if (x.deletedObligationIds.length) parts.push(`${x.deletedObligationIds.length} deleted obligation(s)`);
+  return parts.length ? parts.join("; ") : "none";
+}
+
+/** An obligation's full record. */
+function obligationRows(o: ReportObligation, sourceById: Map<string, SourceRow>, org: c.OrganizationRow): [string, string][] {
+  const src = o.sourceId ? sourceById.get(o.sourceId) : undefined;
+  return [
+    ["Recorded for", o.systemId === null ? `the organisation (${org.name}) — applies to every system of the organisation` : "this system"],
+    ["Legal source", src ? `${src.title} — source ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
+    ["Cited provision status", o.basis.refs.length ? o.basis.refs.map((r) => `${r.ref}: ${r.status}${r.checkedAs && r.checkedAs !== r.ref ? ` (checked as ${r.checkedAs})` : r.checkedAs ? "" : src && src.verificationStatus !== "VERIFIED" ? ` (source ${src.verificationStatus})` : " (no provision check recorded)"}`).join("; ") : "none"],
+    ["Provision", o.provision],
+    ["Obligation", o.obligation],
+    ["Actor", o.actor],
+    ["Voluntary commitment", o.voluntaryBasis ? `yes — ${o.voluntaryBasis}; findings about it are not legal gaps` : "no"],
+    ["Applicability rationale", orNot(o.applicabilityRationale)],
+    ["Required controls", orNot(o.requiredControls)],
+    ["Evidence (as recorded)", orNot(o.evidence)],
+    ["Control owner", orNot(o.controlOwner)],
+    ["Implementation status", o.implementationStatus],
+    ["Deadline", orNot(o.deadline)],
+    ["Legal basis verification", o.verificationStatus === o.recordedVerificationStatus ? `${o.verificationStatus} — ${o.basis.reason}` : `${o.verificationStatus} (recorded as ${o.recordedVerificationStatus}) — ${o.basis.reason}`],
+    ["Open question", o.openQuestion.trim() ? o.openQuestion : "none recorded"],
+  ];
+}
+
+/** The Record hygiene annex: findings about incomplete records, by obligation and by control. */
+export function hygieneBlocks(d: Pick<SystemReportData, "gaps" | "obligations" | "controls">): Block[] {
+  const { hygiene } = c.groupGaps(d.gaps, d.obligations, d.controls);
+  const B: Block[] = [{ t: "p", text: "Findings about the completeness of the records rather than about whether a duty is met: missing control owners and testing methods, legal bases not yet verified, and controls not linked to an obligation." }];
+  if (!hygiene.obligations.length && !hygiene.controls.length) {
+    B.push({ t: "p", text: "No record-hygiene findings." });
+    return B;
+  }
+  const ob = new Map(d.obligations.map((o) => [o.id, o]));
+  const ctl = new Map(d.controls.map((x) => [x.id, x]));
+  const rows = [
+    ...hygiene.obligations.flatMap((g) => g.gaps.map((x) => [`Obligation: ${ob.get(g.obligationId)?.provision ?? `#${g.obligationId}`}`, x.severity, x.kind.replace(/_/g, " "), x.message])),
+    ...hygiene.controls.flatMap((g) => g.gaps.map((x) => [`Control: ${ctl.get(g.controlId)?.description ?? `#${g.controlId}`}`, x.severity, x.kind.replace(/_/g, " "), x.message])),
+  ];
+  B.push({ t: "table", head: ["Record", "Severity", "Type", "Finding"], rows });
+  return B;
 }
 
 function legalReviewItems(d: SystemReportData): string[] {
@@ -343,7 +387,8 @@ function classificationBlocks(cls: Classification | null): Block[] {
 // ---------------------------------------------------------------- documents
 
 export function buildSystemReport(d: SystemReportData): ReportDoc {
-  const annex: Block[] = d.changeLog ? [{ t: "pagebreak" }, { t: "h", level: 2, text: "Annex — Change log" }, ...changeLogBlocks(d.changeLog)] : [];
+  const annex: Block[] = [{ t: "pagebreak" }, { t: "h", level: 2, text: "Annex — Record hygiene" }, ...hygieneBlocks(d)];
+  if (d.changeLog) annex.push({ t: "pagebreak" }, { t: "h", level: 2, text: "Annex — Change log" }, ...changeLogBlocks(d.changeLog));
   return {
     title: `Draft AI audit report — ${d.system.name}`,
     legend: d.matter ? CONFIDENTIALITY_LEGEND : null,
@@ -358,7 +403,28 @@ export function systemReport(db: DB, systemId: number, opts: ReportOptions = {})
 
 const normKey = (o: c.ObligationRow) => `${o.sourceId ?? ""}::${o.provision.toLowerCase().replace(/\s+/g, " ").trim()}`;
 
-export function buildEngagementReport(organization: c.OrganizationRow, systems: SystemReportData[], matter: MatterInfo | null, preparedOn: string, changeLog: AuditRow[] | null = null): ReportDoc {
+/** The organisation-level records an engagement report prints once: obligations, the controls linked to them, and their sources. */
+export type OrganizationLevelData = { obligations: ReportObligation[]; controls: c.LinkedControl[]; sources: SourceRow[]; systemNames: Map<number, string> };
+
+const NO_ORG_LEVEL: OrganizationLevelData = { obligations: [], controls: [], sources: [], systemNames: new Map() };
+
+export function loadOrganizationLevelData(db: DB, organizationId: number): OrganizationLevelData {
+  const obligations = c.assessObligations(db, c.listOrganizationObligations(db, organizationId));
+  const ids = new Set(obligations.map((o) => o.id));
+  const systems = c.listSystems(db, organizationId);
+  const controls = [...c.listOrganizationControls(db, organizationId), ...systems.flatMap((x) => c.listControls(db, x.id))].filter((x) => x.obligationIds.some((id) => ids.has(id)));
+  const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
+  return { obligations, controls, sources: [...getSourcesByIds(db, citedIds).values()], systemNames: new Map(systems.map((x) => [x.id, x.name])) };
+}
+
+export function buildEngagementReport(
+  organization: c.OrganizationRow,
+  systems: SystemReportData[],
+  matter: MatterInfo | null,
+  preparedOn: string,
+  changeLog: AuditRow[] | null = null,
+  orgLevel: OrganizationLevelData = NO_ORG_LEVEL,
+): ReportDoc {
   const B: Block[] = [...framing(matter, [organization])];
   B.push({ t: "h", level: 2, text: "1. Scope" });
   B.push({
@@ -380,10 +446,10 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
   else
     B.push({
       t: "table",
-      head: ["Annex", "System", "Lifecycle", "EU nexus", "EU AI Act applicability", "Prohibited", "High-risk", "Autonomy", "Obligations", "High findings", "Open questions"],
+      head: ["Annex", "System", "Lifecycle", "EU nexus", "EU AI Act applicability", "Prohibited", "High-risk", "Autonomy", "Obligations", "Substantive high findings", "Open questions"],
       rows: systems.map((d, i) => {
         const r = d.classification?.result;
-        const openQs = d.obligations.filter((o) => o.openQuestion.trim()).length + (r?.outstandingQuestions.length ?? 0);
+        const openQs = d.obligations.filter((o) => o.systemId !== null && o.openQuestion.trim()).length + (r?.outstandingQuestions.length ?? 0);
         return [
           `A${i + 1}`,
           d.system.name,
@@ -394,7 +460,7 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
           r ? `${INDICATION_LABELS[r.highRisk.status]}${r.highRisk.route ? ` (${r.highRisk.route})` : ""}` : "not screened",
           d.system.autonomyLevel ? (c.AUTONOMY_LABELS[d.system.autonomyLevel as keyof typeof c.AUTONOMY_LABELS] ?? d.system.autonomyLevel) : NOT_RECORDED,
           d.obligations.length ? String(d.obligations.length) : "none (not assessed)",
-          String(d.gaps.filter((g) => g.severity === "high").length),
+          String(c.countGaps(d.gaps, "substantive", "high")),
           String(openQs),
         ];
       }),
@@ -406,24 +472,49 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
   }
 
   B.push({ t: "h", level: 2, text: "3. Cross-cutting obligations" });
+  B.push({ t: "h", level: 3, text: "Organisation-level obligations" });
+  if (!orgLevel.obligations.length) B.push({ t: "p", text: "No organisation-level obligations are recorded." });
+  else {
+    B.push({ t: "p", text: `Recorded once for ${organization.name}; each applies to every system of the organisation. The system annexes refer to them and give each system's findings.` });
+    const orgSources = new Map(orgLevel.sources.map((x) => [x.id, x]));
+    orgLevel.obligations.forEach((o, i) => {
+      B.push({ t: "h", level: 4, text: `Organisation-level obligation ${i + 1} — ${o.provision} (${o.actor})` });
+      B.push({ t: "kv", rows: obligationRows(o, orgSources, organization) });
+      const linked = orgLevel.controls.filter((x) => x.obligationIds.includes(o.id));
+      if (linked.length)
+        B.push({ t: "table", head: ["Linked control", "Recorded for", "Status", "Owner", "Evidence"], rows: linked.map((x) => [x.description, x.systemId === null ? "organisation (all systems)" : (orgLevel.systemNames.get(x.systemId) ?? `system #${x.systemId}`), x.status, x.owner, x.evidence || "none"]) });
+      else B.push({ t: "p", text: "No control is linked to this obligation." });
+      if (systems.length)
+        B.push({
+          t: "table",
+          head: ["System", "Substantive findings for this obligation"],
+          rows: systems.map((d) => {
+            const gaps = d.gaps.filter((g) => g.obligationId === o.id && g.category === "substantive");
+            return [d.system.name, gaps.length ? gaps.map(gapLine).join("\n") : "none"];
+          }),
+        });
+    });
+  }
   const groups = new Map<string, { o: c.ObligationRow; systems: { name: string; status: string; verification: string }[] }>();
   for (const d of systems)
     for (const o of d.obligations) {
+      if (o.systemId === null) continue;
       const k = normKey(o);
       const g = groups.get(k) ?? { o, systems: [] };
       g.systems.push({ name: d.system.name, status: o.implementationStatus, verification: o.verificationStatus });
       groups.set(k, g);
     }
   const cross = [...groups.values()].filter((g) => new Set(g.systems.map((x) => x.name)).size > 1);
+  B.push({ t: "h", level: 3, text: "The same obligation recorded for several systems" });
   if (cross.length) {
     const sources = new Map(systems.flatMap((d) => d.sources).map((x) => [x.id, x]));
-    B.push({ t: "p", text: "Obligations recorded against more than one system (same provision and source). They can usually be met by one organisation-level control." });
+    B.push({ t: "p", text: "Obligations recorded separately against more than one system (same provision and source). They can be recorded once at organisation level, where one record applies to every system and one control can address it." });
     B.push({
       t: "table",
       head: ["Provision", "Source", "Obligation (first recorded wording)", "Systems and status"],
       rows: cross.map((g) => [g.o.provision, g.o.sourceId ? (sources.get(g.o.sourceId)?.title ?? g.o.sourceId) : "no library source", g.o.obligation, g.systems.map((x) => `${x.name}: ${x.status} (basis ${x.verification})`).join("\n")]),
     });
-  } else B.push({ t: "p", text: "No obligation is recorded against more than one system." });
+  } else B.push({ t: "p", text: "No obligation is recorded separately against more than one system." });
   const findingCount = new Map<string, { text: string; systems: Set<string> }>();
   for (const d of systems) {
     const r = d.classification?.result;
@@ -449,7 +540,7 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
     qs.set(k, e);
   };
   for (const d of systems) {
-    for (const o of d.obligations) if (o.openQuestion.trim()) addQ(o.provision, o.openQuestion, d.system.name);
+    for (const o of d.obligations) if (o.openQuestion.trim()) addQ(o.provision, o.openQuestion, o.systemId === null ? "organisation-level (all systems)" : d.system.name);
     for (const f of d.classification?.result.outstandingQuestions ?? []) addQ(f.ref, f.text.replace(/^Unanswered: /, ""), d.system.name);
   }
   if (qs.size) B.push({ t: "table", head: ["Reference", "Question", "Systems"], rows: [...qs.values()].map((e) => [e.ref, e.text, [...e.systems].join("\n")]) });
@@ -461,13 +552,13 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
   if (systems.length)
     B.push({
       t: "table",
-      head: ["System", "High", "Medium", "Low", "Note"],
+      head: ["System", "Substantive high", "Substantive medium", "Substantive low", "Record hygiene", "Note"],
       rows: systems.map((d) => {
-        const n = (sev: string) => String(d.gaps.filter((g) => g.severity === sev).length);
-        return [d.system.name, n("high"), n("medium"), n("low"), d.obligations.length ? "" : "Not assessed: no obligations recorded"];
+        const n = (sev: c.Gap["severity"]) => String(c.countGaps(d.gaps, "substantive", sev));
+        return [d.system.name, n("high"), n("medium"), n("low"), String(c.countGaps(d.gaps, "record_hygiene")), d.obligations.length ? "" : "Not assessed: no obligations recorded"];
       }),
     });
-  B.push({ t: "p", text: "Findings are mechanical comparisons of the recorded obligations and controls; see each annex for the findings laid out by obligation." });
+  B.push({ t: "p", text: "Findings are mechanical comparisons of the recorded obligations and controls. Substantive findings bear on whether a duty is met; record-hygiene findings concern incomplete records. Findings about voluntary commitments are not legal gaps and are never rated above low. See each annex for the substantive findings by obligation and its record-hygiene list." });
 
   B.push({ t: "h", level: 2, text: "6. Limitations and legal review" });
   B.push({
@@ -482,7 +573,9 @@ export function buildEngagementReport(organization: c.OrganizationRow, systems: 
   systems.forEach((d, i) => {
     B.push({ t: "pagebreak" });
     B.push({ t: "h", level: 2, text: `Annex A${i + 1} — ${d.system.name}` });
-    B.push(...shiftHeadings(systemReportBody(d), 1));
+    B.push(...shiftHeadings(systemReportBody(d, { orgLevelByReference: true }), 1));
+    B.push({ t: "h", level: 3, text: "Record hygiene" });
+    B.push(...hygieneBlocks(d));
   });
 
   if (changeLog) {
@@ -512,5 +605,5 @@ export function engagementReport(db: DB, organizationId: number, opts: ReportOpt
     const everSystems = db.select({ id: s.aiSystems.id, organizationId: s.aiSystems.organizationId }).from(s.aiSystems).all();
     changeLog = auditForOrganization(db, organizationId, everSystems.filter((x) => x.organizationId === organizationId).map((x) => x.id));
   }
-  return buildEngagementReport(org, systems, getMatterInfo(db), preparedOn, changeLog);
+  return buildEngagementReport(org, systems, getMatterInfo(db), preparedOn, changeLog, loadOrganizationLevelData(db, organizationId));
 }

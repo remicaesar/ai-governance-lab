@@ -69,7 +69,7 @@ function fullyRecordedSystem(db: DB, orgId: number, prefix: string, library?: DB
     { sourceId: "eu-ai-act-2024-1689", provision: "Art. 50(1)", obligation: m("obligation"), actor: "provider", applicabilityRationale: m("rationale"), requiredControls: m("requiredControls"), evidence: m("obEvidence"), controlOwner: m("controlOwner"), deadline: "2026-12-02", openQuestion: m("openQuestion") },
     { library },
   );
-  c.addControl(db, sys.id, { obligationId: ob.id, description: m("control"), purpose: m("controlPurpose"), owner: m("controlOwner2"), testingMethod: m("testing"), evidence: m("controlEvidence"), reviewDate: "2027-01-01", status: "design" });
+  c.addControl(db, sys.id, { obligationIds: [ob.id], description: m("control"), purpose: m("controlPurpose"), owner: m("controlOwner2"), testingMethod: m("testing"), evidence: m("controlEvidence"), reviewDate: "2027-01-01", status: "design" });
   return { sys, markers };
 }
 

@@ -42,8 +42,8 @@ const obligationFields = (o: c.ObligationRow) => ({
   openQuestion: o.openQuestion,
 });
 
-const controlFields = (x: c.ControlRow) => ({
-  obligationId: x.obligationId,
+const controlFields = (x: c.LinkedControl) => ({
+  obligationIds: x.obligationIds,
   description: x.description,
   purpose: x.purpose,
   owner: x.owner,
@@ -128,7 +128,7 @@ describe("soft delete and restore", () => {
   it("a deleted control leaves the report; a control linked to a deleted obligation counts as unlinked", () => {
     const { db, sys } = matterWithSystem("control-delete");
     const ob = c.addObligation(db, sys.id, { sourceId: "", provision: "Art. 14(1)", actor: "provider", obligation: "Design for human oversight" });
-    const ctl = c.addControl(db, sys.id, { obligationId: ob.id, description: "CONTROL-GONE-MARKER override workflow", testingMethod: "t" });
+    const ctl = c.addControl(db, sys.id, { obligationIds: [ob.id], description: "CONTROL-GONE-MARKER override workflow", testingMethod: "t" });
     expect(documentText(systemReport(db, sys.id)!)).toContain("CONTROL-GONE-MARKER");
 
     c.softDeleteRecord(db, "control", ctl.id);
@@ -138,9 +138,9 @@ describe("soft delete and restore", () => {
     c.restoreRecord(db, "control", ctl.id);
     c.softDeleteRecord(db, "obligation", ob.id);
     const gaps = c.gapAnalysis(c.listObligations(db, sys.id), c.listControls(db, sys.id));
-    expect(gaps).toContainEqual(expect.objectContaining({ kind: "orphan_control", controlId: ctl.id, message: "Control linked to a deleted obligation: CONTROL-GONE-MARKER override workflow" }));
+    expect(gaps).toContainEqual(expect.objectContaining({ kind: "orphan_control", controlId: ctl.id, message: "Control linked only to deleted obligations: CONTROL-GONE-MARKER override workflow" }));
     const text = documentText(systemReport(db, sys.id)!);
-    expect(text).toContain("none (linked obligation deleted)");
+    expect(text).toContain("1 deleted obligation(s)");
     expect(text).not.toContain("Design for human oversight");
   });
 
@@ -217,7 +217,7 @@ describe("audit trail", () => {
       return listAudit(db).at(-1)!;
     };
     expect(step(() => c.updateObligationStatus(db, ob.id, "implemented"))).toMatchObject({ action: "update", before: { implementationStatus: "not_started" }, after: { implementationStatus: "implemented" } });
-    const ctl = c.addControl(db, sys.id, { obligationId: ob.id, description: "Risk register review" });
+    const ctl = c.addControl(db, sys.id, { obligationIds: [ob.id], description: "Risk register review" });
     const ctlRow = step(() => c.updateControl(db, sys.id, ctl.id, { ...controlFields(ctl), owner: "Model risk", purpose: "Keep the register current", reviewDate: "2027-03-01", status: "implemented" }));
     expect(changedFields(ctlRow.before, ctlRow.after)).toEqual(["purpose", "owner", "reviewDate", "status"]);
     expect(step(() => c.updateOrganization(db, org.id, { name: "Northwind Lending Ltd (fictional)", orgType: "real_client" }))).toMatchObject({ entity: "organization", before: { name: "Northwind Lending (fictional)" }, after: { name: "Northwind Lending Ltd (fictional)" } });
@@ -269,7 +269,7 @@ describe("Change log annex", () => {
     const { db, org, sys } = matterWithSystem("changelog");
     const ob = c.addObligation(db, sys.id, { sourceId: "", provision: "Art. 72", actor: "provider", obligation: "OLD-WORDING post-market monitoring" });
     c.updateObligation(db, sys.id, ob.id, { ...obligationFields(ob), obligation: "NEW-WORDING post-market monitoring plan" });
-    const ctl = c.addControl(db, sys.id, { obligationId: ob.id, description: "Monitoring dashboard" });
+    const ctl = c.addControl(db, sys.id, { obligationIds: [ob.id], description: "Monitoring dashboard" });
     c.softDeleteRecord(db, "control", ctl.id, "REASON-MARKER superseded by the quarterly review");
 
     const plain = renderMarkdown(systemReport(db, sys.id)!);

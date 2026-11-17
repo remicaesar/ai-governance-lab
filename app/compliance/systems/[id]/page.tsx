@@ -4,24 +4,23 @@ import { getDb, type DB } from "@/lib/db";
 import { pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
 import { auditMarkdown } from "@/lib/services/reports";
-import { listSources, getSourcesByIds, snapshotDrift } from "@/lib/services/library";
+import { getSourcesByIds, snapshotDrift } from "@/lib/services/library";
 import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, type Finding } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
-import { ExampleBadge, Pill, VerificationBadge } from "@/components/ui/Badges";
+import { ExampleBadge, Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { SystemFields } from "@/components/compliance/SystemFields";
 import { ControlEditForm, DeleteRecordForm, ObligationEditForm } from "@/components/compliance/RecordForms";
+import { AddControlForm, AddObligationForm, ControlSummary, ObligationsTable, sourceOptions } from "@/components/compliance/ObligationViews";
+import { GapFindings } from "@/components/compliance/GapFindings";
 import {
   addComponentAction,
-  addControlAction,
   addDependencyAction,
-  addObligationAction,
   deleteComponentAction,
   deleteDependencyAction,
   saveImpactAssessmentAction,
-  updateObligationStatusAction,
   updateSystemAction,
 } from "@/app/actions/compliance";
 
@@ -45,10 +44,13 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const href = (h: string) => wsHref(h, ws.key);
   const W = <input type="hidden" name="ws" value={ws.key} />;
   const org = c.getOrganization(db, system.organizationId)!;
-  const obligations = c.withEffectiveBasis(db, c.listObligations(db, system.id));
-  const controls = c.listControls(db, system.id);
-  const gaps = c.gapAnalysis(obligations, controls);
-  const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
+  // Every obligation that applies (own, then organisation-level) and every control that can address them (own, then organisation-level).
+  const { obligations: applicable, controls: inScope, gaps } = c.systemGapView(db, system.id);
+  const obligations = applicable.filter((o) => o.systemId !== null);
+  const inherited = applicable.filter((o) => o.systemId === null);
+  const controls = inScope.filter((x) => x.systemId !== null);
+  const orgControls = inScope.filter((x) => x.systemId === null);
+  const citedIds = applicable.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
   const sources = getSourcesByIds(db, citedIds);
   const drift = ws.kind === "matter" ? snapshotDrift(db, getDb(), citedIds) : [];
   const srcOptions = tab === "obligations" ? sourceOptions(db) : [];
@@ -58,7 +60,8 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
       <PageHeader
         eyebrow={
           <>
-            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <WorkspaceTag ws={ws} /> · {org.name}
+            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <WorkspaceTag ws={ws} /> ·{" "}
+            <Link href={href(`/compliance/orgs/${org.id}`)} className="link">{org.name}</Link>
           </>
         }
         title={system.name}
@@ -75,7 +78,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         {TABS.map(([k, label]) => (
           <Link key={k} href={href(`/compliance/systems/${system.id}?tab=${k}`)} aria-current={tab === k ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
             {label}
-            {k === "gaps" ? ` (${gaps.length})` : k === "obligations" ? ` (${obligations.length})` : k === "controls" ? ` (${controls.length})` : ""}
+            {k === "gaps" ? ` (${gaps.length})` : k === "obligations" ? ` (${applicable.length})` : k === "controls" ? ` (${inScope.length})` : ""}
           </Link>
         ))}
       </nav>
@@ -126,97 +129,25 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
               </ul>
             </div>
           ) : null}
-          <div className="overflow-x-auto">
-            <table className="table" data-testid="obligations-table">
-              <thead>
-                <tr>
-                  <th>Provision</th>
-                  <th>Obligation</th>
-                  <th>Actor</th>
-                  <th>Rationale / open question</th>
-                  <th>Controls · evidence · owner</th>
-                  <th>Status</th>
-                  <th>Deadline</th>
-                  <th>Basis</th>
-                </tr>
-              </thead>
-              <tbody>
-                {obligations.map((o) => (
-                  <tr key={o.id}>
-                    <td className="min-w-32">
-                      {o.sourceId ? <Link className="link" href={href(`/library/${o.sourceId}`)}>{o.provision}</Link> : o.provision}
-                      <div className="text-xs text-muted">{o.sourceId ? sources.get(o.sourceId)?.title.slice(0, 50) : "no source linked"}</div>
-                    </td>
-                    <td className="min-w-64">{o.obligation}</td>
-                    <td>{o.actor}</td>
-                    <td className="min-w-64 text-xs">
-                      {o.applicabilityRationale}
-                      {o.openQuestion ? <div className="mt-1 text-warn">Open: {o.openQuestion}</div> : null}
-                    </td>
-                    <td className="min-w-48 text-xs">
-                      {o.requiredControls}
-                      <div className="text-muted">Evidence: {o.evidence || "—"}</div>
-                      <div className="text-muted">Owner: {o.controlOwner || "—"}</div>
-                    </td>
-                    <td>
-                      <ActionForm action={updateObligationStatusAction} className="flex flex-col gap-1">
-                        {W}
-                        <input type="hidden" name="id" value={o.id} />
-                        <input type="hidden" name="systemId" value={system.id} />
-                        <select name="implementationStatus" defaultValue={o.implementationStatus} className="input py-0.5 text-xs" aria-label="Implementation status">
-                          {["not_started", "in_progress", "implemented", "not_applicable", "unclear"].map((s) => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                        <button className="btn py-0.5 text-xs" type="submit">Update</button>
-                      </ActionForm>
-                    </td>
-                    <td className="text-xs whitespace-nowrap">{o.deadline ?? "—"}</td>
-                    <td className="min-w-32" data-testid={`basis-${o.id}`}>
-                      <VerificationBadge status={o.verificationStatus} />
-                      {o.verificationStatus !== o.recordedVerificationStatus ? <div className="mt-1 text-xs text-muted">recorded as {o.recordedVerificationStatus}</div> : null}
-                      {o.verificationStatus !== "VERIFIED" ? <div className="mt-1 text-xs text-muted">{o.basis.reason}</div> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {obligations.length === 0 ? <p className="mt-2 text-sm text-muted">Not assessed: no obligations recorded for this system yet.</p> : null}
+          <ObligationsTable rows={obligations} sources={sources} href={href} ws={ws.key} statusScope={ws.readOnly ? null : { systemId: system.id }} testId="obligations-table" />
+          {obligations.length === 0 ? <p className="mt-2 text-sm text-muted">{inherited.length ? "No obligations recorded for this system alone." : "Not assessed: no obligations recorded for this system yet."}</p> : null}
+          <h3 className="h3 mt-8 mb-2">Organisation-level obligations ({inherited.length})</h3>
+          <p className="mb-2 text-sm text-muted">
+            Recorded once for {org.name} and applying to every system of the organisation. They are read-only here; edit them on the <Link className="link" href={href(`/compliance/orgs/${org.id}`)}>organisation page</Link>.
+          </p>
+          {inherited.length ? <ObligationsTable rows={inherited} sources={sources} href={href} ws={ws.key} statusScope={null} testId="inherited-obligations-table" /> : <p className="text-sm text-muted">None recorded.</p>}
           {ws.readOnly || obligations.length === 0 ? null : (
             <>
               <h3 className="h3 mt-8 mb-2">Edit or delete an obligation</h3>
               <div className="space-y-2">
-                {obligations.map((o) => <ObligationEditForm key={o.id} ws={ws.key} systemId={system.id} obligation={o} sourceOptions={srcOptions} />)}
+                {obligations.map((o) => <ObligationEditForm key={o.id} ws={ws.key} scope={{ systemId: system.id }} obligation={o} sourceOptions={srcOptions} />)}
               </div>
             </>
           )}
           {ws.readOnly ? null : (<>
           <h3 className="h3 mt-8 mb-2">Add an obligation</h3>
-          <ActionForm action={addObligationAction} className="grid gap-2 md:grid-cols-3">
-            {W}
-            <input type="hidden" name="systemId" value={system.id} />
-            <select name="sourceId" className="input" aria-label="Legal source">
-              <option value="">— no library source —</option>
-              {srcOptions.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-            </select>
-            <input name="provision" className="input" placeholder="Article or provision" aria-label="Provision" required />
-            <input name="actor" className="input" placeholder="Applicable actor" aria-label="Actor" required />
-            <textarea name="obligation" className="input md:col-span-3" rows={2} placeholder="Obligation (paraphrase the text precisely)" aria-label="Obligation" required />
-            <textarea name="applicabilityRationale" className="input" rows={2} placeholder="Applicability rationale" aria-label="Rationale" />
-            <textarea name="requiredControls" className="input" rows={2} placeholder="Required controls" aria-label="Required controls" />
-            <textarea name="evidence" className="input" rows={2} placeholder="Evidence" aria-label="Evidence" />
-            <input name="controlOwner" className="input" placeholder="Control owner" aria-label="Owner" />
-            <select name="implementationStatus" className="input" aria-label="Implementation status" defaultValue="not_started">
-              {["not_started", "in_progress", "implemented", "not_applicable", "unclear"].map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <input name="deadline" className="input" placeholder="Deadline YYYY-MM-DD" aria-label="Deadline" />
-            <select name="verificationStatus" className="input" aria-label="Basis verification">
-              <option value="UNVERIFIED">Basis unverified</option>
-              <option value="VERIFIED">Basis verified (kept only if the cited provision is verified on the source)</option>
-              <option value="REQUIRES_UPDATE">Basis requires update (may be amended or superseded)</option>
-            </select>
-            <textarea name="openQuestion" className="input md:col-span-3" rows={2} placeholder="Unresolved legal or factual question" aria-label="Open question" />
-            <div><SubmitButton>Add obligation</SubmitButton></div>
-          </ActionForm>
+          <AddObligationForm ws={ws.key} scope={{ systemId: system.id }} sourceOptions={srcOptions} />
+          <p className="mt-2 text-xs text-muted">This adds an obligation of this system only. To record a duty once for every system of {org.name}, add it on the <Link className="link" href={href(`/compliance/orgs/${org.id}`)}>organisation page</Link>.</p>
           {ws.kind === "matter" ? <p className="mt-2 text-xs text-muted">A study-library source cited here is copied into this matter&apos;s file (with its verification status at that moment), so the matter is complete on its own.</p> : null}
           </>)}
         </Section>
@@ -224,65 +155,46 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
 
       {tab === "controls" ? (
         <Section title="Control register">
+          <p className="mb-3 text-sm text-muted">A control can address several obligations: this system&apos;s own and the organisation-level ones.</p>
           <div className="space-y-3">
-            {controls.map((ctl) => {
-              if (!ws.readOnly) return <ControlEditForm key={ctl.id} ws={ws.key} systemId={system.id} control={ctl} obligations={obligations} />;
-              const ob = obligations.find((o) => o.id === ctl.obligationId);
-              return (
-                <div key={ctl.id} className="card" data-testid={`control-${ctl.id}`}>
-                  <div className="font-medium">{ctl.description}</div>
-                  <div className="text-xs text-muted">
-                    Status: {ctl.status} · Purpose: {ctl.purpose || "—"} · Owner: {ctl.owner || "—"} · Related obligation: {ob ? ob.provision : ctl.obligationId ? "deleted obligation" : "none"} · Review date: {ctl.reviewDate ?? "—"} · Testing: {ctl.testingMethod || "—"} · Evidence: {ctl.evidence || "—"}
-                  </div>
-                </div>
-              );
-            })}
+            {controls.map((ctl) =>
+              ws.readOnly ? (
+                <ControlSummary key={ctl.id} control={ctl} obligations={applicable} />
+              ) : (
+                <ControlEditForm key={ctl.id} ws={ws.key} scope={{ systemId: system.id }} control={ctl} obligations={applicable} />
+              ),
+            )}
           </div>
           {controls.length === 0 ? <p className="text-sm text-muted">No controls recorded for this system yet.</p> : null}
+          <h3 className="h3 mt-8 mb-2">Organisation-level controls ({orgControls.length})</h3>
+          <p className="mb-2 text-sm text-muted">
+            Recorded for {org.name} as a whole; they count for this system&apos;s obligations they address. Edit them on the <Link className="link" href={href(`/compliance/orgs/${org.id}`)}>organisation page</Link>.
+          </p>
+          {orgControls.length ? (
+            <div className="space-y-3">
+              {orgControls.map((ctl) => <ControlSummary key={ctl.id} control={ctl} obligations={applicable} />)}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">None recorded.</p>
+          )}
           {ws.readOnly ? null : (<>
           <h3 className="h3 mt-8 mb-2">Add a control</h3>
-          <ActionForm action={addControlAction} className="grid gap-2 md:grid-cols-3">
-            {W}
-            <input type="hidden" name="systemId" value={system.id} />
-            <input name="description" className="input md:col-span-2" placeholder="Control description" aria-label="Description" required />
-            <select name="obligationId" className="input" aria-label="Related obligation">
-              <option value="">— no obligation —</option>
-              {obligations.map((o) => <option key={o.id} value={o.id}>{o.provision}</option>)}
-            </select>
-            <input name="purpose" className="input" placeholder="Purpose" aria-label="Purpose" />
-            <input name="owner" className="input" placeholder="Responsible owner" aria-label="Owner" />
-            <input name="testingMethod" className="input" placeholder="Testing method" aria-label="Testing method" />
-            <input name="evidence" className="input" placeholder="Evidence" aria-label="Evidence" />
-            <input name="reviewDate" className="input" placeholder="Review date YYYY-MM-DD" aria-label="Review date" />
-            <select name="status" className="input" aria-label="Status">
-              {["design", "implemented", "tested", "ineffective"].map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <div><SubmitButton>Add control</SubmitButton></div>
-          </ActionForm>
+          <AddControlForm ws={ws.key} scope={{ systemId: system.id }} obligations={applicable} />
           </>)}
         </Section>
       ) : null}
 
       {tab === "gaps" ? (
         <Section title="Compliance gap analysis">
-          <p className="notice mb-4">Mechanical comparison of the recorded obligations and controls: missing controls, missing evidence, incomplete or ineffective controls, unresolved questions and unverified legal bases. It cannot find issues that were never recorded.</p>
-          {obligations.length === 0 && controls.length === 0 ? (
+          <p className="notice mb-4">
+            Mechanical comparison of the recorded obligations (this system&apos;s own and the organisation-level ones) and the controls that address them. Substantive findings — missing, unimplemented or ineffective controls, missing evidence for operating controls, open questions — come first, by obligation; record-hygiene findings follow. Findings about voluntary commitments (non-binding frameworks, technical standards) are not legal gaps and never rated above low. It cannot find issues that were never recorded.
+          </p>
+          {applicable.length === 0 && controls.length === 0 ? (
             <p className="text-sm text-muted">Not assessed: no obligations or controls have been recorded, so there is nothing to compare. This is not a clean result.</p>
           ) : gaps.length === 0 ? (
             <p className="text-sm text-muted">No gaps detected in the recorded data. This does not mean that no gaps exist.</p>
           ) : (
-            <table className="table" data-testid="gaps-table">
-              <thead><tr><th>Severity</th><th>Type</th><th>Finding</th></tr></thead>
-              <tbody>
-                {gaps.map((g, i) => (
-                  <tr key={i}>
-                    <td><Pill tone={g.severity === "high" ? "bad" : g.severity === "medium" ? "warn" : "neutral"}>{g.severity}</Pill></td>
-                    <td className="text-xs">{g.kind.replace(/_/g, " ")}</td>
-                    <td>{g.message}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <GapFindings gaps={gaps} obligations={applicable} controls={inScope} />
           )}
         </Section>
       ) : null}
@@ -322,17 +234,6 @@ function FindingList({ items, empty }: { items: Finding[]; empty: string }) {
       ))}
     </ul>
   );
-}
-
-/** Study-library sources plus any sources already held in this matter's file. */
-function sourceOptions(db: DB) {
-  const study = getDb();
-  const own = db === study ? [] : listSources(db);
-  const seen = new Set(own.map((x) => x.id));
-  return [
-    ...own.map((x) => ({ id: x.id, label: `${x.title.slice(0, 70)} (in this matter)` })),
-    ...listSources(study).filter((x) => !seen.has(x.id)).map((x) => ({ id: x.id, label: x.title.slice(0, 80) })),
-  ];
 }
 
 function ComponentsAndDependencies({ db, ws, systemId }: { db: DB; ws: Workspace; systemId: number }) {

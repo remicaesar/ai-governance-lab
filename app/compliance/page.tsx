@@ -73,7 +73,7 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
                       <div className="text-xs text-muted">{s.businessPurpose.slice(0, 120)}</div>
                     </td>
                     <td className="text-sm">
-                      {org?.name} {org?.exampleKey ? <ExampleBadge /> : null}
+                      {org ? <Link className="link" href={wsHref(`/compliance/orgs/${org.id}`, ws.key)}>{org.name}</Link> : null} {org?.exampleKey ? <ExampleBadge /> : null}
                     </td>
                     <td className="text-xs">{s.lifecycleStage}</td>
                     <td className="text-xs">{cls ? INDICATION_LABELS[cls.result.highRisk.status] : <span className="text-muted">not screened</span>}</td>
@@ -91,7 +91,9 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
           <ul className="mb-4 space-y-2 text-sm" data-testid="org-list">
             {orgs.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-2">
-                <span>{o.name}</span>
+                <Link className="link" href={wsHref(`/compliance/orgs/${o.id}`, ws.key)} data-testid={`org-link-${o.id}`}>
+                  {o.name}
+                </Link>
                 <span className="text-xs text-muted">
                   ({o.jurisdiction}
                   {o.sector ? `, ${o.sector}` : ""})
