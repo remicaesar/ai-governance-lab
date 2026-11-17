@@ -192,7 +192,7 @@ const US_QUESTIONS: Question[] = [
 export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...US_QUESTIONS];
 
 export const US_MODULE_CAVEAT =
-  "US module: references were checked against primary text on 2026-11-17 where an official copy could be obtained. A finding marked UNVERIFIED or PARTLY VERIFIED rests on references that could not all be checked: treat them as pointers and confirm the current text, effective dates and any state enactment before relying on it.";
+  `US module: references were checked against primary text on ${CHECKED} where an official copy could be obtained. A finding marked UNVERIFIED or PARTLY VERIFIED rests on references that could not all be checked: treat them as pointers and confirm the current text, effective dates and any state enactment before relying on it.`;
 
 /** The caveat a finding carries when its question's references are not all verified. */
 export function refCaveat(check: RefCheck | undefined): string | undefined {

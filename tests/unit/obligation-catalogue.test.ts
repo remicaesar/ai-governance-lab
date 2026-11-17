@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { RULESET_VERSION, US_RULESET_VERSION, screen } from "@/lib/assessment/classification";
+import { QUESTIONS, RULESET_VERSION, naReasonKey, screen, type RefCheck, type ScreeningAnswers } from "@/lib/assessment/classification";
 import { CATALOGUE, KEY_DATES, KEY_DATES_VERSION, catalogueFileSchema, findKeyDate, formatLegalDate, keyDatesFileSchema, type KeyDate } from "@/lib/content/frameworks";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
@@ -59,10 +59,40 @@ describe("framework data files", () => {
     expect(() => keyDatesFileSchema.parse({ version: "x", note: "", dates: [{ ...KEY_DATES[0], date: "2027-02-30" }] })).toThrow(/does not exist/);
   });
 
-  it("the screening ruleset holds no date literal: its dates come from the key dates", () => {
-    const file = fs.readFileSync(path.join(process.cwd(), "lib/assessment/classification.ts"), "utf8").replaceAll(RULESET_VERSION, "").replaceAll(US_RULESET_VERSION, "").replace(/aia-screening-\d{4}-\d{2}-\d{2}\.\d+/g, "");
-    expect(file).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-    expect(file).not.toMatch(/\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/);
+  it("the screening states no legal date outside the key dates; the US module's only other date is its reference-check date", () => {
+    const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g;
+    const datesIn = (text: string) => text.match(DATE) ?? [];
+    const keyDates = new Set(KEY_DATES.flatMap((d) => [d.date, formatLegalDate(d.date)]));
+    const checkedByRef = new Map(QUESTIONS.flatMap((x): [string, RefCheck][] => (x.refCheck ? [[x.ref, x.refCheck]] : [])));
+    const options = (x: (typeof QUESTIONS)[number]) => (x.kind === "select" ? [...(x.options ?? []).map((o) => o.value), "unknown"] : ["yes", "no", "unknown", "na"]);
+    const uniform = (v: string): ScreeningAnswers => Object.fromEntries(QUESTIONS.flatMap((x) => [[x.id, x.kind === "select" ? "5" : v], [naReasonKey(x.id), "reason"]]));
+    const bases: ScreeningAnswers[] = [uniform("yes"), uniform("no"), uniform("unknown"), uniform("na"), HIGH_RISK_DEPLOYER, { ...HIGH_RISK_DEPLOYER, hr_annex_i: "yes" }, { ...HIGH_RISK_DEPLOYER, hr_profiling: "no", hr_derogation: "no" }];
+    const answerSets = bases.flatMap((base) => [base, ...QUESTIONS.flatMap((x) => options(x).map((v) => ({ ...base, [x.id]: v })))]);
+
+    const seen = new Set<string>();
+    const usFindingRefs = new Set<string>();
+    for (const answers of answerSets) {
+      const r = screen(answers);
+      const eu = [...r.euNexus!.basis, ...r.notApplicable!, ...r.roles.notes, ...r.prohibited.flags, ...r.highRisk.findings, ...r.transparency, ...r.gpai, ...r.privacy, ...r.sectoral, ...r.outstandingQuestions];
+      for (const f of eu)
+        for (const d of [...datesIn(f.text), ...datesIn(f.ref)]) {
+          expect(keyDates.has(d), `${d} in "${f.text}" (${f.ref})`).toBe(true);
+          seen.add(d);
+        }
+      if (r.highRisk.applicationDate) expect(keyDates.has(r.highRisk.applicationDate)).toBe(true);
+      for (const m of r.modules!) {
+        for (const d of datesIn(m.caveat)) expect([...checkedByRef.values()].map((c) => c.checked), `${d} in the ${m.id} module caveat`).toContain(d);
+        for (const f of m.findings) {
+          const check = checkedByRef.get(f.ref);
+          expect(check, `US finding without a reference check: ${f.ref}`).toBeDefined();
+          usFindingRefs.add(f.ref);
+          for (const d of [...datesIn(f.text), ...datesIn(f.ref)]) expect(keyDates.has(d) || d === check!.checked, `${d} in "${f.text}" (${f.ref})`).toBe(true);
+        }
+      }
+    }
+    expect([...usFindingRefs].sort()).toEqual([...checkedByRef.keys()].sort());
+    for (const key of ["eu-aia-general-application", "eu-aia-art50-2-existing-systems", "eu-aia-gpai-application", "eu-ccd2-application"]) expect(seen).toContain(formatLegalDate(findKeyDate(key)!.date));
+    for (const key of ["eu-aia-annex-iii-high-risk-application", "eu-aia-annex-i-high-risk-application"]) expect(seen).toContain(findKeyDate(key)!.date);
   });
 
   it("the ruleset states the key dates", () => {
