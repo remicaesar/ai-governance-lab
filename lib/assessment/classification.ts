@@ -433,7 +433,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   };
 }
 
-/** US federal and state module (US_RULESET_VERSION). Indications only; each finding carries its reference's caveat (US_MODULE_CAVEAT). */
+/** US federal and state module (US_RULESET_VERSION). Indications only; a finding whose reference is not fully verified carries its refCaveat, and the module carries US_MODULE_CAVEAT. */
 function screenUs(answers: ScreeningAnswers): ModuleResult {
   const gate = a(answers, "us_nexus");
   const findings: Finding[] = [];
