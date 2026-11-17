@@ -62,8 +62,9 @@ describe("library rules", () => {
     const us = lib.listSources(db, { jurisdiction: "US" }).map((s) => s.id);
     expect(us).toContain("us-colorado-sb24-205");
     expect(us).toContain("nist-ai-rmf-1-0");
-    expect(lib.allSubJurisdictions(db)).toEqual(["US-CO"]);
-    expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-CA" })).toEqual([]);
+    expect(lib.allSubJurisdictions(db)).toEqual(["US-CA", "US-CO", "US-NY", "US-TX", "US-WA"]);
+    expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-CA" }).map((s) => s.id)).toEqual(["us-ca-cppa-admt-regulations"]);
+    expect(lib.listSources(db, { jurisdiction: "US", subJurisdiction: "US-IL" })).toEqual([]);
   });
 
   it("validates sub-jurisdictions against the record's jurisdiction and accepts the new source types", () => {
@@ -93,7 +94,7 @@ describe("library rules", () => {
     expect(() => lib.recordVerification(db, id, { verificationStatus: "VERIFIED", verificationNotes: "Read Art. 14 in the OJ text on EUR-Lex.", verifiedBy: "Reviewer", scope: "provisions" })).toThrow(/Name the provisions/);
     const r = lib.recordVerification(db, id, { verificationStatus: "VERIFIED", verificationNotes: "Read Art. 14(1)-(2) in the OJ text on EUR-Lex.", verifiedBy: "Reviewer", scope: "provisions", provisions: "Art. 14(1)-(2)" }, "2026-11-05");
     expect(r.provisions).toEqual(["Art. 14(1)", "Art. 14(2)"]);
-    expect(lib.getSource(db, id)).toMatchObject({ verificationStatus: "VERIFIED", lastVerifiedDate: "2026-11-01" });
+    expect(lib.getSource(db, id)).toMatchObject({ verificationStatus: "VERIFIED", lastVerifiedDate: "2026-11-17" });
     expect(lib.listVerificationHistory(db, id)[0]).toMatchObject({ scope: "provisions", provisions: ["Art. 14(1)", "Art. 14(2)"], method: "manual" });
   });
 

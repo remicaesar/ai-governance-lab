@@ -1,5 +1,21 @@
 # Development log
 
+## 2026-11-17 — source coverage and discovery (M6)
+
+Branch `fm/aigl-m6-coverage`. Migration `0010_development_candidates` (renumbered after M8's `0007_ia_registers`, M7's `0008_m7_deadlines_obligation_proposals` and M9's `0009_m9_report_issues` merged first). How discovery works is in `docs/SOURCE_POLICY.md` ("Discovery"); this entry records the decisions only.
+
+### Decisions
+
+- **Discovery is a queue, never an insert**: `npm run sources:discover` writes `development_candidates` rows (unique `candidate_key`, response hash, verbatim evidence) and a run report; accepting creates an UNVERIFIED development (origin `monitor`), dismissing records a reason. A test runs discovery over the seeded database and compares every development, source, provision check and verification before and after.
+- **eu-cellar uses SPARQL**: the Cellar endpoint returns JSON for `resource_legal_amends_resource_legal` and `act_consolidated_consolidates_resource_legal`; Cellar also links the consolidated versions of acts the watched act amended, so only CELEX numbers of the form `0yyyyXnnnn-date` of the watched act count. The CELEX recipe now accepts consolidated numbers (`02024R1689-20260727`).
+- **Last run per adapter** in `meta` (`discovery_last_run:<adapter>`), advanced only when every request of the run succeeded (to today, or to the date read through when a read cap stopped the adapter); first run looks back 30 days.
+- **HTTP types split out** (`lib/sources/http-types.ts`) so the server-side queue service can type the adapters without reaching `lib/sources/fetchers/http.ts`; the no-network import-graph test now also covers `lib/monitoring/discover.ts`.
+- **Per-record verification in the seed**: a seed record may carry `verification` (verifier, date, method) and a provision entry `verifiedBy`/`date`, so an agent check on 2026-11-17 is recorded as such while older provision checks keep the 2026-11-01 build-session verifier. History entries take the record's method (`agent`).
+- **Coverage (6a)**: 34 new records, each fetched before it was added; ISO/IEC 42005, 22989, 23053, 42006, HUDERIA, California SB 53, the ICO automated-decision guidance, Utah, Illinois (HB 3773, BIPA) were **not** added because no official page could be fetched to confirm them. Provision-level verification by the agent is listed in the PR; every agent-verified record names its scope in its note (enforced by a content test).
+- **Findings that changed records**: EO 14110 was revoked by EO 14148 Sec. 2(ggg) (record now VERIFIED as revoked; REQUIRES_UPDATE resolved); the CFPB withdrew Circulars 2022-03 and 2023-03 as of 12 May 2025 (the press-release record is REQUIRES_UPDATE); the AI bill record now points at TBMM 2/2234 (in committee); a Presidential Circular of 17 August 2026 issued the Türkiye AI Action Plan 2026-2030; the Turkish strategy page became `manual` (it times out for scripts); Cellar lists Regulation (EU) 2025/327 as amending the CRA.
+- **US module**: each question carries a `refCheck` (verified / partly / unverified, with the copies read); the caveat moved from the module to each finding whose reference is not fully verified. `US_RULESET_VERSION` is `us-screening-2026-11-17`.
+- **Tests that used the seed as a fixture** (GDPR verified for Arts. 22 and 99 only; one US sub-jurisdiction; the Turkish strategy record's html recipe) were moved to provisions and records that are still in that state, or made revision-relative, keeping what each test checks.
+
 ## 2026-11-17 — case packs ready to use (M10)
 
 Branch `fm/aigl-m10-cases`. No schema change. The pack format is in `data/README.md` and the cases in `docs/COMPLIANCE_WORKFLOWS.md` ("The seeded case packs"); this entry records the decisions only.

@@ -15,6 +15,7 @@ import * as s from "@/lib/db/schema";
 import { freshness, previousReading, sortChecks, type CheckLike, type Freshness } from "@/lib/sources/freshness";
 import { covers, parseProvisions, recordInstrument } from "@/lib/sources/provisions";
 import { effectiveRecipe } from "@/lib/sources/recipes";
+import { openNewerVersions, type CandidateRow } from "./monitoring";
 import {
   manualCheckSchema,
   resolveReviewItemSchema,
@@ -127,6 +128,13 @@ export function resolveReviewItem(db: DB, id: number, input: ResolveReviewItemIn
 
 export type SourceFreshness = Freshness & { openItems: number };
 
+/** The newer_version_available warning: discovery found an amending act or a newer consolidated version that nobody has decided on yet. */
+function withNewerVersions(f: Freshness, candidates: CandidateRow[] | undefined): Freshness {
+  if (!candidates?.length) return f;
+  const list = candidates.map((c) => `${c.title} (${c.eventDate})`).join("; ");
+  return { ...f, warnings: [...f.warnings, { kind: "newer_version_available", message: `Discovery found ${candidates.length === 1 ? "a newer version or an amending act" : `${candidates.length} newer versions or amending acts`}: ${list}. Review it in the discovery queue (Policy Observatory) and re-check the record.` }] };
+}
+
 /** Freshness of every record in one pass (the library list and the dashboard). */
 export function freshnessIndex(db: DB, day = today()): Map<string, SourceFreshness> {
   const checks = checksBySource(db);
@@ -136,9 +144,10 @@ export function freshnessIndex(db: DB, day = today()): Map<string, SourceFreshne
   for (const v of db.select().from(s.sourceVerifications).all()) verifications.set(v.sourceId, [...(verifications.get(v.sourceId) ?? []), v]);
   const open = new Map<string, number>();
   for (const i of listReviewItems(db, { status: "open" })) open.set(i.sourceId, (open.get(i.sourceId) ?? 0) + 1);
+  const newer = openNewerVersions(db);
   const out = new Map<string, SourceFreshness>();
   for (const row of db.select().from(s.sources).all()) {
-    out.set(row.id, { ...freshness(row, provisions.get(row.id) ?? [], checks.get(row.id) ?? [], day, verifications.get(row.id) ?? []), openItems: open.get(row.id) ?? 0 });
+    out.set(row.id, { ...withNewerVersions(freshness(row, provisions.get(row.id) ?? [], checks.get(row.id) ?? [], day, verifications.get(row.id) ?? []), newer.get(row.id)), openItems: open.get(row.id) ?? 0 });
   }
   return out;
 }
@@ -148,7 +157,7 @@ export function sourceFreshness(db: DB, sourceId: string, day = today()): Source
   if (!row) return null;
   const provisions = db.select().from(s.sourceProvisions).where(eq(s.sourceProvisions.sourceId, sourceId)).all();
   const verifications = db.select().from(s.sourceVerifications).where(eq(s.sourceVerifications.sourceId, sourceId)).all();
-  return { ...freshness(row, provisions, listChecks(db, sourceId), day, verifications), openItems: listReviewItems(db, { status: "open", sourceId }).length };
+  return { ...withNewerVersions(freshness(row, provisions, listChecks(db, sourceId), day, verifications), openNewerVersions(db, sourceId).get(sourceId)), openItems: listReviewItems(db, { status: "open", sourceId }).length };
 }
 
 /** A record needs attention when it carries any warning or an open review item. */

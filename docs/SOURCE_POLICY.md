@@ -55,7 +55,7 @@ Metadata edits (title, URL, legal status, dates, provisions, subjects, interval,
 Authoring rules for seed changes:
 
 1. Declare provision checks in `verifiedProvisions`: a string is a VERIFIED check (`"Art. 22(1)-(4)"` expands to four checks); an object gives a status and note (`{ "provision": "Art. 35", "status": "UNVERIFIED", "note": "Not re-read." }`).
-2. Seed provision checks and the verification history entries a seed update appends take their verifier and date from the file-level `verificationRun`.
+2. Seed provision checks and the verification history entries a seed update appends take their verifier and date from the file-level `verificationRun`, unless the record carries its own `verification` (`{ "verifier", "date", "method" }`, used for a later check of some records, such as an agent run) or a provision entry its own `verifiedBy` and `date`. An agent verifier is written `Claude (agent, <task id>), counsel to re-check`, with method `agent`; its note names the date, the copy read and the provisions checked, or says what the record is relied on for ("Relied on for title, date and status only"). Content-integrity tests enforce this.
 3. Dropping a provision check from the seed removes it from every database that takes the update (automatically, or when the user accepts it). To withdraw a check while keeping the reason, prefer an explicit status (UNVERIFIED or REQUIRES_UPDATE) with a note saying why.
 4. The same VERIFIED rules apply as in the app: a note saying what was checked against which copy, and a named verifier. Content-integrity tests check that every declared provision parses and that VERIFIED provision checks sit only on reviewed records.
 
@@ -79,7 +79,7 @@ Each record has a fetch recipe (`fetch` in `data/seed/sources.json`; editable un
 | `mevzuat-pdf` | `tertip.type.number` | mevzuat.gov.tr PDF text (the HTML page renders its text with JavaScript) |
 | `html`, `pdf` | URL (default: the record's URL) | the page's main content, or the PDF's text |
 | `metadata-only` | URL | the page title and description only (indexes; never any text) |
-| `manual` | — | never fetched: checked by hand (Colorado legislature, Council of Europe, ICO, UNESCO, ISO, EUR-Lex home, Federal Register home) |
+| `manual` | — | never fetched: checked by hand (Colorado legislature, Council of Europe, ICO, UNESCO, ISO, EUR-Lex home, Federal Register home, the Turkish Digital Transformation Office) |
 
 A record without a recipe gets one derived from its URL (`pdf` for a `.pdf` URL, else `html`; `manual` without a URL) and is treated as metadata-only. A recipe set in the app is the user's: reference data stops changing it. Recipes in the seed are kept in step on start without a revision bump; a change to an existing recipe is noted in the record history.
 
@@ -103,6 +103,21 @@ Records with the `manual` recipe are never fetched. Open the source, look for a 
 
 `npm run sources:export-checks` writes `data/seed/source-checks.json`: the newest refresh or manual check of each reference record. Every study database imports an entry on start only if it has no check of that record at or after the entry's time, so a newer local check is never overwritten. Imported checks raise no review items. This is how an agent's refresh run (recurring task R1) reaches the owner's app as "last checked" dates.
 
+## Discovery: new developments
+
+`npm run sources:discover` (`lib/monitoring/discover.ts`, adapters in `lib/monitoring/adapters/`) looks for documents that are not yet in the app. Like the refresh it is a command-line tool, uses the same user agent, spacing and block-page detection, and the app server never runs it.
+
+| Adapter | Endpoint | What it queues |
+|---|---|---|
+| `us-federal-register` | Federal Register documents API, term search "artificial intelligence" | documents published since the last run whose **title or abstract** is about AI (full-text-only mentions are skipped and counted) |
+| `eu-cellar` | Publications Office Cellar SPARQL endpoint | for every EU act in the library with a CELEX recipe: acts recorded as amending it, and consolidated versions of it, dated up to a year before the last run (an act's document date precedes its publication and indexing) and not already in the library or queued (the initial consolidation, which restates the OJ text, is skipped). Chosen over EUR-Lex listings because EUR-Lex answers scripts with an empty 202 |
+| `uk-govuk` | GOV.UK search API, filtered to DSIT, the AI Security Institute and the CMA | AI publications since the last run (statistics, transparency data and notices excluded) |
+| `tr-resmi-gazete` | Resmî Gazete daily index pages (windows-1254 HTML), one per day, at most 31 | items whose title mentions *yapay zekâ*, *kişisel veri*, *algoritma* or automated processing |
+
+Each candidate keeps the endpoint response's SHA-256 and a **verbatim evidence excerpt** (the fields of the official response that support its title, date and type), and is queued once (a later run that sees it again does not queue it twice). Adapters read their window oldest first. An adapter whose request failed or was blocked is reported as incomplete and its last-run date is not advanced, so the next run looks back to the same date. An adapter stopped by its read cap (5 Federal Register pages of 100, 10 GOV.UK pages of 100, 31 Resmî Gazete days) reports the date it read through and its last-run date moves to that date, so a backlog drains over successive runs (the boundary day is read again; a candidate already queued is not queued twice). `--since YYYY-MM-DD` sets the look-back date for every adapter in the run; combine it with `--adapters` to move one adapter only. A run writes `report.md` and `report.json` under `<data>/reports/discovery/<run>/`.
+
+**Nothing is inserted automatically.** Under Policy Observatory → Discovery queue a person either **accepts** a candidate, which creates a regulatory development recorded as **UNVERIFIED** (origin "monitor", linked to the official URL and, optionally, a library record; the title, type and date can be corrected first), or **dismisses** it with a reason. Who decided and when is recorded on the candidate. An open "newer version" candidate shows the **Newer version available** warning on the record it concerns. Accepting never verifies anything: verify the source and record it before relying on the development.
+
 ## Outdated-source warnings
 
 Warnings are derived on read from the record, its provision checks and its source checks (`lib/sources/freshness.ts`):
@@ -116,6 +131,7 @@ Warnings are derived on read from the record, its provision checks and its sourc
 | Check failing | the last two checks were blocked or failed |
 | Check overdue | never checked, or the check cadence has passed: legislation and consolidated texts 7 days; regulator guidance, policy documents and indexes 14; frameworks, standards and judgments 30; scholarship and commentary 180 |
 | Manual check due | a manual record never checked, or its cadence (at least 30 days) has passed |
+| Newer version available | discovery queued an amending act or a newer consolidated version of the record (eu-cellar) and nobody has accepted or dismissed it yet |
 
 **Baseline.** The app cannot know the text as it stood when a verification was made before any check. The baseline is therefore, for each endpoint and recipe, the first successful check from that endpoint made after the verification was recorded (the time of the newest verification of the record, or of the provision, from `source_verifications`; only the verification date for seed and migrated verifications, which carry no time of their own). Each endpoint's baseline is compared with that endpoint's newest successful check; readings from two endpoints are never compared, and a change seen on one endpoint stays flagged whichever endpoint answers next. Recording a new verification moves every baseline forward. A change between a verification and the first check after it is not detected.
 

@@ -38,18 +38,19 @@ describe("compliance lab services", () => {
     expect(row2.verificationStatus).toBe("UNVERIFIED");
   });
 
-  it("verifies an obligation's basis per provision: GDPR is verified for Arts. 22 and 99 only", () => {
+  it("verifies an obligation's basis per provision: GDPR is verified for Arts. 3, 14, 15(1), 22, 35(1), 35(3), 35(7) and 99(2) only", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
-    const art14 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 14", obligation: "PROVISION-TEST inform the data subject", actor: "controller", verificationStatus: "VERIFIED" });
-    expect(art14.verificationStatus).toBe("UNVERIFIED");
-    expect(art14.basis.reason).toBe("Art. 14 is not recorded as verified on this source.");
-    expect(c.obligationBasisMessage(art14)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Art. 14 is not recorded as verified on this source.)");
+    const art6 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 6", obligation: "PROVISION-TEST lawful basis", actor: "controller", verificationStatus: "VERIFIED" });
+    expect(art6.verificationStatus).toBe("UNVERIFIED");
+    expect(art6.basis.reason).toBe("Art. 6 is not recorded as verified on this source.");
+    expect(c.obligationBasisMessage(art6)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Art. 6 is not recorded as verified on this source.)");
     const art22 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "PROVISION-TEST no solely automated decision", actor: "controller", verificationStatus: "VERIFIED" });
     expect(art22.verificationStatus).toBe("VERIFIED");
     expect(c.obligationBasisMessage(art22)).toBe("Obligation added (basis recorded as VERIFIED).");
-    // Listed for orientation but never re-read: still not a verified basis.
-    expect(c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 35(1)", obligation: "x", actor: "controller", verificationStatus: "VERIFIED" }).verificationStatus).toBe("UNVERIFIED");
+    expect(c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 14(2)(g)", obligation: "x", actor: "controller", verificationStatus: "VERIFIED" }).verificationStatus).toBe("VERIFIED");
+    // Only paragraphs (1), (3) and (7) of Art. 35 were read: Art. 35(2) is not a verified basis.
+    expect(c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 35(2)", obligation: "x", actor: "controller", verificationStatus: "VERIFIED" }).verificationStatus).toBe("UNVERIFIED");
   });
 
   it("shows an obligation's basis as the lower of what was recorded and what its source supports today", () => {

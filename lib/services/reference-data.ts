@@ -123,8 +123,10 @@ export function loadReferenceSeed(): ReferenceSeed {
 export function seedProvisionChecks(rec: SeedSourceRecord, run: ReferenceSeed["run"]): ProvisionCheckState[] {
   const out = new Map<string, ProvisionCheckState>();
   for (const entry of rec.verifiedProvisions) {
-    const e = typeof entry === "string" ? { provision: entry, status: "VERIFIED" as VerificationStatus, note: "" } : entry;
-    for (const ref of parseProvisions(e.provision).refs) out.set(ref.toLowerCase(), { provision: ref, status: e.status, note: e.note, verifiedBy: run.verifier, verifiedDate: run.date });
+    const e: { provision: string; status: VerificationStatus; note: string; verifiedBy?: string; date?: string } = typeof entry === "string" ? { provision: entry, status: "VERIFIED", note: "" } : entry;
+    const verifiedBy = e.verifiedBy ?? rec.verification?.verifier ?? run.verifier;
+    const verifiedDate = e.date ?? rec.verification?.date ?? run.date;
+    for (const ref of parseProvisions(e.provision).refs) out.set(ref.toLowerCase(), { provision: ref, status: e.status, note: e.note, verifiedBy, verifiedDate });
   }
   return [...out.values()].sort((a, b) => a.provision.toLowerCase().localeCompare(b.provision.toLowerCase()));
 }
@@ -146,8 +148,8 @@ export function seedSourceState(rec: SeedSourceRecord, run: ReferenceSeed["run"]
     reviewIntervalMonths: rec.reviewIntervalMonths,
     verificationStatus: rec.verificationStatus,
     verificationNotes: rec.verificationNotes,
-    verifiedBy: unverified ? null : run.verifier,
-    lastVerifiedDate: unverified ? null : run.date,
+    verifiedBy: unverified ? null : (rec.verification?.verifier ?? run.verifier),
+    lastVerifiedDate: unverified ? null : (rec.verification?.date ?? run.date),
     provisionChecks: seedProvisionChecks(rec, run),
   };
 }
@@ -196,7 +198,7 @@ function appendSeedVerification(db: DB, rec: SeedSourceRecord, state: SourceStat
       status: state.verificationStatus,
       note: state.verificationNotes,
       verifiedBy: state.verifiedBy,
-      method: "build-session",
+      method: rec.verification?.method ?? "build-session",
       provisions: state.provisionChecks.filter((c) => c.status === "VERIFIED").map((c) => c.provision),
       verifiedDate: state.lastVerifiedDate ?? seed.run.date,
     })

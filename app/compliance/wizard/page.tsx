@@ -4,6 +4,7 @@ import { latestClassification, listSystems } from "@/lib/services/compliance";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { ScreeningWizard } from "@/components/compliance/ScreeningWizard";
+import { CHECKED } from "@/lib/assessment/classification";
 
 export const metadata = { title: "AI Risk Assessment Wizard" };
 
@@ -23,7 +24,7 @@ export default async function WizardPage({ searchParams }: { searchParams: Promi
           </>
         }
         title="AI Risk Assessment Wizard (EU AI Act screening, US module)"
-        subtitle="A structured screening against Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744, checked on 2026-11-01, plus a US federal and state module whose references are unverified pointers. 'Not known' is always a valid answer; 'Not applicable' needs a reason. The result is an indication for legal review, not a classification."
+        subtitle={`A structured screening against Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744, checked on 2026-11-01, plus a US federal and state module whose references were checked against primary text on ${CHECKED} where an official copy could be obtained; findings resting on an unchecked or partly checked reference say so. 'Not known' is always a valid answer; 'Not applicable' needs a reason. The result is an indication for legal review, not a classification.`}
       />
       {systems.length === 0 ? (
         <p className="text-sm">

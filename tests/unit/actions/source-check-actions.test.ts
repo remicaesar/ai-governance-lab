@@ -80,14 +80,14 @@ describe("source freshness forms with real form data", () => {
   });
 
   it("resolves a refresh-raised item by id", async () => {
-    const item = createReviewItem(getDb(), { sourceId: "tr-national-ai-strategy", checkId: null, kind: "check_failing", summary: "Check failed: request failed (test)" });
+    const item = createReviewItem(getDb(), { sourceId: "tr-kvkk-ai-recommendations", checkId: null, kind: "check_failing", summary: "Check failed: request failed (test)" });
     const ok = result(await submit(resolveReviewItemAction, { id: item.id, reason: "The page moved; a new URL is being looked for (test).", resolvedBy: "Test Owner" }));
     expect(ok.ok).toBe(true);
     expect(result(await submit(resolveReviewItemAction, { id: "abc", reason: "Not a number at all.", resolvedBy: "Test Owner" })).ok).toBe(false);
   });
 
   it("edits a fetch recipe through the metadata form; the recipe then stays the user's", async () => {
-    const id = "tr-national-ai-strategy";
+    const id = "tr-kvkk-ai-recommendations";
     const invalid = result(await submit(updateSourceMetadataAction, metadataForm(id, { fetchRecipe: "celex", fetchTarget: "not-a-celex" })));
     expect(invalid.ok).toBe(false);
     expect(invalid.message).toMatch(/fetchTarget: The celex recipe needs a target like "32024R1689"/);

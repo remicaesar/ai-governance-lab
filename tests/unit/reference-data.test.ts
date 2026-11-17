@@ -29,24 +29,40 @@ function seedWith(edit: (raw: { sources: Json & { sources: Json[] }; development
 }
 
 const GDPR = "eu-gdpr-2016-679";
+type SeedRec = Json & { rev?: number; verifiedProvisions?: unknown[]; verification?: { verifier: string; date: string; method: string } };
+const gdprSeed = (sourcesFile.sources as SeedRec[]).find((x) => x.id === GDPR)!;
+/** The GDPR record's current revision in data/seed, and the next one a later commit would ship. */
+const REV = gdprSeed.rev ?? 1;
+const NEXT = REV + 1;
+/** A seed provision entry's reference, whether written as a string or an object. */
+const provisionOf = (p: unknown) => (typeof p === "string" ? p : (p as { provision: string }).provision);
 const changes = (db: ReturnType<typeof memoryDb>, key: string, entity = "source") => lib.listReferenceChanges(db, entity, key);
 
 describe("versioned reference data", () => {
   it("seeds a fresh database at the current revision, with provision checks and a first verification entry, and no history noise", () => {
     const db = memoryDb();
-    expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: 1 });
-    expect(listProvisionChecks(db, GDPR).map((c) => `${c.provision}:${c.status}`)).toEqual([
-      "Art. 15(1)(h):UNVERIFIED",
-      "Art. 22(1):VERIFIED",
-      "Art. 22(2):VERIFIED",
-      "Art. 22(3):VERIFIED",
-      "Art. 22(4):VERIFIED",
-      "Art. 35:UNVERIFIED",
-      "Art. 99(2):VERIFIED",
+    expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: REV });
+    expect(listProvisionChecks(db, GDPR).map((c) => `${c.provision}:${c.status}:${c.verifiedDate}`)).toEqual([
+      "Art. 14(1):VERIFIED:2026-11-17",
+      "Art. 14(2):VERIFIED:2026-11-17",
+      "Art. 14(3):VERIFIED:2026-11-17",
+      "Art. 15(1):VERIFIED:2026-11-17",
+      "Art. 22(1):VERIFIED:2026-11-01",
+      "Art. 22(2):VERIFIED:2026-11-01",
+      "Art. 22(3):VERIFIED:2026-11-01",
+      "Art. 22(4):VERIFIED:2026-11-01",
+      "Art. 3:VERIFIED:2026-11-17",
+      "Art. 35(1):VERIFIED:2026-11-17",
+      "Art. 35(3):VERIFIED:2026-11-17",
+      "Art. 35(7):VERIFIED:2026-11-17",
+      "Art. 99(2):VERIFIED:2026-11-01",
     ]);
+    // Provisions checked in the first run keep that run's verifier; the record's own (agent) verifier covers the rest.
+    expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 22(1)")!.verifiedBy).toMatch(/^claude-code build session 2026-11-01/);
+    expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 3")!.verifiedBy).toBe(gdprSeed.verification!.verifier);
     const history = lib.listVerificationHistory(db, GDPR);
     expect(history).toHaveLength(1);
-    expect(history[0]).toMatchObject({ status: "VERIFIED", method: "build-session", verifiedDate: "2026-11-01" });
+    expect(history[0]).toMatchObject({ status: "VERIFIED", method: "agent", verifiedDate: "2026-11-17", verifiedBy: gdprSeed.verification!.verifier });
     expect(db.select().from(s.referenceChanges).all()).toEqual([]);
     expect(referenceDataStatus(db)).toMatchObject({ upToDate: true, pending: 0 });
     expect(lib.getSource(db, "us-colorado-sb24-205")?.subJurisdiction).toBe("US-CO");
@@ -56,15 +72,15 @@ describe("versioned reference data", () => {
     const db = memoryDb();
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
+      rec.rev = NEXT;
       rec.legalStatus = "In force; applies from 25 May 2018 (REV-2-TEST)";
     });
     seedReferenceData(db, seed);
     expect(lib.getSource(db, GDPR)?.legalStatus).toBe("In force; applies from 25 May 2018 (REV-2-TEST)");
-    expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(2);
+    expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(NEXT);
     const h = changes(db, GDPR);
     expect(h).toHaveLength(1);
-    expect(h[0]).toMatchObject({ action: "reference_update", note: "Reference update rev 2." });
+    expect(h[0]).toMatchObject({ action: "reference_update", note: `Reference update rev ${NEXT}.` });
     expect(h[0].changes).toEqual([{ field: "legalStatus", from: "In force; applies from 25 May 2018", to: "In force; applies from 25 May 2018 (REV-2-TEST)" }]);
     expect(pendingReferenceUpdates(db, seed)).toEqual([]);
     // Applying the same seed again changes nothing.
@@ -79,8 +95,8 @@ describe("versioned reference data", () => {
     expect(ob.verificationStatus).toBe("VERIFIED");
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
-      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => p !== "Art. 99(2)");
+      rec.rev = NEXT;
+      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => provisionOf(p) !== "Art. 99(2)");
     });
     seedReferenceData(db, seed);
     expect(listProvisionChecks(db, GDPR).map((k) => k.provision)).not.toContain("Art. 99(2)");
@@ -98,8 +114,8 @@ describe("versioned reference data", () => {
     lib.updateSourceMetadata(db, GDPR, metadataOf(current, { title: `${current.title} (local)` }));
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
-      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => p !== "Art. 99(2)");
+      rec.rev = NEXT;
+      rec.verifiedProvisions = (rec.verifiedProvisions as unknown[]).filter((p) => provisionOf(p) !== "Art. 99(2)");
     });
     seedReferenceData(db, seed);
     expect(listProvisionChecks(db, GDPR).map((k) => k.provision)).toContain("Art. 99(2)");
@@ -116,7 +132,7 @@ describe("versioned reference data", () => {
     lib.updateSourceMetadata(db, GDPR, metadataOf(current, { subjects: [...current.subjects, "local-tag"] }));
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
+      rec.rev = NEXT;
       rec.url = "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng";
     });
     seedReferenceData(db, seed);
@@ -124,7 +140,7 @@ describe("versioned reference data", () => {
     expect(lib.getSource(db, GDPR)?.subjects).toContain("local-tag");
     const pending = pendingReferenceUpdates(db, seed);
     expect(pending).toHaveLength(1);
-    expect(pending[0]).toMatchObject({ entity: "source", key: GDPR, fromRev: 1, toRev: 2 });
+    expect(pending[0]).toMatchObject({ entity: "source", key: GDPR, fromRev: REV, toRev: NEXT });
     expect(pending[0].changes.map((c) => c.field).sort()).toEqual(["subjects", "url"]);
 
     seedReferenceData(db, seed);
@@ -141,7 +157,7 @@ describe("versioned reference data", () => {
     const db = memoryDb();
     const seed = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === GDPR)!;
-      rec.rev = 2;
+      rec.rev = NEXT;
       rec.verificationStatus = "REQUIRES_UPDATE";
       rec.verificationNotes = `${rec.verificationNotes} Superseded text noted; re-read needed (fictional test).`;
       (rec.verifiedProvisions as unknown[]).push("Art. 14");
@@ -149,9 +165,10 @@ describe("versioned reference data", () => {
     seedReferenceData(db, seed);
     const history = lib.listVerificationHistory(db, GDPR);
     expect(history).toHaveLength(2);
-    expect(history[0]).toMatchObject({ status: "REQUIRES_UPDATE", method: "build-session", verifiedDate: seed.run.date, verifiedBy: seed.run.verifier });
+    // The record carries its own verifier (an agent check), so the new decision is recorded under it, not the file's run.
+    expect(history[0]).toMatchObject({ status: "REQUIRES_UPDATE", method: "agent", verifiedDate: gdprSeed.verification!.date, verifiedBy: gdprSeed.verification!.verifier });
     expect(history[0].provisions).toContain("Art. 14");
-    expect(listProvisionChecks(db, GDPR).find((k) => k.provision === "Art. 14")).toMatchObject({ status: "VERIFIED", verifiedDate: seed.run.date });
+    expect(listProvisionChecks(db, GDPR).find((k) => k.provision === "Art. 14")).toMatchObject({ status: "VERIFIED", verifiedDate: gdprSeed.verification!.date });
     expect(lib.getSource(db, GDPR)).toMatchObject({ verificationStatus: "REQUIRES_UPDATE" });
   });
 
@@ -168,8 +185,8 @@ describe("versioned reference data", () => {
 
     seedReferenceData(db, loadReferenceSeed());
 
-    expect(listProvisionChecks(db, GDPR).length).toBe(7);
-    expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(1);
+    expect(listProvisionChecks(db, GDPR).length).toBe(13);
+    expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(REV);
     expect(lib.getSource(db, "us-colorado-sb24-205")?.subJurisdiction).toBe("US-CO");
     expect(changes(db, "us-colorado-sb24-205")[0]).toMatchObject({ action: "reference_update" });
 

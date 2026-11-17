@@ -1,0 +1,196 @@
+{
+ "results": [
+  {
+   "content_store_document_type": "independent_report",
+   "description": "Independent AI adoption plans setting out recommendations from the AI Champions, to accelerate AI adoption across key UK sectors, with a pro-worker approach.",
+   "format": "independent_report",
+   "link": "/government/publications/ai-champions-ai-adoption-plans",
+   "organisations": [
+    {
+     "title": "Cabinet Office",
+     "slug": "cabinet-office",
+     "link": "/government/organisations/cabinet-office"
+    },
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-11-16T10:05:24Z",
+   "title": "AI Champions’ AI Adoption Plans",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/ai-champions-ai-adoption-plans",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "research",
+   "description": "An analysis of the UK software market, including details of the number and type of firms within the sector and the products and services they offer. ",
+   "format": "research",
+   "link": "/government/publications/uk-software-market-analysis",
+   "organisations": [
+    {
+     "title": "Department for Digital, Culture, Media and Sport",
+     "slug": "department-for-digital-culture-media-and-sport",
+     "link": "/government/organisations/department-for-digital-culture-media-and-sport"
+    },
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-11-06T09:00:00Z",
+   "title": "UK software market analysis",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/uk-software-market-analysis",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "independent_report",
+   "description": "A report on how other nations appraise research and development (R&D) policies, and a potential framework for assessing R&D value for money.",
+   "format": "independent_report",
+   "link": "/government/publications/appraisal-methods-for-research-and-development-spending",
+   "organisations": [
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    },
+    {
+     "title": "Department for Business, Innovation, Science and Trade",
+     "slug": "department-for-business-innovation-science-and-trade",
+     "link": "/government/organisations/department-for-business-innovation-science-and-trade"
+    }
+   ],
+   "public_timestamp": "2026-11-04T09:30:05Z",
+   "title": "Appraisal methods for research and development spending",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/appraisal-methods-for-research-and-development-spending",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "policy_paper",
+   "description": "Factsheets relating to the Cyber Security and Resilience (Network and Information Systems) Bill which was introduced to Parliament on 12 November 2025.",
+   "format": "policy_paper",
+   "link": "/government/publications/cyber-security-and-resilience-network-and-information-systems-bill-factsheets",
+   "organisations": [
+    {
+     "title": "Department for Digital, Culture, Media and Sport",
+     "slug": "department-for-digital-culture-media-and-sport",
+     "link": "/government/organisations/department-for-digital-culture-media-and-sport"
+    },
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-11-03T10:14:50Z",
+   "title": "Cyber Security and Resilience (Network and Information Systems) Bill: factsheets",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/cyber-security-and-resilience-network-and-information-systems-bill-factsheets",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "research",
+   "description": "How agentic AI could affect consumers' lives, how the law applies, and what businesses should do to mitigate risk.",
+   "format": "research",
+   "link": "/government/publications/agentic-ai-and-consumers",
+   "organisations": [
+    {
+     "title": "Competition and Markets Authority",
+     "slug": "competition-and-markets-authority",
+     "link": "/government/organisations/competition-and-markets-authority"
+    }
+   ],
+   "public_timestamp": "2026-10-30T09:15:32Z",
+   "title": "Agentic AI and consumers",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/agentic-ai-and-consumers",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "document_collection",
+   "description": "An analysis of the UK’s AI sector, developing robust estimates of the scale and scope of firms developing AI products and services in the UK.",
+   "format": "document_collection",
+   "link": "/government/collections/artificial-intelligence-sector-study",
+   "organisations": [
+    {
+     "title": "Department for Business, Innovation, Science and Trade",
+     "slug": "department-for-business-innovation-science-and-trade",
+     "link": "/government/organisations/department-for-business-innovation-science-and-trade"
+    },
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-10-29T16:41:59Z",
+   "title": "Artificial Intelligence sector study",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/collections/artificial-intelligence-sector-study",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "research",
+   "description": "An analysis of the UK’s artificial intelligence (AI) sector, developing estimates of the scale and scope of firms developing AI products and services in the UK.",
+   "format": "research",
+   "link": "/government/publications/artificial-intelligence-sector-study-2025",
+   "organisations": [
+    {
+     "title": "Department for Business, Innovation, Science and Trade",
+     "slug": "department-for-business-innovation-science-and-trade",
+     "link": "/government/organisations/department-for-business-innovation-science-and-trade"
+    },
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-10-29T16:41:56Z",
+   "title": "Artificial Intelligence sector study 2025",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/artificial-intelligence-sector-study-2025",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "content_store_document_type": "notice",
+   "description": "How the Department for Science, Innovation and Technology (DSIT) uses personal data collected through the Tech Town business survey.",
+   "format": "notice",
+   "link": "/government/publications/tech-town-business-survey-privacy-notice-2026-to-2027",
+   "organisations": [
+    {
+     "title": "Department for Science, Innovation and Technology",
+     "slug": "department-for-science-innovation-and-technology",
+     "link": "/government/organisations/department-for-science-innovation-and-technology"
+    }
+   ],
+   "public_timestamp": "2026-10-27T14:13:22Z",
+   "title": "Tech Town Business Survey: privacy notice 2026 to 2027",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/tech-town-business-survey-privacy-notice-2026-to-2027",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  }
+ ],
+ "total": 8,
+ "start": 0
+}

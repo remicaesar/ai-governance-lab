@@ -35,7 +35,8 @@ export type WarningKind =
   | "changed_since_verified"
   | "check_failing"
   | "check_overdue"
-  | "manual_check_due";
+  | "manual_check_due"
+  | "newer_version_available";
 
 export const WARNING_LABELS: Record<WarningKind, string> = {
   requires_update: "Requires update",
@@ -45,6 +46,7 @@ export const WARNING_LABELS: Record<WarningKind, string> = {
   check_failing: "Check failing",
   check_overdue: "Check overdue",
   manual_check_due: "Manual check due",
+  newer_version_available: "Newer version available",
 };
 
 export type Warning = { kind: WarningKind; message: string };

@@ -1,3 +1,4 @@
+import developmentsFile from "@/data/seed/developments.json";
 import { describe, expect, it } from "vitest";
 import { openDatabase } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
@@ -26,7 +27,7 @@ describe("migrations and reference seed", () => {
     seedReferenceData(db);
     expect(db.select().from(s.sources).all().length).toBe(before);
     expect(db.select().from(s.organizations).all()).toHaveLength(listCases().length);
-    expect(db.select().from(s.regulatoryDevelopments).all().length).toBe(34);
+    expect(db.select().from(s.regulatoryDevelopments).all().length).toBe(developmentsFile.developments.length);
     expect(db.select().from(s.sources).all().every((r) => r.notes === "my edit")).toBe(true);
   });
 });

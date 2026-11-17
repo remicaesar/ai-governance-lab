@@ -22,7 +22,7 @@
 import { KEY_DATES_VERSION, formatLegalDate, keyDate } from "@/lib/content/frameworks";
 
 export const RULESET_VERSION = "aia-screening-2026-11-01.2";
-export const US_RULESET_VERSION = "us-screening-2026-11-01";
+export const US_RULESET_VERSION = "us-screening-2026-11-17";
 
 /** The key dates the ruleset reads (data/frameworks/key-dates.json). */
 const DATES = {
@@ -53,6 +53,23 @@ export type Question = {
   naAllowed?: boolean;
   /** When false for the current answers, an unanswered question is not outstanding. */
   relevantIf?: (answers: ScreeningAnswers) => boolean;
+  /** Whether `ref` was checked against primary text (US module; the EU references are checked through the library records). */
+  refCheck?: RefCheck;
+};
+
+/**
+ * The result of checking one question's references against primary text.
+ * verified: every cited provision was read in an official copy; partly: some
+ * were and some could not be (the note names which); unverified: none could
+ * be, so the reference is a pointer for research only.
+ */
+export type RefCheck = {
+  status: "verified" | "partly" | "unverified";
+  checked: string;
+  /** What was read, in which copy, and what could not be checked. */
+  note: string;
+  /** Library records holding the copies read. */
+  sourceIds: string[];
 };
 
 export const NA_SUFFIX = "__na";
@@ -118,29 +135,71 @@ const BASE_QUESTIONS: Question[] = [
 ];
 
 /**
- * US module. Provision references below are given from general knowledge and
- * have NOT been checked against primary text in this release (see
- * US_MODULE_CAVEAT); they are pointers for research, not citations to rely on.
+ * US module. Each question's references were checked against primary text on
+ * 2026-11-17 where an official copy could be obtained (refCheck). A reference
+ * that could not be checked keeps its caveat on the finding it supports; it is
+ * a pointer for research, not a citation to rely on.
  */
+export const CHECKED = "2026-11-17";
 const US_QUESTIONS: Question[] = [
   { id: "us_nexus", group: "us_federal", text: "Is the system offered to, or used to make decisions about, people or businesses in the United States, or is the organisation established there?", help: "Gate for the US module: its questions count only when this is answered Yes.", ref: "US federal and state law (jurisdictional screen)" },
-  { id: "us_ai_claims", group: "us_federal", relevantIf: usGate, text: "Does the organisation make marketing or customer-facing claims about the system's AI capabilities, accuracy, autonomy or safeguards?", ref: "FTC Act s. 5, 15 U.S.C. 45 (unfair or deceptive acts or practices)" },
-  { id: "us_credit_decisions", group: "us_federal", relevantIf: usGate, text: "Is the system used in decisions to extend, deny or change the terms of credit (consumer or business)?", ref: "ECOA, 15 U.S.C. 1691 et seq.; Regulation B, 12 CFR 1002.9 (adverse action notices)" },
-  { id: "us_consumer_reports", group: "us_federal", relevantIf: usGate, text: "Does it use consumer report (credit bureau) information, or assemble information about consumers that others use for eligibility decisions?", ref: "FCRA, 15 U.S.C. 1681 et seq." },
-  { id: "us_payments", group: "us_federal", relevantIf: usGate, text: "Does the system initiate, authorise, route or approve payments or funds transfers?", ref: "EFTA, 15 U.S.C. 1693 et seq. and Regulation E, 12 CFR Part 1005 (consumer); UCC Article 4A as enacted by the states (wholesale funds transfers); Nacha Operating Rules (ACH, private rulebook)" },
-  { id: "us_securities", group: "us_federal", relevantIf: usGate, text: "Does it help raise capital, identify or solicit investors, match investors with issuers, or give investment advice?", ref: "Securities Act s. 5, 15 U.S.C. 77e and Regulation D, 17 CFR 230.500-508; Exchange Act s. 15(a), 15 U.S.C. 78o(a); Investment Advisers Act, 15 U.S.C. 80b-1 et seq." },
-  { id: "us_financial_customer_data", group: "us_federal", relevantIf: usGate, text: "Is the organisation a financial institution processing customers' nonpublic personal information with the system?", ref: "Gramm-Leach-Bliley Act, 15 U.S.C. 6801 et seq.; FTC Safeguards Rule, 16 CFR Part 314" },
-  { id: "us_legal_services", group: "us_federal", relevantIf: usGate, text: "Does the system draft legal documents, give legal guidance or prepare filings for customers?", ref: "State unauthorized-practice-of-law rules (state-specific)" },
-  { id: "us_co_consequential", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it a substantial factor in consequential decisions (education, employment, financial or lending services, essential government services, health care, housing, insurance or legal services) about Colorado consumers?", ref: "Colorado SB 24-205, C.R.S. 6-1-1701 et seq. (check the current effective date; it has been amended)" },
-  { id: "us_ca_admt", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is the organisation a business subject to the CCPA that uses the system on California consumers' personal information, including automated decisionmaking for significant decisions?", ref: "CCPA, Cal. Civ. Code 1798.100 et seq.; CPPA regulations on automated decisionmaking technology (verify citation and application dates)" },
-  { id: "us_biometric", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Does it collect or use biometric identifiers (face geometry, voiceprints, fingerprints), for example in selfie or liveness checks?", ref: "Illinois BIPA, 740 ILCS 14; Texas Bus. & Com. Code 503.001; Washington RCW 19.375" },
-  { id: "us_nyc_employment", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it used to substantially assist hiring or promotion decisions for candidates or employees in New York City?", ref: "NYC Local Law 144 of 2021, N.Y.C. Admin. Code 20-870 et seq." },
+  {
+    id: "us_ai_claims", group: "us_federal", relevantIf: usGate, text: "Does the organisation make marketing or customer-facing claims about the system's AI capabilities, accuracy, autonomy or safeguards?", ref: "FTC Act s. 5, 15 U.S.C. 45 (unfair or deceptive acts or practices)",
+    refCheck: { status: "verified", checked: CHECKED, note: "15 U.S.C. 45(a)(1)-(2) read in the U.S. Code (2024 edition, govinfo).", sourceIds: ["us-ftc-act-s5"] },
+  },
+  {
+    id: "us_credit_decisions", group: "us_federal", relevantIf: usGate, text: "Is the system used in decisions to extend, deny or change the terms of credit (consumer or business)?", ref: "ECOA, 15 U.S.C. 1691 et seq.; Regulation B, 12 CFR 1002.9 (adverse action notices)",
+    refCheck: { status: "verified", checked: CHECKED, note: "15 U.S.C. 1691(a) and (d)(2) (govinfo, 2024 edition); 12 CFR 1002.9(a)(1)-(2) and (b)(2) (eCFR full text). The CFPB circulars applying these duties to complex models (2022-03, 2023-03) were withdrawn as of 12 May 2025; the statute and regulation are unchanged by that.", sourceIds: ["us-ecoa-15-usc-1691", "us-reg-b-12-cfr-1002", "us-cfpb-guidance-withdrawal-2025"] },
+  },
+  {
+    id: "us_consumer_reports", group: "us_federal", relevantIf: usGate, text: "Does it use consumer report (credit bureau) information, or assemble information about consumers that others use for eligibility decisions?", ref: "FCRA, 15 U.S.C. 1681 et seq.",
+    refCheck: { status: "verified", checked: CHECKED, note: "15 U.S.C. 1681, 1681b (permissible purposes), 1681e(b) (maximum possible accuracy) and 1681m(a) (adverse action based on a consumer report), govinfo 2024 edition.", sourceIds: ["us-fcra-15-usc-1681"] },
+  },
+  {
+    id: "us_payments", group: "us_federal", relevantIf: usGate, text: "Does the system initiate, authorise, route or approve payments or funds transfers?", ref: "EFTA, 15 U.S.C. 1693 et seq. and Regulation E, 12 CFR Part 1005 (consumer); UCC Article 4A as enacted by the states (wholesale funds transfers); Nacha Operating Rules (ACH, private rulebook)",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: 15 U.S.C. 1693 (govinfo) and 12 CFR 1005.1(a), 1005.6(a), 1005.11(a)(1) (eCFR). Not verified: UCC Article 4A (enacted state by state; no single official text) and the Nacha Operating Rules (a private, licensed rulebook).", sourceIds: ["us-reg-e-12-cfr-1005"] },
+  },
+  {
+    id: "us_securities", group: "us_federal", relevantIf: usGate, text: "Does it help raise capital, identify or solicit investors, match investors with issuers, or give investment advice?", ref: "Securities Act s. 5, 15 U.S.C. 77e and Regulation D, 17 CFR 230.500-508; Exchange Act s. 15(a), 15 U.S.C. 78o(a); Investment Advisers Act, 15 U.S.C. 80b-1 et seq.",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: 15 U.S.C. 77e, 78o(a)(1) and 80b-1 (govinfo, 2024 edition); of Regulation D only 17 CFR 230.502(c) (no general solicitation, except under 230.504(b)(1) or 230.506(c)) was read in full text. Not verified: 17 CFR 230.500-230.508 otherwise, only seen listed in the eCFR.", sourceIds: ["us-reg-d-17-cfr-230-500"] },
+  },
+  {
+    id: "us_financial_customer_data", group: "us_federal", relevantIf: usGate, text: "Is the organisation a financial institution processing customers' nonpublic personal information with the system?", ref: "Gramm-Leach-Bliley Act, 15 U.S.C. 6801 et seq.; FTC Safeguards Rule, 16 CFR Part 314",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: 15 U.S.C. 6801(a) (govinfo, 2024 edition). Not verified: 15 U.S.C. 6803 (heading only) and 16 CFR Part 314, only seen listed in the eCFR (sections 314.1-314.6); no provision text of it was read.", sourceIds: ["us-glba-15-usc-6801"] },
+  },
+  {
+    id: "us_legal_services", group: "us_federal", relevantIf: usGate, text: "Does the system draft legal documents, give legal guidance or prepare filings for customers?", ref: "State unauthorized-practice-of-law rules (state-specific)",
+    refCheck: { status: "unverified", checked: CHECKED, note: "Not checked: the rules differ by state and there is no single primary text to read.", sourceIds: [] },
+  },
+  {
+    id: "us_co_consequential", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it a substantial factor in consequential decisions (education, employment, financial or lending services, essential government services, health care, housing, insurance or legal services) about Colorado consumers?", ref: "Colorado SB 24-205, C.R.S. 6-1-1701 et seq. (check the current effective date; it has been amended)",
+    refCheck: { status: "unverified", checked: CHECKED, note: "Not checked: leg.colorado.gov refuses scripted requests (HTTP 406). A fetch tool's summary showed the bill signed on 17 May 2024, but not the date its duties apply as amended.", sourceIds: ["us-colorado-sb24-205"] },
+  },
+  {
+    id: "us_ca_admt", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is the organisation a business subject to the CCPA that uses the system on California consumers' personal information, including automated decisionmaking for significant decisions?", ref: "CCPA, Cal. Civ. Code 1798.100 et seq.; CPPA regulations on automated decisionmaking technology (verify citation and application dates)",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: the CPPA regulations on ADMT exist, were approved by the Office of Administrative Law on 22 September 2025 and took effect on 1 January 2026 (Agency rulemaking page). Not verified: the CCPA text (leginfo.legislature.ca.gov refuses scripted requests) and the later compliance dates inside the regulations.", sourceIds: ["us-ca-cppa-admt-regulations"] },
+  },
+  {
+    id: "us_biometric", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Does it collect or use biometric identifiers (face geometry, voiceprints, fingerprints), for example in selfie or liveness checks?", ref: "Illinois BIPA, 740 ILCS 14; Texas Bus. & Com. Code 503.001; Washington RCW 19.375",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified as a citation: RCW chapter 19.375 'Biometric identifiers' (sections .010-.040). Not verified: 740 ILCS 14 (ilga.gov did not answer) and Tex. Bus. & Com. Code 503.001 (the statute page renders without its text for scripts).", sourceIds: ["us-wa-rcw-19-375"] },
+  },
+  {
+    id: "us_nyc_employment", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it used to substantially assist hiring or promotion decisions for candidates or employees in New York City?", ref: "NYC Local Law 144 of 2021, N.Y.C. Admin. Code 20-870 et seq.",
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: DCWP's enforcement page describes Local Law 144 of 2021 (bias audit within one year, public audit summary, notices). Not verified: the Administrative Code text at 20-870 et seq.", sourceIds: ["us-nyc-ll144-aedt"] },
+  },
 ];
 
 export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...US_QUESTIONS];
 
 export const US_MODULE_CAVEAT =
-  "US module: the provision references were not checked against primary text in this release and are UNVERIFIED pointers. Confirm the current text, effective dates and any state enactment before relying on any finding.";
+  `US module: references were checked against primary text on ${CHECKED} where an official copy could be obtained. A finding marked UNVERIFIED or PARTLY VERIFIED rests on references that could not all be checked: treat them as pointers and confirm the current text, effective dates and any state enactment before relying on it.`;
+
+/** The caveat a finding carries when its question's references are not all verified. */
+export function refCaveat(check: RefCheck | undefined): string | undefined {
+  if (!check) return "UNVERIFIED reference: not checked against primary text.";
+  if (check.status === "verified") return undefined;
+  return `${check.status === "partly" ? "PARTLY VERIFIED" : "UNVERIFIED"} reference (checked ${check.checked}): ${check.note}`;
+}
 
 export const GROUP_LABELS: Record<QuestionGroup, string> = {
   scope: "Applicability and scope",
@@ -155,7 +214,8 @@ export const GROUP_LABELS: Record<QuestionGroup, string> = {
   us_state: "US module — state",
 };
 
-export type Finding = { text: string; ref: string };
+/** caveat: set when the reference behind the finding could not be (fully) checked against primary text. */
+export type Finding = { text: string; ref: string; caveat?: string };
 export type Indication = "indicated" | "not_indicated_on_answers" | "undetermined";
 
 export type NotApplicable = { text: string; ref: string; reason: string };
@@ -373,22 +433,26 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   };
 }
 
-/** US federal and state module (US_RULESET_VERSION). Indications only; see US_MODULE_CAVEAT. */
+/** US federal and state module (US_RULESET_VERSION). Indications only; a finding whose reference is not fully verified carries its refCaveat, and the module carries US_MODULE_CAVEAT. */
 function screenUs(answers: ScreeningAnswers): ModuleResult {
   const gate = a(answers, "us_nexus");
   const findings: Finding[] = [];
   const yes = (id: string) => gate === "yes" && a(answers, id) === "yes";
-  if (yes("us_ai_claims")) findings.push({ text: "Claims about AI capabilities, accuracy, autonomy or safeguards must be truthful and substantiated; review marketing and customer-facing statements against the system's tested performance.", ref: q("us_ai_claims").ref });
-  if (yes("us_credit_decisions")) findings.push({ text: "Credit decisions: adverse action notices must state specific principal reasons, including where a model drives the decision; check model explainability against that requirement and fair-lending testing.", ref: q("us_credit_decisions").ref });
-  if (yes("us_consumer_reports")) findings.push({ text: "Consumer report information: permissible purpose, accuracy and adverse action duties may apply; check whether the organisation is a user of consumer reports or a consumer reporting agency.", ref: q("us_consumer_reports").ref });
-  if (yes("us_payments")) findings.push({ text: "Payments: identify the regime per payment type — consumer electronic fund transfers (unauthorised-transfer liability and error resolution), wholesale funds transfers (security procedures and loss allocation) and ACH rules — and map who bears the loss when the system initiates an unauthorised or erroneous payment. State money-transmission licensing may also be relevant.", ref: q("us_payments").ref });
-  if (yes("us_securities")) findings.push({ text: "Capital raising or investor matching: check general-solicitation limits for private offerings, broker-dealer registration (transaction-based activity) and investment-adviser status.", ref: q("us_securities").ref });
-  if (yes("us_financial_customer_data")) findings.push({ text: "Financial institution customer data: privacy notice and information-security program duties may apply to the system and its vendors.", ref: q("us_financial_customer_data").ref });
-  if (yes("us_legal_services")) findings.push({ text: "Legal documents or guidance for customers: assess unauthorized-practice-of-law risk state by state, and the disclaimers and attorney review offered.", ref: q("us_legal_services").ref });
-  if (yes("us_co_consequential")) findings.push({ text: "Colorado: developer and deployer duties for high-risk AI systems making consequential decisions (risk management, impact assessment, notices, reasonable care against algorithmic discrimination) — confirm the current effective date.", ref: q("us_co_consequential").ref });
-  if (yes("us_ca_admt")) findings.push({ text: "California: CCPA duties apply to the personal information processed; check the CPPA automated-decisionmaking rules (pre-use notice, opt-out and access) for significant decisions and their application dates.", ref: q("us_ca_admt").ref });
-  if (yes("us_biometric")) findings.push({ text: "Biometric identifiers: state biometric privacy statutes require notice and consent (written release in Illinois), retention schedules and limits on disclosure; Illinois provides a private right of action.", ref: q("us_biometric").ref });
-  if (yes("us_nyc_employment")) findings.push({ text: "NYC employment decisions: an automated employment decision tool needs a bias audit within the prior year, a published summary and candidate notices.", ref: q("us_nyc_employment").ref });
+  const finding = (id: string, text: string): Finding => {
+    const caveat = refCaveat(q(id).refCheck);
+    return caveat ? { text, ref: q(id).ref, caveat } : { text, ref: q(id).ref };
+  };
+  if (yes("us_ai_claims")) findings.push(finding("us_ai_claims", "Claims about AI capabilities, accuracy, autonomy or safeguards must be truthful and substantiated; review marketing and customer-facing statements against the system's tested performance."));
+  if (yes("us_credit_decisions")) findings.push(finding("us_credit_decisions", "Credit decisions: adverse action notices must state specific principal reasons, including where a model drives the decision; check model explainability against that requirement and fair-lending testing."));
+  if (yes("us_consumer_reports")) findings.push(finding("us_consumer_reports", "Consumer report information: permissible purpose, accuracy and adverse action duties may apply; check whether the organisation is a user of consumer reports or a consumer reporting agency."));
+  if (yes("us_payments")) findings.push(finding("us_payments", "Payments: identify the regime per payment type — consumer electronic fund transfers (unauthorised-transfer liability and error resolution), wholesale funds transfers (security procedures and loss allocation) and ACH rules — and map who bears the loss when the system initiates an unauthorised or erroneous payment. State money-transmission licensing may also be relevant."));
+  if (yes("us_securities")) findings.push(finding("us_securities", "Capital raising or investor matching: check general-solicitation limits for private offerings, broker-dealer registration (transaction-based activity) and investment-adviser status."));
+  if (yes("us_financial_customer_data")) findings.push(finding("us_financial_customer_data", "Financial institution customer data: privacy notice and information-security program duties may apply to the system and its vendors."));
+  if (yes("us_legal_services")) findings.push(finding("us_legal_services", "Legal documents or guidance for customers: assess unauthorized-practice-of-law risk state by state, and the disclaimers and attorney review offered."));
+  if (yes("us_co_consequential")) findings.push(finding("us_co_consequential", "Colorado: developer and deployer duties for high-risk AI systems making consequential decisions (risk management, impact assessment, notices, reasonable care against algorithmic discrimination) — confirm the current effective date."));
+  if (yes("us_ca_admt")) findings.push(finding("us_ca_admt", "California: CCPA duties apply to the personal information processed; check the CPPA automated-decisionmaking rules (pre-use notice, opt-out and access) for significant decisions and their application dates."));
+  if (yes("us_biometric")) findings.push(finding("us_biometric", "Biometric identifiers: state biometric privacy statutes require notice and consent (written release in Illinois), retention schedules and limits on disclosure; Illinois provides a private right of action."));
+  if (yes("us_nyc_employment")) findings.push(finding("us_nyc_employment", "NYC employment decisions: an automated employment decision tool needs a bias audit within the prior year, a published summary and candidate notices."));
   return {
     id: "us",
     label: "United States (federal and state)",

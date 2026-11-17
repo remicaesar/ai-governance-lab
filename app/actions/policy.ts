@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
+import * as m from "@/lib/services/monitoring";
 import * as p from "@/lib/services/policy";
 import { errorMessage, str, type ActionResult } from "./util";
 
@@ -38,6 +39,45 @@ export async function addComparisonAction(_prev: ActionResult | null, fd: FormDa
     });
     revalidatePath("/policy/matrix");
     return { ok: true, message: "Comparison entry added as UNVERIFIED." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/** Accepts a discovery candidate: creates an UNVERIFIED development (origin "monitor") and marks the candidate accepted. */
+export async function acceptCandidateAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "id"));
+    if (!Number.isInteger(id) || id < 1) throw new Error("Unknown candidate.");
+    const { development } = m.acceptCandidate(getDb(), id, {
+      title: str(fd, "title"),
+      eventType: str(fd, "eventType") as never,
+      eventDate: str(fd, "eventDate"),
+      instrumentStatus: str(fd, "instrumentStatus"),
+      summary: str(fd, "summary"),
+      sourceId: str(fd, "sourceId"),
+      decidedBy: str(fd, "decidedBy"),
+    });
+    revalidatePath("/policy");
+    revalidatePath("/policy/discovery");
+    revalidatePath("/policy/timeline");
+    revalidatePath("/library");
+    return { ok: true, message: `Accepted: development #${development.id} recorded as UNVERIFIED. Verify its source before relying on it.` };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/** Dismisses a discovery candidate with a reason. */
+export async function dismissCandidateAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const id = Number(str(fd, "id"));
+    if (!Number.isInteger(id) || id < 1) throw new Error("Unknown candidate.");
+    m.dismissCandidate(getDb(), id, { reason: str(fd, "reason"), decidedBy: str(fd, "decidedBy") });
+    revalidatePath("/policy");
+    revalidatePath("/policy/discovery");
+    revalidatePath("/library");
+    return { ok: true, message: "Candidate dismissed and the reason recorded." };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

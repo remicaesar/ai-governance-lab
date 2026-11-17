@@ -72,6 +72,21 @@ describe("curriculum content integrity", () => {
     }
   });
 
+  it("an agent-verified record names its verifier, date and scope; every reference record has a fetch recipe", () => {
+    const seed = loadReferenceSeed();
+    for (const rec of seed.sources) {
+      expect(rec.fetch, `${rec.id}: fetch recipe`).toBeDefined();
+      if (rec.verification?.method !== "agent" || rec.verificationStatus === "UNVERIFIED") continue;
+      // "Claude (agent, <task id>), counsel to re-check" — the policy's form for an agent verifier.
+      expect(rec.verification.verifier, rec.id).toMatch(/^Claude \(agent, [a-z0-9-]+\), counsel to re-check$/);
+      // The note says when the check was made and what it covers: named provisions, or what the record is relied on for.
+      expect(rec.verificationNotes, rec.id).toContain(rec.verification.date);
+      const verified = seedProvisionChecks(rec, seed.run).filter((c) => c.status === "VERIFIED");
+      if (rec.verificationStatus === "VERIFIED") expect(verified.length > 0 || /Relied on (?:only )?for /.test(rec.verificationNotes), `${rec.id}: scope`).toBe(true);
+      for (const c of verified) expect(c.verifiedBy && c.verifiedDate, `${rec.id} ${c.provision}`).toBeTruthy();
+    }
+  });
+
   it("a comparison cell cannot be VERIFIED if any of its sources is not VERIFIED", () => {
     const status = new Map(sourcesFile.sources.map((s) => [s.id, s.verificationStatus]));
     for (const e of comparison.entries) {

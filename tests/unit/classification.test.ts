@@ -1,3 +1,4 @@
+import sourcesFile from "@/data/seed/sources.json";
 import { describe, expect, it } from "vitest";
 import { QUESTIONS, screen, naReasonKey, US_RULESET_VERSION } from "@/lib/assessment/classification";
 
@@ -99,17 +100,38 @@ describe("AI Act screening ruleset", () => {
     expect(screen({ eu_nexus: "yes" }).euNexus?.status).toBe("indicated"); // older answer sets
   });
 
-  it("runs the US module only behind its gate, with its own ruleset version and an unverified caveat", () => {
+  it("runs the US module only behind its gate, with its own ruleset version and a caveat on each finding whose reference was not fully checked", () => {
     const off = screen({ ...creditScoring, us_payments: "yes" });
     expect(off.modules?.[0]).toMatchObject({ rulesetVersion: US_RULESET_VERSION, gate: "not_indicated_on_answers", findings: [] });
-    const on = screen({ ...creditScoring, us_nexus: "yes", us_payments: "yes", us_securities: "yes", us_biometric: "yes" });
+    const on = screen({ ...creditScoring, us_nexus: "yes", us_ai_claims: "yes", us_payments: "yes", us_securities: "yes", us_biometric: "yes" });
     const us = on.modules![0];
     expect(us.gate).toBe("indicated");
     expect(us.findings.map((f) => f.ref).join()).toMatch(/Regulation E.*/);
-    expect(us.findings).toHaveLength(3);
-    expect(us.caveat).toMatch(/UNVERIFIED/);
+    expect(us.findings).toHaveLength(4);
+    expect(us.caveat).toMatch(/checked against primary text on 2026-11-17/);
+    const byRef = (needle: string) => us.findings.find((f) => f.ref.includes(needle))!;
+    expect(byRef("Regulation E").caveat).toMatch(/^PARTLY VERIFIED reference \(checked 2026-11-17\): .*UCC Article 4A/);
+    expect(byRef("FTC Act").caveat).toBeUndefined();
+    expect(byRef("Regulation D").caveat).toMatch(/^PARTLY VERIFIED reference \(checked 2026-11-17\): .*only 17 CFR 230\.502\(c\)/);
+    expect(byRef("BIPA").caveat).toMatch(/^PARTLY VERIFIED/);
     // With the gate open, the other US questions become outstanding.
-    expect(on.outstandingQuestions.some((f) => f.ref.includes("FTC Act"))).toBe(true);
+    expect(on.outstandingQuestions.some((f) => f.ref.includes("FCRA"))).toBe(true);
+  });
+
+  it("records a reference check for every US question but the gate, naming library records that exist", () => {
+    const ids = new Set(sourcesFile.sources.map((x) => x.id));
+    for (const q of QUESTIONS.filter((x) => x.group === "us_federal" || x.group === "us_state")) {
+      if (q.id === "us_nexus") {
+        expect(q.refCheck).toBeUndefined();
+        continue;
+      }
+      expect(q.refCheck, q.id).toBeDefined();
+      expect(q.refCheck!.note.length, q.id).toBeGreaterThan(30);
+      for (const id of q.refCheck!.sourceIds) expect(ids.has(id), `${q.id} -> ${id}`).toBe(true);
+      // A verified reference rests on at least one VERIFIED library record.
+      if (q.refCheck!.status === "verified") expect(q.refCheck!.sourceIds.some((id) => sourcesFile.sources.find((x) => x.id === id)!.verificationStatus === "VERIFIED"), q.id).toBe(true);
+    }
+    expect(screen({ us_nexus: "yes", us_legal_services: "yes" }).modules![0].findings[0].caveat).toMatch(/^UNVERIFIED reference/);
   });
 
   it("never emits wording that asserts compliance or a definitive classification", () => {

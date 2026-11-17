@@ -158,11 +158,11 @@ describe("reference data: recipes and shipped checks", () => {
     const db = memoryDb();
     expect(db.select().from(s.sources).where(eq(s.sources.id, "eu-ai-act-2024-1689")).get()).toMatchObject({ fetchRecipe: "celex", fetchTarget: "32024R1689", licenceClass: "open", fetchRecipeOrigin: "seed" });
     const raw = JSON.parse(JSON.stringify(sourcesFile));
-    raw.sources.find((r: { id: string }) => r.id === "tr-national-ai-strategy").fetch = { recipe: "manual", licence: "metadata-only" };
+    raw.sources.find((r: { id: string }) => r.id === "tr-kvkk-ai-recommendations").fetch = { recipe: "manual", licence: "metadata-only" };
     const seed = buildReferenceSeed({ sources: raw, developments: developmentsFile, comparison: comparisonFile });
     expect(applySeedRecipes(db, seed)).toBe(1);
-    expect(db.select().from(s.sources).where(eq(s.sources.id, "tr-national-ai-strategy")).get()!.fetchRecipe).toBe("manual");
-    expect(listReferenceChanges(db, "source", "tr-national-ai-strategy")[0].note).toMatch(/Fetch recipe updated/);
+    expect(db.select().from(s.sources).where(eq(s.sources.id, "tr-kvkk-ai-recommendations")).get()!.fetchRecipe).toBe("manual");
+    expect(listReferenceChanges(db, "source", "tr-kvkk-ai-recommendations")[0].note).toMatch(/Fetch recipe updated/);
     expect(applySeedRecipes(db, seed)).toBe(0);
     expect(applySeedRecipes(db, loadReferenceSeed())).toBe(1);
   });
@@ -198,7 +198,7 @@ describe("no network from the Next.js server", () => {
   const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
   const fetcherModule = (file: string) => {
     const rel = path.relative(root, file).split(path.sep).join("/");
-    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || /(^|\/)node_modules\/unpdf\//.test(rel);
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || /(^|\/)node_modules\/unpdf\//.test(rel);
   };
 
   /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
@@ -230,7 +230,12 @@ describe("no network from the Next.js server", () => {
     expect(fromCli.some((f) => f.includes("node_modules/unpdf/"))).toBe(true);
   });
 
-  it("no page, route, action or component reaches the fetchers, the refresh, the PDF reader or unpdf", () => {
+  it("follows imports far enough to find the fetchers and the discovery run from the discover CLI", () => {
+    const fromCli = reachable([path.join(root, "scripts", "discover.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/monitoring/discover.ts", "lib/sources/fetchers/http.ts"]));
+  });
+
+  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the PDF reader or unpdf", () => {
     const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
     expect(entries.length).toBeGreaterThan(0);
     expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);

@@ -833,6 +833,50 @@ export const regulatoryDevelopments = sqliteTable("regulatory_developments", {
   createdAt: createdAt(),
 });
 
+/**
+ * The discovery queue: possible developments found by `npm run
+ * sources:discover` on official endpoints (lib/monitoring). A candidate is
+ * never a development by itself: a person accepts it (which creates an
+ * UNVERIFIED development) or dismisses it with a reason. A candidate seen
+ * again on a later run is not queued twice (candidate_key is unique).
+ */
+export const developmentCandidates = sqliteTable(
+  "development_candidates",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** The adapter that found it: us-federal-register | eu-cellar | uk-govuk | tr-resmi-gazete */
+    adapter: text("adapter").notNull(),
+    /** Stable identity across runs, e.g. "fr:2026-23370" or "celex:02024R1689-20260727". */
+    candidateKey: text("candidate_key").notNull(),
+    /** development (a new document) | newer_version (an amending act or a newer consolidated version of a watched library record) */
+    kind: text("kind").notNull().default("development"),
+    jurisdiction: text("jurisdiction").notNull(),
+    title: text("title").notNull(),
+    /** Suggested event type and date, from the document's own metadata; the person accepting may change them. */
+    eventType: text("event_type").notNull(),
+    eventDate: text("event_date").notNull(),
+    url: text("url").notNull(),
+    /** The library record the candidate concerns (the watched act, for newer_version). */
+    relatedSourceId: text("related_source_id").references(() => sources.id, { onDelete: "set null" }),
+    /** Groups the candidates of one discovery run (its timestamp). */
+    runId: text("run_id").notNull(),
+    retrievedAt: text("retrieved_at").notNull(),
+    /** SHA-256 of the endpoint response the candidate was read from, for audit. */
+    contentHash: text("content_hash").notNull(),
+    /** Verbatim text from the official response that supports the title, date and type. */
+    evidenceExcerpt: text("evidence_excerpt").notNull(),
+    /** open | accepted | dismissed */
+    status: text("status").notNull().default("open"),
+    resolution: text("resolution").notNull().default(""),
+    resolvedBy: text("resolved_by"),
+    resolvedAt: text("resolved_at"),
+    /** The development created when the candidate was accepted. */
+    developmentId: integer("development_id").references(() => regulatoryDevelopments.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("development_candidates_key_uq").on(t.candidateKey), index("development_candidates_status_idx").on(t.status)],
+);
+
 // ---------------------------------------------------------------------------
 // Research studio
 // ---------------------------------------------------------------------------
