@@ -6,6 +6,11 @@ import * as s from "@/lib/db/schema";
 import { RULESET_VERSION, screen, type ScreeningAnswers, type ScreeningResult } from "@/lib/assessment/classification";
 import { changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import { isMatterDb } from "@/lib/services/matters";
+import { copySourceSnapshot } from "@/lib/services/library";
+import { provisionBasis, withEffectiveBasis } from "@/lib/services/provisions";
+import type { ProvisionBasis } from "@/lib/sources/provisions";
+
+export { withEffectiveBasis };
 
 /**
  * Soft delete: organisations, systems, obligations and controls carry
@@ -367,48 +372,54 @@ export const obligationInputSchema = z.object({
 
 /**
  * Copies a study-library source into a matter file the first time the matter
- * cites or annotates it, so the matter file is complete on its own (backups and
- * exports carry the source and its verification status at copy time). Returns
- * the row now present in `db`, or null when neither database has it.
+ * cites or annotates it, with its provision checks, so the matter file is
+ * complete on its own (backups and exports carry the source and its
+ * verification status at copy time). Returns the row now present in `db`, or
+ * null when neither database has it.
  */
 export function ensureSourceInWorkspace(db: DB, sourceId: string, library?: DB) {
   const existing = db.select().from(s.sources).where(eq(s.sources.id, sourceId)).get();
   if (existing || !library || library === db) return existing ?? null;
-  const src = library.select().from(s.sources).where(eq(s.sources.id, sourceId)).get();
-  if (!src) return null;
-  const today = new Date().toISOString().slice(0, 10);
-  return db
-    .insert(s.sources)
-    .values({ ...src, origin: "library-snapshot", provenance: `Copied from the study library on ${today}; verification status at copy time: ${src.verificationStatus}. ${src.provenance}`.trim() })
-    .returning()
-    .get();
+  return copySourceSnapshot(db, library, sourceId);
 }
 
 type ObligationValues = z.output<typeof obligationInputSchema>;
 
 /**
- * The verification cap: an obligation cannot be more verified than the source
- * it rests on, and one with no library source cannot be VERIFIED at all. In a
- * matter, a study-library source is copied into the matter file first.
+ * The verification cap: an obligation's basis can be VERIFIED only when its
+ * source is VERIFIED and every provision it cites falls under a VERIFIED
+ * provision check on that source ("Art. 26(1)" under "Art. 26(1)" or
+ * "Art. 26"); otherwise it is stored UNVERIFIED. One with no library source
+ * cannot be VERIFIED at all. In a matter, a study-library source is copied into
+ * the matter file first. Returns the basis, which says why, naming any
+ * provision that is not verified.
  */
-function capBasisVerification(db: DB, v: ObligationValues, library?: DB) {
+function capBasisVerification(db: DB, v: ObligationValues, library?: DB): ProvisionBasis {
+  let basis: ProvisionBasis = { status: "UNVERIFIED", refs: [], reason: "No library source is linked." };
   if (v.sourceId) {
     const src = ensureSourceInWorkspace(db, v.sourceId, library);
     if (!src) throw new Error("Unknown source id.");
-    if (v.verificationStatus === "VERIFIED" && src.verificationStatus !== "VERIFIED") v.verificationStatus = "UNVERIFIED";
-  } else if (v.verificationStatus === "VERIFIED") {
-    v.verificationStatus = "UNVERIFIED";
+    basis = provisionBasis(db, src.id, v.provision);
   }
+  if (v.verificationStatus === "VERIFIED" && basis.status !== "VERIFIED") v.verificationStatus = "UNVERIFIED";
+  return basis;
+}
+
+/** The confirmation an obligation form shows: the stored basis, and why it is lower than requested. */
+export function obligationBasisMessage(row: { verificationStatus: string; requestedVerificationStatus: string; basis: ProvisionBasis }): string {
+  if (row.requestedVerificationStatus === row.verificationStatus) return `Obligation added (basis recorded as ${row.verificationStatus}).`;
+  return `Obligation added (basis recorded as ${row.verificationStatus}, not ${row.requestedVerificationStatus}: ${row.basis.reason})`;
 }
 
 export function addObligation(db: DB, systemId: number, input: z.input<typeof obligationInputSchema>, opts: { library?: DB } = {}) {
   const v = obligationInputSchema.parse(input);
   if (!getSystem(db, systemId)) throw new Error("Unknown system.");
+  const requestedVerificationStatus = v.verificationStatus;
   return inTransaction(db, (tx) => {
-    capBasisVerification(tx, v, opts.library);
+    const basis = capBasisVerification(tx, v, opts.library);
     const row = tx.insert(s.obligations).values({ ...v, systemId }).returning().get();
     recordAudit(tx, "obligation", row.id, "create", null, row);
-    return row;
+    return { ...row, basis, requestedVerificationStatus };
   });
 }
 
@@ -644,7 +655,9 @@ export function gapAnalysis(obligations: ObligationRow[], controls: ControlRow[]
       gaps.push({ kind: "control_ineffective", severity: "high", message: `A control was recorded as ineffective for: ${label}`, obligationId: o.id });
     if (o.openQuestion.trim()) gaps.push({ kind: "open_question", severity: "medium", message: `Unresolved legal or factual question (${o.provision}): ${o.openQuestion}`, obligationId: o.id });
     if (o.implementationStatus === "unclear") gaps.push({ kind: "status_unclear", severity: "medium", message: `Implementation status unclear for: ${label}`, obligationId: o.id });
-    if (o.verificationStatus !== "VERIFIED") gaps.push({ kind: "source_unverified", severity: "low", message: `The legal basis has not been verified for: ${label}`, obligationId: o.id });
+    // Callers pass obligations through withEffectiveBasis, so this is the basis as it stands today, not as first recorded.
+    if (o.verificationStatus === "REQUIRES_UPDATE") gaps.push({ kind: "basis_requires_update", severity: "medium", message: `The legal basis is marked as requiring update (it may be amended or superseded) for: ${label}`, obligationId: o.id });
+    else if (o.verificationStatus !== "VERIFIED") gaps.push({ kind: "source_unverified", severity: "low", message: `The legal basis has not been verified for: ${label}`, obligationId: o.id });
     if (!o.controlOwner.trim()) gaps.push({ kind: "no_owner", severity: "medium", message: `No control owner recorded for: ${label}`, obligationId: o.id });
   }
   for (const c of controls) {

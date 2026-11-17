@@ -1,0 +1,293 @@
+/**
+ * Provision references: parsing, canonical form and coverage.
+ *
+ * A verification can cover a whole source record or named provisions of it.
+ * To decide whether an obligation's cited provision ("Art. 26(1)-(2)",
+ * "GDPR Art. 22(1)-(3); CJEU C-634/21", "Art. 6(2) and Annex III point 5(b)")
+ * rests on verified text, the citation is split into atomic references in a
+ * canonical form ("Art. 26(1)", "Art. 26(2)", ...) and every one of them must
+ * fall under a provision check recorded on the source.
+ *
+ * "Falls under" is a prefix match on whole components: "Art. 26(1)(a)" falls
+ * under "Art. 26(1)" and "Art. 26", never under "Art. 2"; "Annex III point
+ * 5(b)" falls under "Annex III", never under "Annex I".
+ *
+ * The parser errs towards strictness. When it cannot expand a range it keeps
+ * the less specific parent reference, which a narrower check does not cover;
+ * an unknown token is never read as a provision it might not be. Instrument
+ * names ("GDPR", "Reg. (EU) 2026/1744", "CJEU C-634/21") are not provision
+ * references and are skipped. Text with no recognisable reference at all is
+ * compared as a whole, and only an identical check covers it.
+ */
+import { lowerStatus, VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
+
+export type ParsedProvisions = {
+  /** Canonical atomic references, in citation order, without duplicates. */
+  refs: string[];
+  /** False when no provision reference was recognised and `refs` holds the whole text. */
+  structured: boolean;
+};
+
+const MAX_REFS = 200;
+const MAX_RANGE = 60;
+
+// Head words and their canonical form. Order matters only for readability; each pattern is anchored.
+const HEADS: [RegExp, string][] = [
+  [/(?:articles?|arts?)\b\.?/iy, "Art."],
+  [/annex(?:es)?\b/iy, "Annex"],
+  [/(?:sections?|secs?)\b\.?|§§?/iy, "Sec."],
+  [/recitals?\b/iy, "Recital"],
+  [/chapters?\b/iy, "Chapter"],
+  [/titles?\b/iy, "Title"],
+  [/parts?\b/iy, "Part"],
+  [/schedules?\b/iy, "Schedule"],
+];
+
+/** Head kinds whose number may be a Roman numeral (Annex III, Chapter IV). */
+const ROMAN_HEADS = new Set(["Annex", "Chapter", "Title", "Part", "Schedule"]);
+
+/** A head directly followed by one of these kinds (no punctuation between) is a container of it: "Part 1 §3", "Chapter III Section 2". */
+const NESTS: Record<string, string[]> = {
+  Part: ["Sec.", "Chapter", "Art."],
+  Title: ["Chapter", "Sec.", "Part", "Art."],
+  Chapter: ["Sec.", "Art."],
+};
+
+const NUM = /([0-9]+(?:\.[0-9]+)*[a-z]{0,2})(?![A-Za-z0-9/])/y;
+const ROMAN_NUM = /([IVXLC]+)(?![A-Za-z0-9/])/y;
+const GROUP = / ?\(\s*([0-9]+[a-z]{0,2}|[a-z]{1,5})\s*\)/y;
+const GROUP_RANGE = /\s*-\s*\(\s*([0-9]+[a-z]{0,2}|[a-z]{1,5})\s*\)/y;
+const GROUP_SIBLING = /\s*(?:,|and|or|&)\s*\(\s*([0-9]+[a-z]{0,2}|[a-z]{1,5})\s*\)/y;
+const NESTED_POINT = /\s+points?\s+([0-9]+[a-z]{0,2}|\(\s*[0-9a-z]{1,5}\s*\))/iy;
+const NESTED_PARAGRAPH = /\s+(?:sub-?)?(?:paragraphs?|paras?\.?)\s*([0-9]+[a-z]{0,2})(?![A-Za-z0-9])/iy;
+const HEAD_RANGE = /\s*(?:-|to)\s*([0-9]+)(?![A-Za-z0-9/(])/iy;
+const CONTINUATION = /\s*(?:,|;|and|&)\s*(?=[0-9])/iy;
+
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"];
+
+function at(re: RegExp, s: string, i: number): RegExpExecArray | null {
+  re.lastIndex = i;
+  return re.exec(s);
+}
+
+/** Expands "(1)-(3)", "(a)-(c)", "(ba)-(bb)" and "(i)-(iii)"; null when the range cannot be expanded safely. */
+export function expandRange(a: string, b: string): string[] | null {
+  if (/^\d+$/.test(a) && /^\d+$/.test(b)) {
+    const x = Number(a);
+    const y = Number(b);
+    if (y < x || y - x > MAX_RANGE) return null;
+    return Array.from({ length: y - x + 1 }, (_, k) => String(x + k));
+  }
+  // "(i)-(iii)" and "(i)-(v)" are Roman; "(a)-(c)" and "(h)-(j)" are letters.
+  const ra = ROMAN.indexOf(a);
+  const rb = ROMAN.indexOf(b);
+  if (ra >= 0 && rb > ra) return ROMAN.slice(ra, rb + 1);
+  if (/^[a-z]$/.test(a) && /^[a-z]$/.test(b) && b >= a) {
+    return Array.from({ length: b.charCodeAt(0) - a.charCodeAt(0) + 1 }, (_, k) => String.fromCharCode(a.charCodeAt(0) + k));
+  }
+  if (/^[a-z]{2}$/.test(a) && /^[a-z]{2}$/.test(b) && a[0] === b[0] && b[1] >= a[1]) {
+    return Array.from({ length: b.charCodeAt(1) - a.charCodeAt(1) + 1 }, (_, k) => a[0] + String.fromCharCode(a.charCodeAt(1) + k));
+  }
+  return null;
+}
+
+function matchHead(s: string, i: number): { kind: string; end: number } | null {
+  if (i > 0 && /[A-Za-z0-9§]/.test(s[i - 1])) return null;
+  for (const [re, kind] of HEADS) {
+    const m = at(re, s, i);
+    if (m) return { kind, end: i + m[0].length };
+  }
+  return null;
+}
+
+function matchNumber(s: string, i: number, kind: string): { num: string; end: number } | null {
+  let j = i;
+  while (s[j] === " ") j++;
+  const m = at(NUM, s, j) ?? (ROMAN_HEADS.has(kind) ? at(ROMAN_NUM, s, j) : null);
+  return m ? { num: m[1], end: j + m[0].length } : null;
+}
+
+/**
+ * Reads one reference chain starting after a head and its number: groups
+ * "(1)(a)", a range at the last level "(1)-(3)", siblings "(1), (2)", and the
+ * nested words "point 5" and "paragraph 2".
+ */
+function readChain(s: string, start: number, base: string): { refs: string[]; end: number } {
+  let i = start;
+  let prefix = base;
+  let level: { parent: string; values: string[] } | null = null;
+  for (;;) {
+    const g = at(GROUP, s, i);
+    if (g) {
+      if (level && level.values.length !== 1) break; // cannot nest under a list or a collapsed range
+      const parent: string = level ? `${level.parent}(${level.values[0]})` : prefix;
+      level = { parent, values: [g[1]] };
+      i += g[0].length;
+      const r = at(GROUP_RANGE, s, i);
+      if (r) {
+        i += r[0].length;
+        const exp = expandRange(g[1], r[1]);
+        if (!exp) {
+          level.values = []; // keep only the parent: stricter, never wider
+          break;
+        }
+        level.values = exp;
+      }
+      for (let sib = at(GROUP_SIBLING, s, i); sib; sib = at(GROUP_SIBLING, s, i)) {
+        i += sib[0].length;
+        const sr = at(GROUP_RANGE, s, i);
+        if (sr) {
+          i += sr[0].length;
+          const exp = expandRange(sib[1], sr[1]);
+          if (!exp) {
+            level.values = [];
+            break;
+          }
+          level.values.push(...exp);
+        } else level.values.push(sib[1]);
+      }
+      if (!level.values.length) break;
+      continue;
+    }
+    if (!level || level.values.length === 1) {
+      const current: string = level ? `${level.parent}(${level.values[0]})` : prefix;
+      const para = at(NESTED_PARAGRAPH, s, i);
+      if (para) {
+        level = { parent: current, values: [para[1]] };
+        i += para[0].length;
+        continue;
+      }
+      const pt = at(NESTED_POINT, s, i);
+      if (pt) {
+        const v = pt[1].replace(/[()\s]/g, "");
+        prefix = /^\(/.test(pt[1]) ? `${current}(${v})` : `${current} point ${v}`;
+        level = null;
+        i += pt[0].length;
+        continue;
+      }
+    }
+    break;
+  }
+  const refs = level ? (level.values.length ? level.values.map((v) => `${level!.parent}(${v})`) : [level.parent]) : [prefix];
+  return { refs, end: i };
+}
+
+/** Collapses whitespace and normalises dashes; the input to every comparison. */
+export function normaliseCitation(text: string): string {
+  return text.replace(/[‐-―−]/g, "-").replace(/\s+/g, " ").trim();
+}
+
+/** Splits a cited provision into canonical atomic references. */
+export function parseProvisions(text: string): ParsedProvisions {
+  const s = normaliseCitation(text);
+  const refs: string[] = [];
+  let i = 0;
+  while (i < s.length && refs.length < MAX_REFS) {
+    const head = matchHead(s, i);
+    if (!head) {
+      i++;
+      continue;
+    }
+    let kind = head.kind;
+    let n = matchNumber(s, head.end, kind);
+    if (!n) {
+      i = head.end;
+      continue;
+    }
+    let base = `${kind} ${n.num}`;
+    let j = n.end;
+    // A container followed directly by its child kind: "Part 1 §3", "Chapter III Section 2".
+    for (let child = matchHead(s, j + (s[j] === " " ? 1 : 0)); child && (NESTS[kind] ?? []).includes(child.kind); child = matchHead(s, j + (s[j] === " " ? 1 : 0))) {
+      const cn = matchNumber(s, child.end, child.kind);
+      if (!cn) break;
+      base = `${base} ${child.kind} ${cn.num}`;
+      kind = child.kind;
+      j = cn.end;
+    }
+    // "Arts. 13-15", "Articles 13 to 15": a range of whole heads.
+    const hr = /^\d+$/.test(n.num) ? at(HEAD_RANGE, s, j) : null;
+    if (hr && base === `${kind} ${n.num}`) {
+      const exp = expandRange(n.num, hr[1]);
+      if (exp) {
+        refs.push(...exp.map((x) => `${kind} ${x}`));
+        i = j + hr[0].length;
+        continue;
+      }
+    }
+    let chain = readChain(s, j, base);
+    refs.push(...chain.refs);
+    i = chain.end;
+    // "Art. 3(3), 3(11)", "Arts. 22 and 99": bare numbers continue the same head kind.
+    for (let c = at(CONTINUATION, s, i); c && refs.length < MAX_REFS; c = at(CONTINUATION, s, i)) {
+      n = matchNumber(s, i + c[0].length, kind);
+      if (!n) break;
+      chain = readChain(s, n.end, `${kind} ${n.num}`);
+      refs.push(...chain.refs);
+      i = chain.end;
+    }
+  }
+  const unique = [...new Set(refs)].slice(0, MAX_REFS);
+  if (unique.length) return { refs: unique, structured: true };
+  return { refs: s ? [s] : [], structured: false };
+}
+
+/**
+ * True when a check recorded for `checked` covers the cited reference: the
+ * same provision, or one of its parts. Both arguments are canonical refs.
+ */
+export function covers(checked: string, cited: string, structured = true): boolean {
+  const v = checked.toLowerCase();
+  const c = cited.toLowerCase();
+  if (c === v) return true;
+  if (!structured || !c.startsWith(v)) return false;
+  const next = c[v.length];
+  return next === "(" || next === " ";
+}
+
+export type ProvisionCheck = { provision: string; status: string };
+export type RefBasis = { ref: string; status: VerificationStatus; checkedAs: string | null };
+export type ProvisionBasis = {
+  status: VerificationStatus;
+  refs: RefBasis[];
+  /** One sentence naming what keeps the basis below VERIFIED, or confirming it. */
+  reason: string;
+};
+
+const asStatus = (v: string): VerificationStatus => (v === "VERIFIED" || v === "REQUIRES_UPDATE" ? v : "UNVERIFIED");
+const SOURCE_PHRASE: Record<VerificationStatus, string> = { VERIFIED: "verified", UNVERIFIED: "not verified", REQUIRES_UPDATE: "marked as requiring update" };
+
+/**
+ * The verification status a cited provision can claim on a source: the
+ * source's own status when it is not VERIFIED; otherwise the lowest status
+ * among the cited references, each taken from the most specific check that
+ * covers it and lowered by any weaker check on one of its parts. A reference
+ * no check covers is UNVERIFIED.
+ */
+export function deriveProvisionBasis(source: { verificationStatus: string } | null, checks: ProvisionCheck[], cited: string): ProvisionBasis {
+  if (!source) return { status: "UNVERIFIED", refs: [], reason: "No library source is linked." };
+  const sourceStatus = asStatus(source.verificationStatus);
+  const parsed = parseProvisions(cited);
+  if (sourceStatus !== "VERIFIED") {
+    return {
+      status: sourceStatus,
+      refs: parsed.refs.map((ref) => ({ ref, status: sourceStatus, checkedAs: null })),
+      reason: `The source itself is ${SOURCE_PHRASE[sourceStatus]}.`,
+    };
+  }
+  if (!parsed.refs.length) return { status: "UNVERIFIED", refs: [], reason: "No provision is cited." };
+  const refs: RefBasis[] = parsed.refs.map((ref) => {
+    const ancestors = checks.filter((k) => covers(k.provision, ref, parsed.structured)).sort((a, b) => b.provision.length - a.provision.length);
+    if (!ancestors.length) return { ref, status: "UNVERIFIED", checkedAs: null };
+    let status = asStatus(ancestors[0].status);
+    if (parsed.structured) for (const k of checks) if (covers(ref, k.provision)) status = lowerStatus(status, asStatus(k.status));
+    return { ref, status, checkedAs: ancestors[0].provision };
+  });
+  const status = refs.reduce<VerificationStatus>((acc, r) => lowerStatus(acc, r.status), "VERIFIED");
+  const unchecked = refs.filter((r) => r.status === "UNVERIFIED" && !r.checkedAs).map((r) => r.ref);
+  const weak = refs.filter((r) => r.status !== "VERIFIED" && r.checkedAs).map((r) => `${r.ref} (${VERIFICATION_LABELS[r.status].toLowerCase()})`);
+  const parts: string[] = [];
+  if (unchecked.length) parts.push(`${unchecked.join(", ")} ${unchecked.length === 1 ? "is" : "are"} not recorded as verified on this source`);
+  if (weak.length) parts.push(`recorded check${weak.length === 1 ? "" : "s"}: ${weak.join(", ")}`);
+  const reason = status === "VERIFIED" ? `Every cited provision (${refs.map((r) => r.ref).join(", ")}) is recorded as verified.` : `${parts.join("; ")}.`.replace(/^./, (ch) => ch.toUpperCase());
+  return { status, refs, reason };
+}

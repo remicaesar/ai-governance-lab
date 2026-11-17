@@ -20,6 +20,31 @@ export const VERIFICATION_DEFINITIONS: Record<VerificationStatus, string> = {
     "Evidence indicates that a previously reviewed source may be superseded, amended or outdated.",
 };
 
+/** Lower rank = weaker basis. An obligation's basis is the lowest status among the things it rests on. */
+export const VERIFICATION_RANK: Record<VerificationStatus, number> = { REQUIRES_UPDATE: 0, UNVERIFIED: 1, VERIFIED: 2 };
+
+export function lowerStatus(a: VerificationStatus, b: VerificationStatus): VerificationStatus {
+  return VERIFICATION_RANK[a] <= VERIFICATION_RANK[b] ? a : b;
+}
+
+export function asVerificationStatus(v: string): VerificationStatus {
+  return (VERIFICATION_STATUSES as readonly string[]).includes(v) ? (v as VerificationStatus) : "UNVERIFIED";
+}
+
+/** How a verification was performed. "migrated" marks a decision recorded before verification history was kept. */
+export const VERIFICATION_METHODS = ["manual", "agent", "build-session", "migrated"] as const;
+export type VerificationMethod = (typeof VERIFICATION_METHODS)[number];
+export const VERIFICATION_METHOD_LABELS: Record<VerificationMethod, string> = {
+  manual: "Manual check by a named person",
+  agent: "Agent check (counsel to re-check)",
+  "build-session": "Build-session machine check",
+  migrated: "Recorded before verification history was kept",
+};
+
+/** Whether a verification covers the whole source record or only the provisions it lists. */
+export const VERIFICATION_SCOPES = ["source", "provisions"] as const;
+export type VerificationScope = (typeof VERIFICATION_SCOPES)[number];
+
 export const SOURCE_TYPES = [
   "binding_legislation",
   "implementing_delegated_measure",
@@ -32,6 +57,9 @@ export const SOURCE_TYPES = [
   "commentary",
   "internal_research",
   "official_index",
+  "private_rulebook",
+  "uniform_model_law",
+  "consolidated_text",
 ] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
@@ -47,6 +75,9 @@ export const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
   commentary: "Commentary",
   internal_research: "Internal research",
   official_index: "Official source index",
+  private_rulebook: "Private rulebook (exchange, scheme or industry rules)",
+  uniform_model_law: "Uniform or model law",
+  consolidated_text: "Consolidated text",
 };
 
 export const JURISDICTIONS = ["EU", "UK", "US", "TR", "INTL", "COE", "OTHER"] as const;
@@ -60,6 +91,26 @@ export const JURISDICTION_LABELS: Record<Jurisdiction, string> = {
   COE: "Council of Europe",
   OTHER: "Other",
 };
+
+/**
+ * A sub-jurisdiction is a state, region or member state inside a jurisdiction,
+ * written as the jurisdiction code, a hyphen and a local code (ISO 3166-2
+ * style), e.g. "US-CO" for Colorado. Up to two local segments are allowed
+ * ("US-NY-NYC"). It must start with its record's jurisdiction code.
+ */
+export const SUB_JURISDICTION_RE = /^[A-Z]{2,5}(?:-[A-Z0-9]{1,5}){1,2}$/;
+export const SUB_JURISDICTION_LABELS: Record<string, string> = {
+  "US-CA": "California",
+  "US-CO": "Colorado",
+  "US-IL": "Illinois",
+  "US-NY": "New York",
+  "US-TX": "Texas",
+  "US-UT": "Utah",
+};
+
+export function subJurisdictionLabel(code: string): string {
+  return SUB_JURISDICTION_LABELS[code] ? `${SUB_JURISDICTION_LABELS[code]} (${code})` : code;
+}
 
 export const COMPETENCIES = [
   "LEGAL_ANALYSIS",

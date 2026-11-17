@@ -162,7 +162,7 @@ export async function addObligationAction(_prev: ActionResult | null, fd: FormDa
     // In a matter, a source picked from the study library is copied into the matter file.
     const row = c.addObligation(ws.db, systemId, fields(fd, OBLIGATION_FIELDS) as never, { library: getDb() });
     revalidatePath(`/compliance/systems/${systemId}`);
-    return { ok: true, message: `Obligation added (basis recorded as ${row.verificationStatus}).` };
+    return { ok: true, message: c.obligationBasisMessage(row) };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

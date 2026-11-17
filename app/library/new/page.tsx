@@ -21,6 +21,7 @@ export default function NewSourcePage() {
             {JURISDICTIONS.map((j) => <option key={j} value={j}>{JURISDICTION_LABELS[j]}</option>)}
           </select>
         </div>
+        <F name="subJurisdiction" label="Sub-jurisdiction (optional, e.g. US-CO)" />
         <div>
           <label className="label" htmlFor="sourceType">Source type</label>
           <select id="sourceType" name="sourceType" className="input">

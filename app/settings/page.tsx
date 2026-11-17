@@ -1,8 +1,9 @@
 import fs from "node:fs";
+import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
-import * as s from "@/lib/db/schema";
 import { getModelService } from "@/lib/services/llm";
+import { referenceDataStatus } from "@/lib/services/reference-data";
 import { VERIFICATION_DEFINITIONS, VERIFICATION_STATUSES, VERIFICATION_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { DataLocationNotice } from "@/components/layout/DataLocationNotice";
@@ -30,7 +31,7 @@ export default function SettingsPage() {
   const loc = resolveDataLocation();
   const file = loc.dbPath;
   const size = fs.existsSync(/* turbopackIgnore: true */ file) ? fs.statSync(/* turbopackIgnore: true */ file).size : 0;
-  const seed = db.select().from(s.meta).all();
+  const refData = referenceDataStatus(db);
   const migrations = db.all<{ id: number; hash: string; created_at: number }>(sql`select id, hash, created_at from __drizzle_migrations order by id`);
   const model = getModelService().status();
   return (
@@ -47,7 +48,11 @@ export default function SettingsPage() {
             <dt className="text-muted">Generated reports</dt><dd className="break-all font-mono text-xs">{displayPath(loc.reportsDir)}</dd>
             <dt className="text-muted">Size</dt><dd>{(size / 1024).toFixed(0)} KB</dd>
             <dt className="text-muted">Migrations applied</dt><dd>{migrations.length}</dd>
-            <dt className="text-muted">Reference seed</dt><dd>{seed.map((m) => `${m.key}=${m.value}`).join(", ") || "—"}</dd>
+            <dt className="text-muted">Reference data</dt>
+            <dd data-testid="reference-data-status">
+              version {refData.applied ?? "not applied"}{refData.upToDate ? " (current)" : ` (shipped: ${refData.current})`}
+              {refData.pending ? <> · <Link className="link" href="/library/updates">{refData.pending} update(s) awaiting your decision</Link></> : " · no update awaiting a decision"}
+            </dd>
           </dl>
           <h3 className="h3 mt-4 mb-1">Backup and export</h3>
           <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -71,7 +76,7 @@ export default function SettingsPage() {
         <ul className="space-y-1 text-sm">
           {VERIFICATION_STATUSES.map((v) => <li key={v}><VerificationBadge status={v} /> <strong>{VERIFICATION_LABELS[v]}:</strong> {VERIFICATION_DEFINITIONS[v]}</li>)}
         </ul>
-        <p className="mt-2 text-sm text-muted">A status is never set to VERIFIED automatically. Imports always arrive UNVERIFIED. Re-verification warnings come only from the recorded verification date and interval. Full policy: <code>docs/SOURCE_POLICY.md</code>.</p>
+        <p className="mt-2 text-sm text-muted">A status is never set to VERIFIED automatically. Imports always arrive UNVERIFIED. Verification is recorded per record and per provision, and every decision is kept in the record&apos;s history; an obligation&apos;s basis is VERIFIED only when every provision it cites is. Re-verification warnings come only from the recorded verification date and interval. Full policy: <code>docs/SOURCE_POLICY.md</code>.</p>
       </Section>
       <Section title="Claude for Legal plugins" id="plugins">
         <table className="table">

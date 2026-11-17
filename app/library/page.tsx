@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { allSubjects, listSources, stalenessWarnings } from "@/lib/services/library";
-import { JURISDICTIONS, JURISDICTION_LABELS, SOURCE_TYPES, SOURCE_TYPE_LABELS, VERIFICATION_STATUSES, VERIFICATION_LABELS, type SourceType } from "@/lib/models/taxonomy";
+import { allSubJurisdictions, allSubjects, listSources, stalenessWarnings } from "@/lib/services/library";
+import { pendingReferenceUpdates } from "@/lib/services/reference-data";
+import { JURISDICTIONS, JURISDICTION_LABELS, SOURCE_TYPES, SOURCE_TYPE_LABELS, VERIFICATION_STATUSES, VERIFICATION_LABELS, subJurisdictionLabel, type SourceType } from "@/lib/models/taxonomy";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
@@ -13,10 +14,12 @@ export const metadata = { title: "Library" };
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const db = getDb();
-  const filter = { q: sp.q?.slice(0, 200), type: sp.type, jurisdiction: sp.jurisdiction, status: sp.status, subject: sp.subject };
+  const filter = { q: sp.q?.slice(0, 200), type: sp.type, jurisdiction: sp.jurisdiction, subJurisdiction: sp.sub, status: sp.status, subject: sp.subject };
   const rows = listSources(db, filter);
   const subjects = allSubjects(db);
+  const subJurisdictions = allSubJurisdictions(db);
   const counts = Object.fromEntries(VERIFICATION_STATUSES.map((s) => [s, listSources(db, { status: s }).length]));
+  const pending = pendingReferenceUpdates(db);
   return (
     <div>
       <PageHeader
@@ -40,7 +43,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      <form className="mb-4 grid gap-2 md:grid-cols-6" role="search" aria-label="Filter sources">
+      {pending.length ? (
+        <p className="notice-warn mb-4" role="status" data-testid="pending-reference-updates">
+          {pending.length} newer reference version{pending.length === 1 ? "" : "s"} of records you edited locally {pending.length === 1 ? "is" : "are"} waiting for your decision.{" "}
+          <Link href="/library/updates" className="link">Review reference updates</Link>
+        </p>
+      ) : null}
+      <form className="mb-4 grid gap-2 md:grid-cols-7" role="search" aria-label="Filter sources">
         <input name="q" defaultValue={sp.q} className="input md:col-span-2" placeholder="Search title, authority, notes…" aria-label="Search" />
         <select name="type" defaultValue={sp.type ?? ""} className="input" aria-label="Source type">
           <option value="">All types</option>
@@ -55,6 +64,14 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           {JURISDICTIONS.map((j) => (
             <option key={j} value={j}>
               {JURISDICTION_LABELS[j]}
+            </option>
+          ))}
+        </select>
+        <select name="sub" defaultValue={sp.sub ?? ""} className="input" aria-label="Sub-jurisdiction">
+          <option value="">Any state or region</option>
+          {subJurisdictions.map((j) => (
+            <option key={j} value={j}>
+              {subJurisdictionLabel(j)}
             </option>
           ))}
         </select>
@@ -104,7 +121,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                     <div className="text-xs text-muted">{r.authority}</div>
                     {warnings.length ? <div className="text-xs text-bad">⚠ {warnings[0].message}</div> : null}
                   </td>
-                  <td>{r.jurisdiction}</td>
+                  <td>
+                    {r.jurisdiction}
+                    {r.subJurisdiction ? <div className="text-xs text-muted">{subJurisdictionLabel(r.subJurisdiction)}</div> : null}
+                  </td>
                   <td className="text-xs">{SOURCE_TYPE_LABELS[r.sourceType as SourceType] ?? r.sourceType}</td>
                   <td className="whitespace-nowrap text-xs">{r.publicationDate ?? "—"}</td>
                   <td>

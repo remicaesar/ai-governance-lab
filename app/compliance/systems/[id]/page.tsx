@@ -4,7 +4,7 @@ import { getDb, type DB } from "@/lib/db";
 import { pageWorkspace, wsHref, type Workspace } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
 import { auditMarkdown } from "@/lib/services/reports";
-import { listSources, getSourcesByIds } from "@/lib/services/library";
+import { listSources, getSourcesByIds, snapshotDrift } from "@/lib/services/library";
 import { GROUP_LABELS, INDICATION_LABELS, QUESTIONS, isRelevant, naReasonKey, type Finding } from "@/lib/assessment/classification";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -45,10 +45,12 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const href = (h: string) => wsHref(h, ws.key);
   const W = <input type="hidden" name="ws" value={ws.key} />;
   const org = c.getOrganization(db, system.organizationId)!;
-  const obligations = c.listObligations(db, system.id);
+  const obligations = c.withEffectiveBasis(db, c.listObligations(db, system.id));
   const controls = c.listControls(db, system.id);
   const gaps = c.gapAnalysis(obligations, controls);
-  const sources = getSourcesByIds(db, obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x)));
+  const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
+  const sources = getSourcesByIds(db, citedIds);
+  const drift = ws.kind === "matter" ? snapshotDrift(db, getDb(), citedIds) : [];
   const srcOptions = tab === "obligations" ? sourceOptions(db) : [];
 
   return (
@@ -111,7 +113,19 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
 
       {tab === "obligations" ? (
         <Section title="Obligations matrix">
-          <p className="notice mb-4">Draft legal analysis. &quot;Basis&quot; shows whether the cited provision was checked against an authoritative copy — not whether the obligation applies. Applicability rationales are interpretations requiring legal review.</p>
+          <p className="notice mb-4">Draft legal analysis. &quot;Basis&quot; shows whether the cited provision was checked against an authoritative copy — not whether the obligation applies. It is the lower of the status recorded on the obligation and what the source&apos;s provision checks support today. Applicability rationales are interpretations requiring legal review.</p>
+          {drift.length ? (
+            <div className="notice-warn mb-4" role="alert" data-testid="snapshot-drift">
+              <p>This matter&apos;s copy of {drift.length === 1 ? "a cited source differs" : `${drift.length} cited sources differ`} from the study library. Bases here follow the matter&apos;s copy until you refresh it.</p>
+              <ul className="mt-1 list-disc pl-5 text-sm">
+                {drift.map((d) => (
+                  <li key={d.sourceId}>
+                    <Link className="link" href={href(`/library/${d.sourceId}`)}>{d.title.slice(0, 80)}</Link> — {d.changes.length} difference(s); review and refresh on the source page.
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="overflow-x-auto">
             <table className="table" data-testid="obligations-table">
               <thead>
@@ -130,7 +144,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
                 {obligations.map((o) => (
                   <tr key={o.id}>
                     <td className="min-w-32">
-                      {o.sourceId ? <Link className="link" href={`/library/${o.sourceId}`}>{o.provision}</Link> : o.provision}
+                      {o.sourceId ? <Link className="link" href={href(`/library/${o.sourceId}`)}>{o.provision}</Link> : o.provision}
                       <div className="text-xs text-muted">{o.sourceId ? sources.get(o.sourceId)?.title.slice(0, 50) : "no source linked"}</div>
                     </td>
                     <td className="min-w-64">{o.obligation}</td>
@@ -156,7 +170,11 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
                       </ActionForm>
                     </td>
                     <td className="text-xs whitespace-nowrap">{o.deadline ?? "—"}</td>
-                    <td><VerificationBadge status={o.verificationStatus} /></td>
+                    <td className="min-w-32" data-testid={`basis-${o.id}`}>
+                      <VerificationBadge status={o.verificationStatus} />
+                      {o.verificationStatus !== o.recordedVerificationStatus ? <div className="mt-1 text-xs text-muted">recorded as {o.recordedVerificationStatus}</div> : null}
+                      {o.verificationStatus !== "VERIFIED" ? <div className="mt-1 text-xs text-muted">{o.basis.reason}</div> : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -193,7 +211,8 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             <input name="deadline" className="input" placeholder="Deadline YYYY-MM-DD" aria-label="Deadline" />
             <select name="verificationStatus" className="input" aria-label="Basis verification">
               <option value="UNVERIFIED">Basis unverified</option>
-              <option value="VERIFIED">Basis verified (only kept if the source is VERIFIED)</option>
+              <option value="VERIFIED">Basis verified (kept only if the cited provision is verified on the source)</option>
+              <option value="REQUIRES_UPDATE">Basis requires update (may be amended or superseded)</option>
             </select>
             <textarea name="openQuestion" className="input md:col-span-3" rows={2} placeholder="Unresolved legal or factual question" aria-label="Open question" />
             <div><SubmitButton>Add obligation</SubmitButton></div>

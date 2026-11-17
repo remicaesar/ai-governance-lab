@@ -14,10 +14,13 @@ import { auditDetails, auditForOrganization, auditForSystem, auditRecordLabel, t
 import * as c from "@/lib/services/compliance";
 import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
+import { provisionChecksBySource, type ProvisionCheckRow, type WithBasis } from "@/lib/services/provisions";
 import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block, type ReportDoc } from "./document";
 
 type IARow = NonNullable<ReturnType<typeof c.getImpactAssessment>>;
 type Classification = NonNullable<ReturnType<typeof c.latestClassification>>;
+/** An obligation with its basis as it stands on the preparation date (lib/services/provisions.ts). */
+export type ReportObligation = WithBasis<c.ObligationRow>;
 
 /** Report options. `changeLog` appends the optional "Change log" annex built from the audit trail. */
 export type ReportOptions = { changeLog?: boolean };
@@ -31,10 +34,12 @@ export type SystemReportData = {
   dependedOnBy: { name: string; nature: string }[];
   classification: Classification | null;
   impactAssessment: IARow | null;
-  obligations: c.ObligationRow[];
+  obligations: ReportObligation[];
   controls: c.ControlRow[];
   gaps: c.Gap[];
   sources: SourceRow[];
+  /** Provision checks recorded on each cited source, by source id. */
+  provisionChecks: Map<string, ProvisionCheckRow[]>;
   preparedOn: string;
   /** Audit rows for the optional Change log annex, or null when it was not requested. */
   changeLog: AuditRow[] | null;
@@ -44,7 +49,8 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
   const system = c.getSystem(db, systemId);
   if (!system) return null;
   const organization = c.getOrganization(db, system.organizationId)!;
-  const obligations = c.listObligations(db, systemId);
+  const obligations = c.withEffectiveBasis(db, c.listObligations(db, systemId));
+  const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
   const controls = c.listControls(db, systemId);
   const names = new Map(c.listSystems(db).map((x) => [x.id, x.name]));
   const allDeps = c.listSystems(db).flatMap((x) => c.listDependencies(db, x.id));
@@ -60,7 +66,8 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     obligations,
     controls,
     gaps: c.gapAnalysis(obligations, controls),
-    sources: [...getSourcesByIds(db, obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x))).values()],
+    sources: [...getSourcesByIds(db, citedIds).values()],
+    provisionChecks: provisionChecksBySource(db, citedIds),
     preparedOn,
     changeLog: opts.changeLog ? auditForSystem(db, systemId) : null,
   };
@@ -193,7 +200,8 @@ export function systemReportBody(d: SystemReportData): Block[] {
     B.push({
       t: "kv",
       rows: [
-        ["Legal source", src ? `${src.title} — ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
+        ["Legal source", src ? `${src.title} — source ${src.verificationStatus}${src.url ? ` <${src.url}>` : ""}` : o.sourceId ? `${o.sourceId} (not in this workspace's library)` : "no library source linked"],
+        ["Cited provision status", o.basis.refs.length ? o.basis.refs.map((r) => `${r.ref}: ${r.status}${r.checkedAs && r.checkedAs !== r.ref ? ` (checked as ${r.checkedAs})` : r.checkedAs ? "" : " (no provision check recorded)"}`).join("; ") : "none"],
         ["Provision", o.provision],
         ["Obligation", o.obligation],
         ["Actor", o.actor],
@@ -203,7 +211,7 @@ export function systemReportBody(d: SystemReportData): Block[] {
         ["Control owner", orNot(o.controlOwner)],
         ["Implementation status", o.implementationStatus],
         ["Deadline", orNot(o.deadline)],
-        ["Legal basis verification", o.verificationStatus],
+        ["Legal basis verification", o.verificationStatus === o.recordedVerificationStatus ? `${o.verificationStatus} — ${o.basis.reason}` : `${o.verificationStatus} (recorded as ${o.recordedVerificationStatus}) — ${o.basis.reason}`],
         ["Open question", o.openQuestion.trim() ? o.openQuestion : "none recorded"],
       ],
     });
@@ -252,12 +260,21 @@ export function systemReportBody(d: SystemReportData): Block[] {
   B.push({ t: "ul", items: legalReviewItems(d) });
 
   section("Sources");
-  B.push(d.sources.length ? { t: "ul", items: d.sources.map(sourceLine) } : { t: "p", text: "No library sources are linked to this system's obligations." });
+  B.push(d.sources.length ? { t: "ul", items: d.sources.map((src) => sourceLine(src, d.provisionChecks.get(src.id) ?? [])) } : { t: "p", text: "No library sources are linked to this system's obligations." });
   return B;
 }
 
-function sourceLine(src: SourceRow): string {
-  return `${src.title}${src.url ? ` <${src.url}>` : ""} — ${src.verificationStatus}${src.lastVerifiedDate ? `, checked ${src.lastVerifiedDate}` : ""} (library id ${src.id}${src.origin === "library-snapshot" ? ", copied from the study library" : ""})`;
+function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string {
+  const byStatus = (st: string) => checks.filter((k) => k.status === st).map((k) => k.provision);
+  const verified = byStatus("VERIFIED");
+  const outdated = byStatus("REQUIRES_UPDATE");
+  const unchecked = byStatus("UNVERIFIED");
+  const provisions = [
+    verified.length ? `provisions verified: ${verified.join(", ")}` : "no provision recorded as verified",
+    outdated.length ? `requiring update: ${outdated.join(", ")}` : "",
+    unchecked.length ? `recorded as not verified: ${unchecked.join(", ")}` : "",
+  ].filter(Boolean);
+  return `${src.title}${src.url ? ` <${src.url}>` : ""} — ${src.verificationStatus}${src.lastVerifiedDate ? `, checked ${src.lastVerifiedDate}` : ""}; ${provisions.join("; ")} (library id ${src.id}${src.origin === "library-snapshot" ? ", copied from the study library" : ""})`;
 }
 
 function legalReviewItems(d: SystemReportData): string[] {

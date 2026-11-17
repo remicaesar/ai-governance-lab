@@ -79,7 +79,9 @@ test("first user journey (steps 1–15)", async ({ page }) => {
   await expect(page.getByTestId("case-sources")).toContainText("Verified");
   await page.getByTestId("case-sources").getByRole("link", { name: /Case C-634\/21/ }).click();
   await expect(page.getByRole("heading", { name: "Verification record" })).toBeVisible();
-  await expect(page.getByText(/Operative part, case number/)).toBeVisible();
+  // The note appears in the verification record and again in its history entry.
+  await expect(page.getByText(/Operative part, case number/).first()).toBeVisible();
+  await expect(page.getByTestId("verification-history")).toContainText("Operative part, case number");
   await page.goBack();
 
   // 12. Mark the session complete.
@@ -123,7 +125,7 @@ test("the journey persists after an application restart", async ({ page }) => {
 });
 
 test("core routes respond without errors", async ({ page }) => {
-  const routes = ["/", "/dashboard", "/academy", "/academy/weeks/1", "/academy/weeks/8", "/academy/journal", "/library", "/library/eu-ai-act-2024-1689", "/library/new", "/compliance", "/compliance/case-study", "/compliance/wizard", "/compliance/systems/1", "/compliance/systems/1?tab=classification", "/compliance/systems/1?tab=impact", "/compliance/systems/1?tab=obligations", "/compliance/systems/1?tab=controls", "/compliance/systems/1?tab=gaps", "/compliance/systems/1?tab=report", "/compliance/systems/new", "/matters", "/matters/new", "/policy", "/policy/matrix", "/policy/timeline", "/research", "/progress", "/artifacts", "/tools/ai-act-explorer", "/tools/ai-act-explorer?art=27", "/portfolio", "/settings"];
+  const routes = ["/", "/dashboard", "/academy", "/academy/weeks/1", "/academy/weeks/8", "/academy/journal", "/library", "/library?sub=US-CO", "/library/eu-ai-act-2024-1689", "/library/new", "/library/updates", "/compliance", "/compliance/case-study", "/compliance/wizard", "/compliance/systems/1", "/compliance/systems/1?tab=classification", "/compliance/systems/1?tab=impact", "/compliance/systems/1?tab=obligations", "/compliance/systems/1?tab=controls", "/compliance/systems/1?tab=gaps", "/compliance/systems/1?tab=report", "/compliance/systems/new", "/matters", "/matters/new", "/policy", "/policy/matrix", "/policy/timeline", "/research", "/progress", "/artifacts", "/tools/ai-act-explorer", "/tools/ai-act-explorer?art=27", "/portfolio", "/settings"];
   for (const r of routes) {
     const res = await page.goto(r);
     expect(res?.status(), r).toBe(200);
@@ -144,7 +146,7 @@ test("wizard screening saves and shows an indication, not a classification", asy
 
 test("pages fit a 390px phone viewport without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/dashboard", "/academy/lessons/w1-l2-failure-modes", "/compliance/case-study", "/library/eu-ai-act-2024-1689", "/research", "/settings", "/matters", "/matters/new", "/compliance", "/compliance/systems/1?tab=inventory"]) {
+  for (const r of ["/dashboard", "/academy/lessons/w1-l2-failure-modes", "/compliance/case-study", "/library/eu-ai-act-2024-1689", "/library/updates", "/research", "/settings", "/matters", "/matters/new", "/compliance", "/compliance/systems/1?tab=inventory"]) {
     await page.goto(r);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, r).toBeLessThanOrEqual(0);

@@ -6,6 +6,8 @@ import comparison from "@/data/jurisdictions/comparison.json";
 import developments from "@/data/seed/developments.json";
 import caseFile from "@/data/case-studies/fintech-credit-scoring/case.json";
 import structure from "@/data/frameworks/eu-ai-act-structure.json";
+import { loadReferenceSeed, seedProvisionChecks } from "@/lib/services/reference-data";
+import { parseProvisions } from "@/lib/sources/provisions";
 
 const sourceIds = new Set(sourcesFile.sources.map((s) => s.id));
 
@@ -49,6 +51,25 @@ describe("curriculum content integrity", () => {
     for (const s of sourcesFile.sources) {
       if (s.verificationStatus === "VERIFIED") expect(s.verificationNotes.length, s.id).toBeGreaterThan(40);
       if (s.verificationStatus === "UNVERIFIED") expect(s.verificationNotes, s.id).toMatch(/fail|block|not|403|404|406|202/i);
+    }
+  });
+
+  it("the reference seed validates, and every declared provision check names a provision and sits on a reviewed record", () => {
+    const seed = loadReferenceSeed();
+    expect(seed.sources.length).toBe(sourcesFile.sources.length);
+    for (const rec of seed.sources) {
+      const checks = seedProvisionChecks(rec, seed.run);
+      expect(checks.length, rec.id).toBeGreaterThanOrEqual(rec.verifiedProvisions.length ? 1 : 0);
+      for (const entry of rec.verifiedProvisions) {
+        const text = typeof entry === "string" ? entry : entry.provision;
+        expect(parseProvisions(text).structured, `${rec.id}: ${text}`).toBe(true);
+      }
+      // A provision can only be recorded as verified on a record that was itself reviewed, and with a note saying what was checked.
+      if (checks.some((c) => c.status === "VERIFIED")) {
+        expect(rec.verificationStatus, rec.id).not.toBe("UNVERIFIED");
+        expect(rec.verificationNotes.length, rec.id).toBeGreaterThan(40);
+      }
+      if (rec.subJurisdiction) expect(rec.subJurisdiction.startsWith(`${rec.jurisdiction}-`), rec.id).toBe(true);
     }
   });
 
