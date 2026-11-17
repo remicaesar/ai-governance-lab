@@ -288,6 +288,7 @@ function FindingList({ items, empty }: { items: Finding[]; empty: string }) {
       {items.map((f, i) => (
         <li key={i}>
           {f.text} <span className="text-xs text-muted">({f.ref})</span>
+          {f.caveat ? <div className="text-xs text-warn">{f.caveat}</div> : null}
         </li>
       ))}
     </ul>

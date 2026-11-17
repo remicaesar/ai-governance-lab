@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { eq } from "drizzle-orm";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as s from "@/lib/db/schema";
@@ -185,8 +186,11 @@ describe("discovery run", () => {
 
   it("an open newer-version candidate flags its library record until it is decided", async () => {
     const db = seeded();
+    // As in a database seeded before the consolidated version was added to the library.
+    db.delete(s.sources).where(eq(s.sources.id, "eu-ai-act-consolidated")).run();
     const { watched, knownCelex } = celexWatchList(db);
     expect(watched.map((w) => w.celex)).toContain("32024R1689");
+    expect(knownCelex.has("02024R1689-20260727")).toBe(false);
     const http = fakeHttp({ [cellarUrl(watched.map((w) => w.celex), "2024-01-01")]: json("cellar-sparql-since-2024-01-01.json") });
     await discover(db, { http, adapters: ["eu-cellar"], since: "2024-01-01", now: at("2026-11-17T09:00:00Z") });
     const newer = listCandidates(db, { status: "open" }).filter((c) => c.relatedSourceId === "eu-ai-act-2024-1689");

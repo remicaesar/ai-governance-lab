@@ -123,8 +123,21 @@ export type VerificationUpdateInput = z.input<typeof verificationUpdateSchema>;
 /** A provision check declared in the seed: a reference string (VERIFIED) or an object with its own status and note. */
 const seedProvisionSchema = z.union([
   z.string().min(1).max(300),
-  z.object({ provision: z.string().min(1).max(300), status: z.enum(VERIFICATION_STATUSES).default("VERIFIED"), note: text(2000).default("") }),
+  z.object({
+    provision: z.string().min(1).max(300),
+    status: z.enum(VERIFICATION_STATUSES).default("VERIFIED"),
+    note: text(2000).default(""),
+    /** Who checked this provision and when, when not the record's (or the run's) verifier and date. */
+    verifiedBy: text(300).optional(),
+    date: partialDate.optional(),
+  }),
 ]);
+
+/**
+ * Who verified a seed record, when and how, when that is not the file's
+ * verificationRun (for example a later agent check of a few records).
+ */
+export const seedVerificationSchema = z.object({ verifier: requiredText(300), date: partialDate, method: z.enum(VERIFICATION_METHODS) });
 
 /**
  * A reference-data source record in data/seed/sources.json. `rev` increases
@@ -136,6 +149,8 @@ export const seedSourceRecordSchema = z
     ...sourceRecordFields,
     rev: z.number().int().min(1).default(1),
     verifiedProvisions: z.array(seedProvisionSchema).max(300).default([]),
+    /** The record's own verifier, date and method (default: the file's verificationRun, method build-session). */
+    verification: seedVerificationSchema.optional(),
     /** How sources:refresh fetches the record (lib/sources/recipes.ts). Kept in step with the seed unless edited in the app. */
     fetch: recipeInputSchema.optional(),
   })

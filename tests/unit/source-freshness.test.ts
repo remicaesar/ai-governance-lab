@@ -158,11 +158,11 @@ describe("reference data: recipes and shipped checks", () => {
     const db = memoryDb();
     expect(db.select().from(s.sources).where(eq(s.sources.id, "eu-ai-act-2024-1689")).get()).toMatchObject({ fetchRecipe: "celex", fetchTarget: "32024R1689", licenceClass: "open", fetchRecipeOrigin: "seed" });
     const raw = JSON.parse(JSON.stringify(sourcesFile));
-    raw.sources.find((r: { id: string }) => r.id === "tr-national-ai-strategy").fetch = { recipe: "manual", licence: "metadata-only" };
+    raw.sources.find((r: { id: string }) => r.id === "tr-kvkk-ai-recommendations").fetch = { recipe: "manual", licence: "metadata-only" };
     const seed = buildReferenceSeed({ sources: raw, developments: developmentsFile, comparison: comparisonFile });
     expect(applySeedRecipes(db, seed)).toBe(1);
-    expect(db.select().from(s.sources).where(eq(s.sources.id, "tr-national-ai-strategy")).get()!.fetchRecipe).toBe("manual");
-    expect(listReferenceChanges(db, "source", "tr-national-ai-strategy")[0].note).toMatch(/Fetch recipe updated/);
+    expect(db.select().from(s.sources).where(eq(s.sources.id, "tr-kvkk-ai-recommendations")).get()!.fetchRecipe).toBe("manual");
+    expect(listReferenceChanges(db, "source", "tr-kvkk-ai-recommendations")[0].note).toMatch(/Fetch recipe updated/);
     expect(applySeedRecipes(db, seed)).toBe(0);
     expect(applySeedRecipes(db, loadReferenceSeed())).toBe(1);
   });

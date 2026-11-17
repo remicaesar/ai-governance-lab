@@ -165,7 +165,7 @@ export function framing(matter: MatterInfo | null, organizations: c.Organization
   return out;
 }
 
-const fmtFindings = (items: Finding[]) => items.map((f) => `${f.text} (${f.ref})`);
+const fmtFindings = (items: Finding[]) => items.map((f) => `${f.text} (${f.ref})${f.caveat ? ` — ${f.caveat}` : ""}`);
 
 // ---------------------------------------------------------------- per-system body
 

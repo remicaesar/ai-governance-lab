@@ -76,11 +76,12 @@ describe("library server actions with real form data", () => {
     expect(lib.listVerificationHistory(getDb(), "eu-ccd2-2023-2225").length).toBe(before);
   });
 
-  it("then lets an obligation on Art. 14(1) keep a VERIFIED basis, while Art. 15(1)(h) is named as unverified", async () => {
+  it("then lets an obligation on Art. 14(1) keep a VERIFIED basis, while a provision recorded as unverified is named", async () => {
     const base = { ws: "study", systemId: "1", sourceId: "eu-gdpr-2016-679", actor: "controller", applicabilityRationale: "", requiredControls: "", evidence: "", controlOwner: "", implementationStatus: "not_started", deadline: "", openQuestion: "", verificationStatus: "VERIFIED" };
     expect(result(await submit(addObligationAction, { ...base, provision: "Art. 14(1)", obligation: "ACTION-BASIS-1" }))).toEqual({ ok: true, message: "Obligation added (basis recorded as VERIFIED)." });
-    expect(result(await submit(addObligationAction, { ...base, provision: "Art. 15(1)(h)", obligation: "ACTION-BASIS-2" })).message).toBe(
-      "Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Recorded check: Art. 15(1)(h) (unverified).)",
+    // Law 6698 Art. 9 carries a recorded UNVERIFIED check (replaced by Law No. 7499; new text not read).
+    expect(result(await submit(addObligationAction, { ...base, sourceId: "tr-law-6698", provision: "Art. 9", obligation: "ACTION-BASIS-2" })).message).toBe(
+      "Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Recorded check: Art. 9 (unverified).)",
     );
     expect(result(await submit(addObligationAction, { ...base, provision: "Art. 22(1)", obligation: "ACTION-BASIS-3", verificationStatus: "REQUIRES_UPDATE" }))).toEqual({ ok: true, message: "Obligation added (basis recorded as REQUIRES_UPDATE)." });
   });

@@ -160,28 +160,31 @@
       "id": "us-implementation_timeline",
       "jurisdiction": "US",
       "dimension": "implementation_timeline",
-      "summary": "Federal direction changed in January 2025: EO 14179 orders review of actions taken under EO 14110 (October 2023). America's AI Action Plan followed in July 2025. The status of EO 14110 is recorded as REQUIRES UPDATE until the revoking instrument is fetched.",
+      "summary": "Federal direction changed in January 2025: Executive Order 14148 of 20 January 2025 revoked EO 14110 of October 2023 (Sec. 2(ggg)), and EO 14179 of 23 January 2025 orders review of actions taken under EO 14110. America's AI Action Plan followed in July 2025. (Checked 17 November 2026.)",
       "nature": "law",
-      "sourceIds": ["us-eo-14179", "us-eo-14110", "us-ai-action-plan-2025"],
-      "verificationStatus": "UNVERIFIED"
+      "sourceIds": ["us-eo-14179", "us-eo-14110", "us-eo-14148", "us-ai-action-plan-2025"],
+      "verificationStatus": "VERIFIED",
+      "rev": 2
     },
     {
       "id": "us-developer_deployer_obligations",
       "jurisdiction": "US",
       "dimension": "developer_deployer_obligations",
-      "summary": "No general federal developer/deployer obligations identified. For credit, existing consumer-finance law and agency guidance (e.g. CFPB guidance on adverse action notices when AI is used) are the relevant reference points; that guidance was not retrievable in this build and may have changed.",
-      "nature": "guidance",
-      "sourceIds": ["us-cfpb-ai-credit-denials"],
-      "verificationStatus": "UNVERIFIED"
+      "summary": "No general federal developer/deployer obligations identified. For credit, ECOA (15 U.S.C. 1691(d)(2)) and Regulation B (12 CFR 1002.9(b)(2)) require a statement of the specific principal reasons for adverse action whatever model is used; the CFPB circulars applying this to complex algorithms (2022-03, 2023-03) were withdrawn as of 12 May 2025, which leaves the statute and regulation unchanged. Some states have enacted AI-specific statutes (e.g. Texas HB 149, effective 1 January 2026). (Checked 17 November 2026.)",
+      "nature": "law",
+      "sourceIds": ["us-ecoa-15-usc-1691", "us-reg-b-12-cfr-1002", "us-cfpb-guidance-withdrawal-2025", "us-tx-hb149-traiga"],
+      "verificationStatus": "VERIFIED",
+      "rev": 2
     },
     {
       "id": "tr-regulatory_model",
       "jurisdiction": "TR",
       "dimension": "regulatory_model",
-      "summary": "No enacted horizontal AI law has been confirmed by this project. AI-related obligations currently arise from general law, notably personal data protection under Law No. 6698, and authority guidance (KVKK recommendations on AI). Legislative proposals have been reported; their status is unverified.",
+      "summary": "No enacted horizontal AI law has been confirmed by this project. AI-related obligations currently arise from general law, notably personal data protection under Law No. 6698 (Art. 11(1)(g): objection to a result arising solely from automated analysis), and authority guidance (KVKK recommendations on AI; the 2025 generative-AI guide). An AI bill (2/2234) submitted on 24 June 2024 was still in committee on 17 November 2026.",
       "nature": "interpretation",
-      "sourceIds": ["tr-law-6698", "tr-kvkk-ai-recommendations", "tr-ai-bill-proposal"],
-      "verificationStatus": "UNVERIFIED"
+      "sourceIds": ["tr-law-6698", "tr-kvkk-ai-recommendations", "tr-kvkk-generative-ai-guide-2025", "tr-ai-bill-proposal"],
+      "verificationStatus": "VERIFIED",
+      "rev": 2
     },
     {
       "id": "tr-institutions",
@@ -196,10 +199,11 @@
       "id": "tr-competition_innovation",
       "jurisdiction": "TR",
       "dimension": "competition_innovation",
-      "summary": "A national AI strategy exists; its current edition could not be fetched. Competition-law treatment of AI markets falls under the Competition Authority's general powers (no AI-specific rules confirmed).",
+      "summary": "Innovation policy is set by national strategy documents: the 2021-2025 national AI strategy (not retrievable by script; unverified) and the Türkiye AI Action Plan 2026-2030 issued by Presidential Circular (Resmî Gazete, 18 August 2026). Competition-law treatment of AI markets falls under the Competition Authority's general powers (no AI-specific rules confirmed).",
       "nature": "interpretation",
-      "sourceIds": ["tr-national-ai-strategy", "tr-rekabet-index"],
-      "verificationStatus": "UNVERIFIED"
+      "sourceIds": ["tr-ai-action-plan-2026-2030", "tr-rekabet-index"],
+      "verificationStatus": "VERIFIED",
+      "rev": 2
     },
     {
       "id": "intl-coe-fundamental_rights",
