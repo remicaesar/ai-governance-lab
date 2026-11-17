@@ -190,7 +190,7 @@ body {
     @apply w-full border-collapse text-sm;
   }
   .table th {
-    @apply border-b border-line px-3 py-2 text-left text-xs font-normal whitespace-nowrap text-muted;
+    @apply border-b border-line px-3 py-2 text-left text-xs font-normal text-muted;
   }
   .table td {
     @apply border-b border-rule px-3 py-2.5 align-top;

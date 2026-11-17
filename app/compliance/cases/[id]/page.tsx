@@ -86,7 +86,7 @@ export default async function CasePage({ params }: Props) {
             const sources = getSourcesByIds(db, ex.sourceIds);
             return (
               <section key={ex.id} id={ex.id} className="mt-10 border-t border-line pt-6" data-testid={`exercise-${ex.id}`}>
-                <p className="text-xs uppercase tracking-wide text-muted">
+                <p className="text-xs text-muted">
                   <Link className="link" href={`/academy/weeks/${ex.week}`}>Week {ex.week}</Link>
                 </p>
                 <h2 className="h2">{ex.title}</h2>

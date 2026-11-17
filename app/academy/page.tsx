@@ -21,7 +21,7 @@ export default function AcademyPage() {
           {program.weeks.map((w) => (
             <li key={w.number} className="card flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-muted uppercase">Week {w.number}</div>
+                <div className="text-xs font-medium text-muted">Week {w.number}</div>
                 <Link href={`/academy/weeks/${w.number}`} className="link font-semibold">
                   {w.title}
                 </Link>

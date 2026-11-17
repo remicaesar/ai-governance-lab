@@ -224,3 +224,19 @@ export function discoveryOverview(db: DB): DiscoveryOverview {
     adapters: ADAPTER_INFO.map((a) => ({ id: a.id, label: a.label, jurisdiction: a.jurisdiction, lastRun: lastDiscoveryRun(db, a.id) })),
   };
 }
+
+// ---------------------------------------------------------------- library coverage
+
+export type CoverageRow = { jurisdiction: string; VERIFIED: number; UNVERIFIED: number; REQUIRES_UPDATE: number; total: number };
+
+/** Library records per jurisdiction, split by verification status; largest jurisdiction first. */
+export function libraryCoverage(db: DB): CoverageRow[] {
+  const rows = new Map<string, CoverageRow>();
+  for (const src of listSources(db)) {
+    const r = rows.get(src.jurisdiction) ?? { jurisdiction: src.jurisdiction, VERIFIED: 0, UNVERIFIED: 0, REQUIRES_UPDATE: 0, total: 0 };
+    if (src.verificationStatus === "VERIFIED" || src.verificationStatus === "UNVERIFIED" || src.verificationStatus === "REQUIRES_UPDATE") r[src.verificationStatus]++;
+    r.total++;
+    rows.set(src.jurisdiction, r);
+  }
+  return [...rows.values()].sort((a, b) => b.total - a.total || a.jurisdiction.localeCompare(b.jurisdiction));
+}

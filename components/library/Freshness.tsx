@@ -13,15 +13,17 @@ export function OutcomeBadge({ outcome }: { outcome: string }) {
   return <Pill tone={OUTCOME_TONE[o] ?? "neutral"}>{CHECK_OUTCOME_LABELS[o] ?? outcome}</Pill>;
 }
 
-/** Warning lines; `compact` shows the first two and a count. */
+const URGENT = new Set(["check_failing", "requires_update", "changed_since_verified"]);
+
+/** Warning lines, the warning's name in its status colour and the explanation in grey; `compact` shows the first two and a count. */
 export function WarningList({ warnings, compact = false }: { warnings: Warning[]; compact?: boolean }) {
   if (!warnings.length) return null;
   const shown = compact ? warnings.slice(0, 2) : warnings;
   return (
-    <ul className="text-xs text-bad" data-testid="source-warnings">
+    <ul className={`text-xs ${compact ? "mt-1 space-y-0.5" : "space-y-1.5"}`} data-testid="source-warnings">
       {shown.map((w) => (
-        <li key={w.kind} data-kind={w.kind}>
-          ⚠ <span className="font-semibold">{WARNING_LABELS[w.kind]}:</span> {w.message}
+        <li key={w.kind} data-kind={w.kind} className={compact ? "line-clamp-2" : ""}>
+          <span className={`font-medium ${URGENT.has(w.kind) ? "text-bad" : "text-warn"}`}>{WARNING_LABELS[w.kind]}:</span> <span className="text-muted">{w.message}</span>
         </li>
       ))}
       {compact && warnings.length > shown.length ? <li className="text-muted">+{warnings.length - shown.length} more</li> : null}
@@ -53,9 +55,13 @@ export function ReviewItems({ items, titles, showSource = false, readOnly = fals
           {i.status === "open" && !readOnly ? (
             <ActionForm action={resolveReviewItemAction} className="mt-2 grid gap-2 sm:grid-cols-[1fr_12rem_auto]">
               <input type="hidden" name="id" value={i.id} />
-              <label className="sr-only" htmlFor={`reason-${i.id}`}>Reason for resolving</label>
+              <label className="sr-only" htmlFor={`reason-${i.id}`}>
+                Reason for resolving
+              </label>
               <input id={`reason-${i.id}`} name="reason" className="input" placeholder="Reason (e.g. cosmetic page change; re-verified Art. 113 on …)" aria-label="Reason for resolving" />
-              <label className="sr-only" htmlFor={`by-${i.id}`}>Resolved by</label>
+              <label className="sr-only" htmlFor={`by-${i.id}`}>
+                Resolved by
+              </label>
               <input id={`by-${i.id}`} name="resolvedBy" className="input" placeholder="Your name" aria-label="Resolved by" />
               <SubmitButton primary={false}>Resolve</SubmitButton>
             </ActionForm>

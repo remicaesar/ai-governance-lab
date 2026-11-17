@@ -67,7 +67,7 @@ export function MobileMenu({ brand, scope, groups, footer }: { brand: React.Reac
     };
   }, [open]);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <div className="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-line bg-bg px-4 sm:px-6">
         {brand}
         <button

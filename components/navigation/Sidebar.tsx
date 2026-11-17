@@ -73,7 +73,7 @@ function Scope({ scope }: { scope: { label: string; detail: string } }) {
 export async function Sidebar() {
   const { groups, scope } = await navModel();
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-bg md:flex">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-bg lg:flex">
       <div className="space-y-4 px-4 pt-5 pb-4">
         <Brand />
         <Scope scope={scope} />
