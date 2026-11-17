@@ -2,8 +2,10 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { listDevelopments } from "@/lib/services/policy";
 import { EVENT_TYPE_LABELS, type DevelopmentEventType } from "@/lib/models/taxonomy";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { VerificationBadge } from "@/components/ui/Badges";
+import { KEY_DATES, KEY_DATES_FILE, KEY_DATE_KIND_LABELS } from "@/lib/content/frameworks";
+import { provisionBasis } from "@/lib/services/provisions";
 
 export const metadata = { title: "Regulatory Timeline" };
 
@@ -73,6 +75,53 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
           </tbody>
         </table>
       </div>
+      <Section title={`Key dates (${KEY_DATES.length})`}>
+        <p className="mb-3 text-sm text-muted">
+          The dates the screening ruleset states and obligation deadlines can be tied to ({KEY_DATES_FILE.version}, data/frameworks/key-dates.json). A deadline tied to a key date follows it when the date is corrected. &quot;Basis&quot; is what the cited source&apos;s provision checks support today.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="table" data-testid="key-dates">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Kind</th>
+                <th>What</th>
+                <th>Instrument and provision</th>
+                <th>Basis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...KEY_DATES].sort((a, b) => a.date.localeCompare(b.date)).map((k) => {
+                const basis = provisionBasis(getDb(), k.sourceId, k.sourceProvision);
+                return (
+                  <tr key={k.key} className={k.date > today ? "opacity-80" : ""}>
+                    <td className="font-mono text-xs whitespace-nowrap tabular-nums">
+                      {k.date}
+                      {k.date > today ? <em className="text-muted"> (scheduled)</em> : null}
+                    </td>
+                    <td className="text-xs">{KEY_DATE_KIND_LABELS[k.kind]}</td>
+                    <td className="text-sm">
+                      {k.label}
+                      {k.condition ? <div className="text-xs text-muted">{k.condition}</div> : null}
+                    </td>
+                    <td className="text-xs">
+                      {k.instrument}, {k.provision}
+                      <div className="text-muted">
+                        checked against <Link className="link" href={`/library/${k.sourceId}`}>{k.sourceId}</Link> {k.sourceProvision}
+                        {k.note ? ` — ${k.note}` : ""}
+                      </div>
+                    </td>
+                    <td className="text-xs">
+                      <VerificationBadge status={basis.status} />
+                      {basis.status !== "VERIFIED" ? <div className="mt-1 text-muted">{basis.reason}</div> : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </div>
   );
 }

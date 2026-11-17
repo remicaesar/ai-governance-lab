@@ -1,8 +1,28 @@
 # Development log
 
+## 2026-11-17 — workflow from screening to obligations, with dates tied to the law (M7)
+
+Branch `fm/aigl-m7-workflow`. Migration `0008_m7_deadlines_obligation_proposals`. The workflow itself is described in `docs/COMPLIANCE_WORKFLOWS.md` (steps 3, 4, 6 and 13, "Key dates and deadlines"); this entry records the decisions only.
+
+### Decisions
+
+- **Key dates are content, read at run time**: `data/frameworks/key-dates.json`, validated by `lib/content/frameworks.ts` (full calendar dates that exist, unique keys, every key date and catalogue entry citing a library source). The screening ruleset reads every date it states from it; a test fails if an ISO or written-out date literal is left in `lib/assessment/classification.ts`. They are not copied into SQLite, so the plan's "through the M4 seed update" became: deadlines tied to a key date are moved to its current date whenever a database is opened (`syncTiedDeadlines`, called from `openDatabase` for the study database and every matter), each move with an audit row whose actor names the key-dates version. A closed matter is never written; its pages and reports show the current date with "recorded as …".
+- **Citation of the high-risk dates**: the plan and the old finding text said "Art. 113(c)". The Official Journal excerpt in `tests/fixtures/sources/` shows that original point (c) is Art. 6(1) (2 August 2027) and that there was no Annex III date; which point of amended Art. 113 carries 2 December 2027 was never recorded. The key dates therefore cite "Art. 113 as amended by Reg. (EU) 2026/1744 Art. 1(40)" (verified on the amending regulation's record), and the high-risk finding now names its own key date (Annex III or Annex I). `RULESET_VERSION` was not bumped: the screening logic and every date are unchanged; results now carry `keyDatesVersion`.
+- **Deadlines**: `deadline` must be YYYY-MM-DD (and exist); `deadline_key` ties it to a key date, and a typed date that contradicts the key date is refused rather than ignored. The field is a text input so a free-text deadline recorded before validation is shown as it was; saving that obligation then asks for a valid date. Reports print "2027-12-02 — tied to Applies from: …".
+- **Obligation catalogue**: `data/frameworks/obligation-catalogue.json` with a closed set of screening conditions. Every AI Act entry also requires that applicability is not ruled out on the answers (it is proposed when applicability is undetermined). Beyond the plan's list it carries Art. 50(2), GDPR Art. 22 and CCD2 Art. 18, which the screening already flags. US-module findings get entries only where the library holds a source (credit decisions → the CFPB guidance record; Colorado → SB24-205), both unverified pointers; the other US findings have no library source yet (M6 adds US sources) and the content test requires one. AI literacy uses the same provision text as the seeded case and therefore stays an unverified pointer.
+- **Decisions, not proposals, are stored**: `obligation_proposals` holds accepted (with the obligation created) and rejected (with the reason) decisions; open proposals are derived from the latest screening. An organisation-level entry is decided once for the organisation. Accepting records the entry's source and provision (copied into a matter from the study library), the basis its provision checks support today, `implementation_status = not_started`, the tied deadline and `obligations.provenance`; the analyst may edit the wording, actor, rationale, controls, evidence, owner, deadline and open question first.
+- **Re-screen flag**: shown on the system page and in the progress view when the latest screening's ruleset, US-module version or key-dates version differs from the current one.
+- **Progress view**: `/matters/<slug>` only (matters, not the study workspace); counts in a table, no chart, so no visx dependency. "Report state" waits for M9.
+- **Lint**: adding the dynamic `/matters/[slug]` route made `@next/next/no-html-link-for-pages` flag the Settings page's `<a href="/matters">`; it is now a `Link`.
+
+### Tests
+
+- `npm test` — 271 passed (22 new in `tests/unit/obligation-catalogue.test.ts`, 1 in `tests/unit/classification-key-dates.test.ts` screening against shifted key dates, 6 new action tests in `tests/unit/actions/proposal-actions.test.ts` submitting the real accept, reject and deadline form fields).
+- `npm run test:e2e` — 17 passed; the matter journey now screens the system in the wizard, accepts two proposals (one edited), rejects one with a reason, checks the matrix, the report ("Accepted from obligation catalogue entry …", "tied to", "considered, not applied") and the progress view.
+
 ## 2026-11-17 — impact-assessment risk register, evidence register, remediation plan (M8)
 
-Branch `fm/aigl-m8-registers`. Migration `0007_ia_registers`. How the registers work is in `docs/COMPLIANCE_WORKFLOWS.md` (steps 4, 7 and 9); this entry records the decisions only.
+Branch `fm/aigl-m8-registers`. Migration `0007_ia_registers`. How the registers work is in `docs/COMPLIANCE_WORKFLOWS.md` (steps 5, 8 and 10); this entry records the decisions only.
 
 ### Decisions
 

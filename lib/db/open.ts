@@ -6,6 +6,7 @@ import path from "node:path";
 import { resolveDataLocation } from "./data-dir";
 import * as schema from "./schema";
 import { seedReferenceData } from "./seed";
+import { syncTiedDeadlines } from "@/lib/services/deadlines";
 
 export type DB = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
@@ -33,7 +34,8 @@ export function migrationsFolder(): string {
  * Opens (creating if necessary) a SQLite database, applies pending
  * migrations and inserts any missing reference data. Reference data is
  * insert-if-absent: records the user has edited are never overwritten.
- * Pass ":memory:" for tests.
+ * Obligation deadlines tied to a key date are then moved to the key date's
+ * current date (lib/services/deadlines.ts). Pass ":memory:" for tests.
  */
 export function openDatabase(file: string, opts: { seed?: boolean } = {}): DB {
   if (file !== ":memory:") fs.mkdirSync(/* turbopackIgnore: true */ path.dirname(file), { recursive: true });
@@ -42,6 +44,7 @@ export function openDatabase(file: string, opts: { seed?: boolean } = {}): DB {
   const db = drizzle(sqlite, { schema });
   migrateDatabase(db);
   if (opts.seed !== false) seedReferenceData(db);
+  syncTiedDeadlines(db);
   return db;
 }
 

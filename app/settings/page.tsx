@@ -58,7 +58,7 @@ export default function SettingsPage() {
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li><a className="link" href="/api/export/backup">Download a full JSON backup of the study database</a> (every table; client matters are not in it).</li>
             <li>Or run <code>npm run backup</code> to copy the study SQLite file to <code>{displayPath(loc.backupsDir)}</code> using SQLite&apos;s online backup.</li>
-            <li>Client matters are separate files: back up, export or delete each one on the <a className="link" href="/matters">Client matters</a> page, or run <code>npm run backup -- --matter &lt;slug&gt;</code>.</li>
+            <li>Client matters are separate files: back up, export or delete each one on the <Link className="link" href="/matters">Client matters</Link> page, or run <code>npm run backup -- --matter &lt;slug&gt;</code>.</li>
             <li>
               <a className="link" href="/api/export/library">Library (JSON)</a> ·{" "}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download from a route handler, not a page */}

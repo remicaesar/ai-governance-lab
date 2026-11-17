@@ -32,6 +32,8 @@ import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
 import { REMEDIATION_STATUS_LABELS, listRemediation, remediationRef, type RemediationRow, type RemediationStatus } from "@/lib/services/remediation";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
 import { provisionChecksBySource, type ProvisionCheckRow } from "@/lib/services/provisions";
+import { deadlineText } from "@/lib/services/deadlines";
+import { systemProposals, type DecidedProposal, type Proposal } from "@/lib/services/obligation-catalogue";
 import { CONFIDENTIALITY_LEGEND, NOT_RECORDED, orNot, shiftHeadings, type Block, type ReportDoc } from "./document";
 
 type IARow = NonNullable<ReturnType<typeof c.getImpactAssessment>>;
@@ -68,6 +70,8 @@ export type SystemReportData = {
   preparedOn: string;
   /** Audit rows for the optional Change log annex, or null when it was not requested. */
   changeLog: AuditRow[] | null;
+  /** Obligation-catalogue proposals on the latest screening: rejected (considered, not applied) and not yet decided. */
+  proposals: { rejected: DecidedProposal[]; pending: Proposal[] };
 };
 
 export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10), opts: ReportOptions = {}): SystemReportData | null {
@@ -97,6 +101,10 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     provisionChecks: provisionChecksBySource(db, citedIds),
     preparedOn,
     changeLog: opts.changeLog ? auditForSystem(db, systemId, system.organizationId) : null,
+    proposals: (() => {
+      const p = systemProposals(db, systemId);
+      return { rejected: p.decided.filter((d) => d.decision === "rejected"), pending: p.pending };
+    })(),
   };
 }
 
@@ -243,6 +251,7 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
     const gaps = d.gaps.filter((g) => g.obligationId === o.id && g.category === "substantive");
     B.push(gaps.length ? { t: "ul", items: gaps.map(gapLine) } : { t: "p", text: "No substantive findings for this obligation." });
   });
+  B.push(...proposalBlocks(d.proposals));
 
   section("Control register");
   if (d.controls.length) {
@@ -446,10 +455,28 @@ function obligationRows(o: ReportObligation, sourceById: Map<string, SourceRow>,
     ["Evidence (as recorded)", orNot(o.evidence)],
     ["Control owner", orNot(o.controlOwner)],
     ["Implementation status", o.implementationStatus],
-    ["Deadline", orNot(o.deadline)],
+    ["Deadline", orNot(deadlineText(o))],
     ["Legal basis verification", o.verificationStatus === o.recordedVerificationStatus ? `${o.verificationStatus} — ${o.basis.reason}` : `${o.verificationStatus} (recorded as ${o.recordedVerificationStatus}) — ${o.basis.reason}`],
     ["Open question", o.openQuestion.trim() ? o.openQuestion : "none recorded"],
+    ["Provenance", orNot(o.provenance)],
   ];
+}
+
+/** Obligation-catalogue entries the screening proposed that were not applied: rejected (with the reason) or not yet decided. */
+function proposalBlocks(p: SystemReportData["proposals"]): Block[] {
+  const B: Block[] = [{ t: "h", level: 3, text: "Obligation catalogue: considered, not applied" }];
+  if (!p.rejected.length && !p.pending.length) {
+    B.push({ t: "p", text: "None: every obligation the catalogue proposed on the latest screening was accepted, or it proposed none." });
+    return B;
+  }
+  if (p.rejected.length)
+    B.push({
+      t: "table",
+      head: ["Catalogue entry", "Provision", "Recorded for", "Reason not applied", "Decided"],
+      rows: p.rejected.map((d) => [d.entry?.title ?? d.entryId, d.entry?.provision ?? "", d.systemId === null ? "organisation" : "this system", d.reason, `${d.createdAt.slice(0, 10)} by ${d.decidedBy}`]),
+    });
+  if (p.pending.length) B.push({ t: "p", text: `Proposed by the screening and not yet decided: ${p.pending.map((x) => `${x.entry.title} (${x.entry.provision})`).join("; ")}.` });
+  return B;
 }
 
 /** The Record hygiene annex: findings about incomplete records, by obligation and by control. */

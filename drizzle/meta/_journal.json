@@ -57,6 +57,13 @@
       "when": 1794905833097,
       "tag": "0007_ia_registers",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1794906594046,
+      "tag": "0008_m7_deadlines_obligation_proposals",
+      "breakpoints": true
     }
   ]
 }

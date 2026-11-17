@@ -73,6 +73,7 @@ export default async function MattersPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3 text-sm">
+                  <Link className="link" href={`/matters/${m.slug}`} data-testid={`progress-${m.slug}`}>Progress by system</Link>
                   <a className="link" href={`/api/matters/${m.slug}/backup`} data-testid={`download-${m.slug}`}>Download matter file (.sqlite)</a>
                   <a className="link" href={`/api/matters/${m.slug}/export`}>Export JSON</a>
                   <a className="link" href={`/api/export/plugin-inventory?ws=${m.slug}`}>Export ai-systems.yaml</a>
