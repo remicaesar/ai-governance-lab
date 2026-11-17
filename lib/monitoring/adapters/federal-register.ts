@@ -18,7 +18,7 @@ export function frSearchUrl(since: string): string {
   const q = new URLSearchParams();
   q.set("conditions[term]", '"artificial intelligence"');
   q.set("conditions[publication_date][gte]", since);
-  q.set("order", "newest");
+  q.set("order", "oldest");
   q.set("per_page", "100");
   for (const f of FIELDS) q.append("fields[]", f);
   return `${FR_API}?${q.toString()}`;
@@ -100,12 +100,18 @@ export const federalRegisterAdapter: MonitoringAdapter = {
         res.problems.push(`${url}: ${f.problem}`);
         break;
       }
-      const doc = parseJsonOf(f.text, url) as { next_page_url?: string | null; count?: number };
+      const doc = parseJsonOf(f.text, url) as { next_page_url?: string | null; count?: number; results?: FrDoc[] };
       const got = frCandidates(doc, ctx, f.hash);
       res.candidates.push(...got.candidates);
       skipped += got.skipped;
       const next = typeof doc.next_page_url === "string" && doc.next_page_url.startsWith("https://www.federalregister.gov/api/v1/") ? doc.next_page_url : null;
-      if (next && page === FR_MAX_PAGES - 1) res.problems.push(`stopped after ${FR_MAX_PAGES} pages of ${doc.count ?? "more"} matching documents; the oldest in the window were not read, so the last-run date was not advanced`);
+      if (next && page === FR_MAX_PAGES - 1) {
+        const last = doc.results?.at(-1)?.publication_date;
+        if (last) {
+          res.readThrough = last;
+          res.notes.push(`stopped after ${FR_MAX_PAGES} pages of ${doc.count ?? "more"} matching documents; read through ${last}, and the next run continues from that date`);
+        } else res.problems.push(`stopped after ${FR_MAX_PAGES} pages of ${doc.count ?? "more"} matching documents, and the last page has no publication date to continue from`);
+      }
       url = next;
     }
     if (skipped) res.notes.push(`${skipped} document(s) mention AI only in their full text (not the title or abstract) and were not queued`);

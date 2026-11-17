@@ -10,7 +10,7 @@ import { RG_MAX_DAYS, resmiGazeteAdapter, rgDays, rgDayUrl } from "@/lib/monitor
 import { GOVUK_MAX_PAGES, govukAdapter, govukSearchUrl } from "@/lib/monitoring/adapters/uk-govuk";
 import { discover, discoveryReportMarkdown } from "@/lib/monitoring/discover";
 import type { AdapterContext } from "@/lib/monitoring/types";
-import { acceptCandidate, celexWatchList, dismissCandidate, getCandidate, lastDiscoveryRun, listCandidates } from "@/lib/services/monitoring";
+import { acceptCandidate, celexWatchList, dismissCandidate, getCandidate, lastDiscoveryRun, listCandidates, setLastDiscoveryRun } from "@/lib/services/monitoring";
 import { sourceFreshness } from "@/lib/services/source-checks";
 import { sha256 } from "@/lib/sources/normalise";
 import { memoryDb } from "./helpers";
@@ -122,7 +122,7 @@ describe("discovery windows: nothing in the window is left unread without a prob
     expect(r.candidates.map((c) => c.candidateKey)).toContain("celex:32026R1744");
   });
 
-  it("Federal Register: stopping at the page limit with pages left is a problem, and the last-run date stays put", async () => {
+  it("Federal Register: stopping at the page limit reads through the last date read, and the next run continues from it", async () => {
     const first = JSON.parse(mon("federal-register-search-trimmed.json").toString("utf8")) as Record<string, unknown>;
     const pageUrl = (n: number) => `https://www.federalregister.gov/api/v1/documents.json?page=${n}`;
     const page = (n: number): Route => ({ body: JSON.stringify({ ...first, count: 900, next_page_url: pageUrl(n + 1) }), contentType: "application/json" });
@@ -130,56 +130,73 @@ describe("discovery windows: nothing in the window is left unread without a prob
     for (let n = 2; n <= FR_MAX_PAGES; n++) routes[pageUrl(n)] = page(n);
     const r = await federalRegisterAdapter.poll(ctx({ http: fakeHttp(routes) }));
     expect(r.requests).toHaveLength(FR_MAX_PAGES);
-    expect(r.problems.join(" ")).toMatch(/stopped after 5 pages of 900 matching documents/);
-    expect(r.problems.join(" ")).not.toMatch(/later --since/);
+    expect(r.problems).toEqual([]);
+    expect(r.readThrough).toBe("2026-11-06");
+    expect(r.notes.join(" ")).toMatch(/stopped after 5 pages of 900 matching documents; read through 2026-11-06, and the next run continues from that date/);
 
     const db = seeded();
     const run = await discover(db, { http: fakeHttp(routes), adapters: ["us-federal-register"], since: "2026-10-18", now: at("2026-11-17T09:00:00Z") });
-    expect(run.adapters[0].complete).toBe(false);
-    expect(lastDiscoveryRun(db, "us-federal-register")).toBeNull();
+    expect(run.adapters[0]).toMatchObject({ complete: false, readThrough: "2026-11-06" });
+    expect(lastDiscoveryRun(db, "us-federal-register")).toBe("2026-11-06");
   });
 
   const govukPage = (total: number, results: unknown[]): Route => ({ body: JSON.stringify({ total, results }), contentType: "application/json" });
-  const govukResults = () => (JSON.parse(mon("govuk-search-since-2026-10-18.json").toString("utf8")) as { results: { link: string }[] }).results;
+  const govukResults = () => (JSON.parse(mon("govuk-search-since-2026-10-18.json").toString("utf8")) as { results: { link: string; public_timestamp: string }[] }).results;
 
   it("GOV.UK: pages through every result with the start parameter", async () => {
     const all = govukResults();
-    const tail = all.map((r) => ({ ...r, link: `${r.link}-older` }));
+    const tail = all.map((r) => ({ ...r, link: `${r.link}-later` }));
     const http = fakeHttp({ [govukSearchUrl("2026-10-18")]: govukPage(all.length * 2, all), [govukSearchUrl("2026-10-18", all.length)]: govukPage(all.length * 2, tail) });
     const r = await govukAdapter.poll(ctx({ http }));
     expect(r.problems).toEqual([]);
+    expect(r.readThrough).toBeUndefined();
     expect(http.calls).toHaveLength(2);
-    expect(r.candidates.some((c) => c.url.endsWith("/agentic-ai-and-consumers-older"))).toBe(true);
+    expect(r.candidates.some((c) => c.url.endsWith("/agentic-ai-and-consumers-later"))).toBe(true);
   });
 
-  it("GOV.UK: more results than were read is a problem, and the last-run date stays put", async () => {
-    const all = govukResults();
+  it("GOV.UK: stopping at the page limit reads through the last date read; a page that comes back empty early is a problem", async () => {
+    const all = [...govukResults()].reverse();
     const routes: Record<string, Route> = {};
     for (let n = 0; n < GOVUK_MAX_PAGES; n++) routes[govukSearchUrl("2026-10-18", n * all.length)] = govukPage(100_000, all);
     const r = await govukAdapter.poll(ctx({ http: fakeHttp(routes) }));
     expect(r.requests).toHaveLength(GOVUK_MAX_PAGES);
-    expect(r.problems.join(" ")).toMatch(new RegExp(`100000 results match but only the newest ${GOVUK_MAX_PAGES * all.length} were read`));
-
-    // A page that comes back empty before the reported total is reached is a problem too.
-    const short = await govukAdapter.poll(ctx({ http: fakeHttp({ [govukSearchUrl("2026-10-18")]: govukPage(all.length + 5, all), [govukSearchUrl("2026-10-18", all.length)]: govukPage(all.length + 5, []) }) }));
-    expect(short.problems.join(" ")).toMatch(/only the newest 8 were read/);
+    expect(r.problems).toEqual([]);
+    expect(r.readThrough).toBe("2026-11-16");
+    expect(r.notes.join(" ")).toMatch(new RegExp(`100000 results match and the oldest ${GOVUK_MAX_PAGES * all.length} were read, through 2026-11-16; the next run continues from that date`));
 
     const db = seeded();
     const run = await discover(db, { http: fakeHttp(routes), adapters: ["uk-govuk"], since: "2026-10-18", now: at("2026-11-17T09:00:00Z") });
-    expect(run.adapters[0].complete).toBe(false);
-    expect(lastDiscoveryRun(db, "uk-govuk")).toBeNull();
+    expect(run.adapters[0]).toMatchObject({ complete: false, readThrough: "2026-11-16" });
+    expect(lastDiscoveryRun(db, "uk-govuk")).toBe("2026-11-16");
+
+    const shortRoutes = { [govukSearchUrl("2026-10-18")]: govukPage(all.length + 5, all), [govukSearchUrl("2026-10-18", all.length)]: govukPage(all.length + 5, []) };
+    const short = await govukAdapter.poll(ctx({ http: fakeHttp(shortRoutes) }));
+    expect(short.problems.join(" ")).toMatch(/only 8 were returned/);
+    expect(short.readThrough).toBeUndefined();
+    const db2 = seeded();
+    await discover(db2, { http: fakeHttp(shortRoutes), adapters: ["uk-govuk"], since: "2026-10-18", now: at("2026-11-17T09:00:00Z") });
+    expect(lastDiscoveryRun(db2, "uk-govuk")).toBeNull();
   });
 
-  it("Resmî Gazete: a window longer than the day limit is a problem, and the last-run date stays put", async () => {
-    const http = fakeHttp({});
-    const r = await resmiGazeteAdapter.poll(ctx({ http, since: "2026-09-01", today: "2026-11-17" }));
-    expect(r.requests).toHaveLength(RG_MAX_DAYS);
-    expect(r.problems.join(" ")).toMatch(/issues from 2026-09-01 to 2026-10-17 were not.*--since 2026-10-18/);
-
+  it("Resmî Gazete: a window longer than the day limit drains over successive runs, oldest first, and nothing in it is skipped", async () => {
+    const later = Buffer.from(mon("resmi-gazete-20261008.htm").toString("latin1").replace("20261008-6.pdf", "20261110-6.pdf"), "latin1");
+    const routes: Record<string, Route> = {
+      [rgDayUrl("2026-10-08")]: html1254("resmi-gazete-20261008.htm"),
+      [rgDayUrl("2026-11-10")]: { body: later, contentType: "text/html; charset=windows-1254" },
+    };
     const db = seeded();
-    const run = await discover(db, { http, adapters: ["tr-resmi-gazete"], since: "2026-09-01", now: at("2026-11-17T09:00:00Z") });
-    expect(run.adapters[0].complete).toBe(false);
-    expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBeNull();
+    setLastDiscoveryRun(db, "tr-resmi-gazete", "2026-10-01");
+
+    const first = await discover(db, { http: fakeHttp(routes), adapters: ["tr-resmi-gazete"], now: at("2026-11-17T09:00:00Z") });
+    expect(first.adapters[0]).toMatchObject({ since: "2026-10-01", complete: false, readThrough: "2026-10-31", problems: [] });
+    expect(first.adapters[0].requests).toHaveLength(RG_MAX_DAYS);
+    expect(first.queued.map((c) => c.candidateKey)).toEqual(["rg:2026/10/20261008-6.pdf"]);
+    expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBe("2026-10-31");
+
+    const second = await discover(db, { http: fakeHttp(routes), adapters: ["tr-resmi-gazete"], now: at("2026-11-17T10:00:00Z") });
+    expect(second.adapters[0]).toMatchObject({ since: "2026-10-31", complete: true, readThrough: null });
+    expect(second.queued.map((c) => c.candidateKey)).toEqual(["rg:2026/11/20261110-6.pdf"]);
+    expect(lastDiscoveryRun(db, "tr-resmi-gazete")).toBe("2026-11-17");
   });
 });
 

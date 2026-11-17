@@ -1,13 +1,13 @@
 /**
  * Türkiye: a keyword scan of the Resmî Gazete daily index pages
  * (resmigazete.gov.tr/eskiler/YYYY/MM/YYYYMMDD.htm, windows-1254 HTML), one
- * request per day since the last run (at most a month). An item whose title
+ * request per day since the last run, oldest first (at most a month per run). An item whose title
  * names artificial intelligence or personal data is a candidate. A day with
  * no issue page (404) is skipped; announcements (ilânlar) are not scanned.
  */
 import type { AdapterContext, AdapterResult, MonitoringAdapter, MonitoringCandidate } from "../types";
 import { decodeEntities, normaliseText } from "@/lib/sources/normalise";
-import { daysBefore, evidenceOf, fetchChecked } from "./common";
+import { evidenceOf, fetchChecked } from "./common";
 
 export const RG_BASE = "https://www.resmigazete.gov.tr/eskiler/";
 /** Days scanned per run at most (one request each). */
@@ -20,14 +20,14 @@ export function rgDayUrl(isoDate: string): string {
   return `${RG_BASE}${y}/${m}/${y}${m}${d}.htm`;
 }
 
-/** Every day from `since` to `today` inclusive, newest first, at most RG_MAX_DAYS. */
+/** Every day from `since` to `today` inclusive, oldest first, at most RG_MAX_DAYS. */
 export function rgDays(since: string, today: string): string[] {
   const out: string[] = [];
-  const d = new Date(`${today}T00:00:00Z`);
-  const stop = new Date(`${since}T00:00:00Z`);
-  while (d >= stop && out.length < RG_MAX_DAYS) {
+  const d = new Date(`${since}T00:00:00Z`);
+  const stop = new Date(`${today}T00:00:00Z`);
+  while (d <= stop && out.length < RG_MAX_DAYS) {
     out.push(d.toISOString().slice(0, 10));
-    d.setUTCDate(d.getUTCDate() - 1);
+    d.setUTCDate(d.getUTCDate() + 1);
   }
   return out;
 }
@@ -96,8 +96,12 @@ export const resmiGazeteAdapter: MonitoringAdapter = {
       }
       res.candidates.push(...rgCandidates(f.text, day, url, ctx, f.hash));
     }
-    res.notes.push(`scanned ${days.length} day(s) from ${days.at(-1) ?? ctx.since} to ${days[0] ?? ctx.today}${missing ? `; ${missing} without an issue page (404)` : ""}`);
-    if (days.length === RG_MAX_DAYS && days.at(-1)! > ctx.since) res.problems.push(`only the newest ${RG_MAX_DAYS} days were scanned; issues from ${ctx.since} to ${daysBefore(days.at(-1)!, 1)} were not, so the last-run date was not advanced (pass --since ${days.at(-1)} to accept that gap)`);
+    res.notes.push(`scanned ${days.length} day(s) from ${days[0] ?? ctx.since} to ${days.at(-1) ?? ctx.today}${missing ? `; ${missing} without an issue page (404)` : ""}`);
+    const last = days.at(-1);
+    if (last && last < ctx.today) {
+      res.readThrough = last;
+      res.notes.push(`at most ${RG_MAX_DAYS} days are scanned per run; read through ${last}, and the next run continues from that date`);
+    }
     return res;
   },
 };

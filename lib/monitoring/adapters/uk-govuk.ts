@@ -23,7 +23,7 @@ export function govukSearchUrl(since: string, start = 0): string {
   q.set("q", "artificial intelligence");
   for (const o of GOVUK_ORGANISATIONS) q.append("filter_organisations[]", o);
   q.set("filter_public_timestamp", `from:${since}`);
-  q.set("order", "-public_timestamp");
+  q.set("order", "public_timestamp");
   q.set("count", String(GOVUK_PAGE_SIZE));
   if (start) q.set("start", String(start));
   for (const f of FIELDS) q.append("fields[]", f);
@@ -84,6 +84,8 @@ export const govukAdapter: MonitoringAdapter = {
     let start = 0;
     let total = 0;
     let skipped = 0;
+    let read = 0;
+    let lastDate = "";
     for (let n = 0; n < GOVUK_MAX_PAGES; n++) {
       const url = govukSearchUrl(ctx.since, start);
       const f = await fetchChecked(ctx.http, url, { headers: { Accept: "application/json" } });
@@ -92,17 +94,23 @@ export const govukAdapter: MonitoringAdapter = {
         res.problems.push(`${url}: ${f.problem}`);
         return res;
       }
-      const page = parseJsonOf(f.text, url) as { total?: number; results?: unknown[] };
+      const page = parseJsonOf(f.text, url) as { total?: number; results?: GovukResult[] };
       const got = govukCandidates(page, ctx, f.hash);
       res.candidates.push(...got.candidates);
       skipped += got.skipped;
       total = page.total ?? 0;
-      const read = page.results?.length ?? 0;
+      read = page.results?.length ?? 0;
+      lastDate = (page.results?.at(-1)?.public_timestamp ?? "").slice(0, 10);
       start += read;
       if (!read || start >= total) break;
     }
     if (skipped) res.notes.push(`${skipped} result(s) were statistics, transparency data or not about AI on their face, and were not queued`);
-    if (total > start) res.problems.push(`${total} results match but only the newest ${start} were read; the older ones were not, so the last-run date was not advanced`);
+    if (total > start) {
+      if (read && /^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+        res.readThrough = lastDate;
+        res.notes.push(`${total} results match and the oldest ${start} were read, through ${lastDate}; the next run continues from that date`);
+      } else res.problems.push(`${total} results match but only ${start} were returned; the rest could not be read, so the last-run date was not advanced`);
+    }
     return res;
   },
 };

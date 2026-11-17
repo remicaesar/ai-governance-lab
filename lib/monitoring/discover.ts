@@ -5,9 +5,12 @@
  * development, a source or a verification: a person accepts or dismisses
  * each candidate in the Policy Observatory.
  *
- * Each adapter reads documents dated since its last complete run (a run
- * whose requests all succeeded and left nothing in its window unread), or
- * since `--since`, or the last 30 days on the first run. CLI only: the Next.js server never imports this module.
+ * Each adapter reads documents dated since its last run, oldest first, or
+ * since `--since` (which applies to every adapter in the run), or the last
+ * 30 days on the first run. A run whose requests all succeeded moves the
+ * adapter's last-run date to today, or, when a read cap stopped it before the
+ * end of its window, to the date it read through, so a backlog drains over
+ * successive runs. A failed or blocked request leaves the date where it was. CLI only: the Next.js server never imports this module.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +28,7 @@ export type DiscoverOptions = {
   http: Http;
   /** Only these adapters (default: all). */
   adapters?: AdapterId[];
-  /** Look back to this date (YYYY-MM-DD) instead of each adapter's last run. */
+  /** Look back to this date (YYYY-MM-DD) instead of each adapter's last run; applies to every adapter in the run. */
   since?: string;
   now?: () => Date;
   log?: (line: string) => void;
@@ -41,8 +44,10 @@ export type AdapterRun = {
   found: number;
   queued: number;
   alreadyKnown: number;
-  /** False when a request failed or was blocked, or results in the window were left unread: the last-run date is then not advanced. */
+  /** False when a request failed or was blocked (the last-run date is then not advanced), or a read cap stopped the adapter (see readThrough). */
   complete: boolean;
+  /** Set when a read cap stopped the adapter: its last-run date moved only to this date. */
+  readThrough: string | null;
 };
 
 export type DiscoveryRun = { runId: string; startedAt: string; finishedAt: string; adapters: AdapterRun[]; queued: CandidateRow[] };
@@ -68,11 +73,13 @@ export async function discover(db: DB, opts: DiscoverOptions): Promise<Discovery
       result = { candidates: [], requests: [], problems: [`adapter error: ${(e as Error).message}`], notes: [] };
     }
     const { queued, alreadyKnown } = queueCandidates(db, result.candidates, run.runId);
-    const complete = result.problems.length === 0;
-    if (complete) setLastDiscoveryRun(db, adapter.id, today);
+    const ok = result.problems.length === 0;
+    const readThrough = ok ? (result.readThrough ?? null) : null;
+    if (ok) setLastDiscoveryRun(db, adapter.id, readThrough ?? today);
+    const complete = ok && !readThrough;
     run.queued.push(...queued);
-    run.adapters.push({ id: adapter.id, label: adapter.label, since, requests: result.requests, problems: result.problems, notes: result.notes, found: result.candidates.length, queued: queued.length, alreadyKnown, complete });
-    log(`  ${result.candidates.length} found, ${queued.length} new${alreadyKnown ? `, ${alreadyKnown} already queued` : ""}${complete ? "" : ` — INCOMPLETE: ${result.problems.join("; ")}`}`);
+    run.adapters.push({ id: adapter.id, label: adapter.label, since, requests: result.requests, problems: result.problems, notes: result.notes, found: result.candidates.length, queued: queued.length, alreadyKnown, complete, readThrough });
+    log(`  ${result.candidates.length} found, ${queued.length} new${alreadyKnown ? `, ${alreadyKnown} already queued` : ""}${ok ? (readThrough ? ` — read through ${readThrough}; the next run continues from there` : "") : ` — INCOMPLETE: ${result.problems.join("; ")}`}`);
   }
   run.finishedAt = now().toISOString();
   return run;
@@ -90,7 +97,7 @@ export function discoveryReportMarkdown(run: DiscoveryRun): string {
     "",
     "| Adapter | Since | Requests | Found | New | Already queued | Complete | Problems and notes |",
     "|---|---|---|---|---|---|---|---|",
-    ...run.adapters.map((a) => `| ${a.id} | ${a.since} | ${a.requests.length} (${a.requests.filter((r) => !r.problem).length} ok) | ${a.found} | ${a.queued} | ${a.alreadyKnown} | ${a.complete ? "yes" : "**no**"} | ${cell([...a.problems, ...a.notes].join("; ").slice(0, 600))} |`),
+    ...run.adapters.map((a) => `| ${a.id} | ${a.since} | ${a.requests.length} (${a.requests.filter((r) => !r.problem).length} ok) | ${a.found} | ${a.queued} | ${a.alreadyKnown} | ${a.complete ? "yes" : a.readThrough ? `through ${a.readThrough}` : "**no**"} | ${cell([...a.problems, ...a.notes].join("; ").slice(0, 600))} |`),
   ];
   if (run.queued.length) {
     lines.push("", "## New candidates", "", "| Adapter | Date | Type | Title | URL |", "|---|---|---|---|---|");

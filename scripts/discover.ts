@@ -6,7 +6,8 @@
  *   npm run sources:discover                          every adapter, since its last complete run
  *   npm run sources:discover -- --adapters a,b        only these adapters
  *                                                     (us-federal-register, eu-cellar, uk-govuk, tr-resmi-gazete)
- *   npm run sources:discover -- --since 2026-10-01    look back to this date
+ *   npm run sources:discover -- --since 2026-10-01    look back to this date (applies to every adapter in the run;
+ *                                                     combine with --adapters to move only one)
  *   npm run sources:discover -- --report              also print the Markdown run report
  *
  * Writes candidates to the study database and report.md and report.json
@@ -56,7 +57,9 @@ async function main() {
   console.log("Nothing was added to the developments or the library. Review the candidates under Policy Observatory → Discovery queue.");
   if (opts.report) console.log("\n" + discoveryReportMarkdown(run));
   db.$client.close();
-  const incomplete = run.adapters.filter((a) => !a.complete).map((a) => a.id);
+  const partial = run.adapters.filter((a) => a.readThrough).map((a) => `${a.id} (through ${a.readThrough})`);
+  if (partial.length) console.log(`\nPartly read (a read cap was reached; the next run continues from the date read through): ${partial.join(", ")}`);
+  const incomplete = run.adapters.filter((a) => !a.complete && !a.readThrough).map((a) => a.id);
   if (incomplete.length) console.log(`\nIncomplete (a request failed or was blocked; the next run looks back to the same date): ${incomplete.join(", ")}`);
 }
 

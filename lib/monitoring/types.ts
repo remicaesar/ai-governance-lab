@@ -58,8 +58,12 @@ export type AdapterContext = {
   watched: WatchedAct[];
 };
 
-/** problems: requests that failed or were blocked, or results left unread (the run may have missed documents); notes: other facts worth reporting. */
-export type AdapterResult = { candidates: MonitoringCandidate[]; requests: AdapterRequest[]; problems: string[]; notes: string[] };
+/**
+ * problems: requests that failed or were blocked (the run may have missed documents); notes: other facts worth reporting.
+ * readThrough: set when a read cap stopped the adapter before the end of its window (it reads oldest first): the date of the
+ * last document or day it read; the next run continues from that date.
+ */
+export type AdapterResult = { candidates: MonitoringCandidate[]; requests: AdapterRequest[]; problems: string[]; notes: string[]; readThrough?: string };
 
 export interface MonitoringAdapter {
   readonly id: AdapterId;
