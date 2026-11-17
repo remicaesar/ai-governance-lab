@@ -962,8 +962,11 @@
       "provisions": ["Sec. 6801(a)", "Sec. 6803"],
       "notes": "The FTC Safeguards Rule (16 CFR Part 314; eCFR sections 314.1-314.6, latest amendment 2024-05-13) implements the safeguards duty for institutions under FTC jurisdiction.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17 against the U.S. Code (2024 edition) on govinfo: §6801(a) 'each financial institution has an affirmative and continuing obligation to respect the privacy of its customers and to protect the security and confidentiality of those customers' nonpublic personal information'; §6803 heading 'Disclosure of institution privacy policy'.",
-      "verifiedProvisions": ["Sec. 6801(a)", "Sec. 6803"],
+      "verificationNotes": "Checked on 2026-11-17 against the U.S. Code (2024 edition) on govinfo: §6801(a) 'each financial institution has an affirmative and continuing obligation to respect the privacy of its customers and to protect the security and confidentiality of those customers' nonpublic personal information'; only the heading of §6803 ('Disclosure of institution privacy policy') was seen; its text was not read.",
+      "verifiedProvisions": [
+        "Sec. 6801(a)",
+        { "provision": "Sec. 6803", "status": "UNVERIFIED", "note": "Heading only (not read)" }
+      ],
       "fetch": {"recipe": "html", "licence": "open"},
       "jurisdiction": "US",
       "reviewIntervalMonths": 6,
@@ -972,7 +975,7 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "us-reg-d-17-cfr-230-500",
@@ -985,10 +988,10 @@
       "provisions": ["Sec. 230.502(c)", "Sec. 230.506"],
       "notes": "The ecfr recipe watches the whole of Part 230; Regulation D is §§ 230.500-230.508.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17: the eCFR versions API lists §§ 230.500-230.508 (§ 230.502 'General conditions to be met'; § 230.506 'Exemption for limited offers and sales without regard to dollar amount of offering'); eCFR full text of § 230.502(c) 'Limitation on manner of offering. Except as provided in § 230.504(b)(1) or § 230.506(c), neither the issuer nor any person acting on its behalf shall offer or sell the securities by any form of general solicitation or general advertising…'.",
+      "verificationNotes": "Checked on 2026-11-17: the eCFR versions API lists §§ 230.500-230.508 by heading only (§ 230.502 'General conditions to be met'; § 230.506 'Exemption for limited offers and sales without regard to dollar amount of offering'; the text of § 230.506 was not read); eCFR full text of § 230.502(c) 'Limitation on manner of offering. Except as provided in § 230.504(b)(1) or § 230.506(c), neither the issuer nor any person acting on its behalf shall offer or sell the securities by any form of general solicitation or general advertising…'.",
       "verifiedProvisions": [
         "Sec. 230.502(c)",
-        { "provision": "Sec. 230.506", "status": "VERIFIED", "note": "Heading only (eCFR versions list)." }
+        { "provision": "Sec. 230.506", "status": "UNVERIFIED", "note": "Heading only (not read)" }
       ],
       "fetch": {"recipe": "ecfr", "target": "title-17/part-230", "licence": "open"},
       "jurisdiction": "US",
@@ -998,7 +1001,7 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "us-cfpb-circular-2022-03",

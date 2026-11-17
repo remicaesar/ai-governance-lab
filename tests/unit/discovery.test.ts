@@ -102,6 +102,15 @@ describe("discovery adapters on recorded responses", () => {
     expect(none.candidates).toEqual([]);
     expect(rgDays("2026-01-01", "2026-11-17")).toHaveLength(31);
   });
+
+  it("Resmî Gazete: does not queue item links that resolve off resmigazete.gov.tr", async () => {
+    const offHost = '<a href="//other.example/kisisel-veri.pdf">Kisisel Veri Yonetmeligi</a><a href="data:text/plain,x.pdf">Kisisel Veri Teblig</a></body>';
+    const body = Buffer.from(mon("resmi-gazete-20261008.htm").toString("latin1").replace(/<\/body>/i, offHost), "latin1");
+    const http = fakeHttp({ [rgDayUrl("2026-10-08")]: { body, contentType: "text/html; charset=windows-1254" } });
+    const r = await resmiGazeteAdapter.poll(ctx({ http, since: "2026-10-08", today: "2026-10-08" }));
+    expect(r.problems).toEqual([]);
+    expect(r.candidates.map((c) => c.url)).toEqual(["https://www.resmigazete.gov.tr/eskiler/2026/10/20261008-6.pdf"]);
+  });
 });
 
 describe("discovery windows: nothing in the window is left unread without a problem", () => {

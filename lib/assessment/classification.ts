@@ -161,11 +161,11 @@ const US_QUESTIONS: Question[] = [
   },
   {
     id: "us_securities", group: "us_federal", relevantIf: usGate, text: "Does it help raise capital, identify or solicit investors, match investors with issuers, or give investment advice?", ref: "Securities Act s. 5, 15 U.S.C. 77e and Regulation D, 17 CFR 230.500-508; Exchange Act s. 15(a), 15 U.S.C. 78o(a); Investment Advisers Act, 15 U.S.C. 80b-1 et seq.",
-    refCheck: { status: "verified", checked: CHECKED, note: "15 U.S.C. 77e, 78o(a)(1) and 80b-1 (govinfo, 2024 edition); 17 CFR 230.500-230.508 present in the eCFR, 230.502(c) (no general solicitation, except under 230.504(b)(1) or 230.506(c)) read in full text.", sourceIds: ["us-reg-d-17-cfr-230-500"] },
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: 15 U.S.C. 77e, 78o(a)(1) and 80b-1 (govinfo, 2024 edition); of Regulation D only 17 CFR 230.502(c) (no general solicitation, except under 230.504(b)(1) or 230.506(c)) was read in full text. Not verified: 17 CFR 230.500-230.508 otherwise, only seen listed in the eCFR.", sourceIds: ["us-reg-d-17-cfr-230-500"] },
   },
   {
     id: "us_financial_customer_data", group: "us_federal", relevantIf: usGate, text: "Is the organisation a financial institution processing customers' nonpublic personal information with the system?", ref: "Gramm-Leach-Bliley Act, 15 U.S.C. 6801 et seq.; FTC Safeguards Rule, 16 CFR Part 314",
-    refCheck: { status: "verified", checked: CHECKED, note: "15 U.S.C. 6801(a) and 6803 (govinfo, 2024 edition); 16 CFR Part 314 sections 314.1-314.6 in the eCFR (314.3 standards, 314.4 elements).", sourceIds: ["us-glba-15-usc-6801"] },
+    refCheck: { status: "partly", checked: CHECKED, note: "Verified: 15 U.S.C. 6801(a) (govinfo, 2024 edition). Not verified: 15 U.S.C. 6803 (heading only) and 16 CFR Part 314, only seen listed in the eCFR (sections 314.1-314.6); no provision text of it was read.", sourceIds: ["us-glba-15-usc-6801"] },
   },
   {
     id: "us_legal_services", group: "us_federal", relevantIf: usGate, text: "Does the system draft legal documents, give legal guidance or prepare filings for customers?", ref: "State unauthorized-practice-of-law rules (state-specific)",

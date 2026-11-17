@@ -103,18 +103,19 @@ describe("AI Act screening ruleset", () => {
   it("runs the US module only behind its gate, with its own ruleset version and a caveat on each finding whose reference was not fully checked", () => {
     const off = screen({ ...creditScoring, us_payments: "yes" });
     expect(off.modules?.[0]).toMatchObject({ rulesetVersion: US_RULESET_VERSION, gate: "not_indicated_on_answers", findings: [] });
-    const on = screen({ ...creditScoring, us_nexus: "yes", us_payments: "yes", us_securities: "yes", us_biometric: "yes" });
+    const on = screen({ ...creditScoring, us_nexus: "yes", us_ai_claims: "yes", us_payments: "yes", us_securities: "yes", us_biometric: "yes" });
     const us = on.modules![0];
     expect(us.gate).toBe("indicated");
     expect(us.findings.map((f) => f.ref).join()).toMatch(/Regulation E.*/);
-    expect(us.findings).toHaveLength(3);
+    expect(us.findings).toHaveLength(4);
     expect(us.caveat).toMatch(/checked against primary text on 2026-11-17/);
     const byRef = (needle: string) => us.findings.find((f) => f.ref.includes(needle))!;
     expect(byRef("Regulation E").caveat).toMatch(/^PARTLY VERIFIED reference \(checked 2026-11-17\): .*UCC Article 4A/);
-    expect(byRef("Regulation D").caveat).toBeUndefined();
+    expect(byRef("FTC Act").caveat).toBeUndefined();
+    expect(byRef("Regulation D").caveat).toMatch(/^PARTLY VERIFIED reference \(checked 2026-11-17\): .*only 17 CFR 230\.502\(c\)/);
     expect(byRef("BIPA").caveat).toMatch(/^PARTLY VERIFIED/);
     // With the gate open, the other US questions become outstanding.
-    expect(on.outstandingQuestions.some((f) => f.ref.includes("FTC Act"))).toBe(true);
+    expect(on.outstandingQuestions.some((f) => f.ref.includes("FCRA"))).toBe(true);
   });
 
   it("records a reference check for every US question but the gate, naming library records that exist", () => {

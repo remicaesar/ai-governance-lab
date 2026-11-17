@@ -10,6 +10,7 @@ import { decodeEntities, normaliseText } from "@/lib/sources/normalise";
 import { evidenceOf, fetchChecked } from "./common";
 
 export const RG_BASE = "https://www.resmigazete.gov.tr/eskiler/";
+const RG_ORIGIN = `${new URL(RG_BASE).origin}/`;
 /** Days scanned per run at most (one request each). */
 export const RG_MAX_DAYS = 31;
 /** Title terms (Turkish): artificial intelligence, personal data, algorithm, automated processing. */
@@ -51,7 +52,7 @@ export function rgCandidates(html: string, isoDate: string, pageUrl: string, ctx
     const title = clean(m[2]);
     if (!title || !RG_TERMS.test(title)) continue;
     const url = new URL(href, pageUrl).toString();
-    if (seen.has(url)) continue;
+    if (!url.startsWith(RG_ORIGIN) || seen.has(url)) continue;
     seen.add(url);
     out.push({
       adapter: "tr-resmi-gazete",
