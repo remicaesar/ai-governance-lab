@@ -3,9 +3,11 @@
  *
  * Every service in lib/services/compliance.ts that creates, edits, deletes or
  * restores an organisation, system, component, dependency, impact assessment,
- * obligation or control, and every service in lib/services/{impact,evidence,
+ * obligation or control, every service in lib/services/{impact,evidence,
  * remediation}.ts that changes a risk, an evidence item or a remediation
- * action, writes one audit_log row in the same transaction as the change. The row goes into the database the change was made in, so a
+ * action, and every decision on an obligation-catalogue proposal
+ * (lib/services/obligation-catalogue.ts), writes one audit_log row in the same
+ * transaction as the change. The row goes into the database the change was made in, so a
  * client matter's trail lives only in that matter's file.
  *
  * Screenings are not audited here: each screening is already its own
@@ -16,7 +18,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 
-export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation"] as const;
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal"] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   organization: "Organisation",
@@ -29,6 +31,7 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   risk: "Risk",
   evidence: "Evidence item",
   remediation: "Remediation action",
+  obligation_proposal: "Catalogue proposal decision",
 };
 
 export type AuditAction = "create" | "update" | "delete" | "restore";
@@ -87,7 +90,7 @@ export function auditConcernsSystem(row: AuditRow, systemId: number): boolean {
 
 /** True when the audit row concerns an organisation-level obligation or control of the given organisation. */
 export function auditConcernsOrganizationLevel(row: AuditRow, organizationId: number): boolean {
-  if (row.entity !== "obligation" && row.entity !== "control") return false;
+  if (row.entity !== "obligation" && row.entity !== "control" && row.entity !== "obligation_proposal") return false;
   return [row.after, row.before].some((snap) => snap !== null && snap.systemId === null && num(snap.organizationId) === organizationId);
 }
 
@@ -113,7 +116,7 @@ export function auditForOrganization(db: DB, organizationId: number, systemIds: 
 export function auditRecordLabel(row: AuditRow): string {
   const snap = row.after ?? row.before ?? {};
   const pick = (k: string) => (typeof snap[k] === "string" && (snap[k] as string).trim() ? (snap[k] as string) : "");
-  const detail = pick("provision") || pick("name") || pick("title") || pick("description") || "";
+  const detail = pick("provision") || pick("name") || pick("title") || pick("description") || pick("entryId") || "";
   return `${AUDIT_ENTITY_LABELS[row.entity as AuditEntity] ?? row.entity} #${row.entityId}${detail ? ` (${detail})` : ""}`;
 }
 

@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { deleteRecordAction, restoreRecordAction, updateControlAction, updateObligationAction, updateOrganizationAction } from "@/app/actions/compliance";
 import * as c from "@/lib/services/compliance";
 import type { ProvisionBasis } from "@/lib/sources/provisions";
+import { KEY_DATES, findKeyDate, keyDateLabel } from "@/lib/content/frameworks";
 
 /**
  * Edit, delete and restore forms for the Compliance Lab's records. Every form
@@ -198,10 +199,7 @@ export function ObligationEditForm({
             {c.IMPLEMENTATION_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         </div>
-        <div>
-          <label className="label" htmlFor={id("deadline")}>Deadline (YYYY-MM-DD)</label>
-          <input id={id("deadline")} name="deadline" className="input" defaultValue={o.deadline ?? ""} />
-        </div>
+        <DeadlineFields idPrefix={id("dl")} deadline={o.deadline} deadlineKey={o.deadlineKey} />
         <div>
           <label className="label" htmlFor={id("verificationStatus")}>Basis verification</label>
           <select id={id("verificationStatus")} name="verificationStatus" className="input" defaultValue={o.recordedVerificationStatus ?? o.verificationStatus}>
@@ -222,6 +220,35 @@ export function ObligationEditForm({
       </ActionForm>
       <DeleteRecordForm ws={ws} entity="obligation" id={o.id} what="obligation" />
     </details>
+  );
+}
+
+/** Key dates a deadline can be tied to: entry into force and application dates (not adoption). */
+const DEADLINE_KEY_DATES = KEY_DATES.filter((d) => d.kind !== "adoption");
+
+/**
+ * The deadline of an obligation form: a key date it is tied to (field
+ * `deadlineKey`; the date then follows the key date) or a date entered by hand
+ * (field `deadline`, YYYY-MM-DD). A text field, so a deadline recorded before
+ * dates were validated is shown as it is rather than dropped.
+ */
+export function DeadlineFields({ idPrefix, deadline = null, deadlineKey = null }: { idPrefix: string; deadline?: string | null; deadlineKey?: string | null }) {
+  const missing = deadlineKey && !findKeyDate(deadlineKey);
+  return (
+    <>
+      <div className="md:col-span-2">
+        <label className="label" htmlFor={`${idPrefix}-key`}>Deadline tied to a key date</label>
+        <select id={`${idPrefix}-key`} name="deadlineKey" className="input" defaultValue={deadlineKey ?? ""} aria-label="Deadline key date">
+          <option value="">— no key date (enter a date) —</option>
+          {missing ? <option value={deadlineKey}>{deadlineKey} (no longer in the key dates; choose another)</option> : null}
+          {DEADLINE_KEY_DATES.map((d) => <option key={d.key} value={d.key}>{keyDateLabel(d)}</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor={`${idPrefix}-date`}>Deadline date, when not tied (YYYY-MM-DD)</label>
+        <input id={`${idPrefix}-date`} name="deadline" className="input" placeholder="YYYY-MM-DD" defaultValue={deadlineKey ? "" : (deadline ?? "")} aria-label="Deadline" />
+      </div>
+    </>
   );
 }
 

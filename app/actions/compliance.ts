@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { workspaceFromForm, wsHref } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
+import * as cat from "@/lib/services/obligation-catalogue";
 import { NA_SUFFIX, QUESTIONS } from "@/lib/assessment/classification";
 import { errorMessage, str, type ActionResult } from "./util";
 
@@ -151,7 +152,7 @@ export async function saveImpactAssessmentAction(_prev: ActionResult | null, fd:
   }
 }
 
-const OBLIGATION_FIELDS = ["sourceId", "provision", "obligation", "actor", "applicabilityRationale", "requiredControls", "evidence", "controlOwner", "implementationStatus", "deadline", "verificationStatus", "openQuestion", "voluntary"] as const;
+const OBLIGATION_FIELDS = ["sourceId", "provision", "obligation", "actor", "applicabilityRationale", "requiredControls", "evidence", "controlOwner", "implementationStatus", "deadline", "deadlineKey", "verificationStatus", "openQuestion", "voluntary"] as const;
 const CONTROL_FIELDS = ["description", "purpose", "owner", "testingMethod", "evidence", "reviewDate", "status"] as const;
 const fields = (fd: FormData, keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, str(fd, k)]));
 /** A control form's fields; `obligationIds` holds one value per ticked obligation. */
@@ -294,6 +295,52 @@ export async function importPluginInventoryAction(_prev: ActionResult | null, fd
       ok: true,
       message: c.pluginImportMessage(r, ws.kind === "matter" ? `matter "${ws.key}"` : "the study workspace"),
     };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+// ---------------------------------------------------------------- obligation catalogue proposals
+
+const ACCEPT_FIELDS = ["obligation", "actor", "applicabilityRationale", "requiredControls", "evidence", "controlOwner", "deadline", "deadlineKey", "openQuestion"] as const;
+
+/** Accepts a catalogue proposal (form fields: ws, systemId, entryId and the editable obligation fields). */
+export async function acceptProposalAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    const { obligation } = cat.acceptProposal(ws.db, Number(str(fd, "systemId")), str(fd, "entryId"), fields(fd, ACCEPT_FIELDS) as never, { library: getDb() });
+    revalidatePath("/compliance", "layout");
+    revalidatePath("/matters", "layout");
+    return {
+      ok: true,
+      message: `Proposal accepted: ${obligation.provision} recorded as a draft${obligation.systemId === null ? " organisation-level" : ""} obligation (basis ${obligation.verificationStatus}: ${obligation.basis.reason}).`,
+    };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/** Rejects a catalogue proposal (form fields: ws, systemId, entryId, reason). */
+export async function rejectProposalAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    cat.rejectProposal(ws.db, Number(str(fd, "systemId")), str(fd, "entryId"), str(fd, "reason"));
+    revalidatePath("/compliance", "layout");
+    revalidatePath("/matters", "layout");
+    return { ok: true, message: "Proposal rejected; the reason is recorded and printed in the reports as considered, not applied." };
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+}
+
+/** Reopens a decision so the entry is proposed again (form fields: ws, systemId, decisionId). */
+export async function reopenProposalAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const ws = workspaceFromForm(fd);
+    cat.reopenProposal(ws.db, Number(str(fd, "systemId")), Number(str(fd, "decisionId")));
+    revalidatePath("/compliance", "layout");
+    revalidatePath("/matters", "layout");
+    return { ok: true, message: "Decision reopened; the entry is proposed again." };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

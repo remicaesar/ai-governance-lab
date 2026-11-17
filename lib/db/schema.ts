@@ -495,7 +495,10 @@ export const obligations = sqliteTable("obligations", {
   evidence: text("evidence").notNull().default(""),
   controlOwner: text("control_owner").notNull().default(""),
   implementationStatus: text("implementation_status").notNull().default("not_started"),
+  /** YYYY-MM-DD. When deadline_key is set, the key date's date as last applied (it follows the key date). */
   deadline: text("deadline"),
+  /** A key date in data/frameworks/key-dates.json the deadline is tied to, or null for a date entered by hand. */
+  deadlineKey: text("deadline_key"),
   verificationStatus: text("verification_status").notNull().default("UNVERIFIED"),
   openQuestion: text("open_question").notNull().default(""),
   /**
@@ -504,9 +507,44 @@ export const obligations = sqliteTable("obligations", {
    * standard are treated as voluntary whatever this says.
    */
   voluntary: integer("voluntary", { mode: "boolean" }).notNull().default(false),
+  /** Where the record came from when not typed in, e.g. the obligation-catalogue entry and screening it was accepted from. */
+  provenance: text("provenance").notNull().default(""),
   ...softDelete(),
   createdAt: createdAt(),
 });
+
+/**
+ * The analyst's decision on an obligation-catalogue entry proposed by a
+ * screening (lib/services/obligation-catalogue.ts): accepted (with the
+ * obligation it created) or rejected (with the reason, which reports print as
+ * "considered, not applied"). Undecided proposals are not stored; they are
+ * derived from the latest screening. A system entry's decision belongs to the
+ * system; an organisation-level entry's (system_id null) to the organisation.
+ * Reopening a decision removes the row (the audit trail keeps it).
+ */
+export const obligationProposals = sqliteTable(
+  "obligation_proposals",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    systemId: integer("system_id").references(() => aiSystems.id, { onDelete: "cascade" }),
+    /** Catalogue entry id (data/frameworks/obligation-catalogue.json). */
+    entryId: text("entry_id").notNull(),
+    catalogueVersion: text("catalogue_version").notNull(),
+    /** The screening that proposed it. */
+    classificationId: integer("classification_id").references(() => classifications.id, { onDelete: "set null" }),
+    rulesetVersion: text("ruleset_version").notNull(),
+    /** accepted | rejected */
+    decision: text("decision").notNull(),
+    reason: text("reason").notNull().default(""),
+    obligationId: integer("obligation_id").references(() => obligations.id, { onDelete: "set null" }),
+    decidedBy: text("decided_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("obligation_proposals_scope_idx").on(t.organizationId, t.systemId, t.entryId)],
+);
 
 /**
  * A control belongs to an organisation and, optionally, to one system (null:
@@ -694,7 +732,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */

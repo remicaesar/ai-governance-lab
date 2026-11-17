@@ -9,6 +9,7 @@ import { isMatterDb } from "@/lib/services/matters";
 import { copySourceSnapshot } from "@/lib/services/library";
 import { provisionBasis, withEffectiveBasis, type WithBasis } from "@/lib/services/provisions";
 import type { ProvisionBasis } from "@/lib/sources/provisions";
+import { findKeyDate, isoDate, keyDateLabel } from "@/lib/content/frameworks";
 
 export { withEffectiveBasis };
 
@@ -422,6 +423,39 @@ function liveObligationIds(db: DB, organizationId: number): Set<number> {
   );
 }
 
+/**
+ * Deadline fields. `deadlineKey` ties the deadline to a key date
+ * (data/frameworks/key-dates.json): the date then follows the key date, and a
+ * date typed alongside it must be that date. Without a key, `deadline` is an
+ * optional calendar date.
+ */
+const deadlineFields = {
+  deadline: z
+    .string()
+    .trim()
+    .default("")
+    .pipe(z.union([z.literal(""), isoDate]))
+    .transform((v) => v || null),
+  deadlineKey: z
+    .string()
+    .trim()
+    .max(100)
+    .default("")
+    .transform((v) => v || null),
+};
+
+function resolveDeadline<T extends { deadline: string | null; deadlineKey: string | null }>(v: T, ctx: z.RefinementCtx): T {
+  if (!v.deadlineKey) return v;
+  const kd = findKeyDate(v.deadlineKey);
+  if (!kd) {
+    ctx.addIssue({ code: "custom", path: ["deadlineKey"], message: `Unknown key date "${v.deadlineKey}".` });
+    return v;
+  }
+  if (v.deadline && v.deadline !== kd.date)
+    ctx.addIssue({ code: "custom", path: ["deadline"], message: `The deadline is tied to ${keyDateLabel(kd)}; leave the date empty or choose "no key date" to enter another date.` });
+  return { ...v, deadline: kd.date };
+}
+
 export const obligationInputSchema = z.object({
   sourceId: z.string().trim().max(120).transform((v) => v || null),
   provision: z.string().trim().min(1).max(300),
@@ -433,7 +467,7 @@ export const obligationInputSchema = z.object({
   controlOwner: z.string().max(1000).default(""),
   // Form submissions turn an absent field into "", which .default() does not catch.
   implementationStatus: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["not_started", "in_progress", "implemented", "not_applicable", "unclear"]).default("not_started")),
-  deadline: z.string().max(20).default("").transform((v) => v || null),
+  ...deadlineFields,
   verificationStatus: z.enum(["VERIFIED", "UNVERIFIED", "REQUIRES_UPDATE"]).default("UNVERIFIED"),
   openQuestion: z.string().max(4000).default(""),
   /** A checkbox: "on" when ticked; absent or "" when not. */
@@ -441,7 +475,9 @@ export const obligationInputSchema = z.object({
     .union([z.boolean(), z.literal("on"), z.literal("")])
     .optional()
     .transform((v) => v === true || v === "on"),
-});
+  /** Set by the services (e.g. the catalogue entry an obligation was accepted from), never by a form. */
+  provenance: z.string().max(2000).default(""),
+}).transform(resolveDeadline);
 
 /**
  * Copies a study-library source into a matter file the first time the matter
@@ -515,6 +551,7 @@ export function updateObligation(
   const v = obligationInputSchema.parse(input);
   const before = getObligation(db, arg, id);
   if (!before) throw new Error("Unknown obligation.");
+  v.provenance = before.provenance; // where the record came from does not change on edit
   const requestedVerificationStatus = v.verificationStatus;
   return inTransaction(db, (tx) => {
     const sameClaim = before.sourceId === v.sourceId && before.provision === v.provision && before.verificationStatus === v.verificationStatus;

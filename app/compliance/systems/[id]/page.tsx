@@ -19,6 +19,8 @@ import { ControlEditForm, DeleteRecordForm, ObligationEditForm } from "@/compone
 import { AddControlForm, AddObligationForm, ControlSummary, ObligationsTable, sourceOptions } from "@/components/compliance/ObligationViews";
 import { GapFindings } from "@/components/compliance/GapFindings";
 import { EvidenceRegister, GapRemediation, RemediationPlan, RiskRegister } from "@/components/compliance/RegisterViews";
+import { ProposalsPanel, RescreenFlag } from "@/components/compliance/Proposals";
+import * as cat from "@/lib/services/obligation-catalogue";
 import {
   addComponentAction,
   addDependencyAction,
@@ -64,6 +66,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const filesDir = ws.kind === "matter" ? getMatterStore().paths(ws.key).files : null;
   const evidence = listEvidence(db, system.id);
   const actions = listRemediation(db, system.id);
+  const proposals = cat.systemProposals(db, system.id);
 
   return (
     <div>
@@ -91,7 +94,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             {k === "gaps"
               ? ` (${gaps.length})`
               : k === "obligations"
-                ? ` (${applicable.length})`
+                ? ` (${applicable.length}${proposals.pending.length ? `, ${proposals.pending.length} proposed` : ""})`
                 : k === "controls"
                   ? ` (${inScope.length})`
                   : k === "evidence"
@@ -130,12 +133,25 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         </Section>
       ) : null}
 
-      {tab === "classification" ? <ClassificationTab db={db} ws={ws} systemId={system.id} /> : null}
+      {tab === "classification" ? (
+        <>
+          <RescreenFlag reasons={proposals.rescreen} wizardHref={ws.readOnly ? null : href(`/compliance/wizard?system=${system.id}`)} />
+          {proposals.pending.length ? (
+            <p className="notice mb-4" data-testid="proposals-notice">
+              The obligation catalogue proposes {proposals.pending.length} obligation(s) on this screening.{" "}
+              <Link className="link" href={href(`/compliance/systems/${system.id}?tab=obligations`)}>Review the proposed obligations</Link>.
+            </p>
+          ) : null}
+          <ClassificationTab db={db} ws={ws} systemId={system.id} />
+        </>
+      ) : null}
 
       {tab === "impact" ? <ImpactTab db={db} ws={ws} systemId={system.id} controls={inScope} /> : null}
 
       {tab === "obligations" ? (
         <Section title="Obligations matrix">
+          <ProposalsPanel db={db} library={getDb()} ws={ws.key} readOnly={ws.readOnly} systemId={system.id} view={proposals} href={href} />
+          <h3 className="h3 mb-2">Recorded obligations</h3>
           <p className="notice mb-4">Draft legal analysis. &quot;Basis&quot; shows whether the cited provision was checked against an authoritative copy — not whether the obligation applies. It is the lower of the status recorded on the obligation and what the source&apos;s provision checks support today. Applicability rationales are interpretations requiring legal review.</p>
           {drift.length ? (
             <div className="notice-warn mb-4" role="alert" data-testid="snapshot-drift">

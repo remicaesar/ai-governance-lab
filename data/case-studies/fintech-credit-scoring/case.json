@@ -41,6 +41,7 @@
       "controlOwner": "Compliance",
       "implementationStatus": "in_progress",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "Is the separate fraud model within the fraud-detection exception, and does its automatic decline make it part of the credit decision?"
     },
@@ -56,6 +57,7 @@
       "controlOwner": "Compliance + Model Risk",
       "implementationStatus": "not_started",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "UNVERIFIED",
       "openQuestion": "Do partners become providers if they change thresholds or combine the score with their own model?"
     },
@@ -71,6 +73,7 @@
       "controlOwner": "Head of Underwriting",
       "implementationStatus": "not_started",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "Is a 3-minute median review with reason codes only 'human oversight' with the necessary authority and support?"
     },
@@ -86,6 +89,7 @@
       "controlOwner": "Data Science",
       "implementationStatus": "not_started",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": ""
     },
@@ -101,6 +105,7 @@
       "controlOwner": "Model Risk",
       "implementationStatus": "in_progress",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "Is Quillmere a 'financial institution subject to requirements regarding internal governance ... under Union financial services law'?"
     },
@@ -116,6 +121,7 @@
       "controlOwner": "Engineering",
       "implementationStatus": "not_started",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": ""
     },
@@ -131,6 +137,7 @@
       "controlOwner": "Compliance",
       "implementationStatus": "not_started",
       "deadline": "2027-12-02",
+      "deadlineKey": "eu-aia-annex-iii-high-risk-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "How does the obligation apply to a system already in use before the Chapter III application date (see Art. 111(2) as amended)?"
     },
@@ -146,6 +153,7 @@
       "controlOwner": "Product",
       "implementationStatus": "not_started",
       "deadline": "2026-08-02",
+      "deadlineKey": "eu-aia-general-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "Draft reading: Chapter IV is not among the deferred items in Art. 113 as amended, so Art. 50 applies from 2 August 2026. Confirm."
     },
@@ -222,6 +230,7 @@
       "controlOwner": "Data Science + Legal",
       "implementationStatus": "not_started",
       "deadline": "2026-11-20",
+      "deadlineKey": "eu-ccd2-application",
       "verificationStatus": "VERIFIED",
       "openQuestion": "What do the NL, BE and DE transposing measures add (e.g. on automated processing in Art. 18)?"
     }

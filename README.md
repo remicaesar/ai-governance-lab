@@ -73,7 +73,7 @@ data/
   curriculum/          tracks.json, weeks.json, lessons/*.md, quizzes/*.json
   case-studies/        fictional fintech case (scenario, seeded records, exercises)
   jurisdictions/       comparison matrix seed
-  frameworks/          EU AI Act structure (generated from the Official Journal texts)
+  frameworks/          EU AI Act structure (generated from the Official Journal texts), key dates, obligation catalogue
   seed/                sources.json (with fetch recipes), developments.json, source-checks.json (newest check per source)
   local/               only on installations from before the app-data directory: the old study database and matters (git-ignored)
 drizzle/               SQL migrations

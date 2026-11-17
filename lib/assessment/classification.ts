@@ -7,7 +7,9 @@
  * "unknown" answer becomes an outstanding factual question, and any unknown
  * answer on a decisive question makes the corresponding outcome
  * "undetermined". Provision references point to Regulation (EU) 2024/1689 as
- * amended by Regulation (EU) 2026/1744 (checked 2026-11-01).
+ * amended by Regulation (EU) 2026/1744. Every date the ruleset states comes
+ * from data/frameworks/key-dates.json (lib/content/frameworks.ts), so a
+ * corrected key date reaches the screening text without editing this file.
  *
  * Answers may also be "na" (not applicable) with a recorded reason
  * (answers["<id>__na"]); an N/A without a reason stays an outstanding
@@ -17,8 +19,22 @@
  * version and runs only when the US gate question is answered "yes".
  */
 
+import { KEY_DATES_VERSION, formatLegalDate, keyDate } from "@/lib/content/frameworks";
+
 export const RULESET_VERSION = "aia-screening-2026-11-01.2";
 export const US_RULESET_VERSION = "us-screening-2026-11-01";
+
+/** The key dates the ruleset reads (data/frameworks/key-dates.json). */
+const DATES = {
+  gpai: keyDate("eu-aia-gpai-application"),
+  general: keyDate("eu-aia-general-application"),
+  art5NewPoints: keyDate("eu-aia-art5-new-points-application"),
+  art50ExistingSystems: keyDate("eu-aia-art50-2-existing-systems"),
+  annexIII: keyDate("eu-aia-annex-iii-high-risk-application"),
+  annexI: keyDate("eu-aia-annex-i-high-risk-application"),
+  ccd2: keyDate("eu-ccd2-application"),
+};
+const fmt = (d: { date: string }) => formatLegalDate(d.date);
 
 export type Answer = "yes" | "no" | "unknown" | "na";
 export type ScreeningAnswers = Record<string, string>;
@@ -78,7 +94,7 @@ const BASE_QUESTIONS: Question[] = [
   { id: "p_emotion_work_edu", group: "prohibited", text: "Does it infer emotions of people in the workplace or in education institutions (outside medical or safety reasons)?", ref: "Art. 5(1)(f)" },
   { id: "p_biometric_categorisation", group: "prohibited", text: "Does it categorise individuals based on biometric data to deduce or infer race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation?", ref: "Art. 5(1)(g)" },
   { id: "p_realtime_rbi", group: "prohibited", text: "Is it used for 'real-time' remote biometric identification in publicly accessible spaces for law enforcement?", ref: "Art. 5(1)(h), 5(2)-(7)" },
-  { id: "p_intimate_csam", group: "prohibited", text: "Does it generate or manipulate realistic intimate or sexually explicit material of identifiable persons without their explicit consent, or child sexual abuse material?", help: "Inserted by Reg. (EU) 2026/1744; applies from 2 December 2026.", ref: "Art. 5(1)(ba)-(bb), 5(1a)-(1b)" },
+  { id: "p_intimate_csam", group: "prohibited", text: "Does it generate or manipulate realistic intimate or sexually explicit material of identifiable persons without their explicit consent, or child sexual abuse material?", help: `Inserted by Reg. (EU) 2026/1744; applies from ${fmt(DATES.art5NewPoints)}.`, ref: "Art. 5(1)(ba)-(bb), 5(1a)-(1b)" },
   // High-risk
   { id: "hr_annex_i", group: "high_risk", naAllowed: true, text: "Is the system a safety component of a product (or itself a product) covered by Annex I harmonisation legislation that requires third-party conformity assessment?", ref: "Art. 6(1), Annex I" },
   { id: "hr_annex_iii_area", group: "high_risk", kind: "select", options: ANNEX_III_AREAS.map((a) => ({ value: a.value, label: a.label })), text: "Which Annex III area, if any, does the intended purpose fall within?", ref: "Art. 6(2), Annex III" },
@@ -163,6 +179,8 @@ export type ScreeningResult = {
   roles: { provider: Indication; deployer: Indication; notes: Finding[] };
   prohibited: { status: Indication; flags: Finding[] };
   highRisk: { status: Indication; route: string | null; findings: Finding[]; applicationDate: string | null };
+  /** The key-dates file the stated dates came from; absent on results saved before it existed. */
+  keyDatesVersion?: string;
   transparency: Finding[];
   gpai: Finding[];
   privacy: Finding[];
@@ -254,6 +272,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   let hrStatus: Indication = "undetermined";
   let route: string | null = null;
   let applicationDate: string | null = null;
+  let applicationKey: typeof DATES.annexIII | null = null;
   // N/A on Annex I means "not a product or safety component" (treated as no). For the Annex III
   // decision questions, N/A while an Annex III area is selected contradicts that answer, so the
   // decision treats it as unknown and says so.
@@ -273,7 +292,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   if (annexI === "yes") {
     hrStatus = "indicated";
     route = "Art. 6(1) / Annex I";
-    applicationDate = "2028-08-02";
+    applicationKey = DATES.annexI;
     findings.push({ text: "Annex I route indicated (safety component or product requiring third-party conformity assessment).", ref: "Art. 6(1)" });
   }
   const annexIIIMatch = area !== "none" && area !== "unknown" && listed === "yes";
@@ -281,7 +300,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
     if (profiling === "yes") {
       hrStatus = "indicated";
       route = route ?? `Art. 6(2) / Annex III point ${area}`;
-      applicationDate = applicationDate ?? "2027-12-02";
+      applicationKey = applicationKey ?? DATES.annexIII;
       findings.push({ text: "Annex III use case with profiling of natural persons: the Art. 6(3) derogation cannot apply.", ref: "Art. 6(3), last subparagraph" });
     } else if (profiling === "no" && derogation === "yes") {
       if (hrStatus !== "indicated") hrStatus = "not_indicated_on_answers";
@@ -289,7 +308,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
     } else if (profiling === "no" && derogation === "no") {
       hrStatus = "indicated";
       route = route ?? `Art. 6(2) / Annex III point ${area}`;
-      applicationDate = applicationDate ?? "2027-12-02";
+      applicationKey = applicationKey ?? DATES.annexIII;
       findings.push({ text: "Annex III use case with no applicable derogation on the answers given.", ref: "Art. 6(2)" });
     } else if (hrStatus !== "indicated") {
       hrStatus = "undetermined";
@@ -301,22 +320,24 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   } else if (hrStatus !== "indicated") {
     findings.push({ text: "Facts needed to screen high-risk status are missing.", ref: "Art. 6" });
   }
-  if (applicationDate)
+  if (applicationKey) {
+    applicationDate = applicationKey.date;
     findings.push({
-      text: `Chapter III Sections 1-3 obligations apply from ${applicationDate} (Art. 113(c) as amended by Reg. (EU) 2026/1744). Check Art. 111 for systems already in use.`,
+      text: `${applicationKey.label}: from ${applicationDate} (${applicationKey.provision}). Check Art. 111 for systems already in use.`,
       ref: "Art. 111, Art. 113",
     });
+  }
 
   // Transparency
   const transparency: Finding[] = [];
   if (a(answers, "t_interacts") === "yes") transparency.push({ text: "Inform people that they are interacting with an AI system unless obvious (provider design obligation).", ref: "Art. 50(1)" });
-  if (a(answers, "t_synthetic") === "yes") transparency.push({ text: "Mark synthetic outputs in a machine-readable format and make them detectable (provider). Systems placed on the market before 2 August 2026 have until 2 December 2026.", ref: "Art. 50(2); Art. 111(4)" });
+  if (a(answers, "t_synthetic") === "yes") transparency.push({ text: `Mark synthetic outputs in a machine-readable format and make them detectable (provider). Systems placed on the market before ${fmt(DATES.general)} have until ${fmt(DATES.art50ExistingSystems)}.`, ref: "Art. 50(2); Art. 111(4)" });
   if (a(answers, "t_emotion_biometric") === "yes") transparency.push({ text: "Deployer must inform exposed persons of the operation of the system.", ref: "Art. 50(3)" });
   if (a(answers, "t_deepfake") === "yes") transparency.push({ text: "Deployer must disclose deep fakes / AI-generated public-interest text, subject to the stated exceptions.", ref: "Art. 50(4)" });
 
   // GPAI
   const gpai: Finding[] = [];
-  if (a(answers, "g_is_gpai_model") === "yes") gpai.push({ text: "Provider of a general-purpose AI model: Chapter V obligations (applicable since 2 August 2025) need separate analysis, including systemic-risk designation.", ref: "Chapter V" });
+  if (a(answers, "g_is_gpai_model") === "yes") gpai.push({ text: `Provider of a general-purpose AI model: Chapter V obligations (applicable since ${fmt(DATES.gpai)}) need separate analysis, including systemic-risk designation.`, ref: "Chapter V" });
   if (a(answers, "g_built_on_gpai") === "yes") gpai.push({ text: "Built on a third-party general-purpose AI model: check information flows from the model provider and whether integration makes the organisation a provider.", ref: "Art. 25; Chapter V" });
 
   // Privacy
@@ -328,7 +349,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
   // Sector
   const sectoral: Finding[] = [];
   if (a(answers, "s_consumer_credit") === "yes") {
-    sectoral.push({ text: "Consumer credit: creditworthiness assessment rules under the national law transposing Directive (EU) 2023/2225 (applicable from 20 November 2026); special categories excluded from assessment information.", ref: "CCD2 Art. 18" });
+    sectoral.push({ text: `Consumer credit: creditworthiness assessment rules under the national law transposing Directive (EU) 2023/2225 (applicable from ${fmt(DATES.ccd2)}); special categories excluded from assessment information.`, ref: "CCD2 Art. 18" });
     if (hrStatus === "indicated" && area === "5")
       sectoral.push({ text: "Deployers of Annex III 5(b) systems must carry out a fundamental rights impact assessment before deployment.", ref: "AI Act Art. 27(1)" });
   }
@@ -343,6 +364,7 @@ export function screen(answers: ScreeningAnswers): ScreeningResult {
     roles: { provider: toInd(a(answers, "role_provider")), deployer: toInd(a(answers, "role_deployer")), notes: roleNotes },
     prohibited: { status: prohibitedStatus, flags },
     highRisk: { status: hrStatus, route, findings, applicationDate },
+    keyDatesVersion: KEY_DATES_VERSION,
     transparency,
     gpai,
     privacy,

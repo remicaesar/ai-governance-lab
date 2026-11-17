@@ -35,6 +35,7 @@ export const BACKUP_TABLES = {
   evidenceItems: s.evidenceItems,
   evidenceControls: s.evidenceControls,
   remediationActions: s.remediationActions,
+  obligationProposals: s.obligationProposals,
   auditLog: s.auditLog,
   matterInfo: s.matterInfo,
   systemComponents: s.systemComponents,

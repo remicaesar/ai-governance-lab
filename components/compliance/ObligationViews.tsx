@@ -6,7 +6,9 @@ import { changedCitedProvisions } from "@/lib/services/source-checks";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { ObligationCheckboxes, ScopeFields, VoluntaryField, type FormScope } from "@/components/compliance/RecordForms";
+import { DeadlineFields, ObligationCheckboxes, ScopeFields, VoluntaryField, type FormScope } from "@/components/compliance/RecordForms";
+import { deadlineView } from "@/lib/services/deadlines";
+import { keyDateLabel } from "@/lib/content/frameworks";
 import { addControlAction, addObligationAction, updateObligationStatusAction } from "@/app/actions/compliance";
 
 /**
@@ -46,7 +48,7 @@ export function AddObligationForm({ ws, scope, sourceOptions }: { ws: string; sc
       <select name="implementationStatus" className="input" aria-label="Implementation status" defaultValue="not_started">
         {c.IMPLEMENTATION_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
-      <input name="deadline" className="input" placeholder="Deadline YYYY-MM-DD" aria-label="Deadline" />
+      <DeadlineFields idPrefix={`add-obligation-dl-${"systemId" in scope ? `s${scope.systemId}` : `o${scope.organizationId}`}`} />
       <select name="verificationStatus" className="input" aria-label="Basis verification">
         <option value="UNVERIFIED">Basis unverified</option>
         <option value="VERIFIED">Basis verified (kept only if the cited provision is verified on the source)</option>
@@ -155,7 +157,9 @@ export function ObligationsTable({
                   </ActionForm>
                 )}
               </td>
-              <td className="text-xs whitespace-nowrap">{o.deadline ?? "—"}</td>
+              <td className="text-xs" data-testid={`deadline-${o.id}`}>
+                <DeadlineCell o={o} />
+              </td>
               <td className="min-w-32" data-testid={`basis-${o.id}`}>
                 <VerificationBadge status={o.verificationStatus} />
                 {o.verificationStatus !== o.recordedVerificationStatus ? <div className="mt-1 text-xs text-muted">recorded as {o.recordedVerificationStatus}</div> : null}
@@ -175,6 +179,19 @@ export function ObligationsTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** An obligation's deadline: the date in force and, when tied, the key date it follows. */
+function DeadlineCell({ o }: { o: { deadline: string | null; deadlineKey: string | null } }) {
+  const v = deadlineView(o);
+  return (
+    <>
+      <span className="whitespace-nowrap">{v.date ?? "—"}</span>
+      {v.keyDate ? <div className="mt-1 text-muted" title={keyDateLabel(v.keyDate)}>tied to {v.keyDate.instrument} {v.keyDate.provision}</div> : null}
+      {v.recorded ? <div className="mt-1 text-muted">recorded as {v.recorded}</div> : null}
+      {v.missingKey ? <div className="mt-1 text-bad">tied to key date &quot;{v.missingKey}&quot;, no longer in the key dates</div> : null}
+    </>
   );
 }
 
