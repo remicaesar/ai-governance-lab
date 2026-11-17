@@ -5,8 +5,8 @@
  * with an owner, a due date (or a key date of the law), a priority and a
  * status (open, in progress, done, risk accepted).
  *
- * An action created from a finding keeps the finding's kind and text as they
- * were at creation, so the plan still says what it answered after the finding
+ * An action created from a finding keeps the finding's kind, text, obligation
+ * and control as they were at creation, so the plan still says what it answered after the finding
  * itself is cleared. Every write records an audit_log row in the same
  * transaction.
  */
@@ -92,9 +92,9 @@ export function addRemediation(db: DB, systemId: number, input: RemediationInput
 export type GapKey = { kind: string; obligationId: number | null; controlId: number | null };
 const sameGap = (g: Pick<Gap, "kind" | "obligationId" | "controlId">, k: GapKey) => g.kind === k.kind && (g.obligationId ?? null) === k.obligationId && (g.controlId ?? null) === k.controlId;
 
-/** The action already created from this finding, if any (whatever its status). */
+/** The action already created from this finding, if any (whatever its status or current links). */
 export function actionForGap(actions: RemediationRow[], g: Pick<Gap, "kind" | "obligationId" | "controlId">): RemediationRow | null {
-  return actions.find((a) => a.origin === "gap" && a.gapKind === g.kind && a.obligationId === (g.obligationId ?? null) && a.controlId === (g.controlId ?? null)) ?? null;
+  return actions.find((a) => a.origin === "gap" && sameGap(g, { kind: a.gapKind ?? "", obligationId: a.gapObligationId, controlId: a.gapControlId })) ?? null;
 }
 
 export const PRIORITY_FOR_SEVERITY: Record<Gap["severity"], RemediationPriority> = { high: "high", medium: "medium", low: "low" };
@@ -120,6 +120,8 @@ export function createRemediationFromGap(db: DB, systemId: number, key: GapKey):
         obligationId: gap.obligationId ?? null,
         controlId: gap.controlId ?? null,
         gapKind: gap.kind,
+        gapObligationId: gap.obligationId ?? null,
+        gapControlId: gap.controlId ?? null,
         gapMessage: gap.message,
         priority: PRIORITY_FOR_SEVERITY[gap.severity],
         origin: "gap",

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ddf90130-1e62-4a75-bac0-ebfaf239b59d",
+  "id": "1bf6f2e1-13c2-4398-8475-298a0e0ba867",
   "prevId": "21a47c55-e4b9-4363-88a3-a6d57425c9fe",
   "tables": {
     "act_article_notes": {
@@ -2476,6 +2476,20 @@
         "gap_kind": {
           "name": "gap_kind",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gap_obligation_id": {
+          "name": "gap_obligation_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gap_control_id": {
+          "name": "gap_control_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

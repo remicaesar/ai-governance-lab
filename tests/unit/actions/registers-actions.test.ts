@@ -15,6 +15,9 @@ import {
   applyTemplateAction,
   createRemediationFromGapAction,
   deleteEvidenceAction,
+  deleteRemediationAction,
+  deleteRiskAction,
+  updateEvidenceAction,
   updateRemediationAction,
   updateRiskAction,
   uploadEvidenceFileAction,
@@ -166,6 +169,89 @@ describe("evidence and remediation forms in a matter", () => {
     const closed = await submit(deleteEvidenceAction, { ws, systemId: String(sys.id), id: String(item.id) });
     expect(closed.kind === "result" && closed.result).toMatchObject({ ok: false, message: expect.stringMatching(/closed/) });
     expect(ev.listEvidence(store.db(ws), sys.id)).toHaveLength(1);
+  });
+
+  it("keeps a gap-created action matched to its finding after its links are edited, and refuses a duplicate", async () => {
+    const store = getMatterStore();
+    const { db } = store.create({ slug: "gap-link-edit-test", name: "Gap link edit test (fictional)" });
+    const ws = "gap-link-edit-test";
+    const org = c.createOrganization(db, { name: "Fictional Gap Org", orgType: "fictional" });
+    const sys = c.createSystem(db, { organizationId: org.id, name: "Fictional screening", businessPurpose: "p", jurisdiction: "EU" });
+    const ob = c.addObligation(db, sys.id, { sourceId: "", provision: "Art. 26(5)", obligation: "monitor operation", actor: "deployer", controlOwner: "Ops" });
+    const ctl = c.addControl(db, sys.id, { description: "GAP-CONTROL monitoring", obligationIds: [ob.id], status: "implemented", testingMethod: "sample" });
+    const gap = c.systemGapView(db, sys.id).gaps.find((g) => g.kind === "no_evidence")!;
+    const gapFields = { ws, systemId: String(sys.id), gapKind: gap.kind, obligationId: String(gap.obligationId ?? ""), controlId: String(gap.controlId ?? "") };
+    expect(await submit(createRemediationFromGapAction, gapFields)).toMatchObject({ kind: "result", result: { ok: true } });
+    const action = rm.listRemediation(db, sys.id)[0];
+
+    const linked = await submit(updateRemediationAction, { ...remediationForm(ws, sys.id, { title: action.title, obligationId: "", controlId: String(ctl.id), priority: action.priority }), id: String(action.id) });
+    expect(linked).toEqual({ kind: "result", result: { ok: true, message: "Remediation action saved." } });
+    expect(rm.getRemediation(db, sys.id, action.id)).toMatchObject({ obligationId: null, controlId: ctl.id });
+
+    expect(rm.actionForGap(rm.listRemediation(db, sys.id), gap)?.id).toBe(action.id);
+    const again = await submit(createRemediationFromGapAction, gapFields);
+    expect(again.kind === "result" && again.result).toMatchObject({ ok: false, message: expect.stringMatching(/already exists/) });
+    expect(rm.listRemediation(db, sys.id)).toHaveLength(1);
+  });
+
+  it("edits an evidence item whose recorded file has gone, keeping a link to a deleted control that returns on restore", async () => {
+    const store = getMatterStore();
+    const { db } = store.create({ slug: "evidence-edit-test", name: "Evidence edit test (fictional)" });
+    const ws = "evidence-edit-test";
+    const org = c.createOrganization(db, { name: "Fictional Evidence Org", orgType: "fictional" });
+    const sys = c.createSystem(db, { organizationId: org.id, name: "Fictional triage", businessPurpose: "p", jurisdiction: "EU" });
+    const ob = c.addObligation(db, sys.id, { sourceId: "", provision: "Art. 26(6)", obligation: "keep logs", actor: "deployer", controlOwner: "Ops" });
+    const kept = c.addControl(db, sys.id, { description: "EDIT-CONTROL kept", obligationIds: [ob.id], status: "implemented", testingMethod: "sample" });
+    const gone = c.addControl(db, sys.id, { description: "EDIT-CONTROL removed", obligationIds: [ob.id], status: "implemented", testingMethod: "sample" });
+    const filesDir = store.paths(ws).files;
+    fs.mkdirSync(path.join(filesDir, "uploads"), { recursive: true });
+    fs.writeFileSync(path.join(filesDir, "uploads", "log.pdf"), "%PDF-1.4");
+    const form = (over: Record<string, string | string[]> = {}) => evidenceForm(ws, sys.id, { filePath: "uploads/log.pdf", controlIds: [String(kept.id), String(gone.id)], ...over });
+    expect(await submit(addEvidenceAction, form())).toMatchObject({ kind: "result", result: { ok: true } });
+    const item = ev.listEvidence(db, sys.id)[0];
+
+    fs.rmSync(path.join(filesDir, "uploads", "log.pdf"));
+    c.softDeleteRecord(db, "control", gone.id, "superseded");
+    expect(ev.getEvidence(db, sys.id, item.id)?.controlIds).toEqual([kept.id]);
+
+    const saved = await submit(updateEvidenceAction, { ...form({ title: "EDIT-EVIDENCE retitled", controlIds: [String(kept.id)] }), id: String(item.id) });
+    expect(saved).toEqual({ kind: "result", result: { ok: true, message: "Evidence item saved." } });
+    expect(ev.getEvidence(db, sys.id, item.id)).toMatchObject({ title: "EDIT-EVIDENCE retitled", locationType: "file", location: "uploads/log.pdf" });
+
+    const moved = await submit(updateEvidenceAction, { ...form({ filePath: "uploads/other.pdf", controlIds: [String(kept.id)] }), id: String(item.id) });
+    expect(moved.kind === "result" && moved.result.ok).toBe(false);
+
+    c.restoreRecord(db, "control", gone.id);
+    expect(ev.getEvidence(db, sys.id, item.id)?.controlIds).toEqual([kept.id, gone.id].sort((a, b) => a - b));
+
+    const removed = await submit(deleteEvidenceAction, { ws, systemId: String(sys.id), id: String(item.id) });
+    expect(removed).toEqual({ kind: "result", result: { ok: true, message: "Evidence item removed from the register (any file stays in the files folder; the audit trail keeps the record)." } });
+    expect(ev.listEvidence(db, sys.id)).toHaveLength(0);
+  });
+
+  it("removes a risk and a remediation action through their remove forms", async () => {
+    const store = getMatterStore();
+    const { db } = store.create({ slug: "register-remove-test", name: "Register remove test (fictional)" });
+    const ws = "register-remove-test";
+    const org = c.createOrganization(db, { name: "Fictional Remove Org", orgType: "fictional" });
+    const sys = c.createSystem(db, { organizationId: org.id, name: "Fictional assistant", businessPurpose: "p", jurisdiction: "EU" });
+    expect(await submit(addRiskAction, riskForm(ws, sys.id))).toMatchObject({ kind: "result", result: { ok: true } });
+    const risk = ia.listRisks(db, sys.id)[0];
+    expect(await submit(addRemediationAction, remediationForm(ws, sys.id, { riskId: String(risk.id) }))).toEqual({ kind: "result", result: { ok: true, message: "Remediation action added." } });
+    const action = rm.listRemediation(db, sys.id)[0];
+
+    const riskGone = await submit(deleteRiskAction, { ws, systemId: String(sys.id), id: String(risk.id) });
+    expect(riskGone).toEqual({ kind: "result", result: { ok: true, message: "Risk removed from the register (the audit trail keeps it)." } });
+    expect(ia.listRisks(db, sys.id)).toHaveLength(0);
+    expect(rm.getRemediation(db, sys.id, action.id)?.riskId).toBeNull();
+    const riskAgain = await submit(deleteRiskAction, { ws, systemId: String(sys.id), id: String(risk.id) });
+    expect(riskAgain.kind === "result" && riskAgain.result).toMatchObject({ ok: false, message: expect.stringMatching(/Unknown risk/) });
+
+    const actionGone = await submit(deleteRemediationAction, { ws, systemId: String(sys.id), id: String(action.id) });
+    expect(actionGone).toEqual({ kind: "result", result: { ok: true, message: "Remediation action removed (the audit trail keeps it)." } });
+    expect(rm.listRemediation(db, sys.id)).toHaveLength(0);
+    const actionAgain = await submit(deleteRemediationAction, { ws, systemId: String(sys.id), id: String(action.id) });
+    expect(actionAgain.kind === "result" && actionAgain.result).toMatchObject({ ok: false, message: expect.stringMatching(/Unknown remediation action/) });
   });
 
   it("the study workspace accepts external references only, and refuses uploads", async () => {

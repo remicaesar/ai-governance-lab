@@ -662,6 +662,9 @@ export const remediationActions = sqliteTable(
     riskId: integer("risk_id").references(() => iaRisks.id, { onDelete: "set null" }),
     /** The gap-analysis finding kind the action was created from (origin "gap"), else null. */
     gapKind: text("gap_kind"),
+    /** The obligation and control the finding was about at creation; the editable links above may change later. */
+    gapObligationId: integer("gap_obligation_id"),
+    gapControlId: integer("gap_control_id"),
     gapMessage: text("gap_message").notNull().default(""),
     owner: text("owner").notNull().default(""),
     dueDate: text("due_date"),

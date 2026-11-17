@@ -63,6 +63,8 @@ CREATE TABLE `remediation_actions` (
 	`control_id` integer,
 	`risk_id` integer,
 	`gap_kind` text,
+	`gap_obligation_id` integer,
+	`gap_control_id` integer,
 	`gap_message` text DEFAULT '' NOT NULL,
 	`owner` text DEFAULT '' NOT NULL,
 	`due_date` text,
