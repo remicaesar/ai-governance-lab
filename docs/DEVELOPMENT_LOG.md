@@ -1,5 +1,19 @@
 # Development log
 
+## 2026-11-17 — trustworthy source records (M4)
+
+Branch `fm/aigl-m4-sources`. The rules themselves are in `docs/SOURCE_POLICY.md` (provision checks, verification history, reference data revisions); this entry records the decisions only.
+
+### Decisions
+
+- **Provision-level checks** (`source_provisions`, migration `0004_source_provisions.sql`): an obligation's basis is VERIFIED only when the source and every cited provision are. **Strict rule**: a cited provision takes the lowest status among every check that covers it, broader ones included, so a narrower check cannot lift a weaker check on its parent. The displayed and reported basis is the lower of the stored status and what the source supports today; the basis select offers REQUIRES_UPDATE.
+- **Instrument-qualified references**: a reference qualified by another instrument (for example "AI Act Art. 4" cited on the Regulation (EU) 2026/1744 record) is not covered by a same-numbered check on the linked source. A record's own instrument is read only from a numbered designation at the start of its title, never from a short name such as "AI Act" or "GDPR".
+- **Verification history**: append-only `source_verifications`; metadata edits are recorded and never change the status.
+- **Versioned reference data**: every seed source, development and comparison entry has a `rev`. Untouched records take a newer revision on start, with history; locally edited records are not overwritten and are flagged with a field diff and an accept action (`/library/updates`). An applied revision replaces the record's provision checks rather than merging them. `meta.seed_version` is now read.
+- **Taxonomy**: nullable sub-jurisdiction (for example `US-CO`) with a library filter; source types `private_rulebook`, `uniform_model_law`, `consolidated_text`.
+- **Matters**: library snapshots copy provision checks; drift from the study library is shown, and refreshing the matter's copy records history in the matter.
+- **Deliberately left out**: no per-record verification override in the seed, no per-entry `asOf` override on comparison entries, no "keep my version" option for pending reference updates.
+
 ## 2026-11-17 — edit, soft delete and audit trail (M2)
 
 Branch `fm/aigl-m2-audit`. Migration `0003_edit_soft_delete_audit`.
