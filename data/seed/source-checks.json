@@ -44,18 +44,6 @@
       "detail": "not located in the text: GDPR Art. 22(1)"
     },
     {
-      "sourceId": "coe-framework-convention-ai",
-      "checkedAt": "2026-11-24T09:25:35.552Z",
-      "recipe": "manual",
-      "endpoint": "https://www.coe.int/en/web/artificial-intelligence/the-framework-convention-on-artificial-intelligence",
-      "httpStatus": null,
-      "outcome": "failed",
-      "documentHash": null,
-      "provisionHashes": {},
-      "diffSummary": "",
-      "detail": "Scripted request 2026-11-24: HTTP 403; a headless browser got a Cloudflare 'Attention Required' block page. Not checked; needs a person."
-    },
-    {
       "sourceId": "ec-ai-act-policy-page",
       "checkedAt": "2026-11-17T09:07:36.632Z",
       "recipe": "html",
@@ -388,30 +376,6 @@
       },
       "diffSummary": "",
       "detail": ""
-    },
-    {
-      "sourceId": "iso-iec-23894-2023",
-      "checkedAt": "2026-11-24T09:25:35.553Z",
-      "recipe": "manual",
-      "endpoint": "https://www.iso.org/standard/77304.html",
-      "httpStatus": null,
-      "outcome": "failed",
-      "documentHash": null,
-      "provisionHashes": {},
-      "diffSummary": "",
-      "detail": "Scripted request 2026-11-24: HTTP 403; a headless browser stayed on a Cloudflare 'Just a moment' challenge. Not checked; needs a person."
-    },
-    {
-      "sourceId": "iso-iec-42001-2023",
-      "checkedAt": "2026-11-24T09:25:35.553Z",
-      "recipe": "manual",
-      "endpoint": "https://www.iso.org/standard/42001",
-      "httpStatus": null,
-      "outcome": "failed",
-      "documentHash": null,
-      "provisionHashes": {},
-      "diffSummary": "",
-      "detail": "Scripted request 2026-11-24: HTTP 403; a headless browser stayed on a Cloudflare 'Just a moment' challenge. Not checked; needs a person."
     },
     {
       "sourceId": "kleinberg-2016-tradeoffs",
@@ -817,6 +781,18 @@
       "provisionHashes": {},
       "diffSummary": "Change reported in a manual check.",
       "detail": "Browser check 2026-11-24 of leg.colorado.gov (scripted requests get HTTP 406): SB25B-004 postponed SB24-205's duties to 30 June 2026; SB26-189 (Governor signed 14 May 2026) repeals and reenacts C.R.S. 6-1 part 17 as ADMT rules from 1 January 2027. Record set to REQUIRES_UPDATE; new record us-colorado-sb26-189."
+    },
+    {
+      "sourceId": "us-colorado-sb26-189",
+      "checkedAt": "2026-11-24T09:25:35.551Z",
+      "recipe": "manual",
+      "endpoint": "https://leg.colorado.gov/bills/sb26-189",
+      "httpStatus": null,
+      "outcome": "unchanged",
+      "documentHash": null,
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": "Browser check 2026-11-24 of the Colorado General Assembly bill page and the Signed Act PDF: Governor signed 05/14/2026; Section 1 repeals and reenacts C.R.S. 6-1 part 17; Section 5 effective 1 January 2027."
     },
     {
       "sourceId": "us-ecoa-15-usc-1691",

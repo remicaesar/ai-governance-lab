@@ -1033,7 +1033,7 @@
       "provisions": ["Sec. 230.502(c)", "Sec. 230.506"],
       "notes": "The ecfr recipe watches the whole of Part 230; Regulation D is §§ 230.500-230.508.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17: the eCFR versions API lists §§ 230.500-230.508 by heading only (§ 230.502 'General conditions to be met'; § 230.506 'Exemption for limited offers and sales without regard to dollar amount of offering'; the text of § 230.506 was not read); eCFR full text of § 230.502(c) 'Limitation on manner of offering. Except as provided in § 230.504(b)(1) or § 230.506(c), neither the issuer nor any person acting on its behalf shall offer or sell the securities by any form of general solicitation or general advertising…'.",
+      "verificationNotes": "Checked on 2026-11-17: the eCFR versions API lists §§ 230.500-230.508 by heading only (§ 230.502 'General conditions to be met'; § 230.506 'Exemption for limited offers and sales without regard to dollar amount of offering'; the text of § 230.506 was not read); eCFR full text of § 230.502(c) 'Limitation on manner of offering. Except as provided in § 230.504(b)(1) or § 230.506(c), neither the issuer nor any person acting on its behalf shall offer or sell the securities by any form of general solicitation or general advertising…'. Re-checked on 2026-11-24 after the weekly refresh reported a changed Part 230 document: the eCFR versioner API (versions/title-17.json?part=230) gives latest_amendment_date 2026-07-20 (unchanged) and latest_issue_date 2026-11-16; it lists 509 versions against 507 when filtered to issue_date ≤ 2026-11-15. The two versions added in the 2026-11-16 issue are non-substantive ('substantive': false) versions of § 230.405 (amendment date 2024-09-23) and § 230.610a (amendment date 2016-11-21), both outside Regulation D (§§ 230.500-230.508); no Regulation D section has a new version. Sec. 230.502(c) stays VERIFIED as read on 2026-11-17 (text not re-read); Sec. 230.506 stays UNVERIFIED (heading only).",
       "verifiedProvisions": [
         "Sec. 230.502(c)",
         { "provision": "Sec. 230.506", "status": "UNVERIFIED", "note": "Heading only (not read)" }
@@ -1042,11 +1042,11 @@
       "jurisdiction": "US",
       "reviewIntervalMonths": 6,
       "verification": {
-        "verifier": "Claude (agent, aigl-m6-coverage), counsel to re-check",
-        "date": "2026-11-17",
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
         "method": "agent"
       },
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "us-cfpb-circular-2022-03",
