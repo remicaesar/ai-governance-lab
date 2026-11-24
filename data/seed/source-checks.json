@@ -1,6 +1,6 @@
 {
   "format": "ai-governance-lab/source-checks@1",
-  "exportedAt": "2026-11-17T09:12:02.623Z",
+  "exportedAt": "2026-11-24T09:25:39.778Z",
   "note": "Newest check per reference source, written by npm run sources:export-checks. Imported on start when newer than the local checks; never changes a verification status.",
   "checks": [
     {
@@ -229,7 +229,7 @@
     },
     {
       "sourceId": "eu-ai-act-2024-1689",
-      "checkedAt": "2026-11-17T09:08:46.350Z",
+      "checkedAt": "2026-11-24T09:11:54.832Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32024R1689",
       "httpStatus": 200,
@@ -266,11 +266,11 @@
     },
     {
       "sourceId": "eu-ai-act-consolidated",
-      "checkedAt": "2026-11-17T09:08:47.866Z",
+      "checkedAt": "2026-11-24T09:11:56.308Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "6766f74690f9d406b184d07aa494a1ef1ad52275958e402edf46d29da24f6c13",
       "provisionHashes": {
         "Art. 111(4)": "ea9d40b2715b8fd45c7818a7d6e6b0ff3530bbd3703054a1770d413371807006",
@@ -285,7 +285,7 @@
     },
     {
       "sourceId": "eu-ai-omnibus-2026-1744",
-      "checkedAt": "2026-11-17T09:08:49.988Z",
+      "checkedAt": "2026-11-24T09:25:12.603Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32026R1744",
       "httpStatus": 200,
@@ -305,7 +305,7 @@
     },
     {
       "sourceId": "eu-ccd2-2023-2225",
-      "checkedAt": "2026-11-17T09:08:51.874Z",
+      "checkedAt": "2026-11-24T09:25:14.147Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32023L2225",
       "httpStatus": 200,
@@ -321,11 +321,11 @@
     },
     {
       "sourceId": "eu-cra-2024-2847",
-      "checkedAt": "2026-11-17T09:08:53.908Z",
+      "checkedAt": "2026-11-24T09:12:02.299Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32024R2847",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "47e0a1ac78a21080c09acc591427a60acd1f8a235302a4d2f8844f53142504fd",
       "provisionHashes": {
         "Art. 71": "fe485e9d8bedaaec152c46bb30593a05b6054db4af6e5ca85fe817e9ce815ac7"
@@ -335,7 +335,7 @@
     },
     {
       "sourceId": "eu-gdpr-2016-679",
-      "checkedAt": "2026-11-17T09:08:55.858Z",
+      "checkedAt": "2026-11-24T09:12:04.376Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32016R0679",
       "httpStatus": 200,
@@ -361,11 +361,11 @@
     },
     {
       "sourceId": "eu-pld-2024-2853",
-      "checkedAt": "2026-11-17T09:08:57.799Z",
+      "checkedAt": "2026-11-24T09:25:16.032Z",
       "recipe": "celex",
       "endpoint": "https://publications.europa.eu/resource/celex/32024L2853",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "d4790b3a1690a06de948a25ac6755bdffc516577d7c06141e6d83f2030fa8605",
       "provisionHashes": {
         "Art. 1": "110ab3627729e7e509f7e382a917bc0362dd173fe24000749d4acdbf21f2671d",
@@ -538,7 +538,7 @@
     },
     {
       "sourceId": "tr-law-6698",
-      "checkedAt": "2026-11-17T09:09:14.631Z",
+      "checkedAt": "2026-11-24T09:12:06.660Z",
       "recipe": "mevzuat-pdf",
       "endpoint": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6698.pdf",
       "httpStatus": 200,
@@ -627,12 +627,24 @@
       "detail": ""
     },
     {
+      "sourceId": "uk-cma-agentic-ai-consumers",
+      "checkedAt": "2026-11-24T09:25:16.325Z",
+      "recipe": "govuk-content",
+      "endpoint": "https://www.gov.uk/api/content/government/publications/agentic-ai-and-consumers",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "f5f7961c25796a0a80593f9c1326cde2db43f8f14f7b45001d04492e803ab472",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "uk-data-protection-act-2018",
-      "checkedAt": "2026-11-17T09:09:21.427Z",
+      "checkedAt": "2026-11-24T09:12:07.111Z",
       "recipe": "legislation-gov-uk",
       "endpoint": "https://www.legislation.gov.uk/ukpga/2018/12/data.xml",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "74a49be784c39b81ef9a3c6350a4a68ab946c13911eeeaf5ff585e9ce82cbfd9",
       "provisionHashes": {},
       "diffSummary": "",
@@ -640,11 +652,11 @@
     },
     {
       "sourceId": "uk-data-use-and-access-act-2025",
-      "checkedAt": "2026-11-17T09:09:23.163Z",
+      "checkedAt": "2026-11-24T09:12:08.829Z",
       "recipe": "legislation-gov-uk",
       "endpoint": "https://www.legislation.gov.uk/ukpga/2025/18/data.xml",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "01b96a5564c5b32862be9307b59be163473a049dcc0161879327422e00895691",
       "provisionHashes": {},
       "diffSummary": "",
@@ -652,12 +664,24 @@
     },
     {
       "sourceId": "uk-gdpr",
-      "checkedAt": "2026-11-17T09:09:25.417Z",
+      "checkedAt": "2026-11-24T09:12:10.909Z",
       "recipe": "legislation-gov-uk",
       "endpoint": "https://www.legislation.gov.uk/eur/2016/679/data.xml",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "48cc5daae1ace53aa0f1cfa5df964bd91542a9394d8012d03bc6302ec9667395",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "us-acus-si-adjudication-rfc-2026",
+      "checkedAt": "2026-11-24T09:25:18.490Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2026/11/19/2026-23539.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "920bef0e8ce0115ec22e2d14d0613c7e79344131d40a694df56622a4000ef104",
       "provisionHashes": {},
       "diffSummary": "",
       "detail": ""
@@ -675,12 +699,24 @@
       "detail": ""
     },
     {
+      "sourceId": "us-bis-remote-access-ifr-2026",
+      "checkedAt": "2026-11-24T09:25:22.515Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2026/11/19/2026-23529.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "3071bd3b697c66082715c133f8ad185af28eb8226a7cb406139e32e8a6a3a3c0",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "us-ca-cppa-admt-regulations",
-      "checkedAt": "2026-11-17T09:09:26.915Z",
+      "checkedAt": "2026-11-24T09:12:11.929Z",
       "recipe": "html",
       "endpoint": "https://cppa.ca.gov/regulations/ccpa_updates.html",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "909df1ed36e48bf750cec4edea9c5b6773d4b8e60a95755f832aa68c36340f64",
       "provisionHashes": {},
       "diffSummary": "",
@@ -735,12 +771,36 @@
       "detail": ""
     },
     {
+      "sourceId": "us-colorado-sb24-205",
+      "checkedAt": "2026-11-24T09:25:35.550Z",
+      "recipe": "manual",
+      "endpoint": "https://leg.colorado.gov/bills/sb24-205",
+      "httpStatus": null,
+      "outcome": "changed",
+      "documentHash": null,
+      "provisionHashes": {},
+      "diffSummary": "Change reported in a manual check.",
+      "detail": "Browser check 2026-11-24 of leg.colorado.gov (scripted requests get HTTP 406): SB25B-004 postponed SB24-205's duties to 30 June 2026; SB26-189 (Governor signed 14 May 2026) repeals and reenacts C.R.S. 6-1 part 17 as ADMT rules from 1 January 2027. Record set to REQUIRES_UPDATE; new record us-colorado-sb26-189."
+    },
+    {
+      "sourceId": "us-colorado-sb26-189",
+      "checkedAt": "2026-11-24T09:25:35.551Z",
+      "recipe": "manual",
+      "endpoint": "https://leg.colorado.gov/bills/sb26-189",
+      "httpStatus": null,
+      "outcome": "unchanged",
+      "documentHash": null,
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": "Browser check 2026-11-24 of the Colorado General Assembly bill page and the Signed Act PDF: Governor signed 05/14/2026; Section 1 repeals and reenacts C.R.S. 6-1 part 17; Section 5 effective 1 January 2027."
+    },
+    {
       "sourceId": "us-ecoa-15-usc-1691",
-      "checkedAt": "2026-11-17T09:09:37.976Z",
+      "checkedAt": "2026-11-24T09:12:12.464Z",
       "recipe": "html",
       "endpoint": "https://www.govinfo.gov/link/uscode/15/1691?link-type=html",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "3f82fd403c3a3180c3dc48efa06f04fb960e7966f7b206e06f6587423d1fd43d",
       "provisionHashes": {
         "Sec. 1691(a)": "454d5e4e4921f51a75324d747d62703f33a0900fa2cb5a7f6e35240cd108c0de",
@@ -751,7 +811,7 @@
     },
     {
       "sourceId": "us-eo-14110",
-      "checkedAt": "2026-11-17T09:09:41.359Z",
+      "checkedAt": "2026-11-24T09:12:14.664Z",
       "recipe": "federal-register",
       "endpoint": "https://www.federalregister.gov/documents/full_text/text/2023/11/01/2023-24283.txt",
       "httpStatus": 200,
@@ -763,11 +823,11 @@
     },
     {
       "sourceId": "us-eo-14148",
-      "checkedAt": "2026-11-17T09:09:45.465Z",
+      "checkedAt": "2026-11-24T09:12:18.638Z",
       "recipe": "federal-register",
       "endpoint": "https://www.federalregister.gov/documents/full_text/text/2025/01/28/2025-01901.txt",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "84d289f7ffe84b696e0bff5264ef948df7e614c80b2541b18554510dc6f43da0",
       "provisionHashes": {
         "Sec. 2": "39424edd9c8e340e8f224f3e36c7eb81eb606a6ec72caf65ac2220dfda705725"
@@ -777,7 +837,7 @@
     },
     {
       "sourceId": "us-eo-14179",
-      "checkedAt": "2026-11-17T09:09:49.327Z",
+      "checkedAt": "2026-11-24T09:12:22.690Z",
       "recipe": "federal-register",
       "endpoint": "https://www.federalregister.gov/documents/full_text/text/2025/01/31/2025-02172.txt",
       "httpStatus": 200,
@@ -788,12 +848,30 @@
       "detail": ""
     },
     {
+      "sourceId": "us-eo-14434",
+      "checkedAt": "2026-11-24T09:25:26.485Z",
+      "recipe": "federal-register",
+      "endpoint": "https://www.federalregister.gov/documents/full_text/text/2026/10/02/2026-20321.txt",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "13ad37fb947606cfe099c9b207035968684734f477c668e4d9c5b7de6a7e0c54",
+      "provisionHashes": {
+        "Sec. 1": "d1562b952ad835e0f48b781c026b07105bf62059ae2ae673706ab7f6eab7cdfc",
+        "Sec. 2(a)": "bd40952207112ff8f41ce9a4ad32eaba28b0493f6f271ca5d912e564dc254176",
+        "Sec. 2(b)": "75a3349d1799d2714f6f683fdd21f1d4ea69c6be4b3ed7717d55d310660e9ae7",
+        "Sec. 3(a)": "5ffc84ad1eed2661e8669d05e900f1d04fc70095d179a53887231448f60f6187",
+        "Sec. 3(b)": "a10504db28037d18d6a44f83650239243c95ffe3ea2415b44b9f4e0767883aae"
+      },
+      "diffSummary": "",
+      "detail": "located at a wider level: Sec. 2(a) → Sec. 2; Sec. 3(a) → Sec. 3"
+    },
+    {
       "sourceId": "us-fcra-15-usc-1681",
-      "checkedAt": "2026-11-17T09:09:49.837Z",
+      "checkedAt": "2026-11-24T09:12:23.365Z",
       "recipe": "html",
       "endpoint": "https://www.govinfo.gov/link/uscode/15/1681?link-type=html",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "e41b237edc2f91134bc68dab8784d0f972d95182750527c4758d05030ef3bf7d",
       "provisionHashes": {
         "Sec. 1681b": null,
@@ -805,11 +883,11 @@
     },
     {
       "sourceId": "us-ftc-act-s5",
-      "checkedAt": "2026-11-17T09:09:51.758Z",
+      "checkedAt": "2026-11-24T09:12:25.154Z",
       "recipe": "html",
       "endpoint": "https://www.govinfo.gov/link/uscode/15/45?link-type=html",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "ca95a7588c5a859e305b88bb8a318ddfeb4a1d9fdefa547843fdf8412d172574",
       "provisionHashes": {
         "Sec. 45(a)(1)": "11ded880daebe8ef70654a8a840717a98520b5635271d63ec512aaee5a67cbc1",
@@ -820,18 +898,17 @@
     },
     {
       "sourceId": "us-glba-15-usc-6801",
-      "checkedAt": "2026-11-17T09:09:53.694Z",
+      "checkedAt": "2026-11-24T09:12:27.044Z",
       "recipe": "html",
       "endpoint": "https://www.govinfo.gov/link/uscode/15/6801?link-type=html",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "2bf37f8df86a83119b324e6cc5c4f8d253cad0fa13a2df92d186aedaccacadf6",
       "provisionHashes": {
-        "Sec. 6801(a)": "ba01c2803739bb5c0668a787f5b87f0a74aa4338cf28b319f443a7fb2b7d7c3b",
-        "Sec. 6803": null
+        "Sec. 6801(a)": "ba01c2803739bb5c0668a787f5b87f0a74aa4338cf28b319f443a7fb2b7d7c3b"
       },
       "diffSummary": "",
-      "detail": "not located in the text: Sec. 6803; located at a wider level: Sec. 6801(a) → Sec. 6801"
+      "detail": "located at a wider level: Sec. 6801(a) → Sec. 6801"
     },
     {
       "sourceId": "us-nyc-ll144-aedt",
@@ -871,11 +948,11 @@
     },
     {
       "sourceId": "us-reg-b-12-cfr-1002",
-      "checkedAt": "2026-11-17T09:09:57.261Z",
+      "checkedAt": "2026-11-24T09:12:27.595Z",
       "recipe": "ecfr",
       "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-12.json?part=1002",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "88b45d950149f52006cf7aa80c9e00fae494572724d88a76de52369ffb4eed63",
       "provisionHashes": {
         "Sec. 1002.9(a)(1)": null,
@@ -887,26 +964,25 @@
     },
     {
       "sourceId": "us-reg-d-17-cfr-230-500",
-      "checkedAt": "2026-11-17T09:09:58.973Z",
+      "checkedAt": "2026-11-24T09:12:29.195Z",
       "recipe": "ecfr",
       "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-17.json?part=230",
       "httpStatus": 200,
-      "outcome": "ok",
-      "documentHash": "faf29199fdd333c6bb2462a6f968b847b4fc9089ba930ee52db873000f5dbc01",
+      "outcome": "changed",
+      "documentHash": "28a0b467746492fcfd55ea51d4cecdfee0485777d0da6ae33c5810bb27e03e2b",
       "provisionHashes": {
-        "Sec. 230.502(c)": null,
-        "Sec. 230.506": null
+        "Sec. 230.502(c)": null
       },
-      "diffSummary": "",
-      "detail": "not located in the text: Sec. 230.502(c), Sec. 230.506"
+      "diffSummary": "document hash changed (no cached copy of the previous text to diff against)",
+      "detail": "not located in the text: Sec. 230.502(c)"
     },
     {
       "sourceId": "us-reg-e-12-cfr-1005",
-      "checkedAt": "2026-11-17T09:10:00.970Z",
+      "checkedAt": "2026-11-24T09:12:31.212Z",
       "recipe": "ecfr",
       "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-12.json?part=1005",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "946f2de6f8103a52729d1dac63722d87a705de4af1dffb41752933029a5eab04",
       "provisionHashes": {
         "Sec. 1005.1(a)": null,
@@ -918,11 +994,11 @@
     },
     {
       "sourceId": "us-tx-hb149-traiga",
-      "checkedAt": "2026-11-17T09:10:01.588Z",
+      "checkedAt": "2026-11-24T09:12:31.904Z",
       "recipe": "metadata-only",
       "endpoint": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=89R&Bill=HB149",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "15c8934e58dec7bdc4ebe69ca19e37cb06e00d1d342326f1b7ff0e3b308edf7b",
       "provisionHashes": {},
       "diffSummary": "",
@@ -930,11 +1006,11 @@
     },
     {
       "sourceId": "us-wa-rcw-19-375",
-      "checkedAt": "2026-11-17T09:10:03.013Z",
+      "checkedAt": "2026-11-24T09:12:33.430Z",
       "recipe": "html",
       "endpoint": "https://app.leg.wa.gov/RCW/default.aspx?cite=19.375",
       "httpStatus": 200,
-      "outcome": "ok",
+      "outcome": "unchanged",
       "documentHash": "2c1750c0a2539c1864ab2fcf35b82004fa67749cc3a8fe68cecc868823d2dcec",
       "provisionHashes": {},
       "diffSummary": "",

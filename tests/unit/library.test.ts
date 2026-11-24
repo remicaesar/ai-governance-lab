@@ -57,8 +57,8 @@ describe("library rules", () => {
 
   it("filters by sub-jurisdiction as well as jurisdiction", () => {
     const db = memoryDb();
-    expect(lib.listSources(db, { subJurisdiction: "US-CO" }).map((s) => s.id)).toEqual(["us-colorado-sb24-205"]);
-    expect(lib.listSources(db, { subJurisdiction: "us-co" }).map((s) => s.id)).toEqual(["us-colorado-sb24-205"]);
+    expect(lib.listSources(db, { subJurisdiction: "US-CO" }).map((s) => s.id)).toEqual(["us-colorado-sb24-205", "us-colorado-sb26-189"]);
+    expect(lib.listSources(db, { subJurisdiction: "us-co" }).map((s) => s.id)).toEqual(["us-colorado-sb24-205", "us-colorado-sb26-189"]);
     const us = lib.listSources(db, { jurisdiction: "US" }).map((s) => s.id);
     expect(us).toContain("us-colorado-sb24-205");
     expect(us).toContain("nist-ai-rmf-1-0");

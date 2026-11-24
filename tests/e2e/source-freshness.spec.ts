@@ -35,15 +35,15 @@ test("the needs-attention filter lists a manual source that has never been check
   await page.getByLabel("Attention").selectOption("1");
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page).toHaveURL(/attention=1/);
-  const row = page.getByTestId("library-table").getByRole("row", { name: /Colorado SB24-205/ });
+  const row = page.getByTestId("library-table").getByRole("row", { name: /National Artificial Intelligence Strategy of Türkiye/ });
   await expect(row).toContainText("Manual check due");
 });
 
 test("a manual check clears the reminder and leaves the status alone", async ({ page }) => {
-  await page.goto("/library/us-colorado-sb24-205");
+  await page.goto("/library/tr-national-ai-strategy");
   await expect(page.getByTestId("source-warnings")).toContainText("Manual check due");
   await page.getByLabel("What you found").selectOption("unchanged");
-  await page.getByLabel("What you looked at").fill("E2E fictional: opened the bill page, no new version listed.");
+  await page.getByLabel("What you looked at").fill("E2E fictional: opened the strategy page, no new version listed.");
   await page.getByLabel("Checked by").fill("E2E Reviewer");
   await page.getByRole("button", { name: "Record manual check" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Manual check recorded" })).toHaveText("Manual check recorded (unchanged). Verification status unchanged.");
