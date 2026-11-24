@@ -772,19 +772,19 @@
     },
     {
       "sourceId": "us-colorado-sb24-205",
-      "checkedAt": "2026-11-24T09:25:35.550Z",
+      "checkedAt": "2026-11-24T21:45:00.000Z",
       "recipe": "manual",
       "endpoint": "https://leg.colorado.gov/bills/sb24-205",
       "httpStatus": null,
-      "outcome": "changed",
+      "outcome": "unchanged",
       "documentHash": null,
       "provisionHashes": {},
-      "diffSummary": "Change reported in a manual check.",
-      "detail": "Browser check 2026-11-24 of leg.colorado.gov (scripted requests get HTTP 406): SB25B-004 postponed SB24-205's duties to 30 June 2026; SB26-189 (Governor signed 14 May 2026) repeals and reenacts C.R.S. 6-1 part 17 as ADMT rules from 1 January 2027. Record set to REQUIRES_UPDATE; new record us-colorado-sb26-189."
+      "diffSummary": "",
+      "detail": "Browser check 2026-11-25 of leg.colorado.gov: SB24-205 bill page and Signed Act PDF (C.R.S. 6-1-1701 to 6-1-1704 as enacted read); SB25B-004 bill page summary (requirements extended to 30 June 2026; its signed act is a scanned PDF and was not read). No new amendment seen; record stays REQUIRES_UPDATE (superseded by SB26-189 from 1 January 2027)."
     },
     {
       "sourceId": "us-colorado-sb26-189",
-      "checkedAt": "2026-11-24T09:25:35.551Z",
+      "checkedAt": "2026-11-24T21:45:00.001Z",
       "recipe": "manual",
       "endpoint": "https://leg.colorado.gov/bills/sb26-189",
       "httpStatus": null,
@@ -792,7 +792,7 @@
       "documentHash": null,
       "provisionHashes": {},
       "diffSummary": "",
-      "detail": "Browser check 2026-11-24 of the Colorado General Assembly bill page and the Signed Act PDF: Governor signed 05/14/2026; Section 1 repeals and reenacts C.R.S. 6-1 part 17; Section 5 effective 1 January 2027."
+      "detail": "Browser check 2026-11-25 of the Colorado General Assembly bill page (Became Law; Governor Signed 05/14/2026) and the Signed Act PDF: Section 1 (C.R.S. 6-1-1701 to 6-1-1705 as reenacted, 6-1-1706(1)-(3), 6-1-1708(1)) and Section 5 (effective 1 January 2027; applies to consequential decisions made on or after that date) read."
     },
     {
       "sourceId": "us-ecoa-15-usc-1691",

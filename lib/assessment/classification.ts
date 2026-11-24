@@ -22,7 +22,7 @@
 import { KEY_DATES_VERSION, formatLegalDate, keyDate } from "@/lib/content/frameworks";
 
 export const RULESET_VERSION = "aia-screening-2026-11-01.2";
-export const US_RULESET_VERSION = "us-screening-2026-11-17";
+export const US_RULESET_VERSION = "us-screening-2026-11-25";
 
 /** The key dates the ruleset reads (data/frameworks/key-dates.json). */
 const DATES = {
@@ -33,6 +33,8 @@ const DATES = {
   annexIII: keyDate("eu-aia-annex-iii-high-risk-application"),
   annexI: keyDate("eu-aia-annex-i-high-risk-application"),
   ccd2: keyDate("eu-ccd2-application"),
+  coSb24205: keyDate("us-co-sb24-205-duties-application"),
+  coSb26189: keyDate("us-co-sb26-189-application"),
 };
 const fmt = (d: { date: string }) => formatLegalDate(d.date);
 
@@ -141,6 +143,8 @@ const BASE_QUESTIONS: Question[] = [
  * a pointer for research, not a citation to rely on.
  */
 export const CHECKED = "2026-11-17";
+/** The Colorado question was re-checked against SB26-189 and SB24-205 on this date. */
+export const CHECKED_COLORADO = "2026-11-25";
 const US_QUESTIONS: Question[] = [
   { id: "us_nexus", group: "us_federal", text: "Is the system offered to, or used to make decisions about, people or businesses in the United States, or is the organisation established there?", help: "Gate for the US module: its questions count only when this is answered Yes.", ref: "US federal and state law (jurisdictional screen)" },
   {
@@ -172,8 +176,8 @@ const US_QUESTIONS: Question[] = [
     refCheck: { status: "unverified", checked: CHECKED, note: "Not checked: the rules differ by state and there is no single primary text to read.", sourceIds: [] },
   },
   {
-    id: "us_co_consequential", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is it a substantial factor in consequential decisions (education, employment, financial or lending services, essential government services, health care, housing, insurance or legal services) about Colorado consumers?", ref: "Colorado SB 24-205, C.R.S. 6-1-1701 et seq. (check the current effective date; it has been amended)",
-    refCheck: { status: "unverified", checked: CHECKED, note: "Not checked: leg.colorado.gov refuses scripted requests (HTTP 406). A fetch tool's summary showed the bill signed on 17 May 2024, but not the date its duties apply as amended.", sourceIds: ["us-colorado-sb24-205"] },
+    id: "us_co_consequential", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Does it make, or materially influence (is it a substantial factor in), consequential decisions about consumers in Colorado — education, employment, housing, financial or lending services, insurance, health care, or essential government services and public benefits (SB24-205 also lists legal services)?", help: "Consumers include Colorado residents and, from SB26-189, employees, Colorado-resident job applicants and anyone whose access or eligibility in Colorado is evaluated by a business operating there.", ref: "C.R.S. 6-1-1701 et seq.: Colorado SB24-205 (high-risk AI; duties postponed by SB25B-004) for decisions before SB26-189 takes effect; SB26-189 (automated decision-making technology), which repeals and reenacts the part",
+    refCheck: { status: "partly", checked: CHECKED_COLORADO, note: "Verified in the signed acts (leg.colorado.gov, read in a browser): SB26-189 Sec. 1 (C.R.S. 6-1-1701 to 6-1-1705 and 6-1-1706(1)-(3) as reenacted) and Sec. 5 (takes effect 1 January 2027; applies to consequential decisions made on or after that date); SB24-205 C.R.S. 6-1-1701(3), (9), (11), 6-1-1702(1), (2)(a)-(b), 6-1-1703(1), (2)(a), (3)(a), (4)(a)-(b), 6-1-1704(1). Not verified: the SB25B-004 act text (a scanned PDF; only the General Assembly's summary, extending SB24-205's requirements to 30 June 2026, was read), whether any other 2026 enactment changed SB24-205 before 1 January 2027, and the Attorney General's rules. Counsel to re-check.", sourceIds: ["us-colorado-sb26-189", "us-colorado-sb24-205"] },
   },
   {
     id: "us_ca_admt", group: "us_state", relevantIf: usGate, naAllowed: true, text: "Is the organisation a business subject to the CCPA that uses the system on California consumers' personal information, including automated decisionmaking for significant decisions?", ref: "CCPA, Cal. Civ. Code 1798.100 et seq.; CPPA regulations on automated decisionmaking technology (verify citation and application dates)",
@@ -192,7 +196,7 @@ const US_QUESTIONS: Question[] = [
 export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...US_QUESTIONS];
 
 export const US_MODULE_CAVEAT =
-  `US module: references were checked against primary text on ${CHECKED} where an official copy could be obtained. A finding marked UNVERIFIED or PARTLY VERIFIED rests on references that could not all be checked: treat them as pointers and confirm the current text, effective dates and any state enactment before relying on it.`;
+  `US module: references were checked against primary text on ${CHECKED} (Colorado on ${CHECKED_COLORADO}) where an official copy could be obtained. A finding marked UNVERIFIED or PARTLY VERIFIED rests on references that could not all be checked: treat them as pointers and confirm the current text, effective dates and any state enactment before relying on it.`;
 
 /** The caveat a finding carries when its question's references are not all verified. */
 export function refCaveat(check: RefCheck | undefined): string | undefined {
@@ -449,7 +453,7 @@ function screenUs(answers: ScreeningAnswers): ModuleResult {
   if (yes("us_securities")) findings.push(finding("us_securities", "Capital raising or investor matching: check general-solicitation limits for private offerings, broker-dealer registration (transaction-based activity) and investment-adviser status."));
   if (yes("us_financial_customer_data")) findings.push(finding("us_financial_customer_data", "Financial institution customer data: privacy notice and information-security program duties may apply to the system and its vendors."));
   if (yes("us_legal_services")) findings.push(finding("us_legal_services", "Legal documents or guidance for customers: assess unauthorized-practice-of-law risk state by state, and the disclaimers and attorney review offered."));
-  if (yes("us_co_consequential")) findings.push(finding("us_co_consequential", "Colorado: developer and deployer duties for high-risk AI systems making consequential decisions (risk management, impact assessment, notices, reasonable care against algorithmic discrimination) — confirm the current effective date."));
+  if (yes("us_co_consequential")) findings.push(finding("us_co_consequential", `Colorado: for consequential decisions before ${fmt(DATES.coSb26189)}, SB24-205's duties for high-risk AI systems apply, as postponed to ${fmt(DATES.coSb24205)} by SB25B-004 (developers and deployers use reasonable care against algorithmic discrimination; deployers keep a risk management policy and programme, complete impact assessments and give consumer notices). For consequential decisions made on or after ${fmt(DATES.coSb26189)}, SB26-189 replaces them with rules on automated decision-making technology that materially influences the decision: developer documentation and notice of material updates; records kept for three years; a point-of-interaction notice before use; after an adverse outcome, within 30 days, a plain-language explanation of the technology's role and how to exercise consumer rights; correction of inaccurate personal data and meaningful human review on request. Enforced by the Attorney General as a deceptive trade practice.`));
   if (yes("us_ca_admt")) findings.push(finding("us_ca_admt", "California: CCPA duties apply to the personal information processed; check the CPPA automated-decisionmaking rules (pre-use notice, opt-out and access) for significant decisions and their application dates."));
   if (yes("us_biometric")) findings.push(finding("us_biometric", "Biometric identifiers: state biometric privacy statutes require notice and consent (written release in Illinois), retention schedules and limits on disclosure; Illinois provides a private right of action."));
   if (yes("us_nyc_employment")) findings.push(finding("us_nyc_employment", "NYC employment decisions: an automated employment decision tool needs a bias audit within the prior year, a published summary and candidate notices."));

@@ -243,6 +243,36 @@ describe("obligation proposals from a screening", () => {
     expect(md).toContain("Accepted from obligation catalogue entry aia-26-5");
   });
 
+  it("a Colorado consequential-decision screening proposes the SB24-205 entry until 2027 and the SB26-189 entry from 1 January 2027", () => {
+    const sys = system(db, "CATALOGUE-TEST Colorado tenant screening (fictional)");
+    c.saveClassification(db, sys.id, { ...HIGH_RISK_DEPLOYER, us_nexus: "yes", us_co_consequential: "yes" }, "");
+    const p = cat.systemProposals(db, sys.id);
+    expect(ids(p)).toEqual(expect.arrayContaining(["us-colorado-sb24-205-until-2027", "us-colorado-sb26-189-deployer"]));
+    expect(ids(p)).not.toContain("us-colorado-consequential");
+    const interim = p.pending.find((x) => x.entry.id === "us-colorado-sb24-205-until-2027")!;
+    expect(interim.entry.sourceId).toBe("us-colorado-sb24-205");
+    expect(interim.deadlineKey).toBe("us-co-sb24-205-duties-application");
+    expect(findKeyDate(interim.deadlineKey)!.date).toBe("2026-06-30");
+    const admt = p.pending.find((x) => x.entry.id === "us-colorado-sb26-189-deployer")!;
+    expect(admt.entry.sourceId).toBe("us-colorado-sb26-189");
+    expect(admt.deadlineKey).toBe("us-co-sb26-189-application");
+    expect(findKeyDate(admt.deadlineKey)!.date).toBe("2027-01-01");
+    // Not proposed when the Colorado question is answered no, or when the US gate is closed.
+    c.saveClassification(db, sys.id, { ...HIGH_RISK_DEPLOYER, us_nexus: "yes", us_co_consequential: "no" }, "");
+    expect(ids(cat.systemProposals(db, sys.id)).filter((id) => id.startsWith("us-colorado"))).toEqual([]);
+    c.saveClassification(db, sys.id, { ...HIGH_RISK_DEPLOYER, us_nexus: "no", us_co_consequential: "yes" }, "");
+    expect(ids(cat.systemProposals(db, sys.id)).filter((id) => id.startsWith("us-colorado"))).toEqual([]);
+  });
+
+  it("accepting the SB26-189 entry records a VERIFIED basis on the verified sections; the SB24-205 entry stays REQUIRES UPDATE", () => {
+    const sys = system(db, "CATALOGUE-TEST Colorado lender (fictional)");
+    c.saveClassification(db, sys.id, { ...HIGH_RISK_DEPLOYER, us_nexus: "yes", us_co_consequential: "yes" }, "");
+    const admt = cat.acceptProposal(db, sys.id, "us-colorado-sb26-189-deployer", { obligation: "ADMT notices", actor: "deployer", deadlineKey: "us-co-sb26-189-application" });
+    expect(admt.obligation).toMatchObject({ sourceId: "us-colorado-sb26-189", verificationStatus: "VERIFIED", deadline: "2027-01-01" });
+    const interim = cat.acceptProposal(db, sys.id, "us-colorado-sb24-205-until-2027", { obligation: "Interim duties", actor: "developer or deployer", deadlineKey: "us-co-sb24-205-duties-application" });
+    expect(interim.obligation).toMatchObject({ sourceId: "us-colorado-sb24-205", verificationStatus: "REQUIRES_UPDATE", deadline: "2026-06-30" });
+  });
+
   it("flags a screening saved under another ruleset or other key dates for re-screening", () => {
     const sys = system(db);
     const { row } = c.saveClassification(db, sys.id, HIGH_RISK_DEPLOYER, "");

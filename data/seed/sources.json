@@ -732,17 +732,17 @@
       "url": "https://leg.colorado.gov/bills/sb24-205",
       "subjects": ["us-state-legislation", "algorithmic-discrimination", "high-risk"],
       "provisions": [],
-      "notes": "Superseded: SB26-189 (Governor signed 14 May 2026) repeals and reenacts, with amendments, part 17 of article 1 of title 6 C.R.S. (the part SB24-205 created) as rules on automated decision-making technology in consequential decisions, applying to consequential decisions made on or after 1 January 2027 (record us-colorado-sb26-189). How SB24-205's duties operated between 30 June 2026 and 31 December 2026 was not analysed. Do not rely on SB24-205's developer and deployer duties for decisions from 1 January 2027.",
+      "notes": "Superseded: SB26-189 (Governor signed 14 May 2026) repeals and reenacts, with amendments, part 17 of article 1 of title 6 C.R.S. (the part SB24-205 created) as rules on automated decision-making technology in consequential decisions, applying to consequential decisions made on or after 1 January 2027 (record us-colorado-sb26-189). Until then the part as enacted by SB24-205 (duties postponed to 30 June 2026) remains the text in force, on the face of the acts read; whether any other 2026 enactment changed it for decisions before 1 January 2027 was not checked. Do not rely on SB24-205's developer and deployer duties for decisions from 1 January 2027. The US module's Colorado question and the obligation catalogue (entry us-colorado-sb24-205-until-2027) use this record for decisions before that date.",
       "verificationStatus": "REQUIRES_UPDATE",
-      "verificationNotes": "Checked on 2026-11-24 in a browser (scripted fetches are refused with HTTP 406): the General Assembly's bill page for SB24-205 ('Became Law'; 'APPROVED by Governor May 17, 2024'; summary as enacted with developer and deployer duties 'on and after February 1, 2026'); the bill page for SB25B-004 ('The act extends the effective date of the requirements of Senate Bill 24-205 to June 30, 2026'; approved 28 August 2025, effective 25 November 2025); the bill page and signed act of SB26-189 (Section 1 'repeal and reenact, with amendments, part 17 of article 1 of title 6'; Section 5 effective 1 January 2027, applying to consequential decisions made on or after that date). The SB24-205 act text itself was not re-read.",
+      "verificationNotes": "Checked on 2026-11-24 in a browser (scripted fetches are refused with HTTP 406): the General Assembly's bill page for SB24-205 ('Became Law'; 'APPROVED by Governor May 17, 2024'; summary as enacted with developer and deployer duties 'on and after February 1, 2026'); the bill page for SB25B-004 ('The act extends the effective date of the requirements of Senate Bill 24-205 to June 30, 2026'; approved 28 August 2025, effective 25 November 2025); the bill page and signed act of SB26-189 (Section 1 'repeal and reenact, with amendments, part 17 of article 1 of title 6'; Section 5 effective 1 January 2027, applying to consequential decisions made on or after that date). Re-checked on 2026-11-25 (agent, aigl-colorado-sb26-189) in the SB24-205 Signed Act PDF from the bill page: C.R.S. 6-1-1701(3) (consequential decision), (9) (high-risk artificial intelligence system), (11) (substantial factor); 6-1-1702(1) and (2)(a)-(b) (developer reasonable care and documentation); 6-1-1703(1), (2)(a), (3)(a) and (4)(a)-(b) (deployer reasonable care, risk management policy and programme, impact assessment, pre-decision notice, adverse-decision statement); 6-1-1704(1) (disclosure of interaction with an AI system), each stated to apply on and after 1 February 2026. The SB25B-004 Signed Act PDF is a scanned image whose text could not be extracted; the 30 June 2026 date rests on the General Assembly's summary of SB25B-004 as enacted. Status kept at REQUIRES UPDATE because SB26-189 supersedes the part from 1 January 2027.",
       "verification": {
-        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
-        "date": "2026-11-24",
+        "verifier": "Claude (agent, aigl-colorado-sb26-189), counsel to re-check",
+        "date": "2026-11-25",
         "method": "agent"
       },
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "manual", "licence": "metadata-only"},
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "us-colorado-sb26-189",
@@ -757,17 +757,18 @@
       "url": "https://leg.colorado.gov/bills/sb26-189",
       "subjects": ["us-state-legislation", "automated-decision-making", "algorithmic-discrimination"],
       "provisions": ["Sec. 1", "Sec. 5"],
-      "notes": "Replaces the SB24-205 high-risk AI regime with rules on automated decision-making technology (ADMT) used to materially influence consequential decisions (education, employment, housing, financial or lending services, insurance, health care, essential government services): developer documentation from 1 January 2027 (C.R.S. 6-1-1702(1)), deployer record-keeping and point-of-interaction notice, consumer rights to correction and human review, Attorney General enforcement as a deceptive trade practice with a notice-and-cure period before 1 January 2030 (per the General Assembly's bill summary; only the sections named in the verification note were read in the act). The US module's Colorado question and the obligation catalogue still describe SB24-205.",
+      "notes": "Replaces the SB24-205 high-risk AI regime with rules on automated decision-making technology (ADMT) used to materially influence consequential decisions (education, employment, housing, financial or lending services, insurance, health care, essential government services): developer documentation from 1 January 2027 (C.R.S. 6-1-1702(1)), deployer record-keeping and point-of-interaction notice, consumer rights to correction and human review, Attorney General enforcement as a deceptive trade practice with a notice-and-cure period before 1 January 2030 (per the General Assembly's bill summary; only the sections named in the verification note were read in the act). The US module's Colorado question and the obligation catalogue entry us-colorado-sb26-189-deployer rely on Sec. 1 (C.R.S. 6-1-1701 to 6-1-1705 as reenacted) and Sec. 5.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-24 in a browser against the General Assembly's bill page (status 'Became Law'; history 'Governor Signed' 05/14/2026; bill summary as enacted) and the text of the Signed Act PDF from that page: Section 1 ('In Colorado Revised Statutes, repeal and reenact, with amendments, part 17 of article 1 of title 6'); C.R.S. 6-1-1702(1) as enacted ('On and after January 1, 2027, a developer shall make …'); Section 5 (effective 1 January 2027 except the provisions listed in subsection (2), which take effect upon passage; subsection (3): the act applies to consequential decisions made on or after 1 January 2027).",
+      "verificationNotes": "Checked on 2026-11-24 in a browser against the General Assembly's bill page (status 'Became Law'; history 'Governor Signed' 05/14/2026; bill summary as enacted) and the text of the Signed Act PDF from that page: Section 1 ('In Colorado Revised Statutes, repeal and reenact, with amendments, part 17 of article 1 of title 6'); C.R.S. 6-1-1702(1) as enacted ('On and after January 1, 2027, a developer shall make …'); Section 5 (effective 1 January 2027 except the provisions listed in subsection (2), which take effect upon passage; subsection (3): the act applies to consequential decisions made on or after 1 January 2027). Re-checked on 2026-11-25 (agent, aigl-colorado-sb26-189) in the same Signed Act PDF (text extracted from the PDF): Section 1 as reenacted, C.R.S. 6-1-1701 (definitions, including (2) automated decision-making technology, (3) consequential decision, (4) consumer, (5) covered ADMT, (6) covered domain, (7) deployer, (8) developer, (13) materially influence, (15) meaningful human review), 6-1-1702 (developer documentation, notice of material updates, three-year records), 6-1-1703 (deployer records, three years), 6-1-1704 (point-of-interaction notice; adverse-outcome disclosure within thirty days; Attorney General rules by 1 January 2027; creditor, FERPA and accessibility provisions), 6-1-1705 (correction and meaningful human review), 6-1-1706(1)-(3) (Attorney General enforcement as a deceptive trade practice; notice and sixty-day cure, repealed 1 January 2030) and 6-1-1708(1) (insurers); Section 5(1)-(3) again. Not read: the rest of 6-1-1706, 6-1-1707 (liability allocation) and 6-1-1709, Sections 2-4 and 6 beyond their headings, and the Attorney General's rules.",
       "verifiedProvisions": ["Sec. 1", "Sec. 5"],
       "verification": {
-        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
-        "date": "2026-11-24",
+        "verifier": "Claude (agent, aigl-colorado-sb26-189), counsel to re-check",
+        "date": "2026-11-25",
         "method": "agent"
       },
       "reviewIntervalMonths": 3,
-      "fetch": {"recipe": "manual", "licence": "metadata-only"}
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "rev": 2
     },
     {
       "id": "us-ca-cppa-admt-regulations",
