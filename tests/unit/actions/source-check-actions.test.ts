@@ -47,13 +47,13 @@ const statusOf = (id: string) => {
 
 describe("source freshness forms with real form data", () => {
   it("records a manual check on a manual source, clearing its reminder without touching the status", async () => {
-    const id = "us-colorado-sb24-205";
+    const id = "tr-national-ai-strategy";
     const before = statusOf(id);
     expect(sourceFreshness(getDb(), id)!.warnings.map((w) => w.kind)).toContain("manual_check_due");
     const bad = result(await submit(recordManualCheckAction, { sourceId: id, outcome: "unchanged", note: "short", checkedBy: "" }));
     expect(bad.ok).toBe(false);
     expect(bad.message).toMatch(/at least 10 characters/);
-    const r = result(await submit(recordManualCheckAction, { sourceId: id, outcome: "unchanged", note: "Opened the bill page; no new version listed (test).", checkedBy: "Test Owner" }));
+    const r = result(await submit(recordManualCheckAction, { sourceId: id, outcome: "unchanged", note: "Opened the strategy page; no new version listed (test).", checkedBy: "Test Owner" }));
     expect(r).toEqual({ ok: true, message: "Manual check recorded (unchanged). Verification status unchanged." });
     expect(listChecks(getDb(), id)[0]).toMatchObject({ origin: "manual", outcome: "unchanged", checkedBy: "Test Owner", recipe: "manual" });
     expect(sourceFreshness(getDb(), id)!.warnings.map((w) => w.kind)).not.toContain("manual_check_due");

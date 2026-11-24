@@ -151,20 +151,21 @@
       "id": "us-risk_classification",
       "jurisdiction": "US",
       "dimension": "risk_classification",
-      "summary": "At federal level, risk management is framed by the voluntary NIST AI RMF (GOVERN, MAP, MEASURE, MANAGE) rather than legal tiers. Some state laws (e.g. Colorado SB24-205) use a 'high-risk' concept; its current text and effective date are unverified here.",
+      "summary": "At federal level, risk management is framed by the voluntary NIST AI RMF (GOVERN, MAP, MEASURE, MANAGE) rather than legal tiers. Colorado SB24-205 used a 'high-risk' AI concept; SB26-189 (signed 14 May 2026) repeals and reenacts those provisions as rules on automated decision-making technology in consequential decisions, applying from 1 January 2027, so the state's operative test moves from 'high-risk system' to ADMT that materially influences a consequential decision. (Checked 24 November 2026.)",
       "nature": "guidance",
-      "sourceIds": ["nist-ai-rmf-1-0", "us-colorado-sb24-205"],
-      "verificationStatus": "UNVERIFIED"
+      "sourceIds": ["nist-ai-rmf-1-0", "us-colorado-sb24-205", "us-colorado-sb26-189"],
+      "verificationStatus": "UNVERIFIED",
+      "rev": 2
     },
     {
       "id": "us-implementation_timeline",
       "jurisdiction": "US",
       "dimension": "implementation_timeline",
-      "summary": "Federal direction changed in January 2025: Executive Order 14148 of 20 January 2025 revoked EO 14110 of October 2023 (Sec. 2(ggg)), and EO 14179 of 23 January 2025 orders review of actions taken under EO 14110. America's AI Action Plan followed in July 2025. (Checked 17 November 2026.)",
+      "summary": "Federal direction changed in January 2025: Executive Order 14148 of 20 January 2025 revoked EO 14110 of October 2023 (Sec. 2(ggg)), and EO 14179 of 23 January 2025 orders review of actions taken under EO 14110. America's AI Action Plan followed in July 2025. EO 14434 of 29 September 2026 directs agencies to say 'Super Intelligence' (SI) instead of 'Artificial Intelligence' (AI) in non-statutory documents, defining SI by reference to the statutory definition of AI (15 U.S.C. 9401(3)); it changes terminology, not obligations, and leaves existing regulations unaltered (Sec. 2(b)). (Checked 24 November 2026.)",
       "nature": "law",
-      "sourceIds": ["us-eo-14179", "us-eo-14110", "us-eo-14148", "us-ai-action-plan-2025"],
+      "sourceIds": ["us-eo-14179", "us-eo-14110", "us-eo-14148", "us-ai-action-plan-2025", "us-eo-14434"],
       "verificationStatus": "VERIFIED",
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "us-developer_deployer_obligations",

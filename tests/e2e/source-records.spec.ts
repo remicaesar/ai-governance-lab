@@ -46,9 +46,9 @@ test("library filters by sub-jurisdiction", async ({ page }) => {
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page).toHaveURL(/sub=US-CO/);
   const rows = page.getByTestId("library-table").locator("tbody tr");
-  await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("Colorado SB24-205");
-  await expect(rows.first()).toContainText("Colorado (US-CO)");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "Colorado SB24-205" })).toContainText("Colorado (US-CO)");
+  await expect(rows.filter({ hasText: "Colorado SB26-189" })).toContainText("Colorado (US-CO)");
 });
 
 test("a provision check is recorded with history and lets an obligation on that provision keep a verified basis", async ({ page }) => {

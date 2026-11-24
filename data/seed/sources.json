@@ -55,10 +55,19 @@
       "provisions": ["Art. 1(5) (new Art. 4 AI Act)", "Art. 1(6) (new Art. 4a)", "Art. 1(7) (Art. 5(1)(ba)-(bb))", "Art. 1(13) (Art. 27(4)-(5))", "Art. 1(39) (Art. 111)", "Art. 1(40) (Art. 113)", "Art. 4"],
       "notes": "Adopted 8 July 2026; published OJ L 2026/1744 of 24.7.2026; enters into force on the third day following publication (Art. 4). The Commission's news item of 27 July 2026 confirms entry into force on that date.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force).",
-      "verifiedProvisions": ["Art. 1(5)", "Art. 1(6)", "Art. 1(7)", "Art. 1(13)", "Art. 1(39)", "Art. 1(40)", "Art. 4"],
+      "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force). Re-checked on 2026-11-24 by Claude (agent, aigl-r1-20261124), counsel to re-check, against the OJ text from the Publications Office: Art. 1(7)(a) inserting AI Act Art. 5(1), first subparagraph, points (ba) (non-consensual intimate imagery of an identifiable person) and (bb) (material within Art. 2(c) and (e) of Directive 2011/93/EU), and Art. 5(1a)-(1b); Art. 1(39)(b) adding Art. 111(4) ('… placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026'); Art. 1(40)(a) replacing Art. 113, third paragraph, point (a) ('… Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026'). Cellar lists no act amending Regulation (EU) 2026/1744 (queried 2026-11-24); its only corrigendum, R(01) (2026-09-29), exists in German only and does not change the English text.",
+      "verifiedProvisions": [
+        "Art. 1(5)",
+        "Art. 1(6)",
+        { "provision": "Art. 1(7)", "status": "VERIFIED", "note": "Points (ba)-(bb) and paragraphs (1a)-(1b) re-read on 2026-11-24.", "verifiedBy": "Claude (agent, aigl-r1-20261124), counsel to re-check", "date": "2026-11-24" },
+        "Art. 1(13)",
+        { "provision": "Art. 1(39)", "status": "VERIFIED", "note": "Art. 111(2) and new Art. 111(4) (Art. 50(2) by 2 December 2026) re-read on 2026-11-24.", "verifiedBy": "Claude (agent, aigl-r1-20261124), counsel to re-check", "date": "2026-11-24" },
+        { "provision": "Art. 1(40)", "status": "VERIFIED", "note": "Art. 113, third paragraph, points (a), (c) and (d) re-read on 2026-11-24.", "verifiedBy": "Claude (agent, aigl-r1-20261124), counsel to re-check", "date": "2026-11-24" },
+        "Art. 4"
+      ],
       "reviewIntervalMonths": 3,
-      "fetch": {"recipe": "celex", "target": "32026R1744", "licence": "open"}
+      "fetch": {"recipe": "celex", "target": "32026R1744", "licence": "open"},
+      "rev": 2
     },
     {
       "id": "eu-ai-act-consolidated",
@@ -124,18 +133,24 @@
       "authority": "European Parliament and Council of the European Union",
       "jurisdiction": "EU",
       "sourceType": "binding_legislation",
-      "legalStatus": "In force; Member States to apply national measures from 20 November 2026",
+      "legalStatus": "In force; Member States apply their national measures from 20 November 2026 (Art. 48(1))",
       "publicationDate": "2023-10-30",
       "effectiveDate": "2026-11-20",
       "url": "https://eur-lex.europa.eu/eli/dir/2023/2225/oj",
       "subjects": ["consumer-credit", "creditworthiness-assessment", "financial-services"],
       "provisions": ["Art. 18", "Art. 48"],
-      "notes": "A directive: obligations reach firms through national transposition. Check the transposing law of the relevant Member State.",
+      "notes": "A directive: obligations reach firms through national transposition. Check the transposing law of the relevant Member State. Corrigenda: R(03) (OJ L, 2026/90798, 22.9.2026, all language versions) corrects Art. 2(7), Art. 3 point 20(a), Art. 10(5)(d) and Art. 16(2)(a), not Arts. 18 or 48; R(02) (2025-08-20) is Estonian only.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked against the OJ text (CELEX 32023L2225) fetched 2026-11-01: title and date (18 October 2023; OJ 30.10.2023); Art. 18(1) (thorough creditworthiness assessment) and 18(3) (information basis; special categories of data under GDPR Art. 9(1) excluded); Art. 48(1) (adopt by 20 November 2025, apply from 20 November 2026). Art. 18's provisions on automated processing were not re-read in this run.",
+      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32023L2225) from the Publications Office: title and date (18 October 2023; OJ L, 2023/2225, 30.10.2023); Art. 18(1) (thorough creditworthiness assessment before concluding a credit agreement); Art. 18(3) (information basis; it shall not include special categories of data referred to in Art. 9(1) GDPR); Art. 48(1) (adopt and publish by 20 November 2025; 'They shall apply those measures from 20 November 2026'). The Cellar SPARQL endpoint lists no act amending the Directive (queried 2026-11-24); the corrigendum R(03) (CELEX 32023L2225R(03), English expression) was read and does not touch these provisions. Art. 18's provisions on automated processing (Art. 18(8)) were not re-read for this record.",
       "verifiedProvisions": ["Art. 18(1)", "Art. 18(3)", "Art. 48(1)"],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
       "reviewIntervalMonths": 6,
-      "fetch": {"recipe": "celex", "target": "32023L2225", "licence": "open"}
+      "fetch": {"recipe": "celex", "target": "32023L2225", "licence": "open"},
+      "rev": 2
     },
     {
       "id": "eu-pld-2024-2853",
@@ -143,23 +158,23 @@
       "authority": "European Parliament and Council of the European Union",
       "jurisdiction": "EU",
       "sourceType": "binding_legislation",
-      "legalStatus": "In force; transposition by 9 December 2026; applies to products placed on the market or put into service after 9 December 2026",
+      "legalStatus": "In force; transposition by 9 December 2026; applies to products placed on the market or put into service after 8 December 2026 (Art. 2(1) as corrected by the corrigendum of 7 May 2026), that is from 9 December 2026",
       "publicationDate": "2024-11-18",
       "url": "https://eur-lex.europa.eu/eli/dir/2024/2853/oj",
       "subjects": ["product-liability", "software", "ai-liability"],
       "provisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
-      "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). National transposing measures are not tracked here.",
+      "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market or put into service before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). Art. 2(1) was corrected in all language versions by the corrigendum in OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01); ELI http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj): 'after 9 December 2026' now reads 'after 8 December 2026'. The original OJ text, which the refresh fetches, still shows the uncorrected wording. Later corrigenda R(02) (Dutch only) and R(03) (Swedish only) do not change the English text. National transposing measures are not tracked here.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17 against the OJ text (CELEX 32024L2853) from the Publications Office: title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) 'This Directive shall apply to products placed on the market or put into service after 9 December 2026'; Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026, transitional rule); Art. 22(1) transposition 'by 9 December 2026'.",
+      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression.",
       "verifiedProvisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
       "verification": {
-        "verifier": "Claude (agent, aigl-m6-coverage), counsel to re-check",
-        "date": "2026-11-17",
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
         "method": "agent"
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "celex", "target": "32024L2853", "licence": "open"},
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "eu-cra-2024-2847",
@@ -713,16 +728,46 @@
       "jurisdiction": "US",
       "subJurisdiction": "US-CO",
       "sourceType": "binding_legislation",
-      "legalStatus": "Status and effective date NOT verified — check the legislature's page",
+      "legalStatus": "Enacted 17 May 2024 (C.R.S. 6-1-1701 et seq.); duties postponed to 30 June 2026 by SB25B-004; part 17 repealed and reenacted by SB26-189 (ADMT rules) with effect from 1 January 2027 — see us-colorado-sb26-189",
       "url": "https://leg.colorado.gov/bills/sb24-205",
       "subjects": ["us-state-legislation", "algorithmic-discrimination", "high-risk"],
       "provisions": [],
-      "notes": "Included as a state-law reference point. A fetch tool's summary of the bill page (2026-11-17) reported 'Became Law', 'Governor Signed' 05/17/2024 and 'EFFECTIVE May 17, 2024'; that is the bill's own effective date, not the date its developer and deployer duties apply, which later legislation is reported to have changed. Do not rely on any date until verified.",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Scripted fetch refused (HTTP 406) on 2026-11-01 and 2026-11-17. A fetch-tool summary (not a verbatim copy) was read on 2026-11-17; not enough to verify.",
+      "notes": "Superseded: SB26-189 (Governor signed 14 May 2026) repeals and reenacts, with amendments, part 17 of article 1 of title 6 C.R.S. (the part SB24-205 created) as rules on automated decision-making technology in consequential decisions, applying to consequential decisions made on or after 1 January 2027 (record us-colorado-sb26-189). How SB24-205's duties operated between 30 June 2026 and 31 December 2026 was not analysed. Do not rely on SB24-205's developer and deployer duties for decisions from 1 January 2027.",
+      "verificationStatus": "REQUIRES_UPDATE",
+      "verificationNotes": "Checked on 2026-11-24 in a browser (scripted fetches are refused with HTTP 406): the General Assembly's bill page for SB24-205 ('Became Law'; 'APPROVED by Governor May 17, 2024'; summary as enacted with developer and deployer duties 'on and after February 1, 2026'); the bill page for SB25B-004 ('The act extends the effective date of the requirements of Senate Bill 24-205 to June 30, 2026'; approved 28 August 2025, effective 25 November 2025); the bill page and signed act of SB26-189 (Section 1 'repeal and reenact, with amendments, part 17 of article 1 of title 6'; Section 5 effective 1 January 2027, applying to consequential decisions made on or after that date). The SB24-205 act text itself was not re-read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "manual", "licence": "metadata-only"},
-      "rev": 2
+      "rev": 3
+    },
+    {
+      "id": "us-colorado-sb26-189",
+      "title": "Colorado SB26-189 — Automated Decision-Making Technology (repeals and reenacts C.R.S. title 6, article 1, part 17)",
+      "authority": "Colorado General Assembly",
+      "jurisdiction": "US",
+      "subJurisdiction": "US-CO",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Enacted (Governor signed 14 May 2026); takes effect 1 January 2027 and applies to consequential decisions made on or after that date (Section 5); some provisions took effect on passage",
+      "publicationDate": "2026-05-14",
+      "effectiveDate": "2027-01-01",
+      "url": "https://leg.colorado.gov/bills/sb26-189",
+      "subjects": ["us-state-legislation", "automated-decision-making", "algorithmic-discrimination"],
+      "provisions": ["Sec. 1", "Sec. 5"],
+      "notes": "Replaces the SB24-205 high-risk AI regime with rules on automated decision-making technology (ADMT) used to materially influence consequential decisions (education, employment, housing, financial or lending services, insurance, health care, essential government services): developer documentation from 1 January 2027 (C.R.S. 6-1-1702(1)), deployer record-keeping and point-of-interaction notice, consumer rights to correction and human review, Attorney General enforcement as a deceptive trade practice with a notice-and-cure period before 1 January 2030 (per the General Assembly's bill summary; only the sections named in the verification note were read in the act). The US module's Colorado question and the obligation catalogue still describe SB24-205.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-11-24 in a browser against the General Assembly's bill page (status 'Became Law'; history 'Governor Signed' 05/14/2026; bill summary as enacted) and the text of the Signed Act PDF from that page: Section 1 ('In Colorado Revised Statutes, repeal and reenact, with amendments, part 17 of article 1 of title 6'); C.R.S. 6-1-1702(1) as enacted ('On and after January 1, 2027, a developer shall make …'); Section 5 (effective 1 January 2027 except the provisions listed in subsection (2), which take effect upon passage; subsection (3): the act applies to consequential decisions made on or after 1 January 2027).",
+      "verifiedProvisions": ["Sec. 1", "Sec. 5"],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"}
     },
     {
       "id": "us-ca-cppa-admt-regulations",
@@ -1619,6 +1664,100 @@
       "verificationNotes": "arXiv abstract page fetched 2026-11-01: title, first authors, date, and the abstract's framing summarised in the notes.",
       "reviewIntervalMonths": 60,
       "fetch": {"recipe": "html", "licence": "metadata-only"}
+    },
+    {
+      "id": "us-eo-14434",
+      "title": "Executive Order 14434 of September 29, 2026 — Inaugurating the Era of Super Intelligence (91 FR 63129)",
+      "authority": "Executive Office of the President (United States)",
+      "jurisdiction": "US",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Executive order (binds federal agencies; not a statute); signed 29 September 2026, published 2 October 2026 (FR Doc. 2026-20321)",
+      "publicationDate": "2026-10-02",
+      "effectiveDate": "2026-09-29",
+      "url": "https://www.federalregister.gov/documents/2026/10/02/2026-20321/inaugurating-the-era-of-super-intelligence",
+      "subjects": ["us-federal-policy", "executive-orders", "terminology"],
+      "provisions": ["Sec. 1", "Sec. 2", "Sec. 3"],
+      "notes": "Directs executive departments and agencies to use 'Super Intelligence' and 'SI' in place of 'Artificial Intelligence' and 'AI' in non-statutory documents, without altering existing regulations or other historical documents; 'SI' means what 15 U.S.C. 9401(3) defines as 'artificial intelligence'. Federal documents published after it may therefore not say 'artificial intelligence' at all: search for both terms.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-11-24 against the Federal Register API record and raw text of FR Doc. 2026-20321 (91 FR 63129-63130): 'Executive Order 14434 of September 29, 2026'; Sec. 1 (policy: the executive branch shall use 'Super Intelligence' and 'SI' in place of 'Artificial Intelligence' and 'AI'); Sec. 2(a) (agencies to use the terms in official correspondence, public communications, websites, reports, policy documents and other non-statutory documents); Sec. 2(b) (no alteration of previously issued regulations, Presidential actions, contracts, grants or other historical documents required); Sec. 3(a) (definition by reference to 15 U.S.C. 9401(3)); Sec. 3(b) (APST to propose legislative language for a Federal definition within 60 days).",
+      "verifiedProvisions": ["Sec. 1", "Sec. 2(a)", "Sec. 2(b)", "Sec. 3(a)", "Sec. 3(b)"],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "federal-register", "target": "2026-20321", "licence": "open"}
+    },
+    {
+      "id": "us-bis-remote-access-ifr-2026",
+      "title": "Addressing Remote Access to Advanced Semiconductors — Bureau of Industry and Security interim final rule (91 FR 74970; RIN 0694-AK50)",
+      "authority": "U.S. Department of Commerce, Bureau of Industry and Security",
+      "jurisdiction": "US",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "Interim final rule amending the Export Administration Regulations (15 CFR parts 732-774); effective 19 November 2026; comments until 19 January 2027",
+      "publicationDate": "2026-11-19",
+      "effectiveDate": "2026-11-19",
+      "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+      "subjects": ["us-federal-policy", "export-controls", "compute"],
+      "provisions": [],
+      "notes": "Compute governance through export controls: restrictions on exports, reexports and in-country transfers to overseas data centres that remotely supply significant volumes of compute to companies headquartered in Country Group D:5 or Macau, with customer due-diligence duties for data centres, foreign foundries and chip exporters (per the summary). The rule's operative EAR amendments were not read.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-11-24 against the Federal Register API record and raw text of FR Doc. 2026-23529: title; agency (Bureau of Industry and Security, Department of Commerce); action 'Interim final rule'; publication 19 November 2026; DATES 'This rule is effective November 19, 2026' and comments 'no later than January 19, 2027'; RIN 0694-AK50; CFR parts affected (15 CFR 732-774); summary as paraphrased in the notes. Relied on for title, dates, status and the summary of scope only.",
+      "verifiedProvisions": [],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "federal-register", "target": "2026-23529", "licence": "open"}
+    },
+    {
+      "id": "us-acus-si-adjudication-rfc-2026",
+      "title": "Policies on the Use of Generative Super Intelligence in Agency Adjudication; Request for Comments (Administrative Conference of the United States, 91 FR 74534)",
+      "authority": "Administrative Conference of the United States (Office of the Chairman)",
+      "jurisdiction": "US",
+      "sourceType": "policy_consultation",
+      "legalStatus": "Request for comments; comments due by 10 a.m. ET on 19 January 2027",
+      "publicationDate": "2026-11-19",
+      "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23539/policies-on-the-use-of-generative-super-intelligence-in-agency-adjudication-request-for-comments",
+      "subjects": ["us-federal-policy", "public-sector-ai", "adjudication"],
+      "provisions": [],
+      "notes": "Input on policies for the use of generative AI ('generative super intelligence' under EO 14434) by agency adjudicators, other agency personnel, parties, representatives and other participants in federal agency adjudications; feeds an ACUS project that will recommend best practices. The Federal Register API gives the comment date as 2026-01-19; the document text says January 19, 2027.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-11-24 against the Federal Register API record and raw text of FR Doc. 2026-23539 (91 FR 74534-74535): title; agency; action 'Notice; request for comments'; publication 19 November 2026; DATES 'Comments must be received no later than 10 a.m. (ET) January 19, 2027' (the API field comments_close_on reads 2026-01-19, which contradicts the text); summary as paraphrased in the notes, including footnote 1 citing EO 14434. Relied on for title, dates and the summary of scope only.",
+      "verifiedProvisions": [],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "federal-register", "target": "2026-23539", "licence": "open"}
+    },
+    {
+      "id": "uk-cma-agentic-ai-consumers",
+      "title": "Agentic AI and consumers (Competition and Markets Authority research publication)",
+      "authority": "Competition and Markets Authority",
+      "jurisdiction": "UK",
+      "sourceType": "regulatory_guidance",
+      "legalStatus": "Regulator research publication with links to business guidance (not legislation)",
+      "publicationDate": "2026-03-09",
+      "url": "https://www.gov.uk/government/publications/agentic-ai-and-consumers",
+      "subjects": ["uk-ai-governance", "consumer-protection", "agentic-ai", "regulators"],
+      "provisions": [],
+      "notes": "How agentic AI could affect consumers, how the law applies, and what businesses should do to mitigate risk. Updated on 30 October 2026 with the Digital Regulation Cooperation Forum (CMA, FCA, ICO, Ofcom) joint statement on protecting people and businesses in an agentic AI economy; the joint statement itself was not read.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-11-24 against the GOV.UK Content API record for /government/publications/agentic-ai-and-consumers: title; organisation (Competition and Markets Authority); description; first published 2026-03-09; change history 'DRCF joint statement on agentic AI published' (2026-10-30); body text stating that on 30 October 2026 DRCF members published a joint statement on protecting people and businesses in an agentic AI economy. Relied on for title, dates and the existence of the joint statement only.",
+      "verifiedProvisions": [],
+      "verification": {
+        "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
+        "date": "2026-11-24",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "govuk-content", "target": "/government/publications/agentic-ai-and-consumers", "licence": "open"}
     }
   ]
 }
