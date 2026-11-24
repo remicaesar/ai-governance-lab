@@ -1,5 +1,5 @@
 {
-  "version": "key-dates-2026-11-17.1",
+  "version": "key-dates-2026-11-25.1",
   "note": "Dates the law ties obligations to. Each entry names the instrument and provision that fixes the date, and the library source and provision against which it can be checked; the basis shown in the app comes from that source's provision checks. Distinguish adoption, entry into force and application. A changed date here moves every obligation deadline tied to it. Never add a date that has not been read in the cited text; add it with a note saying so instead.",
   "dates": [
     {
@@ -145,6 +145,30 @@
       "sourceId": "eu-ccd2-2023-2225",
       "sourceProvision": "Art. 48(1)",
       "note": "Member States had to adopt the measures by 20 November 2025."
+    },
+    {
+      "key": "us-co-sb24-205-duties-application",
+      "instrument": "Colorado SB24-205 (C.R.S. 6-1-1701 et seq.), as amended by SB25B-004",
+      "provision": "SB25B-004 (extends the date of SB24-205's requirements), per the General Assembly's bill summary as enacted",
+      "kind": "application",
+      "date": "2026-06-30",
+      "label": "Colorado SB24-205 developer and deployer duties apply (postponed from 1 February 2026)",
+      "condition": "Superseded for consequential decisions made on or after 1 January 2027, when SB26-189 repeals and reenacts C.R.S. 6-1 part 17.",
+      "sourceId": "us-colorado-sb24-205",
+      "sourceProvision": "(not SB24-205 Sec. 1: the 30 June 2026 date comes from the General Assembly's summary of SB25B-004 as enacted; unverified)",
+      "note": "UNVERIFIED: the date was read only in the General Assembly's bill summary of SB25B-004 as enacted ('extends the effective date of the requirements of Senate Bill 24-205 to June 30, 2026'), checked 2026-11-25. The SB25B-004 act text was not read (the signed act is a scanned PDF). SB24-205 Sec. 1 as enacted states its duties 'on and after February 1, 2026' and is not the basis for this date. Counsel to re-check against the SB25B-004 act text."
+    },
+    {
+      "key": "us-co-sb26-189-application",
+      "instrument": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as repealed and reenacted)",
+      "provision": "Sec. 5(1) and (3)",
+      "kind": "application",
+      "date": "2027-01-01",
+      "label": "Colorado SB26-189 (automated decision-making technology in consequential decisions) takes effect",
+      "condition": "Applies to consequential decisions made on or after this date (Sec. 5(3)); the rule-making provisions listed in Sec. 5(2) took effect on passage.",
+      "sourceId": "us-colorado-sb26-189",
+      "sourceProvision": "Sec. 5",
+      "note": "Read in the signed act (leg.colorado.gov) on 2026-11-25: Sec. 5(1) 'this act takes effect January 1, 2027'; Sec. 5(3) 'This act applies to consequential decisions made on or after January 1, 2027.'"
     },
     {
       "key": "eu-gdpr-application",

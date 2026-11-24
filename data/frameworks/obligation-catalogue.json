@@ -1,5 +1,5 @@
 {
-  "version": "obligation-catalogue-2026-11-17.1",
+  "version": "obligation-catalogue-2026-11-25.1",
   "note": "Draft obligations the Compliance Lab proposes after a screening. Each entry is proposed when every one of its conditions holds on the system's latest screening; the analyst accepts (with or without edits) or rejects it with a reason. Entries are paraphrases for analysis, not the legal text: the basis shown comes from the cited source's provision checks, so an entry whose provision has not been verified is an UNVERIFIED pointer. Wording, actors and rationales are draft interpretation requiring legal review.",
   "entries": [
     {
@@ -216,20 +216,36 @@
       "openQuestion": "Confirm the current text of Regulation B and the status of the agency guidance."
     },
     {
-      "id": "us-colorado-consequential",
-      "title": "Colorado: high-risk AI in consequential decisions",
+      "id": "us-colorado-sb24-205-until-2027",
+      "title": "Colorado SB24-205: high-risk AI in consequential decisions made before 1 January 2027 only (not decisions on or after that date)",
       "when": ["us_colorado_consequential"],
       "scope": "system",
       "sourceId": "us-colorado-sb24-205",
-      "provision": "C.R.S. 6-1-1701 et seq.",
-      "obligation": "Developers and deployers of high-risk AI systems making consequential decisions about Colorado consumers use reasonable care against algorithmic discrimination, including a risk management programme, impact assessments and notices.",
-      "actor": "deployer",
-      "rationale": "Proposed because the US module records consequential decisions about Colorado consumers. UNVERIFIED pointer: the statute's current text and effective date have not been checked in this project (it has been amended). Requires legal review.",
-      "suggestedControls": "Risk management programme; impact assessment; consumer notices.",
-      "suggestedEvidence": "Programme document; impact assessment; notice templates",
-      "deadlineKey": null,
+      "provision": "C.R.S. 6-1-1702, 6-1-1703 and 6-1-1704 as enacted by SB24-205",
+      "obligation": "For consequential decisions made before SB26-189 takes effect, developers and deployers of a high-risk AI system (one that makes, or is a substantial factor in making, a consequential decision about a Colorado consumer) use reasonable care to protect consumers from known or reasonably foreseeable risks of algorithmic discrimination. A deployer implements a risk management policy and programme, completes an impact assessment (at least annually and after an intentional and substantial modification), notifies the consumer before the decision and, after an adverse decision, gives the principal reasons; a developer gives deployers documentation on the system's uses, training data, limitations and risks. Duties postponed to 30 June 2026 by SB25B-004.",
+      "actor": "developer or deployer",
+      "rationale": "Proposed because the US module records consequential decisions about Colorado consumers. The library record for SB24-205 is marked REQUIRES UPDATE: SB26-189 repeals and reenacts C.R.S. 6-1 part 17 for consequential decisions made on or after 1 January 2027. The SB24-205 provisions paraphrased here were read in the signed act on 2026-11-25; the 30 June 2026 date rests on the General Assembly's summary of SB25B-004 (its act text was not read). Requires legal review; counsel to re-check.",
+      "suggestedControls": "Risk management policy and programme; annual impact assessment; pre-decision consumer notice; adverse-decision statement of principal reasons; developer documentation file.",
+      "suggestedEvidence": "Programme document; impact assessments; notice templates; developer documentation",
+      "deadlineKey": "us-co-sb24-205-duties-application",
       "voluntary": false,
-      "openQuestion": "What is the statute's current effective date?"
+      "openQuestion": "Did any decision about a Colorado consumer fall between 30 June 2026 and 31 December 2026, and did any other 2026 enactment change SB24-205's duties for that period? This entry applies only to consequential decisions made before 1 January 2027; it does not apply to decisions made on or after 1 January 2027, which fall under the SB26-189 entry."
+    },
+    {
+      "id": "us-colorado-sb26-189-deployer",
+      "title": "Colorado SB26-189: automated decision-making technology in consequential decisions (from 1 January 2027)",
+      "when": ["us_colorado_consequential"],
+      "scope": "system",
+      "sourceId": "us-colorado-sb26-189",
+      "provision": "Sec. 1 (C.R.S. 6-1-1703 to 6-1-1705 as reenacted); Sec. 5",
+      "obligation": "For consequential decisions made on or after 1 January 2027, a deployer of automated decision-making technology that materially influences a consequential decision (a covered ADMT): keeps records reasonably necessary to demonstrate compliance for at least three years after each decision (6-1-1703); before use, gives consumers a clear and conspicuous notice that a covered ADMT is or will be used, which a prominent public notice at points of interaction can satisfy (6-1-1704(1)-(2)); within thirty days after an adverse outcome, gives a plain-language description of the decision and the ADMT's role, how to request more information (the ADMT's name, version and developer, and the personal data used) and the consumer's rights (6-1-1704(3)); and on request after an adverse outcome, gives instructions for correcting inaccurate personal data and an opportunity for meaningful human review and reconsideration, to the extent commercially reasonable (6-1-1705(1)). The developer must supply documentation on intended uses, training data categories, limitations and instructions for human review, and notify material updates (6-1-1702).",
+      "actor": "deployer",
+      "rationale": "Proposed because the US module records consequential decisions about Colorado consumers. SB26-189 Sec. 1 (C.R.S. 6-1-1701 to 6-1-1705 as reenacted) and Sec. 5 were read in the signed act on 2026-11-25. The Attorney General's rules on post-adverse-outcome disclosures and consumer rights (due by 1 January 2027) were not checked. Requires legal review; counsel to re-check.",
+      "suggestedControls": "Point-of-interaction notice; adverse-outcome explanation workflow (30 days); data correction and meaningful human review process with trained reviewers; record retention (3 years); developer documentation and update notices obtained under contract.",
+      "suggestedEvidence": "Notice text and placement; adverse-outcome letter template; human review procedure and training records; retention schedule; developer documentation",
+      "deadlineKey": "us-co-sb26-189-application",
+      "voluntary": false,
+      "openQuestion": "Is the organisation also a developer of the covered ADMT (6-1-1702)? Does a sector rule displace the notices (ECOA/FCRA adverse action notices for creditors, 6-1-1704(6); FERPA, 6-1-1704(9); insurers under 10-3-1104.9, 6-1-1708)? What do the Attorney General's rules require?"
     }
   ]
 }

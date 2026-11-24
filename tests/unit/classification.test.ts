@@ -118,6 +118,33 @@ describe("AI Act screening ruleset", () => {
     expect(on.outstandingQuestions.some((f) => f.ref.includes("FCRA"))).toBe(true);
   });
 
+  it("screens Colorado consequential decisions under SB24-205 before 1 January 2027 and SB26-189 (ADMT) from that date", () => {
+    const q = QUESTIONS.find((x) => x.id === "us_co_consequential")!;
+    expect(q.text).toMatch(/materially influence/);
+    expect(q.ref).toMatch(/SB24-205/);
+    expect(q.ref).toMatch(/SB26-189/);
+    expect(q.refCheck).toMatchObject({ status: "partly", checked: "2026-11-25" });
+    expect(q.refCheck!.sourceIds).toEqual(["us-colorado-sb26-189", "us-colorado-sb24-205"]);
+    expect(q.refCheck!.note).toMatch(/SB25B-004/);
+
+    const off = screen({ us_nexus: "yes", us_co_consequential: "no" }).modules![0];
+    expect(off.findings).toEqual([]);
+    const us = screen({ us_nexus: "yes", us_co_consequential: "yes" }).modules![0];
+    expect(us.rulesetVersion).toBe("us-screening-2026-11-25");
+    expect(us.findings).toHaveLength(1);
+    const f = us.findings[0];
+    // Before 1 January 2027: SB24-205's high-risk AI duties, postponed to 30 June 2026 by SB25B-004.
+    expect(f.text).toMatch(/before 1 January 2027.*SB24-205.*30 June 2026/);
+    expect(f.text).toMatch(/risk management/);
+    // From 1 January 2027: SB26-189's automated decision-making technology rules.
+    expect(f.text).toMatch(/on or after 1 January 2027.*SB26-189/);
+    expect(f.text).toMatch(/automated decision-making technology/);
+    expect(f.text).toMatch(/30 days/);
+    expect(f.text).toMatch(/meaningful human review/);
+    expect(f.text).not.toMatch(/confirm the current effective date/);
+    expect(f.caveat).toMatch(/^PARTLY VERIFIED reference \(checked 2026-11-25\)/);
+  });
+
   it("records a reference check for every US question but the gate, naming library records that exist", () => {
     const ids = new Set(sourcesFile.sources.map((x) => x.id));
     for (const q of QUESTIONS.filter((x) => x.group === "us_federal" || x.group === "us_state")) {
