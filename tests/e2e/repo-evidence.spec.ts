@@ -116,5 +116,5 @@ test("record a confirmed approval gate as technical evidence for a control, then
   await expect(page.getByTestId("evidence-table")).toContainText("Technical observation: approval-gate:approveRefund");
   await expect(page.getByTestId("evidence-table").locator('[data-testid^="evidence-recheck-"]')).toContainText(/Re-check: backing finding F\d+ now rejected/);
   await page.goto(`/compliance/systems/${systemId}?tab=gaps`);
-  await expect(page.getByTestId("substantive-findings")).toContainText(/Re-check evidence E1 .* now rejected/);
+  await expect(page.getByTestId("substantive-findings")).toContainText(/Re-check evidence for control "A person approves every refund before it is issued" — E1 ".*": backing finding F\d+ now rejected/);
 });
