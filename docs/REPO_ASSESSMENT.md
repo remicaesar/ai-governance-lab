@@ -39,10 +39,10 @@ The command-line check (`npm run repo:check -- <path> --base <rev>`, below) adds
 | Command | Used for |
 |---|---|
 | `git rev-parse --verify --quiet --end-of-options <rev>^{commit}` | resolving `--base` to a full commit SHA (`<rev>` must match `REV_PATTERN`: letters, digits and `. _ / ~ ^ -`, not starting with `-`) |
-| `git worktree add --detach --quiet <temp dir> <sha>` | checking the base commit out into a new temporary directory (a 120-second timeout) |
-| `git worktree remove --force <temp dir>` | removing that worktree and its record under `.git/worktrees/` afterwards, whatever happened |
+| `git ls-tree -r -l -z --full-tree <sha>` | listing the base commit's files, modes, object ids and sizes (a 120-second timeout) |
+| `git cat-file --batch` | reading the selected regular-file blobs (object ids on stdin; a 120-second timeout) |
 
-A checkout writes files through the repository's filter drivers, so the base is not checked out when `git config --list` shows any (the check then fails with exit code 2 and says why); fsmonitor and hooks (including `post-checkout`) are overridden as for every call. The repository's HEAD, index and working tree are not touched, and `git worktree prune` is never run.
+The base is never checked out. `cat-file --batch` without `--filters` or `--textconv` returns the stored bytes, so no smudge, process or textconv driver, hook or other program named in the repository's configuration (including one pulled in by `include` or `includeIf`) can run. The blobs are written under a new temporary directory, scanned there with the scanner's file-system walk, and the directory is deleted in a `finally`. Tree paths are untrusted: absolute paths, empty, `.` or `..` segments, `.git` segments and control characters are refused; symlinks (mode 120000) and gitlinks (160000) are skipped; excluded directories and secret files are neither read nor written; the file-count, per-file and total-bytes caps apply while extracting. The repository's HEAD, index, working tree and worktree records are not touched.
 
 ## Detectors
 
@@ -166,11 +166,11 @@ A confirmed finding that shows a control in the code can be recorded as evidence
 
 ## Command-line check for pull requests (M11.6a)
 
-`npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]` runs the same deterministic scanner from the command line (`scripts/repo-check.ts`, `lib/repo-scan/check.ts`). It opens no database, makes no network request and posts nothing: it prints, and writes the one file `--markdown` names.
+`npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]` runs the same deterministic scanner from the command line (`scripts/repo-check.ts`, `lib/repo-scan/check.ts`). A relative `<path>` or `--markdown` file resolves against the directory `npm` was run from (`INIT_CWD`), not the AI Governance Lab folder. It opens no database, makes no network request and posts nothing: it prints, and writes the one file `--markdown` names.
 
 - **Head.** The repository at `<path>` is scanned as the app scans it: in git mode the tracked files are read from the working tree, so in a clean CI checkout that is the head commit; uncommitted changes are included and a warning says so.
-- **Base.** With `--base`, the revision is resolved to a commit, checked out into a temporary detached worktree, scanned with the same caps, and the worktree is removed (see "Scanner boundary"). The two scans are compared with the M11.2 diff (`diffFindings`) and graded by the same `SIGNIFICANCE_RULES` table, so the CLI and the app's diff view agree on every change and its level. Without `--base` the command reports the scan only (findings by category).
-- **Exit code.** `0` — no change at or above the threshold (or no `--base`); `1` — at least one change at or above it; `2` — a usage or scan error (a path that is not a directory, a `--base` that is not a commit, `--base` on a directory without its own `.git`, filter drivers in the repository configuration, a cancelled scan). The threshold is `--fail-on`, `high` by default: a removed approval gate or kill switch, a new model provider, agent, tool, external or payment action, or a new personal-data category fails the check; `--fail-on medium` also fails on a changed model id, a new MCP server, or a deployment or logging change.
+- **Base.** With `--base`, the revision is resolved to a commit, its regular files are read from git's object store into a temporary directory (never checked out), scanned with the same caps and recorded under that commit's SHA, and the directory is deleted (see "Scanner boundary"). The two scans are compared with the M11.2 diff (`diffFindings`) and graded by the same `SIGNIFICANCE_RULES` table, so the CLI and the app's diff view agree on every change and its level. Without `--base` the command reports the scan only (findings by category).
+- **Exit code.** `0` — no change at or above the threshold (or no `--base`); `1` — at least one change at or above it; `2` — a usage or scan error (a path that is not a directory, a `--base` that is not a commit, `--base` on a directory without its own `.git`, a base commit git cannot read, a cancelled scan). The threshold is `--fail-on`, `high` by default: a removed approval gate or kill switch, a new model provider, agent, tool, external or payment action, or a new personal-data category fails the check; `--fail-on medium` also fails on a changed model id, a new MCP server, or a deployment or logging change.
 - **Outputs.** A human-readable summary on stdout (`--json` prints machine output instead: the scans, counts, threshold, exit code and every change with its rule). `--markdown <file>` writes a comment body for a CI job to post or attach: it starts with the marker `<!-- aigl-repo-check -->` (so a job can find its earlier comment), lists every high and medium change and at most 50 low ones, and ends with the caveat that this is a static signal, not a compliance determination.
 - **Untrusted content.** Every repository-derived string printed or written (paths, subjects, evidence, notes) is redacted again with the scanner's redactor and stripped of control characters (no terminal escapes or line breaks); in Markdown it is an inert code span. `.env` and other secret files are never opened, as in the app.
 - **Limits.** A scan that hits a cap is incomplete, so its comparison can show changes that are not real: each cap hit is printed as a warning (and in the Markdown). Absence of a finding proves nothing; a passing check is not evidence that a control exists.
@@ -231,7 +231,7 @@ jobs:
       #   run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/repo-check.md"
 ```
 
-The base SHA is passed through an environment variable, never interpolated into the script. `actions/checkout` with `lfs: true` configures an LFS filter driver in the checkout, which makes `--base` refuse (exit code 2); leave LFS off for the checkout the check reads.
+The base SHA is passed through an environment variable, never interpolated into the script. Filter drivers (LFS included) are never run for the base: LFS-tracked files are scanned as their pointer files there.
 
 ## Threat model
 

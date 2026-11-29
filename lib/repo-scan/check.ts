@@ -10,7 +10,7 @@
  * characters before it is printed, and rendered as inert code spans in
  * Markdown.
  */
-import { BaseCheckoutError, resolveBaseCommit, withBaseCheckout } from "./base";
+import { BaseCheckoutError, resolveBaseCommit, scanBaseCommit } from "./base";
 import { countDiff, diffFindings, SIGNIFICANCES, type DiffCounts, type DiffEntry, type Significance } from "./diff";
 import { hasGitDir } from "./git";
 import { redact } from "./redact";
@@ -68,9 +68,7 @@ export async function runRepoCheck(opts: RepoCheckOptions): Promise<RepoCheckRes
   let base: ScanResult;
   try {
     sha = await resolveBaseCommit(root, opts.base, opts.scan?.signal);
-    const checked = await withBaseCheckout(root, sha, (dir) => scanRepository(dir, opts.scan), opts.scan?.signal);
-    base = checked.result;
-    warnings.push(...checked.warnings);
+    base = await scanBaseCommit(root, sha, opts.scan);
   } catch (e) {
     if (e instanceof BaseCheckoutError) throw new RepoCheckError(e.message);
     throw e;

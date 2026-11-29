@@ -2,9 +2,10 @@
  * npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]
  *
  * Scans the repository at <path> with the deterministic scanner and, with
- * --base, compares it with that commit (checked out into a temporary
- * worktree that is removed afterwards). Prints the governance-significant
- * changes. Exit 0: nothing at or above --fail-on (default high); 1: at least
+ * --base, compares it with that commit (its files read from git's object
+ * store into a temporary directory that is deleted afterwards). Relative
+ * paths resolve against the directory npm was run from (INIT_CWD). Prints
+ * the governance-significant changes. Exit 0: nothing at or above --fail-on (default high); 1: at least
  * one such change; 2: usage or scan error. --markdown writes a summary a CI
  * job could post; this command posts nothing, writes no database and opens no
  * network connection. See docs/REPO_ASSESSMENT.md.
@@ -54,10 +55,12 @@ export async function main(argv: string[], io: Io): Promise<number> {
     return 2;
   }
   try {
-    const r = await runRepoCheck({ path: path.resolve(args.path), base: args.base, failOn: args.failOn });
+    const cwd = process.env.INIT_CWD ?? process.cwd();
+    const r = await runRepoCheck({ path: path.resolve(cwd, args.path), base: args.base, failOn: args.failOn });
     if (args.markdown) {
-      fs.mkdirSync(path.dirname(path.resolve(args.markdown)), { recursive: true });
-      fs.writeFileSync(args.markdown, formatMarkdown(r));
+      const md = path.resolve(cwd, args.markdown);
+      fs.mkdirSync(path.dirname(md), { recursive: true });
+      fs.writeFileSync(md, formatMarkdown(r));
     }
     io.out(args.json ? JSON.stringify(toJson(r), null, 2) : formatText(r));
     return r.exitCode;

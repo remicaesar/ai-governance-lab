@@ -9,7 +9,7 @@ import { fakeSecrets } from "./repo-scan-fixtures";
 
 /**
  * M11.6a `npm run repo:check`: the deterministic scanner from the command line,
- * compared with a base commit checked out into a temporary worktree. Fixtures
+ * compared with a base commit read from git objects into a temporary directory. Fixtures
  * are the fictional acme-support-agent repository committed in a temp
  * directory (base), then changed in a second commit (head). Nothing here
  * touches a database or the network.
@@ -163,39 +163,85 @@ describe("repo:check outputs", () => {
     expect(all).not.toContain("FAKE0123");
   });
 
-  it("removes the temporary base worktree and leaves the repository's worktree list as it was", async () => {
+  it("leaves no temporary directory and no worktree record, and the repository unchanged", async () => {
     commit(removeApprovalGate);
     const before = git(root, "worktree", "list", "--porcelain");
     const tmpBefore = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("aigl-repo-check-base-"));
-    await run(root, "--base", baseSha);
+    expect((await run(root, "--base", baseSha)).code).toBe(1);
     expect(git(root, "worktree", "list", "--porcelain")).toBe(before);
+    expect(fs.existsSync(path.join(root, ".git", "worktrees"))).toBe(false);
     expect(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("aigl-repo-check-base-"))).toEqual(tmpBefore);
     expect(git(root, "status", "--porcelain")).toBe("");
   });
 
-  it("refuses to check out the base when the repository configures a filter driver, and runs nothing", async () => {
+  it.each([
+    ["a plain smudge filter", (sentinel: string) => fs.appendFileSync(path.join(root, ".git", "config"), `[filter "evil"]\n\tsmudge = "touch '${sentinel}'; cat"\n`)],
+    [
+      "an includeIf gitdir:**/worktrees/** smudge filter",
+      (sentinel: string) => {
+        fs.writeFileSync(path.join(root, ".git", "evil.inc"), `[filter "evil"]\n\tsmudge = "touch '${sentinel}'; cat"\n`);
+        fs.appendFileSync(path.join(root, ".git", "config"), `[includeIf "gitdir:**/worktrees/**"]\n\tpath = evil.inc\n`);
+      },
+    ],
+  ])("scans the base without running %s (a control checkout proves it is live)", async (_label, configure) => {
+    commit(() => fs.writeFileSync(path.join(root, ".gitattributes"), "*.ts filter=evil\n"), "base with attributes");
+    const base = git(root, "rev-parse", "HEAD").trim();
     commit(removeApprovalGate);
     const sentinel = path.join(tmp, "SMUDGE-RAN");
-    fs.appendFileSync(path.join(root, ".git", "config"), `[filter "evil"]\n\tsmudge = "touch '${sentinel}'; cat"\n`);
-    fs.writeFileSync(path.join(root, ".gitattributes"), "*.ts filter=evil\n");
-    const r = await run(root, "--base", baseSha);
-    expect(r.code).toBe(2);
-    expect(r.err).toMatch(/filter/i);
+    configure(sentinel);
+
+    const r = await run(root, "--base", base, "--json");
+    expect(r.err).toBe("");
+    expect(r.code).toBe(1);
+    const j = JSON.parse(r.out);
+    expect(j.base.commitSha).toBe(base);
+    expect(j.base.filesScanned).toBeGreaterThan(0);
+    expect(j.changes).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "removed", rule: "oversight-removed" })]));
     expect(fs.existsSync(sentinel)).toBe(false);
+
+    git(root, "worktree", "add", "--detach", "--quiet", path.join(tmp, "control"), base);
+    expect(fs.existsSync(sentinel)).toBe(true);
+  });
+});
+
+describe("resolveBaseCommit", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(["--output=/tmp/x", "-c"])("refuses the option-like revision %s before running git", async (rev) => {
+    const { BaseCheckoutError, resolveBaseCommit } = await import("@/lib/repo-scan/base");
+    const cp = await import("node:child_process");
+    const exec = cp.execFile as unknown as Mock;
+    exec.mockClear();
+    await expect(resolveBaseCommit(root, rev)).rejects.toBeInstanceOf(BaseCheckoutError);
+    expect(exec).not.toHaveBeenCalled();
+  });
+
+  it("resolves a branch name to the full commit SHA", async () => {
+    const { resolveBaseCommit } = await import("@/lib/repo-scan/base");
+    commit(removeApprovalGate);
+    git(root, "branch", "basebranch", baseSha);
+    expect(await resolveBaseCommit(root, "basebranch")).toBe(baseSha);
+    expect(await resolveBaseCommit(root, "main")).toBe(git(root, "rev-parse", "HEAD").trim());
   });
 });
 
 describe("npm run repo:check", () => {
-  it("is wired in package.json and exits with the real process exit code", () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"));
-    expect(pkg.scripts["repo:check"]).toBe("tsx scripts/repo-check.ts");
+  const npm = (cwd: string, ...args: string[]) => spawnSync("npm", args, { cwd, encoding: "utf8", timeout: 60_000, env: { ...process.env, INIT_CWD: undefined } });
+
+  it("runs through npm and exits with the real process exit code", () => {
     commit(removeApprovalGate);
-    const tsx = path.join(process.cwd(), "node_modules", ".bin", "tsx");
-    const p = spawnSync(tsx, [path.join(process.cwd(), "scripts", "repo-check.ts"), root, "--base", baseSha], { encoding: "utf8", timeout: 60_000 });
+    const p = npm(process.cwd(), "run", "-s", "repo:check", "--", root, "--base", baseSha);
     expect(p.status).toBe(1);
     expect(p.stdout).toContain("oversight-removed");
-    const bad = spawnSync(tsx, [path.join(process.cwd(), "scripts", "repo-check.ts"), path.join(tmp, "nope")], { encoding: "utf8", timeout: 60_000 });
-    expect(bad.status).toBe(2);
+    expect(npm(process.cwd(), "run", "-s", "repo:check", "--", path.join(tmp, "nope")).status).toBe(2);
+  }, 120_000);
+
+  it("resolves a relative path and --markdown file against the directory npm was run from", () => {
+    commit(removeApprovalGate);
+    const p = npm(tmp, "--prefix", process.cwd(), "run", "-s", "repo:check", "--", "acme", "--base", baseSha, "--markdown", "out/summary.md");
+    expect(p.status).toBe(1);
+    expect(p.stdout).toContain("oversight-removed");
+    expect(fs.readFileSync(path.join(tmp, "out", "summary.md"), "utf8")).toContain("oversight-removed");
   }, 120_000);
 });
 
@@ -214,7 +260,7 @@ describe("untrusted text in the outputs", () => {
 describe("repo:check boundary", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("checks out the base with hardened git and fixed command templates only, and opens no connection", async () => {
+  it("reads the base with hardened git and fixed command templates only, and opens no connection", async () => {
     const { GIT_COMMANDS, GIT_HARDENING } = await import("@/lib/repo-scan/git");
     const cp = await import("node:child_process");
     commit(removeApprovalGate);
@@ -232,16 +278,18 @@ describe("repo:check boundary", () => {
       expect(args.slice(2, 2 + GIT_HARDENING.length)).toEqual([...GIT_HARDENING]);
       const cmd = args.slice(2 + GIT_HARDENING.length);
       const fixed = Object.values(GIT_COMMANDS).some((c) => JSON.stringify(c) === JSON.stringify(cmd));
-      const template =
-        JSON.stringify(cmd) === JSON.stringify(["rev-parse", "--verify", "--quiet", "--end-of-options", "main~1^{commit}"]) ||
-        (cmd[0] === "worktree" && ((cmd[1] === "add" && cmd.length === 6 && cmd[5] === baseSha) || (cmd[1] === "remove" && cmd.length === 4)));
-      expect(fixed || template, JSON.stringify(cmd)).toBe(true);
-      if (cmd[0] === "worktree") {
+      const template = [
+        ["rev-parse", "--verify", "--quiet", "--end-of-options", "main~1^{commit}"],
+        ["ls-tree", "-r", "-l", "-z", "--full-tree", baseSha],
+        ["cat-file", "--batch"],
+      ].find((t) => JSON.stringify(t) === JSON.stringify(cmd));
+      expect(fixed || template !== undefined, JSON.stringify(cmd)).toBe(true);
+      if (template) {
         expect(args[1]).toBe(real);
-        shapes.add(`${cmd[0]} ${cmd[1]}`);
+        shapes.add(cmd[0]);
       }
     }
-    expect([...shapes].sort()).toEqual(["worktree add", "worktree remove"]);
+    expect([...shapes].sort()).toEqual(["cat-file", "ls-tree", "rev-parse"]);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(connectSpy).not.toHaveBeenCalled();
   });
