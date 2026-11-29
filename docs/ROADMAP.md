@@ -40,7 +40,8 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 | M11.3 Control observations → evidence register: a confirmed oversight, logging or retention finding recorded by a person as an evidence item (`repo:<connection id>@<sha>:<path>#L…`, provenance kept) linked to a picked or new control, labelled technical presence only, flagged for re-check when the finding is rejected or goes stale, "Technical control observations" in the report (`docs/REPO_ASSESSMENT.md`) | done |
 | M11.4 GitHub connections (needs an architecture decision on the no-outbound rule) | planned |
 | M11.5 Opt-in model assistance behind `lib/services/llm.ts` | planned |
-| M11.6 Webhooks, scheduled scans, pull-request checks | planned |
+| M11.6a Pull-request check from the command line: `npm run repo:check -- <path> [--base <rev>]` scans the head, scans the base in a temporary worktree, grades the diff with the M11.2 significance table, exits 1 on a change at or above `--fail-on` (high by default) and 2 on an error, prints text or `--json`, writes a `--markdown` comment body; posts nothing; sample GitHub Actions workflow in the docs (`docs/REPO_ASSESSMENT.md`) | done |
+| M11.6 Webhooks, scheduled scans, posting pull-request results | planned |
 
 ## Recommended next milestone: Week 2 as full content
 

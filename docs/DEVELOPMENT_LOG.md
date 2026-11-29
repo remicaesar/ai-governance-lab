@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-11-30 — pull-request check from the command line (M11.6a)
+
+Branch `fm/aigl-m11-6a-repo-check`. No migration, no app change. `npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]` (`scripts/repo-check.ts`, `lib/repo-scan/check.ts`, `lib/repo-scan/base.ts`) runs the deterministic scanner on a repository and, with `--base`, on that commit checked out into a temporary worktree, and grades the difference; how it behaves, its exit codes and a sample GitHub Actions workflow are in `docs/REPO_ASSESSMENT.md` ("Command-line check for pull requests").
+
+### Decisions
+
+- **Reuse, no refactor.** The diff and the significance table were already pure (`lib/repo-scan/diff.ts`); the CLI calls `scanRepository` and `diffFindings` directly, so the CLI and the app's diff view grade every change identically. `lib/services/repo-assessment.ts` is unchanged.
+- **The base through `git worktree add --detach`, removed in a `finally`.** The repository's HEAD, index and working tree are untouched; only a record under `.git/worktrees/` exists while the base is scanned. `git worktree prune` is never run (it would touch the repository's other worktree records). Checkout is the one step that can run repository-configured programs (smudge filters), so the base is not checked out when any filter driver is configured (exit code 2), mirroring the scanner's rule for `git status`. The three new commands go through the scanner's hardened runner (`execGit`, split out of `runGit` with no behaviour change) from fixed templates; `--base` must match a revision pattern and is passed after `--end-of-options`.
+- **The head is the working tree**, as the app scans it: identical to the head commit in a clean CI checkout; a dirty tree is flagged.
+- **Exit codes** 0/1/2 with `--fail-on` (default high). A scan that hits a cap is a warning, not an error, because a partial scan of a large repository is still useful; the warning says the comparison may show changes that are not real.
+- **Output hygiene.** Repository-derived text is redacted again and stripped of control characters before it reaches a terminal or a file; Markdown renders it as code spans with a fence longer than any backtick run. The Markdown lists every high and medium change and at most 50 low ones, behind a `<!-- aigl-repo-check -->` marker.
+- **Scope.** No webhooks, no GitHub API, no posting, no workflow added to this repository's `.github`.
+
+### Tests
+
+Test-first (red output kept with the task): `tests/unit/repo-check.test.ts` on the acme fixture committed in a temp git repository — a removed approval gate exits 1 and names `oversight-removed` in text, JSON and Markdown; a README edit and an unchanged repository exit 0; a missing path, a bad base, an option as the base, an unknown option, a bad `--fail-on`, and `--base` on a non-git directory exit 2; a model-id change passes by default and fails with `--fail-on medium`; no `--base` reports the scan only; planted fake secrets never appear in any output; the temporary worktree and its record are gone afterwards and the repository is clean; a configured smudge filter is refused and never runs; every git call is hardened and either a fixed scanner command or a base template, with no network; untrusted text is stripped and fenced; and `npm run repo:check` returns the real process exit codes.
+
 ## 2026-11-29 — control observations in the evidence register (M11.3)
 
 Branch `fm/aigl-m11-3-control-evidence`. Migration `0013_m11_3_repo_evidence` (three columns on `evidence_items`: `origin` default `user`, nullable `repo_scan_id`, `repo_finding_id`). A person records a confirmed oversight, logging or retention finding as an evidence item linked to a control they pick or create; how the item, the re-check flag and the gap labels work is in `docs/REPO_ASSESSMENT.md`.
