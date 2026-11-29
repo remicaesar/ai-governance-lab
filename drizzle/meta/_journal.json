@@ -85,6 +85,13 @@
       "when": 1795960142581,
       "tag": "0011_repo_assessment",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795965044316,
+      "tag": "0012_rescan_diff",
+      "breakpoints": true
     }
   ]
 }

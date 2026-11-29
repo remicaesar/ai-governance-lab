@@ -3,14 +3,17 @@
  * one system created from a repository scan, with the scan's scope and
  * limits, what the scanner found and how each finding was reviewed, where
  * every inventory field came from, the facts still missing, the screening and
- * proposed obligations, the gap snapshot and the review history. Like every
+ * proposed obligations, the gap snapshot and the review history; and, once
+ * the repository has been scanned again, the changes since the previous scan
+ * (M11.2) with any reassessment proposal. Like every
  * product, it is a draft for review by counsel, never a certification.
  */
 import { CATEGORY_LABELS, FINDING_CATEGORIES } from "@/lib/repo-scan/types";
 import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
-import { checkFieldOrigins, FINDING_STATUS_LABELS, lapsedText, linkForSystem, type FindingRow } from "@/lib/services/repo-assessment";
+import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS } from "@/lib/repo-scan/diff";
+import { checkFieldOrigins, compareScans, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
 import { NOT_RECORDED, orNot, type Block, type ReportDoc } from "./document";
 import { legendFor } from "./template";
@@ -20,6 +23,19 @@ export const REPO_ASSESSMENT_LEGEND = "Draft for review by counsel — not a cer
 const ref = (id: number) => `F${id}`;
 const loc = (f: FindingRow) => `${f.filePath}:${f.lineStart}${f.lineEnd > f.lineStart ? `-${f.lineEnd}` : ""}`;
 const OPEN = new Set(["observed", "inferred", "needs_clarification"]);
+const commitOf = (x: ScanRow) => (x.commitSha ? `commit ${x.commitSha.slice(0, 12)}` : "no commit");
+
+/**
+ * The comparison the report shows: the scan the record was confirmed from
+ * against the latest completed scan when the repository was scanned again
+ * since; otherwise that scan against the one before it.
+ */
+function changesFor(db: DB, scan: ScanRow): ScanDiff | null {
+  if (scan.status !== "completed") return null;
+  const latest = latestCompletedScan(db, scan.connectionId);
+  return latest && latest.id > scan.id ? compareScans(db, scan.id, latest.id) : compareWithPrevious(db, scan.id);
+}
+
 const FIELD_LABEL = new Map<string, string>([["name", "System name"], ["organizationId", "Organisation"], ...c.SYSTEM_FIELD_LABELS.map(([k, l]) => [k, l] as [string, string])]);
 
 export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string): ReportDoc | null {
@@ -37,8 +53,16 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   }
 
   const { scan, connection, findings, link } = linked;
+  let sec = 0;
+  const h2 = (text: string) => B.push({ t: "h", level: 2, text: `${++sec}. ${text}` });
+  const stale = staleFindings(db, scan.id);
+  const statusText = (f: FindingRow) => {
+    const st = stale.get(f.id);
+    const label = FINDING_STATUS_LABELS[f.status] ?? f.status;
+    return st ? `Stale — not seen in scan #${st.laterScanId} (review: ${label.toLowerCase()})` : label;
+  };
 
-  B.push({ t: "h", level: 2, text: "1. Scope and limitations" });
+  h2("Scope and limitations");
   B.push({
     t: "kv",
     rows: [
@@ -69,7 +93,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   });
   if (scan.skipped.length) B.push({ t: "table", head: ["Skipped path", "Reason"], code: [0], rows: scan.skipped.slice(0, 50).map((x) => [x.path, x.reason]) });
 
-  B.push({ t: "h", level: 2, text: "2. Discovered architecture" });
+  h2("Discovered architecture");
   B.push({
     t: "table",
     head: ["Category", "Findings", "Confirmed", "Rejected", "Open"],
@@ -79,7 +103,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
     }),
   });
 
-  B.push({ t: "h", level: 2, text: "3. Confirmed inventory entry and where each field came from" });
+  h2("Confirmed inventory entry and where each field came from");
   B.push({ t: "p", text: d.system.provenance || NOT_RECORDED });
   B.push({
     t: "table",
@@ -94,15 +118,60 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   });
   if (d.components.length) B.push({ t: "table", head: ["Component", "Kind", "Supplier", "Description"], code: [0, 3], rows: d.components.map((x) => [x.name, x.kind, orNot(x.supplier), orNot(x.description)]) });
 
-  B.push({ t: "h", level: 2, text: "4. Findings" });
+  h2("Findings");
   B.push({
     t: "table",
     head: ["Ref", "Category", "Subject", "Location", "Detector", "Basis", "Status", "Evidence (redacted)"],
     code: [2, 3, 7],
-    rows: findings.map((f) => [ref(f.id), f.category, f.subject, loc(f), `${f.detectorId} v${f.detectorVersion}`, `${f.basis} (${f.confidence})`, FINDING_STATUS_LABELS[f.status] ?? f.status, f.evidence]),
+    rows: findings.map((f) => [ref(f.id), f.category, f.subject, loc(f), `${f.detectorId} v${f.detectorVersion}`, `${f.basis} (${f.confidence})`, statusText(f), f.evidence]),
   });
 
-  B.push({ t: "h", level: 2, text: "5. Rejected and open findings" });
+  const diff = changesFor(db, scan);
+  if (diff) {
+    h2("Changes since previous scan");
+    const { base, head, counts: n } = diff;
+    B.push({
+      t: "kv",
+      rows: [
+        ["Compared", `scan #${base.id} (${commitOf(base)}) → scan #${head.id} (${commitOf(head)})`],
+        ["Differences", `${n.added} added, ${n.removed} removed, ${n.changed} changed, ${n.unchanged} unchanged`],
+        ["Governance significance", `${n.high} high, ${n.medium} medium, ${n.low} low`],
+      ],
+    });
+    B.push({
+      t: "p",
+      text: "Findings are matched by detector, subject and file, not by line, so a moved line is a change, not a new finding. A review is carried forward only to an unchanged finding; an added or changed finding starts unreviewed. A finding a later scan no longer sees is shown as stale; its review and the inventory record confirmed from it are not changed. Significance comes from a fixed table (docs/REPO_ASSESSMENT.md).",
+    });
+    const r = head.id > scan.id ? reassessmentForSystem(db, systemId) : null;
+    if (r)
+      B.push({
+        t: "p",
+        text: r.open
+          ? `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) since scan #${r.base.id}, which this record was confirmed from. Review the changes, update the inventory record if they affect it and re-run the screening; nothing has been changed automatically.`
+          : `Reassessment proposed and considered: the screening was re-run on ${r.screenedOn?.slice(0, 10)} after scan #${r.head.id}. The inventory record was not changed automatically.`,
+      });
+    const changed = diff.entries.filter((e) => e.kind !== "unchanged");
+    const where = (f: FindingRow | null) => (f ? loc(f) : "—");
+    B.push(
+      changed.length
+        ? {
+            t: "table",
+            head: ["Significance", "Change", "Subject", "Before", "After", "Why"],
+            code: [2, 3, 4],
+            rows: changed.map((e) => [
+              SIGNIFICANCE_LABELS[e.significance!],
+              e.kind === "changed" ? `${CHANGE_KIND_LABELS[e.kind]} (${e.changes.map((x) => CHANGE_FIELD_LABELS[x]).join(", ")})` : CHANGE_KIND_LABELS[e.kind],
+              (e.after ?? e.before)!.subject,
+              where(e.before),
+              where(e.after),
+              e.reason,
+            ]),
+          }
+        : { t: "p", text: "No differences: every finding is unchanged." },
+    );
+  }
+
+  h2("Rejected and open findings");
   const rejected = findings.filter((f) => f.status === "rejected");
   const clarify = findings.filter((f) => f.status === "needs_clarification");
   const unreviewed = findings.filter((f) => f.status === "observed" || f.status === "inferred");
@@ -113,22 +182,22 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   B.push({ t: "h", level: 3, text: `Not yet reviewed (${unreviewed.length})` });
   B.push(unreviewed.length ? { t: "table", head: ["Ref", "Subject", "Location", "Basis"], code: [1, 2], rows: unreviewed.map((f) => [ref(f.id), f.subject, loc(f), f.basis]) } : { t: "p", text: "None." });
 
-  B.push({ t: "h", level: 2, text: "6. Missing facts" });
+  h2("Missing facts");
   const outstanding = d.classification?.result.outstandingQuestions ?? [];
   B.push({ t: "p", text: "The screening questions still unanswered. A repository scan cannot answer them; they are for the reviewer and the client." });
   B.push(outstanding.length ? { t: "ul", items: outstanding.map((q) => `${q.text.replace(/^Unanswered: /, "")} (${q.ref})`) } : { t: "p", text: d.classification ? "None — every relevant question is answered." : "No screening recorded." });
 
-  B.push({ t: "h", level: 2, text: "7. Screening and proposed obligations" });
+  h2("Screening and proposed obligations");
   B.push(...classificationBlocks(d.classification));
   B.push(...proposalBlocks(d.proposals));
 
-  B.push({ t: "h", level: 2, text: "8. Gap snapshot" });
+  h2("Gap snapshot");
   const n = (cat: c.GapCategory, sev?: c.Gap["severity"]) => String(c.countGaps(d.gaps, cat, sev));
   B.push({ t: "kv", rows: [["Substantive (high / medium / low)", `${n("substantive", "high")} / ${n("substantive", "medium")} / ${n("substantive", "low")}`], ["Record hygiene", n("record_hygiene")], ["Obligations recorded", String(d.obligations.length)]] });
   const top = d.gaps.filter((g) => g.category === "substantive").slice(0, 10);
   if (top.length) B.push({ t: "ul", items: top.map(gapLine) });
 
-  B.push({ t: "h", level: 2, text: "9. Review history" });
+  h2("Review history");
   const findingIds = new Set(findings.map((f) => f.id));
   const rows: AuditRow[] = listAudit(db).filter(
     (r) =>

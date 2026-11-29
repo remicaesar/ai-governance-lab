@@ -48,7 +48,9 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
               <div key={conn.id} className="card" data-testid={`repo-${conn.id}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-medium">{conn.label}</div>
+                    <div className="font-medium">
+                      <Link className="link" href={href(`/compliance/repositories/connections/${conn.id}`)} data-testid={`connection-${conn.id}`}>{conn.label}</Link>
+                    </div>
                     <div className="break-all font-mono text-xs text-muted">{conn.localPath}</div>
                     <div className="mt-1 text-xs text-muted">
                       {conn.organizationId ? `Organisation: ${orgName.get(conn.organizationId) ?? `#${conn.organizationId}`}` : "No organisation chosen yet (you choose one when confirming)."}
@@ -59,7 +61,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                       <ActionForm action={runRepoScanAction}>
                         <input type="hidden" name="ws" value={ws.key} />
                         <input type="hidden" name="connectionId" value={conn.id} />
-                        <SubmitButton pendingLabel="Scanning…" data-testid={`scan-${conn.id}`}>Scan now</SubmitButton>
+                        <SubmitButton pendingLabel="Scanning…" data-testid={`scan-${conn.id}`}>{scans.length ? "Rescan" : "Scan now"}</SubmitButton>
                       </ActionForm>
                       <ActionForm action={removeRepoConnectionAction}>
                         <input type="hidden" name="ws" value={ws.key} />
@@ -78,6 +80,11 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                         <Link className="link" href={href(`/compliance/systems/${x.systemId}`)}>{x.name}</Link> (from scan #{x.scanId})
                       </span>
                     ))}
+                  </p>
+                ) : null}
+                {scans.length > 1 ? (
+                  <p className="mt-3 text-sm">
+                    <Link className="link" href={href(`/compliance/repositories/connections/${conn.id}`)}>Scan history and comparisons</Link>
                   </p>
                 ) : null}
                 {scans.length ? (

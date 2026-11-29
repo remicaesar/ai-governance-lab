@@ -10,12 +10,12 @@ import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { DeadlineFields } from "@/components/compliance/RecordForms";
 import { acceptProposalAction, rejectProposalAction } from "@/app/actions/compliance";
 
-/** The re-screen flag: shown when the latest screening was saved under an older ruleset or older key dates. */
+/** The re-screen flag: shown when the latest screening was saved under an older ruleset or older key dates, or a later repository scan found governance-significant changes (M11.2). */
 export function RescreenFlag({ reasons, wizardHref }: { reasons: string[]; wizardHref: string | null }) {
   if (!reasons.length) return null;
   return (
     <div className="notice-warn mb-4" role="alert" data-testid="rescreen-flag">
-      Re-screen this system: {reasons.join("; ")}. The screening, and the obligations it proposes, may no longer match the current ruleset.
+      Re-screen this system: {reasons.join("; ")}. The screening, and the obligations it proposes, may no longer be current.
       {wizardHref ? (
         <>
           {" "}

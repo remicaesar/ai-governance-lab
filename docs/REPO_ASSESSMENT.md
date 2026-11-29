@@ -4,7 +4,7 @@ Point the Compliance Lab at a code repository, find the AI systems in it, and ge
 
 **local repository → deterministic scan → evidence-backed findings → human review → confirmed inventory entry → existing screening → draft report.**
 
-GitHub connections, rescans with diffs, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
+M11.2 adds **rescans with diffs** (below). GitHub connections, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
 
 ## The journey
 
@@ -15,6 +15,7 @@ GitHub connections, rescans with diffs, model assistance and webhooks are later 
 5. **Confirm** (`/compliance/repositories/scans/<id>/confirm`): the reviewer edits the proposal, enters the facts the code cannot establish (business purpose, jurisdiction, EU nexus, intended users) and submits. One transaction creates the `ai_systems` row (origin `repo-scan`, provenance naming the scan and commit), one component per proposed model, agent, tool, vector store and MCP server, the `repo_system_links` row with each field's origin, and a first screening pre-filled only as below. Nothing reaches the inventory without this submit.
 6. **Screen**: the app opens the existing screening wizard on the new system. Downstream — obligations, key dates, gap analysis, remediation — works exactly as for any other system.
 7. **Report**: *Reports* → *Repository governance assessment* (product `repo-governance-assessment`, Markdown and Word, prepared → reviewed → issued like every product).
+8. **Rescan** (M11.2; *Rescan* on the repositories page or on the connection's page, `/compliance/repositories/connections/<id>`): the repository is scanned again and compared with its previous completed scan. See "Rescan and diff".
 
 ## Scanner boundary
 
@@ -52,8 +53,8 @@ Categories: provider, framework, agent, tool, mcp, vector store, oversight, data
 ## Findings: basis and status
 
 - **Basis** `observed` — a literal match (an import, a dependency, a declared tool); `inferred` — a heuristic on names (an approval gate inferred from `approveRefund`). An inferred finding never shows that a control is enforced.
-- **Status** starts as the basis (`observed` / `inferred`, i.e. unreviewed) and becomes `confirmed`, `rejected` or `needs_clarification` only by a person's review, with the reviewer, the time and the note recorded. `stale` is reserved for M11.2 (a later scan no longer sees the finding). Automated scans never change a review, following the rule in `docs/SOURCE_POLICY.md`: automation records evidence, a person decides.
-- **Fingerprint** — detector, subject and path (not the line), so a later scan can carry a review forward (M11.2).
+- **Status** starts as the basis (`observed` / `inferred`, i.e. unreviewed) and becomes `confirmed`, `rejected` or `needs_clarification` only by a person's review, with the reviewer, the time and the note recorded — or, from M11.2, by carrying an earlier review forward to an unchanged finding (below). **Stale** is never stored: a finding the repository's latest completed scan no longer sees is *shown* as stale in its own scan's view and in the report, next to its review status, which is kept. Automated scans never change a review, following the rule in `docs/SOURCE_POLICY.md`: automation records evidence, a person decides.
+- **Fingerprint** — detector, subject and path (not the line), so a later scan can match the finding even when its line moves.
 - A finding stores a path, a line range and a snippet of at most 200 characters, redacted before it is cut. No source code is stored.
 
 ## From findings to the inventory
@@ -113,6 +114,34 @@ Never proposed from code: business purpose, jurisdiction, EU nexus and its basis
 | `us_biometric` | us_state | never |
 | `us_nyc_employment` | us_state | never |
 
+## Rescan and diff (M11.2)
+
+A rescan creates a new scan of the same connection (nothing earlier is changed) and compares it with the connection's **previous completed scan**. The comparison (`lib/repo-scan/diff.ts`, pure) is recomputed on read wherever it is shown; only the carried reviews are stored.
+
+**Matching.** Findings are grouped by fingerprint (detector, subject, path). Within a group they are paired in three passes, so a moved line is never a new finding: same line range and evidence; then same evidence on another line; then what is left, in line order. Unpaired findings are **added** (only in the newer scan) or **removed** (only in the older one). A pair is **unchanged** when line range, evidence, detector version, basis and confidence are all equal; otherwise it is **changed** and lists what differs (line moved, evidence changed, detector version, basis or confidence changed). A different path or detector is a different finding.
+
+**Carried reviews.** A reviewed finding's decision (confirmed, rejected, needs clarification — with its note, reviewer and time) is copied to the matching **unchanged** finding in the new scan, which records the earlier finding (`repo_findings.carried_from_finding_id`, migration `0012`) and is labelled *carried from scan #N*. A review is never carried across a changed finding: a moved line or edited evidence is re-reviewed. Added and changed findings start unreviewed. The scan's notes record the counts and how many reviews were carried.
+
+**Stale.** A finding the latest completed scan no longer sees is shown as *Stale — not seen in scan #N* in its scan's page and in the report's findings table. Its stored status and review stay as they were, and so does every inventory record confirmed from it.
+
+**Governance significance.** Every difference gets a level from a fixed table (`SIGNIFICANCE_RULES`), checked in order; the first rule that applies sets the level, anything else is low. *New* means the subject appears nowhere in the older scan; *removed* means it appears nowhere in the newer one — so an import that merely moves to another file is low.
+
+| Rule | Level | Applies to |
+|---|---|---|
+| `payment-new` | high | an added `action:payment` or `payments:*` subject that is new |
+| `provider-new` | high | an added provider subject (not a `model:` id) that is new — a new model provider |
+| `agent-tool-new` | high | an added `tool:*`, `action:*` or agent subject that is new — a new agent, tool or external action |
+| `oversight-removed` | high | a removed oversight subject (approval gate, kill switch) that no longer appears anywhere |
+| `personal-data-new` | high | an added `personal-data:*` subject that is new — a new personal-data category |
+| `model-changed` | medium | a `model:` id added or removed (a changed model id or version shows as one removed and one added) |
+| `mcp-new` | medium | an added MCP subject that is new — a new MCP server or SDK use |
+| `deploy-logging-changed` | medium | any added, removed or changed deployment or logging finding |
+| other | low | everything else, including moved lines and evidence edits |
+
+**Reassessment proposed.** When the scan a system was confirmed from and the connection's latest completed scan differ by at least one high or medium change, the system page, the connection page and both scans' pages show a *Reassessment proposed* panel listing those changes, and the system's screening is flagged through the existing re-screen flag (`repoRescreenReasons`, a sibling of `rescreenReasons` in `lib/services/obligation-catalogue.ts`; it also marks the screening *outdated* on the matter dashboard). This is a proposal only: the `ai_systems` row, its components, its field origins and its screening are never changed by a rescan. The person decides — updating the record if needed and re-running the screening; once the screening is saved after the later scan, the panel shows as *considered* and the re-screen reason clears.
+
+**Where to see it.** The connection page lists the scan history with *Compare with previous* for each completed scan (`/compliance/repositories/scans/<id>/diff`, or `?base=<earlier scan>`), grouped by significance with the unchanged findings counted. The report adds **Changes since previous scan**: the scan the system was confirmed from against the latest completed scan when the repository has been scanned again since (otherwise that scan against the one before it), with the reassessment state and every difference.
+
 ## Threat model
 
 The scanner treats every repository as hostile. Each mitigation is tested by its effect in `tests/unit/repo-scan-hostile.test.ts` on a fixture built at test time (`tests/fixtures/repos/hostile`).
@@ -131,9 +160,10 @@ The scanner treats every repository as hostile. Each mitigation is tested by its
 
 `repo-governance-assessment` (subject: one system): scope and limitations (deterministic static scan, commit, dirty flag, limits hit, skipped files), discovered architecture (findings by category and review state), the confirmed inventory entry with each field's origin (verification checked against the findings' current status), every finding (location, detector, basis, status, redacted evidence), rejected and open findings, missing facts (outstanding screening questions), the screening and proposed obligations (from the existing builders), the gap snapshot and the review history from `audit_log`. A system not created from a scan gets a short version saying so.
 
+Rescans are manual (a person presses *Rescan*); there are no scheduled scans or webhooks yet. The same threat model applies to every rescan: the repository is read again from its stored real path with the same hardened git and caps.
+
 ## Later milestones (not built)
 
-- **M11.2 Rescan and diff** — compare scans by fingerprint across commits; flag governance-significant changes (new provider, removed approval gate, new tool); mark vanished findings `stale`; never overwrite confirmed data; propose rescreening.
 - **M11.3 Control observations → evidence register** — a confirmed oversight finding becomes an evidence item referencing `repo:<id>@<sha>:<path>#L`, marked "technical presence only, effectiveness not established".
 - **M11.4 GitHub** (public, then private read-only) — needs an architecture decision on the no-outbound rule first, probably a CLI fetch step that clones into a local cache, with tokens in the OS keychain and never in the database.
 - **M11.5 Opt-in model assistance** behind `lib/services/llm.ts` — grouping, descriptions and question drafting; schema-validated, labelled `model`, never sets legal status, with a disclosure of what is sent.

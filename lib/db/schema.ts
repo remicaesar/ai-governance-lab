@@ -865,13 +865,24 @@ export const repoFindings = sqliteTable(
     confidence: text("confidence").notNull(),
     /** observed (a literal match) | inferred (a heuristic) */
     basis: text("basis").notNull(),
-    /** observed | inferred (unreviewed, as the detector reported it) | confirmed | rejected | needs_clarification | stale */
+    /**
+     * observed | inferred (unreviewed, as the detector reported it) | confirmed | rejected | needs_clarification.
+     * "stale" is never stored: it is computed on read (a later completed scan no longer sees the finding; M11.2).
+     */
     status: text("status").notNull(),
     reviewNote: text("review_note").notNull().default(""),
     reviewedBy: text("reviewed_by").notNull().default(""),
     reviewedAt: text("reviewed_at"),
     /** Detector, subject and path: the identity a later scan uses to carry a review forward. */
     fingerprint: text("fingerprint").notNull(),
+    /**
+     * M11.2: the finding in the previous completed scan whose review was carried
+     * to this one because the two are unchanged (same fingerprint, line range,
+     * evidence, detector version, basis and confidence). Null when the review
+     * (if any) was made on this finding. Not a foreign key: the earlier finding
+     * is history, and the review fields here are a copy of it.
+     */
+    carriedFromFindingId: integer("carried_from_finding_id"),
     createdAt: createdAt(),
   },
   (t) => [index("repo_findings_scan_idx").on(t.scanId), index("repo_findings_fingerprint_idx").on(t.fingerprint)],
