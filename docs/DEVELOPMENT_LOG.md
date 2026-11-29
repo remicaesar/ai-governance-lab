@@ -1,5 +1,21 @@
 # Development log
 
+## 2026-11-29 — control observations in the evidence register (M11.3)
+
+Branch `fm/aigl-m11-3-control-evidence`. Migration `0013_m11_3_repo_evidence` (three columns on `evidence_items`: `origin` default `user`, nullable `repo_scan_id`, `repo_finding_id`). A person records a confirmed oversight, logging or retention finding as an evidence item linked to a control they pick or create; how the item, the re-check flag and the gap labels work is in `docs/REPO_ASSESSMENT.md`.
+
+### Decisions
+
+- **Provenance as columns, not a link table.** One item comes from at most one finding; `origin` distinguishes repo-scan items, and the two ids are plain integers (no foreign keys), like `carried_from_finding_id`, so the evidence outlives its scan. `addEvidence` takes the provenance as a service-only option; no form sets it.
+- **Re-check is computed on read** (`lib/services/repo-evidence-state.ts`), as stale findings are in M11.2: rejecting the finding, a rescan that no longer sees it or sees it changed, or a non-confirmed review of the same finding in the latest scan flags the item; nothing is written, unlinked or deleted. `staleFindings` moved into that module (re-exported from `repo-assessment.ts`) so `systemGapView` can use it without an import cycle.
+- **Gap analysis behaviour.** `hasEvidence` has no operational-versus-technical distinction, so a repo-scan item clears "no evidence" for an operating control. It is labelled instead: a low substantive *evidence technical only* finding when a control's only evidence is repo-scan items, and one medium substantive *evidence recheck* finding per control listing every flagged item, each under every obligation the control addresses (capped at low and marked voluntary under a voluntary obligation) (control-level substantive findings now render in the gap view and the system report when the control addresses none).
+- **New evidence kind** `source_code` ("Source code (technical observation)"); the technical-only label follows `origin`, not the kind, so editing the kind does not remove it.
+- **Scope**: the finding must be confirmed and the system confirmed from a scan of the same repository; one item per finding per system. No GitHub, no model, no automatic control creation, no change to any legal status.
+
+### Tests
+
+Test-first (red output kept with the task): `tests/unit/repo-evidence.test.ts` — the acme fixture committed in a temp git repository; confirm finding → record as evidence → linked control → gap labels → reject → flagged and kept, with the report section; a rescan without the gate flags it; a new control through `addControl`; refusals (unconfirmed, ineligible, unrelated system, foreign control, no control, duplicate). Action test in `tests/unit/actions/repo-assessment-actions.test.ts`; e2e `tests/e2e/repo-evidence.spec.ts` for the record-as-evidence journey.
+
 ## 2026-11-29 — repository rescan and diff (M11.2)
 
 Branch `fm/aigl-m11-2-rescan-diff`. Migration `0012_rescan_diff` (one nullable column, `repo_findings.carried_from_finding_id`). A manual rescan of a connected repository is compared with its previous completed scan; how matching, carried reviews, stale findings, the significance table and reassessment proposals work is in `docs/REPO_ASSESSMENT.md` ("Rescan and diff").

@@ -4,7 +4,7 @@ Point the Compliance Lab at a code repository, find the AI systems in it, and ge
 
 **local repository → deterministic scan → evidence-backed findings → human review → confirmed inventory entry → existing screening → draft report.**
 
-M11.2 adds **rescans with diffs** (below). GitHub connections, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
+M11.2 adds **rescans with diffs** and M11.3 **control observations in the evidence register** (both below). GitHub connections, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
 
 ## The journey
 
@@ -16,6 +16,7 @@ M11.2 adds **rescans with diffs** (below). GitHub connections, model assistance 
 6. **Screen**: the app opens the existing screening wizard on the new system. Downstream — obligations, key dates, gap analysis, remediation — works exactly as for any other system.
 7. **Report**: *Reports* → *Repository governance assessment* (product `repo-governance-assessment`, Markdown and Word, prepared → reviewed → issued like every product).
 8. **Rescan** (M11.2; *Rescan* on the repositories page or on the connection's page, `/compliance/repositories/connections/<id>`): the repository is scanned again and compared with its previous completed scan. See "Rescan and diff".
+9. **Record as evidence** (M11.3; *Record as evidence for a control…* under a confirmed oversight, logging or retention finding, `/compliance/repositories/scans/<id>/evidence?finding=<id>`): the finding becomes an evidence item of a system confirmed from the repository, linked to a control the person picks or describes. See "Control observations in the evidence register".
 
 ## Scanner boundary
 
@@ -142,6 +143,17 @@ A rescan creates a new scan of the same connection (nothing earlier is changed) 
 
 **Where to see it.** The connection page lists the scan history with *Compare with previous* for each completed scan (`/compliance/repositories/scans/<id>/diff`, or `?base=<earlier scan>`), grouped by significance with the unchanged findings counted. The report adds **Changes since previous scan**: the scan the system was confirmed from against the latest completed scan when the repository has been scanned again since (otherwise that scan against the one before it), with the reassessment state and every difference.
 
+## Control observations in the evidence register (M11.3)
+
+A confirmed finding that shows a control in the code can be recorded as evidence for that control. Only a person does this, one finding at a time; nothing is created, linked or changed automatically.
+
+- **Which findings.** Category `oversight` (approval gates, kill switches), category `logging` (audit logs, logging and tracing libraries) and the `retention` subject of category `data` (retention, deletion and purge logic) — `isControlObservation` in `lib/services/repo-assessment.ts`. The finding must be **confirmed**, and the system must have been confirmed into the inventory from a scan of the same repository (any of its scans).
+- **The control.** The person picks a control in the system's scope (its own or an organisation-level one), or describes a new control, which is created for the system through the existing `addControl` (status chosen on the form, linked to no obligation until the person links it). Without either, nothing is recorded.
+- **The item** (`recordFindingAsEvidence`): kind *Source code (technical observation)*; location type `external` with location `repo:<connection id>@<full 40-character commit SHA>:<path>#L<start>-L<end>` (`nogit` in place of the SHA for a file-system scan) — the stable identifier, unaffected by the connection's free-text label; wherever it is shown (evidence register, record-as-evidence page, system report, repository governance assessment) the connection label and a 12-character SHA are shown beside it (`repoSourceLabel`); the scan's date; provider *Repository scan #N (scanner version)*; and a description that starts with **"Technical presence observed in source at this commit; operational effectiveness and legal sufficiency not established."**, then names the finding, detector, basis, commit and reviewer and quotes the redacted snippet. Its provenance is stored in three columns of `evidence_items` (migration `0013_m11_3_repo_evidence`): `origin` (`repo-scan`; `user` for every other item), `repo_scan_id` and `repo_finding_id` — plain integers, not foreign keys, so the item outlives its scan. The audit row and backups carry them like every other column. The same finding cannot be recorded twice for one system; edit the item to link further controls.
+- **Re-check, never delete** (`evidenceRecheck` in `lib/services/repo-evidence-state.ts`, computed on read). An item is flagged for re-check when its backing finding is no longer confirmed (*backing finding F3 now rejected*), is stale in the repository's latest completed scan (*not seen in scan #N* / *changed in scan #N*), when the same, unchanged finding in the latest scan was reviewed as something other than confirmed, or when the finding no longer exists. The flag shows in the evidence register and in the gap analysis; the item, its links and the control are kept until a person edits or removes them.
+- **Gap analysis.** A repo-scan item counts as evidence for `hasEvidence`, so it clears the high "no evidence" finding for an operating control — the gap analysis has no separate test that requires operational evidence, so there is nothing else for it to satisfy or fail. It is labelled instead: an implemented or tested control whose only evidence is repo-scan items (and whose own evidence field is empty) gets a **low** substantive finding *evidence technical only* ("technical presence only … not that it operates effectively or meets the legal requirement"), and a control linked to flagged items gets one **medium** substantive finding *evidence recheck* listing every flagged item and its reasons. Both are listed under each obligation the control addresses, or under the control when it addresses none; under a voluntary obligation they are capped at **low** and marked "Voluntary commitment, not a legal gap", like every other finding (`systemGapView`, `repoEvidenceGaps` in `lib/services/compliance.ts`).
+- **Reports.** The repository governance assessment has a *Technical control observations* section (each item with its finding, location, controls and status, under the caveat); the system report's evidence register and control tables mark these items *technical presence only*.
+
 ## Threat model
 
 The scanner treats every repository as hostile. Each mitigation is tested by its effect in `tests/unit/repo-scan-hostile.test.ts` on a fixture built at test time (`tests/fixtures/repos/hostile`).
@@ -164,7 +176,6 @@ Rescans are manual (a person presses *Rescan*); there are no scheduled scans or 
 
 ## Later milestones (not built)
 
-- **M11.3 Control observations → evidence register** — a confirmed oversight finding becomes an evidence item referencing `repo:<id>@<sha>:<path>#L`, marked "technical presence only, effectiveness not established".
 - **M11.4 GitHub** (public, then private read-only) — needs an architecture decision on the no-outbound rule first, probably a CLI fetch step that clones into a local cache, with tokens in the OS keychain and never in the database.
 - **M11.5 Opt-in model assistance** behind `lib/services/llm.ts` — grouping, descriptions and question drafting; schema-validated, labelled `model`, never sets legal status, with a disclosure of what is sent.
 - **M11.6 Webhooks, scheduled scans and pull-request checks.**

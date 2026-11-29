@@ -89,3 +89,30 @@ export async function confirmRepoCandidateAction(_prev: ActionResult | null, fd:
   }
   redirect(target);
 }
+
+/**
+ * Records a confirmed oversight, logging or retention finding as technical
+ * evidence for the control the person picked, or for a new control they
+ * describe (created through addControl), and opens the system's evidence
+ * register. Nothing is recorded without this explicit submit.
+ */
+export async function recordRepoEvidenceAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  let target: string;
+  try {
+    const ws = workspaceFromForm(fd);
+    const systemId = id(fd, "systemId");
+    const control = str(fd, "controlId");
+    const description = str(fd, "newControlDescription");
+    ra.recordFindingAsEvidence(ws.db, id(fd, "findingId"), {
+      systemId,
+      controlId: control ? Number(control) : null,
+      newControl: description ? { description, status: (str(fd, "newControlStatus") || "design") as "design" } : null,
+    });
+    revalidatePath(`/compliance/systems/${systemId}`);
+    revalidatePath(PAGE, "layout");
+    target = wsHref(`/compliance/systems/${systemId}?tab=evidence`, ws.key);
+  } catch (e) {
+    return { ok: false, message: errorMessage(e) };
+  }
+  redirect(target);
+}

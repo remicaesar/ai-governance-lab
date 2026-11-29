@@ -24,7 +24,7 @@ import { changedFields, inTransaction, recordAudit } from "@/lib/services/audit"
 import { enumOr, getSystem, listControlsInScope } from "@/lib/services/compliance";
 import { idList, optionalIsoDate } from "@/lib/validation/common";
 
-export const EVIDENCE_KINDS = ["document", "policy", "log", "test_result", "screenshot", "contract", "attestation", "other"] as const;
+export const EVIDENCE_KINDS = ["document", "policy", "log", "test_result", "screenshot", "contract", "attestation", "source_code", "other"] as const;
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
 export const EVIDENCE_KIND_LABELS: Record<EvidenceKind, string> = {
   document: "Document",
@@ -34,6 +34,7 @@ export const EVIDENCE_KIND_LABELS: Record<EvidenceKind, string> = {
   screenshot: "Screenshot",
   contract: "Contract or terms",
   attestation: "Attestation or sign-off",
+  source_code: "Source code (technical observation)",
   other: "Other",
 };
 
@@ -253,15 +254,22 @@ function location(v: z.output<typeof evidenceInputSchema>, filesDir: string | nu
 /** The stored columns of the input other than its location and links. */
 const columnsOf = (v: z.output<typeof evidenceInputSchema>) => ({ kind: v.kind, title: v.title, evidenceDate: v.evidenceDate, provider: v.provider, description: v.description });
 
-/** Records an evidence item. `filesDir` is the matter's files/ folder, or null in the study workspace. */
-export function addEvidence(db: DB, systemId: number, input: EvidenceInput, opts: { filesDir: string | null }): LinkedEvidence {
+/** Where an item came from when a service, not the form, records it (M11.3: a repository finding). */
+export type EvidenceProvenance = { origin: string; repoScanId: number; repoFindingId: number };
+
+/**
+ * Records an evidence item. `filesDir` is the matter's files/ folder, or null
+ * in the study workspace. `provenance` is set only by services
+ * (recordFindingAsEvidence); a form never sets it.
+ */
+export function addEvidence(db: DB, systemId: number, input: EvidenceInput, opts: { filesDir: string | null; provenance?: EvidenceProvenance }): LinkedEvidence {
   const parsed = evidenceInputSchema.parse(input);
   const v = columnsOf(parsed);
   if (!getSystem(db, systemId)) throw new Error("Unknown system.");
   const loc = location(parsed, opts.filesDir);
   const links = resolveControlLinks(db, systemId, parsed.controlIds);
   return inTransaction(db, (tx) => {
-    const row = tx.insert(s.evidenceItems).values({ ...v, ...loc, systemId }).returning().get();
+    const row = tx.insert(s.evidenceItems).values({ ...v, ...loc, ...opts.provenance, systemId }).returning().get();
     setControlLinks(tx, row.id, [], links);
     recordAudit(tx, "evidence", row.id, "create", null, { ...row, controlIds: links });
     return { ...row, controlIds: links };

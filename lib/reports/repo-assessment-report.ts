@@ -14,6 +14,8 @@ import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS } from "@/lib/repo-scan/diff";
 import { changesSinceText, changeText, checkFieldOrigins, compareScans, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
+import { evidenceRef } from "@/lib/services/evidence";
+import { evidenceRecheck, isRepoEvidence, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
 import { NOT_RECORDED, orNot, type Block, type ReportDoc } from "./document";
 import { legendFor } from "./template";
@@ -192,6 +194,33 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   h2("Screening and proposed obligations");
   B.push(...classificationBlocks(d.classification));
   B.push(...proposalBlocks(d.proposals));
+
+  h2("Technical control observations");
+  const observations = d.evidence.map((e, i) => ({ e, ref: evidenceRef(i) })).filter((x) => isRepoEvidence(x.e));
+  B.push({
+    t: "p",
+    text: `Confirmed oversight, logging and retention findings a reviewer recorded as evidence for a control. ${TECHNICAL_ONLY_CAVEAT}: each item shows that the code contains the control at the commit named, not that it runs, operates effectively or meets a legal requirement. The gap analysis counts it as evidence for the control and flags it as technical presence only; an item whose finding was later rejected, or which a later scan no longer sees, is flagged for re-check and kept.`,
+  });
+  if (observations.length) {
+    const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
+    const recheck = evidenceRecheck(db, observations.map((x) => x.e));
+    B.push({
+      t: "table",
+      head: ["Ref", "Finding", "Observation", "Location", "Supports controls", "Status"],
+      code: [2, 3],
+      rows: observations.map(({ e, ref: r }) => {
+        const why = recheck.get(e.id) ?? [];
+        return [
+          r,
+          e.repoFindingId ? ref(e.repoFindingId) : "—",
+          e.title,
+          d.repoSources.has(e.id) ? `${e.location}\n(${d.repoSources.get(e.id)})` : e.location,
+          e.controlIds.length ? e.controlIds.map((id) => ctl.get(id) ?? `control #${id}`).join("\n") : "none",
+          why.length ? `re-check: ${why.join("; ")}` : "technical presence only",
+        ];
+      }),
+    });
+  } else B.push({ t: "p", text: "None recorded." });
 
   h2("Gap snapshot");
   const n = (cat: c.GapCategory, sev?: c.Gap["severity"]) => String(c.countGaps(d.gaps, cat, sev));

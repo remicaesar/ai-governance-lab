@@ -12,6 +12,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { auditDetails, auditForOrganization, auditForSystem, auditRecordLabel, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
+import { isRepoEvidence, repoEvidenceSources } from "@/lib/services/repo-evidence-state";
 import { EVIDENCE_KIND_LABELS, evidenceLocationText, evidenceRef, listEvidence, type EvidenceKind, type LinkedEvidence } from "@/lib/services/evidence";
 import {
   LIKELIHOOD_LABELS,
@@ -61,6 +62,8 @@ export type SystemReportData = {
   risks: LinkedRisk[];
   /** The evidence register, in register order (E1, E2, …). */
   evidence: LinkedEvidence[];
+  /** The connection label and short commit of each repository-scan evidence item (repoEvidenceSources). */
+  repoSources: Map<number, string>;
   /** The remediation plan, in plan order (A1, A2, …). */
   remediation: RemediationRow[];
   /** Every obligation that applies: the system's own, then the organisation-level ones (systemId null). */
@@ -85,6 +88,7 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
   const { obligations, controls, gaps } = c.systemGapView(db, systemId);
   const citedIds = obligations.map((o) => o.sourceId).filter((x): x is string => Boolean(x));
   const names = new Map(c.listSystems(db).map((x) => [x.id, x.name]));
+  const evidence = listEvidence(db, systemId);
   const allDeps = c.listSystems(db).flatMap((x) => c.listDependencies(db, x.id));
   return {
     matter: getMatterInfo(db),
@@ -96,7 +100,8 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
     classification: c.latestClassification(db, systemId),
     impactAssessment: c.getImpactAssessment(db, systemId),
     risks: listRisks(db, systemId),
-    evidence: listEvidence(db, systemId),
+    evidence,
+    repoSources: repoEvidenceSources(db, evidence),
     remediation: listRemediation(db, systemId),
     obligations,
     controls,
@@ -259,6 +264,12 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
     const gaps = d.gaps.filter((g) => g.obligationId === o.id && g.category === "substantive");
     B.push(gaps.length ? { t: "ul", items: gaps.map(gapLine) } : { t: "p", text: "No substantive findings for this obligation." });
   });
+  const controlOnly = d.gaps.filter((g) => g.category === "substantive" && g.obligationId === undefined && g.controlId !== undefined);
+  if (controlOnly.length) {
+    const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
+    B.push({ t: "h", level: 3, text: "Findings about controls that address no obligation" });
+    B.push({ t: "ul", items: controlOnly.map((g) => `${ctl.get(g.controlId!) ?? `control #${g.controlId}`}: ${gapLine(g)}`) });
+  }
   B.push(...proposalBlocks(d.proposals));
 
   section("Control register");
@@ -328,7 +339,7 @@ export function sourceLine(src: SourceRow, checks: ProvisionCheckRow[]): string 
  * (null), linked items are counted.
  */
 function controlEvidenceText(x: c.LinkedControl, evidence: LinkedEvidence[] | null): string {
-  const refs = new Map((evidence ?? []).map((e, i) => [e.id, `${evidenceRef(i)} ${e.title}`]));
+  const refs = new Map((evidence ?? []).map((e, i) => [e.id, `${evidenceRef(i)} ${e.title}${isRepoEvidence(e) ? " (technical presence only)" : ""}`]));
   const named = x.evidenceItemIds.filter((id) => refs.has(id)).map((id) => refs.get(id)!);
   const others = x.evidenceItemIds.length - named.length;
   const otherText = !others ? "" : evidence ? `${others} evidence item(s) recorded for another system` : `${others} linked evidence item(s) (see each system's evidence register)`;
@@ -382,7 +393,7 @@ export function riskRegisterBlocks(d: Pick<SystemReportData, "risks" | "controls
 }
 
 /** The evidence register: each item, where it is, and the controls it supports. */
-export function evidenceRegisterBlocks(d: Pick<SystemReportData, "evidence" | "controls">): Block[] {
+export function evidenceRegisterBlocks(d: Pick<SystemReportData, "evidence" | "controls" | "repoSources">): Block[] {
   if (!d.evidence.length) return [{ t: "p", text: "No evidence items recorded. Evidence written into a control's or an obligation's evidence field is printed with that record." }];
   const ctl = new Map(d.controls.map((x) => [x.id, x.description]));
   return [
@@ -392,9 +403,9 @@ export function evidenceRegisterBlocks(d: Pick<SystemReportData, "evidence" | "c
       head: ["Ref", "Kind", "Title", "Location", "Date", "Provider", "Supports controls", "Description"],
       rows: d.evidence.map((e, i) => [
         evidenceRef(i),
-        EVIDENCE_KIND_LABELS[e.kind as EvidenceKind] ?? e.kind,
+        `${EVIDENCE_KIND_LABELS[e.kind as EvidenceKind] ?? e.kind}${isRepoEvidence(e) ? " — technical presence only (repository scan)" : ""}`,
         e.title,
-        evidenceLocationText(e),
+        `${evidenceLocationText(e)}${d.repoSources.has(e.id) ? `\n(${d.repoSources.get(e.id)})` : ""}`,
         orNot(e.evidenceDate),
         orNot(e.provider),
         e.controlIds.length ? e.controlIds.map((id) => ctl.get(id) ?? `control #${id}`).join("\n") : "none",

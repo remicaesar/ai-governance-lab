@@ -51,6 +51,14 @@ export function GapFindings({
                 </div>
               );
             })}
+            {grouped.substantive.controls.map((g) => (
+              <div key={`control-${g.controlId}`} className="card" data-testid={`findings-control-${g.controlId}`}>
+                <div className="mb-1 text-sm font-medium">
+                  Control: {ctl.get(g.controlId)?.description ?? `#${g.controlId}`} <span className="text-xs text-muted">(addresses no obligation)</span>
+                </div>
+                <FindingRows gaps={g.gaps} renderAction={renderAction} />
+              </div>
+            ))}
           </div>
         )}
       </div>

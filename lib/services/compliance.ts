@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -7,6 +7,7 @@ import { RULESET_VERSION, screen, type ScreeningAnswers, type ScreeningResult } 
 import { changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import { isMatterDb } from "@/lib/services/matters";
 import { copySourceSnapshot } from "@/lib/services/library";
+import { evidenceRecheck, isRepoEvidence } from "@/lib/services/repo-evidence-state";
 import { provisionBasis, withEffectiveBasis, type WithBasis } from "@/lib/services/provisions";
 import type { ProvisionBasis } from "@/lib/sources/provisions";
 import { findKeyDate, isoDate, keyDateLabel } from "@/lib/content/frameworks";
@@ -994,16 +995,81 @@ export function systemGapView(db: DB, systemId: number): SystemGapView {
   const controls = listControlsInScope(db, systemId);
   const orgControls = new Set(controls.filter((c) => c.systemId === null).map((c) => c.id));
   const gaps = gapAnalysis(obligations, controls).filter((g) => g.controlId === undefined || !orgControls.has(g.controlId));
-  return { obligations, controls, gaps };
+  const repo = repoEvidenceGaps(db, systemId, controls, new Map(obligations.filter((o) => o.implementationStatus !== "not_applicable").map((o) => [o.id, o.voluntaryBasis])));
+  return { obligations, controls, gaps: repo.length ? [...gaps, ...repo].sort(gapOrder) : gaps };
 }
 
-/** Findings grouped for display: substantive ones by obligation (in the order given), then record hygiene by obligation and by control. */
+const gapOrder = (a: Gap, b: Gap) => (a.category === b.category ? 0 : a.category === "substantive" ? -1 : 1) || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
+
+/**
+ * M11.3: findings about evidence recorded from a repository scan
+ * (lib/services/repo-assessment.ts, recordFindingAsEvidence). Such an item
+ * counts as evidence for hasEvidence, so it clears "no evidence"; the gap
+ * analysis has no separate test of operational evidence for it to fail.
+ * Instead: an operating control whose only evidence is repo-scan items gets a
+ * low "technical presence only" finding, and a control linked to a repo-scan
+ * item whose backing finding was rejected, went stale or was re-reviewed gets
+ * a medium "re-check" finding, one per control listing every flagged item.
+ * Each is listed under every obligation in view the control addresses (like
+ * "no evidence"), or under the control alone when it addresses none; under a
+ * voluntary obligation it is capped at "low" like every gapAnalysis finding.
+ * Neither changes or removes the item.
+ */
+function repoEvidenceGaps(db: DB, systemId: number, controls: LinkedControl[], obligations: Map<number, string | null>): Gap[] {
+  const linkedIds = [...new Set(controls.flatMap((x) => x.evidenceItemIds))];
+  if (!linkedIds.length) return [];
+  const items = db.select().from(s.evidenceItems).where(inArray(s.evidenceItems.id, linkedIds)).all();
+  if (!items.some(isRepoEvidence)) return [];
+  const byId = new Map(items.map((e) => [e.id, e]));
+  const register = db.select({ id: s.evidenceItems.id }).from(s.evidenceItems).where(eq(s.evidenceItems.systemId, systemId)).orderBy(asc(s.evidenceItems.id)).all();
+  const refOf = new Map(register.map((r, i) => [r.id, `E${i + 1}`]));
+  const name = (e: typeof s.evidenceItems.$inferSelect) => `${refOf.get(e.id) ?? `evidence item #${e.id} of another system`} "${e.title}"`;
+  const recheck = evidenceRecheck(db, items);
+  const gaps: Gap[] = [];
+  for (const ctl of controls) {
+    const under = ctl.obligationIds.filter((id) => obligations.has(id));
+    const add = (g: Omit<Gap, "controlId" | "obligationId">) => {
+      if (!under.length) gaps.push({ ...g, controlId: ctl.id });
+      for (const obligationId of under) {
+        const vol = obligations.get(obligationId);
+        gaps.push(
+          vol
+            ? { ...g, severity: "low", message: `Voluntary commitment, not a legal gap (${vol}). ${g.message}`, obligationId, controlId: ctl.id, voluntary: true }
+            : { ...g, obligationId, controlId: ctl.id },
+        );
+      }
+    };
+    const linked = ctl.evidenceItemIds.map((id) => byId.get(id)).filter((e): e is typeof s.evidenceItems.$inferSelect => Boolean(e));
+    const flagged = linked.flatMap((e) => {
+      const why = recheck.get(e.id) ?? [];
+      return why.length ? [`${name(e)}: ${why.join("; ")}`] : [];
+    });
+    if (flagged.length)
+      add({
+        kind: "evidence_recheck",
+        category: "substantive",
+        severity: "medium",
+        message: `Re-check evidence for control "${ctl.description}" — ${flagged.join(" — ")}. ${flagged.length > 1 ? "The items are kept; decide whether each still supports" : "The item is kept; decide whether it still supports"} the control.`,
+      });
+    if ((ctl.status === "implemented" || ctl.status === "tested") && !ctl.evidence.trim() && linked.length && linked.length === ctl.evidenceItemIds.length && linked.every(isRepoEvidence))
+      add({
+        kind: "evidence_technical_only",
+        category: "substantive",
+        severity: "low",
+        message: `Evidence for control "${ctl.description}" is technical presence only (repository scan): it shows the control in source code, not that it operates effectively or meets the legal requirement. Add operational evidence (records of use, test results, sign-offs).`,
+      });
+  }
+  return gaps;
+}
+
+/** Findings grouped for display: substantive ones by obligation (in the order given) and, for a finding about a control that addresses no obligation, by control; then record hygiene by obligation and by control. */
 export function groupGaps(gaps: Gap[], obligations: { id: number }[], controls: { id: number }[]) {
   const by = (category: GapCategory) => {
     const list = gaps.filter((g) => g.category === category);
     return {
       obligations: obligations.map((o) => ({ obligationId: o.id, gaps: list.filter((g) => g.obligationId === o.id) })).filter((x) => x.gaps.length),
-      controls: controls.map((c) => ({ controlId: c.id, gaps: list.filter((g) => g.controlId === c.id) })).filter((x) => x.gaps.length),
+      // A finding listed under an obligation is not repeated under its control.
+      controls: controls.map((c) => ({ controlId: c.id, gaps: list.filter((g) => g.controlId === c.id && g.obligationId === undefined) })).filter((x) => x.gaps.length),
     };
   };
   return { substantive: by("substantive"), hygiene: by("record_hygiene") };

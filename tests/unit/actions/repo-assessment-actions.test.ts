@@ -8,10 +8,11 @@ vi.mock("next/headers", async () => (await import("./harness")).nextHeadersMock)
 vi.mock("next/navigation", async () => (await import("./harness")).nextNavigationMock);
 
 import { setMatterStatusAction } from "@/app/actions/matters";
-import { addRepoConnectionAction, confirmRepoCandidateAction, removeRepoConnectionAction, reviewRepoFindingAction, runRepoScanAction } from "@/app/actions/repo-assessment";
+import { addRepoConnectionAction, confirmRepoCandidateAction, recordRepoEvidenceAction, removeRepoConnectionAction, reviewRepoFindingAction, runRepoScanAction } from "@/app/actions/repo-assessment";
 import { getDb } from "@/lib/db";
 import { getMatterStore } from "@/lib/db/workspace";
 import * as c from "@/lib/services/compliance";
+import { listEvidence } from "@/lib/services/evidence";
 import * as ra from "@/lib/services/repo-assessment";
 
 withTempData();
@@ -61,6 +62,23 @@ describe("repository assessment server actions with real form data", () => {
     const sys = c.listSystems(getDb()).find((x) => x.name === "Acme support agent (action test)")!;
     expect(sys.origin).toBe("repo-scan");
     if (out.kind === "redirect") expect(out.url).toBe(`/compliance/wizard?system=${sys.id}&ws=study`);
+  });
+
+  it("records a confirmed oversight finding as technical evidence on a control the person picks, and refuses without a control", async () => {
+    const conn = ra.listConnections(getDb())[0];
+    const scan = ra.listScans(getDb(), conn.id)[0];
+    const sys = c.listSystems(getDb()).find((x) => x.name === "Acme support agent (action test)")!;
+    const gate = ra.listFindings(getDb(), scan.id).find((f) => f.subject === "approval-gate:approveRefund")!;
+    expect(await submit(reviewRepoFindingAction, { ws: "study", findingId: String(gate.id), decision: "confirmed", note: "" })).toEqual(ok(/confirmed/));
+    const fields = { ws: "study", findingId: String(gate.id), systemId: String(sys.id), controlId: "", newControlDescription: "", newControlStatus: "design" };
+    expect(await submit(recordRepoEvidenceAction, fields)).toEqual(fail(/Pick a control or describe a new one/));
+    expect(listEvidence(getDb(), sys.id)).toEqual([]);
+    const control = c.addControl(getDb(), sys.id, { description: "Human approval of refunds", status: "implemented" });
+    const out = await submit(recordRepoEvidenceAction, { ...fields, controlId: String(control.id) });
+    expect(out).toEqual({ kind: "redirect", url: `/compliance/systems/${sys.id}?tab=evidence&ws=study` });
+    const items = listEvidence(getDb(), sys.id);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ origin: "repo-scan", repoFindingId: gate.id, controlIds: [control.id], locationType: "external" });
   });
 
   it("keeps a matter's scans in the matter's file and refuses writes once the matter is closed", async () => {

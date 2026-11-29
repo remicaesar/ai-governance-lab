@@ -51,6 +51,9 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   const previous = scan.status === "completed" ? ra.previousCompletedScan(db, scan.id) : null;
   const later = scan.status === "completed" ? ra.latestCompletedScan(db, scan.connectionId) : null;
   const reassessments = ra.reassessmentsForScan(db, scan.id);
+  // M11.3: control findings recorded as evidence, and the systems they may be recorded for.
+  const recorded = ra.evidenceFromScan(db, scan.id);
+  const evidenceSystems = ra.systemsForConnection(db, scan.connectionId);
 
   return (
     <div>
@@ -173,6 +176,24 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                       {f.reviewedAt ? ` · reviewed by ${f.reviewedBy} on ${f.reviewedAt.slice(0, 10)}` : ""}
                       {f.reviewNote ? ` · note: ${f.reviewNote}` : ""}
                     </div>
+                    {ra.isControlObservation(f) ? (
+                      <div className="mt-1 text-xs" data-testid={`control-evidence-${f.id}`}>
+                        {(recorded.get(f.id) ?? []).map((r) => (
+                          <span key={r.evidenceId} className="mr-2">
+                            Recorded as evidence on <Link className="link" href={href(`/compliance/systems/${r.systemId}?tab=evidence`)}>{getSystem(db, r.systemId)?.name ?? `system #${r.systemId}`}</Link> (technical presence only).
+                          </span>
+                        ))}
+                        {ws.readOnly ? null : f.status !== "confirmed" ? (
+                          <span className="text-muted">Confirm this finding to record it as technical evidence for a control.</span>
+                        ) : !evidenceSystems.length ? (
+                          <span className="text-muted">Confirm the candidate into the inventory to record this finding as evidence for one of its controls.</span>
+                        ) : (
+                          <Link className="link" href={href(`/compliance/repositories/scans/${scan.id}/evidence?finding=${f.id}`)} data-testid={`record-evidence-${f.id}`}>
+                            Record as evidence for a control…
+                          </Link>
+                        )}
+                      </div>
+                    ) : null}
                     {!ws.readOnly ? (
                       <ActionForm action={reviewRepoFindingAction} className="mt-2 flex flex-wrap items-end gap-2">
                         <input type="hidden" name="ws" value={ws.key} />
