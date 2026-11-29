@@ -79,7 +79,8 @@ test("record a confirmed approval gate as technical evidence for a control, then
   await page.goto(scanUrl);
   await card(page, "approval-gate:approveRefund").getByRole("link", { name: /Record as evidence for a control/ }).click();
   await expect(page).toHaveURL(/\/evidence\?finding=\d+/);
-  await expect(page.getByTestId("evidence-location")).toContainText(/^repo:acme-evidence@[0-9a-f]{12}:src\/oversight\/approval\.ts#L\d+-L\d+$/);
+  await expect(page.getByTestId("evidence-location")).toHaveText(/^repo:\d+@[0-9a-f]{40}:src\/oversight\/approval\.ts#L\d+-L\d+$/);
+  await expect(page.getByTestId("evidence-source")).toHaveText(/^acme-evidence @ [0-9a-f]{12}$/);
   await page.getByTestId("record-evidence-submit").click();
   await expect(page.getByRole("status")).toContainText("Pick a control or describe a new one");
   await page.getByLabel("New control description").fill("A person approves every refund before it is issued");
@@ -94,6 +95,7 @@ test("record a confirmed approval gate as technical evidence for a control, then
   await expect(table).toContainText("operational effectiveness and legal sufficiency not established");
   await expect(table).toContainText("A person approves every refund before it is issued");
   await expect(table.locator('[data-testid^="evidence-recheck-"]')).toHaveCount(0);
+  await expect(table.locator('[data-testid^="evidence-source-"]')).toHaveText(/^acme-evidence @ [0-9a-f]{12}$/);
 
   // The gap analysis labels it technical-only.
   await page.goto(`/compliance/systems/${systemId}?tab=gaps`);

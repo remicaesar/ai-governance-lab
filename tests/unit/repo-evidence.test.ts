@@ -81,12 +81,14 @@ describe("record a confirmed control finding as technical evidence (M11.3)", () 
     expect(item).toMatchObject({
       systemId,
       locationType: "external",
-      location: `repo:acme@${scan.commitSha!.slice(0, 12)}:${gate.filePath}#L${gate.lineStart}-L${gate.lineEnd}`,
+      location: `repo:${conn.id}@${scan.commitSha}:${gate.filePath}#L${gate.lineStart}-L${gate.lineEnd}`,
       origin: "repo-scan",
       repoScanId: scan.id,
       repoFindingId: gate.id,
       controlIds: [control.id],
     });
+    expect(scan.commitSha).toMatch(/^[0-9a-f]{40}$/);
+    expect(ra.repoEvidenceSources(db, [item]).get(item.id)).toBe(`acme @ ${scan.commitSha!.slice(0, 12)}`);
     expect(item.description.startsWith(CAVEAT)).toBe(true);
     expect(item.description).toContain(`F${gate.id}`);
     expect(ev.listEvidence(db, systemId).map((x) => x.id)).toEqual([item.id]);
@@ -121,10 +123,59 @@ describe("record a confirmed control finding as technical evidence (M11.3)", () 
     const text = documentText(doc);
     expect(text).toContain("Technical control observations");
     expect(text).toContain(item.location);
+    expect(text).toContain(`acme @ ${scan.commitSha!.slice(0, 12)}`);
     expect(text).toContain("Human approval of every refund");
     expect(text).toContain(`re-check: backing finding F${gate.id} now rejected`);
     expect(text).toContain("operational effectiveness and legal sufficiency not established");
-    expect(conn.id).toBeGreaterThan(0);
+  });
+
+  it("stores the connection id and full SHA, so a shared or odd label does not change or blur the location", async () => {
+    const db = memoryDb();
+    const { conn, scan, systemId, control } = await confirmedSystem(db);
+    const gate = findingBy(db, scan.id, "approval-gate:approveRefund");
+    const twin = { id: conn.id + 1, label: conn.label };
+    expect(ra.repoEvidenceLocation(conn, scan, gate)).not.toBe(ra.repoEvidenceLocation(twin, scan, gate));
+    const odd = { id: conn.id, label: "acme@main:v2 checkout" };
+    expect(ra.repoEvidenceLocation(odd, scan, gate)).toBe(ra.repoEvidenceLocation(conn, scan, gate));
+    expect(ra.repoEvidenceLocation(conn, { commitSha: null }, gate)).toBe(`repo:${conn.id}@nogit:${gate.filePath}#L${gate.lineStart}-L${gate.lineEnd}`);
+
+    const copy = path.join(base, "acme-copy");
+    fs.cpSync(root, copy, { recursive: true });
+    const second = await ra.addConnection(db, { label: "acme", localPath: copy, organizationId: c.getSystem(db, systemId)!.organizationId });
+    const scan2 = await ra.runScan(db, second.id);
+    const gate2 = findingBy(db, scan2.id, "approval-gate:approveRefund");
+    expect(scan2.commitSha).toBe(scan.commitSha);
+    expect(ra.repoEvidenceLocation(second, scan2, gate2)).not.toBe(ra.repoEvidenceLocation(conn, scan, gate));
+    const item = ra.recordFindingAsEvidence(db, gate.id, { systemId, controlId: control.id });
+    expect(item.location).toBe(`repo:${conn.id}@${scan.commitSha}:${gate.filePath}#L${gate.lineStart}-L${gate.lineEnd}`);
+  });
+
+  it("emits one re-check finding per control and obligation, listing every flagged item, capped at low under a voluntary obligation", async () => {
+    const db = memoryDb();
+    const { scan, systemId, obligation } = await confirmedSystem(db);
+    const voluntary = c.addObligation(db, systemId, { sourceId: "", provision: "Code of conduct §3", actor: "provider", obligation: "Keep a kill switch", controlOwner: "Ops lead", voluntary: true });
+    const both = c.addControl(db, systemId, { description: "Refund gate and kill switch", status: "implemented", testingMethod: "Quarterly sample", obligationIds: [obligation.id, voluntary.id] });
+    const gate = findingBy(db, scan.id, "approval-gate:approveRefund");
+    const kill = findingBy(db, scan.id, "kill-switch");
+    ra.recordFindingAsEvidence(db, gate.id, { systemId, controlId: both.id });
+    ra.recordFindingAsEvidence(db, kill.id, { systemId, controlId: both.id });
+
+    const technical = c.systemGapView(db, systemId).gaps.filter((g) => g.kind === "evidence_technical_only");
+    expect(technical.find((g) => g.obligationId === voluntary.id)).toMatchObject({ severity: "low", voluntary: true });
+    expect(technical.find((g) => g.obligationId === voluntary.id)!.message.startsWith("Voluntary commitment, not a legal gap (it is marked as a voluntary commitment).")).toBe(true);
+
+    ra.reviewFinding(db, gate.id, { decision: "rejected", note: "dead code" });
+    ra.reviewFinding(db, kill.id, { decision: "rejected", note: "dead code" });
+    const rechecks = c.systemGapView(db, systemId).gaps.filter((g) => g.kind === "evidence_recheck");
+    expect(rechecks.map((g) => g.obligationId).sort()).toEqual([obligation.id, voluntary.id].sort());
+    const legal = rechecks.find((g) => g.obligationId === obligation.id)!;
+    expect(legal).toMatchObject({ controlId: both.id, severity: "medium" });
+    expect(legal.voluntary).toBeUndefined();
+    expect(legal.message).toContain(`F${gate.id} now rejected`);
+    expect(legal.message).toContain(`F${kill.id} now rejected`);
+    const vol = rechecks.find((g) => g.obligationId === voluntary.id)!;
+    expect(vol).toMatchObject({ controlId: both.id, severity: "low", voluntary: true });
+    expect(vol.message.startsWith("Voluntary commitment, not a legal gap (it is marked as a voluntary commitment).")).toBe(true);
   });
 
   it("flags the item when a rescan no longer sees the finding, and creates a control through addControl when asked", async () => {

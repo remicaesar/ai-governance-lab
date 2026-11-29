@@ -6,7 +6,7 @@ import { getMatterStore, pageWorkspace, wsHref, type Workspace } from "@/lib/db/
 import * as c from "@/lib/services/compliance";
 import { auditMarkdown } from "@/lib/services/reports";
 import { listEvidence, listMatterFiles } from "@/lib/services/evidence";
-import { evidenceRecheck } from "@/lib/services/repo-evidence-state";
+import { evidenceRecheck, repoEvidenceSources } from "@/lib/services/repo-evidence-state";
 import { listRisks } from "@/lib/services/impact";
 import { actionForGap, listRemediation, remediationRef } from "@/lib/services/remediation";
 import { getSourcesByIds, snapshotDrift } from "@/lib/services/library";
@@ -228,7 +228,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
 
       {tab === "evidence" ? (
         <Section title="Evidence register">
-          <EvidenceRegister ws={ws.key} systemId={system.id} items={evidence} controls={inScope} files={listMatterFiles(filesDir)} filesDir={filesDir} readOnly={ws.readOnly} recheck={evidenceRecheck(db, evidence)} />
+          <EvidenceRegister ws={ws.key} systemId={system.id} items={evidence} controls={inScope} files={listMatterFiles(filesDir)} filesDir={filesDir} readOnly={ws.readOnly} recheck={evidenceRecheck(db, evidence)} repoSources={repoEvidenceSources(db, evidence)} />
         </Section>
       ) : null}
 

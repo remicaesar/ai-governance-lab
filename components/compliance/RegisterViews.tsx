@@ -269,12 +269,15 @@ export function EvidenceRegister({
   filesDir,
   readOnly,
   recheck,
+  repoSources,
 }: {
   ws: string;
   systemId: number;
   items: ev.LinkedEvidence[];
   /** M11.3: why each repository-scan item needs re-checking (evidenceRecheck); empty or missing when it does not. */
   recheck: Map<number, string[]>;
+  /** M11.3: the connection label and short commit of each repository-scan item (repoEvidenceSources). */
+  repoSources: Map<number, string>;
   controls: ControlOption[];
   /** The matter's files/ listing; empty in the study workspace. */
   files: ev.MatterFile[];
@@ -318,6 +321,7 @@ export function EvidenceRegister({
                     </td>
                     <td className="text-xs break-all">
                       {ev.evidenceLocationText(e)}
+                      {repoSources.has(e.id) ? <div className="text-muted" data-testid={`evidence-source-${e.id}`}>{repoSources.get(e.id)}</div> : null}
                       {e.locationType === "file" && !ev.matterFileExists(filesDir, e.location) ? <div className="text-bad">file not found in the files folder</div> : null}
                     </td>
                     <td className="text-xs">{e.evidenceDate ?? <span className="text-muted">—</span>}</td>

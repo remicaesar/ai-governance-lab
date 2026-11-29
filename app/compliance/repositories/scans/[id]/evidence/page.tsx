@@ -65,6 +65,7 @@ export default async function RecordEvidencePage({ params, searchParams }: { par
         <div className="font-medium">
           F{f.id} · {f.subject} <Pill tone={f.status === "confirmed" ? "ok" : "warn"}>{ra.FINDING_STATUS_LABELS[f.status] ?? f.status}</Pill> <Pill>{f.basis} · {f.confidence}</Pill>
         </div>
+        <div className="mt-1 text-xs" data-testid="evidence-source">{ra.repoSourceLabel(conn.label, scan.commitSha)}</div>
         <div className="mt-1 font-mono text-xs break-all" data-testid="evidence-location">{ra.repoEvidenceLocation(conn, scan, f)}</div>
         <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded bg-surface-2 px-2 py-1 font-mono text-xs">{f.evidence || "(no snippet)"}</pre>
         <p className="mt-2 text-xs text-warn">{ra.TECHNICAL_ONLY_CAVEAT}.</p>

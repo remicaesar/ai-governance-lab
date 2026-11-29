@@ -214,7 +214,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
           r,
           e.repoFindingId ? ref(e.repoFindingId) : "—",
           e.title,
-          e.location,
+          d.repoSources.has(e.id) ? `${e.location}\n(${d.repoSources.get(e.id)})` : e.location,
           e.controlIds.length ? e.controlIds.map((id) => ctl.get(id) ?? `control #${id}`).join("\n") : "none",
           why.length ? `re-check: ${why.join("; ")}` : "technical presence only",
         ];

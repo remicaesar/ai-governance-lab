@@ -41,7 +41,7 @@ export type LinkRow = typeof s.repoSystemLinks.$inferSelect;
 
 export const REVIEW_DECISIONS = ["confirmed", "rejected", "needs_clarification"] as const;
 export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
-export { FINDING_STATUS_LABELS, staleFindings, evidenceRecheck, TECHNICAL_ONLY_CAVEAT, isRepoEvidence } from "@/lib/services/repo-evidence-state";
+export { FINDING_STATUS_LABELS, staleFindings, evidenceRecheck, TECHNICAL_ONLY_CAVEAT, isRepoEvidence, repoSourceLabel, repoEvidenceSources } from "@/lib/services/repo-evidence-state";
 export const SCAN_STATUS_LABELS: Record<string, string> = { running: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
 
 /** AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside. */
@@ -472,9 +472,13 @@ export function systemsForFinding(db: DB, findingId: number): { systemId: number
   return [...seen].map(([systemId, name]) => ({ systemId, name })).sort((a, b) => a.systemId - b.systemId);
 }
 
-/** "repo:<connection label>@<short sha>:<path>#L<start>-L<end>" ("no-commit" for a file-system scan). */
-export const repoEvidenceLocation = (conn: Pick<ConnectionRow, "label">, scan: Pick<ScanRow, "commitSha">, f: Pick<FindingRow, "filePath" | "lineStart" | "lineEnd">) =>
-  `repo:${conn.label}@${scan.commitSha ? scan.commitSha.slice(0, 12) : "no-commit"}:${f.filePath}#L${f.lineStart}-L${f.lineEnd}`;
+/**
+ * The stored, stable location: "repo:<connection id>@<full commit SHA>:<path>#L<start>-L<end>"
+ * ("nogit" in place of the SHA for a file-system scan). People see it with
+ * repoSourceLabel (connection label and short SHA) beside it.
+ */
+export const repoEvidenceLocation = (conn: Pick<ConnectionRow, "id">, scan: Pick<ScanRow, "commitSha">, f: Pick<FindingRow, "filePath" | "lineStart" | "lineEnd">) =>
+  `repo:${conn.id}@${scan.commitSha ?? "nogit"}:${f.filePath}#L${f.lineStart}-L${f.lineEnd}`;
 
 /** For each finding of a scan recorded as evidence: the evidence items (with their system) recorded from it. */
 export function evidenceFromScan(db: DB, scanId: number): Map<number, { evidenceId: number; systemId: number }[]> {

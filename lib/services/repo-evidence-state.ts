@@ -31,6 +31,23 @@ export const TECHNICAL_ONLY_CAVEAT = "Technical presence observed in source at t
 
 export const isRepoEvidence = (e: Pick<typeof s.evidenceItems.$inferSelect, "origin">) => e.origin === REPO_EVIDENCE_ORIGIN;
 
+/** How people see where a repo location points: "<connection label> @ <12-character SHA>" ("no git commit" for a file-system scan). */
+export const repoSourceLabel = (label: string, commitSha: string | null) => `${label} @ ${commitSha ? commitSha.slice(0, 12) : "no git commit"}`;
+
+/** For each repo-scan evidence item whose scan still exists: repoSourceLabel of that scan's connection and commit. Reads only. */
+export function repoEvidenceSources(db: DB, items: Pick<typeof s.evidenceItems.$inferSelect, "id" | "origin" | "repoScanId">[]): Map<number, string> {
+  const repo = items.filter((e) => isRepoEvidence(e) && e.repoScanId !== null);
+  if (!repo.length) return new Map();
+  const scans = db
+    .select({ id: s.repoScans.id, commitSha: s.repoScans.commitSha, label: s.repoConnections.label })
+    .from(s.repoScans)
+    .innerJoin(s.repoConnections, eq(s.repoConnections.id, s.repoScans.connectionId))
+    .where(inArray(s.repoScans.id, [...new Set(repo.map((e) => e.repoScanId!))]))
+    .all();
+  const byScan = new Map(scans.map((x) => [x.id, repoSourceLabel(x.label, x.commitSha)]));
+  return new Map(repo.flatMap((e) => (byScan.has(e.repoScanId!) ? [[e.id, byScan.get(e.repoScanId!)!] as const] : [])));
+}
+
 type FindingRow = typeof s.repoFindings.$inferSelect;
 type ScanRow = typeof s.repoScans.$inferSelect;
 

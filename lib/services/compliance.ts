@@ -995,7 +995,7 @@ export function systemGapView(db: DB, systemId: number): SystemGapView {
   const controls = listControlsInScope(db, systemId);
   const orgControls = new Set(controls.filter((c) => c.systemId === null).map((c) => c.id));
   const gaps = gapAnalysis(obligations, controls).filter((g) => g.controlId === undefined || !orgControls.has(g.controlId));
-  const repo = repoEvidenceGaps(db, systemId, controls, new Set(obligations.filter((o) => o.implementationStatus !== "not_applicable").map((o) => o.id)));
+  const repo = repoEvidenceGaps(db, systemId, controls, new Map(obligations.filter((o) => o.implementationStatus !== "not_applicable").map((o) => [o.id, o.voluntaryBasis])));
   return { obligations, controls, gaps: repo.length ? [...gaps, ...repo].sort(gapOrder) : gaps };
 }
 
@@ -1009,11 +1009,13 @@ const gapOrder = (a: Gap, b: Gap) => (a.category === b.category ? 0 : a.category
  * Instead: an operating control whose only evidence is repo-scan items gets a
  * low "technical presence only" finding, and a control linked to a repo-scan
  * item whose backing finding was rejected, went stale or was re-reviewed gets
- * a medium "re-check" finding. Each is listed under every obligation in view
- * the control addresses (like "no evidence"), or under the control alone when
- * it addresses none. Neither changes or removes the item.
+ * a medium "re-check" finding, one per control listing every flagged item.
+ * Each is listed under every obligation in view the control addresses (like
+ * "no evidence"), or under the control alone when it addresses none; under a
+ * voluntary obligation it is capped at "low" like every gapAnalysis finding.
+ * Neither changes or removes the item.
  */
-function repoEvidenceGaps(db: DB, systemId: number, controls: LinkedControl[], obligationIds: Set<number>): Gap[] {
+function repoEvidenceGaps(db: DB, systemId: number, controls: LinkedControl[], obligations: Map<number, string | null>): Gap[] {
   const linkedIds = [...new Set(controls.flatMap((x) => x.evidenceItemIds))];
   if (!linkedIds.length) return [];
   const items = db.select().from(s.evidenceItems).where(inArray(s.evidenceItems.id, linkedIds)).all();
@@ -1025,17 +1027,30 @@ function repoEvidenceGaps(db: DB, systemId: number, controls: LinkedControl[], o
   const recheck = evidenceRecheck(db, items);
   const gaps: Gap[] = [];
   for (const ctl of controls) {
-    const under = ctl.obligationIds.filter((id) => obligationIds.has(id));
+    const under = ctl.obligationIds.filter((id) => obligations.has(id));
     const add = (g: Omit<Gap, "controlId" | "obligationId">) => {
       if (!under.length) gaps.push({ ...g, controlId: ctl.id });
-      for (const obligationId of under) gaps.push({ ...g, obligationId, controlId: ctl.id });
+      for (const obligationId of under) {
+        const vol = obligations.get(obligationId);
+        gaps.push(
+          vol
+            ? { ...g, severity: "low", message: `Voluntary commitment, not a legal gap (${vol}). ${g.message}`, obligationId, controlId: ctl.id, voluntary: true }
+            : { ...g, obligationId, controlId: ctl.id },
+        );
+      }
     };
     const linked = ctl.evidenceItemIds.map((id) => byId.get(id)).filter((e): e is typeof s.evidenceItems.$inferSelect => Boolean(e));
-    for (const e of linked) {
+    const flagged = linked.flatMap((e) => {
       const why = recheck.get(e.id) ?? [];
-      if (why.length)
-        add({ kind: "evidence_recheck", category: "substantive", severity: "medium", message: `Re-check evidence ${name(e)} for control "${ctl.description}": ${why.join("; ")}. The item is kept; decide whether it still supports the control.` });
-    }
+      return why.length ? [`${name(e)}: ${why.join("; ")}`] : [];
+    });
+    if (flagged.length)
+      add({
+        kind: "evidence_recheck",
+        category: "substantive",
+        severity: "medium",
+        message: `Re-check evidence for control "${ctl.description}" — ${flagged.join(" — ")}. ${flagged.length > 1 ? "The items are kept; decide whether each still supports" : "The item is kept; decide whether it still supports"} the control.`,
+      });
     if ((ctl.status === "implemented" || ctl.status === "tested") && !ctl.evidence.trim() && linked.length && linked.length === ctl.evidenceItemIds.length && linked.every(isRepoEvidence))
       add({
         kind: "evidence_technical_only",
