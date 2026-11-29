@@ -1,0 +1,1 @@
+ALTER TABLE `repo_findings` ADD `carried_from_finding_id` integer;

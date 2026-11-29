@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-11-29 — repository rescan and diff (M11.2)
+
+Branch `fm/aigl-m11-2-rescan-diff`. Migration `0012_rescan_diff` (one nullable column, `repo_findings.carried_from_finding_id`). A manual rescan of a connected repository is compared with its previous completed scan; how matching, carried reviews, stale findings, the significance table and reassessment proposals work is in `docs/REPO_ASSESSMENT.md` ("Rescan and diff").
+
+### Decisions
+
+- **Computed on read, except carried reviews.** The diff, stale status and reassessment proposals are recomputed from stored findings wherever they are shown; only a carried review is written, on the new scan's own findings at insert time, with `carried_from_finding_id` naming its source. A column rather than a note keeps the provenance queryable and the review note verbatim.
+- **Stale is a view, not a status write.** Writing `stale` over a confirmed finding would lose the review and silently lapse the field origins of the inventory record confirmed from it; the finding keeps its status and is shown as stale next to it, as *not seen* (removed) or *changed* in the latest scan. Stale is relative to the connection's latest completed scan.
+- **Moved lines are changes, not new findings, and are re-reviewed.** Matching is line-insensitive (three passes inside each fingerprint), but a review is carried only across an unchanged pair, as specified: a reviewer confirmed evidence at a location, and a moved or edited line is re-checked.
+- **Significance is a fixed, ordered table on subject novelty** (`SIGNIFICANCE_RULES` in `lib/repo-scan/diff.ts`): "new" means absent from the whole older scan, so a dependency moving between files is low. Model id changes are medium both ways (removed and added).
+- **Reassessment is a proposal through the existing re-screen flag.** `repoRescreenReasons` is a sibling reason source merged into `systemProposals().rescreen`, so the system page, the matter dashboard ("outdated") and everything reading that list see it without a new mechanism. It clears when the person saves a screening after the later scan and stays clear until a later scan adds further high or medium changes (compared with the latest scan that finished before that screening, not with the confirm-time scan); a system with no screening gets no reason; no dismiss button and no automatic change to `ai_systems`, its components, field origins or screening.
+- **Report comparison base**: the scan the system was confirmed from against the latest completed scan when one exists, otherwise that scan against its predecessor; sections are now numbered as they are emitted.
+
+### Tests
+
+Test-first: `tests/unit/repo-scan-diff.test.ts` (classification, line-insensitive pairing of repeated findings, every significance rule) and `tests/unit/repo-rescan.test.ts` (the acme fixture committed in a temp git repository, then a second commit adding a Mistral import, deleting the approval gate and inserting a line above the refund call: classification, carried reviews and their label, no carry across a changed finding, stale in the old scan (removed and changed findings) with its stored rows unchanged, the `ai_systems` row, components and link unchanged, the reassessment proposal and re-screen reason until the screening is re-saved and not reopened by a rescan of identical code, no repository re-screen reason without a screening, the report section, no carry across connections and no comparison with a failed scan). Playwright `tests/e2e/repo-rescan.spec.ts` runs the rescan through the real forms.
+
 ## 2026-11-29 — repository-native AI governance, vertical slice (M11.1)
 
 Branch `fm/aigl-m11-repo-scan`. Migration `0011_repo_assessment`. A local repository is scanned by a deterministic scanner, a person reviews the findings, the reviewed candidate is confirmed into `ai_systems`, the existing screening and downstream workflow take over, and a new report product documents the result. How it works, the detectors and the threat model are in `docs/REPO_ASSESSMENT.md`.

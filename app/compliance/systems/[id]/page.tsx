@@ -21,6 +21,8 @@ import { AddControlForm, AddObligationForm, ControlSummary, ObligationsTable, so
 import { GapFindings } from "@/components/compliance/GapFindings";
 import { EvidenceRegister, GapRemediation, RemediationPlan, RiskRegister } from "@/components/compliance/RegisterViews";
 import { ProposalsPanel, RescreenFlag } from "@/components/compliance/Proposals";
+import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
+import { reassessmentForSystem } from "@/lib/services/repo-assessment";
 import * as cat from "@/lib/services/obligation-catalogue";
 import {
   addComponentAction,
@@ -68,6 +70,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const evidence = listEvidence(db, system.id);
   const actions = listRemediation(db, system.id);
   const proposals = cat.systemProposals(db, system.id);
+  const reassessment = reassessmentForSystem(db, system.id);
 
   return (
     <div>
@@ -88,6 +91,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
           </>
         }
       />
+      {reassessment ? <ReassessmentPanel r={reassessment} href={href} readOnly={ws.readOnly} /> : null}
       <nav aria-label="System sections" className="mb-6 flex flex-wrap gap-1 border-b border-line">
         {TABS.map(([k, label]) => (
           <Link key={k} href={href(`/compliance/systems/${system.id}?tab=${k}`)} aria-current={tab === k ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink"}`}>

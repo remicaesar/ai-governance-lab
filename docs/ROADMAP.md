@@ -36,7 +36,7 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 | Item | Status |
 |---|---|
 | M11.1 vertical slice: local repository → deterministic scan (detector registry, hardened read-only git, caps, redaction) → findings with path, lines and redacted evidence → human review → confirmed inventory entry with per-field origins → screening with technical pre-fills only → `repo-governance-assessment` report (`docs/REPO_ASSESSMENT.md`) | done |
-| M11.2 Rescan and diff by fingerprint; stale findings; rescreening proposals | planned |
+| M11.2 Rescan and diff: fingerprint matching across commits (line-insensitive), reviews carried to unchanged findings only, stale findings computed on read, a fixed governance-significance table, reassessment proposals on system and scan pages and through the re-screen flag, scan history and diff view, "Changes since previous scan" in the report (`docs/REPO_ASSESSMENT.md`) | done |
 | M11.3 Confirmed oversight findings → evidence register ("technical presence only") | planned |
 | M11.4 GitHub connections (needs an architecture decision on the no-outbound rule) | planned |
 | M11.5 Opt-in model assistance behind `lib/services/llm.ts` | planned |

@@ -21,6 +21,7 @@ import { CATALOGUE, CATALOGUE_VERSION, KEY_DATES_VERSION, type CatalogueConditio
 import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { provisionBasis } from "@/lib/services/provisions";
+import { repoRescreenReasons } from "@/lib/services/repo-assessment";
 
 export type ProposalDecisionRow = typeof s.obligationProposals.$inferSelect;
 
@@ -105,7 +106,7 @@ export type DecidedProposal = ProposalDecisionRow & { entry: CatalogueEntry | nu
 
 export type SystemProposals = {
   screening: Screening | null;
-  /** Non-empty when the screening is outdated (lib/services/obligation-catalogue.ts rescreenReasons). */
+  /** Non-empty when the screening is outdated: rescreenReasons (ruleset and key-date versions) and repoRescreenReasons (a later repository scan found governance-significant changes; lib/services/repo-assessment.ts). */
   rescreen: string[];
   pending: Proposal[];
   /** Decisions on this system's entries and on its organisation's organisation-level entries, newest first. */
@@ -147,7 +148,7 @@ export function systemProposals(db: DB, systemId: number, catalogue: readonly Ca
       because: entry.when.map((cond) => CONDITION_LABELS[cond]),
     });
   }
-  return { screening, rescreen: rescreenReasons(screening), pending, decided };
+  return { screening, rescreen: [...rescreenReasons(screening), ...repoRescreenReasons(db, systemId)], pending, decided };
 }
 
 /** The fields an analyst may edit before accepting; the source and provision stay the catalogue entry's. */

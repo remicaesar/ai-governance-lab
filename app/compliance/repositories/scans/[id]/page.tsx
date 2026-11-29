@@ -9,6 +9,7 @@ import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
 import { reviewRepoFindingAction } from "@/app/actions/repo-assessment";
 
 export const metadata = { title: "Repository scan — Compliance Lab" };
@@ -44,13 +45,20 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   const linkedSystem = link ? getSystem(db, link.systemId) : null;
   const confirmedCount = findings.filter((f) => f.status === "confirmed").length;
   const lapsed = link && linkedSystem ? Object.entries(ra.checkFieldOrigins(link, findings)).filter(([, o]) => o.lapsed.length) : [];
+  // M11.2: computed views only — nothing here is written.
+  const stale = ra.staleFindings(db, scan.id);
+  const carried = ra.carriedReviews(db, scan.id);
+  const previous = scan.status === "completed" ? ra.previousCompletedScan(db, scan.id) : null;
+  const later = scan.status === "completed" ? ra.latestCompletedScan(db, scan.connectionId) : null;
+  const reassessments = ra.reassessmentsForScan(db, scan.id);
 
   return (
     <div>
       <PageHeader
         eyebrow={
           <>
-            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <Link href={href("/compliance/repositories")} className="link">Repositories</Link> · <WorkspaceTag ws={ws} />
+            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <Link href={href("/compliance/repositories")} className="link">Repositories</Link> ·{" "}
+            <Link href={href(`/compliance/repositories/connections/${conn.id}`)} className="link">{conn.label}</Link> · <WorkspaceTag ws={ws} />
           </>
         }
         title={`Scan #${scan.id} — ${conn.label}`}
@@ -69,6 +77,18 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
           {scan.notes.length ? <div className="md:col-span-2"><dt className="inline text-muted">Notes: </dt><dd className="inline">{scan.notes.join(" ")}</dd></div> : null}
           {scan.error ? <div className="md:col-span-2 text-bad"><dt className="inline">Error: </dt><dd className="inline">{scan.error}</dd></div> : null}
         </dl>
+        {previous || (later && later.id > scan.id) ? (
+          <p className="mt-2 text-sm" data-testid="scan-compare-links">
+            {previous ? <Link className="link" href={href(`/compliance/repositories/scans/${scan.id}/diff`)} data-testid="compare-previous">Compare with previous scan #{previous.id}</Link> : null}
+            {previous && later && later.id > scan.id ? " · " : null}
+            {later && later.id > scan.id ? (
+              <>
+                A later scan exists: <Link className="link" href={href(`/compliance/repositories/scans/${later.id}/diff?base=${scan.id}`)}>compare this scan with scan #{later.id}</Link>
+                {stale.size ? ` (${stale.size} finding(s) here are no longer seen or have changed and are shown as stale)` : ""}
+              </>
+            ) : null}
+          </p>
+        ) : null}
         {scan.skipped.length ? (
           <details className="mt-2 text-xs">
             <summary className="cursor-pointer text-muted">Skipped paths ({scan.filesSkipped})</summary>
@@ -80,6 +100,10 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
           </details>
         ) : null}
       </Section>
+
+      {reassessments.map((r) => (
+        <ReassessmentPanel key={r.systemId} r={r} href={href} readOnly={ws.readOnly} />
+      ))}
 
       <Section title="Candidate inventory entry">
         {linkedSystem ? (
@@ -137,7 +161,9 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                         <span className="font-mono text-xs text-muted">{f.filePath}:{f.lineStart}{f.lineEnd > f.lineStart ? `-${f.lineEnd}` : ""}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
+                        {stale.has(f.id) ? <span data-testid={`stale-${f.id}`}><Pill tone="neutral">Stale — {stale.get(f.id)!.reason}</Pill></span> : null}
                         <Pill tone={STATUS_TONE[f.status] ?? "neutral"}>{ra.FINDING_STATUS_LABELS[f.status] ?? f.status}</Pill>
+                        {carried.has(f.id) ? <span data-testid={`carried-${f.id}`}><Pill tone="info">{carried.get(f.id)!.label}</Pill></span> : null}
                         <Pill>{f.basis} · {f.confidence}</Pill>
                       </div>
                     </div>
