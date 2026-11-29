@@ -13,7 +13,7 @@ import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS } from "@/lib/repo-scan/diff";
-import { checkFieldOrigins, compareScans, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
+import { changesSinceText, changeText, checkFieldOrigins, compareScans, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
 import { NOT_RECORDED, orNot, type Block, type ReportDoc } from "./document";
 import { legendFor } from "./template";
@@ -147,10 +147,10 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
       B.push({
         t: "p",
         text: r.open
-          ? `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) since scan #${r.base.id}, which this record was confirmed from. Review the changes, update the inventory record if they affect it and re-run the screening; nothing has been changed automatically.`
+          ? `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) ${changesSinceText(r)}: ${r.changes.map(changeText).join("; ")}. Review the changes, update the inventory record if they affect it and re-run the screening; nothing has been changed automatically.`
           : r.screenedOn
             ? `Reassessment proposed and considered: the screening was re-run on ${r.screenedOn.slice(0, 10)}, after these changes were found, and no later scan up to scan #${r.head.id} found further high- or medium-significance changes. The inventory record was not changed automatically.`
-            : `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) since scan #${r.base.id}, which this record was confirmed from. No screening is recorded for this system; run the screening. Nothing has been changed automatically.`,
+            : `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) ${changesSinceText(r)}: ${r.changes.map(changeText).join("; ")}. No screening is recorded for this system; run the screening. Nothing has been changed automatically.`,
       });
     const changed = diff.entries.filter((e) => e.kind !== "unchanged");
     const where = (f: FindingRow | null) => (f ? loc(f) : "—");

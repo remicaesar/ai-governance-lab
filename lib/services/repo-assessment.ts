@@ -392,7 +392,9 @@ export type Reassessment = {
   base: ScanRow;
   /** The connection's latest completed scan. */
   head: ScanRow;
-  /** High and medium significance changes only. */
+  /** The scan `changes` are counted from: while open, the latest completed scan that finished before the latest screening (the base when none did); otherwise the base. */
+  from: ScanRow;
+  /** High and medium significance changes from `from` to `head` only. */
   changes: DiffEntry<FindingRow>[];
   /** True while high or medium changes exist between the latest completed scan that finished before the system's latest screening (the base when none did) and the head. False when there is no screening. */
   open: boolean;
@@ -401,8 +403,10 @@ export type Reassessment = {
 
 /**
  * A reassessment proposal for a system confirmed from a repository scan: the
- * high- and medium-significance changes between that scan and the
- * connection's latest completed scan. A proposal only: nothing is written, the
+ * high- and medium-significance changes up to the connection's latest
+ * completed scan — while open, those since the screening was last saved (the
+ * same range that opens it); once considered, those since the confirm-time
+ * scan. A proposal only: nothing is written, the
  * inventory record and its screening are not changed. It is open while the
  * scans after the one the latest screening was saved on (the base when the
  * screening predates every later scan) add high- or medium-significance
@@ -416,9 +420,10 @@ export function reassessmentForSystem(db: DB, systemId: number): Reassessment | 
   if (!sys || !linked || linked.scan.status !== "completed") return null;
   const head = latestCompletedScan(db, linked.scan.connectionId);
   if (!head || head.id <= linked.scan.id) return null;
-  const changes = compareScans(db, linked.scan.id, head.id).entries.filter((e) => e.significance === "high" || e.significance === "medium");
-  if (!changes.length) return null;
+  const significant = (fromId: number) => compareScans(db, fromId, head.id).entries.filter((e) => e.significance === "high" || e.significance === "medium");
   const cls = c.latestClassification(db, systemId);
+  let from = linked.scan;
+  let changes = significant(from.id);
   let open = false;
   if (cls) {
     const screenedFrom =
@@ -428,18 +433,26 @@ export function reassessmentForSystem(db: DB, systemId: number): Reassessment | 
         .where(and(eq(s.repoScans.connectionId, head.connectionId), eq(s.repoScans.status, "completed"), gte(s.repoScans.id, linked.scan.id), lte(s.repoScans.finishedAt, cls.createdAt)))
         .orderBy(desc(s.repoScans.id))
         .get() ?? linked.scan;
-    open = screenedFrom.id < head.id && compareScans(db, screenedFrom.id, head.id).entries.some((e) => e.significance === "high" || e.significance === "medium");
+    const trigger = screenedFrom.id >= head.id ? [] : screenedFrom.id === from.id ? changes : significant(screenedFrom.id);
+    if (trigger.length) [from, changes, open] = [screenedFrom, trigger, true];
   }
-  return { systemId, systemName: sys.name, connection: linked.connection, base: linked.scan, head, changes, open, screenedOn: cls?.createdAt ?? null };
+  if (!changes.length) return null;
+  return { systemId, systemName: sys.name, connection: linked.connection, base: linked.scan, head, from, changes, open, screenedOn: cls?.createdAt ?? null };
 }
 
-/** The reassessment proposals that involve a scan, as the base or the later scan. */
+/** The reassessment proposals that involve a scan, as the base, the scan the changes are counted from, or the later scan. */
 export function reassessmentsForScan(db: DB, scanId: number): Reassessment[] {
   const scan = getScan(db, scanId);
   if (!scan) return [];
   const ids = [...new Set(systemsForConnection(db, scan.connectionId).map((x) => x.systemId))];
-  return ids.map((id) => reassessmentForSystem(db, id)).filter((r): r is Reassessment => r !== null && (r.base.id === scanId || r.head.id === scanId));
+  return ids.map((id) => reassessmentForSystem(db, id)).filter((r): r is Reassessment => r !== null && (r.base.id === scanId || r.from.id === scanId || r.head.id === scanId));
 }
+
+/** "since scan #N, which this record was confirmed from", or the scan the screening was last saved after. */
+export const changesSinceText = (r: Reassessment) =>
+  r.from.id === r.base.id
+    ? `since scan #${r.base.id}, which this record was confirmed from`
+    : `since scan #${r.from.id}, the latest scan before the screening was last saved (this record was confirmed from scan #${r.base.id})`;
 
 /** "removed: approval-gate:approveRefund (src/oversight/approval.ts) — Approval gate or oversight marker removed" */
 export const changeText = (e: DiffEntry<FindingRow>) => {
@@ -459,6 +472,6 @@ export function repoRescreenReasons(db: DB, systemId: number): string[] {
   const shown = r.changes.slice(0, 3).map(changeText).join("; ");
   const more = r.changes.length > 3 ? `; and ${r.changes.length - 3} more` : "";
   return [
-    `repository scan #${r.head.id} of "${r.connection.label}"${commit} found ${r.changes.length} governance-significant change(s) since scan #${r.base.id}, which this record was confirmed from (${shown}${more}); review the changes and re-run the screening if they affect it`,
+    `repository scan #${r.head.id} of "${r.connection.label}"${commit} found ${r.changes.length} governance-significant change(s) ${changesSinceText(r)} (${shown}${more}); review the changes and re-run the screening if they affect it`,
   ];
 }

@@ -85,7 +85,8 @@ export function ReassessmentPanel({ r, href, readOnly }: { r: Reassessment; href
     <div className={`${r.open ? "notice-warn" : "notice"} mb-4 text-sm`} role={r.open ? "alert" : undefined} data-testid="reassessment-panel" data-open={r.open ? "yes" : "no"}>
       <div className="font-semibold">{r.open || !r.screenedOn ? "Reassessment proposed" : "Reassessment proposed — considered"}</div>
       <p className="mt-1">
-        Scan #{r.head.id} of {r.connection.label} ({commitText(r.head)}) found {r.changes.length} governance-significant change(s) since scan #{r.base.id} ({commitText(r.base)}), which{" "}
+        Scan #{r.head.id} of {r.connection.label} ({commitText(r.head)}) found {r.changes.length} governance-significant change(s) since scan #{r.from.id} ({commitText(r.from)}),{" "}
+        {r.from.id === r.base.id ? "which " : `the latest scan before the screening was last saved; scan #${r.base.id} is the one `}
         <Link className="link" href={href(`/compliance/systems/${r.systemId}`)}>{r.systemName}</Link> was confirmed from. This is a proposal only: the inventory record, its field origins and its screening have not been changed.
         {r.open
           ? " Review the changes, update the record if they affect it, and re-run the screening."
@@ -104,7 +105,7 @@ export function ReassessmentPanel({ r, href, readOnly }: { r: Reassessment; href
         })}
       </ul>
       <p className="mt-2">
-        <Link className="link" href={href(`/compliance/repositories/scans/${r.head.id}/diff?base=${r.base.id}`)}>See every change</Link>
+        <Link className="link" href={href(`/compliance/repositories/scans/${r.head.id}/diff?base=${r.from.id}`)}>See every change</Link>
         {!readOnly ? (
           <>
             {" · "}

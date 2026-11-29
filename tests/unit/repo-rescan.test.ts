@@ -58,7 +58,7 @@ const findingBy = (db: DB, scanId: number, subject: string, file?: string) => {
   return f;
 };
 
-async function confirmedFromFirstScan(db: DB) {
+async function confirmedFromFirstScan(db: DB, without: string[] = []) {
   const org = c.createOrganization(db, { name: "Acme Support Ltd (fictional)", orgType: "fictional", jurisdiction: "UK" });
   const conn = await ra.addConnection(db, { label: "acme", localPath: root, organizationId: org.id });
   const scan1 = await ra.runScan(db, conn.id);
@@ -71,7 +71,7 @@ async function confirmedFromFirstScan(db: DB) {
     ["action:payment", "src/tools/refunds.ts"],
     ["personal-data:email", "db/schema.sql"],
   ] as const)
-    ra.reviewFinding(db, findingBy(db, scan1.id, subject, file).id, { decision: "confirmed", note: `checked ${subject}` });
+    if (!without.includes(subject)) ra.reviewFinding(db, findingBy(db, scan1.id, subject, file).id, { decision: "confirmed", note: `checked ${subject}` });
   ra.reviewFinding(db, findingBy(db, scan1.id, "openai", "jobs/summarise_tickets.py").id, { decision: "rejected", note: "Separate nightly job; out of scope." });
   const p = ra.candidateFor(db, scan1.id);
   const { systemId } = ra.confirmCandidate(db, scan1.id, {
@@ -199,6 +199,47 @@ describe("rescan and diff across commits (M11.2)", () => {
     await ra.runScan(db, conn.id);
     expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: true });
     expect(ra.repoRescreenReasons(db, systemId)).toHaveLength(1);
+  });
+
+  it("lists the changes since the screening was last saved, the same range that reopens the proposal", async () => {
+    const approval = path.join(root, "src", "oversight", "approval.ts");
+    const gateSource = fs.readFileSync(approval, "utf8");
+    fs.rmSync(approval);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "v0 without the gate");
+    const db = memoryDb();
+    const { conn, scan1, systemId } = await confirmedFromFirstScan(db, ["approval-gate:approveRefund"]);
+    expect(ra.listFindings(db, scan1.id).some((f) => f.subject === "approval-gate:approveRefund")).toBe(false);
+
+    fs.writeFileSync(approval, gateSource);
+    fs.writeFileSync(path.join(root, "src", "fallback.ts"), 'import { Mistral } from "@mistralai/mistralai";\nexport const fallback = new Mistral();\n');
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "v1 adds a provider and the gate");
+    const scan2 = await ra.runScan(db, conn.id);
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: true, from: { id: scan1.id } });
+    const cls = c.latestClassification(db, systemId)!;
+    c.saveClassification(db, systemId, cls.answers, "Re-screened after reviewing scan changes.");
+
+    fs.rmSync(approval);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "v2 removes the gate");
+    const scan3 = await ra.runScan(db, conn.id);
+
+    const r = ra.reassessmentForSystem(db, systemId)!;
+    expect(r).toMatchObject({ open: true, base: { id: scan1.id }, from: { id: scan2.id }, head: { id: scan3.id } });
+    const subjects = r.changes.map((x) => `${x.kind}:${(x.after ?? x.before)!.subject}`);
+    expect(subjects).toContain("removed:approval-gate:approveRefund");
+    expect(subjects).not.toContain("added:mistral");
+    const reasons = ra.repoRescreenReasons(db, systemId);
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).toContain("approval-gate:approveRefund");
+    expect(reasons[0]).not.toContain("mistral");
+    expect(reasons[0]).toContain(`since scan #${scan2.id}`);
+    expect(systemProposals(db, systemId).rescreen).toEqual(reasons);
+    const text = documentText(workingCopy(db, "repo-governance-assessment", systemId)!.doc);
+    const para = text.split("\n").find((l) => l.startsWith("Reassessment proposed"))!;
+    expect(para).toContain("approval-gate:approveRefund");
+    expect(para).not.toContain("mistral");
   });
 
   it("gives no repository re-screen reason for a system without a screening", async () => {
