@@ -1,0 +1,14 @@
+{
+  "name": "acme-support-agent",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Fictional fixture for the AI Governance Lab repository scanner.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.40.0",
+    "@modelcontextprotocol/sdk": "1.10.0",
+    "pg": "8.13.0",
+    "pgvector": "0.2.0",
+    "stripe": "17.0.0",
+    "pino": "9.5.0"
+  }
+}

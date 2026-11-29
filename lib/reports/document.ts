@@ -10,9 +10,11 @@ export type Block =
   | { t: "h"; level: 1 | 2 | 3 | 4; text: string }
   | { t: "p"; text: string; style?: "legend" | "note" | "small" }
   /** Label/value pairs; values may be long and multi-line, and are never truncated. */
-  | { t: "kv"; rows: [string, string][] }
+  /** `code`: labels whose values are untrusted verbatim text, rendered as inert code spans in Markdown. */
+  | { t: "kv"; rows: [string, string][]; code?: string[] }
   | { t: "ul"; items: string[] }
-  | { t: "table"; head: string[]; rows: string[][] }
+  /** `code`: column indexes whose cells are untrusted, verbatim text (e.g. repository snippets); Markdown renders them as inert code spans. */
+  | { t: "table"; head: string[]; rows: string[][]; code?: number[] }
   | { t: "pagebreak" };
 
 export type ReportDoc = {

@@ -400,7 +400,7 @@ export const aiSystems = sqliteTable("ai_systems", {
   killSwitch: text("kill_switch").notNull().default(""),
   subProcessors: text("sub_processors").notNull().default(""),
   dataRetention: text("data_retention").notNull().default(""),
-  origin: text("origin").notNull().default("user"), // user | seed | plugin-import | intake
+  origin: text("origin").notNull().default("user"), // user | seed | plugin-import | intake | repo-scan
   provenance: text("provenance").notNull().default(""),
   /** Plugin-only fields kept verbatim from an ai-governance-legal record (id, role, tier, bases, review date) for export back. */
   pluginData: text("plugin_data", { mode: "json" }).$type<Record<string, unknown>>().notNull().default(sql`'{}'`),
@@ -737,7 +737,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
@@ -788,6 +788,114 @@ export const reportIssues = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("report_issues_version_idx").on(t.product, t.subjectId, t.version)],
+);
+
+// ---------------------------------------------------------------------------
+// Repository assessment (M11; docs/REPO_ASSESSMENT.md)
+//
+// Every table lives in the workspace's own file (the study database or one
+// matter), so a client repository's scans never leave that matter. No source
+// code is stored: a finding keeps a path, a line range and a redacted snippet
+// of at most 200 characters.
+// ---------------------------------------------------------------------------
+
+/** A repository the workspace scans. Only local directories in M11.1 (kind "local"). */
+export const repoConnections = sqliteTable("repo_connections", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  label: text("label").notNull(),
+  /** local (M11.1); github is reserved for a later milestone. */
+  kind: text("kind").notNull().default("local"),
+  /** The real path of the repository root. */
+  localPath: text("local_path").notNull(),
+  defaultBranch: text("default_branch").notNull().default(""),
+  organizationId: integer("organization_id").references(() => organizations.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  removedAt: text("removed_at"),
+});
+
+/** One run of the deterministic scanner over a connection. */
+export const repoScans = sqliteTable(
+  "repo_scans",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    connectionId: integer("connection_id")
+      .notNull()
+      .references(() => repoConnections.id, { onDelete: "cascade" }),
+    /** git | fs (file-system walk: not a git repository). */
+    mode: text("mode").notNull().default("fs"),
+    commitSha: text("commit_sha"),
+    branch: text("branch").notNull().default(""),
+    /** yes | no | unknown */
+    worktreeDirty: text("worktree_dirty").notNull().default("unknown"),
+    /** running | completed | failed | cancelled */
+    status: text("status").notNull().default("running"),
+    startedAt: text("started_at").notNull().default(now),
+    finishedAt: text("finished_at"),
+    filesScanned: integer("files_scanned").notNull().default(0),
+    filesSkipped: integer("files_skipped").notNull().default(0),
+    /** The first skipped files with the reason (the count above is complete). */
+    skipped: text("skipped", { mode: "json" }).$type<{ path: string; reason: string }[]>().notNull().default(sql`'[]'`),
+    limitsHit: text("limits_hit", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    notes: text("notes", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    scannerVersion: text("scanner_version").notNull(),
+    error: text("error").notNull().default(""),
+  },
+  (t) => [index("repo_scans_connection_idx").on(t.connectionId)],
+);
+
+/** A detector's finding in one scan, and the human review of it. */
+export const repoFindings = sqliteTable(
+  "repo_findings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    scanId: integer("scan_id")
+      .notNull()
+      .references(() => repoScans.id, { onDelete: "cascade" }),
+    detectorId: text("detector_id").notNull(),
+    detectorVersion: text("detector_version").notNull(),
+    /** provider | framework | agent | tool | mcp | vector_store | oversight | data | decision | logging | deployment */
+    category: text("category").notNull(),
+    subject: text("subject").notNull(),
+    filePath: text("file_path").notNull(),
+    lineStart: integer("line_start").notNull(),
+    lineEnd: integer("line_end").notNull(),
+    /** Redacted, at most 200 characters. */
+    evidence: text("evidence").notNull().default(""),
+    /** high | medium | low */
+    confidence: text("confidence").notNull(),
+    /** observed (a literal match) | inferred (a heuristic) */
+    basis: text("basis").notNull(),
+    /** observed | inferred (unreviewed, as the detector reported it) | confirmed | rejected | needs_clarification | stale */
+    status: text("status").notNull(),
+    reviewNote: text("review_note").notNull().default(""),
+    reviewedBy: text("reviewed_by").notNull().default(""),
+    reviewedAt: text("reviewed_at"),
+    /** Detector, subject and path: the identity a later scan uses to carry a review forward. */
+    fingerprint: text("fingerprint").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("repo_findings_scan_idx").on(t.scanId), index("repo_findings_fingerprint_idx").on(t.fingerprint)],
+);
+
+/** Origin of one inventory field set from a scan: a confirmed finding, or the user. */
+export type FieldOrigin = { origin: "finding" | "user"; findingIds: number[]; verified: boolean };
+
+/** The inventory record a scan's confirmed findings were turned into, with where each field came from. */
+export const repoSystemLinks = sqliteTable(
+  "repo_system_links",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    scanId: integer("scan_id")
+      .notNull()
+      .references(() => repoScans.id, { onDelete: "cascade" }),
+    systemId: integer("system_id")
+      .notNull()
+      .references(() => aiSystems.id, { onDelete: "cascade" }),
+    findingIds: text("finding_ids", { mode: "json" }).$type<number[]>().notNull(),
+    fieldOrigins: text("field_origins", { mode: "json" }).$type<Record<string, FieldOrigin>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("repo_system_links_system_idx").on(t.systemId), index("repo_system_links_scan_idx").on(t.scanId)],
 );
 
 // ---------------------------------------------------------------------------

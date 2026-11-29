@@ -1,0 +1,279 @@
+/**
+ * Repository assessment (M11.1; docs/REPO_ASSESSMENT.md): connect a local
+ * repository, scan it with the deterministic scanner (lib/repo-scan), review
+ * each finding, and confirm the reviewed candidate into the inventory.
+ *
+ * Every function takes the workspace's `db`, so a client repository's
+ * connection, scans, findings and link live only in that matter's file. Every
+ * change writes an audit row in the same transaction. Nothing reaches
+ * ai_systems without confirmCandidate, which a person triggers by submitting
+ * the confirm form; a scan never changes a finding's review status, and a
+ * finding never changes the inventory by itself.
+ */
+import { and, desc, eq, isNull } from "drizzle-orm";
+import path from "node:path";
+import { z } from "zod";
+import type { DB } from "@/lib/db/open";
+import * as s from "@/lib/db/schema";
+import type { FieldOrigin } from "@/lib/db/schema";
+import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
+import * as c from "@/lib/services/compliance";
+import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
+import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
+import { SCANNER_VERSION, type FindingCategory } from "@/lib/repo-scan/types";
+import { resolveRoot } from "@/lib/repo-scan/walk";
+
+export type ConnectionRow = typeof s.repoConnections.$inferSelect;
+export type ScanRow = typeof s.repoScans.$inferSelect;
+export type FindingRow = typeof s.repoFindings.$inferSelect;
+export type LinkRow = typeof s.repoSystemLinks.$inferSelect;
+
+export const REVIEW_DECISIONS = ["confirmed", "rejected", "needs_clarification"] as const;
+export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
+export const FINDING_STATUS_LABELS: Record<string, string> = {
+  observed: "Observed (unreviewed)",
+  inferred: "Inferred (unreviewed)",
+  confirmed: "Confirmed",
+  rejected: "Rejected",
+  needs_clarification: "Needs clarification",
+  stale: "Stale",
+};
+export const SCAN_STATUS_LABELS: Record<string, string> = { running: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
+
+/** AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside. */
+export function allowedRootsFromEnv(env: Record<string, string | undefined> = process.env): string[] {
+  return (env.AIGL_REPO_ROOTS ?? "")
+    .split(path.delimiter)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+// ---------------------------------------------------------------- connections
+
+const connectionInput = z.object({
+  label: z.string().trim().max(200).default(""),
+  localPath: z.string().trim().min(1, "Give the repository's absolute path.").max(4000),
+  organizationId: z.number().int().positive().nullable().default(null),
+});
+
+export async function addConnection(db: DB, input: z.input<typeof connectionInput>, opts: { allowedRoots?: string[] } = {}): Promise<ConnectionRow> {
+  const v = connectionInput.parse(input);
+  const root = await resolveRoot(v.localPath, opts.allowedRoots ?? allowedRootsFromEnv());
+  if (v.organizationId !== null && !c.getOrganization(db, v.organizationId)) throw new Error("Unknown organisation.");
+  const existing = listConnections(db).find((x) => x.localPath === root);
+  if (existing) throw new Error(`That repository is already connected as "${existing.label}".`);
+  return inTransaction(db, (tx) => {
+    const row = tx
+      .insert(s.repoConnections)
+      .values({ label: v.label || path.basename(root), kind: "local", localPath: root, organizationId: v.organizationId })
+      .returning()
+      .get();
+    recordAudit(tx, "repo_connection", row.id, "create", null, row);
+    return row;
+  });
+}
+
+export function listConnections(db: DB): ConnectionRow[] {
+  return db.select().from(s.repoConnections).where(isNull(s.repoConnections.removedAt)).orderBy(s.repoConnections.id).all();
+}
+
+/** A connection, removed ones included only when asked (a report still names a removed repository). */
+export function getConnection(db: DB, id: number, opts: { includeRemoved?: boolean } = {}): ConnectionRow | null {
+  const row = db.select().from(s.repoConnections).where(eq(s.repoConnections.id, id)).get();
+  return row && (opts.includeRemoved || !row.removedAt) ? row : null;
+}
+
+/** Removes a connection from the list; its scans, findings and links are kept for the record. */
+export function removeConnection(db: DB, id: number): boolean {
+  const before = getConnection(db, id);
+  if (!before) return false;
+  return inTransaction(db, (tx) => {
+    const after = tx.update(s.repoConnections).set({ removedAt: new Date().toISOString() }).where(eq(s.repoConnections.id, id)).returning().get();
+    recordAudit(tx, "repo_connection", id, "delete", before, after);
+    return true;
+  });
+}
+
+// ---------------------------------------------------------------- scans
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : "Unexpected error.").slice(0, 1000);
+
+/**
+ * Runs the scanner over a connection and stores the result. The scan row is
+ * written first (status running) and finished as completed, cancelled or
+ * failed; a completed scan's findings are stored unreviewed (status = their
+ * basis). The repository is read again from its stored real path; if that
+ * path now resolves elsewhere (a swapped symlink), the scan fails.
+ */
+export async function runScan(db: DB, connectionId: number, opts: ScanOptions = {}): Promise<ScanRow> {
+  const conn = getConnection(db, connectionId);
+  if (!conn) throw new Error("Unknown repository connection.");
+  const started = db.insert(s.repoScans).values({ connectionId, scannerVersion: SCANNER_VERSION, status: "running" }).returning().get();
+  const finish = (values: Partial<typeof s.repoScans.$inferInsert>, findings: (typeof s.repoFindings.$inferInsert)[] = []) =>
+    inTransaction(db, (tx) => {
+      for (const f of findings) tx.insert(s.repoFindings).values(f).run();
+      const row = tx
+        .update(s.repoScans)
+        .set({ ...values, finishedAt: new Date().toISOString() })
+        .where(eq(s.repoScans.id, started.id))
+        .returning()
+        .get();
+      recordAudit(tx, "repo_scan", row.id, "create", null, row);
+      return row;
+    });
+  try {
+    const r = await scanRepository(conn.localPath, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
+    if (r.root !== conn.localPath) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
+    const meta = { mode: r.mode, commitSha: r.commitSha, branch: r.branch, worktreeDirty: r.worktreeDirty, filesScanned: r.filesScanned, filesSkipped: r.filesSkipped, skipped: r.skipped, limitsHit: r.limitsHit, notes: r.notes };
+    if (r.cancelled) return finish({ ...meta, status: "cancelled" });
+    return finish(
+      { ...meta, status: "completed" },
+      r.findings.map((f) => ({ ...f, scanId: started.id, status: f.basis, fingerprint: fingerprint(f) })),
+    );
+  } catch (e) {
+    return finish({ status: opts.signal?.aborted ? "cancelled" : "failed", error: errorText(e) });
+  }
+}
+
+export function listScans(db: DB, connectionId: number): ScanRow[] {
+  return db.select().from(s.repoScans).where(eq(s.repoScans.connectionId, connectionId)).orderBy(desc(s.repoScans.id)).all();
+}
+
+export function getScan(db: DB, id: number): ScanRow | null {
+  return db.select().from(s.repoScans).where(eq(s.repoScans.id, id)).get() ?? null;
+}
+
+// ---------------------------------------------------------------- findings and review
+
+export function listFindings(db: DB, scanId: number): FindingRow[] {
+  return db.select().from(s.repoFindings).where(eq(s.repoFindings.scanId, scanId)).orderBy(s.repoFindings.id).all();
+}
+
+export function getFinding(db: DB, id: number): FindingRow | null {
+  return db.select().from(s.repoFindings).where(eq(s.repoFindings.id, id)).get() ?? null;
+}
+
+const reviewInput = z.object({ decision: z.enum(REVIEW_DECISIONS), note: z.string().trim().max(2000).default("") });
+
+/** Records a person's decision on a finding. Rejecting or asking for clarification needs a reason. */
+export function reviewFinding(db: DB, id: number, input: z.input<typeof reviewInput>): FindingRow {
+  const v = reviewInput.parse(input);
+  const before = getFinding(db, id);
+  if (!before) throw new Error("Unknown finding.");
+  if (v.decision !== "confirmed" && !v.note) throw new Error(v.decision === "rejected" ? "Give a reason for rejecting the finding." : "Say what needs clarifying (a reason is required).");
+  return inTransaction(db, (tx) => {
+    const after = tx
+      .update(s.repoFindings)
+      .set({ status: v.decision, reviewNote: v.note, reviewedBy: auditActor(tx), reviewedAt: new Date().toISOString() })
+      .where(eq(s.repoFindings.id, id))
+      .returning()
+      .get();
+    recordAudit(tx, "repo_finding", id, "update", before, after);
+    return after;
+  });
+}
+
+const asReviewed = (f: FindingRow): ReviewedFinding => ({ ...f, category: f.category as FindingCategory, confidence: f.confidence as ReviewedFinding["confidence"], basis: f.basis as ReviewedFinding["basis"] });
+
+/** The candidate inventory record proposed from a scan's confirmed findings. */
+export function candidateFor(db: DB, scanId: number): CandidateProposal {
+  return proposeCandidate(listFindings(db, scanId).map(asReviewed));
+}
+
+// ---------------------------------------------------------------- confirm into the inventory
+
+/** The live link for a scan (one candidate per scan in M11.1), if its system still exists. */
+export function linkForScan(db: DB, scanId: number): LinkRow | null {
+  const rows = db.select().from(s.repoSystemLinks).where(eq(s.repoSystemLinks.scanId, scanId)).orderBy(desc(s.repoSystemLinks.id)).all();
+  return rows.find((l) => c.getSystem(db, l.systemId)) ?? null;
+}
+
+const sameText = (a: string, b: string) => a.replace(/\r\n?/g, "\n").trim() === b.replace(/\r\n?/g, "\n").trim();
+
+const SYSTEM_KEYS = Object.keys(c.systemInputSchema.shape).filter((k) => k !== "organizationId");
+
+/**
+ * Creates the inventory record a reviewer submitted from a scan, in one
+ * transaction: the ai_systems row (origin "repo-scan", provenance naming the
+ * scan and commit), a component per proposed model, agent, tool and service,
+ * the link with each field's origin, and a first screening pre-filled only
+ * with the technical facts confirmed findings establish (repoScanAnswers).
+ */
+export function confirmCandidate(db: DB, scanId: number, input: z.input<typeof c.systemInputSchema>, today = new Date().toISOString().slice(0, 10)): { systemId: number; linkId: number } {
+  const scan = getScan(db, scanId);
+  if (!scan) throw new Error("Unknown scan.");
+  if (scan.status !== "completed") throw new Error("Only a completed scan can be confirmed into the inventory.");
+  const existing = linkForScan(db, scanId);
+  if (existing) throw new Error(`This scan has already been confirmed into the inventory (${c.getSystem(db, existing.systemId)?.name ?? `system #${existing.systemId}`}).`);
+  const findings = listFindings(db, scanId).map(asReviewed);
+  const confirmed = findings.filter((f) => f.status === "confirmed");
+  if (!confirmed.length) throw new Error("Confirm at least one finding first: this scan has no confirmed finding to build an inventory entry from.");
+  const conn = getConnection(db, scan.connectionId, { includeRemoved: true })!;
+  const proposal = proposeCandidate(findings);
+  const v = c.systemInputSchema.parse(input);
+
+  const fieldOrigins: Record<string, FieldOrigin> = {};
+  for (const k of SYSTEM_KEYS) {
+    const value = String((v as Record<string, unknown>)[k] ?? "");
+    if (!value.trim() || (k === "euNexus" && value === "unknown") || (k === "lifecycleStage" && value === "planned" && !(input as Record<string, unknown>).lifecycleStage)) continue;
+    const p = proposal.fields[k as keyof CandidateProposal["fields"]];
+    fieldOrigins[k] = p && sameText(p.value, value) ? { origin: "finding", findingIds: p.findingIds, verified: p.verified } : { origin: "user", findingIds: [], verified: false };
+  }
+  const commit = scan.commitSha ? `commit ${scan.commitSha}${scan.worktreeDirty === "yes" ? " (with uncommitted changes)" : ""}` : "no commit (file-system scan)";
+  const provenance = `Repo scan #${scan.id} of "${conn.label}" @ ${commit}, confirmed on ${today}. Fields marked "from finding" rest on reviewed findings; confirm them before relying on this record.`;
+
+  return inTransaction(db, (tx) => {
+    const sys = c.createSystem(tx, v, "repo-scan", provenance);
+    for (const comp of proposal.components) c.addComponent(tx, sys.id, { name: comp.name, kind: comp.kind, supplier: comp.supplier, description: comp.description });
+    const link = tx.insert(s.repoSystemLinks).values({ scanId, systemId: sys.id, findingIds: proposal.findingIds, fieldOrigins }).returning().get();
+    recordAudit(tx, "repo_system_link", link.id, "create", null, link);
+    c.saveClassification(
+      tx,
+      sys.id,
+      repoScanAnswers(findings),
+      `Pre-filled from repo scan — confirm each answer (scan #${scan.id}, ${today}). Only technical facts backed by a confirmed finding are answered (built on a general-purpose model, personal data in the schema, payment actions); jurisdiction, nexus, role, intended purpose, affected persons and sector questions are left unanswered for the reviewer.`,
+    );
+    return { systemId: sys.id, linkId: link.id };
+  });
+}
+
+export type CheckedOrigin = FieldOrigin & { lapsed: { id: number; status: string }[] };
+
+/**
+ * The confirm-time field origins checked against the backing findings'
+ * current review status: a field whose backing finding is no longer confirmed
+ * is not verified and lists that finding under `lapsed`. Nothing is written;
+ * the stored snapshot and the inventory record stay as confirmed.
+ */
+export function checkFieldOrigins(link: LinkRow, findings: FindingRow[]): Record<string, CheckedOrigin> {
+  const status = new Map(findings.map((f) => [f.id, f.status]));
+  return Object.fromEntries(
+    Object.entries(link.fieldOrigins).map(([k, o]) => {
+      const lapsed = o.findingIds.filter((id) => status.get(id) !== "confirmed").map((id) => ({ id, status: status.get(id) ?? "missing" }));
+      return [k, { ...o, verified: o.verified && !lapsed.length, lapsed }];
+    }),
+  );
+}
+
+/** "backing finding F3 now rejected - re-check this field", one per lapsed finding. */
+export const lapsedText = (o: CheckedOrigin) => o.lapsed.map((x) => `backing finding F${x.id} now ${(FINDING_STATUS_LABELS[x.status] ?? x.status).toLowerCase()} - re-check this field`).join("; ");
+
+/** The latest scan link of a system, with its scan, connection (removed or not) and the scan's findings. */
+export function linkForSystem(db: DB, systemId: number): { link: LinkRow; scan: ScanRow; connection: ConnectionRow; findings: FindingRow[] } | null {
+  const link = db.select().from(s.repoSystemLinks).where(eq(s.repoSystemLinks.systemId, systemId)).orderBy(desc(s.repoSystemLinks.id)).get();
+  if (!link) return null;
+  const scan = getScan(db, link.scanId)!;
+  const connection = getConnection(db, scan.connectionId, { includeRemoved: true })!;
+  return { link, scan, connection, findings: listFindings(db, scan.id) };
+}
+
+/** Systems created from a connection's scans (for the repositories page). */
+export function systemsForConnection(db: DB, connectionId: number): { scanId: number; systemId: number; name: string }[] {
+  return db
+    .select({ scanId: s.repoSystemLinks.scanId, systemId: s.repoSystemLinks.systemId, name: s.aiSystems.name })
+    .from(s.repoSystemLinks)
+    .innerJoin(s.repoScans, eq(s.repoScans.id, s.repoSystemLinks.scanId))
+    .innerJoin(s.aiSystems, and(eq(s.aiSystems.id, s.repoSystemLinks.systemId), isNull(s.aiSystems.deletedAt)))
+    .where(eq(s.repoScans.connectionId, connectionId))
+    .all();
+}

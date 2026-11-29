@@ -22,6 +22,7 @@ import {
   obligationsRegisterCsv,
   remediationPlanCsv,
 } from "./products";
+import { buildRepoAssessment } from "./repo-assessment-report";
 
 export const PRODUCT_FORMATS = ["md", "docx", "csv"] as const;
 export type ProductFormat = (typeof PRODUCT_FORMATS)[number];
@@ -141,6 +142,17 @@ export const PRODUCTS = [
       const d = loadOrganizationProductData(db, id, ctx.preparedOn);
       return d ? orgBuilt(buildClientQuestionnaire(db, d)) : null;
     },
+  },
+  {
+    id: "repo-governance-assessment",
+    title: "Repository governance assessment",
+    subject: "system",
+    audience: "Counsel and the client's engineering and governance leads",
+    description: "A system confirmed from a repository scan: scan scope and limits, discovered architecture, every finding with its location and review, where each inventory field came from, missing facts, the screening and proposed obligations, the gap snapshot and the review history.",
+    formats: ["md", "docx"],
+    fileStem: "repo-assessment",
+    changeLog: false,
+    build: (db, id, ctx) => orgBuilt(buildRepoAssessment(db, id, ctx.preparedOn)),
   },
 ] as const satisfies readonly Product[];
 

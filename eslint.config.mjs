@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Fictional repositories the repository scanner reads as data (never built or run).
+    "tests/fixtures/repos/**",
   ]),
 ]);
 

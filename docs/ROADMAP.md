@@ -31,6 +31,17 @@ Built in milestone M7 (2026-11-17): key dates (`data/frameworks/key-dates.json`)
 
 Built since (2026-11-17): edit forms for organisations, obligations (re-applying the verification cap) and controls; soft delete and restore of organisations, systems, obligations and controls, with a Deleted records panel; an `audit_log` written in the same transaction as each change, in the workspace's own file; an optional Change log annex in the reports; a test that the JSON backup covers every table. Milestone M8: a structured risk register in the impact assessment (likelihood and severity, residual scores, owner, linked controls), templates by system type that add unscored draft rows, a visx likelihood × severity matrix, an evidence register linked to controls with a read-only listing of and uploads into a matter's `files/` folder, and a remediation plan created from gap findings or by hand, all printed in the reports. Milestone M9: a report product catalogue (executive summary, impact assessment (FRIA), obligations and controls register and remediation plan with CSV, client questionnaire, alongside the two full reports) on one Reports page per workspace, with numbered versions prepared, reviewed and issued in the workspace's own file, a document-control block with the version history, and heightened confidentiality keeping names out of download file names and requiring the slug to download a matter file.
 
+## Milestone M11: repository-native AI governance (2026-11-29)
+
+| Item | Status |
+|---|---|
+| M11.1 vertical slice: local repository → deterministic scan (detector registry, hardened read-only git, caps, redaction) → findings with path, lines and redacted evidence → human review → confirmed inventory entry with per-field origins → screening with technical pre-fills only → `repo-governance-assessment` report (`docs/REPO_ASSESSMENT.md`) | done |
+| M11.2 Rescan and diff by fingerprint; stale findings; rescreening proposals | planned |
+| M11.3 Confirmed oversight findings → evidence register ("technical presence only") | planned |
+| M11.4 GitHub connections (needs an architecture decision on the no-outbound rule) | planned |
+| M11.5 Opt-in model assistance behind `lib/services/llm.ts` | planned |
+| M11.6 Webhooks, scheduled scans, pull-request checks | planned |
+
 ## Recommended next milestone: Week 2 as full content
 
 1. Re-verify the AI Act record against a consolidated text that incorporates Regulation (EU) 2026/1744 (or keep reading the two texts together) and verify Arts. 16, 25, 43, 49, 111 and Annex III in full.

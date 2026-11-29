@@ -78,6 +78,13 @@
       "when": 1794911667529,
       "tag": "0010_development_candidates",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795960142581,
+      "tag": "0011_repo_assessment",
+      "breakpoints": true
     }
   ]
 }

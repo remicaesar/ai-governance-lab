@@ -1,0 +1,145 @@
+/**
+ * The repository governance assessment (product "repo-governance-assessment"):
+ * one system created from a repository scan, with the scan's scope and
+ * limits, what the scanner found and how each finding was reviewed, where
+ * every inventory field came from, the facts still missing, the screening and
+ * proposed obligations, the gap snapshot and the review history. Like every
+ * product, it is a draft for review by counsel, never a certification.
+ */
+import { CATEGORY_LABELS, FINDING_CATEGORIES } from "@/lib/repo-scan/types";
+import type { DB } from "@/lib/db/open";
+import { listAudit, type AuditRow } from "@/lib/services/audit";
+import * as c from "@/lib/services/compliance";
+import { checkFieldOrigins, FINDING_STATUS_LABELS, lapsedText, linkForSystem, type FindingRow } from "@/lib/services/repo-assessment";
+import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
+import { NOT_RECORDED, orNot, type Block, type ReportDoc } from "./document";
+import { legendFor } from "./template";
+
+export const REPO_ASSESSMENT_LEGEND = "Draft for review by counsel — not a certification.";
+
+const ref = (id: number) => `F${id}`;
+const loc = (f: FindingRow) => `${f.filePath}:${f.lineStart}${f.lineEnd > f.lineStart ? `-${f.lineEnd}` : ""}`;
+const OPEN = new Set(["observed", "inferred", "needs_clarification"]);
+const FIELD_LABEL = new Map<string, string>([["name", "System name"], ["organizationId", "Organisation"], ...c.SYSTEM_FIELD_LABELS.map(([k, l]) => [k, l] as [string, string])]);
+
+export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string): ReportDoc | null {
+  const d = loadSystemReportData(db, systemId, preparedOn);
+  if (!d) return null;
+  const B: Block[] = [...framing(d.matter, [d.organization]), { t: "p", style: "legend", text: REPO_ASSESSMENT_LEGEND }];
+  const title = `Repository governance assessment — ${d.system.name}`;
+  const linked = linkForSystem(db, systemId);
+
+  if (!linked) {
+    B.push({ t: "p", text: "No repository scan is linked to this system: it was registered by hand or imported, not confirmed from a repository scan. Connect the repository on the Repositories page, scan it, review the findings and confirm the candidate to produce this assessment." });
+    B.push({ t: "h", level: 2, text: "Inventory record" });
+    B.push({ t: "kv", rows: [["System", d.system.name], ...c.SYSTEM_FIELD_LABELS.map(([k, l]) => [l, orNot(String(d.system[k] ?? ""))] as [string, string])] });
+    return { title, legend: legendFor(d.matter !== null), blocks: B };
+  }
+
+  const { scan, connection, findings, link } = linked;
+
+  B.push({ t: "h", level: 2, text: "1. Scope and limitations" });
+  B.push({
+    t: "kv",
+    rows: [
+      ["Repository", `${connection.label}${connection.removedAt ? " (connection since removed)" : ""}`],
+      ["Location", connection.localPath],
+      ["Scan", `#${scan.id}, ${scan.startedAt.slice(0, 19).replace("T", " ")} UTC (${scan.status})`],
+      ["Mode", scan.mode === "git" ? "git repository (files listed by git)" : "file-system walk (not a git repository)"],
+      ["Commit", scan.commitSha ?? "no commit (file-system scan)"],
+      ["Branch", orNot(scan.branch)],
+      ["Uncommitted changes", scan.worktreeDirty === "yes" ? "yes — the scan read the working tree, which differs from the commit" : scan.worktreeDirty === "no" ? "no" : "unknown"],
+      ["Scanner version", scan.scannerVersion],
+      ["Files scanned", String(scan.filesScanned)],
+      ["Files skipped", String(scan.filesSkipped)],
+      ["Limits hit", scan.limitsHit.length ? scan.limitsHit.join("; ") : "none"],
+      ["Scan notes", scan.notes.length ? scan.notes.join(" ") : "none"],
+      ["Prepared as at", preparedOn],
+    ],
+    code: ["Repository", "Location", "Commit", "Branch"],
+  });
+  B.push({
+    t: "ul",
+    items: [
+      "This is a deterministic static scan: the scanner read the repository's files as text and matched them against fixed rules (detectors). It never ran the code, installed packages or called a model, and it does not see runtime configuration, data or behaviour.",
+      "A finding is evidence that code can do something, not that an AI system is deployed, how it is used or for what purpose. Findings with basis \"inferred\" rest on names (for example an approval gate inferred from a function name) and do not show that a control is enforced.",
+      "Secret and credential files, dependency and build directories, symbolic links, binary files and files over the size cap were not read. Snippets are redacted and cut to 200 characters; no source code is kept.",
+      "Only findings a person confirmed shaped the inventory entry. Legal facts — jurisdiction, nexus, the organisation's role, intended purpose, affected persons, sector — come from the reviewer and the client, never from the code.",
+    ],
+  });
+  if (scan.skipped.length) B.push({ t: "table", head: ["Skipped path", "Reason"], code: [0], rows: scan.skipped.slice(0, 50).map((x) => [x.path, x.reason]) });
+
+  B.push({ t: "h", level: 2, text: "2. Discovered architecture" });
+  B.push({
+    t: "table",
+    head: ["Category", "Findings", "Confirmed", "Rejected", "Open"],
+    rows: FINDING_CATEGORIES.map((cat) => {
+      const fs = findings.filter((f) => f.category === cat);
+      return [CATEGORY_LABELS[cat], String(fs.length), String(fs.filter((f) => f.status === "confirmed").length), String(fs.filter((f) => f.status === "rejected").length), String(fs.filter((f) => OPEN.has(f.status)).length)];
+    }),
+  });
+
+  B.push({ t: "h", level: 2, text: "3. Confirmed inventory entry and where each field came from" });
+  B.push({ t: "p", text: d.system.provenance || NOT_RECORDED });
+  B.push({
+    t: "table",
+    head: ["Field", "Value", "Origin", "Backing findings", "Verified"],
+    code: [1],
+    rows: Object.entries(checkFieldOrigins(link, findings)).map(([k, o]) => {
+      const raw = (d.system as Record<string, unknown>)[k];
+      const value = k === "organizationId" ? d.organization.name : String(raw ?? "");
+      const verified = o.origin !== "finding" ? "not applicable" : o.lapsed.length ? `no — ${lapsedText(o)}` : o.verified ? "yes (confirmed, literal match)" : "no (rests on a heuristic)";
+      return [FIELD_LABEL.get(k) ?? k, value, o.origin === "finding" ? "from finding" : "entered by reviewer", o.findingIds.length ? o.findingIds.map(ref).join(", ") : "—", verified];
+    }),
+  });
+  if (d.components.length) B.push({ t: "table", head: ["Component", "Kind", "Supplier", "Description"], code: [0, 3], rows: d.components.map((x) => [x.name, x.kind, orNot(x.supplier), orNot(x.description)]) });
+
+  B.push({ t: "h", level: 2, text: "4. Findings" });
+  B.push({
+    t: "table",
+    head: ["Ref", "Category", "Subject", "Location", "Detector", "Basis", "Status", "Evidence (redacted)"],
+    code: [2, 3, 7],
+    rows: findings.map((f) => [ref(f.id), f.category, f.subject, loc(f), `${f.detectorId} v${f.detectorVersion}`, `${f.basis} (${f.confidence})`, FINDING_STATUS_LABELS[f.status] ?? f.status, f.evidence]),
+  });
+
+  B.push({ t: "h", level: 2, text: "5. Rejected and open findings" });
+  const rejected = findings.filter((f) => f.status === "rejected");
+  const clarify = findings.filter((f) => f.status === "needs_clarification");
+  const unreviewed = findings.filter((f) => f.status === "observed" || f.status === "inferred");
+  B.push({ t: "h", level: 3, text: `Rejected (${rejected.length})` });
+  B.push(rejected.length ? { t: "table", head: ["Ref", "Subject", "Location", "Reason", "Reviewed by"], code: [1, 2], rows: rejected.map((f) => [ref(f.id), f.subject, loc(f), f.reviewNote, f.reviewedBy]) } : { t: "p", text: "None." });
+  B.push({ t: "h", level: 3, text: `Needs clarification (${clarify.length})` });
+  B.push(clarify.length ? { t: "table", head: ["Ref", "Subject", "Location", "What needs clarifying", "Reviewed by"], code: [1, 2], rows: clarify.map((f) => [ref(f.id), f.subject, loc(f), f.reviewNote, f.reviewedBy]) } : { t: "p", text: "None." });
+  B.push({ t: "h", level: 3, text: `Not yet reviewed (${unreviewed.length})` });
+  B.push(unreviewed.length ? { t: "table", head: ["Ref", "Subject", "Location", "Basis"], code: [1, 2], rows: unreviewed.map((f) => [ref(f.id), f.subject, loc(f), f.basis]) } : { t: "p", text: "None." });
+
+  B.push({ t: "h", level: 2, text: "6. Missing facts" });
+  const outstanding = d.classification?.result.outstandingQuestions ?? [];
+  B.push({ t: "p", text: "The screening questions still unanswered. A repository scan cannot answer them; they are for the reviewer and the client." });
+  B.push(outstanding.length ? { t: "ul", items: outstanding.map((q) => `${q.text.replace(/^Unanswered: /, "")} (${q.ref})`) } : { t: "p", text: d.classification ? "None — every relevant question is answered." : "No screening recorded." });
+
+  B.push({ t: "h", level: 2, text: "7. Screening and proposed obligations" });
+  B.push(...classificationBlocks(d.classification));
+  B.push(...proposalBlocks(d.proposals));
+
+  B.push({ t: "h", level: 2, text: "8. Gap snapshot" });
+  const n = (cat: c.GapCategory, sev?: c.Gap["severity"]) => String(c.countGaps(d.gaps, cat, sev));
+  B.push({ t: "kv", rows: [["Substantive (high / medium / low)", `${n("substantive", "high")} / ${n("substantive", "medium")} / ${n("substantive", "low")}`], ["Record hygiene", n("record_hygiene")], ["Obligations recorded", String(d.obligations.length)]] });
+  const top = d.gaps.filter((g) => g.category === "substantive").slice(0, 10);
+  if (top.length) B.push({ t: "ul", items: top.map(gapLine) });
+
+  B.push({ t: "h", level: 2, text: "9. Review history" });
+  const findingIds = new Set(findings.map((f) => f.id));
+  const rows: AuditRow[] = listAudit(db).filter(
+    (r) =>
+      (r.entity === "repo_finding" && findingIds.has(r.entityId)) ||
+      (r.entity === "repo_scan" && r.entityId === scan.id) ||
+      (r.entity === "repo_connection" && r.entityId === connection.id) ||
+      (r.entity === "repo_system_link" && r.entityId === link.id) ||
+      (r.entity === "system" && r.entityId === systemId) ||
+      (r.entity === "component" && r.after?.systemId === systemId),
+  );
+  B.push(...changeLogBlocks(rows, { code: true }));
+
+  return { title, legend: legendFor(d.matter !== null), blocks: B };
+}

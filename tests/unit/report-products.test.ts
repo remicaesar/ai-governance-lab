@@ -77,6 +77,8 @@ const EXPECTED: Record<string, string[]> = {
   "obligations-register": ["MK-obligation", "MK-orgObligation", "MK-controlOwner", "MK-openQuestion", "2099-01-31", "MK-control", "MK-controlPurpose", "MK-controlOwner2", "MK-testing", "MK-controlEvidence", "MK-evidence DPIA record", "2099-02-01", "MK-orgControl", "MK-orgOwner"],
   "remediation-plan": ["MK-action", "MK-actionDescription", "MK-actionOwner", "MK-dueBasis", "Tenancy screening"],
   "client-questionnaire": ["MK-openQuestion", "MK-orgQuestion", "MK-naReason", "Does the system infer", "Please describe:"],
+  // The fixture system was registered by hand, so the product says no scan is linked and still prints the record it has.
+  "repo-governance-assessment": ["No repository scan is linked to this system", "Tenancy screening", "Draft for review by counsel — not a certification."],
 };
 
 const subjectOf = (p: Product, f: { org: { id: number }; sys: { id: number } }) => (p.subject === "system" ? f.sys.id : f.org.id);

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "helpdesk": { "command": "node", "args": ["mcp/helpdesk-server.js"] }
+  }
+}
