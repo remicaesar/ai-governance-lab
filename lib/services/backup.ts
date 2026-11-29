@@ -52,6 +52,10 @@ export const BACKUP_TABLES = {
   researchFeedback: s.researchFeedback,
   artifactSpecs: s.artifactSpecs,
   actArticleNotes: s.actArticleNotes,
+  repoConnections: s.repoConnections,
+  repoScans: s.repoScans,
+  repoFindings: s.repoFindings,
+  repoSystemLinks: s.repoSystemLinks,
 };
 
 /** Full JSON backup of every table, soft-deleted records and the audit trail included. */

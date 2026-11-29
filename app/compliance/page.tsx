@@ -42,6 +42,9 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
             <Link href={wsHref("/compliance/wizard", ws.key)} className="btn">
               Risk assessment wizard
             </Link>
+            <Link href={wsHref("/compliance/repositories", ws.key)} className="btn" data-testid="repositories-link">
+              Repositories
+            </Link>
             <Link href={wsHref("/compliance/reports", ws.key)} className="btn" data-testid="reports-link">
               Reports
             </Link>

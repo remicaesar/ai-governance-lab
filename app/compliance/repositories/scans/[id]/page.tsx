@@ -1,0 +1,168 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { pageWorkspace, wsHref } from "@/lib/db/workspace";
+import { getSystem } from "@/lib/services/compliance";
+import * as ra from "@/lib/services/repo-assessment";
+import { CATEGORY_LABELS, FINDING_CATEGORIES, SKIP_REASON_LABELS, type SkipReason } from "@/lib/repo-scan/types";
+import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
+import { Pill } from "@/components/ui/Badges";
+import { ActionForm } from "@/components/ui/ActionForm";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { reviewRepoFindingAction } from "@/app/actions/repo-assessment";
+
+export const metadata = { title: "Repository scan — Compliance Lab" };
+
+const STATUS_TONE: Record<string, "ok" | "warn" | "bad" | "info" | "neutral"> = { observed: "info", inferred: "warn", confirmed: "ok", rejected: "bad", needs_clarification: "warn", stale: "neutral" };
+const FIELD_LABELS: Record<string, string> = {
+  provider: "Provider",
+  modelType: "Model type",
+  toolsAndActions: "Tools and actions",
+  approvalGates: "Approval gates",
+  autonomyLevel: "Autonomy level (proposed)",
+  dataCategories: "Data categories",
+  subProcessors: "Sub-processors and vendors",
+};
+
+/**
+ * Repository assessment, step 2: the scan's findings by category, each with
+ * its location, redacted evidence, detector and confidence, and a review
+ * form. Evidence is rendered as text (React escapes it): repository content is
+ * never interpreted, whatever it says.
+ */
+export default async function ScanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ws?: string }> }) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const ws = await pageWorkspace(sp.ws);
+  const db = ws.db;
+  const href = (h: string) => wsHref(h, ws.key);
+  const scan = ra.getScan(db, Number(id));
+  if (!scan) notFound();
+  const conn = ra.getConnection(db, scan.connectionId, { includeRemoved: true })!;
+  const findings = ra.listFindings(db, scan.id);
+  const proposal = ra.candidateFor(db, scan.id);
+  const link = ra.linkForScan(db, scan.id);
+  const linkedSystem = link ? getSystem(db, link.systemId) : null;
+  const confirmedCount = findings.filter((f) => f.status === "confirmed").length;
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow={
+          <>
+            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <Link href={href("/compliance/repositories")} className="link">Repositories</Link> · <WorkspaceTag ws={ws} />
+          </>
+        }
+        title={`Scan #${scan.id} — ${conn.label}`}
+        subtitle="Review each finding: confirm what the code shows, reject what is wrong or out of scope (a reason is required), or mark it as needing clarification. Only confirmed findings feed the candidate inventory entry."
+      />
+
+      <Section title="Scan">
+        <dl className="card grid gap-x-6 gap-y-1 text-sm md:grid-cols-2" data-testid="scan-summary">
+          <div><dt className="inline text-muted">Status: </dt><dd className="inline">{ra.SCAN_STATUS_LABELS[scan.status] ?? scan.status}</dd></div>
+          <div><dt className="inline text-muted">Mode: </dt><dd className="inline">{scan.mode === "git" ? "git repository" : "file-system walk (not a git repository)"}</dd></div>
+          <div><dt className="inline text-muted">Commit: </dt><dd className="inline font-mono text-xs">{scan.commitSha ?? "no commit (file-system scan)"}</dd></div>
+          <div><dt className="inline text-muted">Branch: </dt><dd className="inline">{scan.branch || "—"}</dd></div>
+          <div><dt className="inline text-muted">Uncommitted changes: </dt><dd className="inline">{scan.worktreeDirty}</dd></div>
+          <div><dt className="inline text-muted">Files: </dt><dd className="inline">{scan.filesScanned} read · {scan.filesSkipped} skipped</dd></div>
+          <div className="md:col-span-2"><dt className="inline text-muted">Limits hit: </dt><dd className="inline">{scan.limitsHit.length ? scan.limitsHit.join("; ") : "none"}</dd></div>
+          {scan.notes.length ? <div className="md:col-span-2"><dt className="inline text-muted">Notes: </dt><dd className="inline">{scan.notes.join(" ")}</dd></div> : null}
+          {scan.error ? <div className="md:col-span-2 text-bad"><dt className="inline">Error: </dt><dd className="inline">{scan.error}</dd></div> : null}
+        </dl>
+        {scan.skipped.length ? (
+          <details className="mt-2 text-xs">
+            <summary className="cursor-pointer text-muted">Skipped paths ({scan.filesSkipped})</summary>
+            <ul className="mt-1 list-disc pl-5">
+              {scan.skipped.map((x) => (
+                <li key={`${x.path}-${x.reason}`}><span className="font-mono">{x.path}</span> — {SKIP_REASON_LABELS[x.reason as SkipReason] ?? x.reason}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </Section>
+
+      <Section title="Candidate inventory entry">
+        {linkedSystem ? (
+          <p className="text-sm" data-testid="candidate-linked">
+            Confirmed into the inventory as <Link className="link" href={href(`/compliance/systems/${linkedSystem.id}`)}>{linkedSystem.name}</Link>. <Link className="link" href={href(`/compliance/wizard?system=${linkedSystem.id}`)}>Open its screening</Link>.
+          </p>
+        ) : confirmedCount === 0 ? (
+          <p className="text-sm text-muted" data-testid="candidate-empty">Confirm at least one finding to see the proposed inventory entry.</p>
+        ) : (
+          <div className="card" data-testid="candidate-panel">
+            <p className="mb-2 text-xs text-muted">Proposed from {confirmedCount} confirmed finding(s). Every field shows where it came from; legal and purpose fields are not proposed.</p>
+            <dl className="space-y-2 text-sm">
+              {Object.entries(proposal.fields).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="font-medium">
+                    {FIELD_LABELS[k] ?? k} <Pill tone="info">from finding {v!.findingIds.map((x) => `F${x}`).join(", ")}</Pill> {v!.verified ? <Pill tone="ok">verified</Pill> : <Pill tone="warn">inferred — check</Pill>}
+                  </dt>
+                  <dd className="whitespace-pre-wrap text-muted">{v!.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {proposal.components.length ? <p className="mt-2 text-xs text-muted">Components: {proposal.components.map((x) => `${x.name} (${x.kind})`).join("; ")}</p> : null}
+            {!ws.readOnly ? (
+              <Link className="btn-primary mt-3 inline-block" href={href(`/compliance/repositories/scans/${scan.id}/confirm`)} data-testid="confirm-candidate-link">
+                Review and confirm into the inventory
+              </Link>
+            ) : null}
+          </div>
+        )}
+      </Section>
+
+      <Section title={`Findings (${findings.length})`}>
+        {findings.length === 0 ? <p className="text-sm text-muted">No findings.</p> : null}
+        {FINDING_CATEGORIES.map((cat) => {
+          const fs = findings.filter((f) => f.category === cat);
+          if (!fs.length) return null;
+          return (
+            <div key={cat} className="mb-6" data-testid={`category-${cat}`}>
+              <h3 className="h3 mb-2">{CATEGORY_LABELS[cat]} ({fs.length})</h3>
+              <div className="space-y-2">
+                {fs.map((f) => (
+                  <div key={f.id} className="card text-sm" data-testid={`finding-${f.id}`} data-subject={f.subject} data-file={f.filePath}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span className="font-medium">F{f.id} · {f.subject}</span>{" "}
+                        <span className="font-mono text-xs text-muted">{f.filePath}:{f.lineStart}{f.lineEnd > f.lineStart ? `-${f.lineEnd}` : ""}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <Pill tone={STATUS_TONE[f.status] ?? "neutral"}>{ra.FINDING_STATUS_LABELS[f.status] ?? f.status}</Pill>
+                        <Pill>{f.basis} · {f.confidence}</Pill>
+                      </div>
+                    </div>
+                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded bg-surface-2 px-2 py-1 font-mono text-xs" data-testid={`evidence-${f.id}`}>{f.evidence || "(no snippet)"}</pre>
+                    <div className="mt-1 text-xs text-muted">
+                      Detector {f.detectorId} v{f.detectorVersion}
+                      {f.reviewedAt ? ` · reviewed by ${f.reviewedBy} on ${f.reviewedAt.slice(0, 10)}` : ""}
+                      {f.reviewNote ? ` · note: ${f.reviewNote}` : ""}
+                    </div>
+                    {!ws.readOnly && !linkedSystem ? (
+                      <ActionForm action={reviewRepoFindingAction} className="mt-2 flex flex-wrap items-end gap-2">
+                        <input type="hidden" name="ws" value={ws.key} />
+                        <input type="hidden" name="findingId" value={f.id} />
+                        <div>
+                          <label className="label" htmlFor={`decision-${f.id}`}>Decision</label>
+                          <select id={`decision-${f.id}`} name="decision" className="input" defaultValue={["confirmed", "rejected", "needs_clarification"].includes(f.status) ? f.status : "confirmed"}>
+                            <option value="confirmed">Confirm</option>
+                            <option value="rejected">Reject</option>
+                            <option value="needs_clarification">Needs clarification</option>
+                          </select>
+                        </div>
+                        <div className="min-w-56 flex-1">
+                          <label className="label" htmlFor={`note-${f.id}`}>Reason / note</label>
+                          <input id={`note-${f.id}`} name="note" className="input" defaultValue={f.reviewNote} placeholder="required to reject or ask for clarification" />
+                        </div>
+                        <SubmitButton primary={false} data-testid={`review-${f.id}`}>Save review</SubmitButton>
+                      </ActionForm>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </Section>
+    </div>
+  );
+}

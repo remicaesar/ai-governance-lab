@@ -6,7 +6,9 @@
  * obligation or control, every service in lib/services/{impact,evidence,
  * remediation}.ts that changes a risk, an evidence item or a remediation
  * action, and every decision on an obligation-catalogue proposal
- * (lib/services/obligation-catalogue.ts), writes one audit_log row in the same
+ * (lib/services/obligation-catalogue.ts), and every repository connection, scan,
+ * finding review and scan-to-inventory link (lib/services/repo-assessment.ts),
+ * writes one audit_log row in the same
  * transaction as the change. The row goes into the database the change was made in, so a
  * client matter's trail lives only in that matter's file.
  *
@@ -18,7 +20,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 
-export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal"] as const;
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal", "repo_connection", "repo_scan", "repo_finding", "repo_system_link"] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   organization: "Organisation",
@@ -32,6 +34,10 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   evidence: "Evidence item",
   remediation: "Remediation action",
   obligation_proposal: "Catalogue proposal decision",
+  repo_connection: "Repository connection",
+  repo_scan: "Repository scan",
+  repo_finding: "Repository finding review",
+  repo_system_link: "Inventory entry from a repository scan",
 };
 
 export type AuditAction = "create" | "update" | "delete" | "restore";
@@ -116,7 +122,7 @@ export function auditForOrganization(db: DB, organizationId: number, systemIds: 
 export function auditRecordLabel(row: AuditRow): string {
   const snap = row.after ?? row.before ?? {};
   const pick = (k: string) => (typeof snap[k] === "string" && (snap[k] as string).trim() ? (snap[k] as string) : "");
-  const detail = pick("provision") || pick("name") || pick("title") || pick("description") || pick("entryId") || "";
+  const detail = pick("provision") || pick("name") || pick("title") || pick("description") || pick("entryId") || pick("subject") || pick("label") || "";
   return `${AUDIT_ENTITY_LABELS[row.entity as AuditEntity] ?? row.entity} #${row.entityId}${detail ? ` (${detail})` : ""}`;
 }
 

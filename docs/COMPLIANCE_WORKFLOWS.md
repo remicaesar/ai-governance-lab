@@ -19,6 +19,17 @@ The Compliance Lab works in the study workspace (fictional organisations, teachi
 
 13. **Matter progress** — Client matters → *Progress by system* (`/matters/<slug>`): per system, how many inventory fields are recorded, whether the screening is current, the impact assessment's state, open, accepted and rejected proposals, the system's own and organisation-level obligations, controls, open questions (on obligations and outstanding in the screening) and substantive gaps. Counts of what is recorded; it judges nothing else.
 
+## Repository assessment journey (M11.1)
+
+An alternative way into step 2, for systems that live in a code repository (full description in `docs/REPO_ASSESSMENT.md`):
+
+1. **Connect** a local repository on Compliance Lab → *Repositories* (an absolute path; optional label and organisation). Its records stay in the workspace's own file.
+2. **Scan** it. The deterministic scanner reads the files as text with fixed detectors — it never runs the code — and records findings by category (providers and models, frameworks, agent loops, tools and external actions, MCP, vector stores, oversight markers, personal data and retention, automated thresholds, logging, deployment), each with path, lines, a redacted snippet, the detector and its confidence. The scan records the commit, branch, uncommitted changes, skipped files and any cap hit.
+3. **Review** each finding: confirm, reject (with a reason) or mark as needing clarification (with a reason). Reviews are audited.
+4. **Confirm** the candidate: the proposed technical fields (provider, model type, tools and actions, approval gates, autonomy level, data categories, sub-processors) come from confirmed findings only and show their origin; you enter the business purpose, jurisdiction, EU nexus and intended users yourself. Submitting creates the system (origin `repo-scan`) with its components and opens the screening wizard.
+5. **Screen**: only three technical answers can be pre-filled from confirmed findings (built on a general-purpose model, personal data in the schema, payment actions), each labelled "from repo scan — confirm". Jurisdiction, nexus, role, intended purpose, affected persons and sector questions stay outstanding — they are the questions to put to the client.
+6. Continue with steps 4–13 as for any system, and issue the **Repository governance assessment** from *Reports* (scope and limits of the scan, findings and their review, field origins, missing facts, screening, proposed obligations, gap snapshot, review history).
+
 ## Key dates and deadlines
 
 `data/frameworks/key-dates.json` lists the dates the law ties obligations to, each with its kind (adoption, entry into force, application), the instrument and provision that fix it, any condition, and the library source and provision it can be checked against. They are validated on load and shown on the Regulatory Timeline with the basis their source supports. An obligation's deadline is either a date (YYYY-MM-DD, validated) or tied to a key date ("Applies from: AI Act … Art. 113 as amended …, 2027-12-02"); a tied deadline follows its key date: pages and reports show the key date's current date ("tied to …"), and every time a database is opened the stored date is moved to it with an audit row naming the key-dates version (never in a closed matter, whose pages show the current date beside the date recorded). To correct a date, edit `key-dates.json` (and bump its `version`), cite the provision you read, and run `npm test`.

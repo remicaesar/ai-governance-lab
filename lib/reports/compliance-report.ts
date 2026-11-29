@@ -473,7 +473,7 @@ function obligationRows(o: ReportObligation, sourceById: Map<string, SourceRow>,
 }
 
 /** Obligation-catalogue entries the screening proposed that were not applied: rejected (with the reason) or not yet decided. */
-function proposalBlocks(p: SystemReportData["proposals"]): Block[] {
+export function proposalBlocks(p: SystemReportData["proposals"]): Block[] {
   const B: Block[] = [{ t: "h", level: 3, text: "Obligation catalogue: considered, not applied" }];
   if (!p.rejected.length && !p.pending.length) {
     B.push({ t: "p", text: "None: every obligation the catalogue proposed on the latest screening was accepted, or it proposed none." });
@@ -518,7 +518,7 @@ export function legalReviewItems(d: SystemReportData): string[] {
   return items;
 }
 
-function classificationBlocks(cls: Classification | null): Block[] {
+export function classificationBlocks(cls: Classification | null): Block[] {
   if (!cls) return [{ t: "p", text: "No screening recorded." }];
   const r: ScreeningResult = cls.result;
   const B: Block[] = [];

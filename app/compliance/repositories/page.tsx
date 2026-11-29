@@ -1,0 +1,150 @@
+import Link from "next/link";
+import { pageWorkspace, wsHref } from "@/lib/db/workspace";
+import { listOrganizations } from "@/lib/services/compliance";
+import * as ra from "@/lib/services/repo-assessment";
+import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
+import { Pill } from "@/components/ui/Badges";
+import { ActionForm } from "@/components/ui/ActionForm";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { addRepoConnectionAction, removeRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
+
+export const metadata = { title: "Repositories — Compliance Lab" };
+
+const SCAN_TONE: Record<string, "ok" | "warn" | "bad" | "neutral"> = { completed: "ok", running: "warn", failed: "bad", cancelled: "neutral" };
+
+/**
+ * Repository assessment, step 1: connect a local repository and scan it. The
+ * scan reads files as text with fixed rules; it runs nothing from the
+ * repository and sends nothing anywhere (docs/REPO_ASSESSMENT.md).
+ */
+export default async function RepositoriesPage({ searchParams }: { searchParams: Promise<{ ws?: string }> }) {
+  const ws = await pageWorkspace((await searchParams).ws);
+  const db = ws.db;
+  const href = (h: string) => wsHref(h, ws.key);
+  const orgs = listOrganizations(db);
+  const connections = ra.listConnections(db);
+  const orgName = new Map(orgs.map((o) => [o.id, o.name]));
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow={
+          <>
+            <Link href={href("/compliance")} className="link">Compliance Lab</Link> · <WorkspaceTag ws={ws} />
+          </>
+        }
+        title="Repository assessment"
+        subtitle="Connect a local repository, scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
+      />
+
+      <Section title="Connected repositories">
+        {connections.length === 0 ? <p className="text-sm text-muted">No repository connected in this workspace yet.</p> : null}
+        <div className="space-y-4">
+          {connections.map((conn) => {
+            const scans = ra.listScans(db, conn.id);
+            const systems = ra.systemsForConnection(db, conn.id);
+            return (
+              <div key={conn.id} className="card" data-testid={`repo-${conn.id}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium">{conn.label}</div>
+                    <div className="break-all font-mono text-xs text-muted">{conn.localPath}</div>
+                    <div className="mt-1 text-xs text-muted">
+                      {conn.organizationId ? `Organisation: ${orgName.get(conn.organizationId) ?? `#${conn.organizationId}`}` : "No organisation chosen yet (you choose one when confirming)."}
+                    </div>
+                  </div>
+                  {!ws.readOnly ? (
+                    <div className="flex flex-wrap items-start gap-2">
+                      <ActionForm action={runRepoScanAction}>
+                        <input type="hidden" name="ws" value={ws.key} />
+                        <input type="hidden" name="connectionId" value={conn.id} />
+                        <SubmitButton pendingLabel="Scanning…" data-testid={`scan-${conn.id}`}>Scan now</SubmitButton>
+                      </ActionForm>
+                      <ActionForm action={removeRepoConnectionAction}>
+                        <input type="hidden" name="ws" value={ws.key} />
+                        <input type="hidden" name="connectionId" value={conn.id} />
+                        <SubmitButton primary={false} pendingLabel="Removing…">Remove</SubmitButton>
+                      </ActionForm>
+                    </div>
+                  ) : null}
+                </div>
+                {systems.length ? (
+                  <p className="mt-3 text-sm">
+                    In the inventory:{" "}
+                    {systems.map((x, i) => (
+                      <span key={x.systemId}>
+                        {i ? ", " : ""}
+                        <Link className="link" href={href(`/compliance/systems/${x.systemId}`)}>{x.name}</Link> (from scan #{x.scanId})
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
+                {scans.length ? (
+                  <table className="table mt-3" data-testid={`scans-${conn.id}`}>
+                    <thead>
+                      <tr>
+                        <th>Scan</th>
+                        <th>Status</th>
+                        <th>Commit</th>
+                        <th>Files</th>
+                        <th>Findings</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {scans.map((sc) => (
+                        <tr key={sc.id}>
+                          <td className="text-sm">
+                            <Link className="link" href={href(`/compliance/repositories/scans/${sc.id}`)}>#{sc.id}</Link> <span className="text-xs text-muted">{sc.startedAt.slice(0, 16).replace("T", " ")} UTC</span>
+                          </td>
+                          <td>
+                            <Pill tone={SCAN_TONE[sc.status] ?? "neutral"}>{ra.SCAN_STATUS_LABELS[sc.status] ?? sc.status}</Pill>
+                            {sc.error ? <div className="mt-1 text-xs text-bad">{sc.error}</div> : null}
+                          </td>
+                          <td className="font-mono text-xs">{sc.commitSha ? sc.commitSha.slice(0, 12) : sc.mode === "fs" ? "no commit (file-system scan)" : "—"}</td>
+                          <td className="text-xs">{sc.filesScanned} read · {sc.filesSkipped} skipped</td>
+                          <td className="text-xs">{ra.listFindings(db, sc.id).length}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="mt-3 text-xs text-muted">Not scanned yet.</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      {ws.readOnly ? (
+        <p className="text-sm">This matter is closed; reopen it on the <Link className="link" href="/matters">Matters</Link> page to connect or scan repositories.</p>
+      ) : (
+        <Section title="Connect a local repository">
+          <ActionForm action={addRepoConnectionAction} className="card max-w-3xl space-y-3">
+            <input type="hidden" name="ws" value={ws.key} />
+            <div>
+              <label className="label" htmlFor="localPath">Absolute path to the repository</label>
+              <input id="localPath" name="localPath" className="input font-mono" placeholder="/Users/you/code/project" required />
+              <p className="mt-1 text-xs text-muted">A directory on this machine. Git repositories are read through git (commit and branch recorded); other directories are walked. Set AIGL_REPO_ROOTS to restrict which directories may be connected.</p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="label">Label</label>
+                <input id="label" name="label" className="input" placeholder="defaults to the directory name" />
+              </div>
+              <div>
+                <label className="label" htmlFor="organizationId">Organisation (optional)</label>
+                <select id="organizationId" name="organizationId" className="input" defaultValue="">
+                  <option value="">Choose later</option>
+                  {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                </select>
+              </div>
+            </div>
+            <SubmitButton>Connect repository</SubmitButton>
+          </ActionForm>
+        </Section>
+      )}
+    </div>
+  );
+}

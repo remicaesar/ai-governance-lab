@@ -1,5 +1,24 @@
 # Development log
 
+## 2026-11-29 — repository-native AI governance, vertical slice (M11.1)
+
+Branch `fm/aigl-m11-repo-scan`. Migration `0011_repo_assessment`. A local repository is scanned by a deterministic scanner, a person reviews the findings, the reviewed candidate is confirmed into `ai_systems`, the existing screening and downstream workflow take over, and a new report product documents the result. How it works, the detectors and the threat model are in `docs/REPO_ASSESSMENT.md`.
+
+### Decisions
+
+- **Local repositories only; no model.** GitHub would break the no-outbound rule (`tests/unit/source-freshness.test.ts`) and needs its own decision (M11.4); `lib/services/llm.ts` stays disabled, so the scanner is fully deterministic.
+- **The scanner is pure** (`lib/repo-scan`: no db, Next.js, service or network imports — enforced by a test reading its sources) and returns a Zod-validated result; storage is `lib/services/repo-assessment.ts`, forms `app/actions/repo-assessment.ts`. Repository tables live in each workspace's own file, so matter isolation comes from the existing per-matter databases.
+- **Git is the first spawned process.** Fixed read-only commands via `execFile` with fsmonitor/hooks/pager overridden, system and global config off, `protocol.allow=never`, timeout, buffer cap, abort signal, the binary taken from an absolute PATH entry and run with `-C` from outside the repository. Beyond the plan's four commands, `git config --list` runs first so that `git status` is skipped when the repository defines filter drivers (a clean filter is a second code-execution vector besides fsmonitor); the dirty flag is then recorded as unknown.
+- **Findings never change status by themselves.** Status starts as the detector's basis (observed/inferred) and changes only through a person's review (reject and needs-clarification require a reason), following the source-policy precedent of automated evidence, human decision.
+- **One candidate per scan, from confirmed findings only.** Proposed fields carry `{origin, findingIds, verified}`; `verified` means confirmed and a literal match, so heuristic fields (approval gates, autonomy level) are proposed unverified. Purpose, jurisdiction, nexus and intended users are entered by the reviewer.
+- **Screening pre-fill is limited to three technical facts** (`g_built_on_gpai`, `d_personal_data`, `us_payments`), only ever "yes", saved with the note "Pre-filled from repo scan — confirm each answer"; every other question stays outstanding. The full question-by-question mapping is in `docs/REPO_ASSESSMENT.md`.
+- **Fake secrets and hostile parts are generated at test time** (secret strings assembled from pieces, `.env`, symlinks, oversized file, `node_modules`, the hostile `.git/config`), so nothing secret-shaped or executable is committed; the committed hostile fixture holds only inert text and a small binary file.
+- **Report rendering**: tables and key/value blocks gained an optional `code` marker; Markdown renders those cells as inert code spans (backtick-safe fences), so repository-derived paths, subjects and snippets cannot inject links, images or HTML. Word output is plain text as before.
+
+### Tests
+
+Unit tests per detector, redaction, path rules, the acme fixture scan (every category found; every finding points at its real line), the hostile fixture (symlinks, excluded and oversized files, secrets, prompt injection, caps, cancellation, fsmonitor and filter driver with a control run), scanner boundary, the service flow on in-memory SQLite (connections, scans, review, candidate, confirm with field origins and pre-filled screening, report), secrets through database, backup, report and audit log, matter isolation, server actions through the harness, and a Playwright journey in a matter. Backup and audit coverage tests include the four new tables and entities.
+
 ## 2026-11-17 — source coverage and discovery (M6)
 
 Branch `fm/aigl-m6-coverage`. Migration `0010_development_candidates` (renumbered after M8's `0007_ia_registers`, M7's `0008_m7_deadlines_obligation_proposals` and M9's `0009_m9_report_issues` merged first). How discovery works is in `docs/SOURCE_POLICY.md` ("Discovery"); this entry records the decisions only.
