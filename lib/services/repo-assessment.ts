@@ -6,7 +6,8 @@
  * M11.2 adds rescans: a scan is compared with the connection's previous
  * completed scan by fingerprint (lib/repo-scan/diff.ts); a review is carried
  * forward only to an unchanged finding and says so (carriedFromFindingId);
- * a finding a later scan no longer sees is shown as stale, computed on read,
+ * a finding a later scan no longer sees, or sees changed, is shown as stale,
+ * computed on read,
  * never written over its review; and governance-significant changes behind a
  * confirmed inventory record are only ever proposed for reassessment.
  *
@@ -17,7 +18,7 @@
  * the confirm form; a scan never changes a finding's review status, and a
  * finding never changes the inventory by itself.
  */
-import { and, desc, eq, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, lte } from "drizzle-orm";
 import path from "node:path";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -365,17 +366,21 @@ export function carriedReviews(db: DB, scanId: number): Map<number, { scanId: nu
 
 /**
  * The scan's findings that the connection's latest completed scan no longer
- * sees: shown as stale in this scan's view. Computed, never stored — the
+ * sees, or sees changed: shown as stale in this scan's view, with the reason
+ * ("not seen in scan #N" / "changed in scan #N"). Computed, never stored — the
  * finding keeps its review status, and a record confirmed from it is not
  * changed. Empty when this scan is the latest completed one.
  */
-export function staleFindings(db: DB, scanId: number): Map<number, { laterScanId: number }> {
-  const out = new Map<number, { laterScanId: number }>();
+export function staleFindings(db: DB, scanId: number): Map<number, { laterScanId: number; reason: string }> {
+  const out = new Map<number, { laterScanId: number; reason: string }>();
   const scan = getScan(db, scanId);
   if (scan?.status !== "completed") return out;
   const latest = latestCompletedScan(db, scan.connectionId);
   if (!latest || latest.id <= scan.id) return out;
-  for (const e of compareScans(db, scan.id, latest.id).entries) if (e.kind === "removed") out.set(e.before!.id, { laterScanId: latest.id });
+  for (const e of compareScans(db, scan.id, latest.id).entries) {
+    if (e.kind === "removed") out.set(e.before!.id, { laterScanId: latest.id, reason: `not seen in scan #${latest.id}` });
+    else if (e.kind === "changed") out.set(e.before!.id, { laterScanId: latest.id, reason: `changed in scan #${latest.id}` });
+  }
   return out;
 }
 
@@ -389,7 +394,7 @@ export type Reassessment = {
   head: ScanRow;
   /** High and medium significance changes only. */
   changes: DiffEntry<FindingRow>[];
-  /** True while the system's latest screening was saved before the later scan finished (or there is none). */
+  /** True while high or medium changes exist between the latest completed scan that finished before the system's latest screening (the base when none did) and the head. False when there is no screening. */
   open: boolean;
   screenedOn: string | null;
 };
@@ -398,9 +403,12 @@ export type Reassessment = {
  * A reassessment proposal for a system confirmed from a repository scan: the
  * high- and medium-significance changes between that scan and the
  * connection's latest completed scan. A proposal only: nothing is written, the
- * inventory record and its screening are not changed. It stays open until a
- * person re-runs (re-saves) the screening after the later scan; it then shows
- * as considered.
+ * inventory record and its screening are not changed. It is open while the
+ * scans after the one the latest screening was saved on (the base when the
+ * screening predates every later scan) add high- or medium-significance
+ * changes; once a person re-runs (re-saves) the screening after the later
+ * scan it shows as considered, and a rescan without further such changes does
+ * not reopen it.
  */
 export function reassessmentForSystem(db: DB, systemId: number): Reassessment | null {
   const sys = c.getSystem(db, systemId);
@@ -411,8 +419,18 @@ export function reassessmentForSystem(db: DB, systemId: number): Reassessment | 
   const changes = compareScans(db, linked.scan.id, head.id).entries.filter((e) => e.significance === "high" || e.significance === "medium");
   if (!changes.length) return null;
   const cls = c.latestClassification(db, systemId);
-  const finished = head.finishedAt ?? head.startedAt;
-  return { systemId, systemName: sys.name, connection: linked.connection, base: linked.scan, head, changes, open: !cls || cls.createdAt < finished, screenedOn: cls?.createdAt ?? null };
+  let open = false;
+  if (cls) {
+    const screenedFrom =
+      db
+        .select()
+        .from(s.repoScans)
+        .where(and(eq(s.repoScans.connectionId, head.connectionId), eq(s.repoScans.status, "completed"), gte(s.repoScans.id, linked.scan.id), lte(s.repoScans.finishedAt, cls.createdAt)))
+        .orderBy(desc(s.repoScans.id))
+        .get() ?? linked.scan;
+    open = screenedFrom.id < head.id && compareScans(db, screenedFrom.id, head.id).entries.some((e) => e.significance === "high" || e.significance === "medium");
+  }
+  return { systemId, systemName: sys.name, connection: linked.connection, base: linked.scan, head, changes, open, screenedOn: cls?.createdAt ?? null };
 }
 
 /** The reassessment proposals that involve a scan, as the base or the later scan. */

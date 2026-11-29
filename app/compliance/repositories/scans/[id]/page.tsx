@@ -84,7 +84,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
             {later && later.id > scan.id ? (
               <>
                 A later scan exists: <Link className="link" href={href(`/compliance/repositories/scans/${later.id}/diff?base=${scan.id}`)}>compare this scan with scan #{later.id}</Link>
-                {stale.size ? ` (${stale.size} finding(s) here are no longer seen and are shown as stale)` : ""}
+                {stale.size ? ` (${stale.size} finding(s) here are no longer seen or have changed and are shown as stale)` : ""}
               </>
             ) : null}
           </p>
@@ -161,7 +161,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                         <span className="font-mono text-xs text-muted">{f.filePath}:{f.lineStart}{f.lineEnd > f.lineStart ? `-${f.lineEnd}` : ""}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
-                        {stale.has(f.id) ? <span data-testid={`stale-${f.id}`}><Pill tone="neutral">Stale — not seen in scan #{stale.get(f.id)!.laterScanId}</Pill></span> : null}
+                        {stale.has(f.id) ? <span data-testid={`stale-${f.id}`}><Pill tone="neutral">Stale — {stale.get(f.id)!.reason}</Pill></span> : null}
                         <Pill tone={STATUS_TONE[f.status] ?? "neutral"}>{ra.FINDING_STATUS_LABELS[f.status] ?? f.status}</Pill>
                         {carried.has(f.id) ? <span data-testid={`carried-${f.id}`}><Pill tone="info">{carried.get(f.id)!.label}</Pill></span> : null}
                         <Pill>{f.basis} · {f.confidence}</Pill>

@@ -117,6 +117,7 @@ test("rescan a changed repository: carried reviews, diff by significance, stale 
   const gate = card(page, "approval-gate:approveRefund");
   await expect(gate).toContainText("Stale — not seen in scan #");
   await expect(gate).toContainText("Confirmed");
+  await expect(card(page, "action:payment")).toContainText("Stale — changed in scan #");
 
   // The system page proposes the reassessment and the screening is flagged; the record itself is untouched.
   await page.goto(`/compliance/systems/${systemId}?tab=classification`);

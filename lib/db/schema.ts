@@ -867,7 +867,7 @@ export const repoFindings = sqliteTable(
     basis: text("basis").notNull(),
     /**
      * observed | inferred (unreviewed, as the detector reported it) | confirmed | rejected | needs_clarification.
-     * "stale" is never stored: it is computed on read (a later completed scan no longer sees the finding; M11.2).
+     * "stale" is never stored: it is computed on read (the latest completed scan no longer sees the finding, or sees it changed; M11.2).
      */
     status: text("status").notNull(),
     reviewNote: text("review_note").notNull().default(""),

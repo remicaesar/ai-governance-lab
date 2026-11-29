@@ -3,7 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
+import * as schema from "@/lib/db/schema";
 import { listAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { systemProposals } from "@/lib/services/obligation-catalogue";
@@ -83,7 +85,7 @@ async function confirmedFromFirstScan(db: DB) {
 }
 
 describe("rescan and diff across commits (M11.2)", () => {
-  it("classifies the differences, carries reviews to unchanged findings only, marks vanished findings stale and leaves the inventory untouched", async () => {
+  it("classifies the differences, carries reviews to unchanged findings only, marks vanished and changed findings stale and leaves the inventory untouched", async () => {
     const db = memoryDb();
     const { conn, scan1, systemId } = await confirmedFromFirstScan(db);
     const systemBefore = c.getSystem(db, systemId);
@@ -125,9 +127,9 @@ describe("rescan and diff across commits (M11.2)", () => {
     // Stale in the old scan's view, computed: the stored review is not overwritten.
     const stale = ra.staleFindings(db, scan1.id);
     const gate1 = findingBy(db, scan1.id, "approval-gate:approveRefund");
-    expect(stale.get(gate1.id)).toEqual({ laterScanId: scan2.id });
+    expect(stale.get(gate1.id)).toEqual({ laterScanId: scan2.id, reason: `not seen in scan #${scan2.id}` });
     expect(stale.has(anthropic1.id)).toBe(false);
-    expect(stale.has(findingBy(db, scan1.id, "action:payment").id)).toBe(false); // moved, still there
+    expect(stale.get(findingBy(db, scan1.id, "action:payment").id)).toEqual({ laterScanId: scan2.id, reason: `changed in scan #${scan2.id}` }); // moved line
     expect(ra.staleFindings(db, scan2.id).size).toBe(0);
     expect(ra.listFindings(db, scan1.id)).toEqual(scan1Before);
 
@@ -172,6 +174,43 @@ describe("rescan and diff across commits (M11.2)", () => {
     c.saveClassification(db, systemId, cls.answers, "Re-screened after reviewing scan changes.");
     expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: false });
     expect(systemProposals(db, systemId).rescreen).toEqual([]);
+  });
+
+  it("does not reopen a considered reassessment when a later scan finds no further significant change", async () => {
+    const db = memoryDb();
+    const { conn, systemId } = await confirmedFromFirstScan(db);
+    secondCommit();
+    await ra.runScan(db, conn.id);
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: true });
+    const cls = c.latestClassification(db, systemId)!;
+    c.saveClassification(db, systemId, cls.answers, "Re-screened after reviewing scan changes.");
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: false });
+
+    const scan3 = await ra.runScan(db, conn.id); // identical code
+    expect(scan3.status).toBe("completed");
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: false, head: { id: scan3.id } });
+    expect(ra.repoRescreenReasons(db, systemId)).toEqual([]);
+    expect(systemProposals(db, systemId).rescreen).toEqual([]);
+
+    // A further significant change after the re-screen reopens it.
+    fs.writeFileSync(path.join(root, "src", "extra.ts"), 'import { GoogleGenerativeAI } from "@google/generative-ai";\nexport const g = new GoogleGenerativeAI("k");\n');
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "v3");
+    await ra.runScan(db, conn.id);
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: true });
+    expect(ra.repoRescreenReasons(db, systemId)).toHaveLength(1);
+  });
+
+  it("gives no repository re-screen reason for a system without a screening", async () => {
+    const db = memoryDb();
+    const { conn, systemId } = await confirmedFromFirstScan(db);
+    secondCommit();
+    await ra.runScan(db, conn.id);
+    expect(ra.repoRescreenReasons(db, systemId)).toHaveLength(1);
+    db.delete(schema.classifications).where(eq(schema.classifications.systemId, systemId)).run();
+    expect(c.latestClassification(db, systemId)).toBeNull();
+    expect(ra.reassessmentForSystem(db, systemId)).toMatchObject({ open: false, screenedOn: null });
+    expect(ra.repoRescreenReasons(db, systemId)).toEqual([]);
   });
 
   it("adds 'Changes since previous scan' to the repository governance assessment", async () => {

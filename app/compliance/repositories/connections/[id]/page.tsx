@@ -58,7 +58,7 @@ export default async function ConnectionPage({ params, searchParams }: { params:
 
       <Section title={`Scan history (${scans.length})`}>
         <p className="mb-2 text-sm text-muted">
-          A rescan reads the repository again and compares it with the previous completed scan. A review is carried forward only to an unchanged finding (labelled with the scan it came from); added and changed findings start unreviewed. Findings a later scan no longer sees are shown as stale in the earlier scan; nothing confirmed is overwritten.
+          A rescan reads the repository again and compares it with the previous completed scan. A review is carried forward only to an unchanged finding (labelled with the scan it came from); added and changed findings start unreviewed. Findings a later scan no longer sees, or sees changed, are shown as stale in the earlier scan; nothing confirmed is overwritten.
         </p>
         {scans.length ? (
           <table className="table" data-testid="scan-history">

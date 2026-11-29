@@ -59,7 +59,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   const statusText = (f: FindingRow) => {
     const st = stale.get(f.id);
     const label = FINDING_STATUS_LABELS[f.status] ?? f.status;
-    return st ? `Stale — not seen in scan #${st.laterScanId} (review: ${label.toLowerCase()})` : label;
+    return st ? `Stale — ${st.reason} (review: ${label.toLowerCase()})` : label;
   };
 
   h2("Scope and limitations");
@@ -140,7 +140,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
     });
     B.push({
       t: "p",
-      text: "Findings are matched by detector, subject and file, not by line, so a moved line is a change, not a new finding. A review is carried forward only to an unchanged finding; an added or changed finding starts unreviewed. A finding a later scan no longer sees is shown as stale; its review and the inventory record confirmed from it are not changed. Significance comes from a fixed table (docs/REPO_ASSESSMENT.md).",
+      text: "Findings are matched by detector, subject and file, not by line, so a moved line is a change, not a new finding. A review is carried forward only to an unchanged finding; an added or changed finding starts unreviewed. A finding a later scan no longer sees, or sees changed, is shown as stale; its review and the inventory record confirmed from it are not changed. Significance comes from a fixed table (docs/REPO_ASSESSMENT.md).",
     });
     const r = head.id > scan.id ? reassessmentForSystem(db, systemId) : null;
     if (r)
@@ -148,7 +148,9 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
         t: "p",
         text: r.open
           ? `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) since scan #${r.base.id}, which this record was confirmed from. Review the changes, update the inventory record if they affect it and re-run the screening; nothing has been changed automatically.`
-          : `Reassessment proposed and considered: the screening was re-run on ${r.screenedOn?.slice(0, 10)} after scan #${r.head.id}. The inventory record was not changed automatically.`,
+          : r.screenedOn
+            ? `Reassessment proposed and considered: the screening was re-run on ${r.screenedOn.slice(0, 10)}, after these changes were found, and no later scan up to scan #${r.head.id} found further high- or medium-significance changes. The inventory record was not changed automatically.`
+            : `Reassessment proposed: scan #${r.head.id} found ${r.changes.length} high- or medium-significance change(s) since scan #${r.base.id}, which this record was confirmed from. No screening is recorded for this system; run the screening. Nothing has been changed automatically.`,
       });
     const changed = diff.entries.filter((e) => e.kind !== "unchanged");
     const where = (f: FindingRow | null) => (f ? loc(f) : "—");

@@ -40,7 +40,7 @@ function EntryCard({ e, href }: { e: ScanDiff["entries"][number]; href: (h: stri
       {e.before && ["confirmed", "rejected", "needs_clarification"].includes(e.before.status) ? (
         <div className="mt-1 text-xs text-muted">
           Earlier review: {FINDING_STATUS_LABELS[e.before.status].toLowerCase()}
-          {e.kind === "removed" ? " — the finding is now stale; the review and any inventory record are unchanged." : e.kind === "changed" ? " — not carried forward because the finding changed; review it again." : ""}
+          {e.kind === "removed" ? " — the finding is now stale; the review and any inventory record are unchanged." : e.kind === "changed" ? " — not carried forward because the finding changed, and the earlier one is now stale; review it again." : ""}
         </div>
       ) : null}
     </div>
@@ -83,11 +83,15 @@ export function ScanDiffView({ diff, href }: { diff: ScanDiff; href: (h: string)
 export function ReassessmentPanel({ r, href, readOnly }: { r: Reassessment; href: (h: string) => string; readOnly: boolean }) {
   return (
     <div className={`${r.open ? "notice-warn" : "notice"} mb-4 text-sm`} role={r.open ? "alert" : undefined} data-testid="reassessment-panel" data-open={r.open ? "yes" : "no"}>
-      <div className="font-semibold">{r.open ? "Reassessment proposed" : "Reassessment proposed — considered"}</div>
+      <div className="font-semibold">{r.open || !r.screenedOn ? "Reassessment proposed" : "Reassessment proposed — considered"}</div>
       <p className="mt-1">
         Scan #{r.head.id} of {r.connection.label} ({commitText(r.head)}) found {r.changes.length} governance-significant change(s) since scan #{r.base.id} ({commitText(r.base)}), which{" "}
         <Link className="link" href={href(`/compliance/systems/${r.systemId}`)}>{r.systemName}</Link> was confirmed from. This is a proposal only: the inventory record, its field origins and its screening have not been changed.
-        {r.open ? " Review the changes, update the record if they affect it, and re-run the screening." : ` The screening was re-run on ${r.screenedOn?.slice(0, 10)}, after that scan.`}
+        {r.open
+          ? " Review the changes, update the record if they affect it, and re-run the screening."
+          : r.screenedOn
+            ? ` The screening was re-run on ${r.screenedOn.slice(0, 10)}, after these changes were found; no later scan has found further high- or medium-significance changes.`
+            : " No screening is recorded for this system; run the screening."}
       </p>
       <ul className="mt-2 list-disc pl-5">
         {r.changes.map((e, i) => {
