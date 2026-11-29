@@ -122,7 +122,7 @@ A rescan creates a new scan of the same connection (nothing earlier is changed) 
 
 **Carried reviews.** A reviewed finding's decision (confirmed, rejected, needs clarification — with its note, reviewer and time) is copied to the matching **unchanged** finding in the new scan, which records the earlier finding (`repo_findings.carried_from_finding_id`, migration `0012`) and is labelled *carried from scan #N*. A review is never carried across a changed finding: a moved line or edited evidence is re-reviewed. Added and changed findings start unreviewed. The scan's notes record the counts and how many reviews were carried.
 
-**Stale.** A finding the latest completed scan no longer sees is shown as *Stale — not seen in scan #N* in its scan's page and in the report's findings table. Its stored status and review stay as they were, and so does every inventory record confirmed from it.
+**Stale.** A finding the latest completed scan no longer sees is shown as *Stale — not seen in scan #N*, and one it sees changed as *Stale — changed in scan #N*, in its scan's page (and its stale count) and in the report's findings table. Its stored status and review stay as they were, and so does every inventory record confirmed from it.
 
 **Governance significance.** Every difference gets a level from a fixed table (`SIGNIFICANCE_RULES`), checked in order; the first rule that applies sets the level, anything else is low. *New* means the subject appears nowhere in the older scan; *removed* means it appears nowhere in the newer one — so an import that merely moves to another file is low.
 
