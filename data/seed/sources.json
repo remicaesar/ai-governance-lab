@@ -55,7 +55,7 @@
       "provisions": ["Art. 1(5) (new Art. 4 AI Act)", "Art. 1(6) (new Art. 4a)", "Art. 1(7) (Art. 5(1)(ba)-(bb))", "Art. 1(13) (Art. 27(4)-(5))", "Art. 1(39) (Art. 111)", "Art. 1(40) (Art. 113)", "Art. 4"],
       "notes": "Adopted 8 July 2026; published OJ L 2026/1744 of 24.7.2026; enters into force on the third day following publication (Art. 4). The Commission's news item of 27 July 2026 confirms entry into force on that date.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force). Re-checked on 2026-11-24 by Claude (agent, aigl-r1-20261124), counsel to re-check, against the OJ text from the Publications Office: Art. 1(7)(a) inserting AI Act Art. 5(1), first subparagraph, points (ba) (non-consensual intimate imagery of an identifiable person) and (bb) (material within Art. 2(c) and (e) of Directive 2011/93/EU), and Art. 5(1a)-(1b); Art. 1(39)(b) adding Art. 111(4) ('… placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026'); Art. 1(40)(a) replacing Art. 113, third paragraph, point (a) ('… Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026'). Cellar lists no act amending Regulation (EU) 2026/1744 (queried 2026-11-24); its only corrigendum, R(01) (2026-09-29), exists in German only and does not change the English text.",
+      "verificationNotes": "Checked against the OJ text (CELEX 32026R1744) fetched 2026-11-01: title, date of adoption (8 July 2026) and OJ date (24.7.2026); Art. 1(5) replacing AI Act Art. 4 (AI literacy: 'take measures to support the development of AI literacy'; no guarantee of a specific level); Art. 1(6) inserting Art. 4a (special-category data for bias detection); Art. 1(7) inserting Art. 5(1)(ba)-(bb) (non-consensual intimate imagery / CSAM generation); Art. 1(13) amending Art. 27(4)-(5); Art. 1(39) amending Art. 111; Art. 1(40) amending Art. 113 (Annex III high-risk Chapter III Sections 1-3 apply from 2 December 2027; Annex I from 2 August 2028; new Art. 5 points from 2 December 2026); Art. 4 (entry into force). Re-checked on 2026-11-24 by Claude (agent, aigl-r1-20261124), counsel to re-check, against the OJ text from the Publications Office: Art. 1(7)(a) inserting AI Act Art. 5(1), first subparagraph, points (ba) (non-consensual intimate imagery of an identifiable person) and (bb) (material within Art. 2(c) and (e) of Directive 2011/93/EU), and Art. 5(1a)-(1b); Art. 1(39)(b) adding Art. 111(4) ('… placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026'); Art. 1(40)(a) replacing Art. 113, third paragraph, point (a) ('… Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026'). Cellar lists no act amending Regulation (EU) 2026/1744 (queried 2026-11-24); its only corrigendum, R(01) (2026-09-29), exists in German only and does not change the English text. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, against the OJ text from the Publications Office fetched that day: the wording of Art. 111(4) (Art. 50(2) 'by 2 December 2026') and of Art. 113, third paragraph, point (a) (Art. 5(1)(ba)-(bb) and (1a)-(1b) 'shall apply from 2 December 2026') is unchanged. Cellar (queried 2026-11-30) lists no act amending, and no corrigendum to, Regulation (EU) 2026/1744 or Regulation (EU) 2024/1689 dated after 2026-11-24; the latest consolidated AI Act version is still 02024R1689-20260727.",
       "verifiedProvisions": [
         "Art. 1(5)",
         "Art. 1(6)",
@@ -67,7 +67,7 @@
       ],
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "celex", "target": "32026R1744", "licence": "open"},
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "eu-ai-act-consolidated",
@@ -165,7 +165,7 @@
       "provisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
       "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market or put into service before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). Art. 2(1) was corrected in all language versions by the corrigendum in OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01); ELI http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj): 'after 9 December 2026' now reads 'after 8 December 2026'. The original OJ text, which the refresh fetches, still shows the uncorrected wording. Later corrigenda R(02) (Dutch only) and R(03) (Swedish only) do not change the English text. National transposing measures are not tracked here.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression.",
+      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, against the OJ text from the Publications Office fetched that day: Art. 21 (repeal 'with effect from 9 December 2026') and Art. 22(1) ('by 9 December 2026') are unchanged; Cellar (queried 2026-11-30) lists no corrigendum after R(03) and no amending act.",
       "verifiedProvisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
       "verification": {
         "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
@@ -174,7 +174,7 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "celex", "target": "32024L2853", "licence": "open"},
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "eu-cra-2024-2847",
@@ -255,9 +255,10 @@
       "provisions": [],
       "notes": "Official Commission summary and index of AI Act resources. Its timeline statements are secondary to the legal text.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Fetched 2026-11-01. Confirmed statements: AI Act entered into force on 1 August 2024; prohibited practices and AI literacy applied from 2 February 2025; GPAI obligations from 2 August 2025; Annex III high-risk rules from 2 December 2027 and Annex I from 2 August 2028 following the AI Omnibus; the page lists nine prohibited practices, the ninth (non-consensual intimate content / CSAM generation) taking effect in December 2026.",
+      "verificationNotes": "Fetched 2026-11-01. Confirmed statements: AI Act entered into force on 1 August 2024; prohibited practices and AI literacy applied from 2 February 2025; GPAI obligations from 2 August 2025; Annex III high-risk rules from 2 December 2027 and Annex I from 2 August 2028 following the AI Omnibus; the page lists nine prohibited practices, the ninth (non-consensual intimate content / CSAM generation) taking effect in December 2026. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, after the weekly refresh reported a changed page (page 'Last update 27 November 2026'; no earlier copy was kept, so the change itself was not traced): each statement above still appears ('Prohibition 9 ... is applicable from 02 December 2026'; Annex III rules from 2 December 2027; Annex I from 2 August 2028). The page now also links Commission Implementing Decision (EU) 2026/2274 (first harmonised standard, EN 18286:2026) and the Article 50 transparency guidelines of 20 July 2026, added as eu-impl-decision-2026-2274 and ec-guidelines-transparency-art50 (both UNVERIFIED).",
       "reviewIntervalMonths": 3,
-      "fetch": {"recipe": "html", "licence": "open"}
+      "fetch": {"recipe": "html", "licence": "open"},
+      "rev": 2
     },
     {
       "id": "ec-ai-omnibus-news-2026",
@@ -331,9 +332,10 @@
       "provisions": ["AI Act Art. 56"],
       "notes": "",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Fetched 2026-11-01: page states the code was published on 10 July 2025 and that the Commission and AI Board confirmed it as an adequate voluntary tool.",
+      "verificationNotes": "Fetched 2026-11-01: page states the code was published on 10 July 2025 and that the Commission and AI Board confirmed it as an adequate voluntary tool. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, after the weekly refresh reported a changed page (page 'Last update 25 November 2026'; no earlier copy was kept, so the change itself was not traced): both statements still appear ('The code was published on July 10, 2025'; the Commission and the AI Board 'have confirmed that the code is an adequate voluntary tool'). The page also describes a Signatory Taskforce chaired by the AI Office; the signatory list was not compared.",
       "reviewIntervalMonths": 6,
-      "fetch": {"recipe": "html", "licence": "open"}
+      "fetch": {"recipe": "html", "licence": "open"},
+      "rev": 2
     },
     {
       "id": "ec-guidelines-gpai-scope",
@@ -403,6 +405,41 @@
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "html", "licence": "open"},
       "rev": 1
+    },
+    {
+      "id": "eu-impl-decision-2026-2274",
+      "title": "Commission Implementing Decision (EU) 2026/2274 of 12 October 2026 on the harmonised standards for high-risk AI systems drafted in support of Regulation (EU) 2024/1689 (EN 18286:2026, quality management system)",
+      "authority": "European Commission",
+      "jurisdiction": "EU",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "In force from its publication on 14 October 2026 (Art. 2)",
+      "publicationDate": "2026-10-14",
+      "effectiveDate": "2026-10-14",
+      "url": "https://eur-lex.europa.eu/eli/dec_impl/2026/2274/oj/eng",
+      "subjects": ["eu-ai-act", "harmonised-standards", "quality-management", "high-risk"],
+      "provisions": ["Art. 1", "Art. 2", "Annex"],
+      "notes": "Publishes the reference of EN 18286:2026 'Artificial intelligence – Quality management system for EU AI Act regulatory purposes' (CEN and Cenelec), the first harmonised standard under AI Act Art. 40. Under recital (6) a presumption of conformity runs from the date the reference is published. The Commission's library item (dated 19 October 2026; last update 21 October 2026) maps the standard to AI Act Art. 17. The standard itself is a paid CEN-CENELEC document and is not reproduced here. Found on the Commission AI Act policy page by the 2026-11-30 weekly refresh; the eu-cellar discovery adapter's look-back window started after 14 October 2026.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Proposed for the captain's verification. Read on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, in the OJ text (CELEX 32026D2274, English expression) from the Publications Office: title; date 12 October 2026; OJ L, 2026/2274, 14.10.2026; recitals (3)-(6); Art. 1 (publication of the reference listed in the Annex); Art. 2 (entry into force on the day of publication); Annex entry 1 'EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes'. Not marked VERIFIED: agent proposals wait for a human check.",
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "celex", "target": "32026D2274", "licence": "open"}
+    },
+    {
+      "id": "ec-guidelines-transparency-art50",
+      "title": "Commission guidelines on the implementation of the transparency obligations applicable to certain AI systems (AI Act Art. 50)",
+      "authority": "European Commission (AI Office)",
+      "jurisdiction": "EU",
+      "sourceType": "regulatory_guidance",
+      "legalStatus": "Non-binding Commission guidelines",
+      "publicationDate": "2026-07-20",
+      "url": "https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems",
+      "subjects": ["eu-ai-act", "transparency", "synthetic-content"],
+      "provisions": ["AI Act Art. 50"],
+      "notes": "Commission library page; the guidelines document (English PDF linked from the page) is the source of any substantive statement. Read with the Code of Practice on Transparency of AI-generated Content (ec-code-of-practice-ai-generated-content). Found on the Commission AI Act policy page by the 2026-11-30 weekly refresh.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Proposed for the captain's verification. Seen on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, on the Commission library page: title; 'Publication 20 July 2026'; statement that the Art. 50 transparency obligations 'apply from 2 August 2026'; 'Last update 5 November 2026'. The guidelines document was not read. Not marked VERIFIED: agent proposals wait for a human check.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "html", "licence": "open"}
     },
     {
       "id": "ec-draft-guidelines-high-risk-classification",
@@ -1279,10 +1316,10 @@
       "provisions": [],
       "notes": "Articles 22A-22D on automated decision-making were inserted by the Data (Use and Access) Act 2025 (secondary sources; not checked).",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Existence confirmed on legislation.gov.uk on 2026-11-17 (contents page); text not reviewed.",
+      "verificationNotes": "Existence confirmed on legislation.gov.uk on 2026-11-17 (contents page); text not reviewed. Weekly refresh of 2026-11-30 (Claude, agent, aigl-r1-20261201; counsel to re-check) reported a changed document: the legislation.gov.uk data.xml carries dc:modified 2026-11-24, and against the copy fetched on 2026-11-24 the only text change is an editorial correction in Art. 4(2) ('m.aking available' now 'making available'); the other differences are reordered amendment annotations. One annotation reads 'Ch. 3 Section 4A substituted for Art. 22 (19.6.2025 for specified purposes, 5.2.2026 in so far as not already in force) by Data (Use and Access) Act 2025 (c. 18), ss. 80(1), 142(1)(2)(h); S.I. 2026/82, reg. 2(j)'. The five unapplied effects (word substitutions in Arts. 57(2), 57(3)-(4), 77 and 80(2) by S.I. 2026/386) were all recorded before 2026-11-24. Text still not reviewed.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "legislation-gov-uk", "target": "eur/2016/679", "licence": "open"},
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "uk-ai-security-institute",
