@@ -665,6 +665,15 @@ export const evidenceItems = sqliteTable(
     /** Who supplied or produced it. */
     provider: text("provider").notNull().default(""),
     description: text("description").notNull().default(""),
+    /**
+     * user (recorded by hand) | repo-scan (M11.3: a confirmed repository
+     * finding a person recorded as evidence; technical presence only, it does
+     * not establish that the control operates effectively).
+     */
+    origin: text("origin").notNull().default("user"),
+    /** M11.3: the scan and finding a repo-scan item was recorded from. Not foreign keys: the scan is history, kept even if the item outlives it. */
+    repoScanId: integer("repo_scan_id"),
+    repoFindingId: integer("repo_finding_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

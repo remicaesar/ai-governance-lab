@@ -19,6 +19,7 @@ import {
 } from "@/app/actions/registers";
 import type * as c from "@/lib/services/compliance";
 import * as ev from "@/lib/services/evidence";
+import { isRepoEvidence } from "@/lib/services/repo-evidence-state";
 import * as ia from "@/lib/services/impact";
 import * as rm from "@/lib/services/remediation";
 
@@ -267,10 +268,13 @@ export function EvidenceRegister({
   files,
   filesDir,
   readOnly,
+  recheck,
 }: {
   ws: string;
   systemId: number;
   items: ev.LinkedEvidence[];
+  /** M11.3: why each repository-scan item needs re-checking (evidenceRecheck); empty or missing when it does not. */
+  recheck: Map<number, string[]>;
   controls: ControlOption[];
   /** The matter's files/ listing; empty in the study workspace. */
   files: ev.MatterFile[];
@@ -286,7 +290,7 @@ export function EvidenceRegister({
       <div>
         <h3 className="h3 mb-2">Evidence items ({items.length})</h3>
         <p className="mb-3 text-sm text-muted">
-          Each item is a file in this matter&apos;s files folder or an external reference, linked to the controls it supports. An implemented or tested control with a linked item no longer raises the &quot;no evidence&quot; finding. The register records where evidence is; it does not open or assess the files.
+          Each item is a file in this matter&apos;s files folder or an external reference, linked to the controls it supports. An implemented or tested control with a linked item no longer raises the &quot;no evidence&quot; finding. The register records where evidence is; it does not open or assess the files. Items recorded from a repository scan are technical presence only: they show the control in the code at a commit, not that it operates effectively or meets a legal requirement, and they are flagged for re-check if their finding is later rejected or a rescan no longer sees it.
         </p>
         {items.length ? (
           <div className="overflow-x-auto">
@@ -299,7 +303,19 @@ export function EvidenceRegister({
                   <tr key={e.id}>
                     <td className="text-xs font-semibold">{ev.evidenceRef(i)}</td>
                     <td className="text-xs">{ev.EVIDENCE_KIND_LABELS[e.kind as ev.EvidenceKind] ?? e.kind}</td>
-                    <td className="text-sm">{e.title}{e.description ? <div className="text-xs text-muted">{e.description}</div> : null}</td>
+                    <td className="text-sm" data-testid={`evidence-title-${e.id}`}>
+                      {e.title}
+                      {isRepoEvidence(e) ? (
+                        <div className="mt-1 flex flex-wrap gap-1" data-testid={`technical-only-${e.id}`}>
+                          <Pill tone="warn">Technical presence only</Pill>
+                          <Pill tone="info">from repository scan #{e.repoScanId} · finding F{e.repoFindingId}</Pill>
+                        </div>
+                      ) : null}
+                      {recheck.get(e.id)?.length ? (
+                        <div className="mt-1 text-xs text-bad" data-testid={`evidence-recheck-${e.id}`}>Re-check: {recheck.get(e.id)!.join("; ")}. The item is kept until you edit or remove it.</div>
+                      ) : null}
+                      {e.description ? <div className="text-xs text-muted">{e.description}</div> : null}
+                    </td>
                     <td className="text-xs break-all">
                       {ev.evidenceLocationText(e)}
                       {e.locationType === "file" && !ev.matterFileExists(filesDir, e.location) ? <div className="text-bad">file not found in the files folder</div> : null}

@@ -18,7 +18,7 @@
  * the confirm form; a scan never changes a finding's review status, and a
  * finding never changes the inventory by itself.
  */
-import { and, desc, eq, gte, isNull, lt, lte } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import path from "node:path";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -31,6 +31,8 @@ import { proposeCandidate, repoScanAnswers, type CandidateProposal, type Reviewe
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
 import { resolveRoot } from "@/lib/repo-scan/walk";
+import * as ev from "@/lib/services/evidence";
+import { FINDING_STATUS_LABELS, REPO_EVIDENCE_ORIGIN, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 
 export type ConnectionRow = typeof s.repoConnections.$inferSelect;
 export type ScanRow = typeof s.repoScans.$inferSelect;
@@ -39,14 +41,7 @@ export type LinkRow = typeof s.repoSystemLinks.$inferSelect;
 
 export const REVIEW_DECISIONS = ["confirmed", "rejected", "needs_clarification"] as const;
 export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
-export const FINDING_STATUS_LABELS: Record<string, string> = {
-  observed: "Observed (unreviewed)",
-  inferred: "Inferred (unreviewed)",
-  confirmed: "Confirmed",
-  rejected: "Rejected",
-  needs_clarification: "Needs clarification",
-  stale: "Stale",
-};
+export { FINDING_STATUS_LABELS, staleFindings, evidenceRecheck, TECHNICAL_ONLY_CAVEAT, isRepoEvidence } from "@/lib/services/repo-evidence-state";
 export const SCAN_STATUS_LABELS: Record<string, string> = { running: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
 
 /** AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside. */
@@ -364,26 +359,6 @@ export function carriedReviews(db: DB, scanId: number): Map<number, { scanId: nu
   return out;
 }
 
-/**
- * The scan's findings that the connection's latest completed scan no longer
- * sees, or sees changed: shown as stale in this scan's view, with the reason
- * ("not seen in scan #N" / "changed in scan #N"). Computed, never stored — the
- * finding keeps its review status, and a record confirmed from it is not
- * changed. Empty when this scan is the latest completed one.
- */
-export function staleFindings(db: DB, scanId: number): Map<number, { laterScanId: number; reason: string }> {
-  const out = new Map<number, { laterScanId: number; reason: string }>();
-  const scan = getScan(db, scanId);
-  if (scan?.status !== "completed") return out;
-  const latest = latestCompletedScan(db, scan.connectionId);
-  if (!latest || latest.id <= scan.id) return out;
-  for (const e of compareScans(db, scan.id, latest.id).entries) {
-    if (e.kind === "removed") out.set(e.before!.id, { laterScanId: latest.id, reason: `not seen in scan #${latest.id}` });
-    else if (e.kind === "changed") out.set(e.before!.id, { laterScanId: latest.id, reason: `changed in scan #${latest.id}` });
-  }
-  return out;
-}
-
 export type Reassessment = {
   systemId: number;
   systemName: string;
@@ -474,4 +449,111 @@ export function repoRescreenReasons(db: DB, systemId: number): string[] {
   return [
     `repository scan #${r.head.id} of "${r.connection.label}"${commit} found ${r.changes.length} governance-significant change(s) ${changesSinceText(r)} (${shown}${more}); review the changes and re-run the screening if they affect it`,
   ];
+}
+
+// ---------------------------------------------------------------- control observations → evidence register (M11.3)
+
+/**
+ * Finding kinds a person may record as technical evidence for a control:
+ * oversight markers (approval gates, kill switches), logging and tracing, and
+ * data-retention or deletion logic.
+ */
+export function isControlObservation(f: Pick<FindingRow, "category" | "subject">): boolean {
+  return f.category === "oversight" || f.category === "logging" || (f.category === "data" && f.subject === "retention");
+}
+
+/** The inventory systems confirmed from any scan of the finding's repository: the systems its evidence may be recorded for. */
+export function systemsForFinding(db: DB, findingId: number): { systemId: number; name: string }[] {
+  const f = getFinding(db, findingId);
+  const scan = f ? getScan(db, f.scanId) : null;
+  if (!scan) return [];
+  const seen = new Map<number, string>();
+  for (const x of systemsForConnection(db, scan.connectionId)) seen.set(x.systemId, x.name);
+  return [...seen].map(([systemId, name]) => ({ systemId, name })).sort((a, b) => a.systemId - b.systemId);
+}
+
+/** "repo:<connection label>@<short sha>:<path>#L<start>-L<end>" ("no-commit" for a file-system scan). */
+export const repoEvidenceLocation = (conn: Pick<ConnectionRow, "label">, scan: Pick<ScanRow, "commitSha">, f: Pick<FindingRow, "filePath" | "lineStart" | "lineEnd">) =>
+  `repo:${conn.label}@${scan.commitSha ? scan.commitSha.slice(0, 12) : "no-commit"}:${f.filePath}#L${f.lineStart}-L${f.lineEnd}`;
+
+/** For each finding of a scan recorded as evidence: the evidence items (with their system) recorded from it. */
+export function evidenceFromScan(db: DB, scanId: number): Map<number, { evidenceId: number; systemId: number }[]> {
+  const ids = listFindings(db, scanId).map((f) => f.id);
+  const out = new Map<number, { evidenceId: number; systemId: number }[]>();
+  if (!ids.length) return out;
+  const rows = db
+    .select({ id: s.evidenceItems.id, systemId: s.evidenceItems.systemId, findingId: s.evidenceItems.repoFindingId })
+    .from(s.evidenceItems)
+    .where(and(eq(s.evidenceItems.origin, REPO_EVIDENCE_ORIGIN), inArray(s.evidenceItems.repoFindingId, ids)))
+    .orderBy(s.evidenceItems.id)
+    .all();
+  for (const r of rows) out.set(r.findingId!, [...(out.get(r.findingId!) ?? []), { evidenceId: r.id, systemId: r.systemId }]);
+  return out;
+}
+
+const recordInput = z.object({
+  systemId: z.number().int().positive(),
+  controlId: z.number().int().positive().nullable().default(null),
+  newControl: z
+    .object({ description: z.string().trim().max(2000).default(""), status: z.enum(["design", "implemented", "tested", "ineffective"]).default("design") })
+    .nullable()
+    .default(null),
+});
+
+/**
+ * Records a confirmed oversight, logging or retention finding as an evidence
+ * item of a system confirmed from the same repository, linked to the control
+ * the person picked — or to a new control created here through addControl
+ * from the description they gave. Never automatic: a person submits the form.
+ * The item is an external reference to the code
+ * (repoEvidenceLocation), states that it is technical presence only, and
+ * keeps its provenance (scan and finding). Nothing else changes: the
+ * finding, the inventory record and the control's status are not touched.
+ */
+export function recordFindingAsEvidence(db: DB, findingId: number, input: z.input<typeof recordInput>): ev.LinkedEvidence {
+  const v = recordInput.parse(input);
+  const f = getFinding(db, findingId);
+  if (!f) throw new Error("Unknown finding.");
+  if (!isControlObservation(f)) throw new Error("Only oversight, logging or retention findings can be recorded as control evidence.");
+  if (f.status !== "confirmed") throw new Error("Confirm the finding before recording it as evidence.");
+  const scan = getScan(db, f.scanId)!;
+  const conn = getConnection(db, scan.connectionId, { includeRemoved: true })!;
+  if (!systemsForFinding(db, f.id).some((x) => x.systemId === v.systemId))
+    throw new Error("That system was not confirmed from this repository: record a finding as evidence only for a system confirmed from one of the repository's scans.");
+  const register = ev.listEvidence(db, v.systemId);
+  const dup = register.findIndex((e) => e.repoFindingId === f.id);
+  if (dup >= 0) throw new Error(`This finding is already recorded as evidence ${ev.evidenceRef(dup)} for this system; edit that item to link further controls.`);
+  const newDescription = v.newControl?.description ?? "";
+  if (!v.controlId && !newDescription) throw new Error("Pick a control or describe a new one: the evidence must be linked to a control.");
+  if (v.controlId && newDescription) throw new Error("Pick an existing control or describe a new one, not both.");
+  if (v.controlId && !c.listControlsInScope(db, v.systemId).some((x) => x.id === v.controlId)) throw new Error("That control does not belong to this system or its organisation, or was deleted.");
+
+  const commit = scan.commitSha ? `commit ${scan.commitSha}${scan.worktreeDirty === "yes" ? " (with uncommitted changes)" : ""}` : "no commit (file-system scan)";
+  const reviewed = `${f.reviewedBy || "the reviewer"}${f.reviewedAt ? ` on ${f.reviewedAt.slice(0, 10)}` : ""}`;
+  const description = [
+    `${TECHNICAL_ONLY_CAVEAT}.`,
+    `Finding F${f.id} (${f.subject}; detector ${f.detectorId} v${f.detectorVersion}; ${f.basis}, ${f.confidence} confidence) in scan #${scan.id} of "${conn.label}" at ${commit}, confirmed by ${reviewed}.`,
+    f.basis === "inferred" ? "The finding rests on a name or pattern, not on proof that the control is enforced." : "",
+    f.evidence ? `Redacted snippet: ${f.evidence}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return inTransaction(db, (tx) => {
+    const controlId = v.controlId ?? c.addControl(tx, v.systemId, { description: newDescription, status: v.newControl!.status }).id;
+    return ev.addEvidence(
+      tx,
+      v.systemId,
+      {
+        kind: "source_code",
+        title: `Technical observation: ${f.subject} (${f.filePath}:${f.lineStart})`,
+        externalRef: repoEvidenceLocation(conn, scan, f),
+        evidenceDate: (scan.finishedAt ?? scan.startedAt).slice(0, 10),
+        provider: `Repository scan #${scan.id} (${scan.scannerVersion})`,
+        description,
+        controlIds: [controlId],
+      },
+      { filesDir: null, provenance: { origin: REPO_EVIDENCE_ORIGIN, repoScanId: scan.id, repoFindingId: f.id } },
+    );
+  });
 }

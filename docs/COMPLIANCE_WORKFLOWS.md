@@ -19,7 +19,7 @@ The Compliance Lab works in the study workspace (fictional organisations, teachi
 
 13. **Matter progress** — Client matters → *Progress by system* (`/matters/<slug>`): per system, how many inventory fields are recorded, whether the screening is current, the impact assessment's state, open, accepted and rejected proposals, the system's own and organisation-level obligations, controls, open questions (on obligations and outstanding in the screening) and substantive gaps. Counts of what is recorded; it judges nothing else.
 
-## Repository assessment journey (M11.1, rescans M11.2)
+## Repository assessment journey (M11.1, rescans M11.2, control evidence M11.3)
 
 An alternative way into step 2, for systems that live in a code repository (full description in `docs/REPO_ASSESSMENT.md`):
 
@@ -31,6 +31,7 @@ An alternative way into step 2, for systems that live in a code repository (full
 6. Continue with steps 4–13 as for any system, and issue the **Repository governance assessment** from *Reports* (scope and limits of the scan, findings and their review, field origins, missing facts, screening, proposed obligations, gap snapshot, review history).
 7. **Rescan** when the code changes (*Rescan* on the repository's page). The new scan is compared with the previous one: reviews carry forward only to unchanged findings (labelled *carried from scan #N*); added and changed findings — a moved line included — need a review; findings that vanished or changed show as stale in the earlier scan. *Compare with previous* groups the differences by governance significance (high: a new provider, tool or agent, payment action or personal-data category, or a removed approval gate or oversight marker; medium: a changed model id, a new MCP server, deployment or logging changes).
 8. When a high or medium change touches a system confirmed from the repository, its page shows **Reassessment proposed** and its screening is flagged for re-screening. Nothing in the inventory record changes by itself: review the changes, update the record if they affect it and re-run the screening; the report gains a *Changes since previous scan* section.
+9. **Record control evidence** from the code: under a confirmed oversight, logging or retention finding, *Record as evidence for a control…* creates an evidence item on the system (a `repo:<label>@<sha>:<path>#L<start>-L<end>` reference) linked to the control you pick or describe. It is labelled *technical presence only*: it shows the control in source at that commit, not that it operates effectively or is legally sufficient, and the gap analysis says so. If you later reject the finding, or a rescan no longer sees it, the item is flagged for re-check in the evidence register and the gap analysis; it is never deleted for you.
 
 ## Key dates and deadlines
 
