@@ -17,7 +17,14 @@ import { snippet } from "./redact";
 import { DEFAULT_LIMITS, SCANNER_VERSION, rawFindingSchema, scanResultSchema, type Detector, type RawFinding, type ScanLimits, type ScanResult, type SkippedFile } from "./types";
 import { checkPath, isExcludedPath, isSecretFile, resolveRoot, walkFs } from "./walk";
 
-export type ScanOptions = { limits?: Partial<ScanLimits>; signal?: AbortSignal; allowedRoots?: string[]; detectors?: Detector[] };
+export type ScanOptions = {
+  limits?: Partial<ScanLimits>;
+  signal?: AbortSignal;
+  allowedRoots?: string[];
+  detectors?: Detector[];
+  /** Root-relative files to scan instead of listing the root (the base commit's extracted files); checked and capped like git-listed files. */
+  files?: string[];
+};
 
 /** How many skipped paths a result lists (the count is always complete). */
 export const SKIPPED_LISTED = 200;
@@ -105,7 +112,8 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
 
   try {
     let candidates: string[] = [];
-    if (!cancelled() && !timeUp()) {
+    if (opts.files) candidates = [...opts.files].sort();
+    else if (!cancelled() && !timeUp()) {
       const git = await readGitInfo(root, gitAbort.signal).catch(() => null);
       if (git && git.files) {
         mode = "git";

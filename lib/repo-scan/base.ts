@@ -6,9 +6,10 @@
  * are read with `git cat-file --batch` (never --filters or --textconv), so no
  * smudge, process or textconv driver, hook or other program the repository's
  * configuration names can run: git only reads objects. The blobs are written
- * under a new temporary directory, which the scanner then walks like any
- * directory, and which is deleted afterwards. The repository itself is not
- * changed (no worktree record, no index, no HEAD).
+ * under a new temporary directory, whose written files the scanner then
+ * reads as it reads git-listed files (no git runs there), and which is
+ * deleted afterwards. The repository itself is not changed (no worktree
+ * record, no index, no HEAD).
  *
  * The same hardening as the scanner's git (./git.ts) applies to every call:
  * execFile with no shell, the git binary from an absolute PATH entry,
@@ -21,13 +22,14 @@
  * Paths from the tree are untrusted: absolute paths, `.`/`..` or empty
  * segments, `.git` segments and control characters are refused; symlinks
  * (120000) and gitlinks (160000) are skipped; excluded directories and secret
- * files are never read or written. The scanner's file-count, per-file and
- * total-bytes caps apply while extracting.
+ * files are never read or written. The per-file and total-bytes caps apply
+ * while extracting; the file-count cap is applied by the scan of the
+ * written files, counting text files exactly as for the head.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { execGit, execGitBytes, hasGitDir } from "./git";
+import { execGit, execGitBytes } from "./git";
 import { SKIPPED_LISTED, scanRepository, type ScanOptions } from "./scan";
 import { DEFAULT_LIMITS, type ScanLimits, type ScanResult, type SkippedFile } from "./types";
 import { isExcludedPath, isSecretFile, within } from "./walk";
@@ -98,7 +100,7 @@ function parseBatch(buf: Buffer): Map<string, Buffer> {
  * read from git's object store into a temporary directory that is deleted
  * afterwards. The result records `sha` as its commit.
  */
-export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanOptions, "allowedRoots"> = {}): Promise<ScanResult> {
+export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanOptions, "allowedRoots" | "files"> = {}): Promise<ScanResult> {
   if (!SHA_PATTERN.test(sha)) throw new BaseCheckoutError("Internal error: the base must be a full commit SHA.");
   const limits: ScanLimits = { ...DEFAULT_LIMITS, ...opts.limits };
   const entries = await execGit(root, BASE_GIT_COMMANDS.tree(sha), opts.signal, READ_TIMEOUT_MS).then(parseTree, () => null);
@@ -116,10 +118,7 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
     else if (e.mode === "120000") skipped.push({ path: e.path, reason: "symlink" });
     else if ((e.mode !== "100644" && e.mode !== "100755") || e.size < 0) skipped.push({ path: e.path, reason: "not_regular_file" });
     else if (e.size > limits.maxFileBytes) skipped.push({ path: e.path, reason: "too_large" });
-    else if (wanted.length >= limits.maxFiles) {
-      limitsHit.push(`file-count cap (${limits.maxFiles}) reached; ${entries.length - i} base file(s) not read`);
-      break;
-    } else if (totalBytes + e.size > limits.maxTotalBytes) {
+    else if (totalBytes + e.size > limits.maxTotalBytes) {
       limitsHit.push(`total-bytes cap (${limits.maxTotalBytes} bytes) reached; ${entries.length - i} base file(s) not read`);
       break;
     } else {
@@ -130,6 +129,7 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
 
   const parent = await fs.mkdtemp(path.join(os.tmpdir(), "aigl-repo-check-base-"));
   const dir = path.join(parent, "base");
+  const written: string[] = [];
   try {
     await fs.mkdir(dir);
     if (wanted.length) {
@@ -151,14 +151,13 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
         try {
           await fs.mkdir(path.dirname(abs), { recursive: true });
           await fs.writeFile(abs, blob, { flag: "wx", mode: 0o600 });
+          written.push(e.path);
         } catch {
           skipped.push({ path: e.path, reason: "unreadable" });
         }
       }
     }
-    if (await hasGitDir(dir)) throw new BaseCheckoutError("The base commit contains a path the file system treats as .git; it was not scanned.");
-
-    const scanned = await scanRepository(dir, opts);
+    const scanned = await scanRepository(dir, { ...opts, files: written });
     return {
       ...scanned,
       root,
@@ -169,7 +168,6 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
       filesSkipped: scanned.filesSkipped + skipped.length,
       skipped: [...skipped, ...scanned.skipped].slice(0, SKIPPED_LISTED),
       limitsHit: [...limitsHit, ...scanned.limitsHit],
-      notes: [],
     };
   } finally {
     await fs.rm(parent, { recursive: true, force: true });

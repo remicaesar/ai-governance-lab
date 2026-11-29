@@ -21,7 +21,7 @@ import { resolveRoot } from "./walk";
 export const FAIL_ON = ["high", "medium", "low"] as const;
 export type FailOn = (typeof FAIL_ON)[number];
 
-export type RepoCheckOptions = { path: string; base?: string; failOn?: FailOn; scan?: Omit<ScanOptions, "allowedRoots"> };
+export type RepoCheckOptions = { path: string; base?: string; failOn?: FailOn; scan?: Omit<ScanOptions, "allowedRoots" | "files"> };
 
 export type RepoCheckResult = {
   head: ScanResult;

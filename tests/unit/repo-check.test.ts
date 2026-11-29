@@ -204,6 +204,22 @@ describe("repo:check outputs", () => {
   });
 });
 
+describe("base and head caps", () => {
+  it("counts only text files toward the file cap on both sides, so identical commits with binaries show no difference", async () => {
+    const { runRepoCheck } = await import("@/lib/repo-scan/check");
+    commit(() => {
+      fs.mkdirSync(path.join(root, "aaa-assets"));
+      for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(root, "aaa-assets", `${i}.bin`), Buffer.from([0, 1, 2, i]));
+    });
+    const textFiles = (await runRepoCheck({ path: root })).head.filesScanned;
+    const r = await runRepoCheck({ path: root, base: "HEAD", scan: { limits: { maxFiles: textFiles } } });
+    expect(r.head.filesScanned).toBe(textFiles);
+    expect(r.base!.filesScanned).toBe(textFiles);
+    expect(r.counts).toMatchObject({ added: 0, removed: 0, changed: 0 });
+    expect(r.exitCode).toBe(0);
+  });
+});
+
 describe("resolveBaseCommit", () => {
   afterEach(() => vi.restoreAllMocks());
 
