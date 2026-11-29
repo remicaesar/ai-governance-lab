@@ -114,8 +114,8 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
 
 // ---------------------------------------------------------------- change log annex
 
-/** The Change log annex: every audited change, oldest first, printed in full. */
-export function changeLogBlocks(rows: AuditRow[]): Block[] {
+/** The Change log annex: every audited change, oldest first, printed in full. `code` renders the Record and What changed columns as inert code (for records holding repository text). */
+export function changeLogBlocks(rows: AuditRow[], opts: { code?: boolean } = {}): Block[] {
   const B: Block[] = [
     {
       t: "p",
@@ -127,6 +127,7 @@ export function changeLogBlocks(rows: AuditRow[]): Block[] {
     B.push({
       t: "table",
       head: ["When (UTC)", "By", "Record", "Action", "What changed"],
+      ...(opts.code ? { code: [2, 4] } : {}),
       rows: rows.map((r) => [r.at.slice(0, 19).replace("T", " "), r.actor, auditRecordLabel(r), r.action, auditDetails(r)]),
     });
   return B;

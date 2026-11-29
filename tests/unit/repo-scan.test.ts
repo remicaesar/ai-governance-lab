@@ -1,11 +1,18 @@
 import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { SNIPPET_MAX, redact, snippet } from "@/lib/repo-scan/redact";
 import { scanRepository } from "@/lib/repo-scan/scan";
 import { resolveRoot, isSecretFile, isExcludedPath } from "@/lib/repo-scan/walk";
 import { scanResultSchema } from "@/lib/repo-scan/types";
-import { fakeSecrets } from "./repo-scan-fixtures";
+import { fakeSecrets, gitCommitAll } from "./repo-scan-fixtures";
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const a = await importOriginal<typeof import("node:child_process")>();
+  return { ...a, execFile: vi.fn(a.execFile), spawn: vi.fn(a.spawn), exec: vi.fn(a.exec), fork: vi.fn(a.fork), execSync: vi.fn(a.execSync), execFileSync: vi.fn(a.execFileSync), spawnSync: vi.fn(a.spawnSync) };
+});
 
 export const ACME = path.join(process.cwd(), "tests", "fixtures", "repos", "acme-support-agent");
 
@@ -113,16 +120,52 @@ describe("hardening (security review)", () => {
 });
 
 describe("scanner boundary (docs/ARCHITECTURE.md)", () => {
-  const dir = path.join(process.cwd(), "lib", "repo-scan");
-  const files = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]));
+  afterEach(() => vi.restoreAllMocks());
 
-  it("imports no database, Next.js, service or network module, and makes no request", () => {
-    for (const f of files(dir)) {
-      const src = fs.readFileSync(f, "utf8");
-      const rel = path.relative(process.cwd(), f);
-      expect(src, rel).not.toMatch(/from\s+["'](?:@\/lib\/db|@\/lib\/services|next\/|next["']|node:https?|node:net|node:dgram|node:tls|undici)/);
-      expect(src, rel).not.toMatch(/\bfetch\s*\(/);
-      if (!rel.endsWith("git.ts")) expect(src, rel).not.toMatch(/child_process/);
+  /** Runs `scan` with every outbound socket and fetch refused, and reports the processes it started. */
+  async function watched<T>(scan: () => Promise<T>) {
+    const cp = await import("node:child_process");
+    for (const m of [cp.execFile, cp.spawn, cp.exec, cp.fork, cp.execSync, cp.execFileSync, cp.spawnSync] as unknown as Mock[]) m.mockClear();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network refused in test"));
+    const connectSpy = vi.spyOn(net.Socket.prototype, "connect").mockImplementation(() => {
+      throw new Error("network refused in test");
+    });
+    const result = await scan();
+    const others = [cp.spawn, cp.exec, cp.fork, cp.execSync, cp.execFileSync, cp.spawnSync].flatMap((m) => (m as unknown as Mock).mock.calls);
+    return { result, execFileCalls: (cp.execFile as unknown as Mock).mock.calls, others, fetchCalls: fetchSpy.mock.calls, connectCalls: connectSpy.mock.calls };
+  }
+
+  it("starts no process and opens no connection in file-system mode", async () => {
+    const w = await watched(() => scanRepository(ACME));
+    expect(w.result.mode).toBe("fs");
+    expect(w.result.findings.length).toBeGreaterThan(0);
+    expect(w.execFileCalls).toEqual([]);
+    expect(w.others).toEqual([]);
+    expect(w.fetchCalls).toEqual([]);
+    expect(w.connectCalls).toEqual([]);
+  });
+
+  it("in git mode runs only the git binary, hardened, with a fixed read-only command, and opens no connection", async () => {
+    const { GIT_COMMANDS, GIT_HARDENING } = await import("@/lib/repo-scan/git");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-boundary-"));
+    try {
+      fs.cpSync(ACME, root, { recursive: true });
+      gitCommitAll(root);
+      const w = await watched(() => scanRepository(root));
+      expect(w.result.mode).toBe("git");
+      expect(w.execFileCalls.length).toBeGreaterThan(0);
+      const allowed = Object.values(GIT_COMMANDS).map((c) => JSON.stringify(c));
+      for (const [bin, args] of w.execFileCalls as [string, string[]][]) {
+        expect(path.isAbsolute(bin) && path.basename(bin).startsWith("git"), bin).toBe(true);
+        expect(args.slice(0, 2)).toEqual(["-C", fs.realpathSync(root)]);
+        expect(args.slice(2, 2 + GIT_HARDENING.length)).toEqual([...GIT_HARDENING]);
+        expect(allowed).toContain(JSON.stringify(args.slice(2 + GIT_HARDENING.length)));
+      }
+      expect(w.others).toEqual([]);
+      expect(w.fetchCalls).toEqual([]);
+      expect(w.connectCalls).toEqual([]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
 

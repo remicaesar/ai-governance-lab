@@ -10,7 +10,7 @@ import { CATEGORY_LABELS, FINDING_CATEGORIES } from "@/lib/repo-scan/types";
 import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
-import { FINDING_STATUS_LABELS, linkForSystem, type FindingRow } from "@/lib/services/repo-assessment";
+import { checkFieldOrigins, FINDING_STATUS_LABELS, lapsedText, linkForSystem, type FindingRow } from "@/lib/services/repo-assessment";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
 import { NOT_RECORDED, orNot, type Block, type ReportDoc } from "./document";
 import { legendFor } from "./template";
@@ -85,10 +85,11 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
     t: "table",
     head: ["Field", "Value", "Origin", "Backing findings", "Verified"],
     code: [1],
-    rows: Object.entries(link.fieldOrigins).map(([k, o]) => {
+    rows: Object.entries(checkFieldOrigins(link, findings)).map(([k, o]) => {
       const raw = (d.system as Record<string, unknown>)[k];
       const value = k === "organizationId" ? d.organization.name : String(raw ?? "");
-      return [FIELD_LABEL.get(k) ?? k, value, o.origin === "finding" ? "from finding" : "entered by reviewer", o.findingIds.length ? o.findingIds.map(ref).join(", ") : "—", o.origin === "finding" ? (o.verified ? "yes (confirmed, literal match)" : "no (rests on a heuristic)") : "not applicable"];
+      const verified = o.origin !== "finding" ? "not applicable" : o.lapsed.length ? `no — ${lapsedText(o)}` : o.verified ? "yes (confirmed, literal match)" : "no (rests on a heuristic)";
+      return [FIELD_LABEL.get(k) ?? k, value, o.origin === "finding" ? "from finding" : "entered by reviewer", o.findingIds.length ? o.findingIds.map(ref).join(", ") : "—", verified];
     }),
   });
   if (d.components.length) B.push({ t: "table", head: ["Component", "Kind", "Supplier", "Description"], code: [0, 3], rows: d.components.map((x) => [x.name, x.kind, orNot(x.supplier), orNot(x.description)]) });
@@ -138,7 +139,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
       (r.entity === "system" && r.entityId === systemId) ||
       (r.entity === "component" && r.after?.systemId === systemId),
   );
-  B.push(...changeLogBlocks(rows));
+  B.push(...changeLogBlocks(rows, { code: true }));
 
   return { title, legend: legendFor(d.matter !== null), blocks: B };
 }

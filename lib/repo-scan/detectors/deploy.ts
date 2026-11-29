@@ -12,7 +12,7 @@ function container(file: ScanFile): DetectorHit[] {
 }
 
 function ci(file: ScanFile): DetectorHit[] {
-  return [hit(file, { category: "deployment", subject: `ci:${file.path}`, line: 1 })];
+  return [hit(file, { category: "deployment", subject: `ci:${/^[A-Za-z0-9_./-]{1,200}$/.test(file.path) ? file.path : "(unusual path)"}`, line: 1 })];
 }
 
 const ENV_KEY = /^\s*(?:-\s*)?(?:ENV\s+|ARG\s+|export\s+)?([A-Z][A-Z0-9_]{2,})\s*(?::|=|\s)/;

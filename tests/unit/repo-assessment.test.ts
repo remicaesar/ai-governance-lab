@@ -210,6 +210,49 @@ describe("scan → review → confirm → screening → report (integration, in-
       expect(text, k).toContain(k);
     expect(renderMarkdown(built.doc)).toContain("| Field | Value | Origin |");
   });
+
+  it("records a multi-line proposal submitted with CRLF line endings (as a browser sends a textarea) as coming from the finding", async () => {
+    const db = memoryDb();
+    const { org, scan } = await scannedAndReviewed(db);
+    const p = ra.candidateFor(db, scan.id);
+    expect(p.fields.toolsAndActions!.value).toContain("\n");
+    const crlf = Object.fromEntries(Object.entries(p.fields).map(([k, v]) => [k, v!.value.replace(/\n/g, "\r\n")]));
+    const { systemId } = ra.confirmCandidate(db, scan.id, { ...confirmInput(org.id), ...crlf });
+    const origins = ra.linkForSystem(db, systemId)!.link.fieldOrigins;
+    expect(origins.toolsAndActions).toMatchObject({ origin: "finding", findingIds: p.fields.toolsAndActions!.findingIds });
+    for (const k of Object.keys(p.fields)) expect(origins[k], k).toMatchObject({ origin: "finding" });
+  });
+
+  it("flags a field whose backing finding is rejected after confirmation, without changing the inventory record or the stored origins", async () => {
+    const db = memoryDb();
+    const { org, scan } = await scannedAndReviewed(db);
+    const p = ra.candidateFor(db, scan.id);
+    const { systemId } = ra.confirmCandidate(db, scan.id, { ...confirmInput(org.id), ...Object.fromEntries(Object.entries(p.fields).map(([k, v]) => [k, v!.value])) });
+    const systemBefore = c.getSystem(db, systemId)!;
+    const originsBefore = ra.linkForSystem(db, systemId)!.link.fieldOrigins;
+    expect(originsBefore.modelType).toMatchObject({ origin: "finding", verified: true });
+    const model = findingBy(db, scan.id, "model:claude-sonnet-4-5", "src/agent.ts");
+    expect(originsBefore.modelType.findingIds).toContain(model.id);
+
+    ra.reviewFinding(db, model.id, { decision: "rejected", note: "Model id is a [x](javascript:alert(1)) test constant, not the deployed model." });
+
+    expect(c.getSystem(db, systemId)).toEqual(systemBefore);
+    expect(ra.linkForSystem(db, systemId)!.link.fieldOrigins).toEqual(originsBefore);
+    const doc = workingCopy(db, "repo-governance-assessment", systemId)!.doc;
+    const table = doc.blocks.find((b) => b.t === "table" && b.head[0] === "Field" && b.head[4] === "Verified");
+    if (table?.t !== "table") throw new Error("no field-origin table");
+    const row = table.rows.find((r) => r[0] === "Model type")!;
+    expect(row[4]).toBe(`no — backing finding F${model.id} now rejected - re-check this field`);
+    expect(row[4]).not.toMatch(/^yes/);
+    const unaffected = Object.entries(originsBefore).filter(([, o]) => o.origin === "finding" && o.verified && !o.findingIds.includes(model.id));
+    expect(unaffected.length).toBeGreaterThan(0);
+    const label = new Map(c.SYSTEM_FIELD_LABELS.map(([k, l]) => [k as string, l]));
+    for (const [k] of unaffected) expect(table.rows.find((r) => r[0] === label.get(k))![4], k).toBe("yes (confirmed, literal match)");
+
+    const md = renderMarkdown(doc);
+    const line = md.split("\n").find((l) => l.includes("reviewNote:") && l.includes("javascript:alert(1)"))!;
+    expect(line).toMatch(/`[^`]*\[x\]\(javascript:alert\(1\)\)[^`]*`/);
+  });
 });
 
 describe("hostile repository through the whole pipeline", () => {

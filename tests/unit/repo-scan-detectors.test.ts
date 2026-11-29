@@ -83,6 +83,11 @@ describe("mcp detector", () => {
     expect(one(fs, "mcp-server:crm")).toMatchObject({ lineStart: 4 });
   });
 
+  it("keeps a server name outside a plain character set out of the subject", () => {
+    const fs = find(".mcp.json", '{\n  "mcpServers": {\n    "[x](javascript:alert(1))": { "command": "node" },\n    "<img src=x>": { "command": "node" }\n  }\n}\n');
+    expect(fs.filter((f) => f.detectorId === "mcp.config").map((f) => f.subject)).toEqual(["mcp-server:(unusual name)", "mcp-server:(unusual name)"]);
+  });
+
   it("finds MCP SDK usage in code", () => {
     const fs = find("src/server.ts", 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";\nconst server = new McpServer({ name: "x" });\n');
     expect(one(fs, "mcp-sdk")).toMatchObject({ category: "mcp", lineStart: 1 });
@@ -171,6 +176,7 @@ describe("deploy detector", () => {
     expect(one(find("Dockerfile", "FROM node:22-slim\nCMD [\"node\"]\n"), "container")).toMatchObject({ category: "deployment", lineStart: 1 });
     const ci = find(".github/workflows/ci.yml", "jobs:\n  t:\n    env:\n      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}\n");
     expect(one(ci, "ci:.github/workflows/ci.yml")).toMatchObject({ category: "deployment", lineStart: 1 });
+    expect(find(".github/workflows/[x](javascript:alert(1)).yml", "jobs: {}\n").filter((f) => f.detectorId === "deploy.ci").map((f) => f.subject)).toEqual(["ci:(unusual path)"]);
     const key = one(ci, "anthropic");
     expect(key).toMatchObject({ category: "provider", lineStart: 4 });
     expect(key.evidence).toBe("ANTHROPIC_API_KEY");

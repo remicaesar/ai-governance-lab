@@ -43,6 +43,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   const link = ra.linkForScan(db, scan.id);
   const linkedSystem = link ? getSystem(db, link.systemId) : null;
   const confirmedCount = findings.filter((f) => f.status === "confirmed").length;
+  const lapsed = link && linkedSystem ? Object.entries(ra.checkFieldOrigins(link, findings)).filter(([, o]) => o.lapsed.length) : [];
 
   return (
     <div>
@@ -82,9 +83,18 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
 
       <Section title="Candidate inventory entry">
         {linkedSystem ? (
-          <p className="text-sm" data-testid="candidate-linked">
-            Confirmed into the inventory as <Link className="link" href={href(`/compliance/systems/${linkedSystem.id}`)}>{linkedSystem.name}</Link>. <Link className="link" href={href(`/compliance/wizard?system=${linkedSystem.id}`)}>Open its screening</Link>.
-          </p>
+          <div className="text-sm" data-testid="candidate-linked">
+            <p>
+              Confirmed into the inventory as <Link className="link" href={href(`/compliance/systems/${linkedSystem.id}`)}>{linkedSystem.name}</Link>. <Link className="link" href={href(`/compliance/wizard?system=${linkedSystem.id}`)}>Open its screening</Link>. A later review of a finding does not change the inventory record.
+            </p>
+            {lapsed.length ? (
+              <ul className="mt-2 list-disc pl-5 text-warn" data-testid="lapsed-fields">
+                {lapsed.map(([k, o]) => (
+                  <li key={k}>{FIELD_LABELS[k] ?? k}: {ra.lapsedText(o)}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ) : confirmedCount === 0 ? (
           <p className="text-sm text-muted" data-testid="candidate-empty">Confirm at least one finding to see the proposed inventory entry.</p>
         ) : (
@@ -137,7 +147,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                       {f.reviewedAt ? ` · reviewed by ${f.reviewedBy} on ${f.reviewedAt.slice(0, 10)}` : ""}
                       {f.reviewNote ? ` · note: ${f.reviewNote}` : ""}
                     </div>
-                    {!ws.readOnly && !linkedSystem ? (
+                    {!ws.readOnly ? (
                       <ActionForm action={reviewRepoFindingAction} className="mt-2 flex flex-wrap items-end gap-2">
                         <input type="hidden" name="ws" value={ws.key} />
                         <input type="hidden" name="findingId" value={f.id} />

@@ -16,7 +16,7 @@ function config(file: ScanFile): DetectorHit[] {
   if (!servers || typeof servers !== "object") return [];
   return Object.keys(servers).flatMap((name) => {
     const line = lineOf(file, new RegExp(`"${escapeRe(name)}"\\s*:`));
-    return line ? [hit(file, { category: "mcp", subject: `mcp-server:${name.slice(0, 80)}`, line })] : [];
+    return line ? [hit(file, { category: "mcp", subject: `mcp-server:${/^[A-Za-z0-9_.-]{1,80}$/.test(name) ? name : "(unusual name)"}`, line })] : [];
   });
 }
 

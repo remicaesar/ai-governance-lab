@@ -188,6 +188,8 @@ export function linkForScan(db: DB, scanId: number): LinkRow | null {
   return rows.find((l) => c.getSystem(db, l.systemId)) ?? null;
 }
 
+const sameText = (a: string, b: string) => a.replace(/\r\n?/g, "\n").trim() === b.replace(/\r\n?/g, "\n").trim();
+
 const SYSTEM_KEYS = Object.keys(c.systemInputSchema.shape).filter((k) => k !== "organizationId");
 
 /**
@@ -215,7 +217,7 @@ export function confirmCandidate(db: DB, scanId: number, input: z.input<typeof c
     const value = String((v as Record<string, unknown>)[k] ?? "");
     if (!value.trim() || (k === "euNexus" && value === "unknown") || (k === "lifecycleStage" && value === "planned" && !(input as Record<string, unknown>).lifecycleStage)) continue;
     const p = proposal.fields[k as keyof CandidateProposal["fields"]];
-    fieldOrigins[k] = p && p.value.trim() === value.trim() ? { origin: "finding", findingIds: p.findingIds, verified: p.verified } : { origin: "user", findingIds: [], verified: false };
+    fieldOrigins[k] = p && sameText(p.value, value) ? { origin: "finding", findingIds: p.findingIds, verified: p.verified } : { origin: "user", findingIds: [], verified: false };
   }
   const commit = scan.commitSha ? `commit ${scan.commitSha}${scan.worktreeDirty === "yes" ? " (with uncommitted changes)" : ""}` : "no commit (file-system scan)";
   const provenance = `Repo scan #${scan.id} of "${conn.label}" @ ${commit}, confirmed on ${today}. Fields marked "from finding" rest on reviewed findings; confirm them before relying on this record.`;
@@ -234,6 +236,27 @@ export function confirmCandidate(db: DB, scanId: number, input: z.input<typeof c
     return { systemId: sys.id, linkId: link.id };
   });
 }
+
+export type CheckedOrigin = FieldOrigin & { lapsed: { id: number; status: string }[] };
+
+/**
+ * The confirm-time field origins checked against the backing findings'
+ * current review status: a field whose backing finding is no longer confirmed
+ * is not verified and lists that finding under `lapsed`. Nothing is written;
+ * the stored snapshot and the inventory record stay as confirmed.
+ */
+export function checkFieldOrigins(link: LinkRow, findings: FindingRow[]): Record<string, CheckedOrigin> {
+  const status = new Map(findings.map((f) => [f.id, f.status]));
+  return Object.fromEntries(
+    Object.entries(link.fieldOrigins).map(([k, o]) => {
+      const lapsed = o.findingIds.filter((id) => status.get(id) !== "confirmed").map((id) => ({ id, status: status.get(id) ?? "missing" }));
+      return [k, { ...o, verified: o.verified && !lapsed.length, lapsed }];
+    }),
+  );
+}
+
+/** "backing finding F3 now rejected - re-check this field", one per lapsed finding. */
+export const lapsedText = (o: CheckedOrigin) => o.lapsed.map((x) => `backing finding F${x.id} now ${(FINDING_STATUS_LABELS[x.status] ?? x.status).toLowerCase()} - re-check this field`).join("; ");
 
 /** The latest scan link of a system, with its scan, connection (removed or not) and the scan's findings. */
 export function linkForSystem(db: DB, systemId: number): { link: LinkRow; scan: ScanRow; connection: ConnectionRow; findings: FindingRow[] } | null {
