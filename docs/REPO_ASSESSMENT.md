@@ -4,7 +4,7 @@ Point the Compliance Lab at a code repository, find the AI systems in it, and ge
 
 **local repository → deterministic scan → evidence-backed findings → human review → confirmed inventory entry → existing screening → draft report.**
 
-M11.2 adds **rescans with diffs** and M11.3 **control observations in the evidence register** (both below). GitHub connections, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
+M11.2 adds **rescans with diffs**, M11.3 **control observations in the evidence register** and M11.6a a **command-line check for pull requests** (`npm run repo:check`; all below). GitHub connections, model assistance and webhooks are later milestones (see the end). Everything here works offline; nothing is sent anywhere.
 
 ## The journey
 
@@ -33,6 +33,16 @@ The scanner never executes anything from the repository. Its only process is git
 | `git status --porcelain -uno --no-renames --ignore-submodules=all` | the uncommitted-changes flag |
 
 Every call goes through `execFile` (no shell), runs the git binary found on an absolute `PATH` entry (or `AIGL_GIT`) with `-C <root>` from a working directory outside the repository, and passes `--no-pager -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.untrackedCache=false -c core.pager=cat -c protocol.allow=never`, with `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_CEILING_DIRECTORIES` set to the root's parent, a 10-second timeout, a 64 MB buffer and the scan's abort signal. `git status` can run a repository-defined clean filter on stat-dirty files, so it is skipped when the repository configuration defines any filter driver; the dirty flag is then *unknown* and a note says why. A directory without its own `.git` (or that git cannot read) is walked from the file system instead, and no commit is recorded.
+
+The command-line check (`npm run repo:check -- <path> --base <rev>`, below) adds three git commands, run through the same hardened runner (`execGit` in `lib/repo-scan/git.ts`) from fixed templates in `lib/repo-scan/base.ts`; the app never runs them:
+
+| Command | Used for |
+|---|---|
+| `git rev-parse --verify --quiet --end-of-options <rev>^{commit}` | resolving `--base` to a full commit SHA (`<rev>` must match `REV_PATTERN`: letters, digits and `. _ / ~ ^ -`, not starting with `-`) |
+| `git ls-tree -r -l -z --full-tree <sha>` | listing the base commit's files, modes, object ids and sizes (a 120-second timeout) |
+| `git cat-file --batch` | reading the selected regular-file blobs (object ids on stdin; a 120-second timeout) |
+
+The base is never checked out. `cat-file --batch` without `--filters` or `--textconv` returns the stored bytes, so no smudge, process or textconv driver, hook or other program named in the repository's configuration (including one pulled in by `include` or `includeIf`) can run. The blobs are written under a new temporary directory, scanned there as git-listed files are (the written paths are handed to the scanner; no git runs in that directory), and the directory is deleted in a `finally`. Tree paths are untrusted: absolute paths, empty, `.` or `..` segments, `.git` segments and control characters are refused; symlinks (mode 120000) and gitlinks (160000) are skipped; excluded directories and secret files are neither read nor written; the per-file and total-bytes caps apply while extracting, and the file-count cap is applied by the scan of the written files (text files only, as for the head). The repository's HEAD, index, working tree and worktree records are not touched.
 
 ## Detectors
 
@@ -154,6 +164,75 @@ A confirmed finding that shows a control in the code can be recorded as evidence
 - **Gap analysis.** A repo-scan item counts as evidence for `hasEvidence`, so it clears the high "no evidence" finding for an operating control — the gap analysis has no separate test that requires operational evidence, so there is nothing else for it to satisfy or fail. It is labelled instead: an implemented or tested control whose only evidence is repo-scan items (and whose own evidence field is empty) gets a **low** substantive finding *evidence technical only* ("technical presence only … not that it operates effectively or meets the legal requirement"), and a control linked to flagged items gets one **medium** substantive finding *evidence recheck* listing every flagged item and its reasons. Both are listed under each obligation the control addresses, or under the control when it addresses none; under a voluntary obligation they are capped at **low** and marked "Voluntary commitment, not a legal gap", like every other finding (`systemGapView`, `repoEvidenceGaps` in `lib/services/compliance.ts`).
 - **Reports.** The repository governance assessment has a *Technical control observations* section (each item with its finding, location, controls and status, under the caveat); the system report's evidence register and control tables mark these items *technical presence only*.
 
+## Command-line check for pull requests (M11.6a)
+
+`npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]` runs the same deterministic scanner from the command line (`scripts/repo-check.ts`, `lib/repo-scan/check.ts`). A relative `<path>` or `--markdown` file resolves against the directory `npm` was run from (`INIT_CWD`), not the AI Governance Lab folder. It opens no database, makes no network request and posts nothing: it prints, and writes the one file `--markdown` names.
+
+- **Head.** The repository at `<path>` is scanned as the app scans it: in git mode the tracked files are read from the working tree, so in a clean CI checkout that is the head commit; uncommitted changes are included and a warning says so.
+- **Base.** With `--base`, the revision is resolved to a commit, its regular files are read from git's object store into a temporary directory (never checked out), scanned with the same caps and recorded under that commit's SHA, and the directory is deleted (see "Scanner boundary"). The two scans are compared with the M11.2 diff (`diffFindings`) and graded by the same `SIGNIFICANCE_RULES` table, so the CLI and the app's diff view agree on every change and its level. Without `--base` the command reports the scan only (findings by category).
+- **Exit code.** `0` — no change at or above the threshold (or no `--base`); `1` — at least one change at or above it; `2` — a usage or scan error (a path that is not a directory, a `--base` that is not a commit, `--base` on a directory without its own `.git`, a base commit git cannot read, a cancelled scan). The threshold is `--fail-on`, `high` by default: a removed approval gate or kill switch, a new model provider, agent, tool, external or payment action, or a new personal-data category fails the check; `--fail-on medium` also fails on a changed model id, a new MCP server, or a deployment or logging change.
+- **Outputs.** A human-readable summary on stdout (`--json` prints machine output instead: the scans, counts, threshold, exit code and every change with its rule). `--markdown <file>` writes a comment body for a CI job to post or attach: it starts with the marker `<!-- aigl-repo-check -->` (so a job can find its earlier comment), lists every high and medium change and at most 50 low ones, and ends with the caveat that this is a static signal, not a compliance determination.
+- **Untrusted content.** Every repository-derived string printed or written (paths, subjects, evidence, notes) is redacted again with the scanner's redactor and stripped of control characters (no terminal escapes or line breaks); in Markdown it is an inert code span. `.env` and other secret files are never opened, as in the app.
+- **Limits.** A scan that hits a cap is incomplete, so its comparison can show changes that are not real: each cap hit is printed as a warning (and in the Markdown). Absence of a finding proves nothing; a passing check is not evidence that a control exists.
+
+### Sample GitHub Actions workflow
+
+Documentation only: this repository has no such workflow. It checks the pull request out with full history (so the base commit is present), runs the check from a checkout of AI Governance Lab, and keeps the Markdown as an artifact and on the run's summary page; a failing check (exit code 1) fails the job. Posting the summary as a pull-request comment is the workflow's choice, and needs `pull-requests: write`.
+
+```yaml
+name: AI governance check
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  repo-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request (full history, so the base commit is present)
+        uses: actions/checkout@v4
+        with:
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out AI Governance Lab
+        uses: actions/checkout@v4
+        with:
+          repository: <owner>/ai-governance-lab   # where your copy of this repository lives
+          path: aigl
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: aigl
+      - name: Compare the pull request with its base
+        working-directory: aigl
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run -s repo:check -- "$GITHUB_WORKSPACE/target" --base "$BASE_SHA" --markdown "$RUNNER_TEMP/repo-check.md"
+      - name: Show the summary on the run page
+        if: always()
+        run: if [ -f "$RUNNER_TEMP/repo-check.md" ]; then cat "$RUNNER_TEMP/repo-check.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Keep the summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-check
+          path: ${{ runner.temp }}/repo-check.md
+          if-no-files-found: ignore
+      # Optional: post it on the pull request (needs `permissions: pull-requests: write`;
+      # a pull request from a fork gets a read-only token, so post from a separate
+      # workflow_run workflow that downloads the artifact instead).
+      # - name: Comment on the pull request
+      #   if: always()
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #     PR: ${{ github.event.pull_request.number }}
+      #   run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/repo-check.md"
+```
+
+The base SHA is passed through an environment variable, never interpolated into the script. Filter drivers (LFS included) are never run for the base: LFS-tracked files are scanned as their pointer files there.
+
 ## Threat model
 
 The scanner treats every repository as hostile. Each mitigation is tested by its effect in `tests/unit/repo-scan-hostile.test.ts` on a fixture built at test time (`tests/fixtures/repos/hostile`).
@@ -178,4 +257,4 @@ Rescans are manual (a person presses *Rescan*); there are no scheduled scans or 
 
 - **M11.4 GitHub** (public, then private read-only) — needs an architecture decision on the no-outbound rule first, probably a CLI fetch step that clones into a local cache, with tokens in the OS keychain and never in the database.
 - **M11.5 Opt-in model assistance** behind `lib/services/llm.ts` — grouping, descriptions and question drafting; schema-validated, labelled `model`, never sets legal status, with a disclosure of what is sent.
-- **M11.6 Webhooks, scheduled scans and pull-request checks.**
+- **M11.6 Webhooks, scheduled scans and pull-request checks.** The first step, the command-line check a CI job can run (M11.6a), is built (above); webhooks, scheduled scans and posting from the app are not.

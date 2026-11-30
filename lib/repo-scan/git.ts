@@ -99,6 +99,21 @@ let gitBinary: string | null = null;
 
 /** Runs one fixed git command against `root`. Rejects on a non-zero exit, a timeout or an abort. */
 export function runGit(root: string, cmd: GitCommand, signal?: AbortSignal): Promise<string> {
+  return execGit(root, GIT_COMMANDS[cmd], signal);
+}
+
+/**
+ * Runs git against `root` with the same hardening, environment, timeout and
+ * buffer as runGit. Only for argument lists built by this module's callers
+ * from fixed templates (lib/repo-scan/base.ts); the scanner itself uses
+ * runGit.
+ */
+export function execGit(root: string, args: readonly string[], signal?: AbortSignal, timeoutMs: number = TIMEOUT_MS): Promise<string> {
+  return execGitBytes(root, args, { signal, timeoutMs }).then((b) => b.toString("utf8"));
+}
+
+/** execGit returning stdout as bytes, optionally writing `input` to git's stdin (for `cat-file --batch`). */
+export function execGitBytes(root: string, args: readonly string[], opts: { signal?: AbortSignal; timeoutMs?: number; input?: string; maxBuffer?: number } = {}): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
       gitBinary ??= resolveGitBinary();
@@ -106,10 +121,17 @@ export function runGit(root: string, cmd: GitCommand, signal?: AbortSignal): Pro
       reject(e);
       return;
     }
-    execFile(/* turbopackIgnore: true */ gitBinary, ["-C", root, ...GIT_HARDENING, ...GIT_COMMANDS[cmd]], { cwd: os.tmpdir(), env: gitEnv(root) as unknown as NodeJS.ProcessEnv, timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER, signal, windowsHide: true, encoding: "utf8" }, (err, stdout) => {
-      if (err) reject(err);
-      else resolve(stdout);
-    });
+    const child = execFile(
+      /* turbopackIgnore: true */ gitBinary,
+      ["-C", root, ...GIT_HARDENING, ...args],
+      { cwd: os.tmpdir(), env: gitEnv(root) as unknown as NodeJS.ProcessEnv, timeout: opts.timeoutMs ?? TIMEOUT_MS, maxBuffer: opts.maxBuffer ?? MAX_BUFFER, signal: opts.signal, windowsHide: true, encoding: "buffer" },
+      (err, stdout) => {
+        if (err) reject(err);
+        else resolve(stdout);
+      },
+    );
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(opts.input ?? "");
   });
 }
 
