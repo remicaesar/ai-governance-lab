@@ -1,5 +1,29 @@
 # Development log
 
+## 2026-12-01 — owner sign-off of the AI Act re-check against Regulation (EU) 2026/1744 (EMI-96)
+
+Branch `fm/aigl-aiact-signoff`. No schema change, no app change. On 2026-12-01 the owner (verifier "Emir Murat Sezer") reviewed the agent re-check of 2026-11-30 (Arts. 16, 25, 43, 49, 111 and Annex III; OJ texts 32024R1689 and 32026R1744 compared with the consolidated text 02024R1689-20260727) and signed it off. The provision checks in `data/seed/sources.json` record the sign-off.
+
+### What changed
+
+- **AI Act record (`eu-ai-act-2024-1689`, rev 2 → 3).** VERIFIED: Art. 16; Art. 25(1),(3),(5); Art. 43(1)-(2),(4)-(6); Art. 49; Art. 111(1),(3); Annex III points 1-4, 5(a),(c)-(d), 6-8 (point 5(b) keeps its 2026-11-01 check). Art. 25(2), 25(4), 43(3) and 111(2) stay REQUIRES UPDATE (the Art. 4 / Art. 113 precedent). `Art. 99(3)-(5)` is split so that Art. 99(4) is REQUIRES UPDATE (2026/1744 Art. 1(38)(b) inserted point (da)); that check is an agent check (verifier "Claude (agent, aigl-aiact-signoff), counsel to re-check"), not part of the owner's sign-off, while Art. 99(3) and (5) keep their 2026-11-01 checks. Art. 99(1) and (6a) were not reviewed and have no check.
+- **Regulation (EU) 2026/1744 record (`eu-ai-omnibus-2026-1744`, rev 3 → 4).** VERIFIED: Art. 1(12), Art. 1(19), Art. 1(42) and a new Art. 1(39)(a) check. The `Art. 1(38)` check is replaced by `Art. 1(38)(b)` (VERIFIED, the only point signed off) and `Art. 1(38)(a),(c)` (UNVERIFIED, seen but not reviewed). A whole-point UNVERIFIED `Art. 1(38)` check would have lowered a citation of point (b), because a broader weaker check lowers every citation it covers.
+- **The consolidated record** (`eu-ai-act-consolidated`) is unchanged. Its checks of these provisions were optional and not signed off.
+- **Round 3 interpretation.** Key dates (`data/frameworks/key-dates.json`) have no interpretation-label field. The adopted reading is therefore written into two provision-check notes, labelled "Interpretation, counsel to re-check (adopted by the owner on 2026-12-01)": the new Art. 1(39)(a) check, and the Art. 111(2) REQUIRES UPDATE check, whose earlier unlabelled "Interpretation:" sentence it replaces. The reading: the Art. 111(2) cut-off is 2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems (Art. 111(2) read with amended Art. 113, third paragraph, point (c)). Screening logic and key dates are unchanged.
+- **Quillmere case pack (rev 2 → 3).** The provider-obligations rationale (`aia-provider-role`) now says that the Art. 16 text was checked against the OJ text (32024R1689) compared with the consolidated text 02024R1689-20260727 and verified on 2026-12-01. It also says the row stays UNVERIFIED because Art. 3(11) has no verified check.
+
+### How existing study databases pick this up
+
+- **Library records.** On the next start, the `rev` bumps update both records in every database where nobody has edited them in the app: their provision checks become exactly the new set, and the dropped `Art. 1(38)` check is listed as removed in the record history. A database where someone has edited either record lists the update under **Library → Reference updates** until it is accepted. Obligation bases are computed on read, so anything that cites Art. 99(4) on the AI Act record drops to REQUIRES UPDATE as soon as the update is applied.
+- **Case pack.** Revision 3 adds no records, so an existing database moves its stored pack revision to 3 and adds nothing. Under the case-pack rule (`lib/services/case-packs.ts`), records a database has already seeded are never changed. The Quillmere row therefore keeps its old rationale text there; the learner can edit it in the Compliance Lab. A newly seeded database gets the new text. The row's basis is computed on read, and it is UNVERIFIED in both cases (Art. 3(11)).
+
+### Tests
+
+Test-first: `tests/unit/aiact-signoff.test.ts` failed 5/5 against the previous seed and pack, then passed. It asserts through `provisionBasis` that every signed-off provision resolves VERIFIED; that Art. 1(38)(a) and (c) and Art. 1(38) as a whole do not; and that Art. 25(2), 25(4), 43(3), 111(2), 99(4), 4 and 113 resolve REQUIRES UPDATE. It also checks that the Art. 99(4) check is attributed to the agent, not the owner, that each signed-off check names the owner, the date and the copy read, that the interpretation is labelled, that the consolidated record is untouched, and that the Quillmere row is updated and still UNVERIFIED. Updated tests that hard-coded the old state:
+- `tests/unit/compliance.test.ts`: the REQUIRES UPDATE list now includes Art. 99(4).
+- `tests/unit/cases.test.ts`: the Quillmere pack revision is now 3, and the probe revision is now `rev + 1` instead of a literal 3.
+- `tests/unit/cases.test.ts`: the cap test uses Art. 26(7). Its old probe, Annex III point 4, is now verified.
+
 ## 2026-11-30 — pull-request check from the command line (M11.6a)
 
 Branch `fm/aigl-m11-6a-repo-check`. No migration, no app change. `npm run repo:check -- <path> [--base <rev>] [--fail-on high|medium|low] [--markdown <file>] [--json]` (`scripts/repo-check.ts`, `lib/repo-scan/check.ts`, `lib/repo-scan/base.ts`) runs the deterministic scanner on a repository and, with `--base`, on that commit read from git's object store into a temporary directory, and grades the difference; how it behaves, its exit codes and a sample GitHub Actions workflow are in `docs/REPO_ASSESSMENT.md` ("Command-line check for pull requests").

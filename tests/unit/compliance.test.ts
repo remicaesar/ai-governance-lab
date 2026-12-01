@@ -83,8 +83,8 @@ describe("compliance lab services", () => {
     const text = documentText(systemReport(db, sys.id)!);
     expect(text).toContain("Art. 113(c): REQUIRES_UPDATE (checked as Art. 113)");
     // The reference record's REQUIRES_UPDATE checks: provisions replaced by Regulation (EU) 2026/1744.
-    const outdated = (text.match(/requiring update: ([^;]*)/)?.[1] ?? "").split(", ");
-    expect(outdated).toEqual(expect.arrayContaining(["Art. 4", "Art. 113", "Art. 25(2)", "Art. 25(4)", "Art. 43(3)", "Art. 111(2)"]));
+    const outdated = (text.match(/requiring update: (.*?)(?:;| \(library id )/)?.[1] ?? "").split(", ");
+    expect(outdated).toEqual(expect.arrayContaining(["Art. 4", "Art. 113", "Art. 25(2)", "Art. 25(4)", "Art. 43(3)", "Art. 99(4)", "Art. 111(2)"]));
   });
 
   it("an obligation recorded as requiring update keeps that status (the basis select offers it)", () => {
