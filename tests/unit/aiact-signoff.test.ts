@@ -35,11 +35,15 @@ describe("AI Act sign-off of 2026-12-01", () => {
     for (const p of ["Art. 25(2)", "Art. 25(4)", "Art. 43(3)", "Art. 111(2)", "Art. 99(4)", "Art. 4", "Art. 113"]) expect(status(AIA, p), p).toBe("REQUIRES_UPDATE");
     expect(status(AIA, "Art. 99(3)")).toBe("VERIFIED");
     expect(status(AIA, "Art. 99(5)")).toBe("VERIFIED");
+    // Art. 99(4) was not part of the owner's sign-off: the REQUIRES UPDATE mark is an agent check.
+    const art994 = listProvisionChecks(db, AIA).find((c) => c.provision === "Art. 99(4)")!;
+    expect(art994.verifiedBy).toBe("Claude (agent, aigl-aiact-signoff), counsel to re-check");
   });
 
   it("each signed-off check names the owner, the date and what was read; the interpretation is labelled", () => {
     const signed = [...listProvisionChecks(db, AIA), ...listProvisionChecks(db, OMNIBUS)].filter((c) => c.verifiedBy === OWNER);
     expect(signed.length).toBeGreaterThan(0);
+    expect(signed.map((c) => c.provision)).not.toContain("Art. 99(4)");
     for (const c of signed) {
       expect(c.verifiedDate, c.provision).toBe("2026-12-01");
       expect(c.note, c.provision).toMatch(/32024R1689|32026R1744/);
