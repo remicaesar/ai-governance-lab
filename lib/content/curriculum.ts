@@ -10,13 +10,20 @@ import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
 import { COMPETENCIES } from "@/lib/models/taxonomy";
+import { parseProvisions } from "@/lib/sources/provisions";
 import weeksFile from "@/data/curriculum/weeks.json";
 import tracksFile from "@/data/curriculum/tracks.json";
 
 const CONTENT_DIR = path.join(process.cwd(), "data", "curriculum");
 
 const readingSchema = z.object({ sourceId: z.string(), pinpoint: z.string().default(""), note: z.string().default("") });
-const provisionSchema = z.object({ sourceId: z.string(), pinpoint: z.string(), why: z.string() });
+/**
+ * A provision the lesson relies on. `unverifiedShown` marks a provision cited
+ * although its basis is not VERIFIED (for example a paragraph replaced by a
+ * later amendment): the lesson shows it with its actual status badge and does
+ * not state its content as verified law.
+ */
+const provisionSchema = z.object({ sourceId: z.string(), pinpoint: z.string(), why: z.string(), unverifiedShown: z.boolean().default(false) });
 const exerciseSchema = z.object({ id: z.string(), title: z.string(), prompt: z.string() });
 
 export const lessonFrontmatterSchema = z.object({
@@ -151,6 +158,25 @@ export function getQuiz(id: string): Quiz | undefined {
   const file = path.join(CONTENT_DIR, "quizzes", `${id}.json`);
   if (!fs.existsSync(file)) return undefined;
   return quizSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
+}
+
+export type LessonCitation = { origin: "provision" | "body" | "quiz"; sourceId: string; pinpoint: string; unverifiedShown: boolean };
+
+/**
+ * Every provision a lesson cites: its provisions table, the `[[src:id|label]]`
+ * links in its body whose label names a provision ("Art. 2(1)(c)"), and its
+ * quiz's source references. Labels and pinpoints that name no provision
+ * ("Abstract", "Commission AI Act page") are not provision citations.
+ */
+export function lessonCitations(lesson: Lesson, quiz?: Quiz): LessonCitation[] {
+  const out: LessonCitation[] = lesson.provisions.map((p) => ({ origin: "provision", sourceId: p.sourceId, pinpoint: p.pinpoint, unverifiedShown: p.unverifiedShown }));
+  for (const m of lesson.body.matchAll(/\[\[src:([a-z0-9-]+)\|([^\]]+)\]\]/g)) {
+    if (parseProvisions(m[2]).structured) out.push({ origin: "body", sourceId: m[1], pinpoint: m[2], unverifiedShown: false });
+  }
+  for (const q of quiz?.questions ?? []) {
+    if (q.sourceRef && parseProvisions(q.sourceRef.pinpoint).structured) out.push({ origin: "quiz", sourceId: q.sourceRef.sourceId, pinpoint: q.sourceRef.pinpoint, unverifiedShown: false });
+  }
+  return out;
 }
 
 /** All source ids referenced anywhere in the curriculum (used by tests and the library's "linked lessons"). */

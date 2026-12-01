@@ -97,3 +97,21 @@ export function provisionCheckSummary(rows: Pick<ProvisionCheckRow, "status">[])
   for (const r of rows) out[asVerificationStatus(r.status)]++;
   return out;
 }
+
+/**
+ * A lesson's provisions table with the basis each row can claim today, so the
+ * lesson page shows the provision's status rather than its source record's.
+ */
+export function withProvisionBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[]): (T & { basis: ProvisionBasis })[] {
+  const sources = new Map(
+    rows.length ? db.select().from(s.sources).where(inArray(s.sources.id, [...new Set(rows.map((r) => r.sourceId))])).all().map((r) => [r.id, r]) : [],
+  );
+  const checks = provisionChecksBySource(db, [...sources.keys()]);
+  return rows.map((r) => {
+    const src = sources.get(r.sourceId);
+    const basis: ProvisionBasis = src
+      ? deriveProvisionBasis(src, checks.get(src.id) ?? [], r.pinpoint)
+      : { status: "UNVERIFIED", refs: [], reason: `Source ${r.sourceId} is not in this workspace's library.` };
+    return { ...r, basis };
+  });
+}

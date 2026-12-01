@@ -2,7 +2,7 @@
   "program": {
     "id": "intensive-8w",
     "title": "Eight-week introductory intensive",
-    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Weeks 2–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 has its first two lessons (architecture and scope; roles and value chains), written from verified provisions only. Weeks 2–8 are otherwise coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
   },
   "weeks": [
     {
@@ -66,7 +66,7 @@
       "assignment": { "title": "Role and classification memo for the three Quillmere systems (1,500 words)", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "role-classification-2" } },
       "selfAssessment": ["I can explain why Art. 6(3) cannot rescue a profiling system.", "I can give the correct application date for any AI Act provision and cite its source."],
       "deliverable": "Saved classification for each fictional system; memo in the portfolio.",
-      "lessons": []
+      "lessons": ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains"]
     },
     {
       "number": 3,

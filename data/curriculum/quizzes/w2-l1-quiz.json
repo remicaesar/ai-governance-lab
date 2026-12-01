@@ -1,0 +1,134 @@
+{
+  "id": "w2-l1-quiz",
+  "lessonSlug": "w2-l1-ai-act-architecture-scope",
+  "title": "Check: architecture, scope and territorial reach",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A provider established in a third country places an AI system on the market in the Union. Under which point of Art. 2(1) is it within scope, and does its place of establishment matter?",
+      "options": [
+        { "id": "a", "text": "Point (b); only if it opens a Union establishment." },
+        { "id": "b", "text": "Point (a); its establishment is irrelevant ('irrespective of whether those providers are established or located within the Union or in a third country')." },
+        { "id": "c", "text": "Point (c); only if the output is used in the Union." },
+        { "id": "d", "text": "It is outside scope until it appoints an authorised representative." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 2(1)(a) is market-based: a provider placing on the market or putting into service in the Union is covered irrespective of where it is established. Point (c) is the separate output route for third-country providers and deployers.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(1)(a)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "B is established in Japan, runs a scoring system on its own servers and sends the scores to a lender in Italy. Nothing is placed on the Union market. Which provision is the natural route to bring B within scope?",
+      "options": [
+        { "id": "a", "text": "Art. 2(1)(c): a provider or deployer in a third country, where the output produced by the AI system is used in the Union." },
+        { "id": "b", "text": "Art. 2(1)(b): deployers of AI systems." },
+        { "id": "c", "text": "Art. 2(1)(g): affected persons." },
+        { "id": "d", "text": "None: without placing on the market, the Regulation cannot apply to a third-country company." }
+      ],
+      "correct": "a",
+      "explanation": "Point (c) is the output route: it covers third-country providers and deployers where the output produced by the system is used in the Union. Point (b) covers only deployers established or located in the Union.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(1)(c)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which nexus fact does Art. 2(1)(b) use for deployers?",
+      "options": [
+        { "id": "a", "text": "That the provider placed the system on the Union market." },
+        { "id": "b", "text": "That the deployer has its place of establishment or is located within the Union." },
+        { "id": "c", "text": "That the deployer is a public authority." },
+        { "id": "d", "text": "That the system is high-risk." }
+      ],
+      "correct": "b",
+      "explanation": "Point (b) covers 'deployers of AI systems that have their place of establishment or are located within the Union'. Third-country deployers come in only through the output route in point (c).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(1)(b)" }
+    },
+    {
+      "id": "q4",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of the following is NOT one of the categories listed in Art. 2(1)?",
+      "options": [
+        { "id": "a", "text": "Importers and distributors of AI systems." },
+        { "id": "b", "text": "Authorised representatives of providers which are not established in the Union." },
+        { "id": "c", "text": "Investors that fund the development of AI systems." },
+        { "id": "d", "text": "Affected persons that are located in the Union." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 2(1) lists providers, deployers (in two settings), importers and distributors, product manufacturers, authorised representatives of non-Union providers and affected persons in the Union. Investors are not a category.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(1)" }
+    },
+    {
+      "id": "q5",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "After the amendments made by Regulation (EU) 2026/1744, from when do Chapter III, Sections 1-3 apply to an AI system classified as high-risk under Art. 6(2) and Annex III?",
+      "options": [
+        { "id": "a", "text": "2 August 2026." },
+        { "id": "b", "text": "2 August 2027." },
+        { "id": "c", "text": "2 December 2027." },
+        { "id": "d", "text": "2 August 2028." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 113, third paragraph, point (c), as replaced by 2026/1744 Art. 1(40)(b): 2 December 2027 for Annex III systems; 2 August 2028 for Art. 6(1) and Annex I systems. 2 August 2026 is only the default application date.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q6",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 113 as it now reads, from when do Art. 5(1), first subparagraph, points (ba) and (bb) apply?",
+      "options": [
+        { "id": "a", "text": "2 February 2025, with the rest of Chapter II." },
+        { "id": "b", "text": "2 December 2026." },
+        { "id": "c", "text": "27 July 2026, the date Regulation (EU) 2026/1744 entered into force." },
+        { "id": "d", "text": "2 August 2030." }
+      ],
+      "correct": "b",
+      "explanation": "Point (a) of the third paragraph, as replaced, keeps 2 February 2025 for Chapters I and II but makes points (ba) and (bb) of Art. 5(1), and Art. 5(1a) and (1b), apply from 2 December 2026. The 27 July 2026 date is for Arts. 102-110 (new point (d)).",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 113" }
+    },
+    {
+      "id": "q7",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Art. 111(2), as replaced by Regulation (EU) 2026/1744, applies the Regulation to operators of high-risk AI systems placed on the market or put into service before the date of application of Chapter III only if:",
+      "options": [
+        { "id": "a", "text": "the provider has been fined under Art. 99." },
+        { "id": "b", "text": "as from that date, those systems are subject to significant changes in their designs." },
+        { "id": "c", "text": "the deployer is established in the Union." },
+        { "id": "d", "text": "the system processes personal data." }
+      ],
+      "correct": "b",
+      "explanation": "The replaced Art. 111(2) keeps the 'significant changes in their designs' condition and the 2 August 2030 deadline for high-risk systems intended to be used by public authorities. Which Art. 113 date is the cut-off is a matter of interpretation (adopted reading: 2 December 2027 for Annex III, 2 August 2028 for Annex I; counsel to re-check).",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(39)(a)" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A provider placed a general-purpose AI model on the market in March 2025. Under Art. 111(3), by when must it take the necessary steps to comply with the Regulation's obligations?",
+      "options": [
+        { "id": "a", "text": "2 August 2025." },
+        { "id": "b", "text": "2 August 2027." },
+        { "id": "c", "text": "31 December 2030." },
+        { "id": "d", "text": "It never has to: models placed on the market before the rules applied are permanently exempt." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 111(3): providers of general-purpose AI models placed on the market before 2 August 2025 shall take the necessary steps to comply by 2 August 2027. 31 December 2030 is the Art. 111(1) deadline for Annex X large-scale IT systems.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 111(3)" }
+    },
+    {
+      "id": "q9",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 3(4), which of these is NOT a deployer?",
+      "options": [
+        { "id": "a", "text": "A bank using a scoring system under its authority to decide loan applications." },
+        { "id": "b", "text": "A municipality using a triage system under its authority." },
+        { "id": "c", "text": "A natural person using a chatbot in the course of a personal non-professional activity." },
+        { "id": "d", "text": "A sole trader using a scheduling system in the course of their business." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 3(4) defines a deployer as a person 'using an AI system under its authority except where the AI system is used in the course of a personal non-professional activity'.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(4)" }
+    }
+  ]
+}

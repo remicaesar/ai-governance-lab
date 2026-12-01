@@ -1,0 +1,134 @@
+{
+  "id": "w2-l2-quiz",
+  "lessonSlug": "w2-l2-roles-value-chains",
+  "title": "Check: roles and value chains",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 3(3), which combination makes a person the provider of an AI system?",
+      "options": [
+        { "id": "a", "text": "Using the system under its authority." },
+        { "id": "b", "text": "Developing the system, or having it developed, and placing it on the market or putting it into service under its own name or trademark, whether for payment or free of charge." },
+        { "id": "c", "text": "Owning the intellectual property in the model weights." },
+        { "id": "d", "text": "Being the first person in the Union to receive the system." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(3) combines development (by the person or on its behalf) with a market act under its own name or trademark, paid or free. (a) describes a deployer (Art. 3(4)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(3)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of the following is NOT one of the Art. 25(1) circumstances in which a distributor, importer, deployer or other third party becomes the provider of a high-risk AI system?",
+      "options": [
+        { "id": "a", "text": "It puts its name or trademark on a high-risk AI system already placed on the market or put into service." },
+        { "id": "b", "text": "It makes a substantial modification to a high-risk AI system already on the market or in service, in such a way that it remains high-risk under Art. 6." },
+        { "id": "c", "text": "It modifies the intended purpose of a system not classified as high-risk so that it becomes high-risk under Art. 6." },
+        { "id": "d", "text": "It uses a high-risk AI system for more than twelve months." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 25(1) lists three circumstances: rebranding (a), substantial modification of a high-risk system that remains high-risk (b), and a change of intended purpose that makes a system high-risk (c). Duration of use is not a trigger.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(1)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A deployer repurposes a general-purpose AI system that has not been classified as high-risk, so that it is now used for a purpose that makes it high-risk under Art. 6. What follows under Art. 25(1)?",
+      "options": [
+        { "id": "a", "text": "Nothing: general-purpose AI systems are governed only by Chapter V." },
+        { "id": "b", "text": "The deployer is considered the provider of a high-risk AI system and is subject to the provider's obligations under Art. 16." },
+        { "id": "c", "text": "The original provider remains solely responsible because it built the system." },
+        { "id": "d", "text": "The deployer must obtain the original provider's consent before using the system." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 25(1)(c) expressly covers modifying the intended purpose of 'an AI system, including a general-purpose AI system' not classified as high-risk so that it becomes high-risk under Art. 6.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(1)(c)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A deployer substantially modifies a high-risk AI system that has already undergone conformity assessment, and keeps using it only in-house. What does Art. 43(4) require?",
+      "options": [
+        { "id": "a", "text": "Nothing, because the modified system is not further distributed." },
+        { "id": "b", "text": "A new conformity assessment procedure, regardless of whether the modified system is further distributed or continues to be used by the current deployer." },
+        { "id": "c", "text": "Only a notification to the original provider." },
+        { "id": "d", "text": "Registration of the deployer as an importer." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 43(4), first subparagraph: a new conformity assessment procedure is required in the event of a substantial modification, 'regardless of whether the modified system is intended to be further distributed or continues to be used by the current deployer'.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 43(4)" }
+    },
+    {
+      "id": "q5",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A high-risk system continues to learn after being placed on the market. Under Art. 43(4), second subparagraph, which changes do NOT constitute a substantial modification?",
+      "options": [
+        { "id": "a", "text": "Any change made by the deployer's own data science team." },
+        { "id": "b", "text": "Changes pre-determined by the provider at the moment of the initial conformity assessment and included in the technical documentation (Annex IV, point 2(f))." },
+        { "id": "c", "text": "Any change that improves accuracy." },
+        { "id": "d", "text": "Any change made within the first year after deployment." }
+      ],
+      "correct": "b",
+      "explanation": "Only changes to the system and its performance that the provider pre-determined at the initial conformity assessment and recorded in the Annex IV point 2(f) documentation are excluded. Retraining outside that envelope gets no such protection.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 43(4)" }
+    },
+    {
+      "id": "q6",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Under Art. 25(2) as replaced by Regulation (EU) 2026/1744, which of the following is NOT listed among what the initial provider's cooperation obligation includes, where relevant?",
+      "options": [
+        { "id": "a", "text": "Making available technical documentation sufficient to assess compliance with the requirements laid down in Art. 16." },
+        { "id": "b", "text": "Informing the new providers about known limitations and failure modes." },
+        { "id": "c", "text": "Providing the new providers with targeted technical access, including for testing and validation." },
+        { "id": "d", "text": "Transferring ownership of the model weights to the new provider." }
+      ],
+      "correct": "d",
+      "explanation": "The new third subparagraph lists documentation, known limitations and failure modes, and targeted technical access. Nothing requires a transfer of ownership; Art. 25(5) keeps intellectual property and trade secrets protected.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(12)" }
+    },
+    {
+      "id": "q7",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "What did Regulation (EU) 2026/1744 change in the first subparagraph of Art. 25(4)?",
+      "options": [
+        { "id": "a", "text": "It deleted the written-agreement duty." },
+        { "id": "b", "text": "It added 'AI model' to what a third party may supply for use or integration in a high-risk AI system." },
+        { "id": "c", "text": "It extended the open-source exception to general-purpose AI models." },
+        { "id": "d", "text": "It made the AI Office's model terms mandatory." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 1(12)(b) replaces the first subparagraph; the only change is that the supplier may supply 'an AI system, AI model, tools, services, components, or processes'. The open-source exception still excludes general-purpose AI models.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(12)" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "After Regulation (EU) 2026/1744, how are breaches of the Art. 25(2) and (4) obligations treated in the penalty provisions?",
+      "options": [
+        { "id": "a", "text": "They are not sanctionable: Art. 25 creates only contractual duties." },
+        { "id": "b", "text": "A new point (da) in Art. 99(4) lists 'obligations of providers and operators pursuant to Article 25(2) and (4)'." },
+        { "id": "c", "text": "They are sanctioned only by the AI Office under Chapter V." },
+        { "id": "d", "text": "They are subject to criminal penalties set by the Regulation." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 1(38)(b) of 2026/1744 inserts point (da) in Art. 99(4). Read the fine levels in the current text of Art. 99(4); the library marks that paragraph REQUIRES UPDATE on the AI Act record.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(38)(b)" }
+    },
+    {
+      "id": "q9",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A high-risk AI system is a safety component of a product covered by Annex I, Section A legislation, and is placed on the market together with the product under the product manufacturer's name. Who is the provider of the AI system under Art. 25(3)?",
+      "options": [
+        { "id": "a", "text": "The software vendor that wrote the AI component, always." },
+        { "id": "b", "text": "The product manufacturer, which is subject to the obligations under Art. 16." },
+        { "id": "c", "text": "The notified body that assessed the product." },
+        { "id": "d", "text": "The first deployer that uses the product." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 25(3)(a): the product manufacturer is considered the provider of the high-risk AI system where the system is placed on the market together with the product under the manufacturer's name or trademark.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(3)" }
+    }
+  ]
+}

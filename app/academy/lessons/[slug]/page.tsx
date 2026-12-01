@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getLesson, getQuiz, getTracks } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
+import { withProvisionBasis } from "@/lib/services/provisions";
 import { findWrittenWork, getLessonProgress, listQuizAttempts } from "@/lib/services/progress";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -107,14 +108,14 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 <tr>
                   <th>Provision</th>
                   <th>Why it matters</th>
-                  <th>Source status</th>
+                  <th>Status of this provision</th>
                 </tr>
               </thead>
               <tbody>
-                {lesson.provisions.map((p) => {
+                {withProvisionBasis(db, lesson.provisions).map((p) => {
                   const s = sources.get(p.sourceId);
                   return (
-                    <tr key={p.sourceId + p.pinpoint}>
+                    <tr key={p.sourceId + p.pinpoint} data-testid={`provision-row-${p.sourceId}-${p.pinpoint}`}>
                       <td className="whitespace-nowrap">
                         <Link className="link" href={`/library/${p.sourceId}`}>
                           {p.pinpoint}
@@ -122,7 +123,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                         <div className="text-xs text-muted">{s?.title.slice(0, 60)}</div>
                       </td>
                       <td>{p.why}</td>
-                      <td>{s ? <VerificationBadge status={s.verificationStatus} /> : "missing"}</td>
+                      <td>
+                        {s ? <span title={p.basis.reason}><VerificationBadge status={p.basis.status} /></span> : "missing"}
+                      </td>
                     </tr>
                   );
                 })}

@@ -1,5 +1,21 @@
 # Development log
 
+## 2026-12-01 — Week 2 lessons (a) and (b) from verified provisions (EMI-90)
+
+Branch `fm/aigl-week2-lessons-ab`. No schema change, no seed change. Two Week 2 lessons with diagnostic questions, exercises and deterministic quizzes, in the Week 1 shape: `w2-l1-ai-act-architecture-scope` (architecture, Art. 2(1) scope and nexus facts, extraterritoriality, entry into force, application and transition) and `w2-l2-roles-value-chains` (operator roles, Art. 16, the Art. 25(1) triggers, substantial modification, Art. 25(2) and (4) as replaced, Art. 99(4), point (da)). Both are listed in Week 2, which stays an outline until lesson (c) exists.
+
+### Decisions
+
+- **Only verified text is stated as law.** Every provision cited in a provisions table, a `[[src:…]]` body link or a quiz `sourceRef` resolves VERIFIED through `provisionBasis` on the seeded library, with the owner's 2026-12-01 sign-off as the main basis. Replaced paragraphs are cited on the amending regulation (2026/1744 Art. 1(12), 1(38)(b), 1(39)(a), 1(40)) or on the consolidated record where its check is verified (Art. 111(4), Art. 113). Quotations were compared with the Official Journal texts (CELEX 32024R1689 and 32026R1744) fetched from the Publications Office on 2026-12-01.
+- **Unverified provisions are listed, not taught.** Art. 2(2)-(12), Art. 3(5)-(11) and Art. 3(23) have no verified check, and Art. 25(2), 25(4) and 99(4) are REQUIRES UPDATE on the AI Act record. They appear only as provisions-table rows flagged `unverifiedShown: true` (a new optional front-matter field), with their real status badge and a "why" that says so. The lessons do not summarise their content; exercises ask the learner to read them and decide whether to record a check. No provision check was added or changed.
+- **The adopted Art. 111(2) reading** (2 December 2027 for Annex III, 2 August 2028 for Annex I) is labelled "Interpretation, counsel to re-check" in lesson (a), as in the provision-check note.
+- **The lesson page shows each provision's own status.** The provisions table used to show the source record's badge, so a replaced paragraph on the verified AI Act record read "Verified". It now shows `withProvisionBasis` (new, `lib/services/provisions.ts`), the same derivation as obligations, with the reason as a tooltip. This also lowers Week 1 rows that rest on unchecked provisions (for example Art. 3(11) now shows "Unverified").
+- **`lessonCitations`** (`lib/content/curriculum.ts`) collects a lesson's provision citations from the three places; body links and quiz pinpoints that name no provision ("Commission AI Act page", "Abstract") are not citations.
+
+### Tests
+
+Test-first (red output kept with the task): `tests/unit/week2-lessons.test.ts` failed 5/5 before the lessons existed, and its provisions-table test failed against a stub returning the source status ("expected 'VERIFIED' to be 'REQUIRES_UPDATE'") before `withProvisionBasis` was implemented. It asserts that both lessons are in Week 2 with quizzes of at least seven questions; that every citation resolves VERIFIED unless it is a flagged provisions row; that Art. 25(2), 25(4) and 99(4) are flagged and REQUIRES UPDATE while 2026/1744 Art. 1(12) and 1(38)(b) are cited unflagged; that the Art. 111(2) reading is labelled interpretation; and that the page helper reports provision status, not source status. E2e `tests/e2e/week2-lessons.spec.ts`: the Week 2 page lists both lessons, the provisions table badges Art. 25(2) "Requires update" and Art. 3(23) "Unverified", and the lesson (a) quiz saves an answer-key-graded attempt.
+
 ## 2026-12-01 — public GitHub repositories (M11.4a)
 
 Branch `fm/aigl-m11-4-github` (Linear EMI-87). Migration `0014_m11_4_github_connections` (three columns on `repo_connections`: `source_url` default `''`, nullable `fetched_at` and `fetched_commit_sha`). `npm run repo:fetch -- https://github.com/<owner>/<repo> [--matter <slug>] [--max-mb <n>]` (`scripts/repo-fetch.ts`, `lib/repo-fetch/github.ts`) clones a public repository into the workspace's own cache (`<data>/repo-cache/<owner>__<repo>/`, or `<matters>/<slug>/repo-cache/<owner>__<repo>/` for a matter) and records it as a `github` connection; the app shows and scans it as a local repository. How it behaves is in `docs/REPO_ASSESSMENT.md` ("GitHub repositories").
