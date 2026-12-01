@@ -102,6 +102,7 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)-(7)", "Arts. 51-56", "Art. 80", "Annex VIII"]) {
       expect(paragraphs.some((para) => para.includes(named) && para.includes("not yet verified in the library")), named).toBe(true);
     }
+    expect(paragraphs.some((para) => /Art\. 6\b[^.]*paragraph 5[^.]*not yet verified in the library/.test(para)), "Art. 6(5)").toBe(true);
   });
 
   it("lesson (c) cites the Art. 6(3) derogation, its Art. 49(2) registration and the 2026/1744 Art. 1(42) simplification as verified rows", () => {
