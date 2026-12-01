@@ -35,9 +35,10 @@ export async function addRepoConnectionAction(_prev: ActionResult | null, fd: Fo
 export async function removeRepoConnectionAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    if (!ra.removeConnection(ws.db, id(fd, "connectionId"))) throw new Error("Unknown repository connection; it may already have been removed.");
+    const r = await ra.removeConnectionAndCache(ws.db, id(fd, "connectionId"));
+    if (!r.removed) throw new Error("Unknown repository connection; it may already have been removed.");
     revalidatePath(PAGE);
-    return { ok: true, message: "Repository connection removed. Its scans and findings are kept for the record." };
+    return { ok: true, message: `Repository connection removed${r.cacheDeleted ? " and its cached GitHub copy deleted" : ""}. Its scans and findings are kept for the record.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

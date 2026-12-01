@@ -1,6 +1,7 @@
 /**
- * Fetching a public GitHub repository into the local cache (M11.4a,
- * `npm run repo:fetch`; docs/REPO_ASSESSMENT.md, "GitHub repositories").
+ * Fetching a GitHub repository into the local cache (M11.4a public, M11.4b
+ * private with a read-only token; `npm run repo:fetch`; docs/REPO_ASSESSMENT.md,
+ * "GitHub repositories" and "Private repositories").
  *
  * This is the only code in the project that runs git against a remote, and
  * only the command-line script imports it: no page, route, action or
@@ -12,7 +13,8 @@
  *   no other host, scheme, credentials, port, query, fragment or path.
  * - git runs through execFile (no shell), the binary from an absolute PATH
  *   entry (resolveGitBinary), with system and global config ignored, no
- *   prompt and no credential helper, hooks and fsmonitor off, symlinks
+ *   prompt and no credential helper (a private clone's token arrives only as
+ *   an http.extraHeader in the environment: authEnv), hooks and fsmonitor off, symlinks
  *   checked out as plain files, objects checked on receipt and every
  *   transport refused except https (CLONE_HARDENING).
  * - The clone is shallow (`--depth 1`), single-branch, without tags or
@@ -27,11 +29,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { resolveGitBinary } from "@/lib/repo-scan/git";
+import { redact } from "@/lib/repo-scan/redact";
+import { redactToken } from "./token";
 
 export type GithubTarget = {
   owner: string;
   repo: string;
-  /** The canonical public URL stored on the connection: https://github.com/<owner>/<repo>. */
+  /** The canonical URL stored on the connection, https://github.com/<owner>/<repo>; never holds credentials. */
   url: string;
   cloneUrl: string;
   /** The cache folder name: <owner>__<repo>, lower-cased (GitHub names are case-insensitive). */
@@ -83,16 +87,41 @@ export type FetchOptions = {
   /** Abort the clone after this many milliseconds (default 5 minutes). */
   timeoutMs?: number;
   transport?: FetchTransport;
+  /**
+   * The read-only token for a private repository (M11.4b), already checked by
+   * checkReadOnlyAccess. git receives it only as an Authorization header in
+   * GIT_CONFIG_* environment variables (authEnv), never in argv, the URL or a
+   * config file, and only for the clone itself.
+   */
+  token?: string;
 };
 
-export type FetchResult = { localPath: string; defaultBranch: string; commitSha: string };
+export type FetchResult = { localPath: string; defaultBranch: string; commitSha: string; authenticated: boolean };
 
 export const DEFAULT_MAX_MB = 200;
 const DEFAULT_TIMEOUT_MS = 5 * 60_000;
 const SIZE_POLL_MS = 100;
 
-function fetchEnv(): NodeJS.ProcessEnv {
+/**
+ * The clone's credentials as command-scope git configuration in the
+ * environment (GIT_CONFIG_COUNT/KEY/VALUE): an `http.<origin>/.extraHeader`
+ * that only requests to the clone URL's origin carry. Environment variables
+ * are readable only by the same user (and root), unlike argv; nothing is
+ * written to the cached copy's .git/config.
+ */
+export function authEnv(cloneUrl: string, token: string): Record<string, string> {
+  const u = new URL(cloneUrl);
+  const origin = u.protocol === "file:" ? "https://github.com" : `${u.protocol}//${u.host}`;
   return {
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: `http.${origin}/.extraHeader`,
+    GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString("base64")}`,
+  };
+}
+
+function fetchEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  return {
+    ...extra,
     PATH: (process.env.PATH ?? "/usr/bin:/bin:/usr/local/bin").split(path.delimiter).filter((d) => d && path.isAbsolute(d)).join(path.delimiter),
     HOME: process.env.HOME ?? "",
     LC_ALL: "C",
@@ -105,7 +134,7 @@ function fetchEnv(): NodeJS.ProcessEnv {
   } as unknown as NodeJS.ProcessEnv;
 }
 
-function git(args: string[], opts: { timeoutMs: number; onSpawn?: (kill: () => void) => void }): Promise<string> {
+function git(args: string[], opts: { timeoutMs: number; onSpawn?: (kill: () => void) => void; env?: Record<string, string> }): Promise<string> {
   return new Promise((resolve, reject) => {
     let bin: string;
     try {
@@ -114,7 +143,7 @@ function git(args: string[], opts: { timeoutMs: number; onSpawn?: (kill: () => v
       reject(e);
       return;
     }
-    const child = execFile(/* turbopackIgnore: true */ bin, args, { cwd: os.tmpdir(), env: fetchEnv(), timeout: opts.timeoutMs, maxBuffer: 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+    const child = execFile(/* turbopackIgnore: true */ bin, args, { cwd: os.tmpdir(), env: fetchEnv(opts.env), timeout: opts.timeoutMs, maxBuffer: 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
       if (err) reject(Object.assign(err, { stderr: String(stderr ?? "") }));
       else resolve(String(stdout));
     });
@@ -149,11 +178,11 @@ async function folderBytes(dir: string, limit: number): Promise<number> {
   return total;
 }
 
-/** The first line of git's error output without anything that looks like a URL credential. */
-function gitError(e: unknown): string {
+/** The first line of git's error output without the token, anything token-shaped or anything that looks like a URL credential. */
+function gitError(e: unknown, token?: string): string {
   const stderr = (e as { stderr?: string }).stderr ?? "";
   const line = stderr.split("\n").map((l) => l.trim()).find(Boolean) ?? (e instanceof Error ? e.message : String(e));
-  return line.replace(/\/\/[^/@\s]*@/g, "//").slice(0, 300);
+  return redact(redactToken(line, token)).replace(/\/\/[^/@\s]*@/g, "//").slice(0, 300);
 }
 
 /**
@@ -198,11 +227,14 @@ export async function fetchGithubRepository(target: GithubTarget, opts: FetchOpt
       }
     })();
     try {
-      await git(cloneArgs(transport.url, clone, transport.allowProtocols), { timeoutMs, onSpawn: (k) => (proc.kill = k) });
+      // With a token: no redirects, so the header never follows the clone to another URL.
+      const args = cloneArgs(transport.url, clone, transport.allowProtocols);
+      if (opts.token) args.unshift("-c", "http.followRedirects=false");
+      await git(args, { timeoutMs, onSpawn: (k) => (proc.kill = k), env: opts.token ? authEnv(transport.url, opts.token) : undefined });
     } catch (e) {
       if (overCap) throw new Error(`The repository is over the size limit of ${Math.round(maxBytes / 1024 / 1024) || "<1"} MB; the partial copy was deleted (raise it with --max-mb).`);
       if ((e as { killed?: boolean }).killed) throw new Error(`git clone timed out after ${Math.round(timeoutMs / 1000)} s; the partial copy was deleted.`);
-      throw new Error(`git clone failed: ${gitError(e)}`);
+      throw new Error(`git clone failed: ${gitError(e, opts.token)}`);
     } finally {
       polling = false;
       await poll;
@@ -230,7 +262,7 @@ export async function fetchGithubRepository(target: GithubTarget, opts: FetchOpt
       if (hadPrevious) await fs.rename(old, finalPath).catch(() => {});
       throw e;
     }
-    return { localPath: await fs.realpath(finalPath), defaultBranch: branch === "HEAD" ? "" : branch, commitSha };
+    return { localPath: await fs.realpath(finalPath), defaultBranch: branch === "HEAD" ? "" : branch, commitSha, authenticated: Boolean(opts.token) };
   } finally {
     await fs.rm(work, { recursive: true, force: true });
   }

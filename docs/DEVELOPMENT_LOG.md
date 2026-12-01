@@ -1,5 +1,23 @@
 # Development log
 
+## 2026-12-01 — private GitHub repositories (M11.4b)
+
+Branch `fm/aigl-m11-4b-private-github` (Linear EMI-88). No migration. `npm run repo:token -- set|clear|status` (`scripts/repo-token.ts`, `lib/repo-fetch/token.ts`) keeps a read-only GitHub token in the macOS keychain; `npm run repo:fetch` uses it for a repository the GitHub API does not show as public, after `checkReadOnlyAccess` (`lib/repo-fetch/github-api.ts`); *Remove* on a GitHub connection deletes its cached copy (`removeConnectionAndCache`). Behaviour in `docs/REPO_ASSESSMENT.md` ("Private repositories").
+
+### Decisions
+
+- **Public or private is asked of the GitHub API anonymously**, not given as a flag: a public repository never reads the token, and a private one without a token fails with the `repo:token -- set` instruction. Costs one anonymous API request per fetch (60 per hour without a token).
+- **Fine-grained tokens are the supported kind.** A classic token needs the write-capable `repo` scope for any private repository, so the classic check (all scopes read-only) refuses it in practice; `set` explains this. For a fine-grained token, `permissions.push: false` on the repository proves read-only; when the user can push, a write probe that cannot succeed (`POST …/git/refs` with `{}`: 422 = may write → refuse, 403/404 = read-only, anything else → refuse). That GitHub authorises before validating the body is documented behaviour, unverified against the live API here (no real private token was used); a wrong assumption fails closed.
+- **Token to git through `GIT_CONFIG_*` environment variables** as an `http.<origin>/.extraHeader` (Basic `x-access-token:<token>`), with `http.followRedirects=false`; never argv (visible in `ps`), the URL or `.git/config`. A local HTTP server in the tests shows git sends exactly that header.
+- **`security -i` on stdin** for `set`, so the token is never in `security`'s argv; checked by hand against a temporary keychain, which showed `security -i` exits 0 even when its command fails — hence the read-back after storing.
+- **Off macOS**: both commands refuse; `repo:fetch --token-from-env` (typed, never implied) reads `AIGL_GITHUB_TOKEN`.
+- **Removal deletes files first, then soft-removes the connection**, only for a real directory directly inside the workspace's `repo-cache/` (real-path checks, no symlinks); scans and findings stay. The existing *Remove* button calls it; for a GitHub connection it reads *Remove and delete cached copy*.
+- **Out of scope**: webhooks, model assistance; no visibility column on the connection (the page does not say whether a cached copy came from a private repository).
+
+### Tests
+
+Test-first (red output kept with the task: 40 failing, 2 invariants already holding). `tests/unit/repo-fetch-private.test.ts`, 43 tests: see `docs/REPO_ASSESSMENT.md` ("Private repositories", Tests). The M11.4a CLI tests and the e2e spec now pass a stub of the GitHub API reporting the repository public, so no test contacts github.com; the e2e spec also removes the connection in the app and checks the cached copy is deleted. `tests/unit/source-freshness.test.ts` checks both CLIs reach `lib/repo-fetch/token.ts` and `github-api.ts` and the app does not. By hand: `npm run repo:fetch` of a small public repository (anonymous, fetched and registered) and of a missing one (stops with the token instruction), and `npm run repo:token -- status` (no token stored).
+
 ## 2026-12-01 — Week 2 lessons (a) and (b) from verified provisions (EMI-90)
 
 Branch `fm/aigl-week2-lessons-ab`. No schema change, no seed change. Two Week 2 lessons with diagnostic questions, exercises and deterministic quizzes, in the Week 1 shape: `w2-l1-ai-act-architecture-scope` (architecture, Art. 2(1) scope and nexus facts, extraterritoriality, entry into force, application and transition) and `w2-l2-roles-value-chains` (operator roles, Art. 16, the Art. 25(1) triggers, substantial modification, Art. 25(2) and (4) as replaced, Art. 99(4), point (da)). Both are listed in Week 2, which stays an outline until lesson (c) exists.

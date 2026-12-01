@@ -237,10 +237,15 @@ describe("no network from the Next.js server", () => {
 
   it("follows imports far enough to find the GitHub fetcher from the repo:fetch CLI", () => {
     const fromCli = reachable([path.join(root, "scripts", "repo-fetch.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
-    expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/github.ts"]));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/github.ts", "lib/repo-fetch/github-api.ts", "lib/repo-fetch/token.ts"]));
   });
 
-  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the PDF reader or unpdf", () => {
+  it("follows imports far enough to find the keychain token and the GitHub API check from the repo:token CLI", () => {
+    const fromCli = reachable([path.join(root, "scripts", "repo-token.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/token.ts", "lib/repo-fetch/github-api.ts"]));
+  });
+
+  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader or unpdf", () => {
     const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
     expect(entries.length).toBeGreaterThan(0);
     expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);
