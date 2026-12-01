@@ -15,9 +15,9 @@ objectives:
   - "Explain how far the Regulation reaches outside the Union under Art. 2(1)(a) and (c), and where the text stops answering the question."
   - "Separate entry into force, application and transitional rules, and give the date that applies to a provision with its source (Art. 113 as amended by Regulation (EU) 2026/1744; Art. 111), labelling interpretation as such."
 primaryReadings:
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2; Art. 3(1), (3), (4); Art. 111", note: "Official Journal text. Read Art. 2 in full, including the paragraphs this library has not yet verified." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1); Art. 3(1), (3), (4); Art. 111(1), (3)", note: "Official Journal text. Read Art. 2 in full, including Art. 2(2)-(12) (not yet verified in the library). Art. 111(2) was replaced in 2026: read it in Regulation (EU) 2026/1744 Art. 1(39)(a)." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(39)-(40); Art. 4", note: "The amendments to the transitional and application rules, and the amending act's own entry into force." }
-  - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111; Art. 113", note: "The consolidated text of 27 July 2026: read the dates as they now stand." }
+  - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4); Art. 113", note: "The consolidated text of 27 July 2026: read the dates as they now stand. The consolidated Art. 111(1)-(3) is not yet verified in the library." }
 secondaryReadings:
   - { sourceId: ec-ai-act-policy-page, pinpoint: "Timeline", note: "The Commission's own statement of the dates; useful as a cross-check, not as the law." }
   - { sourceId: ec-guidelines-ai-system-definition, pinpoint: "Whole document", note: "Only the title and date are verified in this library; the content was not reviewed." }
@@ -34,8 +34,6 @@ provisions:
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 4", why: "The amending regulation entered into force on the third day after publication." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 113", why: "Entry into force and application dates as they now read." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4)", why: "New transitional rule for generative systems already on the market (Art. 50(2) by 2 December 2026)." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(2)-(12)", why: "Partial applications, exclusions and savings. Not yet verified in this library: read them yourself and record a provision check before relying on any of them.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(9)-(11)", why: "'Placing on the market', 'making available' and 'putting into service' — the acts that trigger Art. 2(1)(a). Not yet verified in this library.", unverifiedShown: true }
 socraticQuestions:
   - "Before reading on: a model developer established outside the Union never sells into the Union, but a Union bank buys the scores its system produces through an API. Is the developer within the AI Act? Write down which words of which provision you would rely on."
   - "Art. 2(1) lists seven categories of person. Why does a regulation about products list persons at all — and why does the list end with 'affected persons'?"
@@ -59,7 +57,7 @@ Week 1 treated the AI Act as a source of definitions. This week treats it as a s
 
 Getting the order wrong is the most common structural error in AI Act advice: lawyers classify a system as high-risk before checking whether their client is even an operator within scope, or quote obligations whose application date has moved.
 
-A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library. A few provisions the topic needs are **not yet verified**: they appear in the provisions table with their real status badge, and the lesson asks you to read them rather than telling you what they say.
+A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library. A few provisions the topic needs are **not yet verified** in the library: the lesson names them with that note, never cites them as verified, and asks you to read them rather than telling you what they say.
 
 ## 1. The map: thirteen chapters and their logic
 
@@ -130,7 +128,7 @@ Two definitions do much of the work behind Art. 2(1). A **provider** is "a natur
 
 ### Exclusions and limits: read them yourself
 
-Art. 2 continues with eleven more paragraphs (Art. 2(2)-(12)) that apply only parts of the Regulation to some systems, exclude certain uses and activities, and preserve other bodies of Union law. **This library has not verified them**, so this lesson does not summarise them. Exercise 2 asks you to read them in the Official Journal text and decide whether to record a check. As you read, ask of each paragraph:
+Art. 2 continues with further paragraphs (Art. 2(2)-(12), **not yet verified in the library**), so this lesson does not summarise them. Exercise 2 asks you to read them in the Official Journal text and decide whether to record a check. As you read, ask of each paragraph:
 
 - Does it exclude a **system**, a **use**, an **activity** or a **person**?
 - Is the exclusion tied to a **purpose** ("exclusively for…", "for the sole purpose of…")? If so, what happens when the purpose changes?

@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { provisionBasis, withProvisionBasis, withReadingBasis } from "@/lib/services/provisions";
+import { provisionBasis } from "@/lib/services/provisions";
+import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
 
 const WEEK2 = ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains"];
 
 /**
  * Week 2 lessons (a) and (b) teach only from verified text: every provision
- * they cite in the provisions table, the lesson body or the quiz resolves
- * VERIFIED through provisionBasis today. A provision that is not verified may
- * appear only in the provisions table, flagged `unverifiedShown`, where the
- * lesson page shows its actual status badge; a paragraph replaced in 2026 is
- * cited only through the verified amending provision.
+ * they cite in the provisions table, the lesson body or the quiz, and every
+ * provision a reading names, resolves VERIFIED through provisionBasis today.
+ * Unverified provisions are named only in text, with a note; a paragraph
+ * replaced in 2026 is cited only through the verified amending provision.
  */
 describe("Week 2 lessons (a) and (b)", () => {
   const db = memoryDb();
@@ -32,20 +32,23 @@ describe("Week 2 lessons (a) and (b)", () => {
     }
   });
 
-  it("every provision a Week 2 lesson cites resolves VERIFIED, unless it is flagged in the provisions table", () => {
+  it("every provision a Week 2 lesson cites, and every provision its readings name, resolves VERIFIED", () => {
     for (const slug of WEEK2) {
       const lesson = getLesson(slug)!;
       const cites = lessonCitations(lesson, getQuiz(lesson.quizId!)!);
       expect(cites.length, slug).toBeGreaterThan(10);
-      for (const c of cites) {
-        const where = `${slug} ${c.origin}: ${c.sourceId} ${c.pinpoint}`;
-        if (c.unverifiedShown) {
-          // Only a provisions-table row may carry the flag; the page shows its real status badge.
-          expect(c.origin, where).toBe("provision");
-          continue;
-        }
-        expect(provisionBasis(db, c.sourceId, c.pinpoint).status, where).toBe("VERIFIED");
+      const readings = [...lesson.primaryReadings, ...lesson.secondaryReadings].filter((r) => parseProvisions(r.pinpoint).structured);
+      for (const c of [...cites, ...readings.map((r) => ({ origin: "reading", ...r }))]) {
+        expect(provisionBasis(db, c.sourceId, c.pinpoint).status, `${slug} ${c.origin}: ${c.sourceId} ${c.pinpoint}`).toBe("VERIFIED");
       }
+    }
+  });
+
+  it("names the unverified role and scope provisions only in text, never in a provisions row", () => {
+    const rows = WEEK2.flatMap((slug) => getLesson(slug)!.provisions.filter((r) => r.sourceId === "eu-ai-act-2024-1689").map((r) => r.pinpoint));
+    for (const p of ["Art. 2(2)-(12)", "Art. 3(9)-(11)", "Art. 3(5)-(8)", "Art. 3(23)", "Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
+      expect(rows, p).not.toContain(p);
+      expect(provisionBasis(db, "eu-ai-act-2024-1689", p).status, p).not.toBe("VERIFIED");
     }
   });
 
@@ -57,7 +60,6 @@ describe("Week 2 lessons (a) and (b)", () => {
     for (const p of ["Art. 1(12)", "Art. 1(38)(b)"]) {
       const row = lesson.provisions.find((r) => r.sourceId === "eu-ai-omnibus-2026-1744" && r.pinpoint === p);
       expect(row, p).toBeDefined();
-      expect(row!.unverifiedShown, p).toBe(false);
       expect(provisionBasis(db, "eu-ai-omnibus-2026-1744", p).status, p).toBe("VERIFIED");
     }
   });
@@ -75,69 +77,24 @@ describe("Week 2 lessons (a) and (b)", () => {
   });
 });
 
-describe("lesson provisions table status", () => {
+
+describe("Week 1 lessons", () => {
   const db = memoryDb();
-  const statusOf = (slug: string, sourceId: string, pinpoint: string) =>
-    withProvisionBasis(db, getLesson(slug)!.provisions).find((r) => r.sourceId === sourceId && r.pinpoint === pinpoint)!.basis.status;
 
-  it("shows each row's provision basis, not the source record's status", () => {
-    expect(statusOf("w2-l2-roles-value-chains", "eu-ai-act-2024-1689", "Art. 16")).toBe("VERIFIED");
-    expect(statusOf("w2-l2-roles-value-chains", "eu-ai-omnibus-2026-1744", "Art. 1(12)")).toBe("VERIFIED");
-    expect(statusOf("w2-l2-roles-value-chains", "eu-ai-act-2024-1689", "Art. 3(23)")).toBe("UNVERIFIED");
-    // Week 1 rows get the same treatment: Art. 3(11) has no verified check on a VERIFIED record.
-    expect(statusOf("w1-l1-ai-system-anatomy", "eu-ai-act-2024-1689", "Art. 3(11)")).toBe("UNVERIFIED");
-  });
-
-  it("a row whose source is missing from the library is UNVERIFIED", () => {
-    expect(withProvisionBasis(db, [{ sourceId: "no-such-source", pinpoint: "Art. 1" }])[0].basis.status).toBe("UNVERIFIED");
-  });
-});
-
-describe("lesson reading status", () => {
-  const db = memoryDb();
-  const statusOf = (sourceId: string, pinpoint: string) => withReadingBasis(db, [{ sourceId, pinpoint }])[0].basis.status;
-
-  it("a reading whose pinpoint mixes verified and replaced provisions is not badged Verified", () => {
-    // The w2-l2 primary reading on a VERIFIED record: Art. 3(5)-(8) and (23) have no check, and no check covers Art. 25 as a whole.
-    const reading = getLesson("w2-l2-roles-value-chains")!.primaryReadings.find((r) => r.sourceId === "eu-ai-act-2024-1689")!;
-    expect(reading.pinpoint).toBe("Art. 2(1); Art. 3(3)-(8), (23); Art. 16; Art. 25; Art. 43(4)");
-    expect(statusOf(reading.sourceId, reading.pinpoint)).toBe("UNVERIFIED");
-    expect(statusOf("eu-ai-act-2024-1689", "Art. 3(5)-(8), (23)")).toBe("UNVERIFIED");
-    // A pinpoint naming a replaced paragraph reads at its recorded status.
-    expect(statusOf("eu-ai-act-2024-1689", "Art. 16; Art. 25(2)")).toBe("REQUIRES_UPDATE");
-  });
-
-  it("a reading of only verified provisions is badged Verified", () => {
-    expect(statusOf("eu-ai-omnibus-2026-1744", "Art. 1(12); Art. 1(38)(b)")).toBe("VERIFIED");
-    expect(statusOf("eu-ai-act-2024-1689", "Art. 16; Art. 25(1)")).toBe("VERIFIED");
-  });
-
-  it("a pinpoint that names no provision keeps the record's own status", () => {
-    expect(statusOf("ec-ai-act-policy-page", "Timeline")).toBe("VERIFIED");
-    expect(statusOf("ec-guidelines-ai-system-definition", "Whole document")).toBe("VERIFIED");
-    // The provisions table, by contrast, never treats free text as verified.
-    expect(withProvisionBasis(db, [{ sourceId: "ec-ai-act-policy-page", pinpoint: "Timeline" }])[0].basis.status).toBe("UNVERIFIED");
-  });
-
-  it("Week 1 reading badges are unchanged, except the AI Act reading that names the unchecked Art. 3(11)", () => {
-    const unverifiedOnPurpose = "w1-l1-ai-system-anatomy eu-ai-act-2024-1689 Art. 3(1), (3), (4), (11); Art. 2(1)";
-    const records = new Map(getSourcesByIds(db, getWeek(1)!.lessons.flatMap((slug) => [...getLesson(slug)!.primaryReadings, ...getLesson(slug)!.secondaryReadings].map((r) => r.sourceId))));
+  it("reference only library records, so every reading and provisions row shows its record's own status", () => {
     for (const slug of getWeek(1)!.lessons) {
       const lesson = getLesson(slug)!;
-      for (const r of withReadingBasis(db, [...lesson.primaryReadings, ...lesson.secondaryReadings])) {
-        const where = `${slug} ${r.sourceId} ${r.pinpoint}`;
-        expect(r.basis.status, where).toBe(where === unverifiedOnPurpose ? "UNVERIFIED" : records.get(r.sourceId)!.verificationStatus);
-      }
+      const ids = [...lesson.primaryReadings, ...lesson.secondaryReadings, ...lesson.provisions].map((r) => r.sourceId);
+      const records = getSourcesByIds(db, ids);
+      for (const id of ids) expect(records.has(id), `${slug} ${id}`).toBe(true);
     }
   });
 
-  it("papers, frameworks and executive orders keep the record badge even for a section pinpoint", () => {
-    expect(statusOf("vaswani-2017-attention", "Abstract; Section 1")).toBe("VERIFIED");
-    expect(statusOf("nist-ai-rmf-1-0", "Part 1, Section 3")).toBe("VERIFIED");
-    expect(statusOf("us-eo-14179", "Secs. 1-5")).toBe("VERIFIED");
-  });
-
-  it("a reading whose source is missing from the library is UNVERIFIED", () => {
-    expect(statusOf("no-such-source", "Whole document")).toBe("UNVERIFIED");
+  it("cite the 2026/1744 insertion of Art. 4a as its verified amending point", () => {
+    const lesson = getLesson("w1-l2-failure-modes")!;
+    for (const r of [...lesson.primaryReadings, ...lesson.provisions].filter((x) => x.sourceId === "eu-ai-omnibus-2026-1744")) {
+      expect(r.pinpoint).toBe("Art. 1(6)");
+      expect(provisionBasis(db, r.sourceId, r.pinpoint).status).toBe("VERIFIED");
+    }
   });
 });

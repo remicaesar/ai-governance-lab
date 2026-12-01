@@ -14,10 +14,8 @@ objectives:
   - "Apply the three Art. 25(1) triggers that turn a distributor, importer, deployer or other third party into the provider of a high-risk AI system, including substantial modification."
   - "Explain what Art. 25(2) and (4), as replaced by Regulation (EU) 2026/1744, require of the initial provider and of suppliers, and how breaches are now sanctioned (Art. 99(4), point (da))."
 primaryReadings:
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1); Art. 3(3)-(8), (23); Art. 16; Art. 25; Art. 43(4)", note: "Official Journal text. Art. 25(2) and (4) were replaced in 2026 — read them in the amending act." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1); Art. 3(3)-(4); Art. 16; Art. 25(1), (3), (5); Art. 43(4)", note: "Official Journal text. Also read Art. 3(5)-(8) and (23) (not yet verified in the library). Art. 25(2) and (4) were replaced in 2026 — read them in the amending act; the consolidated text of 27 July 2026 shows them in place, but its Art. 25 is not yet verified in the library." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(12); Art. 1(38)(b)", note: "The new Art. 25(2) and (4) and the new Art. 99(4), point (da)." }
-secondaryReadings:
-  - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 25", note: "The consolidated text shows the replaced paragraphs in place. This library has not verified the consolidated Art. 25 (agent check awaiting sign-off)." }
 provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1)", why: "Names every operator role: provider, deployer, importer, distributor, product manufacturer, authorised representative." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(3)-(4)", why: "Provider and deployer: roles attach to a person in relation to a specific system." }
@@ -29,8 +27,6 @@ provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 6(1)-(4)", why: "Art. 25(1)(b) and (c) turn on whether the system is, or becomes, high-risk 'pursuant to Article 6'." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(12)", why: "Replaces Art. 25(2) (the initial provider's cooperation and hand-over duty) and Art. 25(4), first subparagraph ('AI model' added to what a supplier may supply). Cite the current wording here: the AI Act record marks the original Art. 25(2) and (4) as requires update." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(38)(b)", why: "Inserts Art. 99(4), point (da): the Art. 25(2) and (4) obligations are now listed among the infringements subject to fines. The rest of Art. 99(4), including the fine levels, is marked requires update on the AI Act record and is not verified in this library." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(5)-(8)", why: "Definitions of authorised representative, importer, distributor and operator. Not yet verified in this library: read them before applying the roles.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(23)", why: "Definition of 'substantial modification'. Not yet verified in this library: Exercise 3 asks you to read and verify it.", unverifiedShown: true }
 socraticQuestions:
   - "Before reading on: a bank buys a high-risk credit-scoring system and retrains it on its own customers' data. Has the bank become the provider? List the facts you would need, and the provision that tells you which facts matter."
   - "Why does the Regulation load most high-risk obligations on the provider rather than the deployer? Who is better placed to control which risks — and does your answer change for general-purpose AI systems built into a product?"

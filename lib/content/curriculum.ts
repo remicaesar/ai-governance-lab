@@ -17,13 +17,7 @@ import tracksFile from "@/data/curriculum/tracks.json";
 const CONTENT_DIR = path.join(process.cwd(), "data", "curriculum");
 
 const readingSchema = z.object({ sourceId: z.string(), pinpoint: z.string().default(""), note: z.string().default("") });
-/**
- * A provision the lesson relies on. `unverifiedShown` marks a provision cited
- * although its basis is not VERIFIED (for example a paragraph replaced by a
- * later amendment): the lesson shows it with its actual status badge and does
- * not state its content as verified law.
- */
-const provisionSchema = z.object({ sourceId: z.string(), pinpoint: z.string(), why: z.string(), unverifiedShown: z.boolean().default(false) });
+const provisionSchema = z.object({ sourceId: z.string(), pinpoint: z.string(), why: z.string() });
 const exerciseSchema = z.object({ id: z.string(), title: z.string(), prompt: z.string() });
 
 export const lessonFrontmatterSchema = z.object({
@@ -160,7 +154,7 @@ export function getQuiz(id: string): Quiz | undefined {
   return quizSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
 }
 
-export type LessonCitation = { origin: "provision" | "body" | "quiz"; sourceId: string; pinpoint: string; unverifiedShown: boolean };
+export type LessonCitation = { origin: "provision" | "body" | "quiz"; sourceId: string; pinpoint: string };
 
 /**
  * Every provision a lesson cites: its provisions table, the `[[src:id|label]]`
@@ -169,12 +163,12 @@ export type LessonCitation = { origin: "provision" | "body" | "quiz"; sourceId: 
  * ("Abstract", "Commission AI Act page") are not provision citations.
  */
 export function lessonCitations(lesson: Lesson, quiz?: Quiz): LessonCitation[] {
-  const out: LessonCitation[] = lesson.provisions.map((p) => ({ origin: "provision", sourceId: p.sourceId, pinpoint: p.pinpoint, unverifiedShown: p.unverifiedShown }));
+  const out: LessonCitation[] = lesson.provisions.map((p) => ({ origin: "provision", sourceId: p.sourceId, pinpoint: p.pinpoint }));
   for (const m of lesson.body.matchAll(/\[\[src:([a-z0-9-]+)\|([^\]]+)\]\]/g)) {
-    if (parseProvisions(m[2]).structured) out.push({ origin: "body", sourceId: m[1], pinpoint: m[2], unverifiedShown: false });
+    if (parseProvisions(m[2]).structured) out.push({ origin: "body", sourceId: m[1], pinpoint: m[2] });
   }
   for (const q of quiz?.questions ?? []) {
-    if (q.sourceRef && parseProvisions(q.sourceRef.pinpoint).structured) out.push({ origin: "quiz", sourceId: q.sourceRef.sourceId, pinpoint: q.sourceRef.pinpoint, unverifiedShown: false });
+    if (q.sourceRef && parseProvisions(q.sourceRef.pinpoint).structured) out.push({ origin: "quiz", sourceId: q.sourceRef.sourceId, pinpoint: q.sourceRef.pinpoint });
   }
   return out;
 }

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getLesson, getQuiz, getTracks } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { withProvisionBasis, withReadingBasis } from "@/lib/services/provisions";
 import { findWrittenWork, getLessonProgress, listQuizAttempts } from "@/lib/services/progress";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -37,10 +36,10 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   const readingList = (items: typeof lesson.primaryReadings) => (
     <ul className="space-y-2">
-      {withReadingBasis(db, items).map((r) => {
+      {items.map((r) => {
         const s = sources.get(r.sourceId);
         return (
-          <li key={r.sourceId} className="card text-sm" data-testid={`reading-${r.sourceId}`}>
+          <li key={r.sourceId} className="card text-sm">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 {s ? (
@@ -56,7 +55,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                {s ? <span title={r.basis.reason}><VerificationBadge status={r.basis.status} /></span> : null}
+                {s ? <VerificationBadge status={s.verificationStatus} /> : null}
                 <ReadingCheckbox slug={slug} sourceId={r.sourceId} done={readDone.has(r.sourceId)} label={s?.title ?? r.sourceId} />
               </div>
             </div>
@@ -108,14 +107,14 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 <tr>
                   <th>Provision</th>
                   <th>Why it matters</th>
-                  <th>Status of this provision</th>
+                  <th>Source status</th>
                 </tr>
               </thead>
               <tbody>
-                {withProvisionBasis(db, lesson.provisions).map((p) => {
+                {lesson.provisions.map((p) => {
                   const s = sources.get(p.sourceId);
                   return (
-                    <tr key={p.sourceId + p.pinpoint} data-testid={`provision-row-${p.sourceId}-${p.pinpoint}`}>
+                    <tr key={p.sourceId + p.pinpoint}>
                       <td className="whitespace-nowrap">
                         <Link className="link" href={`/library/${p.sourceId}`}>
                           {p.pinpoint}
@@ -123,9 +122,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                         <div className="text-xs text-muted">{s?.title.slice(0, 60)}</div>
                       </td>
                       <td>{p.why}</td>
-                      <td>
-                        {s ? <span title={p.basis.reason}><VerificationBadge status={p.basis.status} /></span> : "missing"}
-                      </td>
+                      <td>{s ? <VerificationBadge status={s.verificationStatus} /> : "missing"}</td>
                     </tr>
                   );
                 })}
