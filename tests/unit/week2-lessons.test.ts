@@ -81,7 +81,7 @@ describe("Week 2 lessons (a) and (b)", () => {
 describe("Week 1 lessons", () => {
   const db = memoryDb();
 
-  it("reference only library records, so every reading and provisions row shows its record's own status", () => {
+  it("reference only library records (every reading and provisions source id exists)", () => {
     for (const slug of getWeek(1)!.lessons) {
       const lesson = getLesson(slug)!;
       const ids = [...lesson.primaryReadings, ...lesson.secondaryReadings, ...lesson.provisions].map((r) => r.sourceId);
@@ -92,7 +92,9 @@ describe("Week 1 lessons", () => {
 
   it("cite the 2026/1744 insertion of Art. 4a as its verified amending point", () => {
     const lesson = getLesson("w1-l2-failure-modes")!;
-    for (const r of [...lesson.primaryReadings, ...lesson.provisions].filter((x) => x.sourceId === "eu-ai-omnibus-2026-1744")) {
+    const cites = [...lesson.primaryReadings, ...lesson.secondaryReadings, ...lesson.provisions].filter((x) => x.sourceId === "eu-ai-omnibus-2026-1744");
+    expect(cites.length).toBeGreaterThanOrEqual(2);
+    for (const r of cites) {
       expect(r.pinpoint).toBe("Art. 1(6)");
       expect(provisionBasis(db, r.sourceId, r.pinpoint).status).toBe("VERIFIED");
     }
