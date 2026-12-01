@@ -42,7 +42,7 @@ export type GithubTarget = {
   cacheName: string;
 };
 
-export const GITHUB_URL_HELP = "Give a public repository as https://github.com/<owner>/<repo> (optionally ending in .git); other hosts, schemes, credentials and paths are refused.";
+export const GITHUB_URL_HELP = "Give the repository as https://github.com/<owner>/<repo> (optionally ending in .git); other hosts, schemes, credentials and paths are refused.";
 
 // GitHub owner names: letters, digits and single hyphens, not starting with a hyphen, at most 39 characters.
 const URL_PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9._-]{1,100})$/;

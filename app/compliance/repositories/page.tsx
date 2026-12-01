@@ -36,7 +36,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
           </>
         }
         title="Repository assessment"
-        subtitle="Connect a local repository (or fetch a public GitHub repository from the command line), scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
+        subtitle="Connect a local repository (or fetch a GitHub repository from the command line), scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
       />
 
       <Section title="Connected repositories">
@@ -157,7 +157,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
         </Section>
       )}
 
-      <Section title="Fetch a public GitHub repository">
+      <Section title="Fetch a GitHub repository">
         <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
           <p>
             The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into this workspace&apos;s own <code className="font-mono">repo-cache</code> folder ({ws.kind === "matter" ? "inside the matter's folder" : "in the data directory"}) and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
