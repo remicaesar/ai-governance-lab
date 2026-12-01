@@ -18,7 +18,7 @@
  * the confirm form; a scan never changes a finding's review status, and a
  * finding never changes the inventory by itself.
  */
-import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -26,7 +26,7 @@ import { z } from "zod";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import type { FieldOrigin } from "@/lib/db/schema";
-import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
+import { auditActor, changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { countDiff, diffFindings, type DiffCounts, type DiffEntry } from "@/lib/repo-scan/diff";
 import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
@@ -426,6 +426,35 @@ export function checkFieldOrigins(link: LinkRow, findings: FindingRow[]): Record
 
 /** "backing finding F3 now rejected - re-check this field", one per lapsed finding. */
 export const lapsedText = (o: CheckedOrigin) => o.lapsed.map((x) => `backing finding F${x.id} now ${(FINDING_STATUS_LABELS[x.status] ?? x.status).toLowerCase()} - re-check this field`).join("; ");
+
+/**
+ * How a field whose origin is a model suggestion is labelled: "model-drafted
+ * (suggestion S4), accepted by owner on 2026-12-01" while the field still
+ * holds the accepted text, "model-drafted (suggestion S4), edited by <who> on
+ * <date>" once it differs (the last audited change of that field, else the
+ * workspace's audit actor).
+ */
+export function modelOriginText(db: DB, system: c.SystemRow, field: string, o: FieldOrigin): string {
+  const base = `model-drafted (suggestion S${o.suggestionId ?? "?"})`;
+  const sug = o.suggestionId ? db.select().from(s.modelSuggestions).where(eq(s.modelSuggestions.id, o.suggestionId)).get() : undefined;
+  const current = String((system as Record<string, unknown>)[field] ?? "");
+  if (!sug || sameText(sug.text, current)) return `${base}, accepted by ${o.acceptedBy ?? auditActor(db)}${o.acceptedAt ? ` on ${o.acceptedAt.slice(0, 10)}` : ""}`;
+  const edit = db
+    .select()
+    .from(s.auditLog)
+    .where(and(eq(s.auditLog.entity, "system"), eq(s.auditLog.entityId, system.id), eq(s.auditLog.action, "update")))
+    .orderBy(desc(s.auditLog.id))
+    .all()
+    .find((r) => changedFields(r.before, r.after).includes(field));
+  return `${base}, edited by ${edit?.actor ?? auditActor(db)}${edit ? ` on ${edit.at.slice(0, 10)}` : ""}`;
+}
+
+/** The inventory fields of a system whose text a person accepted from a model suggestion, by field (the latest scan link wins). */
+export function modelDraftedFields(db: DB, systemId: number): Record<string, FieldOrigin> {
+  const latest: Record<string, FieldOrigin> = {};
+  for (const l of db.select().from(s.repoSystemLinks).where(eq(s.repoSystemLinks.systemId, systemId)).orderBy(asc(s.repoSystemLinks.id)).all()) Object.assign(latest, l.fieldOrigins);
+  return Object.fromEntries(Object.entries(latest).filter(([, o]) => o.origin === "model"));
+}
 
 /** The latest scan link of a system, with its scan, connection (removed or not) and the scan's findings. */
 export function linkForSystem(db: DB, systemId: number): { link: LinkRow; scan: ScanRow; connection: ConnectionRow; findings: FindingRow[] } | null {

@@ -46,7 +46,8 @@ export function redactToken(text: string, token: string | null | undefined): str
   return text.split(token).join("[REDACTED]").split(basic).join("[REDACTED]");
 }
 
-const runSecurity: SecurityRunner = (args, stdin) =>
+/** Runs /usr/bin/security (no shell, fixed PATH, input on stdin). Shared with lib/model-assist/key.ts. */
+export const runSecurity: SecurityRunner = (args, stdin) =>
   new Promise((resolve, reject) => {
     const child = execFile(SECURITY_BIN, args, { env: { PATH: "/usr/bin:/bin", LC_ALL: "C" } as unknown as NodeJS.ProcessEnv, timeout: 30_000, maxBuffer: 64 * 1024, windowsHide: true }, (err, stdout, stderr) => {
       const code = err ? (typeof (err as NodeJS.ErrnoException & { code?: unknown }).code === "number" ? Number((err as { code: number }).code) : -1) : 0;

@@ -20,7 +20,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 
-export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal", "repo_connection", "repo_scan", "repo_finding", "repo_system_link"] as const;
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal", "repo_connection", "repo_scan", "repo_finding", "repo_system_link", "model_assist_run", "model_suggestion"] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   organization: "Organisation",
@@ -38,6 +38,8 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   repo_scan: "Repository scan",
   repo_finding: "Repository finding review",
   repo_system_link: "Inventory entry from a repository scan",
+  model_assist_run: "Model assist run (model-generated suggestions)",
+  model_suggestion: "Model suggestion decision",
 };
 
 export type AuditAction = "create" | "update" | "delete" | "restore";

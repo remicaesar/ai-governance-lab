@@ -1,37 +1,33 @@
 /**
- * Optional model integration — DISABLED in this release.
+ * Model integration status for the app (M11.5).
  *
- * The application must work fully without a model. Any future feature that
- * calls a model (for example, rubric-based feedback on written work) must go
- * through this interface so that:
- *   1. it is off unless explicitly configured,
- *   2. the exact data sent off the machine is documented (docs/ARCHITECTURE.md),
- *   3. every stored output records that a model produced it (feedbackSource =
- *      "model") — the app never presents model output as human feedback, and
- *      never shows an AI grade when no model was called.
+ * The application works fully without a model, and the app server never calls
+ * one. The only model integration is the opt-in assist for repository scans,
+ * which runs from the command line (`npm run assist`, scripts/assist.ts), off
+ * by default: it needs a key stored with `npm run assist:key -- set`, prints
+ * the exact request before sending it, and stores what comes back as
+ * suggestions labelled model-generated (origin "model") that change nothing
+ * until a person accepts one (lib/services/model-assist.ts; docs/ARCHITECTURE.md,
+ * "Model assist").
  *
- * No code path in this release calls a remote model. `getModelService()`
- * always returns the disabled implementation, even if ANTHROPIC_API_KEY is set,
- * because no reviewed integration exists yet.
+ * Rubric feedback on written work stays disabled: no AI grade is ever produced
+ * for open-ended work, and `rubricFeedback` always throws.
  */
 
 export type ModelStatus = { enabled: false; reason: string } | { enabled: true; provider: string; model: string };
 
 export interface ModelService {
   status(): ModelStatus;
-  /** Rubric feedback on a written answer. Throws when disabled. */
+  /** Rubric feedback on a written answer. Throws: model grading is not offered. */
   rubricFeedback(input: { prompt: string; answer: string; rubric: { id: string; criterion: string; description: string }[] }): Promise<never>;
 }
 
+export const MODEL_ASSIST_NOTE =
+  "The app server never calls a model. The opt-in Claude assist for repository scans runs only from the command line (npm run assist), shows the exact request before sending it, and stores its output as model-generated suggestions that change nothing until you accept one.";
+
 class DisabledModelService implements ModelService {
   status(): ModelStatus {
-    const keyPresent = Boolean(process.env.ANTHROPIC_API_KEY);
-    return {
-      enabled: false,
-      reason: keyPresent
-        ? "An API key is present in the environment, but no model integration is implemented in this release, so nothing is sent."
-        : "No model integration is configured. All features work locally without one.",
-    };
+    return { enabled: false, reason: `No model is called from the app; written work is never graded by a model. ${MODEL_ASSIST_NOTE}` };
   }
   async rubricFeedback(_input: Parameters<ModelService["rubricFeedback"]>[0]): Promise<never> {
     void _input;

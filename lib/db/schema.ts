@@ -746,7 +746,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
@@ -903,8 +903,12 @@ export const repoFindings = sqliteTable(
   (t) => [index("repo_findings_scan_idx").on(t.scanId), index("repo_findings_fingerprint_idx").on(t.fingerprint)],
 );
 
-/** Origin of one inventory field set from a scan: a confirmed finding, or the user. */
-export type FieldOrigin = { origin: "finding" | "user"; findingIds: number[]; verified: boolean };
+/**
+ * Origin of one inventory field set from a scan: a confirmed finding, the
+ * user, or a model suggestion a person accepted (M11.5), which names the
+ * suggestion, who accepted it and when.
+ */
+export type FieldOrigin = { origin: "finding" | "user" | "model"; findingIds: number[]; verified: boolean; suggestionId?: number; acceptedBy?: string; acceptedAt?: string };
 
 /** The inventory record a scan's confirmed findings were turned into, with where each field came from. */
 export const repoSystemLinks = sqliteTable(
@@ -922,6 +926,69 @@ export const repoSystemLinks = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("repo_system_links_system_idx").on(t.systemId), index("repo_system_links_scan_idx").on(t.scanId)],
+);
+
+// ---------------------------------------------------------------------------
+// Model assist (M11.5; docs/ARCHITECTURE.md, "Model assist")
+//
+// Written only by `npm run assist` (a command-line run the user confirms) in
+// the workspace the scan belongs to. A suggestion is model output: it never
+// changes a finding's review status, a classification, an obligation, a
+// control or a source's verification. Accepting one (a person, in the app)
+// copies its text, still marked model-generated, into a review note or an
+// inventory field and records an audit row.
+// ---------------------------------------------------------------------------
+
+/** One model call: the exact request body sent (JSON text, as printed before sending) and its hash. */
+export const modelAssistRuns = sqliteTable(
+  "model_assist_runs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    scanId: integer("scan_id")
+      .notNull()
+      .references(() => repoScans.id, { onDelete: "cascade" }),
+    /** group | describe | questions */
+    task: text("task").notNull(),
+    requestedModel: text("requested_model").notNull(),
+    /** The model the API reports it ran. */
+    responseModel: text("response_model").notNull(),
+    request: text("request").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    findingIds: text("finding_ids", { mode: "json" }).$type<number[]>().notNull(),
+    omitted: integer("omitted").notNull().default(0),
+    actor: text("actor").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("model_assist_runs_scan_idx").on(t.scanId)],
+);
+
+/** One item of a model run's output, and the person's decision on it. */
+export const modelSuggestions = sqliteTable(
+  "model_suggestions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    runId: integer("run_id")
+      .notNull()
+      .references(() => modelAssistRuns.id, { onDelete: "cascade" }),
+    scanId: integer("scan_id").notNull(),
+    /** Always "model": the text was written by a model, not a person. */
+    origin: text("origin").notNull().default("model"),
+    /** group | question | description */
+    kind: text("kind").notNull(),
+    /** description: the inventory field it drafts (modelType | toolsAndActions | documentation). */
+    field: text("field"),
+    title: text("title").notNull().default(""),
+    text: text("text").notNull(),
+    findingIds: text("finding_ids", { mode: "json" }).$type<number[]>().notNull(),
+    /** pending | accepted | dismissed */
+    status: text("status").notNull().default("pending"),
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: text("decided_at"),
+    /** Where an accepted suggestion's text was copied ("finding F12 review note", "system #3 modelType"). */
+    appliedTo: text("applied_to").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("model_suggestions_scan_idx").on(t.scanId), index("model_suggestions_run_idx").on(t.runId)],
 );
 
 // ---------------------------------------------------------------------------

@@ -73,6 +73,11 @@ test("matter: connect a local repository, scan, review, confirm into the invento
   await expect(anthropic.locator("pre")).toHaveText('import Anthropic from "@anthropic-ai/sdk";');
   await expect(page.getByTestId("scan-summary")).toContainText("no commit (file-system scan)");
 
+  // M11.5: the model assist is off by default; the page only shows the command that would run it, for this matter.
+  await expect(page.getByTestId("model-suggestions-empty")).toBeVisible();
+  const scanId = scanUrl.match(/scans\/(\d+)/)![1];
+  await expect(page.getByTestId("assist-command-group")).toHaveText(`npm run assist -- ${scanId} --task group --matter ${SLUG}`);
+
   // A rejection needs a reason.
   const openai = await review(page, "openai", "jobs/summarise_tickets.py", "rejected");
   await expect(openai.getByRole("status")).toContainText("Give a reason");
