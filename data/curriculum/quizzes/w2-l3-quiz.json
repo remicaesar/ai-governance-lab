@@ -1,0 +1,134 @@
+{
+  "id": "w2-l3-quiz",
+  "lessonSlug": "w2-l3-risk-classification",
+  "title": "Check: risk classification",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A consumer lender's in-house model estimates each applicant's probability of default from the applicant's own financial data and automatically declines above a threshold. Can the lender rely on the Art. 6(3) derogation to treat it as not high-risk?",
+      "options": [
+        { "id": "a", "text": "Yes, if underwriters review the middle band, because that is a 'previously completed human activity'." },
+        { "id": "b", "text": "Yes, if the lender documents its assessment and registers the system under Art. 49(2)." },
+        { "id": "c", "text": "No: an Annex III system that performs profiling of natural persons is always high-risk, and an automatic decline materially influences the outcome in any event." },
+        { "id": "d", "text": "No, because Art. 6(3) applies only to systems under Annex I." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which is not yet verified in the library.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of these is NOT one of the four conditions listed in Art. 6(3), second subparagraph?",
+      "options": [
+        { "id": "a", "text": "The system is intended to perform a narrow procedural task." },
+        { "id": "b", "text": "The system is intended to improve the result of a previously completed human activity." },
+        { "id": "c", "text": "The system's error rate has been shown to be lower than that of human decision-makers." },
+        { "id": "d", "text": "The system is intended to perform a preparatory task to an assessment relevant for the purposes of the Annex III use cases." }
+      ],
+      "correct": "c",
+      "explanation": "The four conditions are (a) a narrow procedural task, (b) improving a previously completed human activity, (c) detecting decision-making patterns or deviations without replacing or influencing the completed human assessment without proper human review, and (d) a preparatory task. Comparative accuracy is not a condition.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
+    },
+    {
+      "id": "q3",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A provider concludes under Art. 6(3) that its Annex III system is not high-risk. What does the verified text require of it?",
+      "options": [
+        { "id": "a", "text": "Nothing further: the system is outside the Regulation." },
+        { "id": "b", "text": "It must document its assessment before placing the system on the market or putting it into service, register itself and the system under Art. 49(2), and provide the documentation on request of national competent authorities." },
+        { "id": "c", "text": "It must obtain a notified body's confirmation of the assessment." },
+        { "id": "d", "text": "It must publish the full assessment on its website." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 6(4): document the assessment before market placement, be subject to the Art. 49(2) registration, and provide the documentation on request. Art. 49(2) requires registration in the EU database before placing on the market or putting into service.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(4)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "What did Regulation (EU) 2026/1744 Art. 1(42) change for a provider relying on the Art. 6(3) derogation?",
+      "options": [
+        { "id": "a", "text": "It abolished the Art. 49(2) registration." },
+        { "id": "b", "text": "It deleted Annex VIII, Section B, points 7 and 9, so the Art. 49(2) registration no longer includes the summary of the grounds for considering the system not high-risk, or the Member States list; the registration and the documented assessment remain." },
+        { "id": "c", "text": "It made the derogation available to profiling systems." },
+        { "id": "d", "text": "It moved the derogation from Art. 6(3) to Art. 7." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 1(42): 'in Annex VIII, section B, points 7 and 9 are deleted'. Section B is the information submitted under Art. 49(2); per the library's verified check, point 7 was the summary of grounds under Art. 6(3) and point 9 the Member States. Art. 49(2) itself and Art. 6(4) are unchanged.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(42)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A vendor's fraud model flags suspected identity fraud in credit applications; flagged applications are declined. On the text of Annex III point 5(b), which statement is most accurate?",
+      "options": [
+        { "id": "a", "text": "It is high-risk because any model used in a credit process is covered by point 5(b)." },
+        { "id": "b", "text": "Point 5(b) excludes 'AI systems used for the purpose of detecting financial fraud'; on that purpose the fraud model is outside point 5(b), but whether it is also used to evaluate creditworthiness is a question of fact to check." },
+        { "id": "c", "text": "It is prohibited under Art. 5(1)(c) because it classifies persons." },
+        { "id": "d", "text": "Fraud models are excluded from the whole Regulation." }
+      ],
+      "correct": "b",
+      "explanation": "Annex III point 5(b) covers creditworthiness and credit scoring of natural persons 'with the exception of AI systems used for the purpose of detecting financial fraud'. The carve-out is framed by purpose. The exclusion is from point 5(b), not from the Regulation: Art. 50, Art. 5 and the other regimes still need their own screen.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Annex III point 5(b)" }
+    },
+    {
+      "id": "q6",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Who owes the duty in Art. 50(1) to ensure that people are informed they are interacting with an AI system?",
+      "options": [
+        { "id": "a", "text": "The provider, as a design and development duty, unless the interaction is obvious to a reasonably well-informed, observant and circumspect person in the circumstances." },
+        { "id": "b", "text": "The deployer only, through a notice on its website." },
+        { "id": "c", "text": "The national competent authority." },
+        { "id": "d", "text": "Nobody until 2 December 2027." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 50(1): 'Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed …', unless this is obvious from the point of view of a reasonably well-informed, observant and circumspect natural person.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 50(1)" }
+    },
+    {
+      "id": "q7",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A provider placed a text-generating chat assistant on the market in March 2026. By when must it comply with the Art. 50(2) marking duty?",
+      "options": [
+        { "id": "a", "text": "2 August 2026." },
+        { "id": "b", "text": "2 December 2026." },
+        { "id": "c", "text": "2 December 2027." },
+        { "id": "d", "text": "2 August 2027." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 111(4), inserted by Regulation (EU) 2026/1744 Art. 1(39)(b): providers of systems generating synthetic audio, image, video or text content placed on the market before 2 August 2026 'shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026'. Systems placed on the market from 2 August 2026 are subject to it from that date.",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 111(4)" }
+    },
+    {
+      "id": "q8",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which statement about the general-purpose AI model rules is supported by the provisions verified in this library?",
+      "options": [
+        { "id": "a", "text": "Chapter V applies from 2 December 2027, with the high-risk rules." },
+        { "id": "b", "text": "Chapter V applies from 2 August 2025, and providers of models placed on the market before that date have until 2 August 2027 to comply." },
+        { "id": "c", "text": "Chapter V applies only to models whose providers are established in the Union." },
+        { "id": "d", "text": "A company that builds a chat assistant on a vendor's model automatically becomes the provider of the general-purpose AI model." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 113, third paragraph, point (b) (unchanged by the 2026 amendment): Chapter V applies from 2 August 2025. Art. 111(3): providers of general-purpose AI models placed on the market before 2 August 2025 comply by 2 August 2027. Art. 2(1)(a) covers model providers wherever established. Option (d) confuses the model with a system built on it; Chapter V's own articles are not yet verified in this library.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 111(3)" }
+    },
+    {
+      "id": "q9",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of these practices is prohibited by Art. 5(1)(c)?",
+      "options": [
+        { "id": "a", "text": "Any credit score used to refuse a loan." },
+        { "id": "b", "text": "Evaluating or classifying persons over time on their social behaviour or personal or personality characteristics, where the social score leads to detrimental treatment in unrelated social contexts, or treatment unjustified or disproportionate to their social behaviour or its gravity." },
+        { "id": "c", "text": "Any processing of behavioural data by an AI system." },
+        { "id": "d", "text": "Any AI system used by a public authority." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 5(1)(c) requires evaluation or classification over a period of time based on social behaviour or personal or personality characteristics, and a social score leading to detrimental or unfavourable treatment in unrelated contexts, or treatment that is unjustified or disproportionate. A credit score used for credit (a) is not, on its face, within it.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 5(1)(c)" }
+    }
+  ]
+}

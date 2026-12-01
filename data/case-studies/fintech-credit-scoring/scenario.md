@@ -51,7 +51,7 @@ The file is incomplete. Good analysis identifies which missing facts change the 
 ## 5. How this case connects to the Academy
 
 - Week 1 lessons on AI systems, failure modes and governance give the technical vocabulary (scores, thresholds, proxies, explanations). Exercise 1 is the issue-spotting memo.
-- Week 2 (EU AI Act architecture and roles): the role and classification memo for the three systems, using the Risk Assessment Wizard.
+- Week 2 (EU AI Act architecture, roles and risk classification): Exercise 2a classifies the three systems with the Risk Assessment Wizard; Exercise 2b is the role and classification memo.
 - Week 5 (frameworks and standards): the framework-to-law crosswalk.
 - Week 6 (operational compliance): the gap analysis and remediation plan.
 - Week 7 (end-to-end simulation): the completed impact assessment and the draft audit report.
