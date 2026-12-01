@@ -4,7 +4,7 @@ Point the Compliance Lab at a code repository, find the AI systems in it, and ge
 
 **local repository → deterministic scan → evidence-backed findings → human review → confirmed inventory entry → existing screening → draft report.**
 
-M11.2 adds **rescans with diffs**, M11.3 **control observations in the evidence register**, M11.4a **public GitHub repositories** fetched from the command line (`npm run repo:fetch`), M11.4b **private GitHub repositories** with a read-only token kept in the macOS keychain (`npm run repo:token`) and M11.6a a **command-line check for pull requests** (`npm run repo:check`; all below). Model assistance and webhooks are later milestones (see the end). The app works offline and sends nothing anywhere; the only command that contacts GitHub is `npm run repo:fetch`, when you run it (`npm run repo:token` only touches the macOS keychain).
+M11.2 adds **rescans with diffs**, M11.3 **control observations in the evidence register**, M11.4a **public GitHub repositories** fetched from the command line (`npm run repo:fetch`), M11.4b **private GitHub repositories** with a read-only token kept in the macOS keychain (`npm run repo:token`), M11.5 an opt-in **model assist** run from the command line (`npm run assist`) and M11.6a a **command-line check for pull requests** (`npm run repo:check`; all below). Webhooks are a later milestone (see the end). The app works offline and sends nothing anywhere; the only command that contacts GitHub is `npm run repo:fetch`, and the only one that contacts a model is `npm run assist`, each when you run it (`npm run repo:token` and `npm run assist:key` only touch the macOS keychain).
 
 ## The journey
 

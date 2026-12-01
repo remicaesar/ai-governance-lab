@@ -16,7 +16,7 @@ Branch `fm/aigl-m11-5-llm-assist` (Linear EMI-93; owner's decision EMI-83: with 
 
 ### Tests
 
-Test-first: `tests/unit/model-assist.test.ts` and `tests/unit/actions/model-assist-actions.test.ts` were written before the modules and failed on the missing imports; 17 tests, all with a stub client, no key and no network. The no-outbound test gained the assist CLIs and the SDK. `tests/e2e/repo-assessment.spec.ts` checks the scan page shows no suggestions and the matter's assist command. By hand: `npm run assist -- <id> --task questions --dry-run` on a temporary database (prints the body, sends nothing), the same without `--yes-send` and no terminal (refuses), `--task describe` with no confirmed finding (refuses). **No real API call was made** (no key was used); the request shape follows the SDK 1.9.0 types and the skill reference.
+Test-first: `tests/unit/model-assist.test.ts` and `tests/unit/actions/model-assist-actions.test.ts` were written before the modules and failed on the missing imports; 21 tests after review round 2, all with a stub client, no key and no network. The no-outbound test gained the assist CLIs and the SDK. `tests/e2e/repo-assessment.spec.ts` checks the scan page shows no suggestions and the matter's assist command. By hand: `npm run assist -- <id> --task questions --dry-run` on a temporary database (prints the body, sends nothing), the same without `--yes-send` and no terminal (refuses), `--task describe` with no confirmed finding (refuses). **No real API call was made** (no key was used); the request shape follows the SDK 1.9.0 types and the skill reference.
 
 ## 2026-12-01 — Week 2 lesson (c), risk classification, and the Quillmere classification exercise (EMI-92)
 
