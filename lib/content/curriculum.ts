@@ -10,6 +10,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
 import { COMPETENCIES } from "@/lib/models/taxonomy";
+import { parseProvisions } from "@/lib/sources/provisions";
 import weeksFile from "@/data/curriculum/weeks.json";
 import tracksFile from "@/data/curriculum/tracks.json";
 
@@ -151,6 +152,25 @@ export function getQuiz(id: string): Quiz | undefined {
   const file = path.join(CONTENT_DIR, "quizzes", `${id}.json`);
   if (!fs.existsSync(file)) return undefined;
   return quizSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
+}
+
+export type LessonCitation = { origin: "provision" | "body" | "quiz"; sourceId: string; pinpoint: string };
+
+/**
+ * Every provision a lesson cites: its provisions table, the `[[src:id|label]]`
+ * links in its body whose label names a provision ("Art. 2(1)(c)"), and its
+ * quiz's source references. Labels and pinpoints that name no provision
+ * ("Abstract", "Commission AI Act page") are not provision citations.
+ */
+export function lessonCitations(lesson: Lesson, quiz?: Quiz): LessonCitation[] {
+  const out: LessonCitation[] = lesson.provisions.map((p) => ({ origin: "provision", sourceId: p.sourceId, pinpoint: p.pinpoint }));
+  for (const m of lesson.body.matchAll(/\[\[src:([a-z0-9-]+)\|([^\]]+)\]\]/g)) {
+    if (parseProvisions(m[2]).structured) out.push({ origin: "body", sourceId: m[1], pinpoint: m[2] });
+  }
+  for (const q of quiz?.questions ?? []) {
+    if (q.sourceRef && parseProvisions(q.sourceRef.pinpoint).structured) out.push({ origin: "quiz", sourceId: q.sourceRef.sourceId, pinpoint: q.sourceRef.pinpoint });
+  }
+  return out;
 }
 
 /** All source ids referenced anywhere in the curriculum (used by tests and the library's "linked lessons"). */

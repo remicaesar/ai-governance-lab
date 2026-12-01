@@ -15,7 +15,7 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | Week | Title | Status |
 |---|---|---|
 | 1 | AI Systems, Technical Fundamentals, Ethics, Governance | **Full**: 3 lessons, 3 quizzes (7 questions each), 6 lesson exercises, fintech case issue-spotting assignment with rubric |
-| 2 | EU AI Act: Architecture, Scope, Roles, Risk Classification | Outline + source index |
+| 2 | EU AI Act: Architecture, Scope, Roles, Risk Classification | Outline + source index, with 2 of 3 lessons written (2 quizzes, 9 questions each, 6 lesson exercises); lesson (c), risk classification, is still to come |
 | 3 | Comparative AI Regulation: EU, UK, US, Türkiye | Outline + source index |
 | 4 | AI Policy, Regulatory Economics, Institutional Design | Outline + source index |
 | 5 | NIST AI RMF, ISO/IEC 42001, Risk Management | Outline + source index |
@@ -23,13 +23,22 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | 7 | End-to-End AI Compliance Simulation | Outline + source index |
 | 8 | Original Policy Research and Portfolio Project | Outline + source index |
 
-Weeks 2–8 deliberately contain no pre-written deep content: lessons will be written from verified primary sources when reached (see `docs/ROADMAP.md`).
+Weeks 2–8 deliberately contain no pre-written deep content beyond the lessons listed below: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
 
 ## Week 1 lessons
 
 1. **Anatomy of an AI system: models, data, thresholds and the legal definition** — model vs system; training vs inference; scores vs decisions; transformers, foundation models, fine-tuning, RAG, agents; lifecycle; AI Act Art. 3(1) element by element; roles per system (Art. 3(3), (4), (11)). Sources: AI Act, OECD definition, Commission definition guidelines (title/date verified), Vaswani et al. 2017, Lewis et al. 2020.
 2. **How AI systems fail: error, bias, shift, hallucination, security and opacity** — base rates, thresholds, calibration; sources of bias and proxies; fairness impossibility results (Kleinberg et al. 2016; Chouldechova 2017); distribution shift; hallucination; security attacks; explainability; legal hooks in AI Act Arts. 4a (2026), 26, 86, GDPR Art. 22, CJEU C-203/22, CCD2 Art. 18(3).
 3. **From ethics principles to accountable governance and binding law** — OECD and UNESCO instruments; principle / framework / guidance / law; EU, UK and US postures from primary documents; the 2026 Digital Omnibus as recalibration (dates, AI literacy, new prohibitions); organisational governance building blocks mapped to NIST AI RMF; Art. 27 FRIA.
+
+## Week 2 lessons (so far)
+
+Written from provisions recorded as VERIFIED in the library; `tests/unit/week2-lessons.test.ts` checks every provision they cite (provisions table, `[[src:…]]` body links, quiz `sourceRef`s) and every provision their readings name through `provisionBasis`, with no exemption.
+
+1. **The AI Act's architecture, scope and territorial reach** — the thirteen chapters as a map; Art. 2(1) point by point with the nexus fact for each role; the market route (Art. 2(1)(a)) and the output route (Art. 2(1)(c)) and the interpretive questions the output route leaves open; entry into force, application (Art. 113 as amended by 2026/1744 Art. 1(40)) and transition (Art. 111, with the Art. 111(2) cut-off reading labelled as interpretation). Art. 2(2)-(12) and Art. 3(9)-(11) are not yet verified: the lesson names them with that note and asks the learner to read them.
+2. **Roles and value chains: who is the provider, and when does that change?** — the operator roles in Art. 2(1); provider and deployer definitions; Art. 16; the three Art. 25(1) triggers; substantial modification through Art. 25(1)(b) and Art. 43(4); the initial provider's cooperation and hand-over duty and the written-agreement duty as replaced by 2026/1744 Art. 1(12); Art. 99(4), point (da). Art. 3(5)-(8) and (23) are not yet verified and are named only in the text with that note; Art. 25(2), 25(4) and 99(4), which are marked requires update on the AI Act record, have no row of their own and are cited only through the verified amendments (2026/1744 Art. 1(12) and 1(38)(b)).
+
+The lesson page shows the source record's status next to each reading and provisions row, so a lesson lists in its provisions table and reading pinpoints only provisions that are verified; a paragraph replaced by a later act is cited on the amending provision rather than on the original record. A provision that is not verified is named only in the lesson text, with a "not yet verified in the library" note, and its content is not stated. Showing each provision's own status on the lesson page is deferred to a separate change.
 
 ## Connection to the Compliance Lab
 
