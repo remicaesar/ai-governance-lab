@@ -213,8 +213,42 @@ describe("storing and deciding suggestions", () => {
     expect(ra.linkForScan(db, scan.id)!.fieldOrigins.modelType).toEqual({ origin: "model", findingIds: [anthropic.id], verified: false, suggestionId: item.id, acceptedBy: "owner", acceptedAt: expect.any(String) });
     expect(ra.modelDraftedFields(db, systemId)).toHaveProperty("modelType");
     expect(listAudit(db).some((r) => r.entity === "system" && r.entityId === systemId && r.action === "update")).toBe(true);
-    // The two reports built from the record say the text is model-generated and name the suggestion.
-    for (const doc of [systemReport(db, systemId), buildRepoAssessment(db, systemId, "2026-12-01")]) expect(JSON.stringify(doc)).toContain(`model suggestion S${item.id}`);
+    // The two reports built from the record say the text is model-drafted, name the suggestion and who accepted it.
+    for (const doc of [systemReport(db, systemId), buildRepoAssessment(db, systemId, "2026-12-01")]) expect(JSON.stringify(doc)).toContain(`model-drafted (suggestion S${item.id}), accepted by owner`);
+  });
+
+  it("labels an accepted field by its current text: accepted by the acceptor while unchanged, edited by whoever last changed it afterwards", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assist-edited-"));
+    const store = new MatterStore(dir);
+    try {
+      const db = store.create({ slug: "acme-edited", name: "Acme edited (fictional)", preparedBy: "Avery Acceptor" }).db;
+      const { scan, anthropic, systemId } = await withSystem(db);
+      const req = ma.buildAssistRequest(db, scan.id, "describe");
+      ma.recordAssistRun(db, req, { responseModel: "m", items: [{ kind: "description", field: "toolsAndActions", title: "", text: "Issues refunds.", findingIds: [anthropic.id] }] });
+      const item = ma.listSuggestions(db, scan.id)[0];
+      ma.acceptSuggestion(db, item.id);
+      const origin = () => ra.modelDraftedFields(db, systemId).toolsAndActions;
+      const label = () => ra.modelOriginText(db, c.getSystem(db, systemId)!, "toolsAndActions", origin());
+      const reports = () => [systemReport(db, systemId), buildRepoAssessment(db, systemId, "2026-12-01")].map((d) => JSON.stringify(d));
+      expect(label()).toMatch(new RegExp(`^model-drafted \\(suggestion S${item.id}\\), accepted by Avery Acceptor on \\d{4}-\\d{2}-\\d{2}$`));
+      for (const r of reports()) expect(r).toContain("accepted by Avery Acceptor");
+
+      // A different person rewrites the field on the inventory record: the label names that editor, not the acceptor.
+      store.update("acme-edited", { preparedBy: "Eden Editor" });
+      const sys = c.getSystem(db, systemId)!;
+      c.updateSystem(db, systemId, { ...sys, toolsAndActions: "Refunds up to 50 EUR after a person approves." } as Parameters<typeof c.updateSystem>[2]);
+      expect(label()).toMatch(new RegExp(`^model-drafted \\(suggestion S${item.id}\\), edited by Eden Editor on \\d{4}-\\d{2}-\\d{2}$`));
+      for (const r of reports()) {
+        expect(r).toContain("edited by Eden Editor");
+        expect(r).not.toContain("accepted by Avery Acceptor");
+      }
+      // Whitespace-only differences still count as the accepted text.
+      c.updateSystem(db, systemId, { ...c.getSystem(db, systemId)!, toolsAndActions: "Issues refunds.\n" } as Parameters<typeof c.updateSystem>[2]);
+      expect(label()).toContain("accepted by Avery Acceptor");
+    } finally {
+      store.closeAll();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("a description never silently overwrites existing inventory text: it is refused (text kept) unless replace is chosen", async () => {

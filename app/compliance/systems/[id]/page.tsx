@@ -122,7 +122,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
             <ul className="notice mb-3 list-disc pl-5" data-testid="model-drafted-fields">
               {Object.entries(modelDrafted).map(([k, o]) => (
                 <li key={k}>
-                  {FIELD_LABEL.get(k) ?? k}: model-generated text, {modelOriginText(o)}. Review it before relying on it.
+                  {FIELD_LABEL.get(k) ?? k}: {modelOriginText(db, system, k, o)}. Review it before relying on it.
                 </li>
               ))}
             </ul>

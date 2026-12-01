@@ -80,8 +80,8 @@ export type SystemReportData = {
   changeLog: AuditRow[] | null;
   /** Obligation-catalogue proposals on the latest screening: rejected (considered, not applied) and not yet decided. */
   proposals: { rejected: DecidedProposal[]; pending: Proposal[] };
-  /** Inventory fields whose text was accepted from a model suggestion (M11.5), by field. */
-  modelDrafted: Record<string, s.FieldOrigin>;
+  /** Inventory fields whose text was accepted from a model suggestion (M11.5), by field: how each is labelled (modelOriginText). */
+  modelDrafted: Record<string, string>;
 };
 
 export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10), opts: ReportOptions = {}): SystemReportData | null {
@@ -117,7 +117,7 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
       const p = systemProposals(db, systemId);
       return { rejected: p.decided.filter((d) => d.decision === "rejected"), pending: p.pending };
     })(),
-    modelDrafted: modelDraftedFields(db, systemId),
+    modelDrafted: Object.fromEntries(Object.entries(modelDraftedFields(db, systemId)).map(([k, o]) => [k, modelOriginText(db, system, k, o)])),
   };
 }
 
@@ -222,7 +222,7 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
       if (k === "euNexus") return [label, c.EU_NEXUS_LABELS[v as keyof typeof c.EU_NEXUS_LABELS] ?? orNot(v)];
       if (k === "autonomyLevel") return [label, v ? (c.AUTONOMY_LABELS[v as keyof typeof c.AUTONOMY_LABELS] ?? v) : NOT_RECORDED];
       const drafted = d.modelDrafted[k];
-      return [label, drafted ? `${orNot(v)} [model-generated: ${modelOriginText(drafted)}]` : orNot(v)];
+      return [label, drafted ? `${orNot(v)} [${drafted}]` : orNot(v)];
     }),
   });
   B.push({ t: "kv", rows: [["Record origin", s.origin], ["Provenance", orNot(s.provenance)]] });

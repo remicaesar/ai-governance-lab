@@ -132,7 +132,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
               <ul className="mt-2 list-disc pl-5" data-testid="model-drafted-fields">
                 {modelDrafted.map(([k, o]) => (
                   <li key={k}>
-                    {FIELD_LABELS[k] ?? k}: <Pill tone="warn">model-generated</Pill> {ra.modelOriginText(o)}
+                    {FIELD_LABELS[k] ?? k}: <Pill tone="warn">model-generated</Pill> {ra.modelOriginText(db, linkedSystem!, k, o)}
                   </li>
                 ))}
               </ul>
