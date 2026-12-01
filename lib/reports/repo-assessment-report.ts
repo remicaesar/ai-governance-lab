@@ -13,7 +13,7 @@ import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS } from "@/lib/repo-scan/diff";
-import { changesSinceText, changeText, checkFieldOrigins, compareScans, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
+import { changesSinceText, changeText, checkFieldOrigins, compareScans, connectionPath, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
 import { evidenceRef } from "@/lib/services/evidence";
 import { evidenceRecheck, isRepoEvidence, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
@@ -69,7 +69,7 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
     t: "kv",
     rows: [
       ["Repository", `${connection.label}${connection.removedAt ? " (connection since removed)" : ""}`],
-      ["Location", connection.localPath],
+      ["Location", connectionPath(db, connection)],
       ["Scan", `#${scan.id}, ${scan.startedAt.slice(0, 19).replace("T", " ")} UTC (${scan.status})`],
       ["Mode", scan.mode === "git" ? "git repository (files listed by git)" : "file-system walk (not a git repository)"],
       ["Commit", scan.commitSha ?? "no commit (file-system scan)"],

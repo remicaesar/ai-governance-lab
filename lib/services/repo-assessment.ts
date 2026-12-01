@@ -19,6 +19,8 @@
  * finding never changes the inventory by itself.
  */
 import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { realpathSync } from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -30,7 +32,7 @@ import { countDiff, diffFindings, type DiffCounts, type DiffEntry } from "@/lib/
 import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
-import { resolveRoot } from "@/lib/repo-scan/walk";
+import { resolveRoot, within } from "@/lib/repo-scan/walk";
 import * as ev from "@/lib/services/evidence";
 import { FINDING_STATUS_LABELS, REPO_EVIDENCE_ORIGIN, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 
@@ -64,7 +66,7 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
   const v = connectionInput.parse(input);
   const root = await resolveRoot(v.localPath, opts.allowedRoots ?? allowedRootsFromEnv());
   if (v.organizationId !== null && !c.getOrganization(db, v.organizationId)) throw new Error("Unknown organisation.");
-  const existing = listConnections(db).find((x) => x.localPath === root);
+  const existing = listConnections(db).find((x) => connectionPath(db, x) === root);
   if (existing) throw new Error(`That repository is already connected as "${existing.label}".`);
   return inTransaction(db, (tx) => {
     const row = tx
@@ -75,6 +77,88 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
     recordAudit(tx, "repo_connection", row.id, "create", null, row);
     return row;
   });
+}
+
+/**
+ * The folder holding the workspace's database (the data directory for the
+ * study database, the matter's own folder for a matter). A github
+ * connection's cached copy lives under it and is stored relative to it, so it
+ * moves with the workspace (npm run data:relocate copies its repo-cache/).
+ */
+export function workspaceRoot(db: DB): string {
+  const file = db.$client.name;
+  if (!file || file === ":memory:") throw new Error("A GitHub connection needs a workspace stored in a file.");
+  return realpathSync(path.dirname(path.resolve(file)));
+}
+
+/** The absolute path a connection is read from: a local connection's stored path, or a github connection's cached copy under its workspace folder. */
+export function connectionPath(db: DB, conn: Pick<ConnectionRow, "kind" | "localPath">): string {
+  return conn.kind === "github" ? path.join(workspaceRoot(db), conn.localPath) : conn.localPath;
+}
+
+/**
+ * Checks, before anything is cloned, that a github connection for `url` may
+ * be recorded at `localPath` (the cached copy's expected real path, which may
+ * not exist yet): the URL is a public github.com repository, the path lies
+ * inside AIGL_REPO_ROOTS when set, and no other connection in this workspace
+ * uses that folder. Returns the existing github connection for the same URL
+ * (GitHub names are case-insensitive), if any.
+ */
+export async function checkGithubConnection(db: DB, input: { url: string; localPath: string }, opts: { allowedRoots?: string[] } = {}): Promise<ConnectionRow | undefined> {
+  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(input.url)) throw new Error("Only a public https://github.com/<owner>/<repo> URL can be recorded.");
+  if (!path.isAbsolute(input.localPath)) throw new Error("The cached copy must have an absolute path.");
+  const roots = opts.allowedRoots ?? allowedRootsFromEnv();
+  if (roots.length) {
+    const allowed = await Promise.all(roots.map((r) => fs.realpath(r).catch(() => path.resolve(r))));
+    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the directories allowed by AIGL_REPO_ROOTS.");
+  }
+  const all = listConnections(db);
+  const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === input.url.toLowerCase());
+  const samePath = all.find((x) => connectionPath(db, x) === input.localPath && x.id !== existing?.id);
+  if (samePath) throw new Error(`That folder is already connected as "${samePath.label}".`);
+  return existing;
+}
+
+/**
+ * Records a public GitHub repository that `npm run repo:fetch` has just cloned
+ * into the workspace's cache (M11.4a): creates a connection of kind `github`
+ * labelled <owner>/<repo>, or updates the existing one for the same URL with
+ * the new commit, branch and fetch time. The cached folder is checked like a
+ * local path (real path, directory) and by checkGithubConnection, which the
+ * command also runs before cloning. Only the public URL is stored; there are
+ * no credentials to store. The copy must lie inside the workspace folder and
+ * is stored relative to it (workspaceRoot). Called by the command-line script
+ * only; nothing in the app fetches.
+ */
+export async function registerGithubConnection(
+  db: DB,
+  // Structural types: importing lib/repo-fetch (even for types) would put the fetcher in the app's import graph.
+  input: { target: { owner: string; repo: string; url: string }; fetched: { localPath: string; defaultBranch: string; commitSha: string }; fetchedAt?: string },
+  opts: { allowedRoots?: string[] } = {},
+): Promise<ConnectionRow> {
+  const root = await resolveRoot(input.fetched.localPath);
+  const url = input.target.url;
+  const ws = workspaceRoot(db);
+  const relative = path.relative(ws, root);
+  if (!relative || !within(ws, root)) throw new Error(`The cached copy must be inside the workspace folder ${ws}.`);
+  const existing = await checkGithubConnection(db, { url, localPath: root }, opts);
+  const fetchedAt = input.fetchedAt ?? new Date().toISOString();
+  const values = { localPath: relative, defaultBranch: input.fetched.defaultBranch, sourceUrl: url, fetchedAt, fetchedCommitSha: input.fetched.commitSha };
+  return inTransaction(db, (tx) => {
+    if (existing) {
+      const after = tx.update(s.repoConnections).set(values).where(eq(s.repoConnections.id, existing.id)).returning().get();
+      recordAudit(tx, "repo_connection", existing.id, "update", existing, after);
+      return after;
+    }
+    const row = tx.insert(s.repoConnections).values({ ...values, label: `${input.target.owner}/${input.target.repo}`, kind: "github" }).returning().get();
+    recordAudit(tx, "repo_connection", row.id, "create", null, row);
+    return row;
+  });
+}
+
+/** The command that refreshes a github connection's cached copy (shown on its page). */
+export function repoFetchCommand(conn: Pick<ConnectionRow, "sourceUrl">, workspaceKey: string): string {
+  return `npm run repo:fetch -- ${conn.sourceUrl}${workspaceKey === "study" ? "" : ` --matter ${workspaceKey}`}`;
 }
 
 export function listConnections(db: DB): ConnectionRow[] {
@@ -133,8 +217,9 @@ export async function runScan(db: DB, connectionId: number, opts: ScanOptions = 
       return row;
     });
   try {
-    const r = await scanRepository(conn.localPath, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
-    if (r.root !== conn.localPath) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
+    const location = connectionPath(db, conn);
+    const r = await scanRepository(location, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
+    if (r.root !== location) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
     const meta = { mode: r.mode, commitSha: r.commitSha, branch: r.branch, worktreeDirty: r.worktreeDirty, filesScanned: r.filesScanned, filesSkipped: r.filesSkipped, skipped: r.skipped, limitsHit: r.limitsHit, notes: r.notes };
     if (r.cancelled) return finish({ ...meta, status: "cancelled" });
     const rows: (typeof s.repoFindings.$inferInsert & RawFinding)[] = r.findings.map((f) => ({ ...f, scanId: started.id, status: f.basis, fingerprint: fingerprint(f) }));

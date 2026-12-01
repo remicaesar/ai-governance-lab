@@ -8,6 +8,7 @@ import { Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
+import { GithubSource } from "@/components/compliance/GithubSource";
 import { runRepoScanAction } from "@/app/actions/repo-assessment";
 
 export const metadata = { title: "Repository — Compliance Lab" };
@@ -40,7 +41,7 @@ export default async function ConnectionPage({ params, searchParams }: { params:
           </>
         }
         title={conn.label}
-        subtitle={`${conn.localPath}${conn.removedAt ? " (connection removed; history kept)" : ""}`}
+        subtitle={`${ra.connectionPath(db, conn)}${conn.removedAt ? " (connection removed; history kept)" : ""}`}
         actions={
           !ws.readOnly && !conn.removedAt ? (
             <ActionForm action={runRepoScanAction}>
@@ -51,6 +52,12 @@ export default async function ConnectionPage({ params, searchParams }: { params:
           ) : null
         }
       />
+
+      {conn.kind === "github" ? (
+        <div className="card mb-4">
+          <GithubSource conn={conn} wsKey={ws.key} />
+        </div>
+      ) : null}
 
       {reassessments.map((r) => (
         <ReassessmentPanel key={r.systemId} r={r} href={href} readOnly={ws.readOnly} />
