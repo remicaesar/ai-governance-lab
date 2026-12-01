@@ -145,7 +145,7 @@ describe("case pack content", () => {
     expect(bad((p) => (p.organization.name = "Quillmere Credit B.V."))).toBe(false);
     expect(bad((p) => p.controls[0].obligationKeys.push("no-such-obligation"))).toBe(false);
     expect(bad((p) => (p.risks[0].system = "no-such-system"))).toBe(false);
-    expect(bad((p) => (p.systems[1].sinceRev = 3))).toBe(false);
+    expect(bad((p) => (p.systems[1].sinceRev = p.rev + 1))).toBe(false);
     expect(bad((p) => (p.risks[0].severity = null))).toBe(false);
     expect(bad((p) => (p.obligations[0].deadlineKey = "no-such-key-date"))).toBe(false);
     expect(bad((p) => (p.obligations[0].deadline = "2028-01-01"))).toBe(false); // contradicts its key date
@@ -202,16 +202,17 @@ describe("seeding the case packs", () => {
   it("caps a VERIFIED obligation whose provision this database does not hold as verified", () => {
     const db = referenceOnlyDb();
     const pack = structuredClone(getCase("employment-screening")!.pack);
-    pack.obligations[0].verificationStatus = "VERIFIED"; // Annex III point 4: not verified in the library
+    const ob = pack.obligations.find((o) => o.key === "aia-26-7")!;
+    ob.verificationStatus = "VERIFIED"; // Art. 26(7): not verified in the library
     seedCasePack(db, "employment-screening", pack);
-    const id = casePackState(db, "employment-screening")!.ids[`obligation:${pack.obligations[0].key}`];
+    const id = casePackState(db, "employment-screening")!.ids[`obligation:${ob.key}`];
     expect(db.select().from(s.obligations).where(eq(s.obligations.id, id)).get()!.verificationStatus).toBe("UNVERIFIED");
   });
 
   it("a newer pack revision adds the records introduced since to a database seeded before revisions were tracked, linked to the existing ones", () => {
     const db = referenceOnlyDb();
     const full = getCase(QUILLMERE)!.pack;
-    expect(full.rev).toBe(2);
+    expect(full.rev).toBe(3);
     // The state of a database seeded by the app before case packs had revisions: rev-1 records, no stored pack state.
     seedCasePack(db, QUILLMERE, packAtRev(full, 1));
     db.delete(s.meta).where(eq(s.meta.key, `case_pack:${QUILLMERE}`)).run();
@@ -235,7 +236,7 @@ describe("seeding the case packs", () => {
     expect(c.getControl(db, qpd.id, override.id)).toBeNull();
 
     const state = casePackState(db, QUILLMERE)!;
-    expect(state.rev).toBe(2);
+    expect(state.rev).toBe(3);
     expect(state.ids["system:qpd-engine"]).toBe(qpd.id);
     expect(state.ids["control:performance-dashboard"]).toBe(dashboard.id);
     // New records link to the records that were already there.
@@ -244,7 +245,7 @@ describe("seeding the case packs", () => {
     // Additions are on the record, attributed to the pack revision.
     const audit = db.select().from(s.auditLog).all();
     expect(audit).toHaveLength(after.auditLog);
-    expect(audit.filter((a) => a.actor === `case pack ${QUILLMERE} rev 2`).length).toBeGreaterThanOrEqual(res.added);
+    expect(audit.filter((a) => a.actor === `case pack ${QUILLMERE} rev ${full.rev}`).length).toBeGreaterThanOrEqual(res.added);
 
     // Applying the same revision again adds nothing.
     expect(seedCasePack(db, QUILLMERE, full)).toEqual({ id: QUILLMERE, action: "unchanged", added: 0 });

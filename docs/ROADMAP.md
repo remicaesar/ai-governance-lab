@@ -45,7 +45,7 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 
 ## Recommended next milestone: Week 2 as full content
 
-1. Re-verify the AI Act record against a consolidated text that incorporates Regulation (EU) 2026/1744 (or keep reading the two texts together) and verify Arts. 16, 25, 43, 49, 111 and Annex III in full. Agent checks of these provisions against the OJ texts and the consolidated text (version of 27 July 2026) were recorded on 2026-11-30 as UNVERIFIED or REQUIRES UPDATE; they await the owner's sign-off.
+1. Re-verify the AI Act record against a consolidated text that incorporates Regulation (EU) 2026/1744 (or keep reading the two texts together) and verify Arts. 16, 25, 43, 49, 111 and Annex III in full. Done for the OJ records on 2026-12-01: the owner signed off the agent checks of 2026-11-30 (unchanged provisions VERIFIED on the AI Act record, amending points VERIFIED on the Regulation (EU) 2026/1744 record, replaced paragraphs and Art. 99(4) REQUIRES UPDATE). Still open: the consolidated record's checks of these provisions (optional), Art. 99(1) and (6a), Art. 6(1a)-(1c) and Annex I, Section A.
 2. Write three Week 2 lessons: (a) architecture, scope and extraterritoriality; (b) roles and value chains incl. substantial modification; (c) risk classification incl. Art. 6(3), Art. 50 and Chapter V — each with quizzes.
 3. A classification assignment for the three Quillmere systems (scoring model, fraud model, chat assistant) using the wizard, with a rubric.
 4. Extend the wizard with role-specific obligation checklists **only** where each item cites verified text.
