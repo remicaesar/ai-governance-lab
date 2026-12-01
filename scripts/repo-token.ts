@@ -9,24 +9,25 @@
  *
  * - set: reads the token from stdin (typed without echo at a terminal, or
  *   piped, e.g. `pbpaste | npm run repo:token -- set`), never from argv. It
- *   must be a personal access token; a classic token is checked against the
- *   GitHub API and refused if any scope can write. A fine-grained token is
- *   checked for write access per repository, on every private fetch.
+ *   must be a fine-grained personal access token; a classic token is refused,
+ *   since it needs the write-capable repo scope to read a private repository.
+ *   Write access is checked per repository, on every private fetch.
  * - clear: deletes it from the keychain.
- * - status: whether a token is stored, its kind and, for a classic token, the
- *   scopes GitHub reports. Never the token or any part of it.
+ * - status: whether a token is stored and its kind. Never the token or any
+ *   part of it.
+ *
+ * It makes no network request.
  *
  * Exit 0: done; 1: refused or failed; 2: usage error.
  */
-import { assertClassicReadOnly, tokenScopes, type GithubFetch } from "@/lib/repo-fetch/github-api";
 import { assertTokenShape, keychainStore, NOT_MACOS, redactToken, type TokenStore } from "@/lib/repo-fetch/token";
 import { redact } from "@/lib/repo-scan/redact";
 
 export const USAGE = "Usage: npm run repo:token -- set | clear | status   (set reads the token from stdin, never from the command line)";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-/** Test seams: the keychain, the platform, the stdin reader and the GitHub API. */
-type Deps = { store?: TokenStore; platform?: NodeJS.Platform; readSecret?: () => Promise<string>; github?: GithubFetch };
+/** Test seams: the keychain, the platform and the stdin reader. */
+type Deps = { store?: TokenStore; platform?: NodeJS.Platform; readSecret?: () => Promise<string> };
 
 /** One line from stdin; at a terminal, typed without echo. */
 export function readSecretFromStdin(prompt = "GitHub token (input hidden): "): Promise<string> {
@@ -82,22 +83,13 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     return 1;
   }
   const store = deps.store ?? keychainStore();
-  const api = deps.github ?? ((input, init) => fetch(input, init));
   let secret: string | undefined;
   try {
     if (argv[0] === "set") {
       secret = await (deps.readSecret ?? readSecretFromStdin)();
-      const kind = assertTokenShape(secret);
-      if (kind === "classic") {
-        const { scopes } = await tokenScopes(secret, api);
-        assertClassicReadOnly(scopes ?? []);
-      }
+      assertTokenShape(secret);
       await store.set(secret);
-      io.out(
-        kind === "classic"
-          ? `Stored a classic token in ${store.where}. Note: a classic token cannot read a private repository without the repo scope, which can write, so private fetches will refuse it; prefer a fine-grained token with Contents: Read-only.`
-          : `Stored a fine-grained token in ${store.where}. Every private fetch first checks with GitHub that it cannot write to that repository.`,
-      );
+      io.out(`Stored a fine-grained token in ${store.where}. Every private fetch first checks with GitHub that it cannot write to that repository.`);
       return 0;
     }
     if (argv[0] === "clear") {
@@ -109,10 +101,8 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       io.out(`No token is stored in ${store.where}. Public repositories need none; for a private one run npm run repo:token -- set.`);
       return 0;
     }
-    secret = token;
-    const { kind, scopes } = await tokenScopes(token, api);
-    io.out(`A ${kind} token is stored in ${store.where}.`);
-    io.out(kind === "classic" ? `Scopes GitHub reports: ${scopes?.length ? scopes.join(", ") : "(none)"}.` : "GitHub reports no scopes for a fine-grained token; write access is checked per repository on every private fetch.");
+    assertTokenShape(token);
+    io.out(`A fine-grained token is stored in ${store.where}. Write access is checked per repository on every private fetch.`);
     return 0;
   } catch (e) {
     io.err(`repo:token ${argv[0]} failed: ${redact(redactToken(e instanceof Error ? e.message : String(e), secret))}`);

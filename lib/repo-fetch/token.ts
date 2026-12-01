@@ -14,11 +14,8 @@ import { execFile } from "node:child_process";
 
 export const KEYCHAIN_SERVICE = "ai-governance-lab.github";
 export const KEYCHAIN_ACCOUNT = "read-only-token";
-/** Read only when `npm run repo:fetch` is given --token-from-env (the opt-in for systems without the keychain). */
-export const TOKEN_ENV = "AIGL_GITHUB_TOKEN";
 const SECURITY_BIN = "/usr/bin/security";
 
-export type TokenKind = "classic" | "fine-grained";
 export type TokenStore = {
   /** Where the token is kept, for messages ("the macOS keychain"). */
   where: string;
@@ -29,22 +26,17 @@ export type TokenStore = {
 export type SecurityRunner = (args: string[], stdin?: string) => Promise<{ code: number; stdout: string; stderr: string }>;
 
 const FINE_GRAINED = /^github_pat_[A-Za-z0-9_]{22,255}$/;
-const CLASSIC = /^ghp_[A-Za-z0-9]{36,255}$/;
 
 export const TOKEN_SHAPE_HELP =
-  "That is not a GitHub personal access token. Give a fine-grained token (github_pat_…) with read-only access, or a classic token (ghp_…); OAuth, app and server tokens are refused.";
+  "That is not a fine-grained GitHub personal access token. Give a fine-grained token (github_pat_…) with Contents: Read-only for the repositories to assess; classic, OAuth, app and server tokens are refused.";
 
-export function tokenKind(token: string): TokenKind | null {
-  if (FINE_GRAINED.test(token)) return "fine-grained";
-  if (CLASSIC.test(token)) return "classic";
-  return null;
-}
+export const CLASSIC_REFUSED =
+  "That is a classic GitHub token (ghp_…), which is refused: a classic token needs the repo scope, which can write, to read any private repository. Create a fine-grained token (github_pat_…) with Contents: Read-only (Metadata: Read-only is added automatically) for the repositories to assess, then run npm run repo:token -- set.";
 
-/** Throws (without repeating the value) unless `token` is a personal access token. The shape also makes it safe to place on a `security -i` command line. */
-export function assertTokenShape(token: string): TokenKind {
-  const kind = tokenKind(token);
-  if (!kind) throw new Error(TOKEN_SHAPE_HELP);
-  return kind;
+/** Throws (without repeating the value) unless `token` is a fine-grained personal access token. The shape also makes it safe to place on a `security -i` command line. */
+export function assertTokenShape(token: string): void {
+  if (FINE_GRAINED.test(token)) return;
+  throw new Error(token.startsWith("ghp_") ? CLASSIC_REFUSED : TOKEN_SHAPE_HELP);
 }
 
 /** Replaces the token, and the Basic-auth encoding git sends, wherever it appears in `text`. */
@@ -68,7 +60,7 @@ const runSecurity: SecurityRunner = (args, stdin) =>
 const NOT_FOUND = 44;
 
 export const NOT_MACOS =
-  "The GitHub token is kept in the macOS keychain, which this system does not have. To fetch a private repository here, set AIGL_GITHUB_TOKEN and pass --token-from-env to npm run repo:fetch (the token then lives in your shell, not a keychain).";
+  "The GitHub token is kept only in the macOS keychain, which this system does not have, so private repositories cannot be fetched here. Public repositories need no token.";
 
 /** The macOS keychain, through `/usr/bin/security`. `platform` and `run` are test seams. */
 export function keychainStore(opts: { platform?: NodeJS.Platform; run?: SecurityRunner } = {}): TokenStore {

@@ -7,9 +7,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveDataLocation } from "@/lib/db/data-dir";
 import { openDatabase, type DB } from "@/lib/db/open";
-import { checkReadOnlyAccess, GITHUB_API, isPublicRepository, tokenScopes, type GithubFetch } from "@/lib/repo-fetch/github-api";
-import { cloneArgs, fetchGithubRepository, parseGithubUrl } from "@/lib/repo-fetch/github";
-import { assertTokenShape, KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychainStore, redactToken, tokenKind, type SecurityRunner, type TokenStore } from "@/lib/repo-fetch/token";
+import { checkReadOnlyAccess, GITHUB_API, isPublicRepository, type GithubFetch } from "@/lib/repo-fetch/github-api";
+import { fetchGithubRepository, parseGithubUrl } from "@/lib/repo-fetch/github";
+import { assertTokenShape, KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychainStore, redactToken, type SecurityRunner, type TokenStore } from "@/lib/repo-fetch/token";
 import { listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
 import { MatterStore } from "@/lib/services/matters";
@@ -75,7 +75,7 @@ type Call = { url: string; method: string; auth: string | null };
  * A stub of api.github.com. `repo` is what an authenticated GET of the
  * repository returns; anonymous requests see `anonymous`.
  */
-function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions?: Record<string, boolean>; scopes?: string | null; refsProbe?: number }) {
+function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions?: Record<string, boolean>; refsProbe?: number }) {
   const calls: Call[] = [];
   const f: GithubFetch = async (input, init) => {
     const url = String(input);
@@ -83,8 +83,6 @@ function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions
     const auth = headers.get("authorization");
     const method = init?.method ?? "GET";
     calls.push({ url, method, auth });
-    const scopeHeader: Record<string, string> = opts.scopes === null || opts.scopes === undefined ? {} : { "x-oauth-scopes": opts.scopes };
-    if (url === `${GITHUB_API}/user`) return new Response(JSON.stringify({ login: "fictional" }), { status: auth ? 200 : 401, headers: scopeHeader });
     if (/\/git\/refs$/.test(url) && method === "POST") return new Response(JSON.stringify({ message: "probe" }), { status: opts.refsProbe ?? 403 });
     if (/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url)) {
       if (!auth) {
@@ -92,7 +90,7 @@ function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions
         return new Response(JSON.stringify(status === 200 ? { private: false, default_branch: "main" } : { message: "Not Found" }), { status });
       }
       const status = opts.repoStatus ?? 200;
-      return new Response(JSON.stringify(status === 200 ? { private: true, default_branch: "main", permissions: opts.permissions ?? { admin: false, maintain: false, push: false, triage: false, pull: true } } : { message: "Not Found" }), { status, headers: scopeHeader });
+      return new Response(JSON.stringify(status === 200 ? { private: true, default_branch: "main", permissions: opts.permissions ?? { admin: false, maintain: false, push: false, triage: false, pull: true } } : { message: "Not Found" }), { status });
     }
     return new Response("unexpected", { status: 500 });
   };
@@ -126,10 +124,9 @@ const capture = () => {
 };
 
 describe("token shape and redaction", () => {
-  it("accepts fine-grained and classic personal access tokens only", () => {
-    expect(tokenKind(FINE)).toBe("fine-grained");
-    expect(tokenKind(CLASSIC)).toBe("classic");
+  it("accepts fine-grained personal access tokens only; a classic token is refused with the fine-grained instruction", () => {
     expect(() => assertTokenShape(FINE)).not.toThrow();
+    expect(() => assertTokenShape(CLASSIC)).toThrow(/classic[\s\S]*repo scope[\s\S]*fine-grained token \(github_pat_…\) with Contents: Read-only/);
     for (const bad of ["", "hunter2", `${FINE} `, `${FINE}\n`, "gho_FICTIONAL0123456789abcdefghijABCDEFGH", "ghs_FICTIONAL0123456789abcdefghijABCDEFGH", 'github_pat_a"; rm -rf /'])
       expect(() => assertTokenShape(bad), JSON.stringify(bad)).toThrow(/personal access token/);
   });
@@ -191,9 +188,20 @@ describe("keychain store (macOS security CLI)", () => {
     await expect(keychainStore({ platform: "darwin", run: fakeSecurity("garbage").run }).get()).rejects.toThrow(/personal access token/);
   });
 
-  it("refuses on a system other than macOS, naming the opt-in alternative", async () => {
+  it("refuses a classic token found in the keychain, without repeating it", async () => {
+    const err = await keychainStore({ platform: "darwin", run: fakeSecurity(CLASSIC).run })
+      .get()
+      .then(
+        () => null,
+        (e: Error) => e.message,
+      );
+    expect(err).toMatch(/classic[\s\S]*fine-grained/);
+    expect(err).not.toContain(CLASSIC);
+  });
+
+  it("refuses on a system other than macOS, offering no other token source", async () => {
     const store = keychainStore({ platform: "linux", run: fakeSecurity().run });
-    await expect(store.get()).rejects.toThrow(/macOS keychain[\s\S]*--token-from-env/);
+    await expect(store.get()).rejects.toThrow(/only in the macOS keychain[\s\S]*cannot be fetched here/);
     await expect(store.set(FINE)).rejects.toThrow(/macOS keychain/);
   });
 });
@@ -208,23 +216,50 @@ describe("read-only check against the GitHub API (stubbed)", () => {
     expect(s.calls).toEqual([{ url: `${GITHUB_API}/repos/acme-fictional/private-agent`, method: "GET", auth: null }]);
   });
 
-  it("refuses a classic token with a write scope (repo), without repeating the token", async () => {
-    const s = githubStub({ scopes: "repo, read:org" });
-    const err = await checkReadOnlyAccess(target, CLASSIC, s.f).then(
-      () => null,
-      (e: Error) => e.message,
-    );
-    expect(err).toMatch(/write access[\s\S]*repo/);
-    expect(err).not.toContain(CLASSIC);
+  /** Real fetch against a local server standing in for api.github.com, which answers every repository request with `status` and a Location elsewhere. */
+  async function redirectingApi(status: number) {
+    const hits: { path: string; auth: string | undefined }[] = [];
+    const server = http.createServer((req, res) => {
+      hits.push({ path: req.url ?? "", auth: req.headers.authorization });
+      if (req.url?.startsWith("/repos/")) {
+        res.writeHead(status, { Location: "/elsewhere" });
+        res.end();
+      } else {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ private: false, permissions: { push: false } }));
+      }
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const f: GithubFetch = (input, init) => fetch(input.replace(GITHUB_API, base), init);
+    return { f, hits, close: () => new Promise<void>((done) => server.close(() => done())) };
+  }
+
+  it.each([301, 302, 307, 308])("a %i from the API (renamed or moved repository) is reported as such and never followed, with or without a token", async (status) => {
+    const api = await redirectingApi(status);
+    try {
+      await expect(isPublicRepository(target, api.f)).rejects.toThrow(/renamed or moved[\s\S]*new URL/);
+      const err = await checkReadOnlyAccess(target, FINE, api.f).then(
+        () => null,
+        (e: Error) => e.message,
+      );
+      expect(err).toMatch(/renamed or moved[\s\S]*new URL/);
+      expect(err).not.toContain(FINE);
+      expect(api.hits.map((h) => h.path)).toEqual(["/repos/acme-fictional/private-agent", "/repos/acme-fictional/private-agent"]);
+    } finally {
+      await api.close();
+    }
   });
 
-  it.each(["public_repo", "workflow", "admin:org", "write:packages", "delete_repo", "repo:status", "user", "gist"])("refuses a classic token holding %s", async (scope) => {
-    await expect(checkReadOnlyAccess(target, CLASSIC, githubStub({ scopes: `read:org, ${scope}` }).f)).rejects.toThrow(/write access/);
+  it("refuses a classic token before any request", async () => {
+    const s = githubStub({});
+    await expect(checkReadOnlyAccess(target, CLASSIC, s.f)).rejects.toThrow(/classic[\s\S]*fine-grained/);
+    expect(s.calls).toEqual([]);
   });
 
   it("accepts a fine-grained token the repository reports as unable to push", async () => {
     const s = githubStub({ permissions: { admin: false, maintain: false, push: false, triage: false, pull: true } });
-    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toMatchObject({ kind: "fine-grained", private: true });
+    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toEqual({ private: true });
     expect(s.calls.every((c) => c.url.startsWith(`${GITHUB_API}/`))).toBe(true);
     expect(s.calls.some((c) => c.method !== "GET")).toBe(false);
   });
@@ -238,7 +273,7 @@ describe("read-only check against the GitHub API (stubbed)", () => {
 
   it("when the user could push, a 403 to the probe shows the token itself is read-only", async () => {
     const s = githubStub({ permissions: { admin: true, maintain: true, push: true, triage: true, pull: true }, refsProbe: 403 });
-    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toMatchObject({ kind: "fine-grained" });
+    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toEqual({ private: true });
   });
 
   it("an unexpected probe answer is a refusal, not a pass", async () => {
@@ -248,16 +283,33 @@ describe("read-only check against the GitHub API (stubbed)", () => {
   it("a token that cannot see the repository is refused with a clear message", async () => {
     await expect(checkReadOnlyAccess(target, FINE, githubStub({ repoStatus: 404 }).f)).rejects.toThrow(/cannot see .*acme-fictional\/private-agent/);
   });
-
-  it("tokenScopes reports a classic token's scopes and none for a fine-grained token", async () => {
-    expect(await tokenScopes(CLASSIC, githubStub({ scopes: "read:org" }).f)).toEqual({ kind: "classic", scopes: ["read:org"] });
-    expect(await tokenScopes(FINE, githubStub({ scopes: null }).f)).toEqual({ kind: "fine-grained", scopes: null });
-  });
 });
 
 describe("cloning with the token", () => {
-  it("never puts the token in git's arguments", () => {
-    expect(cloneArgs("https://github.com/acme/agent.git", "/tmp/x").join(" ")).not.toMatch(/token|Authorization/i);
+  it("the git process gets the token only through GIT_CONFIG_* in its environment, never in argv", async () => {
+    const record = path.join(dir, "record");
+    fs.mkdirSync(record);
+    const stub = path.join(dir, "git-stub.sh");
+    fs.writeFileSync(stub, `#!/bin/sh\nprintf '%s\\0' "$@" > '${record}/argv'\n/usr/bin/env -0 > '${record}/env'\nexit 1\n`, { mode: 0o755 });
+    const previous = process.env.AIGL_GIT;
+    process.env.AIGL_GIT = stub;
+    try {
+      await expect(fetchGithubRepository(parseGithubUrl("https://github.com/acme/agent"), { cacheDir: path.join(dir, "cache"), token: FINE })).rejects.toThrow(/git clone failed/);
+    } finally {
+      if (previous === undefined) delete process.env.AIGL_GIT;
+      else process.env.AIGL_GIT = previous;
+    }
+    const basic = Buffer.from(`x-access-token:${FINE}`).toString("base64");
+    const argv = fs.readFileSync(path.join(record, "argv"), "utf8").split("\0").filter(Boolean);
+    expect(argv).toContain("clone");
+    expect(argv).toContain("https://github.com/acme/agent.git");
+    expect(argv.join("\n")).not.toContain(FINE);
+    expect(argv.join("\n")).not.toContain(basic);
+    const env = fs.readFileSync(path.join(record, "env"), "utf8").split("\0").filter(Boolean);
+    const carrying = env.filter((e) => e.includes(FINE) || e.includes(basic));
+    expect(carrying).toEqual([`GIT_CONFIG_VALUE_0=Authorization: Basic ${basic}`]);
+    expect(env).toContain("GIT_CONFIG_COUNT=1");
+    expect(env).toContain("GIT_CONFIG_KEY_0=http.https://github.com/.extraHeader");
   });
 
   it("sends it as an Authorization header scoped to the clone URL, and keeps it out of the error text", async () => {
@@ -331,10 +383,10 @@ describe("npm run repo:fetch with a private repository", () => {
   it("a write-capable token is refused before cloning, and nothing is recorded", async () => {
     const { data, env, bare } = setup();
     const r = capture();
-    const gh = githubStub({ scopes: "repo" });
-    expect(await main(["https://github.com/acme/agent"], r.io, { env, transport: localTransport(bare), github: gh.f, tokenStore: memoryStore(CLASSIC) })).toBe(1);
+    const gh = githubStub({ permissions: { admin: false, maintain: false, push: true, triage: true, pull: true }, refsProbe: 422 });
+    expect(await main(["https://github.com/acme/agent"], r.io, { env, transport: localTransport(bare), github: gh.f, tokenStore: memoryStore(FINE) })).toBe(1);
     expect(r.text()).toMatch(/write access/);
-    expect(r.text()).not.toContain(CLASSIC);
+    expect(r.text()).not.toContain(FINE);
     expect(fs.readdirSync(path.join(data, "repo-cache"))).toEqual([]);
     const db = openDatabase(resolveDataLocation({ env }).dbPath);
     try {
@@ -344,16 +396,18 @@ describe("npm run repo:fetch with a private repository", () => {
     }
   });
 
-  it("--token-from-env reads AIGL_GITHUB_TOKEN only when typed; otherwise the variable is ignored", async () => {
-    const { env, bare } = setup();
-    const store = memoryStore(null);
+  it("off macOS a private repository is refused clearly before cloning, even with a token in the environment; a public one still fetches", async () => {
+    const { data, env, bare } = setup();
+    const linux = keychainStore({ platform: "linux", run: async () => ({ code: 0, stdout: `${FINE}\n`, stderr: "" }) });
     const withVar = { ...env, AIGL_GITHUB_TOKEN: FINE };
     const a = capture();
-    expect(await main(["https://github.com/acme/agent"], a.io, { env: withVar, transport: localTransport(bare), github: githubStub({}).f, tokenStore: store })).toBe(1);
-    expect(a.text()).toMatch(/repo:token -- set/);
+    expect(await main(["https://github.com/acme/agent"], a.io, { env: withVar, transport: localTransport(bare), github: githubStub({}).f, tokenStore: linux })).toBe(1);
+    expect(a.text()).toMatch(/only in the macOS keychain[\s\S]*cannot be fetched here/);
+    expect(a.text()).not.toMatch(/Fetching/);
+    expect(fs.readdirSync(path.join(data, "repo-cache"))).toEqual([]);
+    expect(await main(["https://github.com/acme/agent", "--token-from-env"], capture().io, { env: withVar, transport: localTransport(bare), github: githubStub({}).f, tokenStore: linux })).toBe(2);
     const b = capture();
-    expect(await main(["https://github.com/acme/agent", "--token-from-env"], b.io, { env: withVar, transport: localTransport(bare), github: githubStub({}).f, tokenStore: store }), b.text()).toBe(0);
-    expect(store.reads).toBe(1);
+    expect(await main(["https://github.com/acme/agent"], b.io, { env, transport: localTransport(bare), github: githubStub({ anonymous: 200 }).f, tokenStore: linux }), b.text()).toBe(0);
   });
 
   it.each([false, true])("fetches, records and scans a private repository; the token reaches no row, audit entry, backup, export, output or cached file (matter: %s)", async (matter) => {
@@ -476,7 +530,7 @@ describe("removing a github connection deletes its cached copy in one step", () 
 });
 
 describe("npm run repo:token", () => {
-  const deps = (store: TokenStore, secret = FINE, scopes: string | null = null) => ({ store, platform: "darwin" as NodeJS.Platform, readSecret: async () => secret, github: githubStub({ scopes }).f });
+  const deps = (store: TokenStore, secret = FINE) => ({ store, platform: "darwin" as NodeJS.Platform, readSecret: async () => secret });
 
   it("set reads the token from stdin (never argv), stores it and never prints it", async () => {
     const store = memoryStore(null);
@@ -488,24 +542,40 @@ describe("npm run repo:token", () => {
     expect(await tokenMain(["set", FINE], capture().io, deps(memoryStore(null)))).toBe(2);
   });
 
-  it("set refuses a classic token with a write scope and stores nothing", async () => {
+  it("set refuses a classic token, explaining that a fine-grained read-only token is needed, and stores nothing", async () => {
     const store = memoryStore(null);
     const r = capture();
-    expect(await tokenMain(["set"], r.io, deps(store, CLASSIC, "repo, read:org"))).toBe(1);
+    expect(await tokenMain(["set"], r.io, deps(store, CLASSIC))).toBe(1);
     expect(store.value).toBeNull();
-    expect(r.text()).toMatch(/write access/);
+    expect(r.text()).toMatch(/classic[\s\S]*fine-grained token \(github_pat_…\) with Contents: Read-only/);
     expect(r.text()).not.toContain(CLASSIC);
   });
 
-  it("status shows only presence, kind and scopes; clear removes it", async () => {
-    const store = memoryStore(CLASSIC);
+  it("status refuses a classic token found in the store, without printing it", async () => {
     const r = capture();
-    expect(await tokenMain(["status"], r.io, deps(store, CLASSIC, "read:org"))).toBe(0);
-    expect(r.text()).toMatch(/stored/i);
-    expect(r.text()).toMatch(/classic/);
-    expect(r.text()).toMatch(/read:org/);
+    expect(await tokenMain(["status"], r.io, deps(memoryStore(CLASSIC)))).toBe(1);
+    expect(r.text()).toMatch(/classic[\s\S]*fine-grained/);
     expect(r.text()).not.toContain(CLASSIC);
-    expect(r.text()).not.toContain(CLASSIC.slice(-6));
+  });
+
+  it("status shows only presence and kind, without contacting GitHub; clear removes it", async () => {
+    const store = memoryStore(FINE);
+    const r = capture();
+    const realFetch = globalThis.fetch;
+    let requests = 0;
+    globalThis.fetch = (async () => {
+      requests++;
+      throw new Error("no network in this test");
+    }) as typeof fetch;
+    try {
+      expect(await tokenMain(["status"], r.io, deps(store))).toBe(0);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    expect(requests).toBe(0);
+    expect(r.text()).toMatch(/A fine-grained token is stored/);
+    expect(r.text()).not.toContain(FINE);
+    expect(r.text()).not.toContain(FINE.slice(-6));
     expect(await tokenMain(["clear"], capture().io, deps(store))).toBe(0);
     expect(store.value).toBeNull();
     const s = capture();

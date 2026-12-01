@@ -1,5 +1,5 @@
 /**
- * npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>] [--token-from-env]
+ * npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]
  *
  * Clones a GitHub repository read-only, shallow (one commit of its
  * default branch), without hooks, tags or submodules, into the workspace's
@@ -18,8 +18,8 @@
  * that contacts GitHub; the app server never fetches. It first asks the GitHub
  * API anonymously whether the repository is public: a public repository is
  * cloned anonymously and no token is read. Otherwise (M11.4b) it reads the
- * read-only token from the macOS keychain (or, only with --token-from-env,
- * from AIGL_GITHUB_TOKEN), refuses it unless GitHub shows it cannot write
+ * read-only fine-grained token from the macOS keychain (on another system it
+ * refuses), refuses it unless GitHub shows it cannot write
  * (checkReadOnlyAccess), and hands it to git as a header in the environment.
  * The token is never printed, stored in the database or written to the cache.
  * Exit 0: fetched and recorded; 1: fetch or record failed; 2: usage error.
@@ -30,15 +30,15 @@ import { openDatabase, type DB } from "@/lib/db/open";
 import path from "node:path";
 import { cachedCopyPath, DEFAULT_MAX_MB, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
 import { checkReadOnlyAccess, isPublicRepository, type GithubFetch } from "@/lib/repo-fetch/github-api";
-import { assertTokenShape, keychainStore, TOKEN_ENV, type TokenStore } from "@/lib/repo-fetch/token";
+import { keychainStore, type TokenStore } from "@/lib/repo-fetch/token";
 import { redact } from "@/lib/repo-scan/redact";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
 import { allowedRootsFromEnv, checkGithubConnection, registerGithubConnection, workspaceRoot } from "@/lib/services/repo-assessment";
 
-export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>] [--token-from-env]";
+export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-export type Args = { url: string; matter: string | null; maxMb: number; tokenFromEnv: boolean };
+export type Args = { url: string; matter: string | null; maxMb: number };
 /**
  * Test seams, none reachable from the command line: `transport` (a local bare
  * repository), `github` (a stub of the GitHub API) and `tokenStore` (a stub of
@@ -48,11 +48,10 @@ type Deps = { env?: Record<string, string | undefined>; transport?: FetchTranspo
 
 export function parseArgs(argv: string[]): Args | string {
   let url: string | undefined;
-  const a: Omit<Args, "url"> = { matter: null, maxMb: DEFAULT_MAX_MB, tokenFromEnv: false };
+  const a: Omit<Args, "url"> = { matter: null, maxMb: DEFAULT_MAX_MB };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--token-from-env") a.tokenFromEnv = true;
-    else if (arg === "--matter" || arg === "--max-mb") {
+    if (arg === "--matter" || arg === "--max-mb") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--matter") a.matter = v;
@@ -119,17 +118,11 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     let token: string | undefined;
     if (await isPublicRepository(target, api)) io.out(`${target.url} is a public repository, fetched anonymously (no token is read).`);
     else {
-      const t = args.tokenFromEnv ? (env[TOKEN_ENV] ?? null) : await (deps.tokenStore ?? keychainStore()).get();
-      if (!t)
-        throw new Error(
-          args.tokenFromEnv
-            ? `${target.url} is not public (or does not exist) and ${TOKEN_ENV} is not set.`
-            : `${target.url} is not public (or does not exist). To fetch a private repository, store a read-only GitHub token first: npm run repo:token -- set`,
-        );
-      assertTokenShape(t);
-      const access = await checkReadOnlyAccess(target, t, api);
+      const t = await (deps.tokenStore ?? keychainStore()).get();
+      if (!t) throw new Error(`${target.url} is not public (or does not exist). To fetch a private repository, store a read-only GitHub token first: npm run repo:token -- set`);
+      await checkReadOnlyAccess(target, t, api);
       token = t;
-      io.out(`Private repository: the stored ${access.kind} token is read-only for ${target.owner}/${target.repo}; it is passed to git for this clone only.`);
+      io.out(`Private repository: the stored fine-grained token is read-only for ${target.owner}/${target.repo}; it is passed to git for this clone only.`);
     }
     io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${cacheDir} …`);
     const fetched = await fetchGithubRepository(target, { cacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport, token });

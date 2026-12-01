@@ -314,8 +314,8 @@ describe("registering a github connection", () => {
 
 describe("npm run repo:fetch", () => {
   it("parses arguments", () => {
-    expect(parseArgs(["https://github.com/acme/agent"])).toEqual({ url: "https://github.com/acme/agent", matter: null, maxMb: 200, tokenFromEnv: false });
-    expect(parseArgs(["https://github.com/acme/agent", "--matter", "acme-2026", "--max-mb", "50"])).toEqual({ url: "https://github.com/acme/agent", matter: "acme-2026", maxMb: 50, tokenFromEnv: false });
+    expect(parseArgs(["https://github.com/acme/agent"])).toEqual({ url: "https://github.com/acme/agent", matter: null, maxMb: 200 });
+    expect(parseArgs(["https://github.com/acme/agent", "--matter", "acme-2026", "--max-mb", "50"])).toEqual({ url: "https://github.com/acme/agent", matter: "acme-2026", maxMb: 50 });
     expect(parseArgs(["https://github.com/a/b", "--label", "Agent"])).toMatch(/Unknown option --label/);
     expect(parseArgs([])).toMatch(/URL is required/);
     expect(parseArgs(["https://github.com/a/b", "https://github.com/c/d"])).toMatch(/Only one/);

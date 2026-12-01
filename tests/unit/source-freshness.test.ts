@@ -240,9 +240,9 @@ describe("no network from the Next.js server", () => {
     expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/github.ts", "lib/repo-fetch/github-api.ts", "lib/repo-fetch/token.ts"]));
   });
 
-  it("follows imports far enough to find the keychain token and the GitHub API check from the repo:token CLI", () => {
+  it("follows imports far enough to find the keychain token from the repo:token CLI", () => {
     const fromCli = reachable([path.join(root, "scripts", "repo-token.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
-    expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/token.ts", "lib/repo-fetch/github-api.ts"]));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/token.ts"]));
   });
 
   it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader or unpdf", () => {
