@@ -259,6 +259,18 @@ describe("registering a github connection", () => {
     expect(ra.listFindings(db, scan.id).length).toBeGreaterThan(0);
   });
 
+  it("scans a fetched repository containing a symlink as clean (no uncommitted changes)", async () => {
+    const { db, cacheDir } = workspace();
+    const { bare, work } = bareRemote("main");
+    fs.symlinkSync("src/agent.ts", path.join(work, "agent-link"));
+    pushAll(work, bare, "main", "link");
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const fetched = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    const conn = await ra.registerGithubConnection(db, { target, fetched });
+    const scan = await ra.runScan(db, conn.id);
+    expect(scan).toMatchObject({ status: "completed", mode: "git", commitSha: fetched.commitSha, worktreeDirty: "no" });
+  });
+
   it("refuses a cached copy outside the workspace folder", async () => {
     const { db } = workspace();
     const { bare } = bareRemote();

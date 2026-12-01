@@ -213,6 +213,7 @@ export async function fetchGithubRepository(target: GithubTarget, opts: FetchOpt
     const branch = (await git([...local, "rev-parse", "--abbrev-ref", "HEAD"], { timeoutMs: 10_000 })).trim();
     // The cache records where it came from, never the transport a test used.
     await git([...local, "remote", "set-url", "origin", target.cloneUrl], { timeoutMs: 10_000 });
+    await git([...local, "config", "core.symlinks", "false"], { timeoutMs: 10_000 });
     if (!/^[0-9a-f]{40}$/.test(commitSha)) throw new Error("The cloned repository has no commit.");
     // Swap: the previous copy is moved aside, the new one put in place, then the old one deleted.
     const old = path.join(work, "previous");
