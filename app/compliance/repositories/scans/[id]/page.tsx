@@ -25,6 +25,7 @@ const FIELD_LABELS: Record<string, string> = {
   autonomyLevel: "Autonomy level (proposed)",
   dataCategories: "Data categories",
   subProcessors: "Sub-processors and vendors",
+  documentation: "Documentation",
 };
 
 /**
@@ -47,6 +48,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   const linkedSystem = link ? getSystem(db, link.systemId) : null;
   const confirmedCount = findings.filter((f) => f.status === "confirmed").length;
   const lapsed = link && linkedSystem ? Object.entries(ra.checkFieldOrigins(link, findings)).filter(([, o]) => o.lapsed.length) : [];
+  const modelDrafted = link && linkedSystem ? Object.entries(link.fieldOrigins).filter(([, o]) => o.origin === "model") : [];
   // M11.2: computed views only — nothing here is written.
   const stale = ra.staleFindings(db, scan.id);
   const carried = ra.carriedReviews(db, scan.id);
@@ -126,6 +128,15 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                 ))}
               </ul>
             ) : null}
+            {modelDrafted.length ? (
+              <ul className="mt-2 list-disc pl-5" data-testid="model-drafted-fields">
+                {modelDrafted.map(([k, o]) => (
+                  <li key={k}>
+                    {FIELD_LABELS[k] ?? k}: <Pill tone="warn">model-generated</Pill> {ra.modelOriginText(o)}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : confirmedCount === 0 ? (
           <p className="text-sm text-muted" data-testid="candidate-empty">Confirm at least one finding to see the proposed inventory entry.</p>
@@ -152,7 +163,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
         )}
       </Section>
 
-      {scan.status === "completed" ? <ModelSuggestionsPanel scanId={scan.id} runs={assistRuns} suggestions={suggestions} wsKey={ws.key} readOnly={ws.readOnly} linked={Boolean(linkedSystem)} /> : null}
+      {scan.status === "completed" ? <ModelSuggestionsPanel scanId={scan.id} runs={assistRuns} suggestions={suggestions} wsKey={ws.key} readOnly={ws.readOnly} current={linkedSystem ? { modelType: linkedSystem.modelType, toolsAndActions: linkedSystem.toolsAndActions, documentation: linkedSystem.documentation } : null} /> : null}
 
       <Section title={`Findings (${findings.length})`}>
         {findings.length === 0 ? <p className="text-sm text-muted">No findings.</p> : null}

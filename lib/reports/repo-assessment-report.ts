@@ -13,7 +13,7 @@ import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS } from "@/lib/repo-scan/diff";
-import { changesSinceText, changeText, checkFieldOrigins, compareScans, connectionPath, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
+import { changesSinceText, changeText, checkFieldOrigins, compareScans, connectionPath, compareWithPrevious, FINDING_STATUS_LABELS, lapsedText, latestCompletedScan, linkForSystem, modelOriginText, reassessmentForSystem, staleFindings, type FindingRow, type ScanDiff, type ScanRow } from "@/lib/services/repo-assessment";
 import { evidenceRef } from "@/lib/services/evidence";
 import { evidenceRecheck, isRepoEvidence, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 import { changeLogBlocks, classificationBlocks, framing, gapLine, loadSystemReportData, proposalBlocks } from "./compliance-report";
@@ -114,8 +114,9 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
     rows: Object.entries(checkFieldOrigins(link, findings)).map(([k, o]) => {
       const raw = (d.system as Record<string, unknown>)[k];
       const value = k === "organizationId" ? d.organization.name : String(raw ?? "");
-      const verified = o.origin !== "finding" ? "not applicable" : o.lapsed.length ? `no — ${lapsedText(o)}` : o.verified ? "yes (confirmed, literal match)" : "no (rests on a heuristic)";
-      return [FIELD_LABEL.get(k) ?? k, value, o.origin === "finding" ? "from finding" : "entered by reviewer", o.findingIds.length ? o.findingIds.map(ref).join(", ") : "—", verified];
+      const verified =
+        o.origin === "model" ? `no — model-generated text${o.lapsed.length ? `; ${lapsedText(o)}` : ""}` : o.origin !== "finding" ? "not applicable" : o.lapsed.length ? `no — ${lapsedText(o)}` : o.verified ? "yes (confirmed, literal match)" : "no (rests on a heuristic)";
+      return [FIELD_LABEL.get(k) ?? k, value, o.origin === "finding" ? "from finding" : o.origin === "model" ? `model-generated: ${modelOriginText(o)}` : "entered by reviewer", o.findingIds.length ? o.findingIds.map(ref).join(", ") : "—", verified];
     }),
   });
   if (d.components.length) B.push({ t: "table", head: ["Component", "Kind", "Supplier", "Description"], code: [0, 3], rows: d.components.map((x) => [x.name, x.kind, orNot(x.supplier), orNot(x.description)]) });

@@ -10,12 +10,29 @@ const STATUS_TONE: Record<string, "ok" | "neutral" | "warn"> = { pending: "warn"
 
 /**
  * Model suggestions for one scan (M11.5), read-only. Every suggestion is
- * labelled model-generated; accepting one copies its text into a user-owned
- * field, dismissing it changes nothing. The page never calls a model: the
+ * labelled model-generated; accepting one copies its text, still marked
+ * model-generated, into a review note or inventory field (an inventory field
+ * that already has text is shown next to the draft and replaced only by the
+ * Replace button), dismissing it changes nothing. The page never calls a model: the
  * suggestions were stored by `npm run assist`, whose command is shown here.
  * Model text is rendered as plain text (React escapes it).
  */
-export function ModelSuggestionsPanel({ scanId, runs, suggestions, wsKey, readOnly, linked }: { scanId: number; runs: ma.AssistRunRow[]; suggestions: ma.SuggestionRow[]; wsKey: string; readOnly: boolean; linked: boolean }) {
+export function ModelSuggestionsPanel({
+  scanId,
+  runs,
+  suggestions,
+  wsKey,
+  readOnly,
+  current,
+}: {
+  scanId: number;
+  runs: ma.AssistRunRow[];
+  suggestions: ma.SuggestionRow[];
+  wsKey: string;
+  readOnly: boolean;
+  /** The descriptive fields of the system the scan was confirmed into, or null before it is confirmed. */
+  current: Record<ma.DescribeField, string> | null;
+}) {
   const runById = new Map(runs.map((r) => [r.id, r]));
   return (
     <Section title="Model suggestions (optional)">
@@ -36,7 +53,9 @@ export function ModelSuggestionsPanel({ scanId, runs, suggestions, wsKey, readOn
           <div className="mt-3 space-y-2">
             {suggestions.map((sg) => {
               const run = runById.get(sg.runId);
-              const cannotAccept = sg.kind === "description" && !linked;
+              const cannotAccept = sg.kind === "description" && !current;
+              const existing = sg.kind === "description" && current ? (current[sg.field as ma.DescribeField] ?? "") : "";
+              const conflicts = Boolean(existing.trim()) && existing !== sg.text;
               return (
                 <div key={sg.id} className="card text-sm" data-testid={`suggestion-${sg.id}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -51,6 +70,12 @@ export function ModelSuggestionsPanel({ scanId, runs, suggestions, wsKey, readOn
                     </div>
                   </div>
                   <p className="mt-1 whitespace-pre-wrap">{sg.text}</p>
+                  {sg.status === "pending" && conflicts ? (
+                    <div className="mt-2 border-l-2 pl-2 text-xs" data-testid={`suggestion-current-${sg.id}`}>
+                      <div className="font-medium">Current text in the inventory field (kept unless you choose Replace):</div>
+                      <p className="whitespace-pre-wrap">{existing}</p>
+                    </div>
+                  ) : null}
                   <p className="mt-1 text-xs text-muted">
                     Findings: {sg.findingIds.map((x) => `F${x}`).join(", ")}
                     {run ? ` · run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
@@ -64,8 +89,9 @@ export function ModelSuggestionsPanel({ scanId, runs, suggestions, wsKey, readOn
                         <ActionForm action={acceptModelSuggestionAction}>
                           <input type="hidden" name="ws" value={wsKey} />
                           <input type="hidden" name="suggestionId" value={sg.id} />
-                          <SubmitButton primary={false} data-testid={`accept-suggestion-${sg.id}`}>
-                            {sg.kind === "description" ? "Accept: copy into the inventory field" : "Accept: copy into the review note"}
+                          {conflicts ? <input type="hidden" name="mode" value="replace" /> : null}
+                          <SubmitButton primary={false} data-testid={`${conflicts ? "replace" : "accept"}-suggestion-${sg.id}`}>
+                            {conflicts ? "Replace the current text with this draft" : sg.kind === "description" ? "Accept: copy into the inventory field" : "Accept: copy into the review note"}
                           </SubmitButton>
                         </ActionForm>
                       )}

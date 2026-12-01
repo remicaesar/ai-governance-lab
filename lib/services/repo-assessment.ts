@@ -18,7 +18,7 @@
  * the confirm form; a scan never changes a finding's review status, and a
  * finding never changes the inventory by itself.
  */
-import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -426,6 +426,16 @@ export function checkFieldOrigins(link: LinkRow, findings: FindingRow[]): Record
 
 /** "backing finding F3 now rejected - re-check this field", one per lapsed finding. */
 export const lapsedText = (o: CheckedOrigin) => o.lapsed.map((x) => `backing finding F${x.id} now ${(FINDING_STATUS_LABELS[x.status] ?? x.status).toLowerCase()} - re-check this field`).join("; ");
+
+/** "drafted by model suggestion S4, accepted by owner on 2026-12-01" for a field whose origin is a model suggestion. */
+export const modelOriginText = (o: FieldOrigin) => `drafted by model suggestion S${o.suggestionId ?? "?"}, accepted by ${o.acceptedBy ?? "unknown"}${o.acceptedAt ? ` on ${o.acceptedAt.slice(0, 10)}` : ""}`;
+
+/** The inventory fields of a system whose text a person accepted from a model suggestion, by field (the latest scan link wins). */
+export function modelDraftedFields(db: DB, systemId: number): Record<string, FieldOrigin> {
+  const latest: Record<string, FieldOrigin> = {};
+  for (const l of db.select().from(s.repoSystemLinks).where(eq(s.repoSystemLinks.systemId, systemId)).orderBy(asc(s.repoSystemLinks.id)).all()) Object.assign(latest, l.fieldOrigins);
+  return Object.fromEntries(Object.entries(latest).filter(([, o]) => o.origin === "model"));
+}
 
 /** The latest scan link of a system, with its scan, connection (removed or not) and the scan's findings. */
 export function linkForSystem(db: DB, systemId: number): { link: LinkRow; scan: ScanRow; connection: ConnectionRow; findings: FindingRow[] } | null {

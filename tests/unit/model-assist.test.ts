@@ -13,6 +13,8 @@ import * as s from "@/lib/db/schema";
 import { listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
 import * as c from "@/lib/services/compliance";
+import { systemReport } from "@/lib/reports/compliance-report";
+import { buildRepoAssessment } from "@/lib/reports/repo-assessment-report";
 import { getModelService } from "@/lib/services/llm";
 import { MatterStore } from "@/lib/services/matters";
 import * as ma from "@/lib/services/model-assist";
@@ -197,7 +199,7 @@ describe("storing and deciding suggestions", () => {
     expect(() => ma.acceptSuggestion(db, item.id)).toThrow(/already/);
   });
 
-  it("accepting a description writes only the whitelisted field of the linked system and marks it user-owned", async () => {
+  it("accepting a description fills only the whitelisted (empty) field of the linked system and marks it model-generated wherever field origins are reported", async () => {
     const db = memoryDb();
     const { scan, anthropic, systemId } = await withSystem(db);
     const sys = c.getSystem(db, systemId)!;
@@ -208,8 +210,70 @@ describe("storing and deciding suggestions", () => {
     const after = c.getSystem(db, systemId)!;
     expect(after.modelType).toBe("Hosted general-purpose LLM (Anthropic API).");
     for (const k of ["businessPurpose", "jurisdiction", "euNexus", "lifecycleStage", "decisionRole", "humanOversight"] as const) expect(after[k]).toBe(sys[k]);
-    expect(ra.linkForScan(db, scan.id)!.fieldOrigins.modelType).toEqual({ origin: "user", findingIds: [], verified: false });
+    expect(ra.linkForScan(db, scan.id)!.fieldOrigins.modelType).toEqual({ origin: "model", findingIds: [anthropic.id], verified: false, suggestionId: item.id, acceptedBy: "owner", acceptedAt: expect.any(String) });
+    expect(ra.modelDraftedFields(db, systemId)).toHaveProperty("modelType");
     expect(listAudit(db).some((r) => r.entity === "system" && r.entityId === systemId && r.action === "update")).toBe(true);
+    // The two reports built from the record say the text is model-generated and name the suggestion.
+    for (const doc of [systemReport(db, systemId), buildRepoAssessment(db, systemId, "2026-12-01")]) expect(JSON.stringify(doc)).toContain(`model suggestion S${item.id}`);
+  });
+
+  it("a description never silently overwrites existing inventory text: it is refused (text kept) unless replace is chosen", async () => {
+    const db = memoryDb();
+    const r = await scanned(db);
+    const anthropic = r.findings.find((f) => f.subject === "anthropic")!;
+    ra.reviewFinding(db, anthropic.id, { decision: "confirmed", note: "" });
+    const { systemId } = ra.confirmCandidate(db, r.scan.id, { organizationId: r.org.id, name: "Acme support agent", businessPurpose: "Answers tickets.", jurisdiction: "UK", modelType: "Written by the reviewer." });
+    const req = ma.buildAssistRequest(db, r.scan.id, "describe");
+    ma.recordAssistRun(db, req, { responseModel: "m", items: [{ kind: "description", field: "modelType", title: "", text: "Hosted LLM.", findingIds: [anthropic.id] }] });
+    const item = ma.listSuggestions(db, r.scan.id)[0];
+    expect(() => ma.acceptSuggestion(db, item.id)).toThrow(/already has text, which was kept.*Replace/);
+    expect(c.getSystem(db, systemId)!.modelType).toBe("Written by the reviewer.");
+    expect(ma.listSuggestions(db, r.scan.id)[0].status).toBe("pending");
+    expect(ma.acceptSuggestion(db, item.id, { replace: true }).status).toBe("accepted");
+    expect(c.getSystem(db, systemId)!.modelType).toBe("Hosted LLM.");
+    expect(ra.linkForScan(db, r.scan.id)!.fieldOrigins.modelType.origin).toBe("model");
+  });
+
+  it("every suggestion the output schema allows can be accepted: limits match the inventory fields and the 2000-character review note", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assist-limits-"));
+    const store = new MatterStore(dir);
+    try {
+      // The longest actor a matter allows (preparedBy, 200 characters) makes the longest acceptance label.
+      const db = store.create({ slug: "acme-limits", name: "Acme limits (fictional)", preparedBy: "R".repeat(200) }).db;
+      const r = await scanned(db);
+      const f = r.findings[0];
+      const greq = ma.buildAssistRequest(db, r.scan.id, "group");
+      const longGroup = { title: "t".repeat(120), rationale: "r".repeat(1500), findingIds: [f.id] };
+      expect(() => ma.parseAssistOutput(greq, JSON.stringify({ groups: [{ ...longGroup, rationale: "r".repeat(1501) }] }))).toThrow(/schema/);
+      const qreq = ma.buildAssistRequest(db, r.scan.id, "questions");
+      const longQuestion = { question: "q".repeat(800), why: "w".repeat(800), findingIds: [f.id] };
+      expect(() => ma.parseAssistOutput(qreq, JSON.stringify({ questions: [{ ...longQuestion, why: "w".repeat(801) }] }))).toThrow(/schema/);
+      ma.recordAssistRun(db, greq, { responseModel: "m", items: ma.parseAssistOutput(greq, JSON.stringify({ groups: [longGroup] })) });
+      ma.recordAssistRun(db, qreq, { responseModel: "m", items: ma.parseAssistOutput(qreq, JSON.stringify({ questions: [longQuestion] })) });
+      const [g, q] = ma.listSuggestions(db, r.scan.id);
+      expect(ma.acceptSuggestion(db, g.id).status).toBe("accepted");
+      ra.reviewFinding(db, f.id, { decision: "confirmed", note: "" });
+      expect(ma.acceptSuggestion(db, q.id).status).toBe("accepted");
+
+      // Description limits are systemInputSchema's: modelType 1000, toolsAndActions 8000, documentation 4000.
+      const anthropic = r.findings.find((x) => x.subject === "anthropic")!;
+      ra.reviewFinding(db, anthropic.id, { decision: "confirmed", note: "" });
+      const { systemId } = ra.confirmCandidate(db, r.scan.id, { organizationId: r.org.id, name: "Acme", businessPurpose: "Tickets.", jurisdiction: "UK" });
+      const dreq = ma.buildAssistRequest(db, r.scan.id, "describe");
+      const limits = { modelType: 1000, toolsAndActions: 8000, documentation: 4000 } as const;
+      for (const [field, n] of Object.entries(limits)) {
+        expect(() => ma.parseAssistOutput(dreq, JSON.stringify({ descriptions: [{ field, text: "x".repeat(n + 1), findingIds: [anthropic.id] }] }))).toThrow(/schema/);
+        expect(JSON.stringify(dreq.body.output_config.format.schema)).toContain(`${n} characters for ${field}`);
+      }
+      const items = ma.parseAssistOutput(dreq, JSON.stringify({ descriptions: Object.entries(limits).map(([field, n]) => ({ field, text: "x".repeat(n), findingIds: [anthropic.id] })) }));
+      ma.recordAssistRun(db, dreq, { responseModel: "m", items });
+      for (const s of ma.listSuggestions(db, r.scan.id).filter((x) => x.kind === "description")) expect(ma.acceptSuggestion(db, s.id).status).toBe("accepted");
+      const sys = c.getSystem(db, systemId)!;
+      for (const [field, n] of Object.entries(limits)) expect(sys[field as keyof typeof limits]).toHaveLength(n);
+    } finally {
+      store.closeAll();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("a description cannot be accepted before the scan is confirmed into the inventory; dismissing changes nothing else", async () => {
@@ -282,7 +346,7 @@ describe("npm run assist", () => {
     const db = openDatabase(env.AIGL_DB_PATH);
     const stored = ma.listSuggestions(db, scan.id);
     expect(stored).toMatchObject([{ origin: "model", status: "pending", title: "Providers" }]);
-    expect(ma.getAssistRun(db, stored[0].runId)!.request).toBe(shown);
+    expect(ma.listAssistRuns(db, scan.id).find((r) => r.id === stored[0].runId)!.request).toBe(shown);
     db.$client.close();
   });
 

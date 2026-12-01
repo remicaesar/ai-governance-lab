@@ -112,7 +112,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
   }
   let key: string | null = null;
   try {
-    const req = buildAssistRequest(db, args.scanId, args.task, { model: args.model ?? env.AIGL_ASSIST_MODEL ?? DEFAULT_ASSIST_MODEL });
+    const req = buildAssistRequest(db, args.scanId, args.task, { model: args.model ?? DEFAULT_ASSIST_MODEL });
     io.out(`Model assist — ${args.task} on scan #${args.scanId} in ${where}. This is the exact request body that will be sent to the Anthropic API (${req.text.length} characters, SHA-256 ${req.sha256}):`);
     io.out(req.text);
     io.out(`${req.findingIds.length} finding(s) included${req.omitted ? `, ${req.omitted} left out (${args.task === "describe" ? "only confirmed findings are sent; " : "rejected findings are not sent; "}caps: see docs/ARCHITECTURE.md)` : ""}. No whole files, review notes or repository names are sent; every snippet is redacted.`);

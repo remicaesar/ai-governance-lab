@@ -30,6 +30,7 @@ import {
   type RiskStatus,
 } from "@/lib/services/impact";
 import { getMatterInfo, type MatterInfo } from "@/lib/services/matters";
+import { modelDraftedFields, modelOriginText } from "@/lib/services/repo-assessment";
 import { REMEDIATION_STATUS_LABELS, listRemediation, remediationRef, type RemediationRow, type RemediationStatus } from "@/lib/services/remediation";
 import { getSourcesByIds, type SourceRow } from "@/lib/services/library";
 import { provisionChecksBySource, type ProvisionCheckRow } from "@/lib/services/provisions";
@@ -79,6 +80,8 @@ export type SystemReportData = {
   changeLog: AuditRow[] | null;
   /** Obligation-catalogue proposals on the latest screening: rejected (considered, not applied) and not yet decided. */
   proposals: { rejected: DecidedProposal[]; pending: Proposal[] };
+  /** Inventory fields whose text was accepted from a model suggestion (M11.5), by field. */
+  modelDrafted: Record<string, s.FieldOrigin>;
 };
 
 export function loadSystemReportData(db: DB, systemId: number, preparedOn = new Date().toISOString().slice(0, 10), opts: ReportOptions = {}): SystemReportData | null {
@@ -114,6 +117,7 @@ export function loadSystemReportData(db: DB, systemId: number, preparedOn = new 
       const p = systemProposals(db, systemId);
       return { rejected: p.decided.filter((d) => d.decision === "rejected"), pending: p.pending };
     })(),
+    modelDrafted: modelDraftedFields(db, systemId),
   };
 }
 
@@ -217,7 +221,8 @@ export function systemReportBody(d: SystemReportData, opts: { orgLevelByReferenc
       const v = String(s[k] ?? "");
       if (k === "euNexus") return [label, c.EU_NEXUS_LABELS[v as keyof typeof c.EU_NEXUS_LABELS] ?? orNot(v)];
       if (k === "autonomyLevel") return [label, v ? (c.AUTONOMY_LABELS[v as keyof typeof c.AUTONOMY_LABELS] ?? v) : NOT_RECORDED];
-      return [label, orNot(v)];
+      const drafted = d.modelDrafted[k];
+      return [label, drafted ? `${orNot(v)} [model-generated: ${modelOriginText(drafted)}]` : orNot(v)];
     }),
   });
   B.push({ t: "kv", rows: [["Record origin", s.origin], ["Provenance", orNot(s.provenance)]] });

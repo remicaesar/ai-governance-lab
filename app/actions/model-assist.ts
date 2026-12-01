@@ -7,9 +7,10 @@ import { errorMessage, str, type ActionResult } from "./util";
 
 /**
  * A person's decision on a model suggestion (M11.5). These actions never call
- * a model (only `npm run assist` does); they copy an accepted suggestion's text
- * into a user-owned field, or record a dismissal, in the workspace the form
- * was rendered for.
+ * a model (only `npm run assist` does); they copy an accepted suggestion's text,
+ * marked as model-generated, into a review note or inventory field (replacing
+ * existing inventory text only when the form says mode=replace), or record a
+ * dismissal, in the workspace the form was rendered for.
  */
 
 const suggestionId = (fd: FormData) => {
@@ -21,9 +22,9 @@ const suggestionId = (fd: FormData) => {
 export async function acceptModelSuggestionAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const ws = workspaceFromForm(fd);
-    const s = ma.acceptSuggestion(ws.db, suggestionId(fd));
+    const s = ma.acceptSuggestion(ws.db, suggestionId(fd), { replace: str(fd, "mode") === "replace" });
     revalidatePath(`/compliance/repositories/scans/${s.scanId}`);
-    return { ok: true, message: `S${s.id} accepted: copied into the ${s.appliedTo} as your text. Review it there.` };
+    return { ok: true, message: `S${s.id} accepted: copied into the ${s.appliedTo}, marked as model-generated. Review it there.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

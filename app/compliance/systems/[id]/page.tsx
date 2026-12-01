@@ -23,7 +23,7 @@ import { GapFindings } from "@/components/compliance/GapFindings";
 import { EvidenceRegister, GapRemediation, RemediationPlan, RiskRegister } from "@/components/compliance/RegisterViews";
 import { ProposalsPanel, RescreenFlag } from "@/components/compliance/Proposals";
 import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
-import { reassessmentForSystem } from "@/lib/services/repo-assessment";
+import { modelDraftedFields, modelOriginText, reassessmentForSystem } from "@/lib/services/repo-assessment";
 import * as cat from "@/lib/services/obligation-catalogue";
 import {
   addComponentAction,
@@ -33,6 +33,8 @@ import {
   saveImpactAssessmentAction,
   updateSystemAction,
 } from "@/app/actions/compliance";
+
+const FIELD_LABEL = new Map<string, string>(c.SYSTEM_FIELD_LABELS);
 
 const TABS = [
   ["inventory", "Inventory"],
@@ -56,6 +58,7 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
   const href = (h: string) => wsHref(h, ws.key);
   const W = <input type="hidden" name="ws" value={ws.key} />;
   const org = c.getOrganization(db, system.organizationId)!;
+  const modelDrafted = tab === "inventory" ? modelDraftedFields(db, system.id) : {};
   // Every obligation that applies (own, then organisation-level) and every control that can address them (own, then organisation-level).
   const { obligations: applicable, controls: inScope, gaps } = c.systemGapView(db, system.id);
   const obligations = applicable.filter((o) => o.systemId !== null);
@@ -115,6 +118,15 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
       {tab === "inventory" ? (
         <Section title="AI system inventory record">
           {system.provenance ? <p className="notice mb-3">Provenance: {system.provenance}</p> : null}
+          {Object.keys(modelDrafted).length ? (
+            <ul className="notice mb-3 list-disc pl-5" data-testid="model-drafted-fields">
+              {Object.entries(modelDrafted).map(([k, o]) => (
+                <li key={k}>
+                  {FIELD_LABEL.get(k) ?? k}: model-generated text, {modelOriginText(o)}. Review it before relying on it.
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <ActionForm action={updateSystemAction} className="space-y-4">
             {W}
             <input type="hidden" name="id" value={system.id} />

@@ -20,11 +20,12 @@
  * - A suggestion is stored with origin "model" and status "pending". It
  *   never sets a review status, a screening answer, a legal status, an
  *   obligation, a control or a source's verification: there is no code path
- *   here that writes any of them. Accepting one copies its text, labelled
- *   with its suggestion number, into a user-owned field (a finding's review
- *   note, or one of three descriptive inventory fields of the system the scan
- *   was confirmed into), with an audit row, and leaves everything else as it
- *   was.
+ *   here that writes any of them. Accepting one copies its text into a
+ *   finding's review note (behind a label naming the suggestion) or into one
+ *   of three descriptive inventory fields of the system the scan was
+ *   confirmed into (whose field origin then names the suggestion; existing
+ *   text is replaced only on an explicit choice), with an audit row, and
+ *   leaves everything else as it was.
  */
 import { createHash } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
@@ -44,7 +45,7 @@ export const ASSIST_TASK_LABELS: Record<AssistTask, string> = {
   questions: "Suggest factual questions",
 };
 
-/** The default model (configurable per run with --model or AIGL_ASSIST_MODEL). */
+/** The default model (configurable per run with --model). */
 export const DEFAULT_ASSIST_MODEL = "claude-opus-5-5";
 
 /** Per task: the most findings sent, and the most characters in the user message. */
@@ -60,9 +61,17 @@ export type DescribeField = (typeof DESCRIBE_FIELDS)[number];
 export const DESCRIBE_FIELD_LABELS: Record<DescribeField, string> = { modelType: "Model type", toolsAndActions: "Tools and actions", documentation: "Documentation" };
 
 const MAX_ITEMS = 20;
-const MAX_TITLE = 120;
-const MAX_TEXT = 2000;
 const MAX_TOKENS = 16_000;
+
+/**
+ * The longest text each output field may hold, so that every schema-valid
+ * suggestion fits where accepting it copies it: a description into its
+ * inventory field (systemInputSchema's limit), a group or question, with its
+ * prefix and the acceptance label (up to 251 characters with a 200-character
+ * actor), into an empty 2000-character review note.
+ */
+export const OUTPUT_LIMITS = { groupTitle: 120, groupRationale: 1500, question: 800, why: 800 } as const;
+export const DESCRIBE_LIMITS: Record<DescribeField, number> = { modelType: 1000, toolsAndActions: 8000, documentation: 4000 };
 
 const COMMON_RULES = [
   "You assist a reviewer of an AI system's source repository. The findings below come from a deterministic scanner; each has an id.",
@@ -81,24 +90,33 @@ const TASK_INSTRUCTIONS: Record<AssistTask, string> = {
 };
 
 const ids = { type: "array", items: { type: "integer" } } as const;
+const capped = (n: number) => ({ type: "string", description: `At most ${n} characters.` });
 const JSON_SCHEMAS: Record<AssistTask, Record<string, unknown>> = {
   group: {
     type: "object",
-    properties: { groups: { type: "array", items: { type: "object", properties: { title: { type: "string" }, rationale: { type: "string" }, findingIds: ids }, required: ["title", "rationale", "findingIds"], additionalProperties: false } } },
+    properties: { groups: { type: "array", items: { type: "object", properties: { title: capped(OUTPUT_LIMITS.groupTitle), rationale: capped(OUTPUT_LIMITS.groupRationale), findingIds: ids }, required: ["title", "rationale", "findingIds"], additionalProperties: false } } },
     required: ["groups"],
     additionalProperties: false,
   },
   describe: {
     type: "object",
     properties: {
-      descriptions: { type: "array", items: { type: "object", properties: { field: { type: "string", enum: [...DESCRIBE_FIELDS] }, text: { type: "string" }, findingIds: ids }, required: ["field", "text", "findingIds"], additionalProperties: false } },
+      descriptions: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { field: { type: "string", enum: [...DESCRIBE_FIELDS] }, text: { type: "string", description: `At most ${DESCRIBE_FIELDS.map((f) => `${DESCRIBE_LIMITS[f]} characters for ${f}`).join(", ")}.` }, findingIds: ids },
+          required: ["field", "text", "findingIds"],
+          additionalProperties: false,
+        },
+      },
     },
     required: ["descriptions"],
     additionalProperties: false,
   },
   questions: {
     type: "object",
-    properties: { questions: { type: "array", items: { type: "object", properties: { question: { type: "string" }, why: { type: "string" }, findingIds: ids }, required: ["question", "why", "findingIds"], additionalProperties: false } } },
+    properties: { questions: { type: "array", items: { type: "object", properties: { question: capped(OUTPUT_LIMITS.question), why: capped(OUTPUT_LIMITS.why), findingIds: ids }, required: ["question", "why", "findingIds"], additionalProperties: false } } },
     required: ["questions"],
     additionalProperties: false,
   },
@@ -106,12 +124,21 @@ const JSON_SCHEMAS: Record<AssistTask, Record<string, unknown>> = {
 
 const idList = z.array(z.number().int().positive()).min(1).max(200);
 const OUTPUT_SCHEMAS = {
-  group: z.object({ groups: z.array(z.object({ title: z.string().trim().min(1).max(MAX_TITLE), rationale: z.string().trim().min(1).max(MAX_TEXT), findingIds: idList }).strict()).max(MAX_ITEMS) }).strict(),
+  group: z.object({ groups: z.array(z.object({ title: z.string().trim().min(1).max(OUTPUT_LIMITS.groupTitle), rationale: z.string().trim().min(1).max(OUTPUT_LIMITS.groupRationale), findingIds: idList }).strict()).max(MAX_ITEMS) }).strict(),
   describe: z
-    .object({ descriptions: z.array(z.object({ field: z.enum(DESCRIBE_FIELDS), text: z.string().trim().min(1).max(MAX_TEXT), findingIds: idList }).strict()).max(DESCRIBE_FIELDS.length) })
+    .object({
+      descriptions: z
+        .array(
+          z
+            .object({ field: z.enum(DESCRIBE_FIELDS), text: z.string().trim().min(1), findingIds: idList })
+            .strict()
+            .refine((d) => d.text.length <= DESCRIBE_LIMITS[d.field], { message: "text is longer than its inventory field allows", path: ["text"] }),
+        )
+        .max(DESCRIBE_FIELDS.length),
+    })
     .strict()
     .refine((v) => new Set(v.descriptions.map((d) => d.field)).size === v.descriptions.length, "each field may be drafted once"),
-  questions: z.object({ questions: z.array(z.object({ question: z.string().trim().min(1).max(MAX_TEXT), why: z.string().trim().max(MAX_TEXT), findingIds: idList }).strict()).max(MAX_ITEMS) }).strict(),
+  questions: z.object({ questions: z.array(z.object({ question: z.string().trim().min(1).max(OUTPUT_LIMITS.question), why: z.string().trim().max(OUTPUT_LIMITS.why), findingIds: idList }).strict()).max(MAX_ITEMS) }).strict(),
 };
 
 /** The exact Messages API request body `npm run assist` sends (and prints, and stores). */
@@ -220,10 +247,6 @@ export function recordAssistRun(db: DB, req: AssistRequest, result: { responseMo
   });
 }
 
-export function getAssistRun(db: DB, id: number): AssistRunRow | null {
-  return db.select().from(s.modelAssistRuns).where(eq(s.modelAssistRuns.id, id)).get() ?? null;
-}
-
 export function listAssistRuns(db: DB, scanId: number): AssistRunRow[] {
   return db.select().from(s.modelAssistRuns).where(eq(s.modelAssistRuns.scanId, scanId)).orderBy(asc(s.modelAssistRuns.id)).all();
 }
@@ -242,15 +265,19 @@ function pending(db: DB, id: number): SuggestionRow {
 const MAX_NOTE = 2000;
 
 /**
- * A person accepts a suggestion: its text is copied into a user-owned field
- * (and from then on is the reviewer's text), with audit rows for the field and
- * for the decision. Groups and questions go into the review note of each
- * finding they name, without changing its review status; a description goes
- * into its field of the system the scan was confirmed into.
+ * A person accepts a suggestion: its text is copied, still marked as
+ * model-drafted, into a field, with audit rows for the field and for the
+ * decision. Groups and questions go into the review note of each finding they
+ * name, behind a label naming the suggestion, without changing its review
+ * status. A description goes into its field of the system the scan was
+ * confirmed into, and the field's origin records the suggestion, who accepted
+ * it and when; a field that already holds other text is replaced only when
+ * `replace` is set.
  */
-export function acceptSuggestion(db: DB, id: number): SuggestionRow {
+export function acceptSuggestion(db: DB, id: number, opts: { replace?: boolean } = {}): SuggestionRow {
   const sug = pending(db, id);
   const actor = auditActor(db);
+  const now = new Date().toISOString();
   const label = `[accepted from model suggestion S${sug.id} by ${actor}]`;
   return inTransaction(db, (tx) => {
     let appliedTo: string;
@@ -260,8 +287,11 @@ export function acceptSuggestion(db: DB, id: number): SuggestionRow {
       const link = ra.linkForScan(tx, sug.scanId);
       const sys = link ? c.getSystem(tx, link.systemId) : null;
       if (!link || !sys) throw new Error("Confirm the scan into the inventory first: a description is copied into the inventory record made from this scan.");
+      const existing = sys[field] ?? "";
+      if (existing.trim() && existing !== sug.text && !opts.replace)
+        throw new Error(`${DESCRIBE_FIELD_LABELS[field]} already has text, which was kept. Compare it with S${sug.id} and choose Replace to overwrite it, or dismiss the suggestion.`);
       c.updateSystem(tx, sys.id, { ...sys, [field]: sug.text } as Parameters<typeof c.updateSystem>[2]);
-      const origins = { ...link.fieldOrigins, [field]: { origin: "user" as const, findingIds: [], verified: false } };
+      const origins = { ...link.fieldOrigins, [field]: { origin: "model" as const, findingIds: sug.findingIds, verified: false, suggestionId: sug.id, acceptedBy: actor, acceptedAt: now } };
       const after = tx.update(s.repoSystemLinks).set({ fieldOrigins: origins }).where(eq(s.repoSystemLinks.id, link.id)).returning().get();
       recordAudit(tx, "repo_system_link", link.id, "update", link, after);
       appliedTo = `system #${sys.id} ${field}`;
@@ -279,7 +309,7 @@ export function acceptSuggestion(db: DB, id: number): SuggestionRow {
       }
       appliedTo = `review note of ${targets.join(", ")}`;
     }
-    const after = tx.update(s.modelSuggestions).set({ status: "accepted", decidedBy: actor, decidedAt: new Date().toISOString(), appliedTo }).where(eq(s.modelSuggestions.id, id)).returning().get();
+    const after = tx.update(s.modelSuggestions).set({ status: "accepted", decidedBy: actor, decidedAt: now, appliedTo }).where(eq(s.modelSuggestions.id, id)).returning().get();
     recordAudit(tx, "model_suggestion", id, "update", sug, after);
     return after;
   });

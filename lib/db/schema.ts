@@ -903,8 +903,12 @@ export const repoFindings = sqliteTable(
   (t) => [index("repo_findings_scan_idx").on(t.scanId), index("repo_findings_fingerprint_idx").on(t.fingerprint)],
 );
 
-/** Origin of one inventory field set from a scan: a confirmed finding, or the user. */
-export type FieldOrigin = { origin: "finding" | "user"; findingIds: number[]; verified: boolean };
+/**
+ * Origin of one inventory field set from a scan: a confirmed finding, the
+ * user, or a model suggestion a person accepted (M11.5), which names the
+ * suggestion, who accepted it and when.
+ */
+export type FieldOrigin = { origin: "finding" | "user" | "model"; findingIds: number[]; verified: boolean; suggestionId?: number; acceptedBy?: string; acceptedAt?: string };
 
 /** The inventory record a scan's confirmed findings were turned into, with where each field came from. */
 export const repoSystemLinks = sqliteTable(
@@ -931,7 +935,8 @@ export const repoSystemLinks = sqliteTable(
 // the workspace the scan belongs to. A suggestion is model output: it never
 // changes a finding's review status, a classification, an obligation, a
 // control or a source's verification. Accepting one (a person, in the app)
-// copies its text into a user-owned field and records an audit row.
+// copies its text, still marked model-generated, into a review note or an
+// inventory field and records an audit row.
 // ---------------------------------------------------------------------------
 
 /** One model call: the exact request body sent (JSON text, as printed before sending) and its hash. */
