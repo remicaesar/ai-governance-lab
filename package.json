@@ -18,6 +18,7 @@
     "journal:export": "tsx scripts/journal-export.ts",
     "repo:check": "tsx scripts/repo-check.ts",
     "repo:fetch": "tsx scripts/repo-fetch.ts",
+    "repo:token": "tsx scripts/repo-token.ts",
     "sources:check": "tsx scripts/check-source-urls.ts",
     "sources:refresh": "tsx scripts/refresh-sources.ts",
     "sources:export-checks": "tsx scripts/export-source-checks.ts",

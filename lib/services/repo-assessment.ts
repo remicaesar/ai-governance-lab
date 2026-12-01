@@ -99,13 +99,13 @@ export function connectionPath(db: DB, conn: Pick<ConnectionRow, "kind" | "local
 /**
  * Checks, before anything is cloned, that a github connection for `url` may
  * be recorded at `localPath` (the cached copy's expected real path, which may
- * not exist yet): the URL is a public github.com repository, the path lies
+ * not exist yet): the URL is an https://github.com repository URL, the path lies
  * inside AIGL_REPO_ROOTS when set, and no other connection in this workspace
  * uses that folder. Returns the existing github connection for the same URL
  * (GitHub names are case-insensitive), if any.
  */
 export async function checkGithubConnection(db: DB, input: { url: string; localPath: string }, opts: { allowedRoots?: string[] } = {}): Promise<ConnectionRow | undefined> {
-  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(input.url)) throw new Error("Only a public https://github.com/<owner>/<repo> URL can be recorded.");
+  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(input.url)) throw new Error("Only an https://github.com/<owner>/<repo> URL (without credentials) can be recorded.");
   if (!path.isAbsolute(input.localPath)) throw new Error("The cached copy must have an absolute path.");
   const roots = opts.allowedRoots ?? allowedRootsFromEnv();
   if (roots.length) {
@@ -120,12 +120,12 @@ export async function checkGithubConnection(db: DB, input: { url: string; localP
 }
 
 /**
- * Records a public GitHub repository that `npm run repo:fetch` has just cloned
+ * Records a GitHub repository (public, or private with the keychain token) that `npm run repo:fetch` has just cloned
  * into the workspace's cache (M11.4a): creates a connection of kind `github`
  * labelled <owner>/<repo>, or updates the existing one for the same URL with
  * the new commit, branch and fetch time. The cached folder is checked like a
  * local path (real path, directory) and by checkGithubConnection, which the
- * command also runs before cloning. Only the public URL is stored; there are
+ * command also runs before cloning. Only the repository URL is stored; there are
  * no credentials to store. The copy must lie inside the workspace folder and
  * is stored relative to it (workspaceRoot). Called by the command-line script
  * only; nothing in the app fetches.
@@ -180,6 +180,43 @@ export function removeConnection(db: DB, id: number): boolean {
     recordAudit(tx, "repo_connection", id, "delete", before, after);
     return true;
   });
+}
+
+/**
+ * Removes a connection and, for a github connection, deletes its cached copy
+ * in the same step (M11.4b). The copy is deleted only when it is a real
+ * directory (not a symlink) directly inside the workspace's repo-cache folder,
+ * checked on real paths; otherwise nothing is deleted or removed. The files go
+ * first, so a failed delete leaves the connection listed. A local
+ * connection's folder is never touched. Scans, findings and links are kept for
+ * the record, as removeConnection does.
+ */
+export async function removeConnectionAndCache(db: DB, id: number): Promise<{ removed: boolean; cacheDeleted: boolean }> {
+  const conn = getConnection(db, id);
+  if (!conn) return { removed: false, cacheDeleted: false };
+  let cacheDeleted = false;
+  if (conn.kind === "github") {
+    const ws = workspaceRoot(db);
+    const cacheRoot = path.join(ws, "repo-cache");
+    const target = path.resolve(ws, conn.localPath);
+    const refuse = () => new Error(`Refused: the cached copy's recorded path (${conn.localPath}) is outside ${cacheRoot}; nothing was deleted or removed.`);
+    if (path.dirname(target) !== cacheRoot || !/^[a-z0-9._-]+__[a-z0-9._-]+$/.test(path.basename(target))) throw refuse();
+    const st = await fs.lstat(target).catch((e: NodeJS.ErrnoException) => {
+      if (e.code === "ENOENT") return null;
+      throw e;
+    });
+    if (st) {
+      if (st.isSymbolicLink()) throw new Error(`Refused: the cached copy ${target} is a symlink; nothing was deleted or removed.`);
+      if (!st.isDirectory()) throw refuse();
+      if ((await fs.lstat(cacheRoot)).isSymbolicLink()) throw new Error(`Refused: ${cacheRoot} is a symlink; nothing was deleted or removed.`);
+      const realRoot = await fs.realpath(cacheRoot);
+      const realTarget = await fs.realpath(target);
+      if (path.dirname(realTarget) !== realRoot || realTarget === realRoot) throw refuse();
+      await fs.rm(realTarget, { recursive: true, force: true });
+      cacheDeleted = true;
+    }
+  }
+  return { removed: removeConnection(db, id), cacheDeleted };
 }
 
 // ---------------------------------------------------------------- scans

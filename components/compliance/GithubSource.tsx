@@ -2,7 +2,7 @@ import { Pill } from "@/components/ui/Badges";
 import { repoFetchCommand, type ConnectionRow } from "@/lib/services/repo-assessment";
 
 /**
- * Where a github connection's cached copy came from (M11.4a): the public URL,
+ * Where a github connection's cached copy came from (M11.4a/b): the repository URL,
  * the default branch and commit the last `npm run repo:fetch` checked out, when
  * it ran, and the command that refreshes it. The app itself never fetches.
  */

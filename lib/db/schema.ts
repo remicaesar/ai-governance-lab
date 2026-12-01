@@ -812,13 +812,13 @@ export const reportIssues = sqliteTable(
 export const repoConnections = sqliteTable("repo_connections", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   label: text("label").notNull(),
-  /** local (M11.1) | github (M11.4a: a public repository fetched by `npm run repo:fetch` into the local cache). */
+  /** local (M11.1) | github (M11.4a/b: a public or private repository fetched by `npm run repo:fetch` into the local cache). */
   kind: text("kind").notNull().default("local"),
   /** local: the real path of the repository root. github: the cached copy's path relative to the folder holding the workspace's database (repo-cache/<owner>__<repo>). */
   localPath: text("local_path").notNull(),
   /** github: the default branch the last fetch checked out. */
   defaultBranch: text("default_branch").notNull().default(""),
-  /** github: the public URL, https://github.com/<owner>/<repo>. Never holds credentials. */
+  /** github: the repository URL, https://github.com/<owner>/<repo>. Never holds credentials (a private repository's token stays in the macOS keychain). */
   sourceUrl: text("source_url").notNull().default(""),
   /** github: when `npm run repo:fetch` last replaced the cached copy, and the commit it fetched. */
   fetchedAt: text("fetched_at"),

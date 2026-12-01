@@ -36,7 +36,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
           </>
         }
         title="Repository assessment"
-        subtitle="Connect a local repository (or fetch a public GitHub repository from the command line), scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
+        subtitle="Connect a local repository (or fetch a GitHub repository from the command line), scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
       />
 
       <Section title="Connected repositories">
@@ -68,7 +68,9 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                       <ActionForm action={removeRepoConnectionAction}>
                         <input type="hidden" name="ws" value={ws.key} />
                         <input type="hidden" name="connectionId" value={conn.id} />
-                        <SubmitButton primary={false} pendingLabel="Removing…">Remove</SubmitButton>
+                        <SubmitButton primary={false} pendingLabel="Removing…" data-testid={`remove-${conn.id}`} title={conn.kind === "github" ? "Removes the connection and deletes its cached copy; scans and findings are kept" : "Removes the connection; the folder and the scans are kept"}>
+                          {conn.kind === "github" ? "Remove and delete cached copy" : "Remove"}
+                        </SubmitButton>
                       </ActionForm>
                     </div>
                   ) : null}
@@ -155,13 +157,15 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
         </Section>
       )}
 
-      <Section title="Fetch a public GitHub repository">
+      <Section title="Fetch a GitHub repository">
         <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
           <p>
             The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into this workspace&apos;s own <code className="font-mono">repo-cache</code> folder ({ws.kind === "matter" ? "inside the matter's folder" : "in the data directory"}) and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
           </p>
           <pre className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">npm run repo:fetch -- https://github.com/&lt;owner&gt;/&lt;repo&gt;{ws.kind === "matter" ? ` --matter ${ws.key}` : ""}</pre>
-          <p className="text-xs text-muted">Public repositories only; private repositories are not supported yet. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb).</p>
+          <p className="text-xs text-muted">
+            A public repository needs no token. For a private one, first store a read-only GitHub token (fine-grained only, with only Contents: Read-only and Metadata: Read-only; classic tokens are refused) in the macOS keychain with <code className="font-mono">npm run repo:token -- set</code>; the fetch refuses a token that can write repository contents (GitHub offers no way to verify its other permissions), and the token is never stored in the database, a report or an export. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb). Removing a GitHub connection deletes its cached copy.
+          </p>
         </div>
       </Section>
     </div>

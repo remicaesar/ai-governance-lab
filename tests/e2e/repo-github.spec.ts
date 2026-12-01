@@ -48,6 +48,8 @@ test("fetch a public GitHub repository from the command line, then see it and sc
   const code = await main(["https://github.com/acme-fictional/support-agent"], { out: (s) => lines.push(s), err: (s) => lines.push(s) }, {
     env: { AIGL_DATA_DIR: DB_DIR, AIGL_DB_PATH: DB_FILE, AIGL_MATTERS_DIR: path.join(DB_DIR, "matters") },
     transport: { url: `file://${path.join(base, "remote.git")}`, allowProtocols: ["file"] },
+    // A stub of the GitHub API: the repository is public, so it is cloned anonymously.
+    github: async () => new Response(JSON.stringify({ private: false }), { status: 200 }),
   });
   expect(code, lines.join("\n")).toBe(0);
   const sha = /commit ([0-9a-f]{40})/.exec(lines.join("\n"))![1];
@@ -73,4 +75,13 @@ test("fetch a public GitHub repository from the command line, then see it and sc
   await card.locator('[data-testid^="connection-"]').click();
   await expect(page.locator('[data-testid^="github-source-"]')).toContainText("https://github.com/acme-fictional/support-agent");
   await expect(page.getByTestId("scan-history")).toBeVisible();
+
+  // M11.4b: removing a GitHub connection deletes its cached copy in the same step; the scans stay.
+  const copy = path.join(DB_DIR, "repo-cache", "acme-fictional__support-agent");
+  expect(fs.existsSync(copy)).toBe(true);
+  await page.goto("/compliance/repositories");
+  await card.getByRole("button", { name: "Remove and delete cached copy" }).click();
+  // The action's message renders inside the card, which disappears once the connection is removed; a refusal would keep the card and show it.
+  await expect(page.locator('[data-testid^="repo-"]', { hasText: "acme-fictional/support-agent" })).toHaveCount(0);
+  expect(fs.existsSync(copy)).toBe(false);
 });

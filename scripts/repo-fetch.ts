@@ -1,7 +1,7 @@
 /**
  * npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]
  *
- * Clones a public GitHub repository read-only, shallow (one commit of its
+ * Clones a GitHub repository read-only, shallow (one commit of its
  * default branch), without hooks, tags or submodules, into the workspace's
  * own cache, and records it as a repository connection of kind `github`:
  * repo-cache/<owner>__<repo>/ beside the study database, or with --matter
@@ -14,9 +14,14 @@
  * the connection; the app then scans the cached folder exactly as it scans a
  * local repository (Scan now / Rescan).
  *
- * This command is the only part of the project that contacts GitHub: an
- * anonymous HTTPS clone of the URL given. The app server never fetches. No
- * token is read or stored (private repositories are a later milestone).
+ * This command (with `npm run repo:token`) is the only part of the project
+ * that contacts GitHub; the app server never fetches. It first asks the GitHub
+ * API anonymously whether the repository is public: a public repository is
+ * cloned anonymously and no token is read. Otherwise (M11.4b) it reads the
+ * read-only fine-grained token from the macOS keychain (on another system it
+ * refuses), refuses it unless GitHub shows it cannot write the repository's
+ * contents (checkReadOnlyAccess; its other permissions cannot be verified), and hands it to git as a header in the environment.
+ * The token is never printed, stored in the database or written to the cache.
  * Exit 0: fetched and recorded; 1: fetch or record failed; 2: usage error.
  * See docs/REPO_ASSESSMENT.md, "GitHub repositories".
  */
@@ -24,6 +29,9 @@ import { resolveDataLocation } from "@/lib/db/data-dir";
 import { openDatabase, type DB } from "@/lib/db/open";
 import path from "node:path";
 import { cachedCopyPath, DEFAULT_MAX_MB, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
+import { checkReadOnlyAccess, isPublicRepository, type GithubFetch } from "@/lib/repo-fetch/github-api";
+import { keychainStore, type TokenStore } from "@/lib/repo-fetch/token";
+import { redact } from "@/lib/repo-scan/redact";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
 import { allowedRootsFromEnv, checkGithubConnection, registerGithubConnection, workspaceRoot } from "@/lib/services/repo-assessment";
 
@@ -31,8 +39,12 @@ export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/rep
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
 export type Args = { url: string; matter: string | null; maxMb: number };
-/** `transport` is the test seam (a local bare repository); it is not reachable from the command line. */
-type Deps = { env?: Record<string, string | undefined>; transport?: FetchTransport };
+/**
+ * Test seams, none reachable from the command line: `transport` (a local bare
+ * repository), `github` (a stub of the GitHub API) and `tokenStore` (a stub of
+ * the keychain).
+ */
+type Deps = { env?: Record<string, string | undefined>; transport?: FetchTransport; github?: GithubFetch; tokenStore?: TokenStore };
 
 export function parseArgs(argv: string[]): Args | string {
   let url: string | undefined;
@@ -102,14 +114,24 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     const cacheDir = path.join(workspaceRoot(db), "repo-cache");
     const allowedRoots = allowedRootsFromEnv(env);
     await checkGithubConnection(db, { url: target.url, localPath: await cachedCopyPath(target, cacheDir) }, { allowedRoots });
+    const api = deps.github ?? ((input, init) => fetch(input, init));
+    let token: string | undefined;
+    if (await isPublicRepository(target, api)) io.out(`${target.url} is a public repository, fetched anonymously (no token is read).`);
+    else {
+      const t = await (deps.tokenStore ?? keychainStore()).get();
+      if (!t) throw new Error(`${target.url} is not public (or does not exist). To fetch a private repository, store a read-only GitHub token first: npm run repo:token -- set`);
+      await checkReadOnlyAccess(target, t, api);
+      token = t;
+      io.out(`Private repository: the stored fine-grained token cannot write the contents of ${target.owner}/${target.repo} (GitHub offers no way to check its other permissions); it is passed to git for this clone only.`);
+    }
     io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${cacheDir} …`);
-    const fetched = await fetchGithubRepository(target, { cacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport });
+    const fetched = await fetchGithubRepository(target, { cacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport, token });
     const conn = await registerGithubConnection(db, { target, fetched }, { allowedRoots });
     io.out(`Fetched ${fetched.defaultBranch || "(detached)"} at commit ${fetched.commitSha} into ${fetched.localPath}`);
     io.out(`Registered as github connection #${conn.id} in ${where}. Scan it under Compliance Lab → Repositories.`);
     return 0;
   } catch (e) {
-    io.err(`repo:fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+    io.err(`repo:fetch failed: ${redact(e instanceof Error ? e.message : String(e))}`);
     return 1;
   } finally {
     close();
