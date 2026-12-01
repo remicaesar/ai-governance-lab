@@ -7,6 +7,7 @@ import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { GithubSource } from "@/components/compliance/GithubSource";
 import { addRepoConnectionAction, removeRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
 
 export const metadata = { title: "Repositories — Compliance Lab" };
@@ -35,7 +36,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
           </>
         }
         title="Repository assessment"
-        subtitle="Connect a local repository, scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
+        subtitle="Connect a local repository (or fetch a public GitHub repository from the command line), scan it, review each finding, and confirm what the code shows into the AI inventory. The scanner reads files as text with fixed rules: it never runs the repository's code, installs its packages or calls a model, skips secret files and keeps only redacted snippets of at most 200 characters. A finding is evidence that code can do something, not that an AI system is deployed; legal facts come from you and the client, never from the code."
       />
 
       <Section title="Connected repositories">
@@ -52,6 +53,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                       <Link className="link" href={href(`/compliance/repositories/connections/${conn.id}`)} data-testid={`connection-${conn.id}`}>{conn.label}</Link>
                     </div>
                     <div className="break-all font-mono text-xs text-muted">{conn.localPath}</div>
+                    <GithubSource conn={conn} wsKey={ws.key} />
                     <div className="mt-1 text-xs text-muted">
                       {conn.organizationId ? `Organisation: ${orgName.get(conn.organizationId) ?? `#${conn.organizationId}`}` : "No organisation chosen yet (you choose one when confirming)."}
                     </div>
@@ -152,6 +154,16 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
           </ActionForm>
         </Section>
       )}
+
+      <Section title="Fetch a public GitHub repository">
+        <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
+          <p>
+            The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into the data directory&apos;s <code className="font-mono">repo-cache</code> folder and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
+          </p>
+          <pre className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">npm run repo:fetch -- https://github.com/&lt;owner&gt;/&lt;repo&gt;{ws.kind === "matter" ? ` --matter ${ws.key}` : ""}</pre>
+          <p className="text-xs text-muted">Public repositories only; private repositories are not supported yet. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb).</p>
+        </div>
+      </Section>
     </div>
   );
 }

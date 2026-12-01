@@ -1,0 +1,292 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CLONE_HARDENING, cloneArgs, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
+import { listAudit } from "@/lib/services/audit";
+import { MatterStore } from "@/lib/services/matters";
+import * as ra from "@/lib/services/repo-assessment";
+import { main, parseArgs } from "@/scripts/repo-fetch";
+import { memoryDb } from "./helpers";
+
+// All repositories and owners below are fictional.
+const ACME = path.join(process.cwd(), "tests", "fixtures", "repos", "acme-support-agent");
+
+let dir: string;
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-fetch-"));
+});
+afterEach(() => {
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], {
+    cwd,
+    env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_TERMINAL_PROMPT: "0" },
+    stdio: ["ignore", "pipe", "pipe"],
+  }).toString();
+
+/** A bare repository holding a commit of the acme fixture on `branch`, standing in for github.com. */
+function bareRemote(branch = "trunk"): { bare: string; work: string } {
+  const work = path.join(dir, "work");
+  fs.cpSync(ACME, work, { recursive: true });
+  git(work, "init", "-q", "-b", branch);
+  git(work, "add", "-A");
+  git(work, "commit", "-q", "-m", "v1");
+  const bare = path.join(dir, "remote.git");
+  git(dir, "clone", "-q", "--bare", work, bare);
+  return { bare, work };
+}
+
+/**
+ * The test seam: the production CLI always clones the parsed https URL with
+ * only https allowed. Tests cannot reach github.com, and file:// is refused by
+ * the hardening, so they name a local bare repository and allow `file` for
+ * that one call. The refusal test below proves the default refuses it.
+ */
+const connAudit = (db: ReturnType<typeof memoryDb>, id: number) => listAudit(db).filter((a) => a.entity === "repo_connection" && a.entityId === id);
+
+const localTransport = (bare: string): FetchTransport => ({ url: `file://${bare}`, allowProtocols: ["file"] });
+
+describe("parseGithubUrl (strict)", () => {
+  it("accepts https://github.com/<owner>/<repo> with or without .git", () => {
+    expect(parseGithubUrl("https://github.com/acme-fictional/support-agent")).toEqual({
+      owner: "acme-fictional",
+      repo: "support-agent",
+      url: "https://github.com/acme-fictional/support-agent",
+      cloneUrl: "https://github.com/acme-fictional/support-agent.git",
+      cacheName: "acme-fictional__support-agent",
+    });
+    expect(parseGithubUrl("https://github.com/Acme/Support.Agent_2.git")).toMatchObject({ owner: "Acme", repo: "Support.Agent_2", cacheName: "acme__support.agent_2" });
+    expect(parseGithubUrl("  https://github.com/a/.github  ")).toMatchObject({ repo: ".github" });
+  });
+
+  it.each([
+    ["http (not https)", "http://github.com/acme/agent"],
+    ["ssh", "git@github.com:acme/agent.git"],
+    ["ssh URL", "ssh://git@github.com/acme/agent.git"],
+    ["git protocol", "git://github.com/acme/agent.git"],
+    ["file URL", "file:///tmp/agent"],
+    ["a local path", "/tmp/agent"],
+    ["another host", "https://gitlab.com/acme/agent"],
+    ["a lookalike host", "https://github.com.evil.example/acme/agent"],
+    ["a subdomain", "https://api.github.com/acme/agent"],
+    ["upper-case host", "https://GitHub.com/acme/agent"],
+    ["credentials", "https://user:token@github.com/acme/agent"],
+    ["a user name", "https://token@github.com/acme/agent"],
+    ["a port", "https://github.com:443/acme/agent"],
+    ["a query", "https://github.com/acme/agent?tab=readme"],
+    ["a fragment", "https://github.com/acme/agent#readme"],
+    ["a deeper path", "https://github.com/acme/agent/tree/main"],
+    ["a trailing slash", "https://github.com/acme/agent/"],
+    ["only an owner", "https://github.com/acme"],
+    ["a dot-dot repo", "https://github.com/acme/.."],
+    ["a dot repo", "https://github.com/acme/."],
+    ["an owner starting with a hyphen", "https://github.com/-acme/agent"],
+    ["an encoded character", "https://github.com/acme/ag%2Fent"],
+    ["a space", "https://github.com/acme/ag ent"],
+    ["a control character", "https://github.com/acme/agent\n"],
+    ["empty", ""],
+    ["an option", "--upload-pack=touch"],
+  ])("refuses %s", (_label, input) => {
+    expect(() => parseGithubUrl(input)).toThrow(/https:\/\/github\.com\/<owner>\/<repo>/);
+  });
+});
+
+describe("clone arguments", () => {
+  it("are hardened: shallow, single branch, no submodules, no tags, no hooks or fsmonitor, https only", () => {
+    expect(CLONE_HARDENING).toEqual(
+      expect.arrayContaining(["core.hooksPath=/dev/null", "core.fsmonitor=false", "protocol.file.allow=never", "protocol.allow=never", "protocol.https.allow=always", "credential.helper=", "transfer.fsckObjects=true", "core.symlinks=false"]),
+    );
+    const args = cloneArgs("https://github.com/acme/agent.git", "/cache/.tmp-x");
+    expect(args.slice(0, CLONE_HARDENING.length)).toEqual([...CLONE_HARDENING]);
+    expect(args.slice(CLONE_HARDENING.length)).toEqual(["clone", "--quiet", "--depth", "1", "--single-branch", "--no-recurse-submodules", "--no-tags", "--", "https://github.com/acme/agent.git", "/cache/.tmp-x"]);
+  });
+
+  it("allow another protocol only when the caller names it (the test seam), after the refusals", () => {
+    const args = cloneArgs("file:///x", "/d", ["file"]);
+    const at = (s: string) => args.indexOf(s);
+    expect(at("protocol.file.allow=always")).toBeGreaterThan(at("protocol.file.allow=never"));
+  });
+});
+
+describe("fetchGithubRepository", () => {
+  it("refuses a file:// remote under the default hardening (so tests need the seam)", async () => {
+    const { bare } = bareRemote();
+    const target = parseGithubUrl("https://github.com/acme-fictional/support-agent");
+    await expect(fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: { url: `file://${bare}` } })).rejects.toThrow(/git clone failed/);
+    expect(fs.readdirSync(path.join(dir, "cache"))).toEqual([]);
+  });
+
+  it("clones shallow into <cache>/<owner>__<repo> and reports the default branch and commit", async () => {
+    const { bare, work } = bareRemote("trunk");
+    git(work, "commit", "-q", "--allow-empty", "-m", "v2");
+    git(work, "push", "-q", bare, "trunk");
+    const head = git(work, "rev-parse", "HEAD").trim();
+    const cacheDir = path.join(dir, "cache");
+    const r = await fetchGithubRepository(parseGithubUrl("https://github.com/Acme-Fictional/Support-Agent"), { cacheDir, transport: localTransport(bare) });
+    expect(r.localPath).toBe(fs.realpathSync(path.join(cacheDir, "acme-fictional__support-agent")));
+    expect(r.defaultBranch).toBe("trunk");
+    expect(r.commitSha).toBe(head);
+    expect(fs.existsSync(path.join(r.localPath, "src", "agent.ts"))).toBe(true);
+    // Shallow: only the tip commit.
+    expect(git(r.localPath, "rev-list", "--count", "HEAD").trim()).toBe("1");
+    // No temporary folders left behind.
+    expect(fs.readdirSync(cacheDir)).toEqual(["acme-fictional__support-agent"]);
+  });
+
+  it("re-fetch replaces the cache with the remote's current tip (local changes do not survive)", async () => {
+    const { bare, work } = bareRemote("main");
+    const cacheDir = path.join(dir, "cache");
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const first = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    fs.writeFileSync(path.join(first.localPath, "planted.txt"), "local change");
+    fs.writeFileSync(path.join(work, "NEW.md"), "new");
+    git(work, "add", "-A");
+    git(work, "commit", "-q", "-m", "v2");
+    git(work, "push", "-q", bare, "main");
+    const second = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    expect(second.localPath).toBe(first.localPath);
+    expect(second.commitSha).toBe(git(work, "rev-parse", "HEAD").trim());
+    expect(second.commitSha).not.toBe(first.commitSha);
+    expect(fs.existsSync(path.join(second.localPath, "NEW.md"))).toBe(true);
+    expect(fs.existsSync(path.join(second.localPath, "planted.txt"))).toBe(false);
+    expect(fs.readdirSync(cacheDir)).toEqual(["acme__agent"]);
+  });
+
+  it("aborts over the size cap, removes the partial clone and keeps the previous cache", async () => {
+    const { bare } = bareRemote();
+    const cacheDir = path.join(dir, "cache");
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const first = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    await expect(fetchGithubRepository(target, { cacheDir, transport: localTransport(bare), maxBytes: 1024 })).rejects.toThrow(/size limit/);
+    expect(fs.readdirSync(cacheDir)).toEqual(["acme__agent"]);
+    expect(fs.existsSync(path.join(first.localPath, "src", "agent.ts"))).toBe(true);
+  });
+
+  it("does not run a hook or checkout filter named by the remote repository", async () => {
+    const { bare } = bareRemote();
+    const sentinel = path.join(dir, "hook-ran");
+    // A hook in the remote is not cloned, but prove nothing in it runs either way.
+    fs.writeFileSync(path.join(bare, "hooks", "post-checkout"), `#!/bin/sh\ntouch ${sentinel}\n`, { mode: 0o755 });
+    const r = await fetchGithubRepository(parseGithubUrl("https://github.com/acme/agent"), { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    expect(fs.existsSync(sentinel)).toBe(false);
+    expect(fs.readdirSync(path.join(r.localPath, ".git", "hooks")).filter((f) => !f.endsWith(".sample"))).toEqual([]);
+  });
+});
+
+describe("registering a github connection", () => {
+  it("creates a github connection with URL, branch, commit and fetch date, and updates it on re-fetch", async () => {
+    const db = memoryDb();
+    const { bare, work } = bareRemote("main");
+    const cacheDir = path.join(dir, "cache");
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const f1 = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    const c1 = await ra.registerGithubConnection(db, { target, fetched: f1, fetchedAt: "2026-12-01T10:00:00.000Z" });
+    expect(c1).toMatchObject({ kind: "github", label: "acme/agent", localPath: f1.localPath, sourceUrl: "https://github.com/acme/agent", defaultBranch: "main", fetchedCommitSha: f1.commitSha, fetchedAt: "2026-12-01T10:00:00.000Z" });
+
+    git(work, "commit", "-q", "--allow-empty", "-m", "v2");
+    git(work, "push", "-q", bare, "main");
+    const f2 = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
+    const c2 = await ra.registerGithubConnection(db, { target: parseGithubUrl("https://github.com/ACME/Agent.git"), fetched: f2, fetchedAt: "2026-12-02T10:00:00.000Z" });
+    expect(c2.id).toBe(c1.id);
+    expect(c2).toMatchObject({ fetchedCommitSha: f2.commitSha, fetchedAt: "2026-12-02T10:00:00.000Z" });
+    expect(ra.listConnections(db)).toHaveLength(1);
+    expect(connAudit(db, c1.id).map((a) => a.action)).toEqual(["create", "update"]);
+
+    // Scanning works exactly as for a local repository.
+    const scan = await ra.runScan(db, c1.id);
+    expect(scan).toMatchObject({ status: "completed", mode: "git", commitSha: f2.commitSha, branch: "main" });
+    expect(ra.listFindings(db, scan.id).length).toBeGreaterThan(0);
+  });
+
+  it("never stores credentials: the connection, audit and cache config name only the public URL", async () => {
+    const db = memoryDb();
+    const { bare } = bareRemote();
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    const conn = await ra.registerGithubConnection(db, { target, fetched });
+    const dump = JSON.stringify([conn, connAudit(db, conn.id)]);
+    expect(dump).not.toMatch(/token|password|@github\.com|file:\/\//i);
+    // The cache's origin is rewritten to the public URL, not the transport used.
+    expect(git(fetched.localPath, "config", "--get", "remote.origin.url").trim()).toBe("https://github.com/acme/agent.git");
+  });
+
+  it("honours AIGL_REPO_ROOTS like a local connection", async () => {
+    const db = memoryDb();
+    const { bare } = bareRemote();
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    await expect(ra.registerGithubConnection(db, { target, fetched }, { allowedRoots: [path.join(dir, "elsewhere")] })).rejects.toThrow(/AIGL_REPO_ROOTS/);
+  });
+
+  it("does not replace a local connection to the same folder", async () => {
+    const db = memoryDb();
+    const { bare } = bareRemote();
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    await ra.addConnection(db, { localPath: fetched.localPath, label: "by hand" });
+    await expect(ra.registerGithubConnection(db, { target, fetched })).rejects.toThrow(/already connected/);
+  });
+});
+
+describe("npm run repo:fetch", () => {
+  it("parses arguments", () => {
+    expect(parseArgs(["https://github.com/acme/agent"])).toEqual({ url: "https://github.com/acme/agent", matter: null, label: "", maxMb: 200 });
+    expect(parseArgs(["https://github.com/acme/agent", "--matter", "acme-2026", "--label", "Agent", "--max-mb", "50"])).toEqual({ url: "https://github.com/acme/agent", matter: "acme-2026", label: "Agent", maxMb: 50 });
+    expect(parseArgs([])).toMatch(/URL is required/);
+    expect(parseArgs(["https://github.com/a/b", "https://github.com/c/d"])).toMatch(/Only one/);
+    expect(parseArgs(["https://github.com/a/b", "--max-mb", "0"])).toMatch(/--max-mb/);
+    expect(parseArgs(["https://github.com/a/b", "--token", "x"])).toMatch(/Unknown option/);
+  });
+
+  it("refuses a non-GitHub URL before running git, with exit code 2", async () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = await main(["git@github.com:acme/agent.git"], { out: (s) => out.push(s), err: (s) => err.push(s) }, { env: { AIGL_DATA_DIR: path.join(dir, "data") } });
+    expect(code).toBe(2);
+    expect(err.join("\n")).toMatch(/https:\/\/github\.com\/<owner>\/<repo>/);
+    expect(fs.existsSync(path.join(dir, "data", "repo-cache"))).toBe(false);
+  });
+
+  it("fetches into <data>/repo-cache and registers the connection in the study database or a matter", async () => {
+    const { bare } = bareRemote("main");
+    const data = path.join(dir, "data");
+    const env = { AIGL_DATA_DIR: data, AIGL_MATTERS_DIR: path.join(data, "matters") };
+    const store = new MatterStore(path.join(data, "matters"));
+    store.create({ slug: "acme-2026", name: "Acme (fictional)", clientName: "Acme Ltd (fictional)" });
+    store.closeAll();
+    const io = () => {
+      const lines: string[] = [];
+      return { lines, io: { out: (s: string) => lines.push(s), err: (s: string) => lines.push(s) } };
+    };
+
+    const a = io();
+    expect(await main(["https://github.com/acme/agent", "--matter", "acme-2026"], a.io, { env, transport: localTransport(bare) })).toBe(0);
+    expect(a.lines.join("\n")).toMatch(/Registered as github connection #1 in matter acme-2026/);
+    expect(a.lines.join("\n")).toMatch(/commit [0-9a-f]{40}/);
+    expect(fs.existsSync(path.join(data, "repo-cache", "acme__agent", "src", "agent.ts"))).toBe(true);
+
+    const store2 = new MatterStore(path.join(data, "matters"));
+    try {
+      expect(ra.listConnections(store2.db("acme-2026"))).toEqual([expect.objectContaining({ kind: "github", sourceUrl: "https://github.com/acme/agent" })]);
+    } finally {
+      store2.closeAll();
+    }
+
+    const b = io();
+    expect(await main(["https://github.com/acme/agent"], b.io, { env, transport: localTransport(bare) })).toBe(0);
+    expect(b.lines.join("\n")).toMatch(/in the study database/);
+  });
+
+  it("refuses an unknown matter before fetching", async () => {
+    const data = path.join(dir, "data");
+    const err: string[] = [];
+    const code = await main(["https://github.com/acme/agent", "--matter", "nope"], { out: () => {}, err: (s) => err.push(s) }, { env: { AIGL_DATA_DIR: data } });
+    expect(code).toBe(2);
+    expect(err.join("\n")).toMatch(/No matter "nope"/);
+    expect(fs.existsSync(path.join(data, "repo-cache"))).toBe(false);
+  });
+});

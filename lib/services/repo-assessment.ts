@@ -77,6 +77,48 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
   });
 }
 
+/**
+ * Records a public GitHub repository that `npm run repo:fetch` has just cloned
+ * into the local cache (M11.4a): creates a connection of kind `github`, or
+ * updates the existing one for the same URL (GitHub names are
+ * case-insensitive) with the new commit, branch and fetch time. The cached
+ * folder is checked like a local path (real path, directory, AIGL_REPO_ROOTS).
+ * Only the public URL is stored; there are no credentials to store. Called by
+ * the command-line script only; nothing in the app fetches.
+ */
+export async function registerGithubConnection(
+  db: DB,
+  // Structural types: importing lib/repo-fetch (even for types) would put the fetcher in the app's import graph.
+  input: { target: { owner: string; repo: string; url: string }; fetched: { localPath: string; defaultBranch: string; commitSha: string }; fetchedAt?: string; label?: string },
+  opts: { allowedRoots?: string[] } = {},
+): Promise<ConnectionRow> {
+  const root = await resolveRoot(input.fetched.localPath, opts.allowedRoots ?? allowedRootsFromEnv());
+  const url = input.target.url;
+  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(url)) throw new Error("Only a public https://github.com/<owner>/<repo> URL can be recorded.");
+  const fetchedAt = input.fetchedAt ?? new Date().toISOString();
+  const values = { localPath: root, defaultBranch: input.fetched.defaultBranch, sourceUrl: url, fetchedAt, fetchedCommitSha: input.fetched.commitSha };
+  const all = listConnections(db);
+  const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === url.toLowerCase());
+  const samePath = all.find((x) => x.localPath === root && x.id !== existing?.id);
+  if (samePath) throw new Error(`That folder is already connected as "${samePath.label}".`);
+  return inTransaction(db, (tx) => {
+    if (existing) {
+      const after = tx.update(s.repoConnections).set(values).where(eq(s.repoConnections.id, existing.id)).returning().get();
+      recordAudit(tx, "repo_connection", existing.id, "update", existing, after);
+      return after;
+    }
+    const label = (input.label ?? "").trim().slice(0, 200) || `${input.target.owner}/${input.target.repo}`;
+    const row = tx.insert(s.repoConnections).values({ ...values, label, kind: "github" }).returning().get();
+    recordAudit(tx, "repo_connection", row.id, "create", null, row);
+    return row;
+  });
+}
+
+/** The command that refreshes a github connection's cached copy (shown on its page). */
+export function repoFetchCommand(conn: Pick<ConnectionRow, "sourceUrl">, workspaceKey: string): string {
+  return `npm run repo:fetch -- ${conn.sourceUrl}${workspaceKey === "study" ? "" : ` --matter ${workspaceKey}`}`;
+}
+
 export function listConnections(db: DB): ConnectionRow[] {
   return db.select().from(s.repoConnections).where(isNull(s.repoConnections.removedAt)).orderBy(s.repoConnections.id).all();
 }

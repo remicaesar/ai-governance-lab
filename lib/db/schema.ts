@@ -812,11 +812,17 @@ export const reportIssues = sqliteTable(
 export const repoConnections = sqliteTable("repo_connections", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   label: text("label").notNull(),
-  /** local (M11.1); github is reserved for a later milestone. */
+  /** local (M11.1) | github (M11.4a: a public repository fetched by `npm run repo:fetch` into the local cache). */
   kind: text("kind").notNull().default("local"),
-  /** The real path of the repository root. */
+  /** The real path of the repository root (for github, the cached copy under <data>/repo-cache/). */
   localPath: text("local_path").notNull(),
+  /** github: the default branch the last fetch checked out. */
   defaultBranch: text("default_branch").notNull().default(""),
+  /** github: the public URL, https://github.com/<owner>/<repo>. Never holds credentials. */
+  sourceUrl: text("source_url").notNull().default(""),
+  /** github: when `npm run repo:fetch` last replaced the cached copy, and the commit it fetched. */
+  fetchedAt: text("fetched_at"),
+  fetchedCommitSha: text("fetched_commit_sha"),
   organizationId: integer("organization_id").references(() => organizations.id, { onDelete: "set null" }),
   createdAt: createdAt(),
   removedAt: text("removed_at"),
