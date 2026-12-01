@@ -158,7 +158,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
       <Section title="Fetch a public GitHub repository">
         <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
           <p>
-            The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into the data directory&apos;s <code className="font-mono">repo-cache</code> folder and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
+            The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into this workspace&apos;s own <code className="font-mono">repo-cache</code> folder ({ws.kind === "matter" ? "inside the matter's folder" : "in the data directory"}) and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
           </p>
           <pre className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">npm run repo:fetch -- https://github.com/&lt;owner&gt;/&lt;repo&gt;{ws.kind === "matter" ? ` --matter ${ws.key}` : ""}</pre>
           <p className="text-xs text-muted">Public repositories only; private repositories are not supported yet. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb).</p>

@@ -3,7 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CLONE_HARDENING, cloneArgs, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
+import { resolveDataLocation } from "@/lib/db/data-dir";
+import { openDatabase } from "@/lib/db/open";
+import { fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
 import { listAudit } from "@/lib/services/audit";
 import { MatterStore } from "@/lib/services/matters";
 import * as ra from "@/lib/services/repo-assessment";
@@ -38,6 +40,13 @@ function bareRemote(branch = "trunk"): { bare: string; work: string } {
   const bare = path.join(dir, "remote.git");
   git(dir, "clone", "-q", "--bare", work, bare);
   return { bare, work };
+}
+
+/** Commits everything in `work` and pushes `branch` (and any tags) to `bare`. */
+function pushAll(work: string, bare: string, branch: string, message: string) {
+  git(work, "add", "-A");
+  git(work, "commit", "-q", "-m", message);
+  git(work, "push", "-q", "--tags", bare, branch);
 }
 
 /**
@@ -95,23 +104,6 @@ describe("parseGithubUrl (strict)", () => {
   });
 });
 
-describe("clone arguments", () => {
-  it("are hardened: shallow, single branch, no submodules, no tags, no hooks or fsmonitor, https only", () => {
-    expect(CLONE_HARDENING).toEqual(
-      expect.arrayContaining(["core.hooksPath=/dev/null", "core.fsmonitor=false", "protocol.file.allow=never", "protocol.allow=never", "protocol.https.allow=always", "credential.helper=", "transfer.fsckObjects=true", "core.symlinks=false"]),
-    );
-    const args = cloneArgs("https://github.com/acme/agent.git", "/cache/.tmp-x");
-    expect(args.slice(0, CLONE_HARDENING.length)).toEqual([...CLONE_HARDENING]);
-    expect(args.slice(CLONE_HARDENING.length)).toEqual(["clone", "--quiet", "--depth", "1", "--single-branch", "--no-recurse-submodules", "--no-tags", "--", "https://github.com/acme/agent.git", "/cache/.tmp-x"]);
-  });
-
-  it("allow another protocol only when the caller names it (the test seam), after the refusals", () => {
-    const args = cloneArgs("file:///x", "/d", ["file"]);
-    const at = (s: string) => args.indexOf(s);
-    expect(at("protocol.file.allow=always")).toBeGreaterThan(at("protocol.file.allow=never"));
-  });
-});
-
 describe("fetchGithubRepository", () => {
   it("refuses a file:// remote under the default hardening (so tests need the seam)", async () => {
     const { bare } = bareRemote();
@@ -166,14 +158,67 @@ describe("fetchGithubRepository", () => {
     expect(fs.existsSync(path.join(first.localPath, "src", "agent.ts"))).toBe(true);
   });
 
-  it("does not run a hook or checkout filter named by the remote repository", async () => {
-    const { bare } = bareRemote();
-    const sentinel = path.join(dir, "hook-ran");
-    // A hook in the remote is not cloned, but prove nothing in it runs either way.
-    fs.writeFileSync(path.join(bare, "hooks", "post-checkout"), `#!/bin/sh\ntouch ${sentinel}\n`, { mode: 0o755 });
+  it("checks out no tags, no submodules and symlinks only as plain files", async () => {
+    const { bare, work } = bareRemote("main");
+    const subWork = path.join(dir, "sub-work");
+    fs.mkdirSync(subWork);
+    fs.writeFileSync(path.join(subWork, "SUB.md"), "submodule");
+    git(subWork, "init", "-q", "-b", "main");
+    pushAll(subWork, subWork, "main", "sub");
+    git(work, "-c", "protocol.file.allow=always", "submodule", "add", "-q", subWork, "vendor/sub");
+    fs.symlinkSync("src/agent.ts", path.join(work, "agent-link"));
+    pushAll(work, bare, "main", "v2");
+    git(work, "tag", "v2.0.0");
+    git(work, "push", "-q", "--tags", bare);
+    // The remote really has all three (so the assertions below are not vacuous).
+    expect(git(bare, "tag", "-l").trim()).toBe("v2.0.0");
+    expect(git(bare, "ls-tree", "HEAD", "agent-link").split(/\s+/)[0]).toBe("120000");
+    expect(git(bare, "ls-tree", "HEAD", "vendor/sub").split(/\s+/)[0]).toBe("160000");
+
     const r = await fetchGithubRepository(parseGithubUrl("https://github.com/acme/agent"), { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
-    expect(fs.existsSync(sentinel)).toBe(false);
-    expect(fs.readdirSync(path.join(r.localPath, ".git", "hooks")).filter((f) => !f.endsWith(".sample"))).toEqual([]);
+    expect(git(r.localPath, "tag", "-l").trim()).toBe("");
+    const link = fs.lstatSync(path.join(r.localPath, "agent-link"));
+    expect(link.isSymbolicLink()).toBe(false);
+    expect(fs.readFileSync(path.join(r.localPath, "agent-link"), "utf8")).toBe("src/agent.ts");
+    expect(fs.existsSync(path.join(r.localPath, ".git", "modules"))).toBe(false);
+    expect(fs.readdirSync(path.join(r.localPath, "vendor", "sub"))).toEqual([]);
+  });
+
+  describe("with a hook template and a smudge filter in the user's own git configuration", () => {
+    const saved = { HOME: process.env.HOME, GIT_CONFIG_GLOBAL: process.env.GIT_CONFIG_GLOBAL };
+    afterEach(() => {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    });
+
+    it("runs neither (a plain clone with the same configuration runs both)", async () => {
+      const { bare, work } = bareRemote("main");
+      fs.writeFileSync(path.join(work, ".gitattributes"), "*.txt filter=sentinel\n");
+      fs.writeFileSync(path.join(work, "notes.txt"), "notes\n");
+      pushAll(work, bare, "main", "attributes");
+      const home = path.join(dir, "home");
+      const hookRan = path.join(dir, "hook-ran");
+      const smudgeRan = path.join(dir, "smudge-ran");
+      fs.mkdirSync(path.join(home, "template", "hooks"), { recursive: true });
+      fs.writeFileSync(path.join(home, "template", "hooks", "post-checkout"), `#!/bin/sh\ntouch '${hookRan}'\n`, { mode: 0o755 });
+      fs.writeFileSync(path.join(home, ".gitconfig"), `[init]\n\ttemplateDir = ${path.join(home, "template")}\n[filter "sentinel"]\n\tsmudge = "touch '${smudgeRan}'; cat"\n`);
+      process.env.HOME = home;
+      delete process.env.GIT_CONFIG_GLOBAL;
+
+      execFileSync("git", ["clone", "-q", bare, path.join(dir, "control")], { env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" }, stdio: "ignore" });
+      expect(fs.existsSync(hookRan)).toBe(true);
+      expect(fs.existsSync(smudgeRan)).toBe(true);
+      fs.rmSync(hookRan);
+      fs.rmSync(smudgeRan);
+
+      const r = await fetchGithubRepository(parseGithubUrl("https://github.com/acme/agent"), { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+      expect(fs.readFileSync(path.join(r.localPath, "notes.txt"), "utf8")).toBe("notes\n");
+      expect(fs.existsSync(hookRan)).toBe(false);
+      expect(fs.existsSync(smudgeRan)).toBe(false);
+      expect(fs.readdirSync(path.join(r.localPath, ".git", "hooks")).filter((f) => !f.endsWith(".sample"))).toEqual([]);
+    });
   });
 });
 
@@ -234,8 +279,9 @@ describe("registering a github connection", () => {
 
 describe("npm run repo:fetch", () => {
   it("parses arguments", () => {
-    expect(parseArgs(["https://github.com/acme/agent"])).toEqual({ url: "https://github.com/acme/agent", matter: null, label: "", maxMb: 200 });
-    expect(parseArgs(["https://github.com/acme/agent", "--matter", "acme-2026", "--label", "Agent", "--max-mb", "50"])).toEqual({ url: "https://github.com/acme/agent", matter: "acme-2026", label: "Agent", maxMb: 50 });
+    expect(parseArgs(["https://github.com/acme/agent"])).toEqual({ url: "https://github.com/acme/agent", matter: null, maxMb: 200 });
+    expect(parseArgs(["https://github.com/acme/agent", "--matter", "acme-2026", "--max-mb", "50"])).toEqual({ url: "https://github.com/acme/agent", matter: "acme-2026", maxMb: 50 });
+    expect(parseArgs(["https://github.com/a/b", "--label", "Agent"])).toMatch(/Unknown option --label/);
     expect(parseArgs([])).toMatch(/URL is required/);
     expect(parseArgs(["https://github.com/a/b", "https://github.com/c/d"])).toMatch(/Only one/);
     expect(parseArgs(["https://github.com/a/b", "--max-mb", "0"])).toMatch(/--max-mb/);
@@ -251,34 +297,88 @@ describe("npm run repo:fetch", () => {
     expect(fs.existsSync(path.join(dir, "data", "repo-cache"))).toBe(false);
   });
 
-  it("fetches into <data>/repo-cache and registers the connection in the study database or a matter", async () => {
-    const { bare } = bareRemote("main");
+  const capture = () => {
+    const lines: string[] = [];
+    return { lines, io: { out: (s: string) => lines.push(s), err: (s: string) => lines.push(s) } };
+  };
+
+  it("keeps a separate cache per workspace: a matter's copy lives in the matter's folder and another workspace's fetch never changes it", async () => {
+    const { bare, work } = bareRemote("main");
     const data = path.join(dir, "data");
-    const env = { AIGL_DATA_DIR: data, AIGL_MATTERS_DIR: path.join(data, "matters") };
-    const store = new MatterStore(path.join(data, "matters"));
+    const mattersDir = path.join(data, "matters");
+    const env = { AIGL_DATA_DIR: data, AIGL_MATTERS_DIR: mattersDir };
+    const store = new MatterStore(mattersDir);
     store.create({ slug: "acme-2026", name: "Acme (fictional)", clientName: "Acme Ltd (fictional)" });
     store.closeAll();
-    const io = () => {
-      const lines: string[] = [];
-      return { lines, io: { out: (s: string) => lines.push(s), err: (s: string) => lines.push(s) } };
-    };
 
-    const a = io();
+    const a = capture();
     expect(await main(["https://github.com/acme/agent", "--matter", "acme-2026"], a.io, { env, transport: localTransport(bare) })).toBe(0);
     expect(a.lines.join("\n")).toMatch(/Registered as github connection #1 in matter acme-2026/);
-    expect(a.lines.join("\n")).toMatch(/commit [0-9a-f]{40}/);
-    expect(fs.existsSync(path.join(data, "repo-cache", "acme__agent", "src", "agent.ts"))).toBe(true);
+    const matterCopy = path.join(mattersDir, "acme-2026", "repo-cache", "acme__agent");
+    expect(fs.existsSync(path.join(matterCopy, "src", "agent.ts"))).toBe(true);
+    expect(fs.existsSync(path.join(data, "repo-cache"))).toBe(false);
+    const matterSha = git(matterCopy, "rev-parse", "HEAD").trim();
 
-    const store2 = new MatterStore(path.join(data, "matters"));
-    try {
-      expect(ra.listConnections(store2.db("acme-2026"))).toEqual([expect.objectContaining({ kind: "github", sourceUrl: "https://github.com/acme/agent" })]);
-    } finally {
-      store2.closeAll();
-    }
-
-    const b = io();
+    git(work, "commit", "-q", "--allow-empty", "-m", "v2");
+    git(work, "push", "-q", bare, "main");
+    const b = capture();
     expect(await main(["https://github.com/acme/agent"], b.io, { env, transport: localTransport(bare) })).toBe(0);
     expect(b.lines.join("\n")).toMatch(/in the study database/);
+    const studyCopy = path.join(data, "repo-cache", "acme__agent");
+    expect(git(studyCopy, "rev-parse", "HEAD").trim()).toBe(git(work, "rev-parse", "HEAD").trim());
+    expect(git(matterCopy, "rev-parse", "HEAD").trim()).toBe(matterSha);
+    expect(matterSha).not.toBe(git(work, "rev-parse", "HEAD").trim());
+
+    const store2 = new MatterStore(mattersDir);
+    const studyDb = openDatabase(resolveDataLocation({ env }).dbPath);
+    try {
+      expect(ra.listConnections(store2.db("acme-2026"))).toEqual([expect.objectContaining({ kind: "github", sourceUrl: "https://github.com/acme/agent", localPath: fs.realpathSync(matterCopy), fetchedCommitSha: matterSha })]);
+      expect(ra.listConnections(studyDb)).toEqual([expect.objectContaining({ kind: "github", localPath: fs.realpathSync(studyCopy) })]);
+      store2.delete("acme-2026", "acme-2026");
+    } finally {
+      store2.closeAll();
+      studyDb.$client.close();
+    }
+    expect(fs.existsSync(matterCopy)).toBe(false);
+    expect(fs.existsSync(path.join(studyCopy, "src", "agent.ts"))).toBe(true);
+  });
+
+  it("refuses a cache outside AIGL_REPO_ROOTS before cloning, leaving the cached copy as it was", async () => {
+    const { bare, work } = bareRemote("main");
+    const data = path.join(dir, "data");
+    expect(await main(["https://github.com/acme/agent"], capture().io, { env: { AIGL_DATA_DIR: data }, transport: localTransport(bare) })).toBe(0);
+    const copy = path.join(data, "repo-cache", "acme__agent");
+    const before = git(copy, "rev-parse", "HEAD").trim();
+    git(work, "commit", "-q", "--allow-empty", "-m", "v2");
+    git(work, "push", "-q", bare, "main");
+
+    const r = capture();
+    const code = await main(["https://github.com/acme/agent"], r.io, { env: { AIGL_DATA_DIR: data, AIGL_REPO_ROOTS: path.join(dir, "elsewhere") }, transport: localTransport(bare) });
+    expect(code).toBe(1);
+    expect(r.lines.join("\n")).toMatch(/AIGL_REPO_ROOTS/);
+    expect(r.lines.join("\n")).not.toMatch(/Fetching/);
+    expect(git(copy, "rev-parse", "HEAD").trim()).toBe(before);
+    expect(fs.readdirSync(path.join(data, "repo-cache"))).toEqual(["acme__agent"]);
+  });
+
+  it("refuses before cloning when another connection uses the cache folder, leaving that folder as it was", async () => {
+    const { bare } = bareRemote("main");
+    const data = path.join(dir, "data");
+    const env = { AIGL_DATA_DIR: data };
+    const folder = path.join(data, "repo-cache", "acme__agent");
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, "mine.txt"), "by hand");
+    const db = openDatabase(resolveDataLocation({ env }).dbPath);
+    try {
+      await ra.addConnection(db, { localPath: folder, label: "by hand" });
+    } finally {
+      db.$client.close();
+    }
+
+    const r = capture();
+    expect(await main(["https://github.com/acme/agent"], r.io, { env, transport: localTransport(bare) })).toBe(1);
+    expect(r.lines.join("\n")).toMatch(/already connected as "by hand"/);
+    expect(fs.readdirSync(folder)).toEqual(["mine.txt"]);
   });
 
   it("refuses an unknown matter before fetching", async () => {

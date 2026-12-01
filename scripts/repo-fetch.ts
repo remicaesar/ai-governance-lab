@@ -1,13 +1,17 @@
 /**
- * npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--label <text>] [--max-mb <n>]
+ * npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]
  *
  * Clones a public GitHub repository read-only, shallow (one commit of its
- * default branch), without hooks, tags or submodules, into
- * <data>/repo-cache/<owner>__<repo>/, and records it as a repository
- * connection of kind `github` in the study database or, with --matter, in
- * that matter's file. Running it again replaces the cached copy with the
- * remote's current tip and updates the connection; the app then scans the
- * cached folder exactly as it scans a local repository (Scan now / Rescan).
+ * default branch), without hooks, tags or submodules, into the workspace's
+ * own cache, and records it as a repository connection of kind `github`:
+ * <data>/repo-cache/<owner>__<repo>/ and the study database, or with
+ * --matter <matters>/<slug>/repo-cache/<owner>__<repo>/ and that matter's
+ * file (so deleting the matter deletes its copy, and no other workspace's
+ * fetch changes it). AIGL_REPO_ROOTS and the "folder already connected"
+ * check run before cloning, so a refusal leaves the cache as it was. Running
+ * it again replaces the cached copy with the remote's current tip and updates
+ * the connection; the app then scans the cached folder exactly as it scans a
+ * local repository (Scan now / Rescan).
  *
  * This command is the only part of the project that contacts GitHub: an
  * anonymous HTTPS clone of the URL given. The app server never fetches. No
@@ -17,27 +21,27 @@
  */
 import { resolveDataLocation } from "@/lib/db/data-dir";
 import { openDatabase, type DB } from "@/lib/db/open";
-import { DEFAULT_MAX_MB, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
+import path from "node:path";
+import { cachedCopyPath, DEFAULT_MAX_MB, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
-import { registerGithubConnection } from "@/lib/services/repo-assessment";
+import { allowedRootsFromEnv, checkGithubConnection, registerGithubConnection } from "@/lib/services/repo-assessment";
 
-export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--label <text>] [--max-mb <n>]";
+export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-export type Args = { url: string; matter: string | null; label: string; maxMb: number };
+export type Args = { url: string; matter: string | null; maxMb: number };
 /** `transport` is the test seam (a local bare repository); it is not reachable from the command line. */
 type Deps = { env?: Record<string, string | undefined>; transport?: FetchTransport };
 
 export function parseArgs(argv: string[]): Args | string {
   let url: string | undefined;
-  const a: Omit<Args, "url"> = { matter: null, label: "", maxMb: DEFAULT_MAX_MB };
+  const a: Omit<Args, "url"> = { matter: null, maxMb: DEFAULT_MAX_MB };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--matter" || arg === "--label" || arg === "--max-mb") {
+    if (arg === "--matter" || arg === "--max-mb") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--matter") a.matter = v;
-      else if (arg === "--label") a.label = v;
       else {
         const n = Number(v);
         if (!Number.isInteger(n) || n < 1 || n > 10_000) return "--max-mb must be a whole number of megabytes from 1 to 10000.";
@@ -74,6 +78,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
   let db: DB;
   let where: string;
   let close: () => void;
+  let cacheDir: string;
   if (args.matter) {
     const store = new MatterStore(loc.mattersDir);
     if (!store.exists(args.matter)) {
@@ -88,15 +93,19 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       return 2;
     }
     where = `matter ${args.matter}`;
+    cacheDir = path.join(store.paths(args.matter).root, "repo-cache");
   } else {
     db = openDatabase(loc.dbPath);
+    cacheDir = loc.repoCacheDir;
     close = () => db.$client.close();
     where = "the study database";
   }
   try {
-    io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${loc.repoCacheDir} …`);
-    const fetched = await fetchGithubRepository(target, { cacheDir: loc.repoCacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport });
-    const conn = await registerGithubConnection(db, { target, fetched, label: args.label });
+    const allowedRoots = allowedRootsFromEnv(env);
+    await checkGithubConnection(db, { url: target.url, localPath: await cachedCopyPath(target, cacheDir) }, { allowedRoots });
+    io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${cacheDir} …`);
+    const fetched = await fetchGithubRepository(target, { cacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport });
+    const conn = await registerGithubConnection(db, { target, fetched }, { allowedRoots });
     io.out(`Fetched ${fetched.defaultBranch || "(detached)"} at commit ${fetched.commitSha} into ${fetched.localPath}`);
     io.out(`Registered as github connection #${conn.id} in ${where}. Scan it under Compliance Lab → Repositories.`);
     return 0;

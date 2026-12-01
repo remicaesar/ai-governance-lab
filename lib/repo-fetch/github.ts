@@ -76,7 +76,7 @@ export function cloneArgs(url: string, dest: string, allowProtocols: readonly st
 export type FetchTransport = { url: string; allowProtocols?: readonly string[] };
 
 export type FetchOptions = {
-  /** <data>/repo-cache (DataLocation.repoCacheDir). */
+  /** The workspace's cache: <data>/repo-cache for the study database, <matters>/<slug>/repo-cache for a matter. */
   cacheDir: string;
   /** Abort when the clone folder grows beyond this many bytes (default 200 MB). */
   maxBytes?: number;
@@ -162,14 +162,25 @@ function gitError(e: unknown): string {
  * commit. Throws (leaving any previous copy untouched) on a refused URL,
  * a git failure, the timeout or the size cap.
  */
+/**
+ * The real path the cached copy of `target` has once fetched:
+ * <real cacheDir>/<owner>__<repo>. Creates the (empty) cache folder if needed,
+ * so callers can check the path before anything is cloned.
+ */
+export async function cachedCopyPath(target: GithubTarget, cacheDir: string): Promise<string> {
+  await fs.mkdir(cacheDir, { recursive: true });
+  const real = await fs.realpath(cacheDir);
+  const finalPath = path.join(real, target.cacheName);
+  if (path.relative(real, finalPath) !== target.cacheName) throw new Error("Invalid cache path.");
+  return finalPath;
+}
+
 export async function fetchGithubRepository(target: GithubTarget, opts: FetchOptions): Promise<FetchResult> {
   const maxBytes = opts.maxBytes ?? DEFAULT_MAX_MB * 1024 * 1024;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const transport = opts.transport ?? { url: target.cloneUrl };
-  await fs.mkdir(opts.cacheDir, { recursive: true });
-  const cacheDir = await fs.realpath(opts.cacheDir);
-  const finalPath = path.join(cacheDir, target.cacheName);
-  if (path.relative(cacheDir, finalPath) !== target.cacheName) throw new Error("Invalid cache path.");
+  const finalPath = await cachedCopyPath(target, opts.cacheDir);
+  const cacheDir = path.dirname(finalPath);
   const work = await fs.mkdtemp(path.join(cacheDir, `.fetch-${target.cacheName}-`));
   const clone = path.join(work, "repo");
   try {

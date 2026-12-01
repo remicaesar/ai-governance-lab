@@ -18,7 +18,8 @@
  *
  * Source-refresh run reports go to <data>/reports/sources/, discovery run
  * reports to <data>/reports/discovery/ and the cache of fetched text to
- * <data>/cache/, and repo:fetch clones to <data>/repo-cache/; while the
+ * <data>/cache/, and repo:fetch clones for the study workspace to
+ * <data>/repo-cache/ (a matter's clones live in its own folder); while the
  * repository folder is in use they go
  * to the app-data directory instead, so fetched text is never written inside
  * the checkout.

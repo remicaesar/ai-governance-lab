@@ -2,7 +2,7 @@
 
 ## 2026-12-01 — public GitHub repositories (M11.4a)
 
-Branch `fm/aigl-m11-4-github` (Linear EMI-87). Migration `0014_m11_4_github_connections` (three columns on `repo_connections`: `source_url` default `''`, nullable `fetched_at` and `fetched_commit_sha`). `npm run repo:fetch -- https://github.com/<owner>/<repo> [--matter <slug>] [--label <text>] [--max-mb <n>]` (`scripts/repo-fetch.ts`, `lib/repo-fetch/github.ts`) clones a public repository into `<data>/repo-cache/<owner>__<repo>/` and records it as a `github` connection; the app shows and scans it as a local repository. How it behaves is in `docs/REPO_ASSESSMENT.md` ("GitHub repositories").
+Branch `fm/aigl-m11-4-github` (Linear EMI-87). Migration `0014_m11_4_github_connections` (three columns on `repo_connections`: `source_url` default `''`, nullable `fetched_at` and `fetched_commit_sha`). `npm run repo:fetch -- https://github.com/<owner>/<repo> [--matter <slug>] [--max-mb <n>]` (`scripts/repo-fetch.ts`, `lib/repo-fetch/github.ts`) clones a public repository into the workspace's own cache (`<data>/repo-cache/<owner>__<repo>/`, or `<matters>/<slug>/repo-cache/<owner>__<repo>/` for a matter) and records it as a `github` connection; the app shows and scans it as a local repository. How it behaves is in `docs/REPO_ASSESSMENT.md` ("GitHub repositories").
 
 ### Decisions
 

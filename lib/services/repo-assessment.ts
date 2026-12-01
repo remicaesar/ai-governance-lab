@@ -19,6 +19,7 @@
  * finding never changes the inventory by itself.
  */
 import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
@@ -30,7 +31,7 @@ import { countDiff, diffFindings, type DiffCounts, type DiffEntry } from "@/lib/
 import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
-import { resolveRoot } from "@/lib/repo-scan/walk";
+import { resolveRoot, within } from "@/lib/repo-scan/walk";
 import * as ev from "@/lib/services/evidence";
 import { FINDING_STATUS_LABELS, REPO_EVIDENCE_ORIGIN, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 
@@ -78,37 +79,56 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
 }
 
 /**
+ * Checks, before anything is cloned, that a github connection for `url` may
+ * be recorded at `localPath` (the cached copy's expected real path, which may
+ * not exist yet): the URL is a public github.com repository, the path lies
+ * inside AIGL_REPO_ROOTS when set, and no other connection in this workspace
+ * uses that folder. Returns the existing github connection for the same URL
+ * (GitHub names are case-insensitive), if any.
+ */
+export async function checkGithubConnection(db: DB, input: { url: string; localPath: string }, opts: { allowedRoots?: string[] } = {}): Promise<ConnectionRow | undefined> {
+  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(input.url)) throw new Error("Only a public https://github.com/<owner>/<repo> URL can be recorded.");
+  if (!path.isAbsolute(input.localPath)) throw new Error("The cached copy must have an absolute path.");
+  const roots = opts.allowedRoots ?? allowedRootsFromEnv();
+  if (roots.length) {
+    const allowed = await Promise.all(roots.map((r) => fs.realpath(r).catch(() => path.resolve(r))));
+    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the directories allowed by AIGL_REPO_ROOTS.");
+  }
+  const all = listConnections(db);
+  const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === input.url.toLowerCase());
+  const samePath = all.find((x) => x.localPath === input.localPath && x.id !== existing?.id);
+  if (samePath) throw new Error(`That folder is already connected as "${samePath.label}".`);
+  return existing;
+}
+
+/**
  * Records a public GitHub repository that `npm run repo:fetch` has just cloned
- * into the local cache (M11.4a): creates a connection of kind `github`, or
- * updates the existing one for the same URL (GitHub names are
- * case-insensitive) with the new commit, branch and fetch time. The cached
- * folder is checked like a local path (real path, directory, AIGL_REPO_ROOTS).
- * Only the public URL is stored; there are no credentials to store. Called by
- * the command-line script only; nothing in the app fetches.
+ * into the workspace's cache (M11.4a): creates a connection of kind `github`
+ * labelled <owner>/<repo>, or updates the existing one for the same URL with
+ * the new commit, branch and fetch time. The cached folder is checked like a
+ * local path (real path, directory) and by checkGithubConnection, which the
+ * command also runs before cloning. Only the public URL is stored; there are
+ * no credentials to store. Called by the command-line script only; nothing in
+ * the app fetches.
  */
 export async function registerGithubConnection(
   db: DB,
   // Structural types: importing lib/repo-fetch (even for types) would put the fetcher in the app's import graph.
-  input: { target: { owner: string; repo: string; url: string }; fetched: { localPath: string; defaultBranch: string; commitSha: string }; fetchedAt?: string; label?: string },
+  input: { target: { owner: string; repo: string; url: string }; fetched: { localPath: string; defaultBranch: string; commitSha: string }; fetchedAt?: string },
   opts: { allowedRoots?: string[] } = {},
 ): Promise<ConnectionRow> {
-  const root = await resolveRoot(input.fetched.localPath, opts.allowedRoots ?? allowedRootsFromEnv());
+  const root = await resolveRoot(input.fetched.localPath);
   const url = input.target.url;
-  if (!/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(url)) throw new Error("Only a public https://github.com/<owner>/<repo> URL can be recorded.");
+  const existing = await checkGithubConnection(db, { url, localPath: root }, opts);
   const fetchedAt = input.fetchedAt ?? new Date().toISOString();
   const values = { localPath: root, defaultBranch: input.fetched.defaultBranch, sourceUrl: url, fetchedAt, fetchedCommitSha: input.fetched.commitSha };
-  const all = listConnections(db);
-  const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === url.toLowerCase());
-  const samePath = all.find((x) => x.localPath === root && x.id !== existing?.id);
-  if (samePath) throw new Error(`That folder is already connected as "${samePath.label}".`);
   return inTransaction(db, (tx) => {
     if (existing) {
       const after = tx.update(s.repoConnections).set(values).where(eq(s.repoConnections.id, existing.id)).returning().get();
       recordAudit(tx, "repo_connection", existing.id, "update", existing, after);
       return after;
     }
-    const label = (input.label ?? "").trim().slice(0, 200) || `${input.target.owner}/${input.target.repo}`;
-    const row = tx.insert(s.repoConnections).values({ ...values, label, kind: "github" }).returning().get();
+    const row = tx.insert(s.repoConnections).values({ ...values, label: `${input.target.owner}/${input.target.repo}`, kind: "github" }).returning().get();
     recordAudit(tx, "repo_connection", row.id, "create", null, row);
     return row;
   });
