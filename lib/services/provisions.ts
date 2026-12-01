@@ -103,15 +103,31 @@ export function provisionCheckSummary(rows: Pick<ProvisionCheckRow, "status">[])
  * lesson page shows the provision's status rather than its source record's.
  */
 export function withProvisionBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[]): (T & { basis: ProvisionBasis })[] {
+  return withBasis(db, rows, false);
+}
+
+/**
+ * A lesson's readings with the status each card can claim: the lowest basis
+ * across the provisions its pinpoint names, so a reading never reads Verified
+ * for a pinpoint that is not. A pinpoint that names no provision ("Whole
+ * document", "Timeline") keeps the source record's own status.
+ */
+export function withReadingBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[]): (T & { basis: ProvisionBasis })[] {
+  return withBasis(db, rows, true);
+}
+
+function withBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[], recordLevelWhenUnstructured: boolean): (T & { basis: ProvisionBasis })[] {
   const sources = new Map(
     rows.length ? db.select().from(s.sources).where(inArray(s.sources.id, [...new Set(rows.map((r) => r.sourceId))])).all().map((r) => [r.id, r]) : [],
   );
   const checks = provisionChecksBySource(db, [...sources.keys()]);
   return rows.map((r) => {
     const src = sources.get(r.sourceId);
-    const basis: ProvisionBasis = src
-      ? deriveProvisionBasis(src, checks.get(src.id) ?? [], r.pinpoint)
-      : { status: "UNVERIFIED", refs: [], reason: `Source ${r.sourceId} is not in this workspace's library.` };
+    const basis: ProvisionBasis = !src
+      ? { status: "UNVERIFIED", refs: [], reason: `Source ${r.sourceId} is not in this workspace's library.` }
+      : recordLevelWhenUnstructured && !parseProvisions(r.pinpoint).structured
+        ? { status: asVerificationStatus(src.verificationStatus), refs: [], reason: "The pinpoint names no provision; this is the source record's own status." }
+        : deriveProvisionBasis(src, checks.get(src.id) ?? [], r.pinpoint);
     return { ...r, basis };
   });
 }

@@ -5,9 +5,10 @@ import quiz from "../../data/curriculum/quizzes/w2-l1-quiz.json";
 
 /**
  * Week 2 lessons (a) and (b) through the real pages: they are listed on the
- * Week 2 page, and the provisions table shows each provision's own status, so
- * a paragraph replaced in 2026 is badged "Requires update" even though the
- * AI Act record itself is verified. The quiz is graded against its answer key.
+ * Week 2 page, and the provisions table and readings show each provision's own
+ * status, so an unverified definition is badged "Unverified", and so is a
+ * reading whose pinpoint includes unchecked paragraphs, even though the AI Act
+ * record itself is verified. The quiz is graded against its answer key.
  */
 let server: ChildProcess | undefined;
 
@@ -28,9 +29,10 @@ test("Week 2 lists both lessons, and the provisions table badges each provision 
   await page.getByTestId("lesson-link-2").click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Roles and value chains");
   await expect(page.getByTestId("provision-row-eu-ai-act-2024-1689-Art. 16")).toContainText("Verified");
-  await expect(page.getByTestId("provision-row-eu-ai-act-2024-1689-Art. 25(2)")).toContainText("Requires update");
   await expect(page.getByTestId("provision-row-eu-ai-act-2024-1689-Art. 3(23)")).toContainText("Unverified");
   await expect(page.getByTestId("provision-row-eu-ai-omnibus-2026-1744-Art. 1(12)")).toContainText("Verified");
+  await expect(page.getByTestId("reading-eu-ai-act-2024-1689")).toContainText("Unverified");
+  await expect(page.getByTestId("reading-eu-ai-omnibus-2026-1744")).toContainText("Verified");
 });
 
 test("the Week 2 lesson (a) quiz saves a graded attempt", async ({ page }) => {

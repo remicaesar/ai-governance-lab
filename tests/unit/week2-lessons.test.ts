@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
-import { provisionBasis, withProvisionBasis } from "@/lib/services/provisions";
+import { provisionBasis, withProvisionBasis, withReadingBasis } from "@/lib/services/provisions";
 import { memoryDb } from "./helpers";
 
 const WEEK2 = ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains"];
@@ -10,7 +10,8 @@ const WEEK2 = ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains"];
  * they cite in the provisions table, the lesson body or the quiz resolves
  * VERIFIED through provisionBasis today. A provision that is not verified may
  * appear only in the provisions table, flagged `unverifiedShown`, where the
- * lesson page shows its actual status badge.
+ * lesson page shows its actual status badge; a paragraph replaced in 2026 is
+ * cited only through the verified amending provision.
  */
 describe("Week 2 lessons (a) and (b)", () => {
   const db = memoryDb();
@@ -47,17 +48,16 @@ describe("Week 2 lessons (a) and (b)", () => {
     }
   });
 
-  it("flags the replaced AI Act paragraphs instead of presenting them as verified", () => {
+  it("cites the replaced AI Act paragraphs only through the verified amendments in 2026/1744", () => {
     const lesson = getLesson("w2-l2-roles-value-chains")!;
-    const row = (p: string) => lesson.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === p);
     for (const p of ["Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
-      expect(row(p), p).toBeDefined();
-      expect(row(p)!.unverifiedShown, p).toBe(true);
-      expect(provisionBasis(db, "eu-ai-act-2024-1689", p).status, p).toBe("REQUIRES_UPDATE");
+      expect(lesson.provisions.some((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === p), p).toBe(false);
     }
-    // Their current wording is cited on the amending regulation, where it is verified.
     for (const p of ["Art. 1(12)", "Art. 1(38)(b)"]) {
-      expect(lesson.provisions.some((r) => r.sourceId === "eu-ai-omnibus-2026-1744" && r.pinpoint === p && !r.unverifiedShown), p).toBe(true);
+      const row = lesson.provisions.find((r) => r.sourceId === "eu-ai-omnibus-2026-1744" && r.pinpoint === p);
+      expect(row, p).toBeDefined();
+      expect(row!.unverifiedShown, p).toBe(false);
+      expect(provisionBasis(db, "eu-ai-omnibus-2026-1744", p).status, p).toBe("VERIFIED");
     }
   });
 
@@ -81,7 +81,7 @@ describe("lesson provisions table status", () => {
 
   it("shows each row's provision basis, not the source record's status", () => {
     expect(statusOf("w2-l2-roles-value-chains", "eu-ai-act-2024-1689", "Art. 16")).toBe("VERIFIED");
-    expect(statusOf("w2-l2-roles-value-chains", "eu-ai-act-2024-1689", "Art. 25(2)")).toBe("REQUIRES_UPDATE");
+    expect(statusOf("w2-l2-roles-value-chains", "eu-ai-omnibus-2026-1744", "Art. 1(12)")).toBe("VERIFIED");
     expect(statusOf("w2-l2-roles-value-chains", "eu-ai-act-2024-1689", "Art. 3(23)")).toBe("UNVERIFIED");
     // Week 1 rows get the same treatment: Art. 3(11) has no verified check on a VERIFIED record.
     expect(statusOf("w1-l1-ai-system-anatomy", "eu-ai-act-2024-1689", "Art. 3(11)")).toBe("UNVERIFIED");
@@ -89,5 +89,36 @@ describe("lesson provisions table status", () => {
 
   it("a row whose source is missing from the library is UNVERIFIED", () => {
     expect(withProvisionBasis(db, [{ sourceId: "no-such-source", pinpoint: "Art. 1" }])[0].basis.status).toBe("UNVERIFIED");
+  });
+});
+
+describe("lesson reading status", () => {
+  const db = memoryDb();
+  const statusOf = (sourceId: string, pinpoint: string) => withReadingBasis(db, [{ sourceId, pinpoint }])[0].basis.status;
+
+  it("a reading whose pinpoint mixes verified and replaced provisions is not badged Verified", () => {
+    // The w2-l2 primary reading on a VERIFIED record: Art. 3(5)-(8) and (23) have no check, and no check covers Art. 25 as a whole.
+    const reading = getLesson("w2-l2-roles-value-chains")!.primaryReadings.find((r) => r.sourceId === "eu-ai-act-2024-1689")!;
+    expect(reading.pinpoint).toBe("Art. 2(1); Art. 3(3)-(8), (23); Art. 16; Art. 25; Art. 43(4)");
+    expect(statusOf(reading.sourceId, reading.pinpoint)).toBe("UNVERIFIED");
+    expect(statusOf("eu-ai-act-2024-1689", "Art. 3(5)-(8), (23)")).toBe("UNVERIFIED");
+    // A pinpoint naming a replaced paragraph reads at its recorded status.
+    expect(statusOf("eu-ai-act-2024-1689", "Art. 16; Art. 25(2)")).toBe("REQUIRES_UPDATE");
+  });
+
+  it("a reading of only verified provisions is badged Verified", () => {
+    expect(statusOf("eu-ai-omnibus-2026-1744", "Art. 1(12); Art. 1(38)(b)")).toBe("VERIFIED");
+    expect(statusOf("eu-ai-act-2024-1689", "Art. 16; Art. 25(1)")).toBe("VERIFIED");
+  });
+
+  it("a pinpoint that names no provision keeps the record's own status", () => {
+    expect(statusOf("ec-ai-act-policy-page", "Timeline")).toBe("VERIFIED");
+    expect(statusOf("ec-guidelines-ai-system-definition", "Whole document")).toBe("VERIFIED");
+    // The provisions table, by contrast, never treats free text as verified.
+    expect(withProvisionBasis(db, [{ sourceId: "ec-ai-act-policy-page", pinpoint: "Timeline" }])[0].basis.status).toBe("UNVERIFIED");
+  });
+
+  it("a reading whose source is missing from the library is UNVERIFIED", () => {
+    expect(statusOf("no-such-source", "Whole document")).toBe("UNVERIFIED");
   });
 });

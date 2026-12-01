@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getLesson, getQuiz, getTracks } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { withProvisionBasis } from "@/lib/services/provisions";
+import { withProvisionBasis, withReadingBasis } from "@/lib/services/provisions";
 import { findWrittenWork, getLessonProgress, listQuizAttempts } from "@/lib/services/progress";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -37,10 +37,10 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   const readingList = (items: typeof lesson.primaryReadings) => (
     <ul className="space-y-2">
-      {items.map((r) => {
+      {withReadingBasis(db, items).map((r) => {
         const s = sources.get(r.sourceId);
         return (
-          <li key={r.sourceId} className="card text-sm">
+          <li key={r.sourceId} className="card text-sm" data-testid={`reading-${r.sourceId}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 {s ? (
@@ -56,7 +56,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                {s ? <VerificationBadge status={s.verificationStatus} /> : null}
+                {s ? <span title={r.basis.reason}><VerificationBadge status={r.basis.status} /></span> : null}
                 <ReadingCheckbox slug={slug} sourceId={r.sourceId} done={readDone.has(r.sourceId)} label={s?.title ?? r.sourceId} />
               </div>
             </div>

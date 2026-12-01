@@ -81,7 +81,7 @@ The Regulation has thirteen chapters. The headings below, and the article titles
 | XII | Penalties | Art. 99 onwards |
 | XIII | Final provisions | Arts. 102 onwards, including transitional rules (Art. 111) and entry into force and application (Art. 113) |
 
-Treat the headings as a map, not as law: no provision check in this library covers a chapter heading.
+Treat the table as a map, not as law: the chapter headings and the article numbers and ranges in it are orientation only and are not verified in this library. The anchors below are the verified provisions.
 
 Read the map as two axes. One axis is **the kind of system or model**: prohibited practices (Chapter II), high-risk systems (Chapter III), systems with transparency duties (Chapter IV) and general-purpose AI models (Chapter V). The other axis is **the operator**: the same chapter allocates different duties to providers, deployers and others. A useful habit is to anchor each chapter on one provision you have verified:
 
@@ -169,9 +169,11 @@ Week 1 distinguished adoption, entry into force and application. The AI Act is t
 | (c) | Chapter III, Sections 1, 2 and 3, except Art. 6(5): from 2 December 2027 for systems high-risk under Art. 6(2) and Annex III; from 2 August 2028 for systems high-risk under Art. 6(1) and Annex I |
 | (d) | Arts. 102 to 110 from 27 July 2026 (a new point) |
 
+The table states what Art. 113 says. The provisions it names — Art. 5(1a)-(1b), Art. 6(5), Art. 78, Art. 101, Arts. 102-110, Annex I and the chapters as a whole — are not verified in this library; read them before relying on their content.
+
 The practical lesson: "the AI Act applies from 2 August 2026" is true only of the default. For a high-risk credit-scoring system (an Annex III system), the Chapter III Section 1-3 rules apply from **2 December 2027**.
 
-**Transitional rules for what is already on the market.** [[src:eu-ai-act-2024-1689|Art. 111(1)]] gives AI systems that are components of the large-scale IT systems listed in Annex X, placed on the market or put into service before 2 August 2027, until 31 December 2030. [[src:eu-ai-act-2024-1689|Art. 111(3)]] gives providers of general-purpose AI models placed on the market before 2 August 2025 until 2 August 2027.
+**Transitional rules for what is already on the market.** [[src:eu-ai-act-2024-1689|Art. 111(1)]] gives AI systems that are components of the large-scale IT systems listed in Annex X (not verified in this library), placed on the market or put into service before 2 August 2027, until 31 December 2030. [[src:eu-ai-act-2024-1689|Art. 111(3)]] gives providers of general-purpose AI models placed on the market before 2 August 2025 until 2 August 2027.
 
 Art. 111(2) was replaced by [[src:eu-ai-omnibus-2026-1744|Art. 1(39)(a)]]. It now reads:
 
