@@ -27,8 +27,8 @@ test("Week 2 lists both lessons, and lesson (b) renders its provisions table", a
   await page.getByTestId("lesson-link-2").click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Roles and value chains");
   const provisions = page.locator("#provisions");
-  await expect(provisions.getByRole("row", { name: /Art\. 25\(1\)/ })).toContainText("three circumstances");
-  await expect(provisions.getByRole("row", { name: /Art\. 1\(12\)/ })).toContainText("Replaces Art. 25(2)");
+  await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 25(1)", exact: true }) })).toContainText("three circumstances");
+  await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 1(12)", exact: true }) })).toContainText("Replaces Art. 25(2)");
 });
 
 test("the Week 2 lesson (a) quiz saves a graded attempt", async ({ page }) => {
