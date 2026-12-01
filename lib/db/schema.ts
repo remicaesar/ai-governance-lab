@@ -814,7 +814,7 @@ export const repoConnections = sqliteTable("repo_connections", {
   label: text("label").notNull(),
   /** local (M11.1) | github (M11.4a: a public repository fetched by `npm run repo:fetch` into the local cache). */
   kind: text("kind").notNull().default("local"),
-  /** The real path of the repository root (for github, the cached copy under the workspace's repo-cache/ folder). */
+  /** local: the real path of the repository root. github: the cached copy's path relative to the folder holding the workspace's database (repo-cache/<owner>__<repo>). */
   localPath: text("local_path").notNull(),
   /** github: the default branch the last fetch checked out. */
   defaultBranch: text("default_branch").notNull().default(""),

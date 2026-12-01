@@ -19,6 +19,7 @@
  * finding never changes the inventory by itself.
  */
 import { and, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -65,7 +66,7 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
   const v = connectionInput.parse(input);
   const root = await resolveRoot(v.localPath, opts.allowedRoots ?? allowedRootsFromEnv());
   if (v.organizationId !== null && !c.getOrganization(db, v.organizationId)) throw new Error("Unknown organisation.");
-  const existing = listConnections(db).find((x) => x.localPath === root);
+  const existing = listConnections(db).find((x) => connectionPath(db, x) === root);
   if (existing) throw new Error(`That repository is already connected as "${existing.label}".`);
   return inTransaction(db, (tx) => {
     const row = tx
@@ -76,6 +77,23 @@ export async function addConnection(db: DB, input: z.input<typeof connectionInpu
     recordAudit(tx, "repo_connection", row.id, "create", null, row);
     return row;
   });
+}
+
+/**
+ * The folder holding the workspace's database (the data directory for the
+ * study database, the matter's own folder for a matter). A github
+ * connection's cached copy lives under it and is stored relative to it, so it
+ * moves with the workspace (npm run data:relocate copies its repo-cache/).
+ */
+export function workspaceRoot(db: DB): string {
+  const file = db.$client.name;
+  if (!file || file === ":memory:") throw new Error("A GitHub connection needs a workspace stored in a file.");
+  return realpathSync(path.dirname(path.resolve(file)));
+}
+
+/** The absolute path a connection is read from: a local connection's stored path, or a github connection's cached copy under its workspace folder. */
+export function connectionPath(db: DB, conn: Pick<ConnectionRow, "kind" | "localPath">): string {
+  return conn.kind === "github" ? path.join(workspaceRoot(db), conn.localPath) : conn.localPath;
 }
 
 /**
@@ -96,7 +114,7 @@ export async function checkGithubConnection(db: DB, input: { url: string; localP
   }
   const all = listConnections(db);
   const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === input.url.toLowerCase());
-  const samePath = all.find((x) => x.localPath === input.localPath && x.id !== existing?.id);
+  const samePath = all.find((x) => connectionPath(db, x) === input.localPath && x.id !== existing?.id);
   if (samePath) throw new Error(`That folder is already connected as "${samePath.label}".`);
   return existing;
 }
@@ -108,8 +126,9 @@ export async function checkGithubConnection(db: DB, input: { url: string; localP
  * the new commit, branch and fetch time. The cached folder is checked like a
  * local path (real path, directory) and by checkGithubConnection, which the
  * command also runs before cloning. Only the public URL is stored; there are
- * no credentials to store. Called by the command-line script only; nothing in
- * the app fetches.
+ * no credentials to store. The copy must lie inside the workspace folder and
+ * is stored relative to it (workspaceRoot). Called by the command-line script
+ * only; nothing in the app fetches.
  */
 export async function registerGithubConnection(
   db: DB,
@@ -119,9 +138,12 @@ export async function registerGithubConnection(
 ): Promise<ConnectionRow> {
   const root = await resolveRoot(input.fetched.localPath);
   const url = input.target.url;
+  const ws = workspaceRoot(db);
+  const relative = path.relative(ws, root);
+  if (!relative || !within(ws, root)) throw new Error(`The cached copy must be inside the workspace folder ${ws}.`);
   const existing = await checkGithubConnection(db, { url, localPath: root }, opts);
   const fetchedAt = input.fetchedAt ?? new Date().toISOString();
-  const values = { localPath: root, defaultBranch: input.fetched.defaultBranch, sourceUrl: url, fetchedAt, fetchedCommitSha: input.fetched.commitSha };
+  const values = { localPath: relative, defaultBranch: input.fetched.defaultBranch, sourceUrl: url, fetchedAt, fetchedCommitSha: input.fetched.commitSha };
   return inTransaction(db, (tx) => {
     if (existing) {
       const after = tx.update(s.repoConnections).set(values).where(eq(s.repoConnections.id, existing.id)).returning().get();
@@ -195,8 +217,9 @@ export async function runScan(db: DB, connectionId: number, opts: ScanOptions = 
       return row;
     });
   try {
-    const r = await scanRepository(conn.localPath, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
-    if (r.root !== conn.localPath) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
+    const location = connectionPath(db, conn);
+    const r = await scanRepository(location, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
+    if (r.root !== location) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
     const meta = { mode: r.mode, commitSha: r.commitSha, branch: r.branch, worktreeDirty: r.worktreeDirty, filesScanned: r.filesScanned, filesSkipped: r.filesSkipped, skipped: r.skipped, limitsHit: r.limitsHit, notes: r.notes };
     if (r.cancelled) return finish({ ...meta, status: "cancelled" });
     const rows: (typeof s.repoFindings.$inferInsert & RawFinding)[] = r.findings.map((f) => ({ ...f, scanId: started.id, status: f.basis, fingerprint: fingerprint(f) }));

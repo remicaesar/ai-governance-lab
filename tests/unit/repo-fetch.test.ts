@@ -4,13 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveDataLocation } from "@/lib/db/data-dir";
-import { openDatabase } from "@/lib/db/open";
+import { openDatabase, type DB } from "@/lib/db/open";
 import { fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
 import { listAudit } from "@/lib/services/audit";
 import { MatterStore } from "@/lib/services/matters";
 import * as ra from "@/lib/services/repo-assessment";
+import { relocateData } from "@/lib/services/relocate";
 import { main, parseArgs } from "@/scripts/repo-fetch";
-import { memoryDb } from "./helpers";
 
 // All repositories and owners below are fictional.
 const ACME = path.join(process.cwd(), "tests", "fixtures", "repos", "acme-support-agent");
@@ -55,7 +55,7 @@ function pushAll(work: string, bare: string, branch: string, message: string) {
  * the hardening, so they name a local bare repository and allow `file` for
  * that one call. The refusal test below proves the default refuses it.
  */
-const connAudit = (db: ReturnType<typeof memoryDb>, id: number) => listAudit(db).filter((a) => a.entity === "repo_connection" && a.entityId === id);
+const connAudit = (db: DB, id: number) => listAudit(db).filter((a) => a.entity === "repo_connection" && a.entityId === id);
 
 const localTransport = (bare: string): FetchTransport => ({ url: `file://${bare}`, allowProtocols: ["file"] });
 
@@ -223,14 +223,26 @@ describe("fetchGithubRepository", () => {
 });
 
 describe("registering a github connection", () => {
+  const opened: DB[] = [];
+  afterEach(() => {
+    for (const db of opened.splice(0)) db.$client.close();
+  });
+  /** A study database in its own folder; its repo-cache/ is the workspace's cache. */
+  const workspace = () => {
+    const root = path.join(dir, "ws");
+    const db = openDatabase(path.join(root, "aigl.sqlite"));
+    opened.push(db);
+    return { db, cacheDir: path.join(root, "repo-cache") };
+  };
+
   it("creates a github connection with URL, branch, commit and fetch date, and updates it on re-fetch", async () => {
-    const db = memoryDb();
+    const { db, cacheDir } = workspace();
     const { bare, work } = bareRemote("main");
-    const cacheDir = path.join(dir, "cache");
     const target = parseGithubUrl("https://github.com/acme/agent");
     const f1 = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
     const c1 = await ra.registerGithubConnection(db, { target, fetched: f1, fetchedAt: "2026-12-01T10:00:00.000Z" });
-    expect(c1).toMatchObject({ kind: "github", label: "acme/agent", localPath: f1.localPath, sourceUrl: "https://github.com/acme/agent", defaultBranch: "main", fetchedCommitSha: f1.commitSha, fetchedAt: "2026-12-01T10:00:00.000Z" });
+    expect(c1).toMatchObject({ kind: "github", label: "acme/agent", localPath: path.join("repo-cache", "acme__agent"), sourceUrl: "https://github.com/acme/agent", defaultBranch: "main", fetchedCommitSha: f1.commitSha, fetchedAt: "2026-12-01T10:00:00.000Z" });
+    expect(ra.connectionPath(db, c1)).toBe(f1.localPath);
 
     git(work, "commit", "-q", "--allow-empty", "-m", "v2");
     git(work, "push", "-q", bare, "main");
@@ -247,11 +259,20 @@ describe("registering a github connection", () => {
     expect(ra.listFindings(db, scan.id).length).toBeGreaterThan(0);
   });
 
-  it("never stores credentials: the connection, audit and cache config name only the public URL", async () => {
-    const db = memoryDb();
+  it("refuses a cached copy outside the workspace folder", async () => {
+    const { db } = workspace();
     const { bare } = bareRemote();
     const target = parseGithubUrl("https://github.com/acme/agent");
-    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "elsewhere-cache"), transport: localTransport(bare) });
+    await expect(ra.registerGithubConnection(db, { target, fetched })).rejects.toThrow(/inside the workspace folder/);
+    expect(ra.listConnections(db)).toEqual([]);
+  });
+
+  it("never stores credentials: the connection, audit and cache config name only the public URL", async () => {
+    const { db, cacheDir } = workspace();
+    const { bare } = bareRemote();
+    const target = parseGithubUrl("https://github.com/acme/agent");
+    const fetched = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
     const conn = await ra.registerGithubConnection(db, { target, fetched });
     const dump = JSON.stringify([conn, connAudit(db, conn.id)]);
     expect(dump).not.toMatch(/token|password|@github\.com|file:\/\//i);
@@ -260,18 +281,18 @@ describe("registering a github connection", () => {
   });
 
   it("honours AIGL_REPO_ROOTS like a local connection", async () => {
-    const db = memoryDb();
+    const { db, cacheDir } = workspace();
     const { bare } = bareRemote();
     const target = parseGithubUrl("https://github.com/acme/agent");
-    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    const fetched = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
     await expect(ra.registerGithubConnection(db, { target, fetched }, { allowedRoots: [path.join(dir, "elsewhere")] })).rejects.toThrow(/AIGL_REPO_ROOTS/);
   });
 
   it("does not replace a local connection to the same folder", async () => {
-    const db = memoryDb();
+    const { db, cacheDir } = workspace();
     const { bare } = bareRemote();
     const target = parseGithubUrl("https://github.com/acme/agent");
-    const fetched = await fetchGithubRepository(target, { cacheDir: path.join(dir, "cache"), transport: localTransport(bare) });
+    const fetched = await fetchGithubRepository(target, { cacheDir, transport: localTransport(bare) });
     await ra.addConnection(db, { localPath: fetched.localPath, label: "by hand" });
     await expect(ra.registerGithubConnection(db, { target, fetched })).rejects.toThrow(/already connected/);
   });
@@ -332,8 +353,11 @@ describe("npm run repo:fetch", () => {
     const store2 = new MatterStore(mattersDir);
     const studyDb = openDatabase(resolveDataLocation({ env }).dbPath);
     try {
-      expect(ra.listConnections(store2.db("acme-2026"))).toEqual([expect.objectContaining({ kind: "github", sourceUrl: "https://github.com/acme/agent", localPath: fs.realpathSync(matterCopy), fetchedCommitSha: matterSha })]);
-      expect(ra.listConnections(studyDb)).toEqual([expect.objectContaining({ kind: "github", localPath: fs.realpathSync(studyCopy) })]);
+      const [matterConn] = ra.listConnections(store2.db("acme-2026"));
+      expect(matterConn).toMatchObject({ kind: "github", sourceUrl: "https://github.com/acme/agent", fetchedCommitSha: matterSha });
+      expect(ra.connectionPath(store2.db("acme-2026"), matterConn)).toBe(fs.realpathSync(matterCopy));
+      const [studyConn] = ra.listConnections(studyDb);
+      expect(ra.connectionPath(studyDb, studyConn)).toBe(fs.realpathSync(studyCopy));
       store2.delete("acme-2026", "acme-2026");
     } finally {
       store2.closeAll();
@@ -379,6 +403,35 @@ describe("npm run repo:fetch", () => {
     expect(await main(["https://github.com/acme/agent"], r.io, { env, transport: localTransport(bare) })).toBe(1);
     expect(r.lines.join("\n")).toMatch(/already connected as "by hand"/);
     expect(fs.readdirSync(folder)).toEqual(["mine.txt"]);
+  });
+
+  it("moves with the matter: after npm run data:relocate a scan reads the relocated copy, not the old folder", async () => {
+    const { bare, work } = bareRemote("main");
+    const from = path.join(dir, "repo", "data", "local");
+    const to = path.join(dir, "app-data");
+    const env = { AIGL_DB_PATH: path.join(from, "aigl.sqlite"), AIGL_MATTERS_DIR: path.join(from, "matters") };
+    openDatabase(env.AIGL_DB_PATH).$client.close();
+    const store = new MatterStore(env.AIGL_MATTERS_DIR);
+    store.create({ slug: "acme-2026", name: "Acme (fictional)", clientName: "Acme Ltd (fictional)" });
+    store.closeAll();
+    expect(await main(["https://github.com/acme/agent", "--matter", "acme-2026"], capture().io, { env, transport: localTransport(bare) })).toBe(0);
+    const sha = git(work, "rev-parse", "HEAD").trim();
+
+    const r = await relocateData({ fromDbPath: env.AIGL_DB_PATH, fromMattersDir: env.AIGL_MATTERS_DIR, toDir: to });
+    expect(r.ok).toBe(true);
+    expect(r.copied.find((c) => c.slug === "acme-2026")).toMatchObject({ cachedRepos: 1 });
+    fs.rmSync(path.join(from, "matters", "acme-2026", "repo-cache"), { recursive: true, force: true });
+
+    const moved = new MatterStore(path.join(to, "matters"));
+    try {
+      const db = moved.db("acme-2026");
+      const [conn] = ra.listConnections(db);
+      expect(ra.connectionPath(db, conn)).toBe(path.join(fs.realpathSync(path.join(to, "matters", "acme-2026")), "repo-cache", "acme__agent"));
+      const scan = await ra.runScan(db, conn.id);
+      expect(scan).toMatchObject({ status: "completed", mode: "git", commitSha: sha });
+    } finally {
+      moved.closeAll();
+    }
   });
 
   it("refuses an unknown matter before fetching", async () => {

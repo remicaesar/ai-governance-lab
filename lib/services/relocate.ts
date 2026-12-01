@@ -1,6 +1,10 @@
 /**
  * Copies the study database and every client-matter file to a new data
- * directory (normally the app-data directory, see lib/db/data-dir.ts).
+ * directory (normally the app-data directory, see lib/db/data-dir.ts),
+ * together with each matter's files/ folder and the repo-cache/ folder of
+ * cached GitHub repositories beside the study database and each matter file
+ * (github connections store their path relative to that folder, so they
+ * resolve to the copy).
  *
  * Non-destructive by construction:
  *   - a database that was closed cleanly (no -wal file beside it) is copied
@@ -33,6 +37,8 @@ export type RelocatedFile = {
   integrity: string;
   /** Files copied from the matter's files/ folder (0 for the study database). */
   workingFiles: number;
+  /** Cached GitHub repositories copied from the repo-cache/ folder beside the database. */
+  cachedRepos: number;
 };
 
 export type RelocateResult = {
@@ -104,31 +110,30 @@ export async function relocateData(input: RelocateInput): Promise<RelocateResult
   if (path.dirname(fromDb) === toDir) throw new Error(`The destination ${toDir} is where the data already is.`);
 
   const { slugs, skipped } = listMatters(fromMatters);
-  const plan: { kind: "study" | "matter"; slug: string | null; from: string; to: string; filesFrom: string | null; filesTo: string | null }[] = [
-    { kind: "study", slug: null, from: fromDb, to: path.join(toDir, DB_FILE_NAME), filesFrom: null, filesTo: null },
-    ...slugs.map((slug) => ({
-      kind: "matter" as const,
-      slug,
-      from: path.join(fromMatters, slug, "matter.sqlite"),
-      to: path.join(toDir, "matters", slug, "matter.sqlite"),
-      filesFrom: path.join(fromMatters, slug, "files"),
-      filesTo: path.join(toDir, "matters", slug, "files"),
-    })),
+  const entry = (kind: "study" | "matter", slug: string | null, from: string, to: string) => ({
+    kind,
+    slug,
+    from,
+    to,
+    dirs: (kind === "matter" ? ["files", "repo-cache"] : ["repo-cache"]).map((name) => ({ from: path.join(path.dirname(from), name), to: path.join(path.dirname(to), name) })),
+  });
+  const plan = [
+    entry("study", null, fromDb, path.join(toDir, DB_FILE_NAME)),
+    ...slugs.map((slug) => entry("matter", slug, path.join(fromMatters, slug, "matter.sqlite"), path.join(toDir, "matters", slug, "matter.sqlite"))),
   ];
 
   // Refuse before copying anything if any target already exists.
-  const clashes = plan.flatMap((p) => [p.to, p.filesTo]).filter((f): f is string => f !== null && fs.existsSync(f));
+  const clashes = plan.flatMap((p) => [p.to, ...p.dirs.map((d) => d.to)]).filter((f) => fs.existsSync(f));
   if (clashes.length) throw new Error(`Refusing to overwrite existing data at the destination: ${clashes.join(", ")}. Nothing was copied.`);
 
   const copied: RelocatedFile[] = [];
   for (const p of plan) {
     await copyDatabase(p.from, p.to);
-    let workingFiles = 0;
-    if (p.filesFrom && p.filesTo && fs.existsSync(p.filesFrom)) {
-      fs.cpSync(p.filesFrom, p.filesTo, { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true });
-      workingFiles = countFiles(p.filesTo);
-    }
-    copied.push({ kind: p.kind, slug: p.slug, from: p.from, to: p.to, bytes: fs.statSync(p.to).size, integrity: integrity(p.to), workingFiles });
+    for (const d of p.dirs) if (fs.existsSync(d.from)) fs.cpSync(d.from, d.to, { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true, verbatimSymlinks: true });
+    const workingFiles = p.kind === "matter" ? countFiles(path.join(path.dirname(p.to), "files")) : 0;
+    const cache = path.join(path.dirname(p.to), "repo-cache");
+    const cachedRepos = fs.existsSync(cache) ? fs.readdirSync(cache, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).length : 0;
+    copied.push({ kind: p.kind, slug: p.slug, from: p.from, to: p.to, bytes: fs.statSync(p.to).size, integrity: integrity(p.to), workingFiles, cachedRepos });
   }
 
   const ok = copied.every((c) => c.integrity === "ok");

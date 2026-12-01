@@ -45,7 +45,7 @@ async function main() {
 
   for (const c of r.copied) {
     const label = c.kind === "study" ? "study database" : `matter ${c.slug}`;
-    const extra = c.kind === "matter" ? `, ${c.workingFiles} working file(s)` : "";
+    const extra = `${c.kind === "matter" ? `, ${c.workingFiles} working file(s)` : ""}${c.cachedRepos ? `, ${c.cachedRepos} cached GitHub repositor${c.cachedRepos === 1 ? "y" : "ies"} (repo-cache/)` : ""}`;
     console.log(`  ${c.integrity === "ok" ? "ok  " : "FAIL"} ${label}: ${displayPath(c.to)} (${(c.bytes / 1024).toFixed(0)} KB${extra}; integrity_check: ${c.integrity})`);
   }
   if (r.skipped.length) console.log(`  left alone (not matter folders): ${r.skipped.join(", ")}`);

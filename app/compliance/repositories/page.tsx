@@ -52,7 +52,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                     <div className="font-medium">
                       <Link className="link" href={href(`/compliance/repositories/connections/${conn.id}`)} data-testid={`connection-${conn.id}`}>{conn.label}</Link>
                     </div>
-                    <div className="break-all font-mono text-xs text-muted">{conn.localPath}</div>
+                    <div className="break-all font-mono text-xs text-muted">{ra.connectionPath(db, conn)}</div>
                     <GithubSource conn={conn} wsKey={ws.key} />
                     <div className="mt-1 text-xs text-muted">
                       {conn.organizationId ? `Organisation: ${orgName.get(conn.organizationId) ?? `#${conn.organizationId}`}` : "No organisation chosen yet (you choose one when confirming)."}

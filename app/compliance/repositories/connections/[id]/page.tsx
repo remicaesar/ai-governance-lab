@@ -41,7 +41,7 @@ export default async function ConnectionPage({ params, searchParams }: { params:
           </>
         }
         title={conn.label}
-        subtitle={`${conn.localPath}${conn.removedAt ? " (connection removed; history kept)" : ""}`}
+        subtitle={`${ra.connectionPath(db, conn)}${conn.removedAt ? " (connection removed; history kept)" : ""}`}
         actions={
           !ws.readOnly && !conn.removedAt ? (
             <ActionForm action={runRepoScanAction}>

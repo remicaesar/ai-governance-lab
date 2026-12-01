@@ -18,9 +18,7 @@
  *
  * Source-refresh run reports go to <data>/reports/sources/, discovery run
  * reports to <data>/reports/discovery/ and the cache of fetched text to
- * <data>/cache/, and repo:fetch clones for the study workspace to
- * <data>/repo-cache/ (a matter's clones live in its own folder); while the
- * repository folder is in use they go
+ * <data>/cache/; while the repository folder is in use they go
  * to the app-data directory instead, so fetched text is never written inside
  * the checkout.
  *
@@ -57,8 +55,6 @@ export type DataLocation = {
   discoveryReportsDir: string;
   /** Local cache of fetched open-licence source text, provision excerpts and diffs (sources:refresh). */
   cacheDir: string;
-  /** Cached shallow clones of public GitHub repositories (npm run repo:fetch), one <owner>__<repo> folder each. */
-  repoCacheDir: string;
   /** Which rule chose the database. */
   source: DataLocationSource;
   /** The app-data directory for this machine, whether or not it is in use. */
@@ -135,7 +131,6 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
     sourceReportsDir: path.join(base ?? appDataDir, "reports", "sources"),
     discoveryReportsDir: path.join(base ?? appDataDir, "reports", "discovery"),
     cacheDir: path.join(base ?? appDataDir, "cache"),
-    repoCacheDir: path.join(base ?? appDataDir, "repo-cache"),
     source,
     appDataDir,
     legacyDbPath,

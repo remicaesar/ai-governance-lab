@@ -4,10 +4,11 @@
  * Clones a public GitHub repository read-only, shallow (one commit of its
  * default branch), without hooks, tags or submodules, into the workspace's
  * own cache, and records it as a repository connection of kind `github`:
- * <data>/repo-cache/<owner>__<repo>/ and the study database, or with
- * --matter <matters>/<slug>/repo-cache/<owner>__<repo>/ and that matter's
- * file (so deleting the matter deletes its copy, and no other workspace's
- * fetch changes it). AIGL_REPO_ROOTS and the "folder already connected"
+ * repo-cache/<owner>__<repo>/ beside the study database, or with --matter
+ * beside that matter's file (<matters>/<slug>/repo-cache/<owner>__<repo>/,
+ * so deleting the matter deletes its copy, and no other workspace's fetch
+ * changes it). The connection stores the path relative to that folder, so
+ * the copy moves with the workspace (npm run data:relocate copies it). AIGL_REPO_ROOTS and the "folder already connected"
  * check run before cloning, so a refusal leaves the cache as it was. Running
  * it again replaces the cached copy with the remote's current tip and updates
  * the connection; the app then scans the cached folder exactly as it scans a
@@ -24,7 +25,7 @@ import { openDatabase, type DB } from "@/lib/db/open";
 import path from "node:path";
 import { cachedCopyPath, DEFAULT_MAX_MB, fetchGithubRepository, parseGithubUrl, type FetchTransport } from "@/lib/repo-fetch/github";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
-import { allowedRootsFromEnv, checkGithubConnection, registerGithubConnection } from "@/lib/services/repo-assessment";
+import { allowedRootsFromEnv, checkGithubConnection, registerGithubConnection, workspaceRoot } from "@/lib/services/repo-assessment";
 
 export const USAGE = "Usage: npm run repo:fetch -- <https://github.com/owner/repo> [--matter <slug>] [--max-mb <n>]";
 
@@ -78,7 +79,6 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
   let db: DB;
   let where: string;
   let close: () => void;
-  let cacheDir: string;
   if (args.matter) {
     const store = new MatterStore(loc.mattersDir);
     if (!store.exists(args.matter)) {
@@ -93,14 +93,13 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       return 2;
     }
     where = `matter ${args.matter}`;
-    cacheDir = path.join(store.paths(args.matter).root, "repo-cache");
   } else {
     db = openDatabase(loc.dbPath);
-    cacheDir = loc.repoCacheDir;
     close = () => db.$client.close();
     where = "the study database";
   }
   try {
+    const cacheDir = path.join(workspaceRoot(db), "repo-cache");
     const allowedRoots = allowedRootsFromEnv(env);
     await checkGithubConnection(db, { url: target.url, localPath: await cachedCopyPath(target, cacheDir) }, { allowedRoots });
     io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${cacheDir} …`);
