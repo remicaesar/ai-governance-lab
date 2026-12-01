@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
+import { getSourcesByIds } from "@/lib/services/library";
 import { provisionBasis, withProvisionBasis, withReadingBasis } from "@/lib/services/provisions";
 import { memoryDb } from "./helpers";
 
@@ -116,6 +117,24 @@ describe("lesson reading status", () => {
     expect(statusOf("ec-guidelines-ai-system-definition", "Whole document")).toBe("VERIFIED");
     // The provisions table, by contrast, never treats free text as verified.
     expect(withProvisionBasis(db, [{ sourceId: "ec-ai-act-policy-page", pinpoint: "Timeline" }])[0].basis.status).toBe("UNVERIFIED");
+  });
+
+  it("Week 1 reading badges are unchanged, except the AI Act reading that names the unchecked Art. 3(11)", () => {
+    const unverifiedOnPurpose = "w1-l1-ai-system-anatomy eu-ai-act-2024-1689 Art. 3(1), (3), (4), (11); Art. 2(1)";
+    const records = new Map(getSourcesByIds(db, getWeek(1)!.lessons.flatMap((slug) => [...getLesson(slug)!.primaryReadings, ...getLesson(slug)!.secondaryReadings].map((r) => r.sourceId))));
+    for (const slug of getWeek(1)!.lessons) {
+      const lesson = getLesson(slug)!;
+      for (const r of withReadingBasis(db, [...lesson.primaryReadings, ...lesson.secondaryReadings])) {
+        const where = `${slug} ${r.sourceId} ${r.pinpoint}`;
+        expect(r.basis.status, where).toBe(where === unverifiedOnPurpose ? "UNVERIFIED" : records.get(r.sourceId)!.verificationStatus);
+      }
+    }
+  });
+
+  it("papers, frameworks and executive orders keep the record badge even for a section pinpoint", () => {
+    expect(statusOf("vaswani-2017-attention", "Abstract; Section 1")).toBe("VERIFIED");
+    expect(statusOf("nist-ai-rmf-1-0", "Part 1, Section 3")).toBe("VERIFIED");
+    expect(statusOf("us-eo-14179", "Secs. 1-5")).toBe("VERIFIED");
   });
 
   it("a reading whose source is missing from the library is UNVERIFIED", () => {

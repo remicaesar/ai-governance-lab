@@ -107,13 +107,25 @@ export function withProvisionBasis<T extends { sourceId: string; pinpoint: strin
 }
 
 /**
- * A lesson's readings with the status each card can claim: the lowest basis
- * across the provisions its pinpoint names, so a reading never reads Verified
- * for a pinpoint that is not. A pinpoint that names no provision ("Whole
- * document", "Timeline") keeps the source record's own status.
+ * A lesson's readings with the status each card can claim. On legislation
+ * (see `hasProvisionChecks`) it is the lowest basis across the provisions the
+ * pinpoint names, so a reading never reads Verified for a pinpoint that is
+ * not. Any other record, and a pinpoint that names no provision ("Whole
+ * document", "Timeline"), keeps the source record's own status.
  */
 export function withReadingBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[]): (T & { basis: ProvisionBasis })[] {
   return withBasis(db, rows, true);
+}
+
+const LEGISLATIVE_TYPES = new Set(["binding_legislation", "implementing_delegated_measure", "consolidated_text"]);
+
+/**
+ * Whether a record's readings are badged per provision: legislative texts,
+ * excluding executive orders (typed binding_legislation in the seed), whose
+ * sections are not tracked through provision checks.
+ */
+function hasProvisionChecks(src: { sourceType: string; title: string }): boolean {
+  return LEGISLATIVE_TYPES.has(src.sourceType) && !/\bExecutive Order\b/i.test(src.title);
 }
 
 function withBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, rows: T[], recordLevelWhenUnstructured: boolean): (T & { basis: ProvisionBasis })[] {
@@ -125,8 +137,8 @@ function withBasis<T extends { sourceId: string; pinpoint: string }>(db: DB, row
     const src = sources.get(r.sourceId);
     const basis: ProvisionBasis = !src
       ? { status: "UNVERIFIED", refs: [], reason: `Source ${r.sourceId} is not in this workspace's library.` }
-      : recordLevelWhenUnstructured && !parseProvisions(r.pinpoint).structured
-        ? { status: asVerificationStatus(src.verificationStatus), refs: [], reason: "The pinpoint names no provision; this is the source record's own status." }
+      : recordLevelWhenUnstructured && (!hasProvisionChecks(src) || !parseProvisions(r.pinpoint).structured)
+        ? { status: asVerificationStatus(src.verificationStatus), refs: [], reason: "This is the source record's own status: the reading names no provision of legislation." }
         : deriveProvisionBasis(src, checks.get(src.id) ?? [], r.pinpoint);
     return { ...r, basis };
   });

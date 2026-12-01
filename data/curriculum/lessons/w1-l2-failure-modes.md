@@ -19,12 +19,12 @@ primaryReadings:
   - { sourceId: nist-ai-rmf-1-0, pinpoint: "Part 1, Section 3 (trustworthiness characteristics)", note: "A vocabulary for failure modes." }
   - { sourceId: cjeu-c-203-22, pinpoint: "Operative part", note: "What 'meaningful information about the logic involved' requires for scoring." }
 secondaryReadings:
-  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(6) (new AI Act Art. 4a)", note: "Special-category data for bias detection and correction." }
+  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(6)", note: "Inserts the new AI Act Art. 4a: special-category data for bias detection and correction." }
   - { sourceId: eu-ccd2-2023-2225, pinpoint: "Art. 18(3)", note: "Special categories of data excluded from creditworthiness information." }
   - { sourceId: nist-ai-600-1, pinpoint: "Overview", note: "Risks specific to generative AI." }
 provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 26(4)-(6)", why: "Deployer duties on input data, monitoring and logs." }
-  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(6) — AI Act Art. 4a", why: "Conditions for processing special-category data to detect and correct bias." }
+  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(6)", why: "Inserts the new AI Act Art. 4a: conditions for processing special-category data to detect and correct bias." }
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 22", why: "Solely automated decisions with legal or similarly significant effects." }
   - { sourceId: cjeu-c-203-22, pinpoint: "Operative part 1", why: "Explaining 'the procedure and principles actually applied'." }
   - { sourceId: eu-ccd2-2023-2225, pinpoint: "Art. 18(3)", why: "Excludes GDPR Art. 9(1) data from creditworthiness information." }
