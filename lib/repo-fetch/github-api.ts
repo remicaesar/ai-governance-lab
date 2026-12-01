@@ -15,7 +15,8 @@
  *   user could push, the token itself is probed with a contents write that
  *   cannot succeed: POST /git/refs with an empty body. A token allowed to write
  *   contents gets 422 (the body is invalid) and is refused; one that cannot
- *   gets 403 (or 404) and passes; any other answer is a refusal.
+ *   gets 403 (or 404) and passes, unless the answer is a rate limit
+ *   (retry-after, or x-ratelimit-remaining: 0); any other answer is a refusal.
  *
  * No redirect is ever followed: a 301/302/307/308 (a renamed or transferred
  * repository) is reported as such, so the token never goes to another URL.
@@ -56,16 +57,14 @@ export async function isPublicRepository(target: GithubTarget, f: GithubFetch): 
   return body.private === false;
 }
 
-export type AccessCheck = { private: boolean };
-
 /** Throws unless the fine-grained `token` can read `target` and cannot write its contents. Other permissions are not checked. */
-export async function checkReadOnlyAccess(target: GithubTarget, token: string, f: GithubFetch): Promise<AccessCheck> {
+export async function checkReadOnlyAccess(target: GithubTarget, token: string, f: GithubFetch): Promise<void> {
   assertTokenShape(token);
   const r = await call(f, target, repoUrl(target), token);
   if (r.status === 401) throw new Error("GitHub rejected the stored token (HTTP 401: expired or revoked). Store a new one with npm run repo:token -- set.");
   if (r.status !== 200)
     throw new Error(`The stored token cannot see ${target.owner}/${target.repo} (HTTP ${r.status}). Check the URL, and that the token's repository access includes it.`);
-  const body = (await r.json().catch(() => ({}))) as { private?: unknown; permissions?: Record<string, unknown> };
+  const body = (await r.json().catch(() => ({}))) as { permissions?: Record<string, unknown> };
   const p = body.permissions ?? {};
   if (p.push !== false || p.admin === true || p.maintain === true) {
     // The user can write; find out whether the token can. The empty body can never create a ref.
@@ -74,8 +73,10 @@ export async function checkReadOnlyAccess(target: GithubTarget, token: string, f
       throw new Error(
         `The stored fine-grained token has write access to ${target.owner}/${target.repo} (GitHub accepted it for a write and only rejected the empty request). Only a token without contents write access is used: give it only Contents: Read-only and Metadata: Read-only, then run npm run repo:token -- set.`,
       );
-    if (probe.status !== 403 && probe.status !== 404)
-      throw new Error(`Refused: could not confirm that the stored token cannot write the contents of ${target.owner}/${target.repo} (the write probe answered HTTP ${probe.status}).`);
+    const rateLimited = probe.headers.get("retry-after") !== null || probe.headers.get("x-ratelimit-remaining") === "0";
+    if (rateLimited || (probe.status !== 403 && probe.status !== 404))
+      throw new Error(
+        `Refused: could not confirm that the stored token cannot write the contents of ${target.owner}/${target.repo} (the write probe answered HTTP ${probe.status}${rateLimited ? ", rate-limited; try again later" : ""}).`,
+      );
   }
-  return { private: body.private === true };
 }

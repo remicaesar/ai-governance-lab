@@ -96,7 +96,7 @@ export type FetchOptions = {
   token?: string;
 };
 
-export type FetchResult = { localPath: string; defaultBranch: string; commitSha: string; authenticated: boolean };
+export type FetchResult = { localPath: string; defaultBranch: string; commitSha: string };
 
 export const DEFAULT_MAX_MB = 200;
 const DEFAULT_TIMEOUT_MS = 5 * 60_000;
@@ -262,7 +262,7 @@ export async function fetchGithubRepository(target: GithubTarget, opts: FetchOpt
       if (hadPrevious) await fs.rename(old, finalPath).catch(() => {});
       throw e;
     }
-    return { localPath: await fs.realpath(finalPath), defaultBranch: branch === "HEAD" ? "" : branch, commitSha, authenticated: Boolean(opts.token) };
+    return { localPath: await fs.realpath(finalPath), defaultBranch: branch === "HEAD" ? "" : branch, commitSha };
   } finally {
     await fs.rm(work, { recursive: true, force: true });
   }

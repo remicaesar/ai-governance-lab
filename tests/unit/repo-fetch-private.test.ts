@@ -75,7 +75,7 @@ type Call = { url: string; method: string; auth: string | null };
  * A stub of api.github.com. `repo` is what an authenticated GET of the
  * repository returns; anonymous requests see `anonymous`.
  */
-function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions?: Record<string, boolean>; refsProbe?: number }) {
+function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions?: Record<string, boolean>; refsProbe?: number; refsProbeHeaders?: Record<string, string> }) {
   const calls: Call[] = [];
   const f: GithubFetch = async (input, init) => {
     const url = String(input);
@@ -83,7 +83,7 @@ function githubStub(opts: { anonymous?: number; repoStatus?: number; permissions
     const auth = headers.get("authorization");
     const method = init?.method ?? "GET";
     calls.push({ url, method, auth });
-    if (/\/git\/refs$/.test(url) && method === "POST") return new Response(JSON.stringify({ message: "probe" }), { status: opts.refsProbe ?? 403 });
+    if (/\/git\/refs$/.test(url) && method === "POST") return new Response(JSON.stringify({ message: "probe" }), { status: opts.refsProbe ?? 403, headers: opts.refsProbeHeaders });
     if (/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url)) {
       if (!auth) {
         const status = opts.anonymous ?? 404;
@@ -259,7 +259,7 @@ describe("read-only check against the GitHub API (stubbed)", () => {
 
   it("accepts a fine-grained token the repository reports as unable to push", async () => {
     const s = githubStub({ permissions: { admin: false, maintain: false, push: false, triage: false, pull: true } });
-    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toEqual({ private: true });
+    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toBeUndefined();
     expect(s.calls.every((c) => c.url.startsWith(`${GITHUB_API}/`))).toBe(true);
     expect(s.calls.some((c) => c.method !== "GET")).toBe(false);
   });
@@ -273,11 +273,16 @@ describe("read-only check against the GitHub API (stubbed)", () => {
 
   it("when the user could push, a 403 to the probe shows the token itself cannot write contents", async () => {
     const s = githubStub({ permissions: { admin: true, maintain: true, push: true, triage: true, pull: true }, refsProbe: 403 });
-    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toEqual({ private: true });
+    await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toBeUndefined();
   });
 
   it("an unexpected probe answer is a refusal, not a pass", async () => {
     await expect(checkReadOnlyAccess(target, FINE, githubStub({ permissions: { push: true }, refsProbe: 500 }).f)).rejects.toThrow(/could not confirm/);
+  });
+
+  it.each<Record<string, string>>([{ "retry-after": "60" }, { "x-ratelimit-remaining": "0" }])("a rate-limited 403 to the probe (%o) is a refusal, not a pass", async (headers) => {
+    const s = githubStub({ permissions: { push: true }, refsProbe: 403, refsProbeHeaders: headers });
+    await expect(checkReadOnlyAccess(target, FINE, s.f)).rejects.toThrow(/could not confirm[\s\S]*rate-limited; try again later/);
   });
 
   it("a token that cannot see the repository is refused with a clear message", async () => {
@@ -339,7 +344,6 @@ describe("cloning with the token", () => {
   it("leaves no credential anywhere in the cached copy (.git/config included)", async () => {
     const bare = bareRemote();
     const r = await fetchGithubRepository(parseGithubUrl("https://github.com/acme/agent"), { cacheDir: path.join(dir, "cache"), transport: localTransport(bare), token: FINE });
-    expect(r.authenticated).toBe(true);
     expect(filesContaining(r.localPath, FINE)).toEqual([]);
     expect(filesContaining(r.localPath, Buffer.from(`x-access-token:${FINE}`).toString("base64"))).toEqual([]);
     const config = fs.readFileSync(path.join(r.localPath, ".git", "config"), "utf8");
