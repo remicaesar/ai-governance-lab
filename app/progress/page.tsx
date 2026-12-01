@@ -48,7 +48,7 @@ export default function ProgressPage() {
               );
             })}
           </svg>
-          <p className="text-xs text-muted">Weeks 2–8 have no lessons yet (outline only), shown as “—”.</p>
+          <p className="text-xs text-muted">Weeks without lessons yet (outline only) are shown as “—”.</p>
         </Section>
         <Section title="Activity, last 14 days">
           <svg viewBox="0 0 420 140" className="w-full max-w-lg" role="img" aria-label="Recorded events per day for the last 14 days">
