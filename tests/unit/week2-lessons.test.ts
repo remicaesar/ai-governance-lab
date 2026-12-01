@@ -98,10 +98,10 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
       expect(rows, p).not.toContain(`${src} ${p}`);
       expect(provisionBasis(db, src, p).status, `${src} ${p}`).not.toBe("VERIFIED");
     }
-    for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)-(7)", "Arts. 51-56", "Art. 80", "Annex VIII"]) {
-      expect(lesson.body, named).toContain(named);
+    const paragraphs = lesson.body.split(/\n\s*\n/);
+    for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 6(5)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)-(7)", "Arts. 51-56", "Art. 80", "Annex VIII"]) {
+      expect(paragraphs.some((para) => para.includes(named) && para.includes("not yet verified in the library")), named).toBe(true);
     }
-    expect(lesson.body.match(/not yet verified in the library/g)?.length ?? 0).toBeGreaterThanOrEqual(5);
   });
 
   it("lesson (c) cites the Art. 6(3) derogation, its Art. 49(2) registration and the 2026/1744 Art. 1(42) simplification as verified rows", () => {
@@ -121,9 +121,18 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
       expect(lesson.provisions.some((r) => r.sourceId === src && r.pinpoint === p), `${src} ${p}`).toBe(true);
       expect(provisionBasis(db, src, p).status, `${src} ${p}`).toBe("VERIFIED");
     }
-    expect(lesson.body).toContain("Interpretation");
-    expect(lesson.body).toMatch(/2 December 2026/);
-    expect(lesson.body).toMatch(/2 December 2027/);
+  });
+
+  it("lesson (c) dates the Annex III regime, classification included, from Art. 113 point (c), and the Art. 50(2) transition from Art. 111(4)", () => {
+    const paragraphs = getLesson(L3)!.body.split(/\n\s*\n/);
+    const art113c = paragraphs.find((para) => para.includes("third paragraph, point (c)"))!;
+    expect(art113c).toMatch(/2 December 2027[^"]*Article 6\(2\) and Annex III/);
+    expect(art113c).toMatch(/2 August 2028[^"]*Article 6\(1\) and Annex I/);
+    expect(art113c).toMatch(/Art\. 6 classification rules \(other than Art\. 6\(5\)[^)]*\) as well as the obligations[^.]*Annex III high-risk regime from 2 December 2027\./);
+    expect(art113c).not.toMatch(/high-risk now/);
+    expect(art113c).toMatch(/\*Interpretation:\* a provider should still run the classification now/);
+    const art1114 = paragraphs.find((para) => para.includes("|Art. 111(4)]]"))!;
+    expect(art1114).toMatch(/placed on the market before 2 August 2026[^"]*comply with Article 50\(2\) by 2 December 2026/);
   });
 
   it("lesson (c) sends the learner to the Quillmere wizard classification exercise, which has a per-system rubric", () => {
@@ -138,6 +147,8 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     expect(byId["qpd-engine"]).toMatch(/Annex III point 5\(b\)[\s\S]*Art\. 6\(3\)[\s\S]*profiling[\s\S]*2 December 2027/);
     expect(byId["fraud-screen"]).toMatch(/detecting financial fraud[\s\S]*Art\. 25\(1\)\(c\)/);
     expect(byId["help-assistant"]).toMatch(/Art\. 50\(1\)[\s\S]*Art\. 50\(2\)[\s\S]*2 December 2026/);
+    expect(byId["help-assistant"]).toMatch(/Interpretation \(Art\. 3\(63\) and Arts\. 51-56 are not yet verified in the library\): the usual allocation/);
+    expect(byId["help-assistant"]).not.toMatch(/0-1 point[^.]*provider of the general-purpose AI model/);
     for (const r of ex.rubric.slice(0, 3)) expect(r.description, r.id).toMatch(/4 points[\s\S]*2-3 points[\s\S]*0-1/);
   });
 

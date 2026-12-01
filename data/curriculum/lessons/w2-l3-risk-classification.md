@@ -90,7 +90,7 @@ The remaining prohibitions, Art. 5(1)(d)-(h), are **not yet verified in the libr
 
 Read point 5(b) closely. It covers *natural persons* only, so a model scoring companies is outside it. Its carve-out is framed by **purpose** ("used for the purpose of detecting financial fraud"), not by technique or by effect. *Interpretation:* a fraud model whose flag ends a credit application still has a fraud-detection purpose; whether it is *also* used to evaluate creditworthiness is a question of fact about what it scores and how its output is used. Exercise 2a puts exactly this question to you.
 
-Annex III itself was not amended by Regulation (EU) 2026/1744. What changed is the date: Chapter III, Sections 1 to 3 apply "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III" and "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I" ([[src:eu-ai-act-consolidated|Art. 113]], third paragraph, point (c), as amended by [[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]). Keep classification and timing apart: a credit-scoring system is high-risk now; the Chapter III obligations attached to that status apply from 2 December 2027. For systems already in service before that date, remember the Art. 111(2) cut-off from Lesson 1 (as replaced; the 2 December 2027 reading is labelled interpretation there).
+Annex III itself was not amended by Regulation (EU) 2026/1744. What changed is the date: Chapter III, Sections 1 to 3 apply "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III" and "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I" ([[src:eu-ai-act-consolidated|Art. 113]], third paragraph, point (c), as amended by [[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]). Chapter III, Sections 1 to 3 include the Art. 6 classification rules (other than Art. 6(5), not yet verified in the library) as well as the obligations that follow from them, so on this text a credit-scoring system falls under the Annex III high-risk regime from 2 December 2027. *Interpretation:* a provider should still run the classification now, because the design, data and documentation choices that Chapter III will test are made before that date. For systems already in service before that date, remember the Art. 111(2) cut-off from Lesson 1 (as replaced; the 2 December 2027 reading is labelled interpretation there).
 
 ## 3. The Art. 6(3) derogation
 
@@ -153,12 +153,12 @@ Chapter V regulates general-purpose AI **models**, not systems. Its six articles
 | 0 | Is it an AI system, within scope, and whose system is it? | Art. 3(1); Art. 2(1); Art. 3(3)-(4) | System description; contracts; who places it on the market |
 | 1 | Does any use fall within Art. 5? | Art. 5(1)(a)-(c); 2026/1744 Art. 1(7) | Design documents; targeting rules; data sources |
 | 2 | Product route? | Art. 6(1) | Product legislation; conformity route |
-| 3 | Use-case route: which specific Annex III point? | Art. 6(2); Annex III | Intended purpose as documented |
+| 3 | Use-case route: which specific Annex III point? | Art. 6(2); Annex III points 4, 5(b) | Intended purpose as documented |
 | 4 | Profiling? If not, a condition and no significant risk? | Art. 6(3) | Data flows; decision rules; human-review design |
 | 5 | If derogation: documented and registered? | Art. 6(4); Art. 49(2); 2026/1744 Art. 1(42) | Dated assessment; registration record |
 | 6 | Interaction or synthetic content? | Art. 50(1)-(2); Art. 111(4) | User interface; output pipeline |
 | 7 | A general-purpose AI model, or a system built on one? | Art. 2(1)(a); Art. 111(3); Chapter V (not yet verified) | Supply contracts; model documentation |
-| 8 | From when? | Art. 113 as amended; Art. 111 | Placement dates; change logs |
+| 8 | From when? | Art. 113 as amended; Art. 111(3)-(4); Art. 111(2) as replaced by 2026/1744 Art. 1(39)(a) | Placement dates; change logs |
 
 The Compliance Lab's Risk Assessment Wizard follows roughly this order. It gives a **screening indication**, not a classification: where your analysis and the wizard differ, record why in the analyst notes. That disagreement is often the most valuable line in the file.
 
