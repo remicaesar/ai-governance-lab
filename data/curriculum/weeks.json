@@ -2,7 +2,7 @@
   "program": {
     "id": "intensive-8w",
     "title": "Eight-week introductory intensive",
-    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 has its first two lessons (architecture and scope; roles and value chains), written from verified provisions only. Weeks 2–8 are otherwise coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Weeks 3–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
   },
   "weeks": [
     {
@@ -45,7 +45,7 @@
     {
       "number": 2,
       "title": "EU AI Act: Architecture, Scope, Roles, Risk Classification",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t2-law", "t5-compliance"],
       "objectives": [
         "Navigate the Act's chapters and annexes, including the 2026 amendments.",
@@ -62,11 +62,11 @@
         { "sourceId": "ec-guidelines-ai-system-definition", "note": "" },
         { "sourceId": "ec-ai-act-policy-page", "note": "Index of implementation documents." }
       ],
-      "exercises": ["Classify QPD Engine, the fraud model and the chat assistant using the Risk Assessment Wizard; record what facts are missing.", "Use the EU AI Act Explorer to list every article amended by Regulation (EU) 2026/1744 that affects a deployer."],
+      "exercises": ["Classify QPD Engine, the fraud model and the chat assistant using the Risk Assessment Wizard; record what facts are missing (Quillmere case, Exercise 2a, with a per-system rubric).", "Use the EU AI Act Explorer to list every article amended by Regulation (EU) 2026/1744 that affects a deployer."],
       "assignment": { "title": "Role and classification memo for the three Quillmere systems (1,500 words)", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "role-classification-2" } },
       "selfAssessment": ["I can explain why Art. 6(3) cannot rescue a profiling system.", "I can give the correct application date for any AI Act provision and cite its source."],
       "deliverable": "Saved classification for each fictional system; memo in the portfolio.",
-      "lessons": ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains"]
+      "lessons": ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains", "w2-l3-risk-classification"]
     },
     {
       "number": 3,

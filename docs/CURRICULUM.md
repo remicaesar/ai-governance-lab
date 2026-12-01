@@ -15,7 +15,7 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | Week | Title | Status |
 |---|---|---|
 | 1 | AI Systems, Technical Fundamentals, Ethics, Governance | **Full**: 3 lessons, 3 quizzes (7 questions each), 6 lesson exercises, fintech case issue-spotting assignment with rubric |
-| 2 | EU AI Act: Architecture, Scope, Roles, Risk Classification | Outline + source index, with 2 of 3 lessons written (2 quizzes, 9 questions each, 6 lesson exercises); lesson (c), risk classification, is still to come |
+| 2 | EU AI Act: Architecture, Scope, Roles, Risk Classification | **Full**: 3 lessons, 3 quizzes (9 questions each), 9 lesson exercises, two Quillmere case exercises with rubrics (2a, classification with the wizard; 2b, the role and classification memo, which is the week's assignment) |
 | 3 | Comparative AI Regulation: EU, UK, US, Türkiye | Outline + source index |
 | 4 | AI Policy, Regulatory Economics, Institutional Design | Outline + source index |
 | 5 | NIST AI RMF, ISO/IEC 42001, Risk Management | Outline + source index |
@@ -23,7 +23,7 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | 7 | End-to-End AI Compliance Simulation | Outline + source index |
 | 8 | Original Policy Research and Portfolio Project | Outline + source index |
 
-Weeks 2–8 deliberately contain no pre-written deep content beyond the lessons listed below: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
+Weeks 3–8 deliberately contain no pre-written deep content: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
 
 ## Week 1 lessons
 
@@ -31,18 +31,19 @@ Weeks 2–8 deliberately contain no pre-written deep content beyond the lessons 
 2. **How AI systems fail: error, bias, shift, hallucination, security and opacity** — base rates, thresholds, calibration; sources of bias and proxies; fairness impossibility results (Kleinberg et al. 2016; Chouldechova 2017); distribution shift; hallucination; security attacks; explainability; legal hooks in AI Act Arts. 4a (2026), 26, 86, GDPR Art. 22, CJEU C-203/22, CCD2 Art. 18(3).
 3. **From ethics principles to accountable governance and binding law** — OECD and UNESCO instruments; principle / framework / guidance / law; EU, UK and US postures from primary documents; the 2026 Digital Omnibus as recalibration (dates, AI literacy, new prohibitions); organisational governance building blocks mapped to NIST AI RMF; Art. 27 FRIA.
 
-## Week 2 lessons (so far)
+## Week 2 lessons
 
 Written from provisions recorded as VERIFIED in the library; `tests/unit/week2-lessons.test.ts` checks every provision they cite (provisions table, `[[src:…]]` body links, quiz `sourceRef`s) and every provision their readings name through `provisionBasis`, with no exemption.
 
 1. **The AI Act's architecture, scope and territorial reach** — the thirteen chapters as a map; Art. 2(1) point by point with the nexus fact for each role; the market route (Art. 2(1)(a)) and the output route (Art. 2(1)(c)) and the interpretive questions the output route leaves open; entry into force, application (Art. 113 as amended by 2026/1744 Art. 1(40)) and transition (Art. 111, with the Art. 111(2) cut-off reading labelled as interpretation). Art. 2(2)-(12) and Art. 3(9)-(11) are not yet verified: the lesson names them with that note and asks the learner to read them.
 2. **Roles and value chains: who is the provider, and when does that change?** — the operator roles in Art. 2(1); provider and deployer definitions; Art. 16; the three Art. 25(1) triggers; substantial modification through Art. 25(1)(b) and Art. 43(4); the initial provider's cooperation and hand-over duty and the written-agreement duty as replaced by 2026/1744 Art. 1(12); Art. 99(4), point (da). Art. 3(5)-(8) and (23) are not yet verified and are named only in the text with that note; Art. 25(2), 25(4) and 99(4), which are marked requires update on the AI Act record, have no row of their own and are cited only through the verified amendments (2026/1744 Art. 1(12) and 1(38)(b)).
+3. **Risk classification: prohibited practices, high-risk systems, transparency and general-purpose AI** — the regimes as separate screens that can apply to one system at once; Art. 5(1)(a)-(c), the new Art. 5(1)(ba)-(bb) (2026/1744 Art. 1(7), from 2 December 2026) and the Art. 99(3) fine tier; the product route (Art. 6(1)) and the use-case route (Art. 6(2), Annex III points 4 and 5(b), with the fraud-detection carve-out read by purpose, labelled interpretation); the Art. 6(3) derogation (the significant-risk test, the four conditions, the profiling exception), the Art. 6(4) documentation and the Art. 49(2) registration as simplified by 2026/1744 Art. 1(42); Art. 50(1)-(2) with the Art. 111(4) deadline of 2 December 2026; Chapter V as orientation (Art. 2(1)(a), Art. 111(3), Art. 113 point (b)); a screening order that the wizard follows. Not yet verified, and named only in the text with that note: Art. 5(1)(d)-(h), Art. 6(1a)-(1c) (2026/1744 Art. 1(8)), Art. 3(52) (profiling), Art. 3(63), Art. 50(3)-(7) (Art. 50(7) replaced by 2026/1744 Art. 1(20)), Arts. 51-56 (their headings are given for orientation only), Art. 80, Annex I and Annex VIII. Exercise 2 sends the learner to the Quillmere case's Exercise 2a.
 
 The lesson page shows the source record's status next to each reading and provisions row, so a lesson lists in its provisions table and reading pinpoints only provisions that are verified; a paragraph replaced by a later act is cited on the amending provision rather than on the original record. A provision that is not verified is named only in the lesson text, with a "not yet verified in the library" note, and its content is not stated. Showing each provision's own status on the lesson page is deferred to a separate change.
 
 ## Connection to the Compliance Lab
 
-The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. The assignments of Weeks 2, 5, 6 and 7 are Quillmere exercises too (role and classification memo, framework-to-law crosswalk, gap analysis and remediation plan, draft audit report); each week's `assignment.exerciseRef` links to its exercise on `/compliance/cases/fintech-credit-scoring`. The other case packs (employment screening, agentic payments assistant, public-sector benefits) add exercises for Weeks 2, 3, 4, 6 and 7; they are listed on `/compliance/cases`.
+The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. The assignments of Weeks 2, 5, 6 and 7 are Quillmere exercises too (role and classification memo, framework-to-law crosswalk, gap analysis and remediation plan, draft audit report); each week's `assignment.exerciseRef` links to its exercise on `/compliance/cases/fintech-credit-scoring`. Week 2 also has Exercise 2a (`wizard-classification-2a`), linked from lesson (c): the learner screens QPD Engine, QFS Fraud Screen and Quillmere Help Assistant in the wizard and classifies each; its rubric is a marking guide with the expected outcome and provision basis per system, partial-credit bands (4, 2-3, 0-1 points), a common-mistakes deduction list and a sources-and-labelling criterion. The rubric is shown on the case page, so the exercise asks for a draft before reading it. The other case packs (employment screening, agentic payments assistant, public-sector benefits) add exercises for Weeks 2, 3, 4, 6 and 7; they are listed on `/compliance/cases`.
 
 ## Adding content
 

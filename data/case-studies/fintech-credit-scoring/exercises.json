@@ -69,8 +69,84 @@
       ]
     },
     {
+      "id": "wizard-classification-2a",
+      "title": "Exercise 2a — Classify the three systems with the wizard",
+      "week": 2,
+      "prompt": "Classify the three Quillmere systems under the EU AI Act. For each of QPD Engine, QFS Fraud Screen and Quillmere Help Assistant: run the Risk Assessment Wizard and save the screening, recording in the analyst notes every fact you had to assume; then write a short classification note (about 250 words per system) that works through, in order, the Art. 5 screen, Art. 6(1), Art. 6(2) with the specific Annex III point, the Art. 6(3) derogation and its profiling exception, Art. 50(1) and (2), and whether the system is, or is built on, a general-purpose AI model. State the outcome, its provision basis with pinpoints, who owes the resulting duties (provider or deployer) and from when. Say where you departed from the wizard's indication and why, and list the missing facts that would change the outcome. Label interpretation as interpretation, and do not state as law any provision the library has not verified. Write your draft before you read the rubric: the rubric is the marking guide and states the expected outcomes.",
+      "guidance": [
+        "Annex III point 5(b) is framed by intended purpose. What is QPD Engine's intended purpose, and does it profile natural persons? Which definition decides the second question, and is it verified in the library?",
+        "The fraud-detection carve-out in point 5(b) is framed by purpose too. What would you need to know about QFS Fraud Screen's features, threshold and use to say it is used only to detect fraud?",
+        "For the assistant, separate the vendor's general-purpose AI model from the AI system Quillmere builds on it and offers under its own name. Which Art. 50 duties fall on whom, and from when?",
+        "Classification and timing are different questions. For each system, give the date from which its obligations apply, and say whether the system was already in service before that date.",
+        "The wizard gives a screening indication. Where did your answer differ from it, and which fact explains the difference?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-ai-act-consolidated",
+        "ec-draft-guidelines-high-risk-classification",
+        "ec-gpai-code-of-practice"
+      ],
+      "answerLabel": "Your classification of the three systems",
+      "links": [
+        {
+          "label": "Screen QPD Engine in the wizard",
+          "target": "wizard",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Screen QFS Fraud Screen in the wizard",
+          "target": "wizard",
+          "system": "fraud-screen"
+        },
+        {
+          "label": "Screen Quillmere Help Assistant in the wizard",
+          "target": "wizard",
+          "system": "help-assistant"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "qpd-engine",
+          "criterion": "QPD Engine: outcome and basis",
+          "description": "Expected outcome: an AI system that is high-risk under Art. 6(2) and Annex III point 5(b), because its intended purpose is to evaluate the creditworthiness of natural persons and establish their credit score. The Art. 6(3) derogation is unavailable: the system performs profiling of natural persons (Art. 6(3), third subparagraph; the definition in Art. 3(52) is not yet verified in the library, so say the conclusion rests on it), and independently its automatic approve and decline thresholds materially influence the outcome (Art. 6(3), first subparagraph). Quillmere is its provider (Art. 3(3): developed in-house and put into service under its own name) and deployer (Art. 3(4)); the partners' roles depend on how they use the score. Chapter III, Sections 1-3 apply from 2 December 2027 (Art. 113, third paragraph, point (c)(i), as amended by 2026/1744 Art. 1(40)); a strong answer adds that, for a system already in service, Art. 111(2) as replaced turns on 'significant changes in their designs' and that quarterly retraining raises that question (interpretation). 4 points: outcome, both reasons for excluding Art. 6(3), roles and the date, with pinpoints. 2-3 points: correct outcome with one reason or the date missing, or Art. 6(3) excluded only on 'materially influences'. 0-1 point: Art. 6(3) applied, the system treated as outside Annex III, or 2 August 2026 or 2 August 2028 given as the date.",
+          "maxScore": 4
+        },
+        {
+          "id": "fraud-screen",
+          "criterion": "QFS Fraud Screen: outcome and basis",
+          "description": "Expected outcome: on its stated purpose, not high-risk under Annex III point 5(b), which excepts 'AI systems used for the purpose of detecting financial fraud'; no other Annex III point is indicated on the file. A strong answer does not stop there. It records as an open question whether a system whose flag automatically ends the credit application, with the same decline email as a credit refusal, is used only to detect fraud (facts: what the model scores, who sets the threshold, whether the flag is used for anything else); it labels as interpretation that the carve-out turns on purpose rather than effect; it identifies the vendor as provider and Quillmere as deployer (Art. 3(3)-(4)), and notes that Quillmere would become the provider of a high-risk system under Art. 25(1)(c) if it modified the intended purpose so that the system evaluated creditworthiness. 4 points: carve-out applied with its wording, the open question and the facts that decide it, roles and Art. 25(1)(c). 2-3 points: carve-out applied without the open question, or roles missing. 0-1 point: classified high-risk under point 5(b) without addressing the carve-out, or treated as exempt from the whole Regulation.",
+          "maxScore": 4
+        },
+        {
+          "id": "help-assistant",
+          "criterion": "Quillmere Help Assistant: outcome and basis",
+          "description": "Expected outcome: an AI system built on a third-party general-purpose AI model. Quillmere is the provider of the AI system (Art. 3(3): it builds it and offers it under its own name); the vendor is the provider of the model, whose obligations sit in Chapter V (Arts. 51-56, not yet verified in the library: name them, do not state their content). It is not high-risk under Annex III point 5(b) on the file, because it explains decisions rather than evaluating creditworthiness; whether its answers feed back into the decision is a fact to check. Art. 50(1) applies: Quillmere as provider must design the assistant so that applicants are informed they are interacting with an AI system unless that is obvious. Art. 50(2) applies to its synthetic text output (marking in a machine-readable format), subject to its exceptions. Timing: Art. 50 applies from 2 August 2026 (Art. 113); if the assistant was placed on the market before that date, Art. 50(2) must be complied with by 2 December 2026 (Art. 111(4), inserted by 2026/1744 Art. 1(39)(b)). 4 points: roles for system and model, Annex III answer with the deciding fact, both Art. 50 duties on the provider, and both dates. 2-3 points: Art. 50(1) only, or the model and the system conflated. 0-1 point: treated as 'just customer service' with no AI Act issue, or Quillmere treated as provider of the general-purpose AI model.",
+          "maxScore": 4
+        },
+        {
+          "id": "wizard",
+          "criterion": "Use of the wizard and missing facts",
+          "description": "A saved screening for each system with analyst notes naming every assumed fact; each departure from the wizard's indication explained; the outcome-determinative missing facts ranked (for example: what QFS Fraud Screen scores and how its flag is used; when the assistant was placed on the market; whether the partners use the PD unchanged; whether QPD Engine's retraining is a significant change in design).",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: treating the wizard's indication as a classification; applying Art. 6(3) to a profiling system; reading the fraud carve-out as covering anything a fraud vendor sells, or ignoring it; recording the Art. 50(1) duty against QPD Engine instead of the assistant; using 2 August 2026 or 2 August 2028 for an Annex III system's Chapter III obligations; forgetting the 2 December 2026 Art. 50(2) deadline for systems already on the market; treating Art. 5 as irrelevant without screening points (a) to (c).",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library (for example Art. 5(1)(a)-(c), Art. 6(1)-(4), Art. 49(2), Annex III point 5(b), Art. 50(1)-(2), Art. 111(3)-(4), Art. 113 as amended, 2026/1744 Art. 1(42)); names the provisions not yet verified (Art. 3(52), Art. 3(63), Art. 6(1a)-(1c), Art. 50(3)-(7), Arts. 51-56, Art. 80) as such without stating their content; labels interpretation; makes no statement that Quillmere is or is not compliant.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
       "id": "role-classification-2",
-      "title": "Exercise 2 — Role and classification memo for the three systems",
+      "title": "Exercise 2b — Role and classification memo for the three systems",
       "week": 2,
       "prompt": "Write a role and classification memo (about 1,500 words) to Quillmere's General Counsel on the three Quillmere systems in the Compliance Lab: QPD Engine, QFS Fraud Screen and Quillmere Help Assistant. First run the Risk Assessment Wizard on each system and save the screening, recording in the analyst notes every fact you had to assume. Then, for each system, set out: (1) whether it is an AI system; (2) who is its provider, deployer or other operator, including the two retail partners and the vendors; (3) the classification route: the Art. 5 screen, Art. 6(1) and 6(2) with Annex III, the Art. 6(3) derogation and its profiling carve-out, Art. 50, and the general-purpose AI model provisions; (4) from when the resulting obligations apply under Art. 113 as amended by Regulation (EU) 2026/1744. Close with the missing facts that would change a classification, ranked by how much they matter.",
       "guidance": [
