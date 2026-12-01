@@ -11,6 +11,8 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
 import { reviewRepoFindingAction } from "@/app/actions/repo-assessment";
+import { ModelSuggestionsPanel } from "@/components/compliance/ModelSuggestions";
+import { listAssistRuns, listSuggestions } from "@/lib/services/model-assist";
 
 export const metadata = { title: "Repository scan — Compliance Lab" };
 
@@ -54,6 +56,9 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   // M11.3: control findings recorded as evidence, and the systems they may be recorded for.
   const recorded = ra.evidenceFromScan(db, scan.id);
   const evidenceSystems = ra.systemsForConnection(db, scan.connectionId);
+  // M11.5: suggestions stored by `npm run assist`; read here, never requested from the page.
+  const assistRuns = listAssistRuns(db, scan.id);
+  const suggestions = listSuggestions(db, scan.id);
 
   return (
     <div>
@@ -146,6 +151,8 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
           </div>
         )}
       </Section>
+
+      {scan.status === "completed" ? <ModelSuggestionsPanel scanId={scan.id} runs={assistRuns} suggestions={suggestions} wsKey={ws.key} readOnly={ws.readOnly} linked={Boolean(linkedSystem)} /> : null}
 
       <Section title={`Findings (${findings.length})`}>
         {findings.length === 0 ? <p className="text-sm text-muted">No findings.</p> : null}

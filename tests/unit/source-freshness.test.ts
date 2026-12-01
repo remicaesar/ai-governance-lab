@@ -198,7 +198,7 @@ describe("no network from the Next.js server", () => {
   const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
   const fetcherModule = (file: string) => {
     const rel = path.relative(root, file).split(path.sep).join("/");
-    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || /(^|\/)node_modules\/unpdf\//.test(rel);
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || rel.startsWith("lib/model-assist/") || /(^|\/)node_modules\/(unpdf|@anthropic-ai)\//.test(rel);
   };
 
   /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
@@ -245,7 +245,15 @@ describe("no network from the Next.js server", () => {
     expect(fromCli).toEqual(expect.arrayContaining(["lib/repo-fetch/token.ts"]));
   });
 
-  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader or unpdf", () => {
+  it("follows imports far enough to find the Claude client, the Anthropic SDK and the API key from the assist CLIs", () => {
+    const fromCli = reachable([path.join(root, "scripts", "assist.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/model-assist/client.ts", "lib/model-assist/key.ts"]));
+    expect(fromCli.some((f) => f.includes("node_modules/@anthropic-ai/sdk/"))).toBe(true);
+    const fromKey = reachable([path.join(root, "scripts", "assist-key.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromKey).toEqual(expect.arrayContaining(["lib/model-assist/key.ts"]));
+  });
+
+  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude client, the Anthropic SDK or the API key", () => {
     const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
     expect(entries.length).toBeGreaterThan(0);
     expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);

@@ -69,7 +69,7 @@ Adopt the role the task calls for, and say which one you are in when it matters.
 
 - Never invent historical progress, quiz attempts, grades, journal entries or verification checks.
 - Never write directly to the database. Use the app, the service functions in `lib/services/*` (via a script reviewed with the learner), or the documented npm scripts.
-- Never produce an AI-generated grade for open-ended work: no model integration is enabled (`lib/services/llm.ts`). Offer rubric-based feedback in conversation, clearly labelled as your view; the learner decides whether to record it as manual feedback.
+- Never produce an AI-generated grade for open-ended work: no model grading is enabled (`lib/services/llm.ts`). Offer rubric-based feedback in conversation, clearly labelled as your view; the learner decides whether to record it as manual feedback.
 - Curriculum changes: edit Markdown/JSON in `data/curriculum/`, then run `npm test` (content-integrity tests check every cited source exists).
 - Library changes: new sources go in as UNVERIFIED (app form or `data/seed/sources.json` with an honest note). Seed changes add missing records and, when a record's `rev` is bumped, update records nobody edited locally; they never overwrite user edits (those updates wait for review under Library → Reference updates).
 - Schema changes: edit `lib/db/schema.ts`, run `npm run db:generate`, commit the migration. Never alter the database by hand.

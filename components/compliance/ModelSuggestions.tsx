@@ -1,0 +1,87 @@
+import { Section } from "@/components/layout/PageHeader";
+import { ActionForm } from "@/components/ui/ActionForm";
+import { Pill } from "@/components/ui/Badges";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { acceptModelSuggestionAction, dismissModelSuggestionAction } from "@/app/actions/model-assist";
+import * as ma from "@/lib/services/model-assist";
+
+const KIND_LABEL: Record<string, string> = { group: "Group", question: "Question", description: "Description" };
+const STATUS_TONE: Record<string, "ok" | "neutral" | "warn"> = { pending: "warn", accepted: "ok", dismissed: "neutral" };
+
+/**
+ * Model suggestions for one scan (M11.5), read-only. Every suggestion is
+ * labelled model-generated; accepting one copies its text into a user-owned
+ * field, dismissing it changes nothing. The page never calls a model: the
+ * suggestions were stored by `npm run assist`, whose command is shown here.
+ * Model text is rendered as plain text (React escapes it).
+ */
+export function ModelSuggestionsPanel({ scanId, runs, suggestions, wsKey, readOnly, linked }: { scanId: number; runs: ma.AssistRunRow[]; suggestions: ma.SuggestionRow[]; wsKey: string; readOnly: boolean; linked: boolean }) {
+  const runById = new Map(runs.map((r) => [r.id, r]));
+  return (
+    <Section title="Model suggestions (optional)">
+      <div data-testid="model-suggestions">
+        <p className="text-sm text-muted">
+          Off by default. A Claude model can group these findings, draft descriptive inventory text or suggest factual questions, but only when you run the command below in a terminal: it prints the exact request (finding metadata and redacted snippets, no whole files) and sends it only after you confirm. Suggestions never set a review status, a screening answer, a legal status or a control; nothing changes until you accept one.
+        </p>
+        <ul className="mt-2 space-y-1 text-xs">
+          {ma.ASSIST_TASKS.map((t) => (
+            <li key={t}>
+              {ma.ASSIST_TASK_LABELS[t]}: <code className="font-mono" data-testid={`assist-command-${t}`}>{ma.assistCommand(scanId, t, wsKey)}</code>
+            </li>
+          ))}
+        </ul>
+        {suggestions.length === 0 ? (
+          <p className="mt-2 text-sm text-muted" data-testid="model-suggestions-empty">No model suggestions for this scan.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {suggestions.map((sg) => {
+              const run = runById.get(sg.runId);
+              const cannotAccept = sg.kind === "description" && !linked;
+              return (
+                <div key={sg.id} className="card text-sm" data-testid={`suggestion-${sg.id}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="font-medium">
+                      S{sg.id} · {KIND_LABEL[sg.kind] ?? sg.kind}
+                      {sg.field ? ` for ${ma.DESCRIBE_FIELD_LABELS[sg.field as ma.DescribeField] ?? sg.field}` : ""}
+                      {sg.title ? ` · ${sg.title}` : ""}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      <Pill tone="warn">Model-generated — review before use</Pill>
+                      <Pill tone={STATUS_TONE[sg.status] ?? "neutral"}>{sg.status}</Pill>
+                    </div>
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap">{sg.text}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    Findings: {sg.findingIds.map((x) => `F${x}`).join(", ")}
+                    {run ? ` · run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
+                    {sg.status !== "pending" ? ` · ${sg.status} by ${sg.decidedBy}${sg.decidedAt ? ` on ${sg.decidedAt.slice(0, 10)}` : ""}${sg.appliedTo ? ` → ${sg.appliedTo}` : ""}` : ""}
+                  </p>
+                  {!readOnly && sg.status === "pending" ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {cannotAccept ? (
+                        <span className="text-xs text-muted">Confirm the scan into the inventory to accept a description.</span>
+                      ) : (
+                        <ActionForm action={acceptModelSuggestionAction}>
+                          <input type="hidden" name="ws" value={wsKey} />
+                          <input type="hidden" name="suggestionId" value={sg.id} />
+                          <SubmitButton primary={false} data-testid={`accept-suggestion-${sg.id}`}>
+                            {sg.kind === "description" ? "Accept: copy into the inventory field" : "Accept: copy into the review note"}
+                          </SubmitButton>
+                        </ActionForm>
+                      )}
+                      <ActionForm action={dismissModelSuggestionAction}>
+                        <input type="hidden" name="ws" value={wsKey} />
+                        <input type="hidden" name="suggestionId" value={sg.id} />
+                        <SubmitButton primary={false} data-testid={`dismiss-suggestion-${sg.id}`}>Dismiss</SubmitButton>
+                      </ActionForm>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}

@@ -1,5 +1,23 @@
 # Development log
 
+## 2026-12-01 — opt-in model assist for repository scans (M11.5)
+
+Branch `fm/aigl-m11-5-llm-assist` (Linear EMI-93; owner's decision EMI-83: with Claude, off by default, shows exactly what is sent, never sets legal status). Migration `0015` adds `model_assist_runs` (the exact request text and its SHA-256 per call) and `model_suggestions` (items with `origin = "model"`, status pending, accepted or dismissed). New dependency `@anthropic-ai/sdk` pinned at 1.9.0 (released 2026-11-16; the newest release was one day old). Behaviour in `docs/ARCHITECTURE.md` ("Model assist").
+
+### Decisions
+
+- **Command line, not the app server**, like the GitHub fetch: `npm run assist` (`scripts/assist.ts`) is the only code that calls Claude; `lib/model-assist/` and the SDK are kept out of the app graph by the import-graph test (mutation-checked: a probe file in `app/` importing the client made it fail). The app reads suggestions and records decisions only.
+- **The printed body is the sent body.** The request is built as the literal Messages API body (structured output with a hand-written JSON schema per task, not an SDK helper that would transform it), printed with `JSON.stringify(body, null, 2)`, stored as that text with its hash, and passed unchanged to `client.messages.create`. A test compares the printed JSON with what the stub client received.
+- **Consent per call**: `--yes-send`, or typing `send` at a terminal; a non-interactive run without the flag sends nothing. `--dry-run` prints only.
+- **Minimal payload**: finding metadata and redacted snippets only, re-redacted at send time; no review notes (they may hold client facts), no repository name, URL, path or commit. Per-task caps on findings and characters.
+- **Model** `claude-opus-5-5` by default, configurable (`--model`, `AIGL_ASSIST_MODEL`); effort `medium` (the model default) set explicitly; non-streaming, `max_tokens` 16 000. **Server-side refusal fallbacks are not enabled**: they would route the same data to a model the printed request does not name; a refusal stores nothing.
+- **Accept semantics** (no field holds legal status): groups and questions are appended to the named findings' review notes with a `[accepted from model suggestion S<n> by <actor>]` label, review status untouched; descriptions may draft only `modelType`, `toolsAndActions`, `documentation`, are accepted only once the scan is confirmed into the inventory, replace that field through `updateSystem` and set its origin to `user`. Purpose, jurisdiction, EU nexus, role, lifecycle, oversight and every legal or screening field are outside the schema.
+- **Key in the macOS keychain only** (`npm run assist:key`), reusing the `security` runner from `lib/repo-fetch/token.ts`; the SDK client gets the key explicitly so `ANTHROPIC_API_KEY` and stored profiles are never used.
+
+### Tests
+
+Test-first: `tests/unit/model-assist.test.ts` and `tests/unit/actions/model-assist-actions.test.ts` were written before the modules and failed on the missing imports; 17 tests, all with a stub client, no key and no network. The no-outbound test gained the assist CLIs and the SDK. `tests/e2e/repo-assessment.spec.ts` checks the scan page shows no suggestions and the matter's assist command. By hand: `npm run assist -- <id> --task questions --dry-run` on a temporary database (prints the body, sends nothing), the same without `--yes-send` and no terminal (refuses), `--task describe` with no confirmed finding (refuses). **No real API call was made** (no key was used); the request shape follows the SDK 1.9.0 types and the skill reference.
+
 ## 2026-12-01 — Week 2 lesson (c), risk classification, and the Quillmere classification exercise (EMI-92)
 
 Branch `fm/aigl-week2-lesson-c`. No schema change, no seed change, no change to the screening logic or the lesson page. Lesson `w2-l3-risk-classification` (prohibited practices, the two high-risk routes, the Art. 6(3) derogation with Art. 6(4) and Art. 49(2), Art. 50(1)-(2) and Art. 111(4), Chapter V as orientation, a screening order) with five diagnostic questions, three exercises and a nine-question answer-key quiz, in the shape of lessons (a) and (b). Week 2 now lists three lessons and is marked `full`. The Quillmere case pack gains Exercise 2a, `wizard-classification-2a`, and the existing memo is retitled Exercise 2b (its id, `role-classification-2`, and the week's assignment link are unchanged).

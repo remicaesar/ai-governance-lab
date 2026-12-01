@@ -68,8 +68,8 @@ export default function SettingsPage() {
           </ul>
         </Section>
         <Section title="Model integration and data leaving this machine">
-          <p className="text-sm"><Pill tone={model.enabled ? "warn" : "ok"}>{model.enabled ? "enabled" : "disabled"}</Pill> {model.enabled ? "" : model.reason}</p>
-          <p className="mt-2 text-sm text-muted">No feature in this release sends data to any external service. Links to official sources open in your browser. Claude Code (a separate program) and the legal plugins act only when you run them in a terminal session.</p>
+          <p className="text-sm" data-testid="model-status"><Pill tone={model.enabled ? "warn" : "ok"}>{model.enabled ? "enabled" : "not called from the app"}</Pill> {model.enabled ? "" : model.reason}</p>
+          <p className="mt-2 text-sm text-muted">The app server sends nothing to any external service. Data leaves this machine only through commands you run in a terminal: the source refresh and discovery run (official endpoints, nothing about you or your records), <code>npm run repo:fetch</code> (GitHub), and <code>npm run assist</code> (the Anthropic API: finding metadata and redacted snippets of one scan, printed in full before you confirm the send). Links to official sources open in your browser. Claude Code (a separate program) and the legal plugins act only when you run them in a terminal session.</p>
         </Section>
       </div>
       <Section title="Source verification policy" id="source-policy">
