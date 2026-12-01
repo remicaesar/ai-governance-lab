@@ -157,12 +157,6 @@ function gitError(e: unknown): string {
 }
 
 /**
- * Clones `target` into <cacheDir>/<owner>__<repo>, replacing the previous copy
- * only once the new clone is complete, and reports its default branch and
- * commit. Throws (leaving any previous copy untouched) on a refused URL,
- * a git failure, the timeout or the size cap.
- */
-/**
  * The real path the cached copy of `target` has once fetched:
  * <real cacheDir>/<owner>__<repo>. Creates the (empty) cache folder if needed,
  * so callers can check the path before anything is cloned.
@@ -175,6 +169,12 @@ export async function cachedCopyPath(target: GithubTarget, cacheDir: string): Pr
   return finalPath;
 }
 
+/**
+ * Clones `target` into <cacheDir>/<owner>__<repo>, replacing the previous copy
+ * only once the new clone is complete, and reports its default branch and
+ * commit. Throws (leaving any previous copy untouched) on a refused URL,
+ * a git failure, the timeout or the size cap.
+ */
 export async function fetchGithubRepository(target: GithubTarget, opts: FetchOptions): Promise<FetchResult> {
   const maxBytes = opts.maxBytes ?? DEFAULT_MAX_MB * 1024 * 1024;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
