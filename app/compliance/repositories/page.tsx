@@ -164,7 +164,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
           </p>
           <pre className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">npm run repo:fetch -- https://github.com/&lt;owner&gt;/&lt;repo&gt;{ws.kind === "matter" ? ` --matter ${ws.key}` : ""}</pre>
           <p className="text-xs text-muted">
-            A public repository needs no token. For a private one, first store a read-only GitHub token (fine-grained only, with Contents: Read-only; classic tokens are refused) in the macOS keychain with <code className="font-mono">npm run repo:token -- set</code>; the fetch refuses a token that can write, and the token is never stored in the database, a report or an export. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb). Removing a GitHub connection deletes its cached copy.
+            A public repository needs no token. For a private one, first store a read-only GitHub token (fine-grained only, with only Contents: Read-only and Metadata: Read-only; classic tokens are refused) in the macOS keychain with <code className="font-mono">npm run repo:token -- set</code>; the fetch refuses a token that can write repository contents (GitHub offers no way to verify its other permissions), and the token is never stored in the database, a report or an export. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb). Removing a GitHub connection deletes its cached copy.
           </p>
         </div>
       </Section>

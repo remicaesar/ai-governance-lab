@@ -271,7 +271,7 @@ describe("read-only check against the GitHub API (stubbed)", () => {
     expect(probe.url).toBe(`${GITHUB_API}/repos/acme-fictional/private-agent/git/refs`);
   });
 
-  it("when the user could push, a 403 to the probe shows the token itself is read-only", async () => {
+  it("when the user could push, a 403 to the probe shows the token itself cannot write contents", async () => {
     const s = githubStub({ permissions: { admin: true, maintain: true, push: true, triage: true, pull: true }, refsProbe: 403 });
     await expect(checkReadOnlyAccess(target, FINE, s.f)).resolves.toEqual({ private: true });
   });
@@ -416,7 +416,7 @@ describe("npm run repo:fetch with a private repository", () => {
     const r = capture();
     const args = ["https://github.com/acme-fictional/private-agent", ...(matter ? ["--matter", "acme-2026"] : [])];
     expect(await main(args, r.io, { env, transport: localTransport(bare), github: gh.f, tokenStore: memoryStore(FINE) }), r.text()).toBe(0);
-    expect(r.text()).toMatch(/Private repository: the stored fine-grained token is read-only/);
+    expect(r.text()).toMatch(/Private repository: the stored fine-grained token cannot write the contents of acme-fictional\/private-agent \(GitHub offers no way to check its other permissions\)/);
     expect(r.text()).not.toContain(FINE);
     expect(gh.calls.some((c) => c.auth)).toBe(true);
     // The token went only to api.github.com.
@@ -538,7 +538,7 @@ describe("npm run repo:token", () => {
     expect(await tokenMain(["set"], r.io, deps(store)), r.text()).toBe(0);
     expect(store.value).toBe(FINE);
     expect(r.text()).not.toContain(FINE);
-    expect(r.text()).toMatch(/fine-grained/);
+    expect(r.text()).toMatch(/only Contents: Read-only and Metadata: Read-only[\s\S]*no way to verify its other permissions/);
     expect(await tokenMain(["set", FINE], capture().io, deps(memoryStore(null)))).toBe(2);
   });
 

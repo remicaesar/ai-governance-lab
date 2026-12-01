@@ -11,7 +11,9 @@
  *   piped, e.g. `pbpaste | npm run repo:token -- set`), never from argv. It
  *   must be a fine-grained personal access token; a classic token is refused,
  *   since it needs the write-capable repo scope to read a private repository.
- *   Write access is checked per repository, on every private fetch.
+ *   Create it with only Contents: Read-only and Metadata: Read-only; every
+ *   private fetch refuses it if it can write that repository's contents, and
+ *   GitHub offers no way to verify its other permissions.
  * - clear: deletes it from the keychain.
  * - status: whether a token is stored and its kind. Never the token or any
  *   part of it.
@@ -89,7 +91,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       secret = await (deps.readSecret ?? readSecretFromStdin)();
       assertTokenShape(secret);
       await store.set(secret);
-      io.out(`Stored a fine-grained token in ${store.where}. Every private fetch first checks with GitHub that it cannot write to that repository.`);
+      io.out(`Stored a fine-grained token in ${store.where}. Give it only Contents: Read-only and Metadata: Read-only: every private fetch refuses it if it can write that repository's contents, but GitHub offers no way to verify its other permissions.`);
       return 0;
     }
     if (argv[0] === "clear") {
@@ -102,7 +104,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       return 0;
     }
     assertTokenShape(token);
-    io.out(`A fine-grained token is stored in ${store.where}. Write access is checked per repository on every private fetch.`);
+    io.out(`A fine-grained token is stored in ${store.where}. Every private fetch refuses it if it can write that repository's contents; its other permissions cannot be verified.`);
     return 0;
   } catch (e) {
     io.err(`repo:token ${argv[0]} failed: ${redact(redactToken(e instanceof Error ? e.message : String(e), secret))}`);

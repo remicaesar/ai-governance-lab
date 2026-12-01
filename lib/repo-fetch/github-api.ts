@@ -5,14 +5,17 @@
  *
  * - isPublicRepository: an anonymous GET of the repository. 200 and not
  *   private means public, and the token is not read at all.
- * - checkReadOnlyAccess: before a private clone, proves the fine-grained token
- *   cannot write. GitHub reports no scopes for a fine-grained token, so the
- *   repository's `permissions` are read; a token never has more access than
- *   its user, so push=false (and no admin or maintain) proves it read-only. If
- *   the user could push, the token itself is probed with a write that cannot
- *   succeed: POST /git/refs with an empty body. An authorised token gets 422
- *   (the body is invalid) and is refused; a read-only token gets 403 (or 404)
- *   and passes; any other answer is a refusal.
+ * - checkReadOnlyAccess: before a private clone, refuses a fine-grained token
+ *   that can write the repository's contents. That is all it checks: GitHub
+ *   offers no way to list a fine-grained token's other permissions (issues,
+ *   pull requests, administration, …), so those are not verified. GitHub
+ *   reports no scopes for a fine-grained token, so the repository's
+ *   `permissions` are read; a token never has more access than its user, so
+ *   push=false (and no admin or maintain) rules out contents writes. If the
+ *   user could push, the token itself is probed with a contents write that
+ *   cannot succeed: POST /git/refs with an empty body. A token allowed to write
+ *   contents gets 422 (the body is invalid) and is refused; one that cannot
+ *   gets 403 (or 404) and passes; any other answer is a refusal.
  *
  * No redirect is ever followed: a 301/302/307/308 (a renamed or transferred
  * repository) is reported as such, so the token never goes to another URL.
@@ -55,7 +58,7 @@ export async function isPublicRepository(target: GithubTarget, f: GithubFetch): 
 
 export type AccessCheck = { private: boolean };
 
-/** Throws unless the fine-grained `token` can read `target` and provably cannot write to it. */
+/** Throws unless the fine-grained `token` can read `target` and cannot write its contents. Other permissions are not checked. */
 export async function checkReadOnlyAccess(target: GithubTarget, token: string, f: GithubFetch): Promise<AccessCheck> {
   assertTokenShape(token);
   const r = await call(f, target, repoUrl(target), token);
@@ -69,10 +72,10 @@ export async function checkReadOnlyAccess(target: GithubTarget, token: string, f
     const probe = await call(f, target, `${repoUrl(target)}/git/refs`, token, { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } });
     if (probe.status === 422 || (probe.status >= 200 && probe.status < 300))
       throw new Error(
-        `The stored fine-grained token has write access to ${target.owner}/${target.repo} (GitHub accepted it for a write and only rejected the empty request). Only a read-only token is used: give it Contents: Read-only, then run npm run repo:token -- set.`,
+        `The stored fine-grained token has write access to ${target.owner}/${target.repo} (GitHub accepted it for a write and only rejected the empty request). Only a token without contents write access is used: give it only Contents: Read-only and Metadata: Read-only, then run npm run repo:token -- set.`,
       );
     if (probe.status !== 403 && probe.status !== 404)
-      throw new Error(`Refused: could not confirm that the stored token is read-only for ${target.owner}/${target.repo} (the write probe answered HTTP ${probe.status}).`);
+      throw new Error(`Refused: could not confirm that the stored token cannot write the contents of ${target.owner}/${target.repo} (the write probe answered HTTP ${probe.status}).`);
   }
   return { private: body.private === true };
 }

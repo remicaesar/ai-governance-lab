@@ -19,8 +19,8 @@
  * API anonymously whether the repository is public: a public repository is
  * cloned anonymously and no token is read. Otherwise (M11.4b) it reads the
  * read-only fine-grained token from the macOS keychain (on another system it
- * refuses), refuses it unless GitHub shows it cannot write
- * (checkReadOnlyAccess), and hands it to git as a header in the environment.
+ * refuses), refuses it unless GitHub shows it cannot write the repository's
+ * contents (checkReadOnlyAccess; its other permissions cannot be verified), and hands it to git as a header in the environment.
  * The token is never printed, stored in the database or written to the cache.
  * Exit 0: fetched and recorded; 1: fetch or record failed; 2: usage error.
  * See docs/REPO_ASSESSMENT.md, "GitHub repositories".
@@ -122,7 +122,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       if (!t) throw new Error(`${target.url} is not public (or does not exist). To fetch a private repository, store a read-only GitHub token first: npm run repo:token -- set`);
       await checkReadOnlyAccess(target, t, api);
       token = t;
-      io.out(`Private repository: the stored fine-grained token is read-only for ${target.owner}/${target.repo}; it is passed to git for this clone only.`);
+      io.out(`Private repository: the stored fine-grained token cannot write the contents of ${target.owner}/${target.repo} (GitHub offers no way to check its other permissions); it is passed to git for this clone only.`);
     }
     io.out(`Fetching ${target.url} (shallow, default branch, no hooks or submodules) into ${cacheDir} …`);
     const fetched = await fetchGithubRepository(target, { cacheDir, maxBytes: args.maxMb * 1024 * 1024, transport: deps.transport, token });
