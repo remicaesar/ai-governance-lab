@@ -17,7 +17,8 @@
  *   regex literal (`/https?:\/\//`, `/["'`]/`) is skipped as a unit, and a
  *   template literal's `${…}` is read as code. Telling a regex from a division
  *   is a guess, so after any `/` in code on a line, a later `//` or `/*` on
- *   that line is left as code (fail closed). Terraform, HCL and PHP also
+ *   that line is left as code and not read further, so nothing in it can open
+ *   a string that carries over (fail closed). Terraform, HCL and PHP also
  *   take `#`.
  * - Hash (Ruby, shell, YAML, TOML, INI, Dockerfile, requirements, R, Perl):
  *   `#` at the start of a line or after white space, outside strings.
@@ -214,7 +215,11 @@ function build(path: string, lines: string[]): CodeView {
         continue;
       }
       if (lang.js && sawSlash && (line.startsWith("//", j) || line.startsWith("/*", j))) {
-        j += 2;
+        // Left as code, but not read further: a quote, backtick or brace in an ambiguous comment must not open a
+        // string or template that carries over to later lines. A same-line `/* … */` is stepped over.
+        const end = line.startsWith("/*", j) ? line.indexOf("*/", j + 2) : -1;
+        if (end < 0) break;
+        j = end + 2;
         continue;
       }
       const lc = lang.line.find((m) => line.startsWith(m, j) && (m !== "#" || !lang.hashAfterSpace || j === 0 || /\s/.test(line[j - 1])));

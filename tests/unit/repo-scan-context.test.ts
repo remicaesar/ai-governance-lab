@@ -115,6 +115,11 @@ describe("comments and docstrings are skipped, per language and conservatively",
     expect(has(fs, "audit-log", 3)).toBe(false);
   });
 
+  it("text after an ambiguous // cannot open a string or template that carries over to later lines", () => {
+    const text = ["let q = a / b; // a ` here", "const t = `", "/* template text, not a comment", "`;", "await auditLog.record(1);", "/* real */"].join("\n");
+    expect(has(detectFile("src/a.ts", text), "audit-log", 5)).toBe(true);
+  });
+
   it("reads a template literal's ${…} as code, so a backtick inside it does not end the template early", () => {
     const text = ['const s = `a ${"`"} b // not a comment`; await auditLog.record(s);', "const t = `x ${f({ y: 1 })} z`; // audit_log here is a comment"].join("\n");
     const fs = detectFile("src/a.ts", text);
