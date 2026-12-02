@@ -19,8 +19,10 @@
  * "Reg. (EU) 2026/1744 Art. 1(5)") is part of that reference's identity: it
  * is covered only by a check for the same instrument, or by an unqualified
  * check when it names the source record's own instrument. Other instrument
- * names ("CJEU C-634/21") are skipped. Text with no recognisable reference at
- * all is compared as a whole, and only an identical check covers it.
+ * names ("CJEU C-634/21") are skipped. A gloss describing the cited provision
+ * ("Art. 1(6) (new AI Act Art. 4a)") and a judgment's "operative part 1" are
+ * not references. Text with no recognisable reference at all is compared as a
+ * whole, and only an identical check covers it.
  */
 import { lowerStatus, VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 
@@ -65,6 +67,8 @@ const NESTED_POINT = /\s+points?\s+([0-9]+[a-z]{0,2}|\(\s*[0-9a-z]{1,5}\s*\))/iy
 const NESTED_PARAGRAPH = /\s+(?:sub-?)?(?:paragraphs?|paras?\.?)\s*([0-9]+[a-z]{0,2})(?![A-Za-z0-9])/iy;
 const HEAD_RANGE = /\s*(?:-|to)\s*([0-9]+)(?![A-Za-z0-9/(])/iy;
 const CONTINUATION = /\s*(?:,|;|and|&)\s*(?=[0-9])/iy;
+/** A parenthetical that describes the cited provision rather than citing another: "(new AI Act Art. 4a)", "(i.e. Art. 4a)". */
+const GLOSS = /\(\s*(?:new|i\.e\.)\s/iy;
 
 const NUMBERED_INSTRUMENT_SRC = String.raw`(?:Regulation|Reg\.?|Directive|Dir\.?)\s*(?:\(\s*(?:EU|EC|EEC)\s*\)\s*|(?:EU|EC|EEC)\s+)?(?:No\.?\s*)?\d{2,4}\/\d{1,4}(?:\/(?:EU|EC|EEC))?(?![A-Za-z0-9/])`;
 const QUALIFIER_SRC = String.raw`(?:(?:UK\s+)?GDPR|AI\s+Act)(?![A-Za-z0-9])|${NUMBERED_INSTRUMENT_SRC}`;
@@ -104,9 +108,21 @@ function matchHead(s: string, i: number): { kind: string; end: number } | null {
   if (i > 0 && /[A-Za-z0-9§]/.test(s[i - 1])) return null;
   for (const [re, kind] of HEADS) {
     const m = at(re, s, i);
+    // A judgment's "operative part 1" is a point of its ruling, not Part 1 of an instrument.
+    if (m && kind === "Part" && /\boperative\s*$/i.test(s.slice(0, i))) return null;
     if (m) return { kind, end: i + m[0].length };
   }
   return null;
+}
+
+/** The index just past the parenthetical opening at `i` (or the end of the text when it is not closed). */
+function skipParenthetical(s: string, i: number): number {
+  let depth = 0;
+  for (let j = i; j < s.length; j++) {
+    if (s[j] === "(") depth++;
+    else if (s[j] === ")" && --depth === 0) return j + 1;
+  }
+  return s.length;
 }
 
 function matchQualifier(s: string, i: number): { text: string; end: number } | null {
@@ -219,6 +235,10 @@ export function parseProvisions(text: string): ParsedProvisions {
   const refs: string[] = [];
   let i = 0;
   while (i < s.length && refs.length < MAX_REFS) {
+    if (at(GLOSS, s, i)) {
+      i = skipParenthetical(s, i);
+      continue;
+    }
     let qualifier = "";
     const q = matchQualifier(s, i);
     if (q) {
@@ -344,4 +364,17 @@ export function deriveProvisionBasis(source: { verificationStatus: string; title
   if (weak.length) parts.push(`recorded check${weak.length === 1 ? "" : "s"}: ${weak.join(", ")}`);
   const reason = status === "VERIFIED" ? `Every cited provision (${refs.map((r) => r.ref).join(", ")}) is recorded as verified.` : `${parts.join("; ")}.`.replace(/^./, (ch) => ch.toUpperCase());
   return { status, refs, reason };
+}
+
+const LEGISLATIVE_TYPES = new Set(["binding_legislation", "implementing_delegated_measure", "consolidated_text"]);
+
+/**
+ * Whether a record is legislation whose citations are badged provision by
+ * provision: statutes, regulations, directives, delegated and implementing
+ * measures and consolidated texts. Executive orders are recorded as binding
+ * legislation but keep their record badge, as do papers, frameworks,
+ * guidance and judgments.
+ */
+export function isLegislativeSource(source: { sourceType: string; title?: string | null }): boolean {
+  return LEGISLATIVE_TYPES.has(source.sourceType) && !/^executive order\b/i.test(normaliseCitation(source.title ?? ""));
 }

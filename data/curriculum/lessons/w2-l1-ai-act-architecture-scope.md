@@ -34,6 +34,8 @@ provisions:
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 4", why: "The amending regulation entered into force on the third day after publication." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 113", why: "Entry into force and application dates as they now read." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4)", why: "New transitional rule for generative systems already on the market (Art. 50(2) by 2 December 2026)." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(2)-(12)", why: "Partial applications, exclusions and savings. Not yet verified in this library: read them yourself and record a provision check before relying on any of them.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(9)-(11)", why: "'Placing on the market', 'making available' and 'putting into service' — the acts that trigger Art. 2(1)(a). Not yet verified in this library.", unverifiedShown: true }
 socraticQuestions:
   - "Before reading on: a model developer established outside the Union never sells into the Union, but a Union bank buys the scores its system produces through an API. Is the developer within the AI Act? Write down which words of which provision you would rely on."
   - "Art. 2(1) lists seven categories of person. Why does a regulation about products list persons at all — and why does the list end with 'affected persons'?"
@@ -57,7 +59,7 @@ Week 1 treated the AI Act as a source of definitions. This week treats it as a s
 
 Getting the order wrong is the most common structural error in AI Act advice: lawyers classify a system as high-risk before checking whether their client is even an operator within scope, or quote obligations whose application date has moved.
 
-A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library. A few provisions the topic needs are **not yet verified** in the library: the lesson names them with that note, never cites them as verified, and asks you to read them rather than telling you what they say.
+A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library. A few provisions the topic needs are **not yet verified** in the library: the lesson names them with that note, never cites them as verified, and asks you to read them rather than telling you what they say. The provisions table also lists them with their own status badge.
 
 ## 1. The map: thirteen chapters and their logic
 

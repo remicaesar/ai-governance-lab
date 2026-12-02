@@ -7,7 +7,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { asVerificationStatus, lowerStatus, type VerificationStatus } from "@/lib/models/taxonomy";
-import { deriveProvisionBasis, parseProvisions, type ProvisionBasis } from "@/lib/sources/provisions";
+import { deriveProvisionBasis, isLegislativeSource, parseProvisions, type ProvisionBasis } from "@/lib/sources/provisions";
 
 export type ProvisionCheckRow = typeof s.sourceProvisions.$inferSelect;
 export type ProvisionCheckInput = { provision: string; status: VerificationStatus; note: string; verifiedBy: string | null; verifiedDate: string | null };
@@ -96,4 +96,38 @@ export function provisionCheckSummary(rows: Pick<ProvisionCheckRow, "status">[])
   const out: Record<VerificationStatus, number> = { VERIFIED: 0, UNVERIFIED: 0, REQUIRES_UPDATE: 0 };
   for (const r of rows) out[asVerificationStatus(r.status)]++;
   return out;
+}
+
+/**
+ * The status badge a lesson shows for one citation. `scope` says what the
+ * status describes: the cited provision's own recorded checks ("provision",
+ * for legislation) or the whole source record ("record").
+ */
+export type CitationBadge = { status: VerificationStatus; scope: "provision" | "record"; reason: string };
+
+/**
+ * Badges for a lesson's provisions table (`kind` "provision") or its readings
+ * ("reading"), in input order; null where the source is not in the library.
+ * A citation of legislation (isLegislativeSource) takes the basis its cited
+ * provisions can claim, which never exceeds the record's own status. Other
+ * sources keep the record's status, as does a reading of legislation whose
+ * pinpoint names no provision ("Whole regulation"). A provisions row on
+ * legislation is always badged by provision.
+ */
+export function citationBadges(db: DB, rows: { sourceId: string; pinpoint: string }[], kind: "provision" | "reading"): (CitationBadge | null)[] {
+  const ids = [...new Set(rows.map((r) => r.sourceId))];
+  const sources = new Map(ids.length ? db.select().from(s.sources).where(inArray(s.sources.id, ids)).all().map((r) => [r.id, r]) : []);
+  const legislative = [...sources.values()].filter((src) => isLegislativeSource(src)).map((src) => src.id);
+  const checks = provisionChecksBySource(db, legislative);
+  return rows.map((r) => {
+    const src = sources.get(r.sourceId);
+    if (!src) return null;
+    const record = asVerificationStatus(src.verificationStatus);
+    const namesProvision = kind === "provision" || parseProvisions(r.pinpoint).structured;
+    if (!isLegislativeSource(src) || !namesProvision) {
+      return { status: record, scope: "record", reason: "Status of the whole source record; no provision-level status is shown for this citation." };
+    }
+    const basis = deriveProvisionBasis(src, checks.get(src.id) ?? [], r.pinpoint);
+    return { status: basis.status, scope: "provision", reason: basis.reason };
+  });
 }
