@@ -99,6 +99,30 @@ describe("comments and docstrings are skipped, per language and conservatively",
     expect(has(fs, "audit-log", 3)).toBe(true);
   });
 
+  it("a JS regex literal is not a comment or a string: code after it on the line and on later lines is still read", () => {
+    const text = ["const re = /https?:\\/\\//; await auditLog.record(re);", "const tick = /`/;", 'import OpenAI from "openai";', "const q = /[\"']/; const quoted = await auditLog.write(q);"].join("\n");
+    const fs = detectFile("src/a.ts", text);
+    expect(has(fs, "audit-log", 1)).toBe(true);
+    expect(has(fs, "openai", 3)).toBe(true);
+    expect(has(fs, "audit-log", 4)).toBe(true);
+  });
+
+  it("reads a template literal's ${…} as code, so a backtick inside it does not end the template early", () => {
+    const text = ['const s = `a ${"`"} b // not a comment`; await auditLog.record(s);', "const t = `x ${f({ y: 1 })} z`; // audit_log here is a comment"].join("\n");
+    const fs = detectFile("src/a.ts", text);
+    expect(subjects(fs).filter((x) => x.startsWith("audit-log"))).toEqual(["audit-log@1"]);
+  });
+
+  it("a /* after code that does not close on its line blanks nothing, so the code below it is still read", () => {
+    const fs = detectFile("src/a.ts", "run(); /* a note\nawait auditLog.record(1);\n*/\n");
+    expect(has(fs, "audit-log", 2)).toBe(true);
+  });
+
+  it("a backtick or triple quote that never closes opens no string, so later imports are still read", () => {
+    expect(has(detectFile("src/a.ts", 'const s = `unclosed;\nimport OpenAI from "openai";\n'), "openai", 2)).toBe(true);
+    expect(has(detectFile("src/a.py", 'x = """unclosed\nimport openai\n'), "openai", 2)).toBe(true);
+  });
+
   it("an unclosed /* opens no comment, so nothing after it is lost", () => {
     const fs = detectFile("src/a.ts", 'const re = "x"; /* never closed\nawait auditLog.record(1);\n');
     expect(has(fs, "audit-log", 2)).toBe(true);

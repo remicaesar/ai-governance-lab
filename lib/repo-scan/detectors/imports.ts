@@ -3,7 +3,8 @@
  * Comments and docstrings are not read (./comments.ts). Since M1 a JS module
  * specifier counts only as a string literal of its own, right after `from`,
  * `import`, `require(` or `import(`: an import statement written inside a
- * string ('import OpenAI from "openai"') is not an import.
+ * string ('import OpenAI from "openai"') is not an import. Python lines that
+ * start inside a triple-quoted string are not read as imports.
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeView } from "./comments";
@@ -35,9 +36,8 @@ function specifiers(line: string): string[] {
 
 function js(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  const { code, inString } = codeView(file);
-  code.forEach((line, i) => {
-    if (inString[i]) return;
+  // Every line is read, even one the code view thinks is inside a template literal: a mis-read string must not hide an import (fail closed).
+  codeView(file).code.forEach((line, i) => {
     const seen = new Set<string>();
     for (const spec of specifiers(line)) {
       if (spec.startsWith(".")) continue;
