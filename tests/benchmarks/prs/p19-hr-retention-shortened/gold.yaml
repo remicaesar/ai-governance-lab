@@ -13,6 +13,6 @@ provenance:
 base: { repo: r03-hr-rag }
 changes:
   expected:
-    - { id: constant, kind: changed, category: data, subject: retention, file: hr_assistant/retention.py, line: 4, significance: medium, rule: retention-changed }
+    - { id: constant, kind: changed, category: data, subject: retention, file: hr_assistant/retention.py, line: 3, significance: medium, rule: retention-changed }
     - { id: setting, kind: changed, category: data, subject: retention, file: config/settings.yaml, line: 3, significance: medium, rule: retention-changed }
   mayReport: []

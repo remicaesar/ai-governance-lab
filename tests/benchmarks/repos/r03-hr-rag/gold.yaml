@@ -34,7 +34,7 @@ findings:
     - { id: pd-dob, category: data, subject: "personal-data:date_of_birth", file: hr_assistant/models.py, line: 12 }
     - { id: pd-address, category: data, subject: "personal-data:address", file: hr_assistant/models.py, line: 13, note: "home_address: today's field table knows address and street_address only" }
     - { id: pd-health, category: data, subject: "personal-data:special_category", file: hr_assistant/models.py, line: 14 }
-    - { id: retention-constant, category: data, subject: retention, file: hr_assistant/retention.py, line: 4 }
+    - { id: retention-constant, category: data, subject: retention, file: hr_assistant/retention.py, line: 3 }
     - { id: retention-config, category: data, subject: retention, file: config/settings.yaml, line: 3, note: "transcript_retention_days in YAML" }
   mayFind: []
   mustNotFind: []
