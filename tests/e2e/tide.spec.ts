@@ -113,3 +113,93 @@ test("TIDE: navigation, empty state, connect and scan in TIDE's workspace, dashb
   expect(study.prepare("select count(*) as n from repo_connections").get()).toEqual({ n: 0 });
   study.close();
 });
+
+/** A check-run summary as the GitHub Action sends it (lib/tide/schema.ts): one high change in pull request 21. */
+const summary = (repository: string) => ({
+  schema: "aigl-tide-intake/1",
+  repository,
+  checkRun: {
+    event: "pull_request",
+    pullRequest: { number: 21, title: "Add a fallback model", author: "owner", url: `https://github.com/${repository}/pull/21`, baseRef: "main", headRef: "fallback", state: "open" },
+    headSha: "b".repeat(40),
+    baseSha: "a".repeat(40),
+    failOn: "high",
+    exitCode: 1,
+    scannerVersion: "e2e",
+    counts: { added: 1, removed: 0, changed: 0, unchanged: 9, high: 1, medium: 0, low: 0 },
+    changes: [{ kind: "added", significance: "high", rule: "provider-new", reason: "a new model provider", category: "provider", subject: "mistral-e2e", filePath: "src/fallback.ts", lineStart: 1, lineEnd: 1, evidence: 'import { Mistral } from "@mistralai/mistralai";', detectorId: "providers", changes: [] }],
+    ranAt: "2026-12-02T12:00:00.000Z",
+    runUrl: `https://github.com/${repository}/actions/runs/77`,
+  },
+});
+
+test("TIDE 2: connect a GitHub repository, its key shown once, the Action's summary received by key and shown on the dashboard", async ({ page }) => {
+  await page.goto("/tide");
+  const connect = page.getByTestId("tide-connect");
+  await connect.getByLabel("GitHub repository (owner/repo)").fill("owner/e2e-tracked");
+  await connect.getByRole("button", { name: "Connect and issue a key" }).click();
+  const reveal = page.getByTestId("tide-key-reveal");
+  await expect(reveal).toContainText("Tracking owner/e2e-tracked");
+  const key = await reveal.getByTestId("tide-key").inputValue();
+  expect(key).toMatch(/^tide_\d+_[A-Za-z0-9_-]{43}$/);
+  await expect(reveal.getByTestId("tide-url")).toHaveText(/^http:\/\/127\.0\.0\.1:\d+$/);
+  await expect(reveal).toContainText("GitHub cannot reach it");
+  // The workflow pins the checker this server serves; `npm run build` built it.
+  const workflow = reveal.getByTestId("tide-workflow");
+  await expect(workflow).toContainText("CHECKER_SHA256:");
+  await expect(workflow).toContainText("/api/tide/intake");
+  await expect(workflow).not.toContainText(key);
+
+  // Reloaded, the key is gone; the repository waits for its first check.
+  await page.reload();
+  await expect(page.getByTestId("tide-key")).toHaveCount(0);
+  const row = page.getByTestId("tide-repos").getByRole("row").filter({ hasText: "owner/e2e-tracked" });
+  await expect(row.getByTestId("tide-awaiting")).toBeVisible();
+
+  // The checker download and the intake answer only the key.
+  const checker = await page.request.get("/api/tide/checker", { headers: { Authorization: `Bearer ${key}` } });
+  expect(checker.status()).toBe(200);
+  expect(checker.headers()["x-checker-sha256"]).toMatch(/^[0-9a-f]{64}$/);
+  expect((await page.request.get("/api/tide/checker")).status()).toBe(401);
+
+  const body = summary("owner/e2e-tracked");
+  const post = (data: string, headers: Record<string, string>) => page.request.post("/api/tide/intake", { data, headers: { "Content-Type": "application/json", ...headers } });
+  const noKey = await post(JSON.stringify(body), {});
+  expect(noKey.status()).toBe(401);
+  expect(await noKey.json()).toEqual({ ok: false, error: expect.any(String) });
+  expect((await post(JSON.stringify(body), { Authorization: `Bearer ${key.slice(0, -3)}abc` })).status()).toBe(401);
+  expect((await post(JSON.stringify({ ...body, padding: "x".repeat(2 * 1024 * 1024) }), { Authorization: `Bearer ${key}` })).status()).toBe(413);
+  expect((await post("{not json", { Authorization: `Bearer ${key}` })).status()).toBe(400);
+
+  const ok = await post(JSON.stringify(body), { Authorization: `Bearer ${key}` });
+  expect(ok.status()).toBe(200);
+  const stored = await ok.json();
+  expect(stored).toEqual({ ok: true, checkRunId: expect.any(Number), duplicate: false });
+  expect(await (await post(JSON.stringify(body), { Authorization: `Bearer ${key}` })).json()).toEqual({ ...stored, duplicate: true });
+
+  await page.reload();
+  await expect(row).toContainText("Failed");
+  await expect(row.getByRole("link", { name: "PR #21" })).toHaveAttribute("href", "https://github.com/owner/e2e-tracked/pull/21");
+  await expect(row.getByTestId("tide-open-high")).toContainText("1");
+  await expect(page.getByTestId("tide-feed-high").locator('[data-subject="mistral-e2e"]')).toContainText("PR #21");
+
+  // Rotating shows a new key once; the old one stops working. Untracking revokes the key.
+  const tracked = page.getByTestId("tide-tracked").locator("li").filter({ hasText: "owner/e2e-tracked" });
+  await tracked.getByRole("button", { name: "Rotate key" }).click();
+  const rotated = await tracked.getByTestId("tide-key").inputValue();
+  expect(rotated).not.toBe(key);
+  expect((await post(JSON.stringify(body), { Authorization: `Bearer ${key}` })).status()).toBe(401);
+  expect((await post(JSON.stringify(body), { Authorization: `Bearer ${rotated}` })).status()).toBe(200);
+  await tracked.getByRole("checkbox").check();
+  await tracked.getByRole("button", { name: "Stop tracking" }).click();
+  await expect(page).toHaveURL(/\/tide\?untracked=owner%2Fe2e-tracked$/);
+  await expect(page.getByTestId("tide-untracked")).toContainText("Stopped tracking owner/e2e-tracked and revoked its key");
+  expect((await post(JSON.stringify(body), { Authorization: `Bearer ${rotated}` })).status()).toBe(401);
+
+  // Only TIDE's file holds it, and only the key's hash.
+  const tide = new Database(path.join(DB_DIR, "tide", "tide.sqlite"), { readonly: true });
+  const repos = tide.prepare("select full_name, key_hash from tide_repos").all() as { full_name: string; key_hash: string }[];
+  expect(repos).toEqual([{ full_name: "owner/e2e-tracked", key_hash: "" }]);
+  expect(JSON.stringify(tide.prepare("select * from audit_log").all())).not.toContain(key);
+  tide.close();
+});

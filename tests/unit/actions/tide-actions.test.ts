@@ -9,11 +9,13 @@ vi.mock("next/headers", async () => (await import("./harness")).nextHeadersMock)
 vi.mock("next/navigation", async () => (await import("./harness")).nextNavigationMock);
 
 import { switchWorkspaceAction } from "@/app/actions/matters";
+import { connectTideRepoAction, rotateTideKeyAction, untrackTideRepoAction } from "@/app/actions/tide";
 import { addRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
 import { getDb, getTideDb } from "@/lib/db";
 import { getMatterStore, resolveWorkspace, workspaceByKey } from "@/lib/db/workspace";
 import * as ra from "@/lib/services/repo-assessment";
-import { TIDE_KEY, tideDashboard } from "@/lib/services/tide";
+import { authenticateRepositoryKey, listTrackedRepositories, TIDE_KEY, tideDashboard } from "@/lib/services/tide";
+import { listAudit } from "@/lib/services/audit";
 
 const temp = withTempData();
 const ACME = path.join(process.cwd(), "tests", "fixtures", "repos", "acme-support-agent");
@@ -60,5 +62,56 @@ describe("the TIDE workspace through the existing repository forms", () => {
     expect(await submit(switchWorkspaceAction, { ws: "tide" })).toEqual({ kind: "redirect", url: "/compliance" });
     expect(await resolveWorkspace()).toMatchObject({ kind: "matter", key: "tide" });
     expect(fs.existsSync(path.join(temp.dir(), "matters", "tide", "matter.sqlite"))).toBe(true);
+  });
+});
+
+/**
+ * TIDE 2's connect flow on the dashboard: connecting returns the repository's
+ * key in the action's result, once; only its hash is stored, in TIDE's file.
+ * Rotating issues a new key and voids the old one; untracking revokes it.
+ */
+/** The key in a connect or rotate result (the action returns it once). */
+const keyOf = (o: Awaited<ReturnType<typeof submit>>) => {
+  if (o.kind !== "result" || !("key" in o.result) || typeof o.result.key !== "string") throw new Error(`No key in ${JSON.stringify(o)}`);
+  return o.result.key;
+};
+
+describe("connecting, rotating and untracking a GitHub repository", () => {
+  it("connects owner/repo in TIDE's file only and returns its key once", async () => {
+    const out = await submit(connectTideRepoAction, { fullName: "owner/connected", defaultBranch: "trunk", label: "" });
+    expect(out).toMatchObject({ kind: "result", result: { ok: true, fullName: "owner/connected", key: expect.stringMatching(/^tide_\d+_/) } });
+    const key = keyOf(out);
+    const repo = listTrackedRepositories(getTideDb()).find((r) => r.fullName === "owner/connected")!;
+    expect(repo).toMatchObject({ defaultBranch: "trunk", label: "owner/connected" });
+    expect(authenticateRepositoryKey(getTideDb(), key)?.id).toBe(repo.id);
+    expect(JSON.stringify([listTrackedRepositories(getTideDb()), listAudit(getTideDb())])).not.toContain(key);
+    expect(listTrackedRepositories(getDb())).toEqual([]);
+    expect(tideDashboard(getTideDb()).repos.find((r) => r.trackedRepoId === repo.id)).toMatchObject({ awaitingFirstCheck: true, tracked: { defaultBranch: "trunk" } });
+
+    // The same repository again, in any letter case, is refused without a key.
+    expect(await submit(connectTideRepoAction, { fullName: "OWNER/connected", defaultBranch: "", label: "" })).toEqual({ kind: "result", result: { ok: false, message: expect.stringMatching(/already tracked/) } });
+    expect(await submit(connectTideRepoAction, { fullName: "not a repo", defaultBranch: "", label: "" })).toMatchObject({ kind: "result", result: { ok: false } });
+  });
+
+  it("rotates the key: the new one works, the old one stops", async () => {
+    const first = keyOf(await submit(connectTideRepoAction, { fullName: "owner/rotated", defaultBranch: "main", label: "" }));
+    const repo = listTrackedRepositories(getTideDb()).find((r) => r.fullName === "owner/rotated")!;
+    const rotated = await submit(rotateTideKeyAction, { repoId: String(repo.id) });
+    expect(rotated).toMatchObject({ kind: "result", result: { ok: true, key: expect.stringMatching(/^tide_/) } });
+    const key = keyOf(rotated);
+    expect(key).not.toBe(first);
+    expect(authenticateRepositoryKey(getTideDb(), first)).toBeNull();
+    expect(authenticateRepositoryKey(getTideDb(), key)?.id).toBe(repo.id);
+    expect(await submit(rotateTideKeyAction, { repoId: "" })).toMatchObject({ kind: "result", result: { ok: false } });
+  });
+
+  it("untracks only with the confirmation ticked, and revokes the key", async () => {
+    const key = keyOf(await submit(connectTideRepoAction, { fullName: "owner/untracked", defaultBranch: "main", label: "" }));
+    const repo = listTrackedRepositories(getTideDb()).find((r) => r.fullName === "owner/untracked")!;
+    expect(await submit(untrackTideRepoAction, { repoId: String(repo.id) })).toMatchObject({ kind: "result", result: { ok: false, message: expect.stringMatching(/confirm/) } });
+    expect(authenticateRepositoryKey(getTideDb(), key)?.id).toBe(repo.id);
+    expect(await submit(untrackTideRepoAction, { repoId: String(repo.id), confirm: "yes" })).toEqual({ kind: "redirect", url: "/tide?untracked=owner%2Funtracked" });
+    expect(authenticateRepositoryKey(getTideDb(), key)).toBeNull();
+    expect(listTrackedRepositories(getTideDb()).some((r) => r.id === repo.id)).toBe(false);
   });
 });

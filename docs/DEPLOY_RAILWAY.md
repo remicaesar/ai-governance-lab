@@ -11,11 +11,11 @@ Hosted mode is one service, SQLite on a `/data` volume, one instance, and a pass
 | Listens on | 127.0.0.1:3000 (`npm run start`) | 0.0.0.0:`$PORT` (`sh scripts/start-hosted.sh`) |
 | Login | none | one shared demo password; session cookie `aigl_session` (HttpOnly, Secure, SameSite=Lax, 7 days, HMAC-signed) |
 | Gate | `proxy.ts` passes everything through | `proxy.ts`: pages without a session redirect to `/login`; server actions, other POSTs and `/api/*` get 401 |
-| Public paths | — | `/login`, `/api/auth/login`, `/api/auth/logout`, `/api/health` |
+| Public paths | — | `/login`, `/api/auth/login`, `/api/auth/logout`, `/api/health`, and TIDE's two endpoints for the GitHub Action, `/api/tide/intake` and `/api/tide/checker`, which answer only a tracked repository's key |
 | Data | app-data directory | `AIGL_DATA_DIR` (the volume, `/data`); TIDE's file at `/data/tide/tide.sqlite` |
-| TIDE | `/tide`, no login | `/tide` behind the same login; may hold the owner's own repositories' data (never a client's) |
+| TIDE | `/tide`, no login | `/tide` behind the same login; may hold the owner's own repositories' data (never a client's); receives pull-request checks from the repositories' GitHub Action |
 | Banner | none | "Demo — do not enter client data", with **Log out** |
-| Outbound requests from the server | none | none (`repo:fetch`, `repo:token`, `assist` and `sources:*` stay command-line tools on your Mac; the hosted server never runs them) |
+| Outbound requests from the server | none | none (`repo:fetch`, `repo:token`, `assist` and `sources:*` stay command-line tools on your Mac; the hosted server never runs them). TIDE's intake and checker download only answer requests the GitHub Action makes. |
 
 Failed logins are limited in memory: five per client address and fifty in total per fifteen minutes (a restart clears the count). The fifty-overall cap means someone hammering the login can also lock you out for up to fifteen minutes; that is the trade for bounding guesses.
 
@@ -56,15 +56,27 @@ One instance only: Railway does not allow replicas on a service with a volume, a
 
 `railway.json` uses Railway's config-as-code format. Railway's documentation marks that format as deprecated in favour of its newer infrastructure-as-code, with existing files working until 2027-01-01; if Railway ignores the file, set the same values (Dockerfile builder, start command, healthcheck path) in the service settings.
 
+## TIDE: tracking a repository's pull requests
+
+TIDE's GitHub Action (`docs/TIDE.md`, "How results reach TIDE") needs a server GitHub can reach, so tracking runs on the hosted copy:
+
+1. Log in, open **TIDE**, and under **Connect a repository** enter `owner/repo`. Copy the key it shows — it is shown once.
+2. In the repository's Settings → Secrets and variables → Actions add `TIDE_URL` (the service's https domain, for example `https://<service>.up.railway.app`; the page suggests the address you opened it at) and `TIDE_KEY` (the key).
+3. Add the workflow file the page shows as `.github/workflows/tide.yml`. Open or update a pull request: the Action comments the check on it, and its result appears on the dashboard.
+
+The Action downloads the checker from `/api/tide/checker`; the image builds it (`npm run build` runs `npm run tide:checker`, so `build/tide/aigl-tide-check.mjs` always matches the deployed code), and the workflow pins its SHA-256. **A deploy that changes the scanner, its significance rules or the intake schema changes the checker**: the Action then stops with "TIDE serves a different checker than this workflow pins" until you copy the workflow again from the dashboard (the secrets stay). Rotate a key on the dashboard if it leaks and replace the secret; **Stop tracking** revokes it at once.
+
+`/api/tide/intake` and `/api/tide/checker` are the only paths besides the login and the health check that answer without a session, and they answer only a valid repository key: limits of 60 requests per key and 300 authenticated requests overall per 10 minutes, and, counted separately so they never block a valid key, 20 failed authentications per client address and 200 overall (in memory), JSON only, a 2 MiB body cap. The intake stores only the summary: counts, changes with redacted snippets of at most 200 characters, commits and links; no source files.
+
 ## Cost
 
 The demo runs on the owner's Railway Hobby plan and **shares that plan's monthly usage credit with the other service on it (qith)**. Usage is billed by resources consumed (memory and CPU while the server runs, plus volume storage); a single Next.js server with SQLite is small, but check the project's **Usage** page after the first days and set a usage limit if you want a hard cap.
 
 ## Backups and reset
 
-- Logged in, download a JSON backup of the study database from **Settings** ("Download a full JSON backup"), and a matter's file from **Client Matters** ("Download matter file"). TIDE's file is backed up from a shell on the service with `npm run backup -- --tide` (to `/data/backups/`).
+- Logged in, download a JSON backup of the study database from **Settings** ("Download a full JSON backup"), and a matter's file from **Client Matters** ("Download matter file"). TIDE's file is backed up from a shell on the service with `npm run backup -- --tide` (to `/data/backups/`); it holds the repository keys' hashes, never the keys.
 - To reset the demo, delete the volume's contents (or the volume) in Railway and redeploy; the next start recreates the fictional data.
 
 ## Checks
 
-The hosted path is covered by `tests/unit/hosted.test.ts` (configuration refusal, password hash, session signing and expiry, rate limit, the gate for pages, server actions and API routes in both modes — TIDE's dashboard and its repository pages included — the login and logout endpoints), `tests/unit/demo-seed.test.ts`, and the e2e `tests/e2e/hosted-login.spec.ts`, which starts the production build through `scripts/start-hosted.sh` and walks login → dashboard → demo matter → TIDE → logout. The no-outbound import-graph test (`tests/unit/source-freshness.test.ts`) includes `proxy.ts`.
+The hosted path is covered by `tests/unit/hosted.test.ts` (configuration refusal, password hash, session signing and expiry, rate limit, the gate for pages, server actions and API routes in both modes — TIDE's dashboard and its repository pages included, and only TIDE's two key-authenticated endpoints public — the login and logout endpoints), `tests/unit/tide-intake-route.test.ts` (the intake and checker routes through the proxy in hosted mode), `tests/unit/demo-seed.test.ts`, and the e2e `tests/e2e/hosted-login.spec.ts`, which starts the production build through `scripts/start-hosted.sh` and walks login → dashboard → demo matter → TIDE (connect a repository; its summary received without a session, by key) → logout. The no-outbound import-graph test (`tests/unit/source-freshness.test.ts`) includes `proxy.ts`.

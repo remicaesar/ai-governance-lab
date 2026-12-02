@@ -162,7 +162,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
         {ws.kind === "tide" ? (
           <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
             <p>
-              GitHub repositories reach TIDE through a GitHub Action in each repository you track (TIDE 2), which checks every pull request and sends TIDE only the summary; TIDE never pulls code. Until then, connect a local folder above. <Link className="link" href="/tide">Back to TIDE</Link>
+              GitHub repositories reach TIDE through a GitHub Action in each repository you track, which checks every pull request and sends TIDE only the summary; TIDE never pulls code. Connect a GitHub repository on the <Link className="link" href="/tide">TIDE dashboard</Link>; here you can connect a local folder instead.
             </p>
           </div>
         ) : (

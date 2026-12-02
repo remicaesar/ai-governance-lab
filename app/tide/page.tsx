@@ -1,22 +1,29 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { SIGNIFICANCE_LABELS, SIGNIFICANCES, CHANGE_KIND_LABELS, type Significance } from "@/lib/repo-scan/diff";
 import * as ra from "@/lib/services/repo-assessment";
-import { CHECK_OUTCOME_LABELS, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
+import { CHECK_OUTCOME_LABELS, FULL_NAME_RE, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
 import { isHostedMode } from "@/lib/hosted/config";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { ChangeBars } from "@/components/visualizations/ChangeBars";
+import { ConnectRepoForm, RotateKeyForm, UntrackForm, WorkflowFile, type SetupInfo } from "@/components/tide/TideForms";
+import { readChecker } from "@/lib/tide/checker";
+import { renderWorkflow, WORKFLOW_PATH } from "@/lib/tide/workflow";
 
 export const metadata = { title: "TIDE" };
 
 /**
- * TIDE 1 (docs/TIDE.md): the PR governance dashboard. Repositories in TIDE's own
+ * TIDE (docs/TIDE.md): the PR governance dashboard. Repositories in TIDE's own
  * workspace file with their latest scan and check, open high-significance
  * changes and the recent changes by significance, built from the existing
- * repository scans and comparisons. Reads only; links lead to the existing
- * repository views in the TIDE workspace (?ws=_tide).
+ * repository scans and comparisons and from the checks the tracked
+ * repositories' GitHub Action reports (TIDE 2). Connecting a repository issues
+ * its key (shown once) and the workflow file; rotating and untracking are the
+ * only writes here. Links lead to the existing repository views in the TIDE
+ * workspace (?ws=_tide).
  */
 const SIG_TONE: Record<Significance, "bad" | "warn" | "neutral"> = { high: "bad", medium: "warn", low: "neutral" };
 const KIND_TONE = { added: "info", removed: "bad", changed: "warn" } as const;
@@ -31,25 +38,33 @@ const repoHref = (r: DashboardRepo) => (r.connectionId !== null ? href(`/complia
 function HowConnectingWorks({ hosted }: { hosted: boolean }) {
   return (
     <div className="card max-w-3xl space-y-3 text-sm" data-testid="tide-connect-help">
-      <p>
-        TIDE will track your own GitHub repositories through a GitHub Action you add to each one (<strong>TIDE 2</strong>):
-      </p>
+      <p>TIDE tracks your own GitHub repositories through a GitHub Action you add to each one:</p>
       <ol className="list-decimal space-y-1 pl-5">
         <li>
-          On every pull request the Action runs <code className="font-mono text-xs">npm run repo:check</code> against the pull request&apos;s base commit, with the same deterministic scanner and significance rules as this app.
+          On every pull request the Action runs <code className="font-mono text-xs">repo:check</code> against the pull request&apos;s merge base, with the same deterministic scanner and significance rules as this app (it downloads that checker from TIDE, pinned by its SHA-256).
         </li>
-        <li>It posts the result as a comment on the pull request.</li>
+        <li>It posts the result as a comment on the pull request, updating its own earlier comment.</li>
         <li>
-          It sends TIDE <strong>only the summary</strong> — the counts, the high, medium and low changes with redacted snippets of at most 200 characters, and the head and base commits — with that repository&apos;s own key.
+          It sends TIDE <strong>only the summary</strong> — the counts, the high, medium and low changes with redacted snippets of at most 200 characters, the head and base commits and the links — with that repository&apos;s own key. No source files.
         </li>
       </ol>
-      <p>TIDE never pulls code, and this server makes no outbound requests. Pull requests and their checks then appear here (per-PR tracking and decisions come in TIDE 3).</p>
+      <p>TIDE never pulls code, and this server makes no outbound requests. Its intake only receives. Connect a repository above to get its key and workflow; its pull requests and their checks then appear here (per-PR pages and decisions come in TIDE 3).</p>
       <p className="text-muted">
-        Until then, <Link className="link" href={href("/compliance/repositories")}>connect a folder in TIDE&apos;s own workspace</Link> and scan it: its scans and comparisons show here.
+        You can also <Link className="link" href={href("/compliance/repositories")}>connect a folder in TIDE&apos;s own workspace</Link> and scan it: its scans and comparisons show here.
         {hosted ? " On the hosted demo, only folders on the data volume can be connected." : ""} TIDE keeps its records in its own file, apart from the study workspace and every client matter.
       </p>
     </div>
   );
+}
+
+/** The TIDE_URL secret to suggest: this page's own origin as the browser reached it. GitHub can reach only a public https address. */
+async function setupInfo(): Promise<SetupInfo> {
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "127.0.0.1:3000").split(",")[0].trim();
+  const local = /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(host);
+  const proto = (h.get("x-forwarded-proto") ?? (local ? "http" : "https")).split(",")[0].trim();
+  const checker = readChecker();
+  return { tideUrl: `${proto}://${host}`, tideUrlReachable: !local && proto === "https", workflow: checker ? renderWorkflow({ checkerSha256: checker.sha256 }) : null, workflowPath: WORKFLOW_PATH };
 }
 
 function LatestScan({ r }: { r: DashboardRepo }) {
@@ -69,7 +84,14 @@ function LatestScan({ r }: { r: DashboardRepo }) {
 
 function LatestCheck({ r }: { r: DashboardRepo }) {
   const ch = r.latestCheck;
-  if (!ch) return <span className="text-xs text-muted">{r.trackedRepoId === null ? "Arrives with the GitHub Action (TIDE 2)" : "No check reported yet"}</span>;
+  if (!ch)
+    return r.awaitingFirstCheck ? (
+      <span className="text-xs text-muted" data-testid="tide-awaiting">
+        Waiting for the first check: add the workflow and the two secrets, then open or update a pull request
+      </span>
+    ) : (
+      <span className="text-xs text-muted">Only tracked repositories report checks</span>
+    );
   return (
     <div className="text-xs">
       <Pill tone={CHECK_TONE[ch.outcome] ?? "neutral"}>{CHECK_OUTCOME_LABELS[ch.outcome] ?? ch.outcome}</Pill>{" "}
@@ -119,11 +141,48 @@ function FeedEntry({ i }: { i: FeedItem }) {
   );
 }
 
-export default function TidePage() {
+function TrackedRepositories({ repos, setup }: { repos: DashboardRepo[]; setup: SetupInfo }) {
+  const tracked = repos.filter((r) => r.trackedRepoId !== null && r.tracked).sort((a, b) => a.fullName.localeCompare(b.fullName));
+  if (!tracked.length) return null;
+  return (
+    <Section title="Tracked repositories">
+      <ul className="max-w-4xl divide-y divide-rule" data-testid="tide-tracked">
+        {tracked.map((r) => (
+          <li key={r.key} className="space-y-2 py-3" data-testid={`tide-tracked-${r.trackedRepoId}`}>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+              <span className="font-mono font-medium text-ink">{r.fullName}</span>
+              {r.tracked!.defaultBranch ? <span className="text-xs text-muted">default branch {r.tracked!.defaultBranch}</span> : null}
+              <span className="text-xs text-muted">{r.tracked!.keyIssuedAt ? `key issued ${when(r.tracked!.keyIssuedAt)}` : "no key issued: rotate to issue one"}</span>
+              {r.awaitingFirstCheck ? <Pill tone="neutral">waiting for first check</Pill> : null}
+            </div>
+            <div className="flex flex-wrap items-start gap-4">
+              <RotateKeyForm repoId={r.trackedRepoId!} fullName={r.fullName} setup={setup} />
+              <UntrackForm repoId={r.trackedRepoId!} fullName={r.fullName} />
+            </div>
+            <details className="text-sm">
+              <summary className="cursor-pointer text-xs text-muted">Workflow file and secrets</summary>
+              <div className="mt-2 space-y-2">
+                <p className="text-xs text-muted">
+                  Repository secrets: <code className="font-mono">TIDE_URL</code> = <code className="font-mono">{setup.tideUrl}</code>, <code className="font-mono">TIDE_KEY</code> = this repository&apos;s key (shown once; rotate to get a new one).
+                </p>
+                <WorkflowFile setup={setup} />
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export default async function TidePage({ searchParams }: { searchParams: Promise<{ untracked?: string | string[] }> }) {
+  const untrackedRaw = (await searchParams).untracked;
+  const untracked = typeof untrackedRaw === "string" && FULL_NAME_RE.test(untrackedRaw) ? untrackedRaw : null;
   const ws = tideWorkspace();
   const d = tideDashboard(ws.db);
   const hosted = isHostedMode();
   const anyChange = SIGNIFICANCES.some((sig) => d.feed[sig].total > 0);
+  const setup = await setupInfo();
 
   return (
     <div>
@@ -146,6 +205,19 @@ export default function TidePage() {
           </Link>
         }
       />
+
+      {untracked ? (
+        <p role="status" className="mb-4 max-w-3xl text-sm text-ok" data-testid="tide-untracked">
+          Stopped tracking {untracked} and revoked its key. Its pull requests and checks are kept for the record; remove the workflow and the two secrets from the repository.
+        </p>
+      ) : null}
+
+      <Section title="Connect a repository">
+        <p className="mb-3 max-w-3xl text-sm text-muted">
+          Track one of your GitHub repositories: TIDE issues its key (shown once, stored only as a hash) and the workflow file to add. The Action then reports every pull request&apos;s check here.
+        </p>
+        <ConnectRepoForm setup={setup} />
+      </Section>
 
       {d.repos.length === 0 ? (
         <Section title="No repository connected yet">
@@ -242,7 +314,9 @@ export default function TidePage() {
             })}
           </Section>
 
-          <Section title="How connecting will work">
+          <TrackedRepositories repos={d.repos} setup={setup} />
+
+          <Section title="How tracking works">
             <HowConnectingWorks hosted={hosted} />
           </Section>
         </>

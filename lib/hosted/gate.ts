@@ -6,14 +6,20 @@
  * before hosted mode existed. Hosted mode: a request with a valid session
  * passes; without one, a page request is redirected to /login and anything
  * else (a server action, any other non-GET request, an API route) is refused
- * with 401. Only PUBLIC_PATHS answer without a session. A hosted mode that is
+ * with 401. Only PUBLIC_PATHS answer without a session (TIDE's two
+ * key-authenticated endpoints among them). A hosted mode that is
  * switched on but misconfigured refuses everything with 503 (fails closed).
  */
 import { readHostedConfig, type Env } from "./config";
 import { verifySession } from "./session";
 
-/** Exact paths that answer without a session (never a prefix match). */
-export const PUBLIC_PATHS: ReadonlySet<string> = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/health"]);
+/**
+ * Exact paths that answer without a session (never a prefix match). TIDE's
+ * intake and checker download are called by a tracked repository's GitHub
+ * Action, which has no session: each authenticates by that repository's own key
+ * instead (lib/tide/intake.ts, lib/tide/checker.ts).
+ */
+export const PUBLIC_PATHS: ReadonlySet<string> = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/health", "/api/tide/intake", "/api/tide/checker"]);
 
 export const DEFAULT_AFTER_LOGIN = "/dashboard";
 

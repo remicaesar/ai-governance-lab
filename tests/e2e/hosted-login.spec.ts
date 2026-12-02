@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, request, test } from "@playwright/test";
 import { execFileSync, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { hashPassword } from "../../lib/hosted/password";
-import { DB_DIR, resetDb, startHostedServer, stopServer } from "./server";
+import { BASE, DB_DIR, resetDb, startHostedServer, stopServer } from "./server";
 
 /**
  * Hosted demo mode (docs/DEPLOY_RAILWAY.md), end to end against a production
@@ -80,6 +80,26 @@ test("login → dashboard with the demo banner and the demo matter, then logout"
   await expect(page.getByRole("heading", { level: 1, name: "TIDE" })).toBeVisible();
   await expect(page.getByTestId("demo-banner")).toContainText("Demo — do not enter client data");
   await expect(page.getByTestId("tide-connect-help")).toContainText("only folders on the data volume");
+
+  // Connecting a repository after login; its Action, which has no session, reaches the intake by key alone.
+  await page.getByTestId("tide-connect").getByLabel("GitHub repository (owner/repo)").fill("owner/hosted-e2e");
+  await page.getByRole("button", { name: "Connect and issue a key" }).click();
+  const key = await page.getByTestId("tide-key").inputValue();
+  const action = await request.newContext({ baseURL: BASE });
+  const summary = {
+    schema: "aigl-tide-intake/1",
+    repository: "owner/hosted-e2e",
+    checkRun: { event: "pull_request", pullRequest: { number: 5, title: "Hosted", author: "owner", url: "https://github.com/owner/hosted-e2e/pull/5", baseRef: "main", headRef: "h", state: "open" }, headSha: "c".repeat(40), baseSha: "d".repeat(40), exitCode: 0, counts: { added: 0, removed: 0, changed: 0, unchanged: 3, high: 0, medium: 0, low: 0 }, ranAt: "2026-12-02T12:00:00.000Z" },
+  };
+  const anonymous = await action.post("/api/tide/intake", { data: summary, maxRedirects: 0 });
+  expect(anonymous.status()).toBe(401);
+  expect(await anonymous.json()).toEqual({ ok: false, error: expect.any(String) });
+  expect((await action.post("/api/tide/intake", { data: summary, headers: { Authorization: `Bearer ${key}` } })).status()).toBe(200);
+  // Everything else still needs the login.
+  expect((await action.get("/tide", { maxRedirects: 0 })).status()).toBe(307);
+  await action.dispose();
+  await page.reload();
+  await expect(page.getByTestId("tide-repos").getByRole("row").filter({ hasText: "owner/hosted-e2e" })).toContainText("PR #5");
 
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
