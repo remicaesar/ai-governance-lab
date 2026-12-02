@@ -18,6 +18,22 @@
  * "New" in a rule means the subject appears nowhere in the older scan;
  * "removed" means it appears nowhere in the newer one — so a dependency that
  * merely moves to another file is low, not a new provider.
+ *
+ * "Approval gate bypassed" (EMI-99) compares call sites of a gate
+ * (approval-call:<name> findings) by count: a removed call site is high when
+ * the gate is still defined in the newer scan (approval-gate:<name>) and the
+ * newer scan has fewer call sites of it than the older one. A call that leaves
+ * its file while the count holds (moved, or replaced by a call elsewhere) is
+ * medium (approval-call-moved): the count cannot tell a move from a bypass plus
+ * an unrelated new call. Within one file, leftover call sites are paired by
+ * position, so a dropped call plus a different call added in the same file is
+ * a changed pair: when its evidence changed it is also approval-call-moved
+ * (medium); a call that only shifts lines is low. Calls in test and spec files
+ * are not recorded by the scanner, so a new test calling the gate cannot hold
+ * the count. When the gate definition goes too, the definition is rated by
+ * oversight-removed and the dropped call is low. Matching is by count and
+ * position, not call flow: these ratings are a review signal about whether the
+ * action is still gated, not proof either way.
  */
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -63,12 +79,27 @@ export type DiffEntry<B extends DiffableFinding, A extends DiffableFinding = B> 
   reason: string;
 };
 
-type RuleContext = { kind: ChangeKind; f: DiffableFinding; inBefore: (subject: string) => boolean; inAfter: (subject: string) => boolean };
+type RuleContext = {
+  kind: ChangeKind;
+  f: DiffableFinding;
+  /** For changed pairs: what differs. */
+  changes: ChangeField[];
+  inBefore: (subject: string) => boolean;
+  inAfter: (subject: string) => boolean;
+  /** How many findings with this subject each scan has. */
+  countBefore: (subject: string) => number;
+  countAfter: (subject: string) => number;
+};
 export type SignificanceRule = { id: string; level: Exclude<Significance, "low">; label: string; applies: (x: RuleContext) => boolean };
 
 const isPayment = (s: string) => s === "action:payment" || s.startsWith("payments:");
 const isNew = (x: RuleContext) => x.kind === "added" && !x.inBefore(x.f.subject);
 const isGone = (x: RuleContext) => x.kind === "removed" && !x.inAfter(x.f.subject);
+const CALL = "approval-call:";
+const isGateCall = (s: string) => s.startsWith(CALL);
+const isGatedCall = (x: RuleContext) => x.f.category === "oversight" && isGateCall(x.f.subject) && x.inAfter(`approval-gate:${x.f.subject.slice(CALL.length)}`);
+const isBypass = (x: RuleContext) => x.kind === "removed" && isGatedCall(x) && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
+const isMovedCall = (x: RuleContext) => (x.kind === "removed" || (x.kind === "changed" && x.changes.includes("evidence"))) && isGatedCall(x);
 
 /** The governance-significance table. Checked in order; the first rule that applies sets the level; otherwise low. */
 export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
@@ -80,8 +111,10 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     label: "New agent, tool or external action",
     applies: (x) => isNew(x) && (x.f.subject.startsWith("tool:") || x.f.subject.startsWith("action:") || x.f.subject === "agent-loop" || x.f.category === "agent"),
   },
-  { id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", applies: (x) => isGone(x) && x.f.category === "oversight" },
+  { id: "approval-gate-bypassed", level: "high", label: "Approval gate bypassed", applies: isBypass },
+  { id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) },
   { id: "personal-data-new", level: "high", label: "New personal-data category", applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") },
+  { id: "approval-call-moved", level: "medium", label: "Approval call moved or replaced — check the old path still goes through a gate", applies: isMovedCall },
   { id: "model-changed", level: "medium", label: "Model id or version changed", applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") },
   { id: "mcp-new", level: "medium", label: "New MCP server", applies: (x) => isNew(x) && x.f.category === "mcp" },
   { id: "deploy-logging-changed", level: "medium", label: "Deployment or logging configuration changed", applies: (x) => x.kind !== "unchanged" && (x.f.category === "deployment" || x.f.category === "logging") },
@@ -134,16 +167,21 @@ function pairUp<B extends DiffableFinding, A extends DiffableFinding>(before: B[
 
 /** Compares the findings of an older scan (`before`) with a newer one (`after`). */
 export function diffFindings<B extends DiffableFinding, A extends DiffableFinding = B>(before: B[], after: A[]): DiffEntry<B, A>[] {
-  const beforeSubjects = new Set(before.map((f) => f.subject));
-  const afterSubjects = new Set(after.map((f) => f.subject));
-  const ctx = { inBefore: (s: string) => beforeSubjects.has(s), inAfter: (s: string) => afterSubjects.has(s) };
+  const tally = (fs: DiffableFinding[]) => {
+    const m = new Map<string, number>();
+    for (const f of fs) m.set(f.subject, (m.get(f.subject) ?? 0) + 1);
+    return m;
+  };
+  const nb = tally(before);
+  const na = tally(after);
+  const ctx = { inBefore: (s: string) => nb.has(s), inAfter: (s: string) => na.has(s), countBefore: (s: string) => nb.get(s) ?? 0, countAfter: (s: string) => na.get(s) ?? 0 };
   const gb = group(before);
   const ga = group(after);
   const out: DiffEntry<B, A>[] = [];
   const classify = (kind: ChangeKind, b: B | null, a: A | null, changes: ChangeField[] = []): DiffEntry<B, A> => {
     if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "" };
     const f: DiffableFinding = (a ?? b)!;
-    const rule = SIGNIFICANCE_RULES.find((r) => r.applies({ kind, f, ...ctx }));
+    const rule = SIGNIFICANCE_RULES.find((r) => r.applies({ kind, f, changes, ...ctx }));
     return rule
       ? { kind, before: b, after: a, changes, significance: rule.level, rule: rule.id, reason: rule.label }
       : { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies" };

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { SNIPPET_MAX, redact, snippet } from "@/lib/repo-scan/redact";
-import { scanRepository } from "@/lib/repo-scan/scan";
+import { detectApprovalCalls, scanRepository } from "@/lib/repo-scan/scan";
 import { resolveRoot, isSecretFile, isExcludedPath } from "@/lib/repo-scan/walk";
 import { scanResultSchema } from "@/lib/repo-scan/types";
 import { fakeSecrets, gitCommitAll } from "./repo-scan-fixtures";
@@ -75,6 +75,65 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
     for (const c of ["provider", "framework", "agent", "tool", "mcp", "vector_store", "oversight", "data", "decision", "logging", "deployment"]) expect(cats.has(c as never), c).toBe(true);
     const subjects = new Set(r.findings.map((f) => f.subject));
     for (const s of ["anthropic", "openai", "langchain", "tool:issue_refund", "tool:send_email", "approval-gate:approveRefund", "pgvector", "personal-data:email", "action:payment", "mcp-server:helpdesk", "model:claude-sonnet-4-5"]) expect(subjects.has(s), s).toBe(true);
+  });
+
+  it("records each call site of an approval gate defined in the same scan (EMI-99), not its definition or import", async () => {
+    const r = await scanRepository(ACME);
+    const calls = r.findings.filter((f) => f.subject === "approval-call:approveRefund");
+    expect(calls).toEqual([expect.objectContaining({ detectorId: "oversight.approval-call", category: "oversight", filePath: "src/agent.ts", lineStart: 38, basis: "inferred" })]);
+  });
+
+  it("does not record approval-gate calls in test or spec files (EMI-99: a test calling the gate must not mask a bypass)", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-tests-"));
+    try {
+      fs.cpSync(ACME, root, { recursive: true });
+      const call = 'import { approveRefund } from "../src/oversight/approval";\nawait approveRefund("o1", 60);\n';
+      for (const p of ["tests/approval.ts", "test/approval.ts", "src/__tests__/approval.ts", "src/approval.test.ts", "src/approval.spec.ts"]) {
+        fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });
+        fs.writeFileSync(path.join(root, p), call);
+      }
+      const r = await scanRepository(root);
+      expect(r.findings.filter((f) => f.subject === "approval-call:approveRefund").map((f) => f.filePath)).toEqual(["src/agent.ts"]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("records every approval-gate call on a line, and a definition line that calls another gate", () => {
+    const gates = ["approveRefund", "escalateTicket", "requireApproval"].map((n) => ({ detectorId: "oversight.approval", subject: `approval-gate:${n}` }));
+    const lines = ["if (!(await escalateTicket(t)) || !(await approveRefund(o, a))) continue;", "function approveRefund(x) { return requireApproval(x) }"];
+    const { calls } = detectApprovalCalls(gates, [{ path: "src/agent.ts", lines }]);
+    expect(calls.map((c) => [c.lineStart, c.subject]).sort()).toEqual([
+      [1, "approval-call:approveRefund"],
+      [1, "approval-call:escalateTicket"],
+      [2, "approval-call:requireApproval"],
+    ]);
+  });
+
+  it("records every approval-gate call site in a file, beyond the per-file detector cap", () => {
+    const gates = ["approveRefund", "requireApproval"].map((n) => ({ detectorId: "oversight.approval", subject: `approval-gate:${n}` }));
+    const lines = [...Array.from({ length: 30 }, (_, i) => `await requireApproval(step${i});`), "await approveRefund(orderId, amount);"];
+    const { calls } = detectApprovalCalls(gates, [{ path: "src/workflow.ts", lines }]);
+    expect(calls.filter((c) => c.subject === "approval-call:requireApproval")).toHaveLength(30);
+    expect(calls.filter((c) => c.subject === "approval-call:approveRefund").map((c) => c.lineStart)).toEqual([31]);
+  });
+
+  it("records in limitsHit when there are more approval-gate names than it looks for calls of", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-names-"));
+    try {
+      for (let i = 0; i < 105; i++) fs.writeFileSync(path.join(root, `gate${i}.ts`), `export function approveStep${String(i).padStart(3, "0")}() {}\n`);
+      const r = await scanRepository(root);
+      expect(r.limitsHit.some((l) => /approval-gate names/.test(l) && /\b5\b/.test(l))).toBe(true);
+      const few = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-names-few-"));
+      try {
+        fs.writeFileSync(path.join(few, "gates.ts"), "export function approveStep() {}\n");
+        expect((await scanRepository(few)).limitsHit.some((l) => /approval-gate names/.test(l))).toBe(false);
+      } finally {
+        fs.rmSync(few, { recursive: true, force: true });
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("points every finding at a real line of a real file, with that line's text as evidence", async () => {

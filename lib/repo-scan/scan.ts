@@ -11,10 +11,12 @@
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
+import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
+import { isCode } from "./detectors/util";
 import { readGitInfo } from "./git";
 import { snippet } from "./redact";
-import { DEFAULT_LIMITS, SCANNER_VERSION, rawFindingSchema, scanResultSchema, type Detector, type RawFinding, type ScanLimits, type ScanResult, type SkippedFile } from "./types";
+import { DEFAULT_LIMITS, SCANNER_VERSION, rawFindingSchema, scanResultSchema, type Detector, type DetectorHit, type RawFinding, type ScanLimits, type ScanResult, type SkippedFile } from "./types";
 import { checkPath, isExcludedPath, isSecretFile, resolveRoot, walkFs } from "./walk";
 
 export type ScanOptions = {
@@ -39,12 +41,39 @@ export function fingerprint(f: { detectorId: string; subject: string; filePath: 
 const order = (a: RawFinding, b: RawFinding) =>
   a.filePath.localeCompare(b.filePath) || a.lineStart - b.lineStart || a.detectorId.localeCompare(b.detectorId) || a.subject.localeCompare(b.subject);
 
-/** Runs the matching detectors over one text file and returns finished (redacted, validated) findings. */
 /** Detectors see at most this many characters of a line (a snippet keeps 200), which bounds the regex work on minified or hostile files. */
 export const MAX_LINE_CHARS = 4000;
 
+const splitLines = (text: string) => text.split(/\r?\n/).map((l) => (l.length > MAX_LINE_CHARS ? l.slice(0, MAX_LINE_CHARS) : l));
+
+/** Turns one detector's hits on one file into finished (redacted, validated, deduped, capped) findings, appended to `out`. */
+function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>, cap = PER_FILE_DETECTOR_CAP) {
+  let n = 0;
+  for (const h of hits) {
+    if (n >= cap) break;
+    const f: RawFinding = {
+      detectorId: d.id,
+      detectorVersion: d.version,
+      category: h.category,
+      subject: h.subject.slice(0, 200),
+      filePath: path,
+      lineStart: h.lineStart,
+      lineEnd: Math.max(h.lineStart, h.lineEnd ?? h.lineStart),
+      evidence: snippet(h.evidence),
+      confidence: h.confidence,
+      basis: h.basis,
+    };
+    const key = `${f.detectorId}|${f.subject}|${f.lineStart}`;
+    if (seen.has(key) || !rawFindingSchema.safeParse(f).success) continue;
+    seen.add(key);
+    out.push(f);
+    n++;
+  }
+}
+
+/** Runs the matching detectors over one text file and returns finished (redacted, validated) findings. */
 export function detectFile(path: string, text: string, detectors: Detector[] = DETECTORS): RawFinding[] {
-  const file = { path, text, lines: text.split(/\r?\n/).map((l) => (l.length > MAX_LINE_CHARS ? l.slice(0, MAX_LINE_CHARS) : l)) };
+  const file = { path, text, lines: splitLines(text) };
   const out: RawFinding[] = [];
   const seen = new Set<string>();
   for (const d of detectorsFor(path, detectors)) {
@@ -54,29 +83,30 @@ export function detectFile(path: string, text: string, detectors: Detector[] = D
     } catch {
       continue; // a detector failing on odd input never fails the scan
     }
-    let n = 0;
-    for (const h of hits) {
-      if (n >= PER_FILE_DETECTOR_CAP) break;
-      const f: RawFinding = {
-        detectorId: d.id,
-        detectorVersion: d.version,
-        category: h.category,
-        subject: h.subject.slice(0, 200),
-        filePath: path,
-        lineStart: h.lineStart,
-        lineEnd: Math.max(h.lineStart, h.lineEnd ?? h.lineStart),
-        evidence: snippet(h.evidence),
-        confidence: h.confidence,
-        basis: h.basis,
-      };
-      const key = `${f.detectorId}|${f.subject}|${f.lineStart}`;
-      if (seen.has(key) || !rawFindingSchema.safeParse(f).success) continue;
-      seen.add(key);
-      out.push(f);
-      n++;
-    }
+    finish(d, path, hits, out, seen);
   }
   return out.sort(order);
+}
+
+/**
+ * The whole-scan pass (EMI-99): call sites of the approval gates found in
+ * this scan, in every code file read. `files` holds each code file's lines.
+ */
+export function detectApprovalCalls(findings: { detectorId: string; subject: string }[], files: { path: string; lines: string[] }[]): { calls: RawFinding[]; gatesDropped: number } {
+  const { names, dropped } = approvalGateNames(findings);
+  const call = approvalCallPattern(names);
+  if (!call) return { calls: [], gatesDropped: dropped };
+  const out: RawFinding[] = [];
+  for (const f of files) {
+    let hits: DetectorHit[];
+    try {
+      hits = approvalCalls({ path: f.path, text: "", lines: f.lines }, call);
+    } catch {
+      continue;
+    }
+    finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set(), Infinity);
+  }
+  return { calls: out.sort(order), gatesDropped: dropped };
 }
 
 /** A crude binary sniff: a NUL byte in the first 8 KB. */
@@ -104,6 +134,8 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
     if (skipped.length < SKIPPED_LISTED) skipped.push({ path, reason });
   };
   const findings: RawFinding[] = [];
+  /** Lines of the code files read, for the whole-scan approval-call pass (bounded by the total-bytes cap). */
+  const codeFiles: { path: string; lines: string[] }[] = [];
   let filesScanned = 0;
   let mode: ScanResult["mode"] = "fs";
   let commitSha: string | null = null;
@@ -183,7 +215,9 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         continue;
       }
       filesScanned++;
-      const found = detectFile(rel, buf.toString("utf8"), detectors);
+      const text = buf.toString("utf8");
+      const found = detectFile(rel, text, detectors);
+      if (isCode(rel)) codeFiles.push({ path: rel, lines: splitLines(text) });
       for (const f of found) {
         if (findings.length >= limits.maxFindings) break;
         findings.push(f);
@@ -195,6 +229,13 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       }
     }
     if (stopped === "cancelled") findings.length = 0;
+    else if (!cancelled() && detectors.some((d) => d.id === "oversight.approval")) {
+      const { calls, gatesDropped } = detectApprovalCalls(findings, codeFiles);
+      if (gatesDropped) limitsHit.push(`approval-gate names cap (${MAX_GATE_NAMES}) reached; call sites of ${gatesDropped} gate name(s) not looked for`);
+      const room = Math.max(0, limits.maxFindings - findings.length);
+      findings.push(...calls.slice(0, room));
+      if (calls.length > room && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${calls.length - room} approval-gate call site(s) not recorded`);
+    }
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener("abort", onAbort);
