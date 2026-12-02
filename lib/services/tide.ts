@@ -215,7 +215,7 @@ export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { 
   if (!getTrackedRepository(db, repoId)) throw new Error("Unknown tracked repository.");
   const n = v.counts;
   if (v.exitCode === 2) {
-    if (v.changes.length) throw new Error("An errored run (exit code 2) carries no changes.");
+    if (n || v.changes.length) throw new Error("An errored run (exit code 2) carries no counts or changes.");
   } else {
     if (!n || !v.baseSha) throw new Error("A completed check (exit code 0 or 1) needs its base commit and its counts.");
     const failing = SIGNIFICANCES.filter((sig) => atOrAbove(sig, v.failOn)).reduce((t, sig) => t + n[sig], 0);
@@ -313,7 +313,7 @@ export type DashboardRepo = {
    * changes between the connection's two latest completed scans, except an
    * added or changed one whose newer finding a person has confirmed or
    * rejected (a removed one stays open until a later comparison). From pull
-   * requests: the high count of each open pull request's latest check run.
+   * requests: the high count of each open pull request's latest check run that did not error.
    */
   openHigh: { total: number; fromScans: number; fromPullRequests: number };
   /** Open pull requests; null for a repository only scanned in the app (not tracked through the Action). */

@@ -189,6 +189,8 @@ describe("tracked repositories, pull requests and check runs (the tables TIDE 2 
     const { run: r, changes } = tide.recordCheckRun(db, repo.id, run({ exitCode: 2, counts: null, changes: [], error: "--base is not a commit" }));
     expect(r).toMatchObject({ outcome: "error", exitCode: 2, high: 0, medium: 0, low: 0, error: "--base is not a commit" });
     expect(changes).toEqual([]);
+    expect(() => tide.recordCheckRun(db, repo.id, run({ exitCode: 2, changes: [], error: "--base is not a commit" }))).toThrow(/no counts/);
+    expect(tide.listCheckRuns(db, repo.id).map((x) => x.id)).toEqual([r.id]);
   });
 });
 

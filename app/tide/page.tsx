@@ -205,7 +205,7 @@ export default function TidePage() {
               </table>
             </div>
             <p className="mt-2 text-xs text-muted">
-              Open high: from scans, the high-significance changes between a repository&apos;s two latest completed scans, unless a person has confirmed or rejected the newer finding (a removed approval gate or kill switch stays open until a later scan); from pull requests, the high changes in each open pull request&apos;s latest check.
+              Open high: from scans, the high-significance changes between a repository&apos;s two latest completed scans, unless a person has confirmed or rejected the newer finding (a removed approval gate or kill switch stays open until a later scan); from pull requests, the high changes in each open pull request&apos;s latest check that did not error.
             </p>
           </Section>
 
