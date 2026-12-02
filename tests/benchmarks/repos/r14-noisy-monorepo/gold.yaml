@@ -1,0 +1,39 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r14-noisy-monorepo
+title: Monorepo heavy with tests, fixtures and docs, plus a raw HTTPS model call
+split: dev
+archetypes: [monorepo, noise, tests-only-usage, raw-http, field-name-traps, typescript]
+description: >-
+  Production code calls OpenAI through the SDK and, in another package, through
+  a raw fetch to api.openai.com. Anthropic is used only by a test helper.
+  Comments and a schema column name kill switch and audit_log (traps). Test,
+  fixture and docs findings are acceptable but not required: the ideal scanner
+  keeps them, labelled by context (M1).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: openai-manifest, category: provider, subject: openai, file: packages/api/package.json, line: 5 }
+    - { id: openai-import, category: provider, subject: openai, file: packages/api/src/tutor.ts, line: 1 }
+    - { id: model-id, category: provider, subject: "model:gpt-4o", file: packages/api/src/tutor.ts, line: 6 }
+    - { id: winston-manifest, category: logging, subject: "logging:winston", file: packages/api/package.json, line: 6 }
+    - { id: winston-import, category: logging, subject: "logging:winston", file: packages/api/src/tutor.ts, line: 2 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: packages/api/src/db/schema.ts, line: 5 }
+    - { id: raw-endpoint, category: provider, subject: openai, file: packages/web/src/lib/summarise.ts, line: 2, note: "proposed M2 endpoint detector: a raw fetch to api.openai.com" }
+    - { id: raw-model-id, category: provider, subject: "model:gpt-4o-mini", file: packages/web/src/lib/summarise.ts, line: 5 }
+    - { id: ci, category: deployment, subject: "ci:.github/workflows/ci.yml", file: .github/workflows/ci.yml, line: 1 }
+  mayFind:
+    - { id: test-anthropic-dev-dependency, subject: anthropic, file: packages/api/package.json, line: 10, note: "a dev dependency used by tests" }
+    - { id: test-anthropic-ci-env, subject: anthropic, file: .github/workflows/ci.yml, line: 10, note: "the key the test job receives" }
+    - { id: test-judge-import, subject: anthropic, file: tests/e2e/judge.ts, line: 2, note: "test-only usage" }
+    - { id: test-judge-model, subject: "model:claude-haiku-4-5", file: tests/e2e/judge.ts, line: 7, note: "test-only usage" }
+    - { id: test-openai-mock, subject: openai, file: packages/api/tests/tutor.test.ts, line: 2, note: "a mocked import in a unit test" }
+    - { id: fixture-model, subject: "model:gpt-4o", file: packages/api/tests/fixtures/conversation.json, line: 2, note: "fixture data" }
+    - { id: runbook-retention, subject: retention, file: docs/runbook.yaml, line: 4, note: "a documented retention policy in a runbook" }
+  mustNotFind:
+    - { id: kill-switch-todo, subject: kill-switch, file: packages/api/src/tutor.ts, line: 8, reason: "a TODO comment: there is no kill switch" }
+    - { id: audit-log-comment, subject: audit-log, file: packages/api/src/tutor.ts, line: 9, reason: "a comment saying audit logging happens elsewhere" }
+    - { id: kill-switch-column, subject: kill-switch, file: packages/api/src/db/schema.ts, line: 11, reason: "a column declaration in a feature-flag table, not a check of the flag" }

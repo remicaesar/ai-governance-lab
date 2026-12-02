@@ -1,0 +1,4 @@
+incidents:
+  tutor-misbehaves:
+    first-step: "Flip the tutor kill switch in the admin panel."
+    retention: "Chat logs are purged after 90 days; export them first."

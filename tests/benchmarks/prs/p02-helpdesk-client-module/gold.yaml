@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p02-helpdesk-client-module
+title: Moves the Anthropic client into its own module
+split: dev
+archetypes: [refactor, provider-not-new]
+description: >-
+  The SDK import moves from claude.ts to client.ts. Anthropic was already a provider, so nothing is new: provider-new must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: import-removed, kind: removed, category: provider, subject: anthropic, file: src/lib/claude.ts, line: 1, significance: low, rule: other }
+    - { id: import-added, kind: added, category: provider, subject: anthropic, file: src/lib/client.ts, line: 1, significance: low, rule: other, notRules: [provider-new] }
+  mayReport: []
+mustNotFire: [provider-new]

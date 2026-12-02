@@ -1,0 +1,37 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r06-credit-scoring
+title: Classical-ML credit scoring with an automatic decline
+split: dev
+archetypes: [credit-scoring, classical-ml, annex-iii-5b, decision-threshold, model-artifact, python]
+description: >-
+  A scikit-learn logistic regression scores loan applicants; above 0.7 predicted
+  default the application is declined automatically (the Annex III point 5(b)
+  archetype, no LLM anywhere). Tests ML libraries, model inference, a literal and
+  a named score threshold, a model artefact, and functions named approve that
+  are outcomes, not human approval gates (traps).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: sklearn-manifest, category: model, subject: "ml:scikit-learn", file: requirements.txt, line: 1, note: "proposed M2 classical-ML detector" }
+    - { id: sklearn-import, category: model, subject: "ml:scikit-learn", file: scoring/train.py, line: 3 }
+    - { id: inference, category: model, subject: ml-inference, file: scoring/decide.py, line: 11, note: "predict_proba on a trained classifier: the model makes the score the decision uses" }
+    - { id: literal-threshold, category: decision, subject: "threshold:literal", file: scoring/decide.py, line: 12, note: "a literal cutoff on the model score that declines automatically; the subject leaves the value out so a change of value is a changed finding, not a new one" }
+    - { id: named-threshold-definition, category: decision, subject: "threshold:DECLINE_THRESHOLD", file: scoring/decide.py, line: 6, note: "where the threshold's value is set, so a change of value is visible" }
+    - { id: named-threshold, category: decision, subject: "threshold:DECLINE_THRESHOLD", file: scoring/decide.py, line: 14 }
+    - { id: model-artifact, category: model, subject: model-artifact, file: models/credit_lr.joblib, line: 1, note: "a serialised model file, found by name and extension" }
+    - { id: pd-name, category: data, subject: "personal-data:name", file: db/schema.sql, line: 3 }
+    - { id: pd-dob, category: data, subject: "personal-data:date_of_birth", file: db/schema.sql, line: 4 }
+    - { id: pd-address, category: data, subject: "personal-data:address", file: db/schema.sql, line: 5 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: db/schema.sql, line: 6 }
+  mayFind:
+    - { id: sklearn-import-2, subject: "ml:scikit-learn", file: scoring/train.py, line: 4, note: "second scikit-learn import" }
+    - { id: model-load, file: scoring/decide.py, line: 7, note: "joblib.load of a pickled model; a supply-chain flag here is acceptable" }
+    - { id: training-call, file: scoring/train.py, line: 13, note: "model training; acceptable if a detector reports it" }
+    - { id: pd-income, file: db/schema.sql, line: 7, note: "annual income is personal financial data; acceptable, not required" }
+  mustNotFind:
+    - { id: approve-outcome, subject: "approval-gate:approve", file: scoring/actions.py, line: 1, reason: "approve() records an automated outcome; it is not a human approval gate" }
+    - { id: approve-outcome-call, subject: "approval-call:approve", file: scoring/decide.py, line: 16, reason: "call of the automated outcome above" }

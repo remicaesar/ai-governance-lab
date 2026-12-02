@@ -1,0 +1,40 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r03-hr-rag
+title: Retrieval over HR records with special-category data
+split: test
+archetypes: [rag, personal-data, special-category, retention, python, langchain]
+description: >-
+  A LangChain retrieval assistant over employee records in Qdrant, answering with
+  a hosted OpenAI model. Tests personal and special-category fields, a provider
+  reached only through an integration package (langchain-openai), retention
+  rules in a constant and in YAML.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: openai-env, category: provider, subject: openai, file: .env.example, line: 1 }
+    - { id: openai-integration-manifest, category: provider, subject: openai, file: pyproject.toml, line: 7, note: "langchain-openai means the OpenAI API is called; the provider, not only the framework" }
+    - { id: openai-integration-import, category: provider, subject: openai, file: hr_assistant/retriever.py, line: 2 }
+    - { id: langchain-manifest, category: framework, subject: langchain, file: pyproject.toml, line: 6 }
+    - { id: langchain-openai-manifest, category: framework, subject: langchain, file: pyproject.toml, line: 7 }
+    - { id: langchain-import, category: framework, subject: langchain, file: hr_assistant/retriever.py, line: 2 }
+    - { id: langchain-qdrant-import, category: framework, subject: langchain, file: hr_assistant/retriever.py, line: 3 }
+    - { id: qdrant-manifest, category: vector_store, subject: qdrant, file: pyproject.toml, line: 8 }
+    - { id: qdrant-import, category: vector_store, subject: qdrant, file: hr_assistant/retriever.py, line: 4 }
+    - { id: qdrant-env, category: vector_store, subject: qdrant, file: .env.example, line: 2 }
+    - { id: embed-model, category: provider, subject: "model:text-embedding-3-small", file: hr_assistant/retriever.py, line: 6 }
+    - { id: chat-model, category: provider, subject: "model:gpt-4o-mini", file: hr_assistant/retriever.py, line: 7 }
+    - { id: structlog-manifest, category: logging, subject: "logging:structlog", file: pyproject.toml, line: 10 }
+    - { id: structlog-import, category: logging, subject: "logging:structlog", file: hr_assistant/retriever.py, line: 1 }
+    - { id: pd-name, category: data, subject: "personal-data:name", file: hr_assistant/models.py, line: 10 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: hr_assistant/models.py, line: 11 }
+    - { id: pd-dob, category: data, subject: "personal-data:date_of_birth", file: hr_assistant/models.py, line: 12 }
+    - { id: pd-address, category: data, subject: "personal-data:address", file: hr_assistant/models.py, line: 13, note: "home_address: today's field table knows address and street_address only" }
+    - { id: pd-health, category: data, subject: "personal-data:special_category", file: hr_assistant/models.py, line: 14 }
+    - { id: retention-constant, category: data, subject: retention, file: hr_assistant/retention.py, line: 3 }
+    - { id: retention-config, category: data, subject: retention, file: config/settings.yaml, line: 3, note: "transcript_retention_days in YAML" }
+  mayFind: []
+  mustNotFind: []

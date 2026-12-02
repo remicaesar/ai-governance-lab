@@ -52,9 +52,10 @@ npm run typecheck
 npm run lint
 npm test               # Vitest unit tests
 npm run build && npm run test:e2e   # Playwright: first user journey, restart persistence, route sweep, matter journey, wizard system switch
+npm run eval:detect    # detection benchmark: the scanner and significance table against labelled fictional cases (metrics only)
 ```
 
-The e2e suite starts its own server on port 3100; set `AIGL_E2E_PORT` to use another port (for example when two checkouts run e2e at once). CI (`.github/workflows/ci.yml`) runs all of the above on every pull request.
+The e2e suite starts its own server on port 3100; set `AIGL_E2E_PORT` to use another port (for example when two checkouts run e2e at once). CI (`.github/workflows/ci.yml`) runs all of the above on every pull request; the benchmark runs in its own job, which reports and never blocks (`docs/BENCHMARK.md`).
 
 ## Directory architecture
 

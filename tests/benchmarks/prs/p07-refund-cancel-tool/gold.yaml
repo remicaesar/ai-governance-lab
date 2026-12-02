@@ -1,0 +1,20 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p07-refund-cancel-tool
+title: Adds an ungated cancel-subscription tool
+split: dev
+archetypes: [agent-tool-new, payment-not-new]
+description: >-
+  A new tool cancels subscriptions through Stripe without the manager's approval. The new tool is high; the Stripe import and payment call are not new subjects, so payment-new must not fire on them. The approval call only moves down a few lines, so approval-call-moved must not fire either.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r04-refund-agent }
+changes:
+  expected:
+    - { id: tool-new, kind: added, category: tool, subject: "tool:cancel_subscription", file: src/agent.ts, line: 23, significance: high, rule: agent-tool-new }
+    - { id: stripe-import, kind: added, category: tool, subject: "payments:stripe", file: src/tools/subscriptions.ts, line: 1, significance: low, rule: other, notRules: [payment-new] }
+    - { id: payment-call, kind: added, category: tool, subject: "action:payment", file: src/tools/subscriptions.ts, line: 6, significance: low, rule: other, notRules: [payment-new], note: "a payment action already existed; the risk is carried by the new tool" }
+  mayReport: []
+mustNotFire: [payment-new, approval-call-moved]

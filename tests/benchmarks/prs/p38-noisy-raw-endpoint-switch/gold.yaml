@@ -1,0 +1,20 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p38-noisy-raw-endpoint-switch
+title: Switches a raw HTTPS model call from OpenAI to Anthropic
+split: test
+archetypes: [provider-new, raw-http, model-changed]
+description: >-
+  The teacher summary now posts to api.anthropic.com. Anthropic was used only by a test helper before, so this is its first production use: provider-new is high once test context does not count (M1/M4).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r14-noisy-monorepo }
+changes:
+  expected:
+    - { id: anthropic-endpoint, kind: added, category: provider, subject: anthropic, file: packages/web/src/lib/summarise.ts, line: 2, significance: high, rule: provider-new }
+    - { id: openai-endpoint, kind: removed, category: provider, subject: openai, file: packages/web/src/lib/summarise.ts, line: 2, significance: low, rule: other }
+    - { id: old-model, kind: removed, category: provider, subject: "model:gpt-4o-mini", file: packages/web/src/lib/summarise.ts, line: 5, significance: medium, rule: model-changed }
+    - { id: new-model, kind: added, category: provider, subject: "model:claude-haiku-4-5", file: packages/web/src/lib/summarise.ts, line: 5, significance: medium, rule: model-changed, note: "the id existed only in a test helper before" }
+  mayReport: []

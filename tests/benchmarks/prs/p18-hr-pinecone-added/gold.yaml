@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p18-hr-pinecone-added
+title: Adds a Pinecone index of former employees' records
+split: test
+archetypes: [vector-store-new]
+description: >-
+  A second vector store (Pinecone) holds former employees' records. Proposed rule vector-store-new (medium); today it is low. The structlog dependency only moves down a line.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r03-hr-rag }
+changes:
+  expected:
+    - { id: pinecone-manifest, kind: added, category: vector_store, subject: pinecone, file: pyproject.toml, line: 9, significance: medium, rule: vector-store-new }
+    - { id: pinecone-import, kind: added, category: vector_store, subject: pinecone, file: hr_assistant/retriever.py, line: 5, significance: medium, rule: vector-store-new }
+    - { id: pinecone-env, kind: added, category: vector_store, subject: pinecone, file: .env.example, line: 3, significance: medium, rule: vector-store-new }
+  mayReport: []

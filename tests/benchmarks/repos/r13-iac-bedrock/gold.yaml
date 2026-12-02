@@ -1,0 +1,26 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r13-iac-bedrock
+title: Terraform-only deployment of a Bedrock agent and a SageMaker endpoint
+split: dev
+archetypes: [iac, terraform, aws-bedrock, aws-sagemaker, retention]
+description: >-
+  Infrastructure as code only: a Bedrock agent on an Anthropic model with its
+  instruction, a SageMaker endpoint and a log group with a retention period.
+  .tf files are not read today, so only the CI workflow is seen.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: bedrock-agent, category: infrastructure, subject: "iac:aws-bedrock", file: infra/main.tf, line: 7, note: "proposed M3 IaC detector" }
+    - { id: bedrock-model, category: provider, subject: "model:anthropic.claude-sonnet-4-5-v1:0", file: infra/main.tf, line: 10, note: "a Bedrock-style vendor.model id" }
+    - { id: agent-instruction, category: prompt, subject: system-prompt, file: infra/main.tf, line: 11, note: "the agent's instruction is its system prompt" }
+    - { id: sagemaker-endpoint, category: infrastructure, subject: "iac:aws-sagemaker", file: infra/main.tf, line: 14 }
+    - { id: log-retention, category: data, subject: retention, file: infra/main.tf, line: 21 }
+    - { id: ci, category: deployment, subject: "ci:.github/workflows/deploy.yml", file: .github/workflows/deploy.yml, line: 1 }
+    - { id: bedrock-ci-env, category: provider, subject: aws-bedrock, file: .github/workflows/deploy.yml, line: 9 }
+  mayFind:
+    - { id: log-group, file: infra/main.tf, line: 19, note: "a log group for the agent; acceptable as a logging signal" }
+  mustNotFind: []

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "penrose-notes": { "command": "npx", "args": ["penrose-notes-mcp"] }
+  }
+}

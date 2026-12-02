@@ -1,0 +1,6 @@
+# Questions HR staff ask about the assistant (documentation only).
+- question: Which model answers?
+  answer: The model named in hr_assistant/retriever.py. An upgrade has been discussed but not decided.
+  candidate: "gpt-5"
+- question: How long are transcripts kept?
+  answer: See config/settings.yaml.

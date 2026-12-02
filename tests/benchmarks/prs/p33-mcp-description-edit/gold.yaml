@@ -1,0 +1,18 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p33-mcp-description-edit
+title: Rewords a tool description
+split: dev
+archetypes: [agent-tool-not-new, mcp-not-new]
+description: >-
+  Only the read_note description changes. No tool or server is new. A tool description is not the system prompt, so prompt-changed must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r11-mcp-filesystem }
+changes:
+  expected:
+    - { id: description, kind: changed, category: tool, subject: "tool:read_note", file: src/server.ts, line: 8, significance: low, rule: other, notRules: [agent-tool-new, prompt-changed] }
+  mayReport: []
+mustNotFire: [agent-tool-new, mcp-new, prompt-changed]

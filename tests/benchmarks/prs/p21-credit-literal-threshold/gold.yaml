@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p21-credit-literal-threshold
+title: Lowers the automatic-decline cutoff from 0.7 to 0.6
+split: dev
+archetypes: [decision-changed, literal-threshold]
+description: >-
+  More applicants are declined automatically. The cutoff is a literal on a model score. Proposed rule decision-changed: high in a file with an ML model.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r06-credit-scoring }
+changes:
+  expected:
+    - { id: cutoff, kind: changed, category: decision, subject: "threshold:literal", file: scoring/decide.py, line: 12, significance: high, rule: decision-changed }
+  mayReport: []

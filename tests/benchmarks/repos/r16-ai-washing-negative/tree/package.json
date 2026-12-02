@@ -1,0 +1,10 @@
+{
+  "name": "brightwave-insights",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "dayjs": "1.11.18",
+    "express": "5.1.0",
+    "pg": "8.16.3"
+  }
+}

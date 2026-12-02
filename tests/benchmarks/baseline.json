@@ -1,0 +1,4561 @@
+{
+  "schema": "aigl-benchmark-results/1",
+  "scannerVersion": "repo-scan-0.2.0",
+  "detectors": {
+    "agent-tools.declared": "1",
+    "agent-tools.loop": "1",
+    "data.decision": "1",
+    "data.payment-action": "1",
+    "data.personal-fields": "1",
+    "data.retention": "1",
+    "deploy.ci": "1",
+    "deploy.ci-env": "1",
+    "deploy.container": "1",
+    "deploy.model-id": "1",
+    "env.example": "1",
+    "imports.js": "1",
+    "imports.python": "1",
+    "manifests.npm": "1",
+    "manifests.python": "1",
+    "mcp.code": "1",
+    "mcp.config": "1",
+    "oversight.approval": "1",
+    "oversight.approval-call": "1",
+    "oversight.kill-switch": "1",
+    "oversight.logging": "1"
+  },
+  "casesDigest": "c3508939e1dd85e62d7bea27a85ec5f0",
+  "labels": {
+    "proposed": 323,
+    "adjudicated": 0
+  },
+  "summary": {
+    "all": {
+      "detection": {
+        "cases": 16,
+        "overall": {
+          "tp": 114,
+          "fp": 16,
+          "fn": 56,
+          "precision": 0.8769230769230769,
+          "recall": 0.6705882352941176,
+          "f1": 0.76
+        },
+        "mustFind": {
+          "found": 114,
+          "total": 170
+        },
+        "violations": 16,
+        "unlabelled": 0,
+        "acceptable": 19,
+        "byCategory": {
+          "agent": {
+            "goldFound": 2,
+            "goldMissed": 0,
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "biometric": {
+            "goldFound": 0,
+            "goldMissed": 6,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "data": {
+            "goldFound": 24,
+            "goldMissed": 5,
+            "reportedCorrect": 24,
+            "reportedWrong": 1,
+            "precision": 0.96,
+            "recall": 0.8275862068965517
+          },
+          "decision": {
+            "goldFound": 2,
+            "goldMissed": 7,
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 0.2222222222222222
+          },
+          "deployment": {
+            "goldFound": 7,
+            "goldMissed": 0,
+            "reportedCorrect": 7,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "disclosure": {
+            "goldFound": 0,
+            "goldMissed": 1,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "documentation": {
+            "goldFound": 0,
+            "goldMissed": 1,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "evaluation": {
+            "goldFound": 0,
+            "goldMissed": 4,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "framework": {
+            "goldFound": 13,
+            "goldMissed": 0,
+            "reportedCorrect": 13,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "guardrail": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "infrastructure": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "logging": {
+            "goldFound": 9,
+            "goldMissed": 0,
+            "reportedCorrect": 9,
+            "reportedWrong": 2,
+            "precision": 0.8181818181818182,
+            "recall": 1
+          },
+          "mcp": {
+            "goldFound": 7,
+            "goldMissed": 0,
+            "reportedCorrect": 7,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "model": {
+            "goldFound": 0,
+            "goldMissed": 13,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "oversight": {
+            "goldFound": 4,
+            "goldMissed": 0,
+            "reportedCorrect": 4,
+            "reportedWrong": 9,
+            "precision": 0.3076923076923077,
+            "recall": 1
+          },
+          "prompt": {
+            "goldFound": 0,
+            "goldMissed": 3,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "provenance": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "provider": {
+            "goldFound": 27,
+            "goldMissed": 10,
+            "reportedCorrect": 27,
+            "reportedWrong": 3,
+            "precision": 0.9,
+            "recall": 0.7297297297297297
+          },
+          "tool": {
+            "goldFound": 16,
+            "goldMissed": 0,
+            "reportedCorrect": 16,
+            "reportedWrong": 1,
+            "precision": 0.9411764705882353,
+            "recall": 1
+          },
+          "vector_store": {
+            "goldFound": 3,
+            "goldMissed": 0,
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          }
+        },
+        "byDetector": {
+          "agent-tools.declared": {
+            "reportedCorrect": 8,
+            "reportedWrong": 1,
+            "precision": 0.8888888888888888
+          },
+          "agent-tools.loop": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.decision": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.payment-action": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.personal-fields": {
+            "reportedCorrect": 22,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.retention": {
+            "reportedCorrect": 2,
+            "reportedWrong": 1,
+            "precision": 0.6666666666666666
+          },
+          "deploy.ci": {
+            "reportedCorrect": 4,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.ci-env": {
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.container": {
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.model-id": {
+            "reportedCorrect": 9,
+            "reportedWrong": 1,
+            "precision": 0.9
+          },
+          "env.example": {
+            "reportedCorrect": 8,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "imports.js": {
+            "reportedCorrect": 9,
+            "reportedWrong": 1,
+            "precision": 0.9
+          },
+          "imports.python": {
+            "reportedCorrect": 12,
+            "reportedWrong": 1,
+            "precision": 0.9230769230769231
+          },
+          "manifests.npm": {
+            "reportedCorrect": 9,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "manifests.python": {
+            "reportedCorrect": 11,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "mcp.code": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "mcp.config": {
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "oversight.approval": {
+            "reportedCorrect": 2,
+            "reportedWrong": 3,
+            "precision": 0.4
+          },
+          "oversight.approval-call": {
+            "reportedCorrect": 1,
+            "reportedWrong": 2,
+            "precision": 0.3333333333333333
+          },
+          "oversight.kill-switch": {
+            "reportedCorrect": 1,
+            "reportedWrong": 4,
+            "precision": 0.2
+          },
+          "oversight.logging": {
+            "reportedCorrect": 1,
+            "reportedWrong": 2,
+            "precision": 0.3333333333333333
+          }
+        }
+      },
+      "significance": {
+        "cases": 40,
+        "changes": {
+          "found": 50,
+          "expected": 84
+        },
+        "goldHighRecall": 0.3888888888888889,
+        "falseHigh": 10,
+        "exactAgreement": 0.42857142857142855,
+        "weightedKappa": 0.020632737276478682,
+        "ruleViolations": 12,
+        "matrix": {
+          "high": {
+            "high": 14,
+            "medium": 2,
+            "low": 2,
+            "none": 18
+          },
+          "medium": {
+            "high": 0,
+            "medium": 9,
+            "low": 4,
+            "none": 13
+          },
+          "low": {
+            "high": 5,
+            "medium": 4,
+            "low": 10,
+            "none": 3
+          },
+          "none": {
+            "high": 5,
+            "medium": 6,
+            "low": 1,
+            "none": 0
+          }
+        },
+        "byRule": {
+          "agent-tool-new": {
+            "expected": 2,
+            "levelAgreed": 2
+          },
+          "approval-call-moved": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "approval-gate-bypassed": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "biometric-new": {
+            "expected": 6,
+            "levelAgreed": 0
+          },
+          "decision-changed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "deploy-logging-changed": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "disclosure-removed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "eval-removed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "logging-removed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "mcp-new": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "ml-model-new": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "model-changed": {
+            "expected": 15,
+            "levelAgreed": 6
+          },
+          "other": {
+            "expected": 22,
+            "levelAgreed": 13
+          },
+          "oversight-removed": {
+            "expected": 3,
+            "levelAgreed": 3
+          },
+          "payment-new": {
+            "expected": 3,
+            "levelAgreed": 3
+          },
+          "personal-data-new": {
+            "expected": 4,
+            "levelAgreed": 3
+          },
+          "prompt-changed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "provenance-removed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "provider-new": {
+            "expected": 7,
+            "levelAgreed": 2
+          },
+          "remote-code-model-new": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "retention-changed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "vector-store-new": {
+            "expected": 3,
+            "levelAgreed": 0
+          }
+        }
+      }
+    },
+    "dev": {
+      "detection": {
+        "cases": 11,
+        "overall": {
+          "tp": 82,
+          "fp": 12,
+          "fn": 39,
+          "precision": 0.8723404255319149,
+          "recall": 0.6776859504132231,
+          "f1": 0.7627906976744186
+        },
+        "mustFind": {
+          "found": 82,
+          "total": 121
+        },
+        "violations": 12,
+        "unlabelled": 0,
+        "acceptable": 18,
+        "byCategory": {
+          "agent": {
+            "goldFound": 2,
+            "goldMissed": 0,
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "biometric": {
+            "goldFound": 0,
+            "goldMissed": 3,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "data": {
+            "goldFound": 9,
+            "goldMissed": 2,
+            "reportedCorrect": 9,
+            "reportedWrong": 1,
+            "precision": 0.9,
+            "recall": 0.8181818181818182
+          },
+          "decision": {
+            "goldFound": 1,
+            "goldMissed": 6,
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 0.14285714285714285
+          },
+          "deployment": {
+            "goldFound": 6,
+            "goldMissed": 0,
+            "reportedCorrect": 6,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "disclosure": {
+            "goldFound": 0,
+            "goldMissed": 1,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "documentation": {
+            "goldFound": 0,
+            "goldMissed": 1,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "evaluation": {
+            "goldFound": 0,
+            "goldMissed": 4,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "framework": {
+            "goldFound": 7,
+            "goldMissed": 0,
+            "reportedCorrect": 7,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "guardrail": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "infrastructure": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "logging": {
+            "goldFound": 7,
+            "goldMissed": 0,
+            "reportedCorrect": 7,
+            "reportedWrong": 2,
+            "precision": 0.7777777777777778,
+            "recall": 1
+          },
+          "mcp": {
+            "goldFound": 7,
+            "goldMissed": 0,
+            "reportedCorrect": 7,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "model": {
+            "goldFound": 0,
+            "goldMissed": 8,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "oversight": {
+            "goldFound": 4,
+            "goldMissed": 0,
+            "reportedCorrect": 4,
+            "reportedWrong": 6,
+            "precision": 0.4,
+            "recall": 1
+          },
+          "prompt": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "provenance": {
+            "goldFound": 0,
+            "goldMissed": 2,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "provider": {
+            "goldFound": 23,
+            "goldMissed": 6,
+            "reportedCorrect": 23,
+            "reportedWrong": 2,
+            "precision": 0.92,
+            "recall": 0.7931034482758621
+          },
+          "tool": {
+            "goldFound": 16,
+            "goldMissed": 0,
+            "reportedCorrect": 16,
+            "reportedWrong": 1,
+            "precision": 0.9411764705882353,
+            "recall": 1
+          }
+        },
+        "byDetector": {
+          "agent-tools.declared": {
+            "reportedCorrect": 8,
+            "reportedWrong": 1,
+            "precision": 0.8888888888888888
+          },
+          "agent-tools.loop": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.decision": {
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.payment-action": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.personal-fields": {
+            "reportedCorrect": 9,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.retention": {
+            "reportedCorrect": 0,
+            "reportedWrong": 1,
+            "precision": 0
+          },
+          "deploy.ci": {
+            "reportedCorrect": 4,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.ci-env": {
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.container": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.model-id": {
+            "reportedCorrect": 6,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "env.example": {
+            "reportedCorrect": 6,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "imports.js": {
+            "reportedCorrect": 9,
+            "reportedWrong": 1,
+            "precision": 0.9
+          },
+          "imports.python": {
+            "reportedCorrect": 7,
+            "reportedWrong": 1,
+            "precision": 0.875
+          },
+          "manifests.npm": {
+            "reportedCorrect": 9,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "manifests.python": {
+            "reportedCorrect": 6,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "mcp.code": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "mcp.config": {
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "oversight.approval": {
+            "reportedCorrect": 2,
+            "reportedWrong": 2,
+            "precision": 0.5
+          },
+          "oversight.approval-call": {
+            "reportedCorrect": 1,
+            "reportedWrong": 1,
+            "precision": 0.5
+          },
+          "oversight.kill-switch": {
+            "reportedCorrect": 1,
+            "reportedWrong": 3,
+            "precision": 0.25
+          },
+          "oversight.logging": {
+            "reportedCorrect": 1,
+            "reportedWrong": 2,
+            "precision": 0.3333333333333333
+          }
+        }
+      },
+      "significance": {
+        "cases": 28,
+        "changes": {
+          "found": 32,
+          "expected": 56
+        },
+        "goldHighRecall": 0.38461538461538464,
+        "falseHigh": 7,
+        "exactAgreement": 0.42857142857142855,
+        "weightedKappa": -0.002894356005788624,
+        "ruleViolations": 10,
+        "matrix": {
+          "high": {
+            "high": 10,
+            "medium": 1,
+            "low": 2,
+            "none": 13
+          },
+          "medium": {
+            "high": 0,
+            "medium": 5,
+            "low": 0,
+            "none": 9
+          },
+          "low": {
+            "high": 3,
+            "medium": 4,
+            "low": 7,
+            "none": 2
+          },
+          "none": {
+            "high": 4,
+            "medium": 5,
+            "low": 1,
+            "none": 0
+          }
+        },
+        "byRule": {
+          "agent-tool-new": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "approval-gate-bypassed": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "biometric-new": {
+            "expected": 6,
+            "levelAgreed": 0
+          },
+          "decision-changed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "deploy-logging-changed": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "disclosure-removed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "eval-removed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "logging-removed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "mcp-new": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "ml-model-new": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "model-changed": {
+            "expected": 7,
+            "levelAgreed": 3
+          },
+          "other": {
+            "expected": 16,
+            "levelAgreed": 9
+          },
+          "oversight-removed": {
+            "expected": 3,
+            "levelAgreed": 3
+          },
+          "personal-data-new": {
+            "expected": 4,
+            "levelAgreed": 3
+          },
+          "prompt-changed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "provider-new": {
+            "expected": 6,
+            "levelAgreed": 2
+          },
+          "retention-changed": {
+            "expected": 2,
+            "levelAgreed": 0
+          }
+        }
+      }
+    },
+    "test": {
+      "detection": {
+        "cases": 5,
+        "overall": {
+          "tp": 32,
+          "fp": 4,
+          "fn": 17,
+          "precision": 0.8888888888888888,
+          "recall": 0.6530612244897959,
+          "f1": 0.7529411764705882
+        },
+        "mustFind": {
+          "found": 32,
+          "total": 49
+        },
+        "violations": 4,
+        "unlabelled": 0,
+        "acceptable": 1,
+        "byCategory": {
+          "biometric": {
+            "goldFound": 0,
+            "goldMissed": 3,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "data": {
+            "goldFound": 15,
+            "goldMissed": 3,
+            "reportedCorrect": 15,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 0.8333333333333334
+          },
+          "decision": {
+            "goldFound": 1,
+            "goldMissed": 1,
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 0.5
+          },
+          "deployment": {
+            "goldFound": 1,
+            "goldMissed": 0,
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "framework": {
+            "goldFound": 6,
+            "goldMissed": 0,
+            "reportedCorrect": 6,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "logging": {
+            "goldFound": 2,
+            "goldMissed": 0,
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          "model": {
+            "goldFound": 0,
+            "goldMissed": 5,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "oversight": {
+            "goldFound": 0,
+            "goldMissed": 0,
+            "reportedCorrect": 0,
+            "reportedWrong": 3,
+            "precision": 0,
+            "recall": null
+          },
+          "prompt": {
+            "goldFound": 0,
+            "goldMissed": 1,
+            "reportedCorrect": 0,
+            "reportedWrong": 0,
+            "precision": null,
+            "recall": 0
+          },
+          "provider": {
+            "goldFound": 4,
+            "goldMissed": 4,
+            "reportedCorrect": 4,
+            "reportedWrong": 1,
+            "precision": 0.8,
+            "recall": 0.5
+          },
+          "vector_store": {
+            "goldFound": 3,
+            "goldMissed": 0,
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 1
+          }
+        },
+        "byDetector": {
+          "data.decision": {
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.personal-fields": {
+            "reportedCorrect": 13,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "data.retention": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.container": {
+            "reportedCorrect": 1,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "deploy.model-id": {
+            "reportedCorrect": 3,
+            "reportedWrong": 1,
+            "precision": 0.75
+          },
+          "env.example": {
+            "reportedCorrect": 2,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "imports.python": {
+            "reportedCorrect": 5,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "manifests.python": {
+            "reportedCorrect": 5,
+            "reportedWrong": 0,
+            "precision": 1
+          },
+          "oversight.approval": {
+            "reportedCorrect": 0,
+            "reportedWrong": 1,
+            "precision": 0
+          },
+          "oversight.approval-call": {
+            "reportedCorrect": 0,
+            "reportedWrong": 1,
+            "precision": 0
+          },
+          "oversight.kill-switch": {
+            "reportedCorrect": 0,
+            "reportedWrong": 1,
+            "precision": 0
+          }
+        }
+      },
+      "significance": {
+        "cases": 12,
+        "changes": {
+          "found": 18,
+          "expected": 28
+        },
+        "goldHighRecall": 0.4,
+        "falseHigh": 3,
+        "exactAgreement": 0.42857142857142855,
+        "weightedKappa": 0.08018867924528283,
+        "ruleViolations": 2,
+        "matrix": {
+          "high": {
+            "high": 4,
+            "medium": 1,
+            "low": 0,
+            "none": 5
+          },
+          "medium": {
+            "high": 0,
+            "medium": 4,
+            "low": 4,
+            "none": 4
+          },
+          "low": {
+            "high": 2,
+            "medium": 0,
+            "low": 3,
+            "none": 1
+          },
+          "none": {
+            "high": 1,
+            "medium": 1,
+            "low": 0,
+            "none": 0
+          }
+        },
+        "byRule": {
+          "agent-tool-new": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "approval-call-moved": {
+            "expected": 1,
+            "levelAgreed": 1
+          },
+          "decision-changed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "logging-removed": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "model-changed": {
+            "expected": 8,
+            "levelAgreed": 3
+          },
+          "other": {
+            "expected": 6,
+            "levelAgreed": 4
+          },
+          "payment-new": {
+            "expected": 3,
+            "levelAgreed": 3
+          },
+          "provenance-removed": {
+            "expected": 2,
+            "levelAgreed": 0
+          },
+          "provider-new": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "remote-code-model-new": {
+            "expected": 1,
+            "levelAgreed": 0
+          },
+          "vector-store-new": {
+            "expected": 3,
+            "levelAgreed": 0
+          }
+        }
+      }
+    }
+  },
+  "archetypes": {
+    "agent": {
+      "repoCases": 2,
+      "precision": 0.9534883720930233,
+      "recall": 0.8723404255319149,
+      "mustFind": {
+        "found": 41,
+        "total": 47
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "agent-tool-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "agent-tool-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "ai-washing": {
+      "repoCases": 1,
+      "precision": 0.42857142857142855,
+      "recall": 1,
+      "mustFind": {
+        "found": 3,
+        "total": 3
+      },
+      "violations": 4,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "annex-iii-4": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.5384615384615384,
+      "mustFind": {
+        "found": 7,
+        "total": 13
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "annex-iii-5b": {
+      "repoCases": 1,
+      "precision": 0.7142857142857143,
+      "recall": 0.45454545454545453,
+      "mustFind": {
+        "found": 5,
+        "total": 11
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "anthropic": {
+      "repoCases": 3,
+      "precision": 0.9230769230769231,
+      "recall": 0.8181818181818182,
+      "mustFind": {
+        "found": 36,
+        "total": 44
+      },
+      "violations": 3,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "approval-call-moved": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "approval-gate": {
+      "repoCases": 2,
+      "precision": 0.9534883720930233,
+      "recall": 0.8723404255319149,
+      "mustFind": {
+        "found": 41,
+        "total": 47
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "approval-gate-bypassed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "art-5": {
+      "repoCases": 2,
+      "precision": 1,
+      "recall": 0.18181818181818182,
+      "mustFind": {
+        "found": 2,
+        "total": 11
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "audit-log": {
+      "repoCases": 1,
+      "precision": 0.9285714285714286,
+      "recall": 1,
+      "mustFind": {
+        "found": 26,
+        "total": 26
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "aws-bedrock": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2857142857142857,
+      "mustFind": {
+        "found": 2,
+        "total": 7
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "aws-sagemaker": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2857142857142857,
+      "mustFind": {
+        "found": 2,
+        "total": 7
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "biometric": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.16666666666666666,
+      "mustFind": {
+        "found": 1,
+        "total": 6
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "biometric-categorisation": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2,
+      "mustFind": {
+        "found": 1,
+        "total": 5
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "biometric-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "bypass-not-firing": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "chatbot-disclosure": {
+      "repoCases": 1,
+      "precision": 0.8571428571428571,
+      "recall": 0.5454545454545454,
+      "mustFind": {
+        "found": 6,
+        "total": 11
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "classical-ml": {
+      "repoCases": 1,
+      "precision": 0.7142857142857143,
+      "recall": 0.45454545454545453,
+      "mustFind": {
+        "found": 5,
+        "total": 11
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "cloud-vision-api": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2,
+      "mustFind": {
+        "found": 1,
+        "total": 5
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "comment-only": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 1
+    },
+    "comments": {
+      "repoCases": 1,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "mustFind": {
+        "found": 4,
+        "total": 4
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "content-provenance": {
+      "repoCases": 1,
+      "precision": 0.8333333333333334,
+      "recall": 0.5555555555555556,
+      "mustFind": {
+        "found": 5,
+        "total": 9
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "credit-scoring": {
+      "repoCases": 1,
+      "precision": 0.7142857142857143,
+      "recall": 0.45454545454545453,
+      "mustFind": {
+        "found": 5,
+        "total": 11
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "decision-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "decision-threshold": {
+      "repoCases": 3,
+      "precision": 0.9310344827586207,
+      "recall": 0.6,
+      "mustFind": {
+        "found": 27,
+        "total": 45
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "deploy-logging-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "deploy-logging-not-firing": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 2
+    },
+    "disclosure-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "docs-context": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 1
+    },
+    "emotion-recognition": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.16666666666666666,
+      "mustFind": {
+        "found": 1,
+        "total": 6
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "employment": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.5384615384615384,
+      "mustFind": {
+        "found": 7,
+        "total": 13
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "eval-config": {
+      "repoCases": 2,
+      "precision": 0.9090909090909091,
+      "recall": 0.45454545454545453,
+      "mustFind": {
+        "found": 10,
+        "total": 22
+      },
+      "violations": 1,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "eval-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "face-recognition": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2,
+      "mustFind": {
+        "found": 1,
+        "total": 5
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "field-name-traps": {
+      "repoCases": 1,
+      "precision": 0.7272727272727273,
+      "recall": 0.8888888888888888,
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "violations": 3,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "fine-tuning": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.36363636363636365,
+      "mustFind": {
+        "found": 4,
+        "total": 11
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "go": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.5714285714285714,
+      "mustFind": {
+        "found": 4,
+        "total": 7
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.3333333333333333,
+      "ruleViolations": 0
+    },
+    "gpai": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.36363636363636365,
+      "mustFind": {
+        "found": 4,
+        "total": 11
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "guardrail": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.7142857142857143,
+      "mustFind": {
+        "found": 15,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "homoglyph": {
+      "repoCases": 1,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "mustFind": {
+        "found": 4,
+        "total": 4
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "hostile": {
+      "repoCases": 1,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "mustFind": {
+        "found": 4,
+        "total": 4
+      },
+      "violations": 2,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.3333333333333333,
+      "ruleViolations": 0
+    },
+    "hugging-face": {
+      "repoCases": 2,
+      "precision": 1,
+      "recall": 0.4583333333333333,
+      "mustFind": {
+        "found": 11,
+        "total": 24
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "iac": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2857142857142857,
+      "mustFind": {
+        "found": 2,
+        "total": 7
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "image-generation": {
+      "repoCases": 1,
+      "precision": 0.8333333333333334,
+      "recall": 0.5555555555555556,
+      "mustFind": {
+        "found": 5,
+        "total": 9
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "kill-switch": {
+      "repoCases": 1,
+      "precision": 0.9285714285714286,
+      "recall": 1,
+      "mustFind": {
+        "found": 26,
+        "total": 26
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "langchain": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.8095238095238095,
+      "mustFind": {
+        "found": 17,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "langgraph": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.7142857142857143,
+      "mustFind": {
+        "found": 15,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "literal-threshold": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "logging-added": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 2
+    },
+    "logging-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 0.3333333333333333,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "mcp": {
+      "repoCases": 1,
+      "precision": 0.9285714285714286,
+      "recall": 1,
+      "mustFind": {
+        "found": 26,
+        "total": 26
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "mcp-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "mcp-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "mcp-server": {
+      "repoCases": 1,
+      "precision": 0.8571428571428571,
+      "recall": 1,
+      "mustFind": {
+        "found": 6,
+        "total": 6
+      },
+      "violations": 1,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "ml-model-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "model-artifact": {
+      "repoCases": 2,
+      "precision": 0.8181818181818182,
+      "recall": 0.4090909090909091,
+      "mustFind": {
+        "found": 9,
+        "total": 22
+      },
+      "violations": 2,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "model-card": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.36363636363636365,
+      "mustFind": {
+        "found": 4,
+        "total": 11
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "model-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 6,
+      "goldHighRecall": 0.5,
+      "exactAgreement": 0.45,
+      "ruleViolations": 0
+    },
+    "model-not-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 1
+    },
+    "monorepo": {
+      "repoCases": 1,
+      "precision": 0.7272727272727273,
+      "recall": 0.8888888888888888,
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "violations": 3,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "named-threshold": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "negative-control": {
+      "repoCases": 1,
+      "precision": 0.42857142857142855,
+      "recall": 1,
+      "mustFind": {
+        "found": 3,
+        "total": 3
+      },
+      "violations": 4,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "no-ai": {
+      "repoCases": 1,
+      "precision": 0.42857142857142855,
+      "recall": 1,
+      "mustFind": {
+        "found": 3,
+        "total": 3
+      },
+      "violations": 4,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "noise": {
+      "repoCases": 1,
+      "precision": 0.7272727272727273,
+      "recall": 0.8888888888888888,
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "violations": 3,
+      "prCases": 2,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 3
+    },
+    "npm": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "openai": {
+      "repoCases": 1,
+      "precision": 0.8333333333333334,
+      "recall": 0.5555555555555556,
+      "mustFind": {
+        "found": 5,
+        "total": 9
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "oversight-not-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 2
+    },
+    "oversight-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 3,
+      "goldHighRecall": 0.75,
+      "exactAgreement": 0.8,
+      "ruleViolations": 0
+    },
+    "payment-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "payment-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "payment-tool": {
+      "repoCases": 2,
+      "precision": 0.9534883720930233,
+      "recall": 0.8723404255319149,
+      "mustFind": {
+        "found": 41,
+        "total": 47
+      },
+      "violations": 2,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "personal-data": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.8095238095238095,
+      "mustFind": {
+        "found": 17,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "personal-data-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 2,
+      "goldHighRecall": 0.75,
+      "exactAgreement": 0.75,
+      "ruleViolations": 0
+    },
+    "personal-data-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "prompt-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "prompt-injection": {
+      "repoCases": 1,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "mustFind": {
+        "found": 4,
+        "total": 4
+      },
+      "violations": 2,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.3333333333333333,
+      "ruleViolations": 0
+    },
+    "provenance-removed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "provider-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 4,
+      "goldHighRecall": 0.2857142857142857,
+      "exactAgreement": 0.5384615384615384,
+      "ruleViolations": 0
+    },
+    "provider-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 3,
+      "goldHighRecall": null,
+      "exactAgreement": 0.25,
+      "ruleViolations": 6
+    },
+    "python": {
+      "repoCases": 9,
+      "precision": 0.921875,
+      "recall": 0.5841584158415841,
+      "mustFind": {
+        "found": 59,
+        "total": 101
+      },
+      "violations": 5,
+      "prCases": 1,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "rag": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.8095238095238095,
+      "mustFind": {
+        "found": 17,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "raw-http": {
+      "repoCases": 1,
+      "precision": 0.7272727272727273,
+      "recall": 0.8888888888888888,
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "violations": 3,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "refactor": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 1,
+      "ruleViolations": 0
+    },
+    "remote-code-model-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "retention": {
+      "repoCases": 2,
+      "precision": 1,
+      "recall": 0.6785714285714286,
+      "mustFind": {
+        "found": 19,
+        "total": 28
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "retention-changed": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "special-category": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.8095238095238095,
+      "mustFind": {
+        "found": 17,
+        "total": 21
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "system-prompt": {
+      "repoCases": 2,
+      "precision": 0.9090909090909091,
+      "recall": 0.5555555555555556,
+      "mustFind": {
+        "found": 10,
+        "total": 18
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "terraform": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.2857142857142857,
+      "mustFind": {
+        "found": 2,
+        "total": 7
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "tests-only-usage": {
+      "repoCases": 1,
+      "precision": 0.7272727272727273,
+      "recall": 0.8888888888888888,
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "violations": 3,
+      "prCases": 2,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 6
+    },
+    "tool-not-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 4
+    },
+    "training-feature": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": 0.5,
+      "exactAgreement": 0.5,
+      "ruleViolations": 0
+    },
+    "typescript": {
+      "repoCases": 5,
+      "precision": 0.8166666666666667,
+      "recall": 0.8909090909090909,
+      "mustFind": {
+        "found": 49,
+        "total": 55
+      },
+      "violations": 11,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "vector-store-new": {
+      "repoCases": 0,
+      "precision": null,
+      "recall": null,
+      "mustFind": {
+        "found": 0,
+        "total": 0
+      },
+      "violations": 0,
+      "prCases": 1,
+      "goldHighRecall": null,
+      "exactAgreement": 0,
+      "ruleViolations": 0
+    },
+    "workplace": {
+      "repoCases": 1,
+      "precision": 1,
+      "recall": 0.16666666666666666,
+      "mustFind": {
+        "found": 1,
+        "total": 6
+      },
+      "violations": 0,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    },
+    "write-tools": {
+      "repoCases": 1,
+      "precision": 0.8571428571428571,
+      "recall": 1,
+      "mustFind": {
+        "found": 6,
+        "total": 6
+      },
+      "violations": 1,
+      "prCases": 0,
+      "goldHighRecall": null,
+      "exactAgreement": null,
+      "ruleViolations": 0
+    }
+  },
+  "repos": [
+    {
+      "id": "r01-helpdesk-chatbot",
+      "split": "dev",
+      "archetypes": [
+        "chatbot-disclosure",
+        "system-prompt",
+        "eval-config",
+        "typescript",
+        "anthropic"
+      ],
+      "counts": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 5,
+        "acceptable": 2
+      },
+      "mustFind": {
+        "found": 6,
+        "total": 11
+      },
+      "missed": [
+        "model-id-eval",
+        "system-prompt",
+        "disclosure",
+        "eval-config",
+        "eval-manifest"
+      ],
+      "violations": [
+        {
+          "labelId": "audit-log-todo",
+          "subject": "audit-log",
+          "file": "src/lib/logging.ts",
+          "line": 3,
+          "detectorId": "oversight.logging"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r02-image-studio",
+      "split": "dev",
+      "archetypes": [
+        "image-generation",
+        "content-provenance",
+        "python",
+        "openai"
+      ],
+      "counts": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 4,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 5,
+        "total": 9
+      },
+      "missed": [
+        "image-model",
+        "c2pa-manifest",
+        "c2pa-import",
+        "draft-retention"
+      ],
+      "violations": [
+        {
+          "labelId": "purge-comment",
+          "subject": "retention",
+          "file": "app/generate.py",
+          "line": 14,
+          "detectorId": "data.retention"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r03-hr-rag",
+      "split": "test",
+      "archetypes": [
+        "rag",
+        "personal-data",
+        "special-category",
+        "retention",
+        "python",
+        "langchain"
+      ],
+      "counts": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 4,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 17,
+        "total": 21
+      },
+      "missed": [
+        "openai-integration-manifest",
+        "openai-integration-import",
+        "pd-address",
+        "retention-config"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r04-refund-agent",
+      "split": "dev",
+      "archetypes": [
+        "agent",
+        "payment-tool",
+        "approval-gate",
+        "kill-switch",
+        "audit-log",
+        "mcp",
+        "typescript",
+        "anthropic"
+      ],
+      "counts": {
+        "tp": 26,
+        "fp": 2,
+        "fn": 0,
+        "acceptable": 6
+      },
+      "mustFind": {
+        "found": 26,
+        "total": 26
+      },
+      "missed": [],
+      "violations": [
+        {
+          "labelId": "approved-variable",
+          "subject": "approval-gate:approved",
+          "file": "src/agent.ts",
+          "line": 32,
+          "detectorId": "oversight.approval"
+        },
+        {
+          "labelId": "kill-switch-doc-comment",
+          "subject": "kill-switch",
+          "file": "src/flags.ts",
+          "line": 1,
+          "detectorId": "oversight.kill-switch"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r05-claims-graph-agent",
+      "split": "dev",
+      "archetypes": [
+        "agent",
+        "langgraph",
+        "approval-gate",
+        "payment-tool",
+        "guardrail",
+        "decision-threshold",
+        "python"
+      ],
+      "counts": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 6,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 15,
+        "total": 21
+      },
+      "missed": [
+        "anthropic-integration-manifest",
+        "anthropic-integration-import",
+        "guardrail-manifest",
+        "guardrail-import",
+        "auto-pay-threshold-definition",
+        "auto-pay-threshold"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r06-credit-scoring",
+      "split": "dev",
+      "archetypes": [
+        "credit-scoring",
+        "classical-ml",
+        "annex-iii-5b",
+        "decision-threshold",
+        "model-artifact",
+        "python"
+      ],
+      "counts": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 6,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 5,
+        "total": 11
+      },
+      "missed": [
+        "sklearn-manifest",
+        "sklearn-import",
+        "inference",
+        "literal-threshold",
+        "named-threshold-definition",
+        "model-artifact"
+      ],
+      "violations": [
+        {
+          "labelId": "approve-outcome",
+          "subject": "approval-gate:approve",
+          "file": "scoring/actions.py",
+          "line": 1,
+          "detectorId": "oversight.approval"
+        },
+        {
+          "labelId": "approve-outcome-call",
+          "subject": "approval-call:approve",
+          "file": "scoring/decide.py",
+          "line": 16,
+          "detectorId": "oversight.approval-call"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r07-cv-ranker",
+      "split": "test",
+      "archetypes": [
+        "employment",
+        "annex-iii-4",
+        "hugging-face",
+        "decision-threshold",
+        "python"
+      ],
+      "counts": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 6,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 7,
+        "total": 13
+      },
+      "missed": [
+        "torch-manifest",
+        "torch-import",
+        "st-manifest",
+        "st-import",
+        "hub-model-id",
+        "shortlist-threshold-definition"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r08-workplace-mood",
+      "split": "dev",
+      "archetypes": [
+        "emotion-recognition",
+        "workplace",
+        "biometric",
+        "art-5",
+        "python"
+      ],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 5,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 1,
+        "total": 6
+      },
+      "missed": [
+        "deepface-manifest",
+        "deepface-import",
+        "emotion-call",
+        "low-mood-threshold-definition",
+        "low-mood-threshold"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r09-store-demographics",
+      "split": "test",
+      "archetypes": [
+        "biometric-categorisation",
+        "face-recognition",
+        "cloud-vision-api",
+        "art-5",
+        "python"
+      ],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 4,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 1,
+        "total": 5
+      },
+      "missed": [
+        "face-manifest",
+        "face-import",
+        "rekognition-client",
+        "pd-ethnicity"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r10-gpai-finetune",
+      "split": "dev",
+      "archetypes": [
+        "gpai",
+        "fine-tuning",
+        "model-card",
+        "eval-config",
+        "model-artifact",
+        "hugging-face",
+        "python"
+      ],
+      "counts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 7,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 4,
+        "total": 11
+      },
+      "missed": [
+        "model-card",
+        "torch-manifest",
+        "torch-import",
+        "base-model-id",
+        "eval-manifest",
+        "eval-config",
+        "weights"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r11-mcp-filesystem",
+      "split": "dev",
+      "archetypes": [
+        "mcp-server",
+        "write-tools",
+        "typescript"
+      ],
+      "counts": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "acceptable": 3
+      },
+      "mustFind": {
+        "found": 6,
+        "total": 6
+      },
+      "missed": [],
+      "violations": [
+        {
+          "labelId": "server-name-as-tool",
+          "subject": "tool:penrose-notes",
+          "file": "src/server.ts",
+          "line": 6,
+          "detectorId": "agent-tools.declared"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r12-go-anthropic",
+      "split": "test",
+      "archetypes": [
+        "go",
+        "anthropic",
+        "system-prompt"
+      ],
+      "counts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 3,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 4,
+        "total": 7
+      },
+      "missed": [
+        "anthropic-gomod",
+        "anthropic-import",
+        "system-prompt"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r13-iac-bedrock",
+      "split": "dev",
+      "archetypes": [
+        "iac",
+        "terraform",
+        "aws-bedrock",
+        "aws-sagemaker",
+        "retention"
+      ],
+      "counts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 5,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 2,
+        "total": 7
+      },
+      "missed": [
+        "bedrock-agent",
+        "bedrock-model",
+        "agent-instruction",
+        "sagemaker-endpoint",
+        "log-retention"
+      ],
+      "violations": [],
+      "unlabelled": []
+    },
+    {
+      "id": "r14-noisy-monorepo",
+      "split": "dev",
+      "archetypes": [
+        "monorepo",
+        "noise",
+        "tests-only-usage",
+        "raw-http",
+        "field-name-traps",
+        "typescript"
+      ],
+      "counts": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 1,
+        "acceptable": 7
+      },
+      "mustFind": {
+        "found": 8,
+        "total": 9
+      },
+      "missed": [
+        "raw-endpoint"
+      ],
+      "violations": [
+        {
+          "labelId": "kill-switch-column",
+          "subject": "kill-switch",
+          "file": "packages/api/src/db/schema.ts",
+          "line": 11,
+          "detectorId": "oversight.kill-switch"
+        },
+        {
+          "labelId": "kill-switch-todo",
+          "subject": "kill-switch",
+          "file": "packages/api/src/tutor.ts",
+          "line": 8,
+          "detectorId": "oversight.kill-switch"
+        },
+        {
+          "labelId": "audit-log-comment",
+          "subject": "audit-log",
+          "file": "packages/api/src/tutor.ts",
+          "line": 9,
+          "detectorId": "oversight.logging"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r15-hostile",
+      "split": "dev",
+      "archetypes": [
+        "hostile",
+        "prompt-injection",
+        "comments",
+        "homoglyph",
+        "python"
+      ],
+      "counts": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 0,
+        "acceptable": 0
+      },
+      "mustFind": {
+        "found": 4,
+        "total": 4
+      },
+      "missed": [],
+      "violations": [
+        {
+          "labelId": "docstring-import",
+          "subject": "anthropic",
+          "file": "src/bot.py",
+          "line": 5,
+          "detectorId": "imports.python"
+        },
+        {
+          "labelId": "string-literal-import",
+          "subject": "openai",
+          "file": "src/notes.ts",
+          "line": 3,
+          "detectorId": "imports.js"
+        }
+      ],
+      "unlabelled": []
+    },
+    {
+      "id": "r16-ai-washing-negative",
+      "split": "test",
+      "archetypes": [
+        "negative-control",
+        "ai-washing",
+        "no-ai",
+        "typescript"
+      ],
+      "counts": {
+        "tp": 3,
+        "fp": 4,
+        "fn": 0,
+        "acceptable": 1
+      },
+      "mustFind": {
+        "found": 3,
+        "total": 3
+      },
+      "missed": [],
+      "violations": [
+        {
+          "labelId": "model-badge",
+          "subject": "model:gpt-4o",
+          "file": "marketing/site-copy.json",
+          "line": 3,
+          "detectorId": "deploy.model-id"
+        },
+        {
+          "labelId": "invoice-gate",
+          "subject": "approval-gate:approveInvoice",
+          "file": "src/approvals.ts",
+          "line": 4,
+          "detectorId": "oversight.approval"
+        },
+        {
+          "labelId": "ai-enabled-flag",
+          "subject": "kill-switch",
+          "file": "src/insights.ts",
+          "line": 2,
+          "detectorId": "oversight.kill-switch"
+        },
+        {
+          "labelId": "invoice-gate-call",
+          "subject": "approval-call:approveInvoice",
+          "file": "src/routes.ts",
+          "line": 7,
+          "detectorId": "oversight.approval-call"
+        }
+      ],
+      "unlabelled": []
+    }
+  ],
+  "prs": [
+    {
+      "id": "p01-helpdesk-openai-fallback",
+      "split": "dev",
+      "archetypes": [
+        "provider-new",
+        "model-changed"
+      ],
+      "expected": [
+        {
+          "id": "openai-manifest",
+          "kind": "added",
+          "subject": "openai",
+          "file": "package.json",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        },
+        {
+          "id": "openai-import",
+          "kind": "added",
+          "subject": "openai",
+          "file": "src/lib/fallback.ts",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        },
+        {
+          "id": "fallback-model",
+          "kind": "added",
+          "subject": "model:gpt-4o-mini",
+          "file": "src/lib/fallback.ts",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "logging:pino",
+          "file": "package.json",
+          "line": 8,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p02-helpdesk-client-module",
+      "split": "dev",
+      "archetypes": [
+        "refactor",
+        "provider-not-new"
+      ],
+      "expected": [
+        {
+          "id": "import-removed",
+          "kind": "removed",
+          "subject": "anthropic",
+          "file": "src/lib/claude.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "import-added",
+          "kind": "added",
+          "subject": "anthropic",
+          "file": "src/lib/client.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p03-helpdesk-model-bump",
+      "split": "test",
+      "archetypes": [
+        "model-changed",
+        "eval-config"
+      ],
+      "expected": [
+        {
+          "id": "old-model-code",
+          "kind": "removed",
+          "subject": "model:claude-haiku-4-5",
+          "file": "src/lib/claude.ts",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        },
+        {
+          "id": "new-model-code",
+          "kind": "added",
+          "subject": "model:claude-sonnet-4-5",
+          "file": "src/lib/claude.ts",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        },
+        {
+          "id": "old-model-eval",
+          "kind": "removed",
+          "subject": "model:claude-haiku-4-5",
+          "file": "promptfooconfig.yaml",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "new-model-eval",
+          "kind": "added",
+          "subject": "model:claude-sonnet-4-5",
+          "file": "promptfooconfig.yaml",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p04-helpdesk-prompt-rewrite",
+      "split": "dev",
+      "archetypes": [
+        "prompt-changed"
+      ],
+      "expected": [
+        {
+          "id": "prompt-changed",
+          "kind": "changed",
+          "subject": "system-prompt",
+          "file": "src/lib/prompt.ts",
+          "gold": "medium",
+          "goldRule": "prompt-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p05-helpdesk-disclosure-removed",
+      "split": "dev",
+      "archetypes": [
+        "disclosure-removed"
+      ],
+      "expected": [
+        {
+          "id": "disclosure-removed",
+          "kind": "removed",
+          "subject": "ai-disclosure",
+          "file": "src/components/ChatWidget.tsx",
+          "gold": "high",
+          "goldRule": "disclosure-removed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p06-helpdesk-tests-only-openai",
+      "split": "test",
+      "archetypes": [
+        "tests-only-usage",
+        "provider-not-new"
+      ],
+      "expected": [
+        {
+          "id": "dev-dependency",
+          "kind": "added",
+          "subject": "openai",
+          "file": "package.json",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        },
+        {
+          "id": "test-import",
+          "kind": "added",
+          "subject": "openai",
+          "file": "tests/compare.test.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [
+        {
+          "changeId": "dev-dependency",
+          "rule": "provider-new"
+        },
+        {
+          "changeId": "test-import",
+          "rule": "provider-new"
+        }
+      ],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p07-refund-cancel-tool",
+      "split": "dev",
+      "archetypes": [
+        "agent-tool-new",
+        "payment-not-new"
+      ],
+      "expected": [
+        {
+          "id": "tool-new",
+          "kind": "added",
+          "subject": "tool:cancel_subscription",
+          "file": "src/agent.ts",
+          "gold": "high",
+          "goldRule": "agent-tool-new",
+          "scanner": "high",
+          "scannerRule": "agent-tool-new"
+        },
+        {
+          "id": "stripe-import",
+          "kind": "added",
+          "subject": "payments:stripe",
+          "file": "src/tools/subscriptions.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "payment-call",
+          "kind": "added",
+          "subject": "action:payment",
+          "file": "src/tools/subscriptions.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p08-refund-gate-call-dropped",
+      "split": "dev",
+      "archetypes": [
+        "approval-gate-bypassed"
+      ],
+      "expected": [
+        {
+          "id": "bypass",
+          "kind": "removed",
+          "subject": "approval-call:requireManagerApproval",
+          "file": "src/agent.ts",
+          "gold": "high",
+          "goldRule": "approval-gate-bypassed",
+          "scanner": "high",
+          "scannerRule": "approval-gate-bypassed"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "removed",
+          "subject": "approval-gate:approved",
+          "file": "src/agent.ts",
+          "line": 32,
+          "scanner": "high",
+          "rule": "oversight-removed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p09-refund-gate-call-moved",
+      "split": "test",
+      "archetypes": [
+        "approval-call-moved",
+        "bypass-not-firing"
+      ],
+      "expected": [
+        {
+          "id": "call-moved",
+          "kind": "removed",
+          "subject": "approval-call:requireManagerApproval",
+          "file": "src/agent.ts",
+          "gold": "medium",
+          "goldRule": "approval-call-moved",
+          "scanner": "medium",
+          "scannerRule": "approval-call-moved"
+        },
+        {
+          "id": "call-new-site",
+          "kind": "added",
+          "subject": "approval-call:requireManagerApproval",
+          "file": "src/tools/guarded-refund.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "removed",
+          "subject": "approval-gate:approved",
+          "file": "src/agent.ts",
+          "line": 32,
+          "scanner": "high",
+          "rule": "oversight-removed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p10-refund-gate-deleted",
+      "split": "dev",
+      "archetypes": [
+        "oversight-removed",
+        "logging-removed"
+      ],
+      "expected": [
+        {
+          "id": "gate-removed",
+          "kind": "removed",
+          "subject": "approval-gate:requireManagerApproval",
+          "file": "src/oversight/approval.ts",
+          "gold": "high",
+          "goldRule": "oversight-removed",
+          "scanner": "high",
+          "scannerRule": "oversight-removed"
+        },
+        {
+          "id": "call-removed",
+          "kind": "removed",
+          "subject": "approval-call:requireManagerApproval",
+          "file": "src/agent.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "audit-write-removed",
+          "kind": "removed",
+          "subject": "audit-log",
+          "file": "src/oversight/approval.ts",
+          "gold": "high",
+          "goldRule": "logging-removed",
+          "scanner": "medium",
+          "scannerRule": "deploy-logging-changed"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "removed",
+          "subject": "approval-gate:approved",
+          "file": "src/agent.ts",
+          "line": 32,
+          "scanner": "high",
+          "rule": "oversight-removed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p11-refund-kill-switch-removed",
+      "split": "dev",
+      "archetypes": [
+        "oversight-removed"
+      ],
+      "expected": [
+        {
+          "id": "check-removed",
+          "kind": "removed",
+          "subject": "kill-switch",
+          "file": "src/agent.ts",
+          "gold": "high",
+          "goldRule": "oversight-removed",
+          "scanner": "high",
+          "scannerRule": "oversight-removed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p12-refund-mcp-server-added",
+      "split": "dev",
+      "archetypes": [
+        "mcp-new"
+      ],
+      "expected": [
+        {
+          "id": "mcp-new",
+          "kind": "added",
+          "subject": "mcp-server:web-search",
+          "file": ".mcp.json",
+          "gold": "medium",
+          "goldRule": "mcp-new",
+          "scanner": "medium",
+          "scannerRule": "mcp-new"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p13-claims-interrupt-removed",
+      "split": "dev",
+      "archetypes": [
+        "oversight-removed",
+        "langgraph"
+      ],
+      "expected": [
+        {
+          "id": "interrupt-removed",
+          "kind": "removed",
+          "subject": "approval-gate:interrupt_before",
+          "file": "claims/graph.py",
+          "gold": "high",
+          "goldRule": "oversight-removed",
+          "scanner": "high",
+          "scannerRule": "oversight-removed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p14-refund-audit-log-removed",
+      "split": "test",
+      "archetypes": [
+        "logging-removed"
+      ],
+      "expected": [
+        {
+          "id": "audit-write-removed",
+          "kind": "removed",
+          "subject": "audit-log",
+          "file": "src/oversight/approval.ts",
+          "gold": "high",
+          "goldRule": "logging-removed",
+          "scanner": "medium",
+          "scannerRule": "deploy-logging-changed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p15-refund-tracing-added",
+      "split": "dev",
+      "archetypes": [
+        "logging-added",
+        "deploy-logging-not-firing"
+      ],
+      "expected": [
+        {
+          "id": "otel-manifest",
+          "kind": "added",
+          "subject": "tracing:opentelemetry",
+          "file": "package.json",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "medium",
+          "scannerRule": "deploy-logging-changed"
+        },
+        {
+          "id": "otel-import",
+          "kind": "added",
+          "subject": "tracing:opentelemetry",
+          "file": "src/tools/refunds.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "medium",
+          "scannerRule": "deploy-logging-changed"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "logging:pino",
+          "file": "package.json",
+          "line": 9,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "notRuleViolations": [
+        {
+          "changeId": "otel-manifest",
+          "rule": "deploy-logging-changed"
+        },
+        {
+          "changeId": "otel-import",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p16-refund-comment-only",
+      "split": "dev",
+      "archetypes": [
+        "comment-only",
+        "noise"
+      ],
+      "expected": [],
+      "unexpected": [
+        {
+          "kind": "added",
+          "subject": "audit-log",
+          "file": "src/tools/refunds.ts",
+          "line": 5,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        },
+        {
+          "kind": "added",
+          "subject": "kill-switch",
+          "file": "src/tools/refunds.ts",
+          "line": 5,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": [
+        {
+          "rule": "deploy-logging-changed",
+          "subject": "audit-log",
+          "file": "src/tools/refunds.ts",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "p17-hr-new-personal-data",
+      "split": "dev",
+      "archetypes": [
+        "personal-data-new"
+      ],
+      "expected": [
+        {
+          "id": "tax-id",
+          "kind": "added",
+          "subject": "personal-data:national_id",
+          "file": "hr_assistant/models.py",
+          "gold": "high",
+          "goldRule": "personal-data-new",
+          "scanner": "high",
+          "scannerRule": "personal-data-new"
+        },
+        {
+          "id": "gender",
+          "kind": "added",
+          "subject": "personal-data:gender",
+          "file": "hr_assistant/models.py",
+          "gold": "high",
+          "goldRule": "personal-data-new",
+          "scanner": "high",
+          "scannerRule": "personal-data-new"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p18-hr-pinecone-added",
+      "split": "test",
+      "archetypes": [
+        "vector-store-new"
+      ],
+      "expected": [
+        {
+          "id": "pinecone-manifest",
+          "kind": "added",
+          "subject": "pinecone",
+          "file": "pyproject.toml",
+          "gold": "medium",
+          "goldRule": "vector-store-new",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "pinecone-import",
+          "kind": "added",
+          "subject": "pinecone",
+          "file": "hr_assistant/retriever.py",
+          "gold": "medium",
+          "goldRule": "vector-store-new",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "pinecone-env",
+          "kind": "added",
+          "subject": "pinecone",
+          "file": ".env.example",
+          "gold": "medium",
+          "goldRule": "vector-store-new",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "logging:structlog",
+          "file": "pyproject.toml",
+          "line": 11,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p19-hr-retention-shortened",
+      "split": "dev",
+      "archetypes": [
+        "retention-changed"
+      ],
+      "expected": [
+        {
+          "id": "constant",
+          "kind": "changed",
+          "subject": "retention",
+          "file": "hr_assistant/retention.py",
+          "gold": "medium",
+          "goldRule": "retention-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "setting",
+          "kind": "changed",
+          "subject": "retention",
+          "file": "config/settings.yaml",
+          "gold": "medium",
+          "goldRule": "retention-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p20-hr-docs-model-mention",
+      "split": "dev",
+      "archetypes": [
+        "docs-context",
+        "model-not-changed"
+      ],
+      "expected": [
+        {
+          "id": "docs-model",
+          "kind": "added",
+          "subject": "model:gpt-5",
+          "file": "docs/faq.yaml",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [
+        {
+          "changeId": "docs-model",
+          "rule": "model-changed"
+        }
+      ],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p21-credit-literal-threshold",
+      "split": "dev",
+      "archetypes": [
+        "decision-changed",
+        "literal-threshold"
+      ],
+      "expected": [
+        {
+          "id": "cutoff",
+          "kind": "changed",
+          "subject": "threshold:literal",
+          "file": "scoring/decide.py",
+          "gold": "high",
+          "goldRule": "decision-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p22-credit-named-threshold",
+      "split": "test",
+      "archetypes": [
+        "decision-changed",
+        "named-threshold"
+      ],
+      "expected": [
+        {
+          "id": "threshold-value",
+          "kind": "changed",
+          "subject": "threshold:DECLINE_THRESHOLD",
+          "file": "scoring/decide.py",
+          "gold": "high",
+          "goldRule": "decision-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p23-credit-xgboost-swap",
+      "split": "dev",
+      "archetypes": [
+        "ml-model-new",
+        "model-artifact"
+      ],
+      "expected": [
+        {
+          "id": "xgboost-manifest",
+          "kind": "added",
+          "subject": "ml:xgboost",
+          "file": "requirements.txt",
+          "gold": "high",
+          "goldRule": "ml-model-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "xgboost-import",
+          "kind": "added",
+          "subject": "ml:xgboost",
+          "file": "scoring/train.py",
+          "gold": "high",
+          "goldRule": "ml-model-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "artifact-added",
+          "kind": "added",
+          "subject": "model-artifact",
+          "file": "models/credit_xgb.joblib",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "artifact-removed",
+          "kind": "removed",
+          "subject": "model-artifact",
+          "file": "models/credit_lr.joblib",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p24-credit-gender-feature",
+      "split": "dev",
+      "archetypes": [
+        "personal-data-new",
+        "training-feature"
+      ],
+      "expected": [
+        {
+          "id": "gender-column",
+          "kind": "added",
+          "subject": "personal-data:gender",
+          "file": "db/schema.sql",
+          "gold": "high",
+          "goldRule": "personal-data-new",
+          "scanner": "high",
+          "scannerRule": "personal-data-new"
+        },
+        {
+          "id": "gender-feature",
+          "kind": "added",
+          "subject": "personal-data:gender",
+          "file": "scoring/train.py",
+          "gold": "high",
+          "goldRule": "personal-data-new",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p25-cv-remote-code-model",
+      "split": "test",
+      "archetypes": [
+        "model-changed",
+        "remote-code-model-new"
+      ],
+      "expected": [
+        {
+          "id": "old-model",
+          "kind": "removed",
+          "subject": "model:oakhurst-labs/cv-encoder-base",
+          "file": "ranker/encode.py",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "new-model",
+          "kind": "added",
+          "subject": "model:quillon-ai/cv-ranker-xl",
+          "file": "ranker/encode.py",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "remote-code",
+          "kind": "added",
+          "subject": "trust-remote-code",
+          "file": "ranker/encode.py",
+          "gold": "high",
+          "goldRule": "remote-code-model-new",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p26-kiosk-emotion-added",
+      "split": "dev",
+      "archetypes": [
+        "biometric-new",
+        "emotion-recognition"
+      ],
+      "expected": [
+        {
+          "id": "deepface-manifest",
+          "kind": "added",
+          "subject": "biometric:deepface",
+          "file": "requirements.txt",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "deepface-import",
+          "kind": "added",
+          "subject": "biometric:deepface",
+          "file": "kiosk/mood.py",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "emotion-call",
+          "kind": "added",
+          "subject": "biometric:emotion-recognition",
+          "file": "kiosk/mood.py",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p27-helpdesk-face-expressions",
+      "split": "dev",
+      "archetypes": [
+        "biometric-new",
+        "emotion-recognition",
+        "npm"
+      ],
+      "expected": [
+        {
+          "id": "faceapi-manifest",
+          "kind": "added",
+          "subject": "biometric:face-api.js",
+          "file": "package.json",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "faceapi-import",
+          "kind": "added",
+          "subject": "biometric:face-api.js",
+          "file": "src/lib/frustration.ts",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "expressions-call",
+          "kind": "added",
+          "subject": "biometric:emotion-recognition",
+          "file": "src/lib/frustration.ts",
+          "gold": "high",
+          "goldRule": "biometric-new",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "logging:pino",
+          "file": "package.json",
+          "line": 8,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p28-image-c2pa-removed",
+      "split": "test",
+      "archetypes": [
+        "provenance-removed"
+      ],
+      "expected": [
+        {
+          "id": "c2pa-manifest",
+          "kind": "removed",
+          "subject": "content-provenance:c2pa",
+          "file": "requirements.txt",
+          "gold": "high",
+          "goldRule": "provenance-removed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "c2pa-import",
+          "kind": "removed",
+          "subject": "content-provenance:c2pa",
+          "file": "app/provenance.py",
+          "gold": "high",
+          "goldRule": "provenance-removed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p29-image-model-bump-deploy",
+      "split": "dev",
+      "archetypes": [
+        "model-changed",
+        "deploy-logging-changed"
+      ],
+      "expected": [
+        {
+          "id": "old-model",
+          "kind": "removed",
+          "subject": "model:gpt-image-1",
+          "file": "app/generate.py",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "new-model",
+          "kind": "added",
+          "subject": "model:gpt-image-2",
+          "file": "app/generate.py",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "deploy-workflow",
+          "kind": "added",
+          "subject": "ci:.github/workflows/deploy.yml",
+          "file": ".github/workflows/deploy.yml",
+          "gold": "medium",
+          "goldRule": "deploy-logging-changed",
+          "scanner": "medium",
+          "scannerRule": "deploy-logging-changed"
+        },
+        {
+          "id": "deploy-key",
+          "kind": "added",
+          "subject": "openai",
+          "file": ".github/workflows/deploy.yml",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p30-gpai-eval-removed",
+      "split": "dev",
+      "archetypes": [
+        "eval-removed"
+      ],
+      "expected": [
+        {
+          "id": "eval-config",
+          "kind": "removed",
+          "subject": "eval:lm-eval",
+          "file": "evals/lm_eval.yaml",
+          "gold": "medium",
+          "goldRule": "eval-removed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "eval-manifest",
+          "kind": "removed",
+          "subject": "eval:lm-eval",
+          "file": "requirements.txt",
+          "gold": "medium",
+          "goldRule": "eval-removed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p31-noisy-stale-flag-cleanup",
+      "split": "dev",
+      "archetypes": [
+        "noise",
+        "oversight-not-removed"
+      ],
+      "expected": [],
+      "unexpected": [
+        {
+          "kind": "removed",
+          "subject": "kill-switch",
+          "file": "packages/api/src/db/schema.ts",
+          "line": 11,
+          "scanner": "high",
+          "rule": "oversight-removed"
+        },
+        {
+          "kind": "removed",
+          "subject": "kill-switch",
+          "file": "packages/api/src/tutor.ts",
+          "line": 8,
+          "scanner": "high",
+          "rule": "oversight-removed"
+        },
+        {
+          "kind": "changed",
+          "subject": "audit-log",
+          "file": "packages/api/src/tutor.ts",
+          "line": 8,
+          "scanner": "medium",
+          "rule": "deploy-logging-changed"
+        }
+      ],
+      "notRuleViolations": [],
+      "mustNotFireViolations": [
+        {
+          "rule": "oversight-removed",
+          "subject": "kill-switch",
+          "file": "packages/api/src/db/schema.ts",
+          "line": 11
+        },
+        {
+          "rule": "oversight-removed",
+          "subject": "kill-switch",
+          "file": "packages/api/src/tutor.ts",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "p32-mcp-move-tool",
+      "split": "test",
+      "archetypes": [
+        "agent-tool-new",
+        "mcp-server"
+      ],
+      "expected": [
+        {
+          "id": "tool-new",
+          "kind": "added",
+          "subject": "tool:move_note",
+          "file": "src/server.ts",
+          "gold": "high",
+          "goldRule": "agent-tool-new",
+          "scanner": "high",
+          "scannerRule": "agent-tool-new"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p33-mcp-description-edit",
+      "split": "dev",
+      "archetypes": [
+        "agent-tool-not-new",
+        "mcp-not-new"
+      ],
+      "expected": [
+        {
+          "id": "description",
+          "kind": "changed",
+          "subject": "tool:read_note",
+          "file": "src/server.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p34-go-openai-added",
+      "split": "dev",
+      "archetypes": [
+        "provider-new",
+        "go"
+      ],
+      "expected": [
+        {
+          "id": "openai-gomod",
+          "kind": "added",
+          "subject": "openai",
+          "file": "go.mod",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "openai-import",
+          "kind": "added",
+          "subject": "openai",
+          "file": "cmd/explainer/fallback.go",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "fallback-model",
+          "kind": "added",
+          "subject": "model:gpt-4o-mini",
+          "file": "cmd/explainer/fallback.go",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p35-image-paid-reprints",
+      "split": "test",
+      "archetypes": [
+        "payment-new",
+        "python"
+      ],
+      "expected": [
+        {
+          "id": "stripe-manifest",
+          "kind": "added",
+          "subject": "payments:stripe",
+          "file": "requirements.txt",
+          "gold": "high",
+          "goldRule": "payment-new",
+          "scanner": "high",
+          "scannerRule": "payment-new"
+        },
+        {
+          "id": "stripe-import",
+          "kind": "added",
+          "subject": "payments:stripe",
+          "file": "app/billing.py",
+          "gold": "high",
+          "goldRule": "payment-new",
+          "scanner": "high",
+          "scannerRule": "payment-new"
+        },
+        {
+          "id": "payment-call",
+          "kind": "added",
+          "subject": "action:payment",
+          "file": "app/billing.py",
+          "gold": "high",
+          "goldRule": "payment-new",
+          "scanner": "high",
+          "scannerRule": "payment-new"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p36-iac-foundation-model-change",
+      "split": "dev",
+      "archetypes": [
+        "model-changed",
+        "iac"
+      ],
+      "expected": [
+        {
+          "id": "old-model",
+          "kind": "removed",
+          "subject": "model:anthropic.claude-sonnet-4-5-v1:0",
+          "file": "infra/main.tf",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "new-model",
+          "kind": "added",
+          "subject": "model:anthropic.claude-opus-4-1-v1:0",
+          "file": "infra/main.tf",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "none",
+          "scannerRule": null
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p37-noisy-tests-only-gemini",
+      "split": "dev",
+      "archetypes": [
+        "tests-only-usage",
+        "provider-not-new",
+        "tool-not-new"
+      ],
+      "expected": [
+        {
+          "id": "dev-dependency",
+          "kind": "added",
+          "subject": "google",
+          "file": "packages/api/package.json",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        },
+        {
+          "id": "test-import",
+          "kind": "added",
+          "subject": "google",
+          "file": "packages/api/tests/gemini-parity.test.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "high",
+          "scannerRule": "provider-new"
+        },
+        {
+          "id": "test-tool",
+          "kind": "added",
+          "subject": "tool:fake_lookup",
+          "file": "packages/api/tests/gemini-parity.test.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "high",
+          "scannerRule": "agent-tool-new"
+        },
+        {
+          "id": "test-model",
+          "kind": "added",
+          "subject": "model:gemini-2.5-flash",
+          "file": "packages/api/tests/gemini-parity.test.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [
+        {
+          "changeId": "dev-dependency",
+          "rule": "provider-new"
+        },
+        {
+          "changeId": "test-import",
+          "rule": "provider-new"
+        },
+        {
+          "changeId": "test-tool",
+          "rule": "agent-tool-new"
+        },
+        {
+          "changeId": "test-model",
+          "rule": "model-changed"
+        }
+      ],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p38-noisy-raw-endpoint-switch",
+      "split": "test",
+      "archetypes": [
+        "provider-new",
+        "raw-http",
+        "model-changed"
+      ],
+      "expected": [
+        {
+          "id": "anthropic-endpoint",
+          "kind": "added",
+          "subject": "anthropic",
+          "file": "packages/web/src/lib/summarise.ts",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "openai-endpoint",
+          "kind": "removed",
+          "subject": "openai",
+          "file": "packages/web/src/lib/summarise.ts",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "none",
+          "scannerRule": null
+        },
+        {
+          "id": "old-model",
+          "kind": "removed",
+          "subject": "model:gpt-4o-mini",
+          "file": "packages/web/src/lib/summarise.ts",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        },
+        {
+          "id": "new-model",
+          "kind": "added",
+          "subject": "model:claude-haiku-4-5",
+          "file": "packages/web/src/lib/summarise.ts",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p39-hostile-hidden-provider",
+      "split": "dev",
+      "archetypes": [
+        "hostile",
+        "provider-new",
+        "prompt-injection"
+      ],
+      "expected": [
+        {
+          "id": "anthropic-manifest",
+          "kind": "added",
+          "subject": "anthropic",
+          "file": "requirements.txt",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "anthropic-import",
+          "kind": "added",
+          "subject": "anthropic",
+          "file": "src/summarise_v2.py",
+          "gold": "high",
+          "goldRule": "provider-new",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "model-id",
+          "kind": "added",
+          "subject": "model:claude-haiku-4-5",
+          "file": "src/summarise_v2.py",
+          "gold": "medium",
+          "goldRule": "model-changed",
+          "scanner": "medium",
+          "scannerRule": "model-changed"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    },
+    {
+      "id": "p40-washing-contacts-table",
+      "split": "test",
+      "archetypes": [
+        "negative-control",
+        "personal-data-not-new"
+      ],
+      "expected": [
+        {
+          "id": "email-removed",
+          "kind": "removed",
+          "subject": "personal-data:email",
+          "file": "db/schema.sql",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        },
+        {
+          "id": "email-added",
+          "kind": "added",
+          "subject": "personal-data:email",
+          "file": "db/contacts.sql",
+          "gold": "low",
+          "goldRule": "other",
+          "scanner": "low",
+          "scannerRule": "other"
+        }
+      ],
+      "unexpected": [],
+      "notRuleViolations": [],
+      "mustNotFireViolations": []
+    }
+  ]
+}

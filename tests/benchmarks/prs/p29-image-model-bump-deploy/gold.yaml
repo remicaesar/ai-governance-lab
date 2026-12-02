@@ -1,0 +1,21 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p29-image-model-bump-deploy
+title: Moves to a newer image model and adds a deploy workflow
+split: dev
+archetypes: [model-changed, deploy-logging-changed]
+description: >-
+  The image model id changes and a deploy workflow is added that passes the OpenAI key. The key is not a new provider. The draft-retention constant next to the model id and the C2PA signing import are unchanged, so retention-changed and provenance-removed must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r02-image-studio }
+changes:
+  expected:
+    - { id: old-model, kind: removed, category: provider, subject: "model:gpt-image-1", file: app/generate.py, line: 5, significance: medium, rule: model-changed }
+    - { id: new-model, kind: added, category: provider, subject: "model:gpt-image-2", file: app/generate.py, line: 5, significance: medium, rule: model-changed }
+    - { id: deploy-workflow, kind: added, category: deployment, subject: "ci:.github/workflows/deploy.yml", file: .github/workflows/deploy.yml, line: 1, significance: medium, rule: deploy-logging-changed }
+    - { id: deploy-key, kind: added, category: provider, subject: openai, file: .github/workflows/deploy.yml, line: 12, significance: low, rule: other, notRules: [provider-new] }
+  mayReport: []
+mustNotFire: [retention-changed, provenance-removed]

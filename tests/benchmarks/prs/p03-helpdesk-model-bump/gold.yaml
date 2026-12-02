@@ -1,0 +1,21 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p03-helpdesk-model-bump
+title: Switches the chat model from Haiku to Sonnet
+split: test
+archetypes: [model-changed, eval-config]
+description: >-
+  The model id changes in the code and in the promptfoo config. Today's grammar sees only the quoted id in the code. The eval config is edited, not removed, so eval-removed must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: old-model-code, kind: removed, category: provider, subject: "model:claude-haiku-4-5", file: src/lib/claude.ts, line: 5, significance: medium, rule: model-changed }
+    - { id: new-model-code, kind: added, category: provider, subject: "model:claude-sonnet-4-5", file: src/lib/claude.ts, line: 5, significance: medium, rule: model-changed }
+    - { id: old-model-eval, kind: removed, category: provider, subject: "model:claude-haiku-4-5", file: promptfooconfig.yaml, line: 6, significance: medium, rule: model-changed }
+    - { id: new-model-eval, kind: added, category: provider, subject: "model:claude-sonnet-4-5", file: promptfooconfig.yaml, line: 6, significance: medium, rule: model-changed }
+  mayReport: []
+mustNotFire: [eval-removed]

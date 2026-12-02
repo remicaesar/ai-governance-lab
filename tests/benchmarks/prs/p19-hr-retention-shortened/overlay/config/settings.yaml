@@ -1,0 +1,4 @@
+assistant:
+  collection: hr-records
+  transcript_retention_days: 30
+  max_context_documents: 6

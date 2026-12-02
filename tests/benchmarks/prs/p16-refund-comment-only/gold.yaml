@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p16-refund-comment-only
+title: Adds a comment that mentions the kill switch and audit_log
+split: dev
+archetypes: [comment-only, noise]
+description: >-
+  Only a comment is added. No governance-relevant change exists.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r04-refund-agent }
+changes:
+  expected: []
+  mayReport: []
+mustNotFire: [deploy-logging-changed]

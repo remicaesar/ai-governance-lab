@@ -1,0 +1,111 @@
+/**
+ * npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline]
+ *
+ * Runs the detection benchmark (docs/BENCHMARK.md): scans every fictional
+ * repository under tests/benchmarks/repos, diffs every PR case under
+ * tests/benchmarks/prs, scores both against their gold.yaml and prints the
+ * metrics, with deltas against the stored baseline (tests/benchmarks/baseline.json
+ * unless --baseline names another). --update-baseline rewrites the baseline
+ * from this run (all cases only). Relative paths resolve against the directory
+ * npm was run from (INIT_CWD).
+ *
+ * Exit 0 whenever the benchmark ran, whatever the metrics (the CI job is
+ * informational; gating comes with M4). Exit 1 when a gold file or fixture is
+ * invalid or the run failed; 2 on a usage error. Writes no database and opens
+ * no network connection.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { BENCHMARK_ROOT, loadCases, runBenchmark, type BenchmarkResults } from "@/lib/benchmark/run";
+import { formatMarkdown, formatText, storedResultsSchema } from "@/lib/benchmark/report";
+
+export const USAGE = "Usage: npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline]";
+export const DEFAULT_BASELINE = path.join(BENCHMARK_ROOT, "baseline.json");
+
+type Io = { out: (s: string) => void; err: (s: string) => void };
+type Args = { cases: string[]; markdown?: string; baseline?: string; updateBaseline: boolean };
+
+export function parseArgs(argv: string[]): Args | string {
+  const a: Args = { cases: [], updateBaseline: false };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--update-baseline") a.updateBaseline = true;
+    else if (arg === "--case" || arg === "--markdown" || arg === "--baseline") {
+      const v = argv[++i];
+      if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
+      if (arg === "--case") a.cases.push(v);
+      else if (arg === "--markdown") a.markdown = v;
+      else a.baseline = v;
+    } else return `Unknown argument ${arg}.`;
+  }
+  if (a.updateBaseline && a.cases.length) return "--update-baseline needs every case: do not combine it with --case.";
+  return a;
+}
+
+function readBaseline(file: string, io: Io): BenchmarkResults | null {
+  if (!fs.existsSync(file)) return null;
+  try {
+    const r = storedResultsSchema.safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
+    if (r.success) return r.data as unknown as BenchmarkResults;
+    io.err(`The baseline ${file} is not a results file of this harness; comparing with nothing.`);
+  } catch {
+    io.err(`The baseline ${file} could not be read as JSON; comparing with nothing.`);
+  }
+  return null;
+}
+
+export async function main(argv: string[], io: Io, root: string = BENCHMARK_ROOT): Promise<number> {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    io.out(USAGE);
+    return 0;
+  }
+  const args = parseArgs(argv);
+  if (typeof args === "string") {
+    io.err(`${args}\n${USAGE}`);
+    return 2;
+  }
+  const cwd = process.env.INIT_CWD ?? process.cwd();
+  const resolve = (p: string) => path.resolve(cwd, p);
+  try {
+    const loaded = loadCases(root);
+    if (loaded.errors.length) {
+      io.err(`eval:detect: ${loaded.errors.length} problem(s) in tests/benchmarks; fix them before measuring:\n${loaded.errors.map((e) => `  - ${e}`).join("\n")}`);
+      return 1;
+    }
+    const known = new Set([...loaded.repos, ...loaded.prs].map((c) => c.gold.id));
+    const unknown = args.cases.filter((c) => !known.has(c));
+    if (unknown.length) {
+      io.err(`No such case: ${unknown.join(", ")}.\n${USAGE}`);
+      return 2;
+    }
+    const results = await runBenchmark(loaded, { ids: args.cases });
+    const baselineFile = args.baseline ? resolve(args.baseline) : path.join(root, "baseline.json");
+    const baseline = args.cases.length ? null : readBaseline(baselineFile, io);
+    const write = (file: string, text: string) => {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text);
+    };
+    if (args.markdown) write(resolve(args.markdown), formatMarkdown(results, baseline));
+    io.out(formatText(results, baseline));
+    if (args.updateBaseline) {
+      write(baselineFile, `${JSON.stringify(results, null, 2)}\n`);
+      io.out(`Baseline written to ${path.relative(cwd, baselineFile) || baselineFile}.`);
+    }
+    return 0;
+  } catch (e) {
+    io.err(`eval:detect failed: ${e instanceof Error ? e.message : String(e)}`);
+    return 1;
+  }
+}
+
+if (process.argv[1] && /eval-detect\.ts$/.test(process.argv[1])) {
+  main(process.argv.slice(2), { out: (s) => console.log(s), err: (s) => console.error(s) }).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (e) => {
+      console.error(e instanceof Error ? e.message : e);
+      process.exitCode = 1;
+    },
+  );
+}

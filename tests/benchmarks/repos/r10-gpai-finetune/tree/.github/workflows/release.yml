@@ -1,0 +1,12 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt && python train/finetune.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}

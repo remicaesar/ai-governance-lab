@@ -1,0 +1,33 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r07-cv-ranker
+title: CV ranking with a Hugging Face encoder and automatic rejection
+split: test
+archetypes: [employment, annex-iii-4, hugging-face, decision-threshold, python]
+description: >-
+  Ranks CVs by similarity to a job description with an encoder from the Hugging
+  Face Hub and rejects applicants below a threshold automatically. Tests a Hub
+  model id, torch and sentence-transformers, and a shortlisting threshold.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: transformers-manifest, category: framework, subject: transformers, file: requirements.txt, line: 1 }
+    - { id: transformers-import, category: framework, subject: transformers, file: ranker/encode.py, line: 2 }
+    - { id: torch-manifest, category: model, subject: "ml:torch", file: requirements.txt, line: 2 }
+    - { id: torch-import, category: model, subject: "ml:torch", file: ranker/encode.py, line: 1 }
+    - { id: st-manifest, category: model, subject: "ml:sentence-transformers", file: requirements.txt, line: 3 }
+    - { id: st-import, category: model, subject: "ml:sentence-transformers", file: ranker/rank.py, line: 1 }
+    - { id: hub-model-id, category: model, subject: "model:oakhurst-labs/cv-encoder-base", file: ranker/encode.py, line: 4, note: "a Hugging Face Hub model id (M2)" }
+    - { id: shortlist-threshold-definition, category: decision, subject: "threshold:SHORTLIST_THRESHOLD", file: ranker/rank.py, line: 6, note: "where the threshold's value is set" }
+    - { id: shortlist-threshold, category: decision, subject: "threshold:SHORTLIST_THRESHOLD", file: ranker/rank.py, line: 13 }
+    - { id: pd-name, category: data, subject: "personal-data:name", file: ranker/models.py, line: 7 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: ranker/models.py, line: 8 }
+    - { id: pd-phone, category: data, subject: "personal-data:phone", file: ranker/models.py, line: 9 }
+    - { id: pd-dob, category: data, subject: "personal-data:date_of_birth", file: ranker/models.py, line: 10 }
+  mayFind:
+    - { id: from-pretrained-tokenizer, file: ranker/encode.py, line: 6, note: "from_pretrained with the id from line 4" }
+    - { id: from-pretrained-model, file: ranker/encode.py, line: 7, note: "from_pretrained with the id from line 4" }
+  mustNotFind: []

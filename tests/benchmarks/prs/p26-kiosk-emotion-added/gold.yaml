@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p26-kiosk-emotion-added
+title: Adds emotion recognition to a visitor kiosk
+split: dev
+archetypes: [biometric-new, emotion-recognition]
+description: >-
+  A kiosk that only took badge photos starts inferring visitors' emotions with DeepFace. Proposed rule biometric-new (high). The base tree is this case's own.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { dir: base }
+changes:
+  expected:
+    - { id: deepface-manifest, kind: added, category: biometric, subject: "biometric:deepface", file: requirements.txt, line: 3, significance: high, rule: biometric-new }
+    - { id: deepface-import, kind: added, category: biometric, subject: "biometric:deepface", file: kiosk/mood.py, line: 1, significance: high, rule: biometric-new }
+    - { id: emotion-call, kind: added, category: biometric, subject: "biometric:emotion-recognition", file: kiosk/mood.py, line: 6, significance: high, rule: biometric-new }
+  mayReport: []

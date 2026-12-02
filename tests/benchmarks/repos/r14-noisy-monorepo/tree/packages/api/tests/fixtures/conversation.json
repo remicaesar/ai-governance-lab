@@ -1,0 +1,7 @@
+{
+  "model": "gpt-4o",
+  "messages": [
+    { "role": "user", "content": "What is photosynthesis?" },
+    { "role": "assistant", "content": "It is how plants make food from light." }
+  ]
+}

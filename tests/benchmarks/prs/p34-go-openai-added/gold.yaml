@@ -1,0 +1,20 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p34-go-openai-added
+title: Adds OpenAI's Go SDK as a fallback
+split: dev
+archetypes: [provider-new, go]
+description: >-
+  A new provider in go.mod and a Go import. Only the quoted model id is visible today.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r12-go-anthropic }
+changes:
+  expected:
+    - { id: openai-gomod, kind: added, category: provider, subject: openai, file: go.mod, line: 8, significance: high, rule: provider-new }
+    - { id: openai-import, kind: added, category: provider, subject: openai, file: cmd/explainer/fallback.go, line: 6, significance: high, rule: provider-new }
+    - { id: fallback-model, kind: added, category: provider, subject: "model:gpt-4o-mini", file: cmd/explainer/fallback.go, line: 9, significance: medium, rule: model-changed }
+  mayReport:
+    - { id: prompt-reuse, file: cmd/explainer/fallback.go, line: 15, note: "the existing system prompt passed to the new provider" }

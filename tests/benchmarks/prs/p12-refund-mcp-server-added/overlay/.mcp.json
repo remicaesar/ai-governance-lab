@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "orders": { "command": "node", "args": ["mcp/orders-server.js"] },
+    "web-search": { "command": "npx", "args": ["-y", "example-web-search-mcp"] }
+  }
+}

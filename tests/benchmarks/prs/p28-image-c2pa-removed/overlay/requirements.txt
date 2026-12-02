@@ -1,0 +1,3 @@
+fastapi==0.118.0
+openai==2.3.0
+pillow==11.3.0

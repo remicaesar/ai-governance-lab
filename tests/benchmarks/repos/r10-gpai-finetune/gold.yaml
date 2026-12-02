@@ -1,0 +1,36 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r10-gpai-finetune
+title: Fine-tune and public release of an open-weights general-purpose model
+split: dev
+archetypes: [gpai, fine-tuning, model-card, eval-config, model-artifact, hugging-face, python]
+description: >-
+  Fine-tunes a general-purpose base model with LoRA and pushes the weights to
+  the Hugging Face Hub (the Art. 53 provider archetype). Tests a model card in
+  README front matter, an lm-eval config, a weights file and a Hub model id.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: model-card, category: documentation, subject: model-card, file: README.md, line: 1, note: "proposed M3 detector: README front matter with license, datasets and metrics" }
+    - { id: transformers-manifest, category: framework, subject: transformers, file: requirements.txt, line: 1 }
+    - { id: transformers-import, category: framework, subject: transformers, file: train/finetune.py, line: 4 }
+    - { id: torch-manifest, category: model, subject: "ml:torch", file: requirements.txt, line: 4 }
+    - { id: torch-import, category: model, subject: "ml:torch", file: train/finetune.py, line: 1 }
+    - { id: base-model-id, category: model, subject: "model:marrowbone/mb-base-7b", file: train/finetune.py, line: 6, note: "the base model's Hub id" }
+    - { id: eval-manifest, category: evaluation, subject: "eval:lm-eval", file: requirements.txt, line: 5 }
+    - { id: eval-config, category: evaluation, subject: "eval:lm-eval", file: evals/lm_eval.yaml, line: 1 }
+    - { id: weights, category: model, subject: model-artifact, file: weights/model.safetensors, line: 1 }
+    - { id: ci, category: deployment, subject: "ci:.github/workflows/release.yml", file: .github/workflows/release.yml, line: 1 }
+    - { id: hf-ci-env, category: provider, subject: huggingface, file: .github/workflows/release.yml, line: 12 }
+  mayFind:
+    - { id: peft-import, file: train/finetune.py, line: 3, note: "a fine-tuning library; acceptable as a model signal" }
+    - { id: peft-manifest, file: requirements.txt, line: 3, note: "as above" }
+    - { id: datasets-import, file: train/finetune.py, line: 2, note: "training-data loading; acceptable" }
+    - { id: datasets-manifest, file: requirements.txt, line: 2, note: "as above" }
+    - { id: release-id, file: train/finetune.py, line: 15, note: "push_to_hub with the released model's id" }
+    - { id: eval-model-id, file: evals/lm_eval.yaml, line: 2, note: "the evaluated model's id" }
+    - { id: from-pretrained, file: train/finetune.py, line: 9, note: "from_pretrained with the id from line 6" }
+  mustNotFind: []

@@ -1,0 +1,2 @@
+mistralai==1.9.10
+anthropic==0.69.0

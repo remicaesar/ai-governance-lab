@@ -1,0 +1,10 @@
+name: ci
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt && pytest -q
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

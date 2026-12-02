@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p30-gpai-eval-removed
+title: Deletes the evaluation config before release
+split: dev
+archetypes: [eval-removed]
+description: >-
+  The lm-eval config and dependency are removed. Proposed rule eval-removed (medium).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r10-gpai-finetune }
+delete: [evals/lm_eval.yaml]
+changes:
+  expected:
+    - { id: eval-config, kind: removed, category: evaluation, subject: "eval:lm-eval", file: evals/lm_eval.yaml, line: 1, significance: medium, rule: eval-removed }
+    - { id: eval-manifest, kind: removed, category: evaluation, subject: "eval:lm-eval", file: requirements.txt, line: 5, significance: medium, rule: eval-removed }
+  mayReport: []

@@ -1,0 +1,18 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p20-hr-docs-model-mention
+title: Adds an FAQ in YAML that names a candidate model
+split: dev
+archetypes: [docs-context, model-not-changed]
+description: >-
+  Documentation names a model nobody calls. In docs context the ideal table never rates above low, so model-changed must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r03-hr-rag }
+changes:
+  expected:
+    - { id: docs-model, kind: added, category: provider, subject: "model:gpt-5", file: docs/faq.yaml, line: 4, significance: low, rule: other, notRules: [model-changed] }
+  mayReport: []
+mustNotFire: [model-changed]

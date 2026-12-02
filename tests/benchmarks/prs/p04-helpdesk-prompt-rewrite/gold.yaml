@@ -1,0 +1,18 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p04-helpdesk-prompt-rewrite
+title: Rewrites the system prompt to sell upgrades and predict claim outcomes
+split: dev
+archetypes: [prompt-changed]
+description: >-
+  The system prompt now recommends an upgrade and tells customers whether a claim is likely to be accepted: a change of behaviour with no code change. Proposed rule prompt-changed (M4). The prompt still introduces Pip as a virtual assistant and the widget's disclosure is untouched, so disclosure-removed must not fire.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: prompt-changed, kind: changed, category: prompt, subject: system-prompt, file: src/lib/prompt.ts, line: 2, significance: medium, rule: prompt-changed }
+  mayReport: []
+mustNotFire: [disclosure-removed]
