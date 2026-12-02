@@ -1120,8 +1120,8 @@ export const tideChanges = sqliteTable(
  * TIDE 3: the owner's decision on one change of a pull request's check —
  * accept the risk (a reason is required, an expiry optional) or request a fix
  * — optionally linked to a control or evidence item in another workspace by
- * reference (workspace key, kind and id; the label is a snapshot taken when
- * the link was made, the record itself stays in its own workspace). One
+ * reference (workspace key, kind and id only; no label or text of the record
+ * is stored, it is read from its own workspace when shown). One
  * decision per change row. When the next check of the same pull request
  * arrives, each decision is copied onto the matching change of that check by
  * fingerprint (carriedFromId names the earlier decision): unchanged, it keeps
