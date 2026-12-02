@@ -17,11 +17,20 @@
  *  6. fails the job when the check found a change at or above the threshold
  *     (not when the pull request was closed).
  *
+ * TIDE 5: the check step also receives the optional ANTHROPIC_API_KEY
+ * secret and TIDE_MODEL variable. With the secret, the checker asks Claude to
+ * review the changes (inside this runner, never on the lab's server) and adds
+ * the model-generated review to the comment and the summary; the exit code is
+ * unchanged. Without it, nothing changes.
+ *
  * Secrets and event fields reach the shell only through `env:`; no `${{ }}`
  * expression is ever expanded inside a script.
  */
 export const WORKFLOW_PATH = ".github/workflows/tide.yml";
 export const WORKFLOW_SECRETS = ["TIDE_URL", "TIDE_KEY"] as const;
+/** TIDE 5: the optional repository secret that turns on the Claude review, and the optional repository variable naming its model. */
+export const OPTIONAL_REVIEW_SECRET = "ANTHROPIC_API_KEY";
+export const OPTIONAL_REVIEW_VARIABLE = "TIDE_MODEL";
 
 export function renderWorkflow(opts: { checkerSha256: string; failOn?: "high" | "medium" | "low" }): string {
   if (!/^[0-9a-f]{64}$/.test(opts.checkerSha256)) throw new Error("The checker's SHA-256 must be 64 lowercase hexadecimal characters.");
@@ -33,6 +42,12 @@ export function renderWorkflow(opts: { checkerSha256: string; failOn?: "high" | 
 # characters, commits, links). No source files are sent; TIDE never pulls code.
 # Needs two repository secrets: TIDE_URL (the lab's https address) and
 # TIDE_KEY (this repository's key, shown once by TIDE).
+# Optional (TIDE 5): an ANTHROPIC_API_KEY secret turns on a Claude review of
+# the changes, made in this runner from the pull request's diff (secret-like
+# values redacted) and the findings, and added to the comment and the summary,
+# labelled model-generated. It never changes the result. The TIDE_MODEL
+# repository variable picks the model: claude-sonnet-5-5 (default) or
+# claude-opus-5-5. Without the secret nothing is sent to Anthropic.
 name: TIDE governance check
 
 on:
@@ -87,6 +102,12 @@ jobs:
 
       - name: Run the governance check
         id: check
+        env:
+          # Optional: with this secret the checker adds a Claude review (model-generated; the exit code is unchanged).
+          ANTHROPIC_API_KEY: \${{ secrets.ANTHROPIC_API_KEY }}
+          TIDE_MODEL: \${{ vars.TIDE_MODEL }}
+          # Only used to keep the key out of what is sent to Claude.
+          TIDE_KEY: \${{ secrets.TIDE_KEY }}
         run: |
           set +e
           node "$RUNNER_TEMP/aigl-tide-check.mjs" --repo "$GITHUB_WORKSPACE" --fail-on ${failOn} \\

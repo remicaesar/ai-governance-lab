@@ -9,6 +9,8 @@ import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { DecisionForm, type LinkOption } from "@/components/tide/DecisionForm";
+import { ChangeReview, ModelReviewSummary } from "@/components/tide/ModelReview";
+import type { RunReview } from "@/lib/services/tide-review";
 
 export const metadata = { title: "Pull request — TIDE" };
 
@@ -18,6 +20,8 @@ export const metadata = { title: "Pull request — TIDE" };
  * file and lines, its decision and a form to accept the risk or request a fix
  * (linked to a control or evidence item by reference), and every check of the
  * pull request by head commit. An earlier check (?run=) is shown read only.
+ * TIDE 5: when the Action sent Claude's review, it is shown beside each
+ * change, labelled model-generated and set apart; it decides nothing.
  * Repository-derived text is rendered as text (React escapes it).
  */
 const SIG_TONE: Record<Significance, "bad" | "warn" | "neutral"> = { high: "bad", medium: "warn", low: "neutral" };
@@ -50,7 +54,7 @@ function LinkedRecord({ d }: { d: NonNullable<DecidedChange["decision"]> }) {
   );
 }
 
-function ChangeItem({ x, decide, links, today }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string }) {
+function ChangeItem({ x, decide, links, today, review }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null }) {
   const c = x.change;
   const d = x.decision;
   const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt && d.expiresAt >= today ? d.expiresAt : null, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
@@ -72,6 +76,7 @@ function ChangeItem({ x, decide, links, today }: { x: DecidedChange; decide: boo
         {c.changedFields.length ? ` · ${c.changedFields.map((f) => CHANGE_FIELD_LABELS[f as ChangeField] ?? f).join(", ")}` : ""}
       </div>
       {c.evidence ? <pre className="mt-1 max-w-3xl overflow-x-auto whitespace-pre-wrap rounded bg-surface-2 p-1.5 font-mono text-xs">{c.evidence}</pre> : null}
+      {review && review.byChange.get(c.id) ? <ChangeReview item={review.byChange.get(c.id)!} review={review.review} /> : null}
       {d ? (
         <div className="mt-1 text-xs" data-testid="tide-decision">
           <span className="font-medium text-ink">{DECISION_LABELS[d.decision as Decision] ?? d.decision}</span>
@@ -191,6 +196,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
           <p className="text-sm text-muted">{d.status.status === "error" ? "Every check of this pull request errored; nothing to decide yet." : "No check reported yet."}</p>
         )}
         {d.run && total === 0 ? <p className="text-sm text-muted">This check found no governance-relevant change.</p> : null}
+        {d.review ? <ModelReviewSummary review={d.review.review} /> : null}
         {d.run && d.run.limitsHit.length ? <p className="mb-2 text-xs text-warn">Limits hit: {d.run.limitsHit.join("; ")}</p> : null}
         {d.run && d.run.warnings.length ? <p className="mb-2 text-xs text-muted">Warnings: {d.run.warnings.join("; ")}</p> : null}
         {d.run
@@ -204,7 +210,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
                   </h3>
                   <ul className="divide-y divide-rule">
                     {g.map((x) => (
-                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} />
+                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} review={d.review} />
                     ))}
                   </ul>
                 </div>

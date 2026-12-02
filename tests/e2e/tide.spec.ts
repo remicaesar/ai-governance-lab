@@ -277,3 +277,45 @@ test("TIDE 3: a pull request's check through the intake, its page, accepting the
   expect(study.prepare("select count(*) as n from tide_decisions").get()).toEqual({ n: 0 });
   study.close();
 });
+
+test("TIDE 5: a summary carrying Claude's review, shown beside its change as model-generated, deciding nothing", async ({ page }) => {
+  await page.goto("/tide");
+  await expect(page.getByTestId("tide-connect")).toBeVisible();
+  const connect = page.getByTestId("tide-connect");
+  await connect.getByLabel("GitHub repository (owner/repo)").fill("owner/e2e-review");
+  await connect.getByRole("button", { name: "Connect and issue a key" }).click();
+  await expect(page.getByTestId("tide-key-reveal").getByTestId("tide-claude-review-note")).toContainText("ANTHROPIC_API_KEY");
+  const key = await page.getByTestId("tide-key-reveal").getByTestId("tide-key").inputValue();
+  const body = {
+    ...summary("owner/e2e-review"),
+    modelReview: {
+      generatedBy: "model",
+      model: "claude-sonnet-5-5",
+      requestedModel: "claude-sonnet-5-5",
+      generatedAt: "2026-12-02T12:05:00.000Z",
+      status: "ok",
+      summary: "The pull request adds a fallback model provider.",
+      usage: { inputTokens: 1500, outputTokens: 700 },
+      // The status sent is ignored: TIDE shows the lab's own status for the provision.
+      items: [{ change: 0, explanation: "A second provider is added <b>without</b> review.", obligations: [{ provision: "Art. 113", status: "VERIFIED", why: "When the obligations apply." }], controls: [{ control: "Provider allow-list", suggestion: "Review new providers." }], remediation: "Route it through the approval gate.", acceptRationale: "If it is only a fallback.", confidence: "medium" }],
+    },
+  };
+  const intake = await page.request.post("/api/tide/intake", { data: JSON.stringify(body), headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` } });
+  expect(intake.status()).toBe(200);
+
+  await page.goto("/tide");
+  await page.getByTestId("tide-repos").getByRole("row").filter({ hasText: "owner/e2e-review" }).getByRole("link", { name: "Pull requests" }).click();
+  await page.getByTestId("tide-pr-21").getByRole("link", { name: "#21 Add a fallback model" }).click();
+  await expect(page.getByTestId("tide-model-review")).toContainText("Model-generated");
+  await expect(page.getByTestId("tide-model-review")).toContainText("claude-sonnet-5-5");
+  await expect(page.getByTestId("tide-model-review")).toContainText("The pull request adds a fallback model provider.");
+  const change = page.getByTestId("tide-pr-high").locator('[data-subject="mistral-e2e"]');
+  const review = change.getByTestId("tide-change-review");
+  await expect(review).toContainText("Model-generated");
+  await expect(review).toContainText("A second provider is added <b>without</b> review.");
+  await expect(review.getByTestId("tide-change-review-provision")).toContainText("AI Act Art. 113");
+  await expect(review.getByTestId("tide-change-review-provision")).toContainText("lab: Requires update");
+  // The review decides nothing: the pull request still fails and the change still needs a decision.
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("Fail");
+  await expect(change).toHaveAttribute("data-state", "undecided");
+});

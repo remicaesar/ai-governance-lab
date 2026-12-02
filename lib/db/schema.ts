@@ -746,7 +746,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion | tide_repo | tide_pull_request | tide_check_run | tide_decision */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion | tide_repo | tide_pull_request | tide_check_run | tide_decision | tide_model_review */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
@@ -1162,6 +1162,64 @@ export const tideDecisions = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("tide_decisions_change_idx").on(t.changeId), index("tide_decisions_pr_idx").on(t.pullRequestId), index("tide_decisions_run_idx").on(t.checkRunId)],
+);
+
+/**
+ * TIDE 5: Claude's review of one check run, made in the GitHub Action with the
+ * repository's own Anthropic key and sent with the summary (docs/TIDE.md).
+ * Model-generated and advisory: it never feeds the check's exit code, TIDE's
+ * status or a decision. One per check run; the per-change text is in
+ * tide_change_reviews.
+ */
+export const tideModelReviews = sqliteTable(
+  "tide_model_reviews",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    checkRunId: integer("check_run_id")
+      .notNull()
+      .references(() => tideCheckRuns.id, { onDelete: "cascade" }),
+    /** ok | unavailable | skipped */
+    status: text("status").notNull(),
+    /** The model that answered, and the one the Action asked for (TIDE_MODEL). */
+    model: text("model").notNull(),
+    requestedModel: text("requested_model").notNull(),
+    /** When the Action generated it. */
+    generatedAt: text("generated_at").notNull(),
+    /** Why it is unavailable or skipped ("" when ok). */
+    reason: text("reason").notNull().default(""),
+    summary: text("summary").notNull().default(""),
+    diffTruncated: integer("diff_truncated", { mode: "boolean" }).notNull().default(false),
+    changesNotReviewed: integer("changes_not_reviewed").notNull().default(0),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("tide_model_reviews_run_idx").on(t.checkRunId)],
+);
+
+/** TIDE 5: the model review's text for one change of the run: model-generated interpretation, never a decision. */
+export const tideChangeReviews = sqliteTable(
+  "tide_change_reviews",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    modelReviewId: integer("model_review_id")
+      .notNull()
+      .references(() => tideModelReviews.id, { onDelete: "cascade" }),
+    changeId: integer("change_id")
+      .notNull()
+      .references(() => tideChanges.id, { onDelete: "cascade" }),
+    explanation: text("explanation").notNull().default(""),
+    /** Provisions of the lab's AI Act record, each with the lab's status (never the model's) and why: [{ provision, status, why }]. */
+    obligations: text("obligations", { mode: "json" }).$type<{ provision: string; status: string; why: string }[]>().notNull().default(sql`'[]'`),
+    /** Suggested controls: [{ control, suggestion }]. */
+    controls: text("controls", { mode: "json" }).$type<{ control: string; suggestion: string }[]>().notNull().default(sql`'[]'`),
+    remediation: text("remediation").notNull().default(""),
+    acceptRationale: text("accept_rationale").notNull().default(""),
+    /** low | medium | high */
+    confidence: text("confidence").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("tide_change_reviews_change_idx").on(t.changeId), index("tide_change_reviews_review_idx").on(t.modelReviewId)],
 );
 
 // ---------------------------------------------------------------------------

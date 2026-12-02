@@ -198,7 +198,7 @@ describe("no network from the Next.js server", () => {
   const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
   const fetcherModule = (file: string) => {
     const rel = path.relative(root, file).split(path.sep).join("/");
-    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || rel.startsWith("lib/model-assist/") || /(^|\/)node_modules\/(unpdf|@anthropic-ai)\//.test(rel);
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || rel.startsWith("lib/model-assist/") || rel === "lib/tide/claude-review-client.ts" || /(^|\/)node_modules\/(unpdf|@anthropic-ai)\//.test(rel);
   };
 
   /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
@@ -253,7 +253,15 @@ describe("no network from the Next.js server", () => {
     expect(fromKey).toEqual(expect.arrayContaining(["lib/model-assist/key.ts"]));
   });
 
-  it("no page, route, action, component or the proxy reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude client, the Anthropic SDK or the API key", () => {
+  it("follows imports far enough to find TIDE 5's Claude review client and the Anthropic SDK from the Action's checker", () => {
+    const fromChecker = reachable([path.join(root, "scripts", "tide-check.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromChecker).toContain("lib/tide/claude-review-client.ts");
+    expect(fromChecker.some((f) => f.includes("node_modules/@anthropic-ai/sdk/"))).toBe(true);
+    // The checker runs in the GitHub Action: it reaches no keychain, no GitHub fetcher and no source fetcher.
+    expect(fromChecker.filter((f) => !f.startsWith("node_modules/") && !f.includes("/node_modules/") && f !== "lib/tide/claude-review-client.ts")).toEqual([]);
+  });
+
+  it("no page, route, action, component or the proxy reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude clients (model assist and TIDE 5's review), the Anthropic SDK or the API key", () => {
     // proxy.ts is the hosted demo's login gate; it runs on every request, so it is held to the same rule.
     const entries = [...["app", "components"].flatMap((d) => sourceFiles(path.join(root, d))), path.join(root, "proxy.ts")];
     expect(entries.length).toBeGreaterThan(1);
