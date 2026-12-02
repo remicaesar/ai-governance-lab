@@ -1,5 +1,31 @@
 # Development log
 
+## 2026-12-02 — per-provision status badges on lesson pages, legislation only
+
+Branch `fm/aigl-provision-badges` (Linear EMI-97). No migration, no new dependency, no provision check or source status changed.
+
+### Decisions
+
+- **Which sources are badged by provision.** `isLegislativeSource` (`lib/sources/provisions.ts`): source type binding legislation, implementing/delegated measure or consolidated text, except a record whose title starts "Executive Order" (executive orders are stored as binding legislation). Judgments, papers, frameworks, guidance, consultations and executive orders keep the record's badge.
+- **What the badge is.** `citationBadges` (`lib/services/provisions.ts`) uses the existing `deriveProvisionBasis`, so a legislative citation shows the lowest status among the provision checks recorded for every provision it names, capped by the record's own status; a provision with no recorded check is Unverified. A provisions row on legislation is always badged by provision (free text that names no provision shows Unverified); a reading of legislation whose pinpoint names no provision ("Whole regulation", empty) keeps the record's badge. Each badge says under it whether it describes "this provision" or the "whole record", and its tooltip gives the reason.
+- **Parser.** A parenthetical gloss starting "new" or "i.e." ("Art. 1(6) (new AI Act Art. 4a)") is skipped, and "operative part 1" is not read as Part 1 of an instrument. A parenthetical that cites ("as replaced by Reg. (EU) 2026/1744 Art. 1(5)") is still read. Skipping a gloss can only remove a reference, so an obligation citing such a gloss can rise to the status of the provision it actually cites; no obligation in the seed or case packs uses one.
+- **Week 2 rows restored.** Lessons (a) and (b) list again, as provisions rows flagged `unverifiedShown: true`, the provisions they name as not yet verified: Art. 2(2)-(12), 3(9)-(11) in (a); Art. 25(2), 25(4), 99(4), 3(5)-(8), 3(23) in (b), with their wording from before the split. Lesson (c) is unchanged (it never had such rows).
+
+### Displayed status changes (record badge → provision badge)
+
+All on Verified records; the provision-level status is lower and comes from the recorded checks.
+
+- w1-l1 provisions row AI Act Art. 3(11): Verified → Unverified (no check recorded).
+- w1-l1 primary reading AI Act "Art. 3(1), (3), (4), (11); Art. 2(1)": Verified → Unverified (Art. 3(11)).
+- w1-l2 provisions row GDPR Art. 22: Verified → Unverified (the check covers Art. 22(1)-(4), not the article as a whole).
+- w1-l3 provisions row AI Act "Art. 4 (original) vs Art. 4 as replaced in 2026": Verified → Requires update.
+- w1-l3 provisions row AI Act "Art. 113 (as amended)": Verified → Requires update (the check on the AI Act record; the consolidated Art. 113 is a separate record).
+- Restored Week 2 rows: Art. 2(2)-(12), 3(9)-(11), 3(5)-(8), 3(23) Unverified; Art. 25(2), 25(4), 99(4) Requires update.
+
+### Tests
+
+Test-first: the parser cases in `tests/unit/provisions.test.ts` and `tests/unit/lesson-badges.test.ts` failed before the change (the gloss parsed as "AI Act Art. 4a"; "Operative part 1" parsed as "Part 1"; `citationBadges` and `isLegislativeSource` did not exist). `lesson-badges.test.ts` also checks that no lesson citation is badged above its record. `tests/unit/week2-lessons.test.ts` now requires the restored rows, flagged and badged with their own status, and fails if a flagged row becomes verified. E2e `tests/e2e/week2-lessons.spec.ts` checks the badges on lessons w2-l2, w1-l2 and w1-l1.
+
 ## 2026-12-02 — hosted demo mode for Railway
 
 Branch `fm/aigl-railway-demo`. No migration, no new dependency. Opt-in hosted mode (`AIGL_HOSTED=1`) so a demo copy can run on the owner's Railway plan, to show the lab and study from a phone with fictional data only; real client matters stay on the owner's Mac. With no hosted variable set, local behaviour is unchanged (127.0.0.1:3000, no login, same data directory). Setup, variables and cost in `docs/DEPLOY_RAILWAY.md`; security notes in `docs/ARCHITECTURE.md`.

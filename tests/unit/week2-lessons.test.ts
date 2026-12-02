@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCaseExercise } from "@/lib/content/cases";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { provisionBasis } from "@/lib/services/provisions";
+import { citationBadges, provisionBasis } from "@/lib/services/provisions";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
 
@@ -15,8 +15,10 @@ const OMNIBUS = "eu-ai-omnibus-2026-1744";
  * Week 2 lessons (a), (b) and (c) teach only from verified text: every provision
  * they cite in the provisions table, the lesson body or the quiz, and every
  * provision a reading names, resolves VERIFIED through provisionBasis today.
- * Unverified provisions are named only in text, with a note; a paragraph
- * replaced in 2026 is cited only through the verified amending provision.
+ * Unverified provisions are named in text with a note, and lessons (a) and (b)
+ * also list them as provisions rows flagged `unverifiedShown`, each badged with
+ * its own (lower) status; a paragraph replaced in 2026 is cited as law only
+ * through the verified amending provision.
  */
 describe("Week 2 lessons (a), (b) and (c)", () => {
   const db = memoryDb();
@@ -37,10 +39,14 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     }
   });
 
-  it("every provision a Week 2 lesson cites, and every provision its readings name, resolves VERIFIED", () => {
+  it("every provision a Week 2 lesson cites, and every provision its readings name, resolves VERIFIED, except rows flagged as shown unverified", () => {
     for (const slug of WEEK2) {
       const lesson = getLesson(slug)!;
-      const cites = lessonCitations(lesson, getQuiz(lesson.quizId!)!);
+      const all = lessonCitations(lesson, getQuiz(lesson.quizId!)!);
+      for (const c of all.filter((x) => x.unverifiedShown)) {
+        expect(provisionBasis(db, c.sourceId, c.pinpoint).status, `${slug} flagged row ${c.sourceId} ${c.pinpoint} is now verified: drop the flag`).not.toBe("VERIFIED");
+      }
+      const cites = all.filter((c) => !c.unverifiedShown);
       expect(cites.length, slug).toBeGreaterThan(10);
       const readings = [...lesson.primaryReadings, ...lesson.secondaryReadings].filter((r) => parseProvisions(r.pinpoint).structured);
       for (const c of [...cites, ...readings.map((r) => ({ origin: "reading", ...r }))]) {
@@ -49,18 +55,30 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     }
   });
 
-  it("names the unverified role and scope provisions only in text, never in a provisions row", () => {
-    const rows = WEEK2.flatMap((slug) => getLesson(slug)!.provisions.filter((r) => r.sourceId === "eu-ai-act-2024-1689").map((r) => r.pinpoint));
-    for (const p of ["Art. 2(2)-(12)", "Art. 3(9)-(11)", "Art. 3(5)-(8)", "Art. 3(23)", "Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
-      expect(rows, p).not.toContain(p);
-      expect(provisionBasis(db, "eu-ai-act-2024-1689", p).status, p).not.toBe("VERIFIED");
+  it("lists the unverified role and scope provisions as flagged rows, each badged with its own status", () => {
+    const expected: [string, string, string][] = [
+      ["w2-l1-ai-act-architecture-scope", "Art. 2(2)-(12)", "UNVERIFIED"],
+      ["w2-l1-ai-act-architecture-scope", "Art. 3(9)-(11)", "UNVERIFIED"],
+      ["w2-l2-roles-value-chains", "Art. 3(5)-(8)", "UNVERIFIED"],
+      ["w2-l2-roles-value-chains", "Art. 3(23)", "UNVERIFIED"],
+      ["w2-l2-roles-value-chains", "Art. 25(2)", "REQUIRES_UPDATE"],
+      ["w2-l2-roles-value-chains", "Art. 25(4)", "REQUIRES_UPDATE"],
+      ["w2-l2-roles-value-chains", "Art. 99(4)", "REQUIRES_UPDATE"],
+    ];
+    for (const [slug, p, status] of expected) {
+      const rows = getLesson(slug)!.provisions;
+      const i = rows.findIndex((r) => r.sourceId === AIA && r.pinpoint === p);
+      expect(i, `${slug} ${p}`).toBeGreaterThanOrEqual(0);
+      expect(rows[i].unverifiedShown, p).toBe(true);
+      expect(rows[i].why, p).toMatch(/Not yet verified in this library|Replaced by|replaced by|not been re-checked/);
+      expect(citationBadges(db, rows, "provision")[i], p).toMatchObject({ status, scope: "provision" });
     }
   });
 
-  it("cites the replaced AI Act paragraphs only through the verified amendments in 2026/1744", () => {
+  it("cites the replaced AI Act paragraphs as law only through the verified amendments in 2026/1744", () => {
     const lesson = getLesson("w2-l2-roles-value-chains")!;
     for (const p of ["Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
-      expect(lesson.provisions.some((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === p), p).toBe(false);
+      expect(lesson.provisions.filter((r) => r.sourceId === AIA && r.pinpoint === p).every((r) => r.unverifiedShown), p).toBe(true);
     }
     for (const p of ["Art. 1(12)", "Art. 1(38)(b)"]) {
       const row = lesson.provisions.find((r) => r.sourceId === "eu-ai-omnibus-2026-1744" && r.pinpoint === p);

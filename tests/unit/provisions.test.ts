@@ -20,6 +20,21 @@ describe("provision references", () => {
     expect(refs("Art. 5(1)(i)-(iii)")).toEqual(["Art. 5(1)(i)", "Art. 5(1)(ii)", "Art. 5(1)(iii)"]);
   });
 
+  it("does not read a gloss on the cited provision as a provision of its own", () => {
+    expect(refs("Art. 1(6) (new AI Act Art. 4a)")).toEqual(["Art. 1(6)"]);
+    expect(refs("Art. 1(5) (new Art. 4 AI Act)")).toEqual(["Art. 1(5)"]);
+    expect(refs("Art. 1(6) (i.e. AI Act Art. 4a); Art. 4")).toEqual(["Art. 1(6)", "Art. 4"]);
+    // A parenthetical that cites rather than describes is still read.
+    expect(refs("AI Act Art. 4 (as replaced by Reg. (EU) 2026/1744 Art. 1(5))")).toEqual(["AI Act Art. 4", "Reg. (EU) 2026/1744 Art. 1(5)"]);
+  });
+
+  it("does not read a judgment's operative part as a Part of an instrument", () => {
+    expect(parseProvisions("Operative part 1")).toEqual({ refs: ["Operative part 1"], structured: false });
+    expect(parseProvisions("C-203/22, operative part 1").structured).toBe(false);
+    expect(parseProvisions("Operative part").structured).toBe(false);
+    expect(refs("Part 1 §3 (trustworthiness characteristics)")).toEqual(["Part 1 Sec. 3"]);
+  });
+
   it("keeps text with no provision reference whole, compared only for an exact match", () => {
     expect(parseProvisions("The five principles")).toEqual({ refs: ["The five principles"], structured: false });
     expect(covers("The five principles", "The five principles", false)).toBe(true);

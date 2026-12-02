@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getLesson, getQuiz, getTracks } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
+import { citationBadges, type CitationBadge } from "@/lib/services/provisions";
 import { findWrittenWork, getLessonProgress, listQuizAttempts } from "@/lib/services/progress";
 import { COMPETENCY_LABELS } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
@@ -34,9 +35,19 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const readDone = new Set(progress?.readingsCompleted ?? []);
   const completed = progress?.status === "completed";
 
-  const readingList = (items: typeof lesson.primaryReadings) => (
+  const badge = (b: CitationBadge | null, testId: string) =>
+    b ? (
+      <span className="inline-flex flex-col items-end gap-0.5" title={b.reason} data-testid={testId} data-scope={b.scope}>
+        <VerificationBadge status={b.status} />
+        <span className="text-[11px] text-muted">{b.scope === "provision" ? "this provision" : "whole record"}</span>
+      </span>
+    ) : null;
+
+  const readingList = (items: typeof lesson.primaryReadings) => {
+    const badges = citationBadges(db, items, "reading");
+    return (
     <ul className="space-y-2">
-      {items.map((r) => {
+      {items.map((r, i) => {
         const s = sources.get(r.sourceId);
         return (
           <li key={r.sourceId} className="card text-sm">
@@ -55,7 +66,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                {s ? <VerificationBadge status={s.verificationStatus} /> : null}
+                {badge(badges[i], `reading-status-${r.sourceId}`)}
                 <ReadingCheckbox slug={slug} sourceId={r.sourceId} done={readDone.has(r.sourceId)} label={s?.title ?? r.sourceId} />
               </div>
             </div>
@@ -63,7 +74,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         );
       })}
     </ul>
-  );
+    );
+  };
+  const provisionBadges = citationBadges(db, lesson.provisions, "provision");
 
   return (
     <div>
@@ -101,20 +114,21 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </Section>
 
           <Section title="Important legal provisions" id="provisions">
+            <p className="mb-2 text-xs text-muted">For legislation the status is the cited provision&apos;s own recorded check; a provision with no recorded check shows Unverified. For judgments, papers, frameworks, guidance and executive orders it is the status of the whole record.</p>
             <div className="overflow-x-auto">
             <table className="table">
               <thead>
                 <tr>
                   <th>Provision</th>
                   <th>Why it matters</th>
-                  <th>Source status</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {lesson.provisions.map((p) => {
+                {lesson.provisions.map((p, i) => {
                   const s = sources.get(p.sourceId);
                   return (
-                    <tr key={p.sourceId + p.pinpoint}>
+                    <tr key={p.sourceId + p.pinpoint} data-testid={`provision-row-${p.sourceId}-${p.pinpoint}`}>
                       <td className="whitespace-nowrap">
                         <Link className="link" href={`/library/${p.sourceId}`}>
                           {p.pinpoint}
@@ -122,7 +136,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                         <div className="text-xs text-muted">{s?.title.slice(0, 60)}</div>
                       </td>
                       <td>{p.why}</td>
-                      <td>{s ? <VerificationBadge status={s.verificationStatus} /> : "missing"}</td>
+                      <td>{badge(provisionBadges[i], `provision-status-${p.sourceId}-${p.pinpoint}`) ?? "missing"}</td>
                     </tr>
                   );
                 })}
