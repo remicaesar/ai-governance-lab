@@ -29,8 +29,15 @@ beforeEach(async () => {
 const hostedEnv = () => ({ AIGL_HOSTED: "1", AIGL_DEMO_PASSWORD_HASH: HASH, AIGL_SESSION_SECRET: SECRET, AIGL_DATA_DIR: "/data" });
 
 describe("hosted configuration", () => {
-  it("is local, with nothing required, when AIGL_HOSTED is unset, empty, 0 or false", () => {
-    for (const v of [undefined, "", "0", "false"]) expect(readHostedConfig({ AIGL_HOSTED: v })).toEqual({ mode: "local" });
+  it("is local, with nothing required, when AIGL_HOSTED is unset or empty", () => {
+    for (const v of [undefined, ""]) expect(readHostedConfig({ AIGL_HOSTED: v })).toEqual({ mode: "local" });
+  });
+
+  it("accepts only 1 as hosted: any other AIGL_HOSTED value is a configuration error, and the gate fails closed on it", () => {
+    for (const v of ["0", "true", "false", "yes", " 1", "TRUE"]) {
+      expect(() => readHostedConfig({ ...hostedEnv(), AIGL_HOSTED: v })).toThrow(/AIGL_HOSTED must be 1/);
+      expect(gateRequest({ method: "GET", pathname: "/login", search: "", isServerAction: false, sessionToken: undefined }, { ...hostedEnv(), AIGL_HOSTED: v }, NOW)).toEqual({ action: "deny", status: 503 });
+    }
   });
 
   it("refuses hosted mode without the password hash, the session secret or the data directory, naming each", () => {

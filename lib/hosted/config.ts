@@ -22,11 +22,11 @@ export class HostedConfigError extends Error {
   }
 }
 
-/** True when AIGL_HOSTED asks for hosted mode; throws on a value that is neither on nor off. */
+/** True when AIGL_HOSTED is 1, false when it is unset or empty; throws on any other value. */
 export function hostedRequested(env: Env): boolean {
-  const v = (env.AIGL_HOSTED ?? "").trim().toLowerCase();
-  if (v === "" || v === "0" || v === "false") return false;
-  if (v === "1" || v === "true") return true;
+  const v = env.AIGL_HOSTED ?? "";
+  if (v === "") return false;
+  if (v === "1") return true;
   throw new HostedConfigError([`AIGL_HOSTED must be 1 (hosted demo) or unset (local), got "${env.AIGL_HOSTED}".`]);
 }
 

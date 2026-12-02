@@ -33,6 +33,7 @@ import { proposeCandidate, repoScanAnswers, type CandidateProposal, type Reviewe
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
 import { resolveRoot, within } from "@/lib/repo-scan/walk";
+import { isHostedMode } from "@/lib/hosted/config";
 import * as ev from "@/lib/services/evidence";
 import { FINDING_STATUS_LABELS, REPO_EVIDENCE_ORIGIN, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 
@@ -46,12 +47,17 @@ export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
 export { FINDING_STATUS_LABELS, staleFindings, evidenceRecheck, TECHNICAL_ONLY_CAVEAT, isRepoEvidence, repoSourceLabel, repoEvidenceSources } from "@/lib/services/repo-evidence-state";
 export const SCAN_STATUS_LABELS: Record<string, string> = { running: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
 
-/** AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside. */
+/**
+ * AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside.
+ * In hosted mode (AIGL_HOSTED=1) it defaults to the data directory (AIGL_DATA_DIR, the volume).
+ */
 export function allowedRootsFromEnv(env: Record<string, string | undefined> = process.env): string[] {
-  return (env.AIGL_REPO_ROOTS ?? "")
+  const roots = (env.AIGL_REPO_ROOTS ?? "")
     .split(path.delimiter)
     .map((x) => x.trim())
     .filter(Boolean);
+  if (roots.length || !isHostedMode(env)) return roots;
+  return [(env.AIGL_DATA_DIR ?? "").trim()].filter(Boolean);
 }
 
 // ---------------------------------------------------------------- connections

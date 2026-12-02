@@ -29,8 +29,9 @@ The start command refuses to start if the password hash, the session secret or t
 | `AIGL_DEMO_PASSWORD_HASH` | output of `npm run hosted:hash-password` | The scrypt hash, never the password. Contains only letters, digits, `-`, `_` and `:`. |
 | `AIGL_SESSION_SECRET` | output of `openssl rand -base64 48` | At least 32 characters. Changing it logs every session out. |
 | `PORT` | provided by Railway | The server falls back to 3000 if it is unset. |
+| `AIGL_REPO_ROOTS` | leave unset | In hosted mode it defaults to `AIGL_DATA_DIR`: Compliance Lab → Repositories can connect and scan only directories on the volume (such as the demo matter's copy under `/data/matters`), never `/`, `/app` or anything else on the container. Set it only to choose other directories; an explicit value replaces the default. |
 
-Do not set `ANTHROPIC_API_KEY`, a GitHub token or `AIGL_REPO_ROOTS` on the service; nothing hosted uses them.
+Do not set `ANTHROPIC_API_KEY` or a GitHub token on the service; nothing hosted uses them.
 
 Generate the two secrets on your Mac:
 
