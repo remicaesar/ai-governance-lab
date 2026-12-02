@@ -19,12 +19,17 @@
  * (authenticateRepositoryKey) and the intake's idempotent write
  * (receiveCheckRun). Nothing here makes a network request.
  *
+ * TIDE 3 (lib/services/tide-tracking.ts) adds the owner's decisions on each
+ * pull request's changes: recordCheckRun carries the previous check's
+ * decisions forward in its transaction, and the dashboard counts a pull
+ * request's open high changes as those without an accepted risk.
+ *
  * Every write records an audit row in the same transaction. Repository-derived
  * text from a check run is untrusted: it is redacted again, stripped of control
  * characters and cut to its limit before it is stored (evidence to 200
  * characters), as the scanner does for findings.
  */
-import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { SIGNIFICANCES, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
@@ -32,6 +37,7 @@ import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
 import { generateRepositoryKey, hashRepositoryKey, parseRepositoryKey, verifyRepositoryKey } from "@/lib/tide/key";
 import { checkRunInputSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
+import { assessPullRequest, carryForwardDecisions, NEEDS_DECISION, todayUtc, type ChangeState } from "@/lib/services/tide-tracking";
 
 /** TIDE's workspace key (lib/db/workspace.ts); the underscore keeps it outside MATTER_SLUG_RE, so no matter slug can ever equal it. */
 export const TIDE_KEY = "_tide";
@@ -172,7 +178,9 @@ const atOrAbove = (sig: Significance, failOn: Significance) => SIGNIFICANCES.ind
  * repository is not tracked, or when the run contradicts itself: an exit code
  * that does not match the counts and the threshold, high or medium changes
  * listed that do not match their counts, or more low changes listed than
- * counted. An errored run (exit code 2) carries no counts or changes.
+ * counted. An errored run (exit code 2) carries no counts or changes. A run of
+ * a pull request takes over the decisions of its previous check
+ * (carryForwardDecisions, TIDE 3).
  */
 export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { run: CheckRunRow; changes: ChangeRow[] } {
   const v = checkRunInputSchema.parse(input);
@@ -219,6 +227,8 @@ export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { 
         .get(),
     );
     recordAudit(tx, "tide_check_run", run.id, "create", null, { ...run, changeRows: changes.length });
+    // TIDE 3: the previous check's decisions, onto the same changes of this one.
+    carryForwardDecisions(tx, run, changes);
     return { run, changes };
   });
 }
@@ -270,10 +280,6 @@ export function listChanges(db: DB, checkRunId: number): ChangeRow[] {
   return db.select().from(s.tideChanges).where(eq(s.tideChanges.checkRunId, checkRunId)).orderBy(asc(s.tideChanges.id)).all();
 }
 
-function latestCountedRunForPullRequest(db: DB, pullRequestId: number): CheckRunRow | null {
-  return db.select().from(s.tideCheckRuns).where(and(eq(s.tideCheckRuns.pullRequestId, pullRequestId), ne(s.tideCheckRuns.outcome, "error"))).orderBy(desc(s.tideCheckRuns.ranAt), desc(s.tideCheckRuns.id)).get() ?? null;
-}
-
 // ---------------------------------------------------------------- dashboard (read only)
 
 /** How far back the changes feed looks: the latest comparisons of each connection's scans, and the latest check runs of each tracked repository. */
@@ -287,7 +293,7 @@ const CLOSING_REVIEWS = new Set(["confirmed", "rejected"]);
 
 export type FeedSource =
   | { kind: "scan"; connectionId: number; baseScanId: number; headScanId: number; findingId: number }
-  | { kind: "check"; checkRunId: number; pullRequest: { number: number; url: string } | null; runUrl: string };
+  | { kind: "check"; checkRunId: number; trackedRepoId: number; pullRequest: { number: number; url: string } | null; runUrl: string };
 
 export type FeedItem = {
   repoKey: string;
@@ -316,7 +322,8 @@ export type DashboardRepo = {
    * changes between the connection's two latest completed scans, except an
    * added or changed one whose newer finding a person has confirmed or
    * rejected (a removed one stays open until a later comparison). From pull
-   * requests: the high count of each open pull request's latest check run that did not error.
+   * requests: the high changes of each open pull request's latest check run
+   * that did not error, except those with an accepted risk (TIDE 3).
    */
   openHigh: { total: number; fromScans: number; fromPullRequests: number };
   /** Open pull requests; null for a repository only scanned in the app (not tracked through the Action). */
@@ -329,19 +336,43 @@ export type DashboardRepo = {
   recent: Record<Significance, number>;
 };
 
+/** A high change of an open pull request's latest counted check that still needs the owner's decision (TIDE 3). */
+export type AwaitingDecision = {
+  repoId: number;
+  repoLabel: string;
+  prNumber: number;
+  prTitle: string;
+  changeId: number;
+  kind: string;
+  subject: string;
+  category: string;
+  filePath: string;
+  lineStart: number;
+  lineEnd: number;
+  reason: string;
+  state: ChangeState;
+  at: string;
+};
+
 export type TideDashboard = {
   repos: DashboardRepo[];
   feed: Record<Significance, { items: FeedItem[]; total: number }>;
-  totals: { repos: number; openHigh: number; openPullRequests: number };
+  /** High changes of open pull requests needing a decision: none yet, changed since decided, or an expired acceptance. */
+  awaitingDecision: AwaitingDecision[];
+  totals: { repos: number; openHigh: number; openPullRequests: number; awaitingDecision: number };
 };
 
 /**
  * The dashboard: every tracked repository and every live connection in the
  * TIDE file (a tracked repository and the connection it names form one row),
  * with its latest scan and check, its open high changes, and the recent
- * changes grouped by significance, newest first. Reads only.
+ * changes grouped by significance, newest first, and the high changes of open
+ * pull requests needing a decision (TIDE 3). Reads only. `today` (YYYY-MM-DD,
+ * UTC) decides whether an accepted risk has expired.
  */
-export function tideDashboard(db: DB): TideDashboard {
+export function tideDashboard(db: DB, opts: { today?: string } = {}): TideDashboard {
+  const today = opts.today ?? todayUtc();
+  const awaitingDecision: AwaitingDecision[] = [];
   const connections = ra.listConnections(db);
   const tracked = listTrackedRepositories(db);
   const claimed = new Set(tracked.map((t) => t.connectionId).filter((x): x is number => x !== null));
@@ -381,7 +412,14 @@ export function tideDashboard(db: DB): TideDashboard {
       const prById = new Map(prs.map((p) => [p.id, p]));
       const open = prs.filter((p) => p.state === "open");
       openPullRequests = open.length;
-      for (const p of open) fromPullRequests += latestCountedRunForPullRequest(db, p.id)?.high ?? 0;
+      for (const p of open) {
+        const a = assessPullRequest(db, p.id, today);
+        fromPullRequests += a.openHigh;
+        const ranAt = a.runId !== null ? db.select({ ranAt: s.tideCheckRuns.ranAt }).from(s.tideCheckRuns).where(eq(s.tideCheckRuns.id, a.runId)).get()!.ranAt : "";
+        for (const { change: c, state } of a.highs)
+          if (NEEDS_DECISION.has(state))
+            awaitingDecision.push({ repoId: t.id, repoLabel: label, prNumber: p.number, prTitle: p.title, changeId: c.id, kind: c.kind, subject: c.subject, category: c.category, filePath: c.filePath, lineStart: c.lineStart, lineEnd: c.lineEnd, reason: c.reason, state, at: ranAt });
+      }
       const runs = listCheckRuns(db, t.id, FEED_RUNS_PER_REPO);
       const prOf = (r: CheckRunRow) => (r.pullRequestId !== null ? (prById.get(r.pullRequestId) ?? null) : null);
       if (runs[0]) {
@@ -392,7 +430,7 @@ export function tideDashboard(db: DB): TideDashboard {
       for (const r of runs) {
         const p = prOf(r);
         for (const c of listChanges(db, r.id))
-          items.push({ repoKey: key, repoLabel: label, at: r.ranAt, significance: c.significance as Significance, kind: c.kind as FeedItem["kind"], subject: c.subject, category: c.category, filePath: c.filePath, reason: c.reason, source: { kind: "check", checkRunId: r.id, pullRequest: p ? { number: p.number, url: p.url } : null, runUrl: r.runUrl } });
+          items.push({ repoKey: key, repoLabel: label, at: r.ranAt, significance: c.significance as Significance, kind: c.kind as FeedItem["kind"], subject: c.subject, category: c.category, filePath: c.filePath, reason: c.reason, source: { kind: "check", checkRunId: r.id, trackedRepoId: t.id, pullRequest: p ? { number: p.number, url: p.url } : null, runUrl: r.runUrl } });
       }
     }
 
@@ -413,6 +451,7 @@ export function tideDashboard(db: DB): TideDashboard {
   return {
     repos,
     feed: grouped,
-    totals: { repos: repos.length, openHigh: repos.reduce((t, r) => t + r.openHigh.total, 0), openPullRequests: repos.reduce((t, r) => t + (r.openPullRequests ?? 0), 0) },
+    awaitingDecision,
+    totals: { repos: repos.length, openHigh: repos.reduce((t, r) => t + r.openHigh.total, 0), openPullRequests: repos.reduce((t, r) => t + (r.openPullRequests ?? 0), 0), awaitingDecision: awaitingDecision.length },
   };
 }

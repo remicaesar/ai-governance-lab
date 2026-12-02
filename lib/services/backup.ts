@@ -62,6 +62,7 @@ export const BACKUP_TABLES = {
   tidePullRequests: s.tidePullRequests,
   tideCheckRuns: s.tideCheckRuns,
   tideChanges: s.tideChanges,
+  tideDecisions: s.tideDecisions,
 };
 
 /** Full JSON backup of every table, soft-deleted records and the audit trail included. */

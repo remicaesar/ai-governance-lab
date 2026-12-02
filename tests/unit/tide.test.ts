@@ -199,7 +199,7 @@ describe("the dashboard read model", () => {
   it("is empty for an empty workspace", () => {
     const d = tide.tideDashboard(db);
     expect(d.repos).toEqual([]);
-    expect(d.totals).toEqual({ repos: 0, openHigh: 0, openPullRequests: 0 });
+    expect(d.totals).toEqual({ repos: 0, openHigh: 0, openPullRequests: 0, awaitingDecision: 0 });
     for (const sig of ["high", "medium", "low"] as const) expect(d.feed[sig]).toEqual({ items: [], total: 0 });
   });
 
@@ -256,7 +256,7 @@ describe("the dashboard read model", () => {
     // Only PR 7's latest run counts (1 high); PR 9 is closed.
     expect(acme.openHigh).toEqual({ total: 1, fromScans: 0, fromPullRequests: 1 });
     expect(d.repos[1]).toMatchObject({ openPullRequests: 0, latestCheck: null, latestScan: null, openHigh: { total: 0 } });
-    expect(d.totals).toEqual({ repos: 2, openHigh: 1, openPullRequests: 1 });
+    expect(d.totals).toEqual({ repos: 2, openHigh: 1, openPullRequests: 1, awaitingDecision: 1 });
     const fromCheck = d.feed.high.items.find((i) => i.source.kind === "check" && i.source.checkRunId === latest.id)!;
     expect(fromCheck).toMatchObject({ subject: "mistral", repoLabel: "owner/acme", source: { pullRequest: { number: 7, url: "https://github.com/owner/acme/pull/7" } } });
     // Newest first within a group.

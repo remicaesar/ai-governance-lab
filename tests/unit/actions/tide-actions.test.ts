@@ -9,7 +9,10 @@ vi.mock("next/headers", async () => (await import("./harness")).nextHeadersMock)
 vi.mock("next/navigation", async () => (await import("./harness")).nextNavigationMock);
 
 import { switchWorkspaceAction } from "@/app/actions/matters";
-import { connectTideRepoAction, rotateTideKeyAction, untrackTideRepoAction } from "@/app/actions/tide";
+import { connectTideRepoAction, decideTideChangeAction, rotateTideKeyAction, untrackTideRepoAction } from "@/app/actions/tide";
+import * as c from "@/lib/services/compliance";
+import * as tide from "@/lib/services/tide";
+import * as tt from "@/lib/services/tide-tracking";
 import { addRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
 import { getDb, getTideDb } from "@/lib/db";
 import { getMatterStore, resolveWorkspace, workspaceByKey } from "@/lib/db/workspace";
@@ -113,5 +116,43 @@ describe("connecting, rotating and untracking a GitHub repository", () => {
     expect(await submit(untrackTideRepoAction, { repoId: String(repo.id), confirm: "yes" })).toEqual({ kind: "redirect", url: "/tide?untracked=owner%2Funtracked" });
     expect(authenticateRepositoryKey(getTideDb(), key)).toBeNull();
     expect(listTrackedRepositories(getTideDb()).some((r) => r.id === repo.id)).toBe(false);
+  });
+});
+
+describe("deciding on a pull request's change (TIDE 3)", () => {
+  const prRun = (repoId: number) =>
+    tide.recordCheckRun(getTideDb(), repoId, {
+      event: "pull_request",
+      pullRequest: { number: 4, title: "Fallback model", url: "https://github.com/owner/decide/pull/4" },
+      headSha: "b".repeat(40),
+      baseSha: "a".repeat(40),
+      failOn: "high",
+      exitCode: 1,
+      counts: { added: 1, removed: 0, changed: 0, unchanged: 3, high: 1, medium: 0, low: 0 },
+      changes: [{ kind: "added", significance: "high", rule: "provider-new", reason: "a new model provider", category: "provider", subject: "mistral", filePath: "src/fallback.ts", lineStart: 1, lineEnd: 1, evidence: "import mistral", detectorId: "providers" }],
+      ranAt: "2026-12-02T10:00:00.000Z",
+    });
+
+  it("records an accepted risk linked to a control in a matter's own file, by reference, and audits it in TIDE's file only", async () => {
+    const { db: matter } = getMatterStore().create({ slug: "own-co", name: "Own company (fictional)" });
+    const org = c.createOrganization(matter, { name: "Own Co" });
+    const sys = c.createSystem(matter, { organizationId: org.id, name: "Support agent", businessPurpose: "Answers customers", jurisdiction: "EU" });
+    const ctl = c.addControl(matter, sys.id, { description: "Vendor review before a new model provider", testingMethod: "t" });
+    const repo = tide.trackRepository(getTideDb(), { fullName: "owner/decide" });
+    const change = prRun(repo.id).changes[0];
+    const matterAuditBefore = listAudit(matter).length;
+
+    expect(await submit(decideTideChangeAction, { changeId: String(change.id), decision: "accept_risk", reason: "", expiresAt: "", link: "" })).toEqual({ kind: "result", result: { ok: false, message: "Give a reason to accept the risk." } });
+    expect(await submit(decideTideChangeAction, { changeId: String(change.id), decision: "accept_risk", reason: "Reviewed", expiresAt: "", link: `own-co|control|${ctl.id + 100}` })).toEqual({ kind: "result", result: { ok: false, message: `No live control #${ctl.id + 100} in workspace "own-co".` } });
+    expect(await submit(decideTideChangeAction, { changeId: String(change.id), decision: "accept_risk", reason: "Reviewed", expiresAt: "", link: `${TIDE_KEY}|control|1` })).toMatchObject({ result: { ok: false } });
+    expect(await submit(decideTideChangeAction, { changeId: String(change.id), decision: "maybe", reason: "x", expiresAt: "", link: "" })).toMatchObject({ result: { ok: false, message: "Choose: accept the risk, or request a fix." } });
+
+    const ok = await submit(decideTideChangeAction, { changeId: String(change.id), decision: "accept_risk", reason: "Vendor reviewed", expiresAt: "2099-12-31", link: `own-co|control|${ctl.id}` });
+    expect(ok).toEqual({ kind: "result", result: { ok: true, message: expect.stringMatching(/^Risk accepted until 2099-12-31, linked to Matter: Own company \(fictional\) · Control #\d+: Vendor review before a new model provider \(Support agent\)\. Recorded in TIDE's audit trail\.$/) } });
+    expect(tt.decisionForChange(getTideDb(), change.id)).toMatchObject({ decision: "accept_risk", linkWorkspace: "own-co", linkKind: "control", linkId: ctl.id });
+    expect(listAudit(getTideDb()).filter((a) => a.entity === "tide_decision")).toHaveLength(1);
+    // The matter is read, never written.
+    expect(listAudit(matter)).toHaveLength(matterAuditBefore);
+    expect(listAudit(getDb()).filter((a) => a.entity === "tide_decision")).toEqual([]);
   });
 });
