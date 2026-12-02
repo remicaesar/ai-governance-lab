@@ -126,6 +126,15 @@ describe("governance significance (deterministic table)", () => {
       expect(entry(d, "approval-call:approveRefund", "added")).toMatchObject({ significance: "low", after: { filePath: "src/jobs.ts" } });
     });
 
+    it("medium: within one file, the gate call is dropped and a different call to the gate is added (paired as changed evidence); a line-only shift stays low", () => {
+      const d = diffFindings([gate, call("src/agent.ts", 38)], [gate, call("src/agent.ts", 52, "if (!(await approveRefund(ticket.id, 0))) continue;")]);
+      expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "changed", significance: "medium", rule: "approval-call-moved" });
+      const shifted = diffFindings([gate, call("src/agent.ts", 38)], [gate, call("src/agent.ts", 40)]);
+      expect(entry(shifted, "approval-call:approveRefund")).toMatchObject({ kind: "changed", changes: ["line"], significance: "low" });
+      const gone = diffFindings([gate, call("src/agent.ts", 38)], [call("src/agent.ts", 52, "approveRefund(x, 0)")]);
+      expect(entry(gone, "approval-call:approveRefund").significance).toBe("low");
+    });
+
     it("the gate definition removed too: only the definition is rated (oversight-removed); the dropped call is low", () => {
       const d = diffFindings([gate, call("src/agent.ts", 38)], []);
       expect(entry(d, "approval-gate:approveRefund")).toMatchObject({ significance: "high", rule: "oversight-removed" });

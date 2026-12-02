@@ -94,6 +94,19 @@ describe("repo:check exit codes", () => {
     expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([expect.objectContaining({ significance: "high", kind: "removed", filePath: "src/agent.ts", lineStart: 38 })]);
   });
 
+  it("rates medium when the gate call is dropped and a different call to the gate is added in the same file", async () => {
+    commit(() => {
+      bypassApprovalGate();
+      const agent = path.join(root, "src", "agent.ts");
+      fs.writeFileSync(agent, `${fs.readFileSync(agent, "utf8")}\nexport async function extra(ticketId: string) {\n  if (!(await approveRefund(ticketId, 0))) return;\n}\n`);
+    });
+    const r = await run(root, "--base", baseSha, "--json");
+    expect(r.code).toBe(0);
+    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string }[] };
+    expect(json.changes.filter((c) => c.rule === "approval-call-moved")).toEqual([expect.objectContaining({ significance: "medium", kind: "changed", filePath: "src/agent.ts" })]);
+    expect((await run(root, "--base", baseSha, "--fail-on", "medium")).code).toBe(1);
+  });
+
   it("exits 0 when an approval-gate call only shifts within its file; a call moved to another file is medium, not high", async () => {
     commit(() => {
       const agent = path.join(root, "src", "agent.ts");
