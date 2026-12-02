@@ -83,6 +83,40 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
     expect(calls).toEqual([expect.objectContaining({ detectorId: "oversight.approval-call", category: "oversight", filePath: "src/agent.ts", lineStart: 38, basis: "inferred" })]);
   });
 
+  it("does not record approval-gate calls in test or spec files (EMI-99: a test calling the gate must not mask a bypass)", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-tests-"));
+    try {
+      fs.cpSync(ACME, root, { recursive: true });
+      const call = 'import { approveRefund } from "../src/oversight/approval";\nawait approveRefund("o1", 60);\n';
+      for (const p of ["tests/approval.ts", "test/approval.ts", "src/__tests__/approval.ts", "src/approval.test.ts", "src/approval.spec.ts"]) {
+        fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });
+        fs.writeFileSync(path.join(root, p), call);
+      }
+      const r = await scanRepository(root);
+      expect(r.findings.filter((f) => f.subject === "approval-call:approveRefund").map((f) => f.filePath)).toEqual(["src/agent.ts"]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("records in limitsHit when there are more approval-gate names than it looks for calls of", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-names-"));
+    try {
+      for (let i = 0; i < 105; i++) fs.writeFileSync(path.join(root, `gate${i}.ts`), `export function approveStep${String(i).padStart(3, "0")}() {}\n`);
+      const r = await scanRepository(root);
+      expect(r.limitsHit.some((l) => /approval-gate names/.test(l) && /\b5\b/.test(l))).toBe(true);
+      const few = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-names-few-"));
+      try {
+        fs.writeFileSync(path.join(few, "gates.ts"), "export function approveStep() {}\n");
+        expect((await scanRepository(few)).limitsHit.some((l) => /approval-gate names/.test(l))).toBe(false);
+      } finally {
+        fs.rmSync(few, { recursive: true, force: true });
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("points every finding at a real line of a real file, with that line's text as evidence", async () => {
     const r = await scanRepository(ACME);
     expect(r.findings.length).toBeGreaterThan(10);

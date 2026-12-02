@@ -11,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import { APPROVAL_CALL_DETECTOR, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
+import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
 import { isCode } from "./detectors/util";
 import { readGitInfo } from "./git";
@@ -92,9 +92,10 @@ export function detectFile(path: string, text: string, detectors: Detector[] = D
  * The whole-scan pass (EMI-99): call sites of the approval gates found in
  * this scan, in every code file read. `files` holds each code file's lines.
  */
-export function detectApprovalCalls(findings: { detectorId: string; subject: string }[], files: { path: string; lines: string[] }[]): RawFinding[] {
-  const call = approvalCallPattern(approvalGateNames(findings));
-  if (!call) return [];
+export function detectApprovalCalls(findings: { detectorId: string; subject: string }[], files: { path: string; lines: string[] }[]): { calls: RawFinding[]; gatesDropped: number } {
+  const { names, dropped } = approvalGateNames(findings);
+  const call = approvalCallPattern(names);
+  if (!call) return { calls: [], gatesDropped: dropped };
   const out: RawFinding[] = [];
   for (const f of files) {
     let hits: DetectorHit[];
@@ -105,7 +106,7 @@ export function detectApprovalCalls(findings: { detectorId: string; subject: str
     }
     finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set());
   }
-  return out.sort(order);
+  return { calls: out.sort(order), gatesDropped: dropped };
 }
 
 /** A crude binary sniff: a NUL byte in the first 8 KB. */
@@ -229,7 +230,8 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
     }
     if (stopped === "cancelled") findings.length = 0;
     else if (!cancelled() && detectors.some((d) => d.id === "oversight.approval")) {
-      const calls = detectApprovalCalls(findings, codeFiles);
+      const { calls, gatesDropped } = detectApprovalCalls(findings, codeFiles);
+      if (gatesDropped) limitsHit.push(`approval-gate names cap (${MAX_GATE_NAMES}) reached; call sites of ${gatesDropped} gate name(s) not looked for`);
       const room = Math.max(0, limits.maxFindings - findings.length);
       findings.push(...calls.slice(0, room));
       if (calls.length > room && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${calls.length - room} approval-gate call site(s) not recorded`);

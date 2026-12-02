@@ -22,10 +22,13 @@
  * "Approval gate bypassed" (EMI-99) compares call sites of a gate
  * (approval-call:<name> findings) by count: a removed call site is high when
  * the gate is still defined in the newer scan (approval-gate:<name>) and the
- * newer scan has fewer call sites of it than the older one. A call that moves
- * (same file: a changed pair; another file: removed plus added) keeps the
- * count and is not flagged. When the gate definition goes too, the definition
- * is rated by oversight-removed and the dropped call is low.
+ * newer scan has fewer call sites of it than the older one. A call that leaves
+ * its file while the count holds (moved, or replaced by a call elsewhere) is
+ * medium (approval-call-moved): the count cannot tell a move from a bypass plus
+ * an unrelated new call. A call that shifts within its file is a changed pair
+ * (low). Calls in test and spec files are not recorded by the scanner, so a new
+ * test calling the gate cannot hold the count. When the gate definition goes
+ * too, the definition is rated by oversight-removed and the dropped call is low.
  */
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -87,8 +90,8 @@ const isNew = (x: RuleContext) => x.kind === "added" && !x.inBefore(x.f.subject)
 const isGone = (x: RuleContext) => x.kind === "removed" && !x.inAfter(x.f.subject);
 const CALL = "approval-call:";
 const isGateCall = (s: string) => s.startsWith(CALL);
-const isBypass = (x: RuleContext) =>
-  x.kind === "removed" && x.f.category === "oversight" && isGateCall(x.f.subject) && x.inAfter(`approval-gate:${x.f.subject.slice(CALL.length)}`) && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
+const isDroppedCall = (x: RuleContext) => x.kind === "removed" && x.f.category === "oversight" && isGateCall(x.f.subject) && x.inAfter(`approval-gate:${x.f.subject.slice(CALL.length)}`);
+const isBypass = (x: RuleContext) => isDroppedCall(x) && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
 
 /** The governance-significance table. Checked in order; the first rule that applies sets the level; otherwise low. */
 export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
@@ -103,6 +106,7 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
   { id: "approval-gate-bypassed", level: "high", label: "Approval gate bypassed", applies: isBypass },
   { id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) },
   { id: "personal-data-new", level: "high", label: "New personal-data category", applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") },
+  { id: "approval-call-moved", level: "medium", label: "Approval call moved or replaced — check the old path still goes through a gate", applies: isDroppedCall },
   { id: "model-changed", level: "medium", label: "Model id or version changed", applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") },
   { id: "mcp-new", level: "medium", label: "New MCP server", applies: (x) => isNew(x) && x.f.category === "mcp" },
   { id: "deploy-logging-changed", level: "medium", label: "Deployment or logging configuration changed", applies: (x) => x.kind !== "unchanged" && (x.f.category === "deployment" || x.f.category === "logging") },

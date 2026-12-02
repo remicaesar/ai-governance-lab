@@ -82,7 +82,19 @@ describe("repo:check exit codes", () => {
     expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([expect.objectContaining({ significance: "high", kind: "removed", filePath: "src/agent.ts", lineStart: 38 })]);
   });
 
-  it("exits 0 when an approval-gate call only moves (lines inserted above it, or the call moved to another file)", async () => {
+  it("exits 1 on the bypass even when the same change adds a call to the gate in a test file", async () => {
+    commit(() => {
+      bypassApprovalGate();
+      fs.mkdirSync(path.join(root, "tests"), { recursive: true });
+      fs.writeFileSync(path.join(root, "tests", "approval.test.ts"), 'import { approveRefund } from "../src/oversight/approval";\nexpect(await approveRefund("o1", 60)).toBe(false);\n');
+    });
+    const r = await run(root, "--base", baseSha, "--json");
+    expect(r.code).toBe(1);
+    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number }[] };
+    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([expect.objectContaining({ significance: "high", kind: "removed", filePath: "src/agent.ts", lineStart: 38 })]);
+  });
+
+  it("exits 0 when an approval-gate call only shifts within its file; a call moved to another file is medium, not high", async () => {
     commit(() => {
       const agent = path.join(root, "src", "agent.ts");
       fs.writeFileSync(agent, `// A comment line.\n// Another.\n${fs.readFileSync(agent, "utf8")}`);
@@ -90,13 +102,18 @@ describe("repo:check exit codes", () => {
     const moved = await run(root, "--base", baseSha);
     expect(moved.code).toBe(0);
     expect(moved.out).not.toContain("approval-gate-bypassed");
+    expect(moved.out).not.toContain("approval-call-moved");
     commit(() => {
       const agent = path.join(root, "src", "agent.ts");
       fs.writeFileSync(agent, fs.readFileSync(agent, "utf8").replace("await approveRefund(orderId, amount)", "await gate(orderId, amount)"));
       fs.writeFileSync(path.join(root, "src", "gate.ts"), 'import { approveRefund } from "./oversight/approval";\nexport const gate = (id: string, amount: number) => approveRefund(id, amount);\n');
     });
-    const otherFile = await run(root, "--base", baseSha);
-    expect(otherFile.out).not.toContain("approval-gate-bypassed");
+    const otherFile = await run(root, "--base", baseSha, "--json");
+    expect(otherFile.code).toBe(0);
+    const json = JSON.parse(otherFile.out) as { changes: { rule: string; significance: string; kind: string; filePath: string }[] };
+    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([]);
+    expect(json.changes.filter((c) => c.rule === "approval-call-moved")).toEqual([expect.objectContaining({ significance: "medium", kind: "removed", filePath: "src/agent.ts" })]);
+    expect((await run(root, "--base", baseSha, "--fail-on", "medium")).code).toBe(1);
   });
 
   it("exits 0 when nothing governance-significant changed (a README edit)", async () => {

@@ -118,10 +118,12 @@ describe("governance significance (deterministic table)", () => {
       expect(entry(d, "approval-call:approveRefund", "unchanged").significance).toBeNull();
     });
 
-    it("not flagged: a call that moves within its file or to another file, or is unchanged", () => {
+    it("medium, not high: a call that leaves its file while the count of call sites holds (moved or replaced); a call that shifts within its file is low", () => {
       const d = diffFindings([gate, call("src/agent.ts", 38), call("src/batch.ts", 12)], [gate, call("src/agent.ts", 40), call("src/jobs.ts", 3)]);
       expect(d.filter((e) => e.rule === "approval-gate-bypassed")).toEqual([]);
       expect(entry(d, "approval-call:approveRefund", "changed")).toMatchObject({ changes: ["line"], significance: "low" });
+      expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "medium", rule: "approval-call-moved", before: { filePath: "src/batch.ts" } });
+      expect(entry(d, "approval-call:approveRefund", "added")).toMatchObject({ significance: "low", after: { filePath: "src/jobs.ts" } });
     });
 
     it("the gate definition removed too: only the definition is rated (oversight-removed); the dropped call is low", () => {
@@ -132,7 +134,7 @@ describe("governance significance (deterministic table)", () => {
   });
 
   it("documents every rule with a level and a description", () => {
-    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "model-changed", "mcp-new", "deploy-logging-changed"]);
+    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "approval-call-moved", "model-changed", "mcp-new", "deploy-logging-changed"]);
     for (const r of SIGNIFICANCE_RULES) {
       expect(["high", "medium"]).toContain(r.level);
       expect(r.label.length).toBeGreaterThan(5);
