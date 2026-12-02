@@ -14,7 +14,7 @@ import type { RepoCheckResult } from "@/lib/repo-scan/check";
 import { clean } from "@/lib/repo-scan/check";
 import { snippet } from "@/lib/repo-scan/redact";
 import { SCANNER_VERSION } from "@/lib/repo-scan/types";
-import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, PR_URL_RE, RUN_URL_RE, type ChangeInput, type CheckRunInput, type IntakeBody, type PullRequestInput } from "./schema";
+import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, MAX_INTAKE_CHANGES, PR_URL_RE, RUN_URL_RE, type ChangeInput, type CheckRunInput, type IntakeBody, type PullRequestInput } from "./schema";
 
 /** Low-significance changes listed in the summary; the count always covers them all. */
 export const MAX_LOW_LISTED = 200;
@@ -131,8 +131,9 @@ const size = (b: IntakeBody) => Buffer.byteLength(JSON.stringify(b), "utf8");
 /**
  * Keeps the summary within what the intake accepts: at most MAX_LOW_LISTED
  * low changes listed (all high and medium changes always are, as the intake
- * requires); if it is still too large, no low changes; if even that is too
- * large, an error run saying so, rather than a summary TIDE would refuse.
+ * requires); if it is still too large or lists too many changes, no low
+ * changes; if even that is too large or lists more than MAX_INTAKE_CHANGES,
+ * an error run saying so, rather than a summary TIDE would refuse.
  */
 export function fitToLimit(body: IntakeBody, max: number = MAX_INTAKE_BYTES): IntakeBody {
   const run = body.checkRun;
@@ -146,11 +147,11 @@ export function fitToLimit(body: IntakeBody, max: number = MAX_INTAKE_BYTES): In
   };
   for (const n of [MAX_LOW_LISTED, 0]) {
     const b = withLows(n);
-    if (size(b) <= max) return b;
+    if (size(b) <= max && (b.checkRun.changes ?? []).length <= MAX_INTAKE_CHANGES) return b;
   }
   return {
     ...body,
-    checkRun: { ...run, exitCode: 2, counts: null, changes: [], limitsHit: [], warnings: [], error: `The check found ${changes.length} change(s), too large to send to TIDE (over ${max} bytes); see the pull request comment and the run log.` },
+    checkRun: { ...run, exitCode: 2, counts: null, changes: [], limitsHit: [], warnings: [], error: `The check found ${changes.length} change(s), too large to send to TIDE (over ${max} bytes or ${MAX_INTAKE_CHANGES} listed changes); see the pull request comment and the run log.` },
   };
 }
 

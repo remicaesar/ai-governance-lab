@@ -88,6 +88,7 @@ export function connectRepository(db: DB, input: TrackInput): { repo: TideRepoRo
     const created = trackRepository(tx, input);
     const key = generateRepositoryKey(created.id);
     const repo = tx.update(s.tideRepos).set({ keyHash: hashRepositoryKey(key), keyIssuedAt: new Date().toISOString() }).where(eq(s.tideRepos.id, created.id)).returning().get();
+    recordAudit(tx, "tide_repo", repo.id, "update", auditable(created), auditable(repo));
     return { repo, key };
   });
 }

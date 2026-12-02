@@ -77,6 +77,9 @@ export const CHECK_EVENTS = ["pull_request", "push", "manual"] as const;
 export const FAIL_ON = ["high", "medium", "low"] as const;
 
 /** One `npm run repo:check` result as TIDE stores it. */
+/** The most changes one check run may list. */
+export const MAX_INTAKE_CHANGES = 2000;
+
 export const checkRunInputSchema = z
   .object({
     event: z.enum(CHECK_EVENTS).default("pull_request"),
@@ -90,7 +93,7 @@ export const checkRunInputSchema = z
     limitsHit: z.array(text(200)).max(20).default([]),
     warnings: z.array(text(500)).max(50).default([]),
     error: text(1000).default(""),
-    changes: z.array(changeInputSchema).max(2000).default([]),
+    changes: z.array(changeInputSchema).max(MAX_INTAKE_CHANGES).default([]),
     ranAt: z.iso.datetime(),
     runUrl: githubLink(RUN_URL_RE, "A run URL"),
   })

@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -200,6 +201,22 @@ describe("fitting the summary to the intake's limit", () => {
     expect(fitted.checkRun).toMatchObject({ exitCode: 2, counts: null, changes: [] });
     expect(fitted.checkRun.error).toMatch(/too large/);
   });
+
+  it("reports an error run rather than list more changes than the intake accepts (2,000)", () => {
+    const many = body(0);
+    const high = { kind: "added" as const, significance: "high" as const, rule: "provider-new", reason: "", category: "provider", filePath: "a.ts", lineStart: 1, lineEnd: 1, evidence: "x", detectorId: "d", changes: [] };
+    many.checkRun.changes = Array.from({ length: 2001 }, (_, i) => ({ ...high, subject: `h${i}` }));
+    many.checkRun.counts = { added: 2001, removed: 0, changed: 0, unchanged: 0, high: 2001, medium: 0, low: 0 };
+    many.checkRun.exitCode = 1;
+    expect(Buffer.byteLength(JSON.stringify(many))).toBeLessThanOrEqual(MAX_INTAKE_BYTES);
+    const fitted = fitToLimit(many);
+    expect(fitted.checkRun).toMatchObject({ exitCode: 2, counts: null, changes: [] });
+    expect(intakeBodySchema.safeParse(fitted).success).toBe(true);
+
+    many.checkRun.changes = many.checkRun.changes.slice(0, 2000);
+    many.checkRun.counts = { ...many.checkRun.counts, added: 2000, high: 2000 };
+    expect(fitToLimit(many).checkRun.changes).toHaveLength(2000);
+  });
 });
 
 describe("the GitHub Action workflow (renderWorkflow)", () => {
@@ -211,7 +228,6 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
     jobs: { check: { steps: { name?: string; uses?: string; run?: string; env?: Record<string, string>; if?: string; with?: Record<string, unknown> }[] } };
   };
   const steps = doc.jobs.check.steps;
-  const runs = steps.map((s) => s.run ?? "").join("\n");
 
   it("is valid YAML for .github/workflows, on pull requests, with the narrowest permissions", () => {
     expect(WORKFLOW_PATH).toBe(".github/workflows/tide.yml");
@@ -224,20 +240,99 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
     expect(checkout.with).toMatchObject({ "fetch-depth": 0, "persist-credentials": false, ref: "${{ github.event.pull_request.head.sha }}" });
   });
 
-  it("downloads the checker from TIDE and runs it only if it matches the pinned SHA-256", () => {
-    expect(wf).toContain(SHA);
-    expect(runs).toMatch(/\/api\/tide\/checker/);
-    expect(runs).toMatch(/sha256sum/);
-    expect(() => renderWorkflow({ checkerSha256: "nope" })).toThrow();
+  /** Runs a step's script under bash, as the runner does, with stub `curl` and `gh` on PATH that record their arguments. */
+  const runStep = (name: string, wfDoc: typeof doc, env: Record<string, string>) => {
+    const step = wfDoc.jobs.check.steps.find((s) => s.name === name)!;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-step-"));
+    const bin = path.join(dir, "bin");
+    const temp = path.join(dir, "runner-temp");
+    fs.mkdirSync(bin);
+    fs.mkdirSync(temp);
+    const stub = [
+      "#!/usr/bin/env bash",
+      'printf \'%s\\n\' "$@" >> "$STUB_LOG"; echo "--" >> "$STUB_LOG"',
+      'prev=""; for a in "$@"; do',
+      '  if [ "$prev" = "-o" ] && [ -n "${FIXTURE:-}" ]; then cp "$FIXTURE" "$a"; fi',
+      '  if [ "$prev" = "--data-binary" ]; then cp "${a#@}" "$POSTED"; fi',
+      '  if [ "$a" = "--paginate" ] && [ -n "${COMMENT_IDS:-}" ]; then printf \'%s\\n\' $COMMENT_IDS; fi',
+      '  prev="$a"; done',
+    ].join("\n");
+    for (const cmd of ["curl", "gh"]) fs.writeFileSync(path.join(bin, cmd), stub, { mode: 0o755 });
+    const log = path.join(dir, "calls.log");
+    const posted = path.join(dir, "posted.json");
+    const r = spawnSync("bash", ["-c", step.run!], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: dir, ...step.env, RUNNER_TEMP: temp, GITHUB_REPOSITORY: "owner/acme", STUB_LOG: log, POSTED: posted, ...env },
+    });
+    const calls = fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("--\n").filter(Boolean).map((c) => c.trimEnd().split("\n")) : [];
+    return { code: r.status, output: `${r.stdout}${r.stderr}`, calls, temp, posted };
+  };
+
+  describe("running the step scripts", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-fixture-"));
+    const fixture = path.join(dir, "checker.mjs");
+    fs.writeFileSync(fixture, "console.log('the checker');\n");
+    // The oracle: the fixture's SHA-256, computed by Node, not by the script under test.
+    const fixtureSha = createHash("sha256").update(fs.readFileSync(fixture)).digest("hex");
+    const secrets = { TIDE_URL: "https://tide.example/", TIDE_KEY: "tide_1_key", FIXTURE: fixture };
+    const download = (pin: string) => runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: pin })) as typeof doc, secrets);
+
+    it("downloads the checker with the key and keeps it when it matches the pinned SHA-256", () => {
+      const r = download(fixtureSha);
+      expect(r.code, r.output).toBe(0);
+      expect(r.calls).toHaveLength(1);
+      expect(r.calls[0]).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", "https://tide.example/api/tide/checker"]));
+      expect(fs.readFileSync(path.join(r.temp, "aigl-tide-check.mjs"), "utf8")).toBe("console.log('the checker');\n");
+    });
+
+    it("fails, naming the dashboard page to copy the workflow from, when the served checker differs from the pin", () => {
+      const r = download("f".repeat(64));
+      expect(r.code).toBe(1);
+      expect(r.output).toContain("::error::TIDE serves a different checker than this workflow pins");
+      expect(r.output).toContain("https://tide.example/tide");
+    });
+
+    it("fails before downloading when the secrets are missing", () => {
+      const r = runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: fixtureSha })) as typeof doc, { ...secrets, TIDE_KEY: "" });
+      expect(r.code).toBe(1);
+      expect(r.calls).toHaveLength(0);
+    });
+
+    it("POSTs only the summary file to the intake with the key", () => {
+      const summary = JSON.stringify({ schema: INTAKE_SCHEMA_ID, repository: "owner/acme" });
+      const step = "Send the summary to TIDE";
+      const probe = runStep(step, doc, { ...secrets, TIDE_KEY: "tide_1_key" });
+      // No summary written: the step fails rather than send nothing.
+      expect(probe.code).toBe(1);
+      expect(probe.calls).toHaveLength(0);
+
+      const dirWithSummary = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-summary-"));
+      fs.writeFileSync(path.join(dirWithSummary, "tide-summary.json"), summary);
+      const r = runStep(step, doc, { ...secrets, RUNNER_TEMP: dirWithSummary });
+      expect(r.code, r.output).toBe(0);
+      expect(r.calls).toHaveLength(1);
+      const args = r.calls[0];
+      expect(args[args.indexOf("-X") + 1]).toBe("POST");
+      expect(args).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", "Content-Type: application/json", "https://tide.example/api/tide/intake"]));
+      expect(fs.readFileSync(r.posted, "utf8")).toBe(summary);
+    });
+
+    it("updates its own earlier comment on the pull request, or posts a new one", () => {
+      const withComment = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-comment-"));
+      const md = path.join(withComment, "tide-comment.md");
+      fs.writeFileSync(md, "<!-- aigl-repo-check -->\n## AI governance check\n");
+      const step = "Comment on the pull request";
+      const update = runStep(step, doc, { RUNNER_TEMP: withComment, PR_NUMBER: "7", GH_TOKEN: "t", COMMENT_IDS: "123 456" });
+      expect(update.code, update.output).toBe(0);
+      expect(update.calls[1]).toEqual(["api", "--method", "PATCH", "repos/owner/acme/issues/comments/123", "-F", `body=@${md}`]);
+      const fresh = runStep(step, doc, { RUNNER_TEMP: withComment, PR_NUMBER: "7", GH_TOKEN: "t" });
+      expect(fresh.code, fresh.output).toBe(0);
+      expect(fresh.calls[1]).toEqual(["api", "--method", "POST", "repos/owner/acme/issues/7/comments", "-F", `body=@${md}`]);
+    });
   });
 
-  it("comments on the pull request, updating its own earlier comment, and sends only the summary to the intake with the key", () => {
-    expect(runs).toContain("<!-- aigl-repo-check -->");
-    expect(runs).toMatch(/--method PATCH/);
-    expect(runs).toMatch(/\/api\/tide\/intake/);
-    expect(runs).toMatch(/Authorization: Bearer \$TIDE_KEY/);
-    expect(runs).toMatch(/--data-binary "@\$RUNNER_TEMP\/tide-summary\.json"/);
-    // Sending does not depend on the comment step succeeding.
+  it("refuses a pin that is not a SHA-256, and sends the summary even if commenting failed", () => {
+    expect(() => renderWorkflow({ checkerSha256: "nope" })).toThrow();
     expect(steps.find((s) => s.name === "Send the summary to TIDE")!.if).toMatch(/!cancelled\(\) && steps\.check\.outcome == 'success'/);
   });
 

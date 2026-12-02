@@ -79,8 +79,9 @@ jobs:
           curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \\
             -H "Authorization: Bearer $TIDE_KEY" \\
             -o "$RUNNER_TEMP/aigl-tide-check.mjs" "\${TIDE_URL%/}/api/tide/checker"
-          if ! echo "$CHECKER_SHA256  $RUNNER_TEMP/aigl-tide-check.mjs" | sha256sum --check --status; then
-            echo "::error::TIDE serves a different checker than this workflow pins. Copy the current workflow from the TIDE dashboard."
+          actual="$(sha256sum "$RUNNER_TEMP/aigl-tide-check.mjs" | cut -d ' ' -f 1)"
+          if [ "$actual" != "$CHECKER_SHA256" ]; then
+            echo "::error::TIDE serves a different checker than this workflow pins. Copy the current workflow from the TIDE dashboard: \${TIDE_URL%/}/tide"
             exit 1
           fi
 

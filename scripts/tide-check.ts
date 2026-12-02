@@ -94,8 +94,11 @@ export async function main(argv: string[], env: Record<string, string | undefine
   body = fitToLimit(body);
   const checked = intakeBodySchema.safeParse(body);
   if (!checked.success) {
-    io.err(`The summary does not match TIDE's intake schema: ${checked.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-    return 2;
+    const message = `The summary does not match TIDE's intake schema: ${checked.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`;
+    io.err(message);
+    body = intakeBodyFromError(ctx, ev, message, args.failOn, now);
+    markdown = errorMarkdown(message);
+    code = 2;
   }
   fs.writeFileSync(args.out, JSON.stringify(body));
   fs.writeFileSync(args.markdown, fitComment(markdown));

@@ -123,6 +123,10 @@ describe("the repository key", () => {
     expect(dump).not.toContain(key);
     expect(dump).not.toContain(other);
     expect(JSON.stringify(listAudit(db))).not.toContain(stored.keyHash);
+    // The audit trail ends with the key issued, as the stored row has it.
+    const last = listAudit(db).filter((a) => a.entity === "tide_repo" && a.entityId === repo.id).at(-1)!;
+    expect(last.action).toBe("update");
+    expect(last.after).toMatchObject({ hasKey: true, keyIssuedAt: stored.keyIssuedAt });
   });
 
   it("authenticates only the current key of a tracked repository", () => {
@@ -138,7 +142,7 @@ describe("the repository key", () => {
     expect(rotated).not.toBe(key);
     expect(tide.authenticateRepositoryKey(db, key)).toBeNull();
     expect(tide.authenticateRepositoryKey(db, rotated)?.id).toBe(repo.id);
-    expect(listAudit(db).filter((r) => r.entity === "tide_repo").map((r) => r.action)).toEqual(["create", "update"]);
+    expect(listAudit(db).filter((r) => r.entity === "tide_repo").map((r) => r.action)).toEqual(["create", "update", "update"]);
     expect(JSON.stringify(listAudit(db))).not.toContain(rotated);
 
     // Untracking revokes the key.
