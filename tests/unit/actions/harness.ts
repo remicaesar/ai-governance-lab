@@ -90,10 +90,12 @@ export function withTempData(): { dir: () => string } {
     process.env.AIGL_MATTERS_DIR = path.join(dir, "matters");
   });
   afterAll(() => {
-    const g = globalThis as unknown as { __aiglDb?: { $client: { close(): void } }; __aiglMatters?: { closeAll(): void } };
+    const g = globalThis as unknown as { __aiglDb?: { $client: { close(): void } }; __aiglTide?: { $client: { close(): void } }; __aiglMatters?: { closeAll(): void } };
     g.__aiglDb?.$client.close();
+    g.__aiglTide?.$client.close();
     g.__aiglMatters?.closeAll();
     delete g.__aiglDb;
+    delete g.__aiglTide;
     delete g.__aiglMatters;
     for (const [k, v] of [["AIGL_DB_PATH", saved.db], ["AIGL_MATTERS_DIR", saved.matters], ["AIGL_DATA_DIR", saved.data]] as const) {
       if (v === undefined) delete process.env[k];

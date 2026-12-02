@@ -10,7 +10,8 @@ import { MobileMenu, NavList, type NavGroup } from "./NavList";
 
 /**
  * The app shell's navigation: the product's mark and the active workspace at
- * the top, the destinations in three groups, settings and the theme at the
+ * the top, the Dashboard and TIDE (the PR governance dashboard), the other
+ * destinations in three groups, settings and the theme at the
  * foot. Counts appear only on queues that need action, computed from the
  * same services as the pages they lead to.
  */
@@ -20,7 +21,13 @@ const navModel = cache(async (): Promise<{ groups: NavGroup[]; scope: { label: s
   const candidates = listCandidates(db, { status: "open" }).length;
   const ws = await resolveWorkspace();
   const groups: NavGroup[] = [
-    { label: null, items: [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }] },
+    {
+      label: null,
+      items: [
+        { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+        { href: "/tide", label: "TIDE", icon: "tide" },
+      ],
+    },
     {
       label: "Study",
       items: [

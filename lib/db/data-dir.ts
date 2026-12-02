@@ -26,7 +26,8 @@
  * $XDG_DATA_HOME/ai-governance-lab (default ~/.local/share) elsewhere, so the
  * user's records never live inside the code checkout, which may sit in a
  * synced folder. Matters default to a "matters" folder next to the study
- * database (AIGL_MATTERS_DIR wins). Nothing here creates, moves or deletes a
+ * database (AIGL_MATTERS_DIR wins); TIDE's workspace file is <data>/tide/tide.sqlite,
+ * also beside the study database. Nothing here creates, moves or deletes a
  * file; it only computes paths.
  */
 import fs from "node:fs";
@@ -35,6 +36,9 @@ import path from "node:path";
 
 export const APP_DIR_NAME = "ai-governance-lab";
 export const DB_FILE_NAME = "aigl.sqlite";
+/** TIDE's workspace file lives at <data>/tide/tide.sqlite. */
+export const TIDE_DIR_NAME = "tide";
+export const TIDE_DB_FILE_NAME = "tide.sqlite";
 /** Written beside the repository database by `npm run data:relocate`. */
 export const RELOCATED_MARKER = "RELOCATED.txt";
 
@@ -45,6 +49,8 @@ export type DataLocation = {
   dbPath: string;
   /** Directory of client-matter files (one <slug>/matter.sqlite each). */
   mattersDir: string;
+  /** TIDE's own workspace file: the owner's own repositories (docs/TIDE.md), beside the study database, never a matter. */
+  tideDbPath: string;
   /** Where `npm run backup` and the matter backup button write. */
   backupsDir: string;
   /** Where generated reports (the learning-journal export) are written. */
@@ -126,6 +132,7 @@ export function resolveDataLocation(input: DataLocationInput = {}): DataLocation
   return {
     dbPath,
     mattersDir: env.AIGL_MATTERS_DIR ? path.resolve(cwd, env.AIGL_MATTERS_DIR) : path.join(path.dirname(dbPath), "matters"),
+    tideDbPath: path.join(path.dirname(dbPath), TIDE_DIR_NAME, TIDE_DB_FILE_NAME),
     backupsDir: base ? path.join(base, "backups") : path.join(cwd, "backups"),
     reportsDir: base ? path.join(base, "reports") : path.join(cwd, "progress", "learning-journal"),
     sourceReportsDir: path.join(base ?? appDataDir, "reports", "sources"),

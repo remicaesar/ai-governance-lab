@@ -3,9 +3,15 @@
  * for this app (no icon library). Decorative only: every use sits beside a
  * visible label, so the SVGs are hidden from assistive technology.
  */
-export type IconName = "dashboard" | "academy" | "progress" | "portfolio" | "library" | "policy" | "research" | "compliance" | "matters" | "tools" | "settings" | "menu" | "close";
+export type IconName = "dashboard" | "academy" | "progress" | "portfolio" | "library" | "policy" | "research" | "compliance" | "matters" | "tide" | "tools" | "settings" | "menu" | "close";
 
 const PATHS: Record<IconName, React.ReactNode> = {
+  tide: (
+    <>
+      <path d="M2 6.5c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0" />
+      <path d="M2 10.5c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="2" y="2" width="5" height="6" rx="1" />

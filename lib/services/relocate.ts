@@ -1,6 +1,7 @@
 /**
- * Copies the study database and every client-matter file to a new data
- * directory (normally the app-data directory, see lib/db/data-dir.ts),
+ * Copies the study database, TIDE's file (tide/tide.sqlite, when it exists) and
+ * every client-matter file to a new data directory (normally the app-data
+ * directory, see lib/db/data-dir.ts),
  * together with each matter's files/ folder and the repo-cache/ folder of
  * cached GitHub repositories beside the study database and each matter file
  * (github connections store their path relative to that folder, so they
@@ -25,11 +26,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
-import { DB_FILE_NAME, RELOCATED_MARKER } from "@/lib/db/data-dir";
+import { DB_FILE_NAME, RELOCATED_MARKER, TIDE_DB_FILE_NAME, TIDE_DIR_NAME } from "@/lib/db/data-dir";
 import { MATTER_SLUG_RE, RESERVED_SLUGS } from "@/lib/services/matters";
 
 export type RelocatedFile = {
-  kind: "study" | "matter";
+  kind: "study" | "tide" | "matter";
   slug: string | null;
   from: string;
   to: string;
@@ -110,15 +111,17 @@ export async function relocateData(input: RelocateInput): Promise<RelocateResult
   if (path.dirname(fromDb) === toDir) throw new Error(`The destination ${toDir} is where the data already is.`);
 
   const { slugs, skipped } = listMatters(fromMatters);
-  const entry = (kind: "study" | "matter", slug: string | null, from: string, to: string) => ({
+  const entry = (kind: RelocatedFile["kind"], slug: string | null, from: string, to: string) => ({
     kind,
     slug,
     from,
     to,
     dirs: (kind === "matter" ? ["files", "repo-cache"] : ["repo-cache"]).map((name) => ({ from: path.join(path.dirname(from), name), to: path.join(path.dirname(to), name) })),
   });
+  const fromTide = path.join(path.dirname(fromDb), TIDE_DIR_NAME, TIDE_DB_FILE_NAME);
   const plan = [
     entry("study", null, fromDb, path.join(toDir, DB_FILE_NAME)),
+    ...(fs.existsSync(fromTide) ? [entry("tide", null, fromTide, path.join(toDir, TIDE_DIR_NAME, TIDE_DB_FILE_NAME))] : []),
     ...slugs.map((slug) => entry("matter", slug, path.join(fromMatters, slug, "matter.sqlite"), path.join(toDir, "matters", slug, "matter.sqlite"))),
   ];
 

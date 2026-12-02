@@ -168,6 +168,13 @@ describe("request gate", () => {
     expect(gateRequest(req({ pathname: "/api/export/backup" }), hostedEnv(), NOW)).toEqual({ action: "deny", status: 401 });
   });
 
+  it("keeps TIDE behind the same login: its dashboard and its repository pages and forms", () => {
+    expect(gateRequest(req({ pathname: "/tide" }), hostedEnv(), NOW)).toEqual({ action: "redirect", location: "/login?next=%2Ftide" });
+    expect(gateRequest(req({ pathname: "/compliance/repositories", search: "?ws=tide" }), hostedEnv(), NOW)).toEqual({ action: "redirect", location: "/login?next=%2Fcompliance%2Frepositories%3Fws%3Dtide" });
+    expect(gateRequest(req({ method: "POST", pathname: "/compliance/repositories", isServerAction: true }), hostedEnv(), NOW)).toEqual({ action: "deny", status: 401 });
+    expect(gateRequest(req({ pathname: "/tide", sessionToken: signSession(SECRET, NOW) }), hostedEnv(), NOW)).toEqual({ action: "next" });
+  });
+
   it("refuses a server action sent as GET-looking request with an action header", () => {
     expect(gateRequest(req({ isServerAction: true }), hostedEnv(), NOW)).toEqual({ action: "deny", status: 401 });
   });

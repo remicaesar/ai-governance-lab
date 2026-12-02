@@ -74,9 +74,18 @@ test("login → dashboard with the demo banner and the demo matter, then logout"
   await page.goto("/matters");
   await expect(page.getByText("Demo — Acme Support Agent (fictional)").first()).toBeVisible();
 
+  // TIDE sits behind the same login, with the demo banner.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "TIDE" }).click();
+  await expect(page).toHaveURL(/\/tide$/);
+  await expect(page.getByRole("heading", { level: 1, name: "TIDE" })).toBeVisible();
+  await expect(page.getByTestId("demo-banner")).toContainText("Demo — do not enter client data");
+  await expect(page.getByTestId("tide-connect-help")).toContainText("only folders on the data volume");
+
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect((await context.cookies()).find((c) => c.name === "aigl_session")).toBeUndefined();
   await page.goto("/library");
   await expect(page).toHaveURL(/\/login\?next=%2Flibrary$/);
+  await page.goto("/tide");
+  await expect(page).toHaveURL(/\/login\?next=%2Ftide$/);
 });

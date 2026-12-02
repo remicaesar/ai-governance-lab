@@ -1,5 +1,6 @@
-/** Applies migrations to the study database and to every client-matter file, and inserts missing reference data into the study database only. Safe to run repeatedly. */
-import { openDatabase, resolveDbPath, resolveMattersDir } from "@/lib/db/open";
+/** Applies migrations to the study database, to TIDE's file (when it exists) and to every client-matter file, and inserts missing reference data into the study database only. Safe to run repeatedly. */
+import fs from "node:fs";
+import { openDatabase, resolveDbPath, resolveMattersDir, resolveTideDbPath } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { MatterStore } from "@/lib/services/matters";
 
@@ -12,3 +13,10 @@ const store = new MatterStore(resolveMattersDir());
 const migrated = store.migrateAll();
 store.closeAll();
 console.log(`matters migrated (${resolveMattersDir()}): ${migrated.length ? migrated.join(", ") : "none"}`);
+const tideFile = resolveTideDbPath();
+if (fs.existsSync(tideFile)) {
+  openDatabase(tideFile, { seed: false }).$client.close();
+  console.log(`TIDE workspace migrated: ${tideFile}`);
+} else {
+  console.log(`TIDE workspace: none yet (created at ${tideFile} on first use)`);
+}

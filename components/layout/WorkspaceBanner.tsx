@@ -17,6 +17,12 @@ export async function ActiveMatterBanner() {
 
 /** Names the workspace a Compliance Lab page is showing. */
 export function WorkspaceTag({ ws }: { ws: Workspace }) {
+  if (ws.kind === "tide")
+    return (
+      <span data-testid="workspace-tag">
+        <Link className="link" href="/tide">TIDE</Link> workspace (your own repositories)
+      </span>
+    );
   return ws.kind === "matter" ? (
     <span data-testid="workspace-tag">
       Matter: {ws.info.name}
