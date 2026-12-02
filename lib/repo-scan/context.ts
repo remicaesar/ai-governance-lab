@@ -11,8 +11,10 @@
  *   e2e; or a test file by name: *.test.*, *.spec.*, *_test.go, *_test.py,
  *   test_*.py, conftest.py, *_spec.rb, and FooTest / FooTests / FooIT in Java,
  *   Kotlin, C#, Scala and Swift;
- * - docs: a directory named docs, doc, documentation or examples (not
- *   example, which is the usual Java package com.example); or
+ * - docs: a top-level directory (the first path segment) named docs, doc,
+ *   documentation or examples (not example, which is the usual Java package
+ *   com.example); deeper down such a folder is usually source or a route
+ *   (app/docs/... in a Next.js App Router project), so it stays production; or
  *   a Markdown, MDX, reStructuredText or AsciiDoc file, README, CHANGELOG;
  * - production: everything else.
  *
@@ -49,7 +51,7 @@ export function contextOf(path: string): FindingContext {
   const dirs = parts.map((p) => p.toLowerCase());
   if (dirs.some((d) => FIXTURE_DIRS.has(d))) return "fixture";
   if (dirs.some((d) => TEST_DIRS.has(d)) || TEST_FILE.some((re) => re.test(name))) return "test";
-  if (dirs.some((d) => DOCS_DIRS.has(d)) || DOCS_FILE.some((re) => re.test(name))) return "docs";
+  if (DOCS_DIRS.has(dirs[0] ?? "") || DOCS_FILE.some((re) => re.test(name))) return "docs";
   return "production";
 }
 

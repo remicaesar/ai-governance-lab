@@ -40,11 +40,16 @@ const RETENTION = /\b(retention|retain_for|retainFor|delete_after|deleteAfter|pu
 const CONFIG_KEY = /^\s*(?:-\s*)?["']?([A-Za-z_][\w.-]{0,120})["']?\s*[:=]/;
 /** The words of a key: snake_case, kebab-case, dotted and camelCase split apart, lower-cased. */
 const keyWords = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/[_.-]+/);
-const RETENTION_KEY_WORDS = new Set(["retention", "retain", "ttl"]);
-const RETENTION_KEY_PAIRS = [["delete", "after"], ["expire", "after"], ["expires", "after"], ["purge", "after"], ["keep", "for"]];
+const RETENTION_KEY_PAIRS = [["retain", "for"], ["delete", "after"], ["expire", "after"], ["expires", "after"], ["keep", "for"]];
+/** A `ttl` or `purge…` key is about data retention only next to one of these words (data_ttl, purge_after_days; not cache_ttl). */
+const RETENTION_CONTEXT_WORDS = new Set(["retention", "days", "data"]);
 const isRetentionKey = (key: string) => {
   const w = keyWords(key);
-  return w.some((x) => RETENTION_KEY_WORDS.has(x) || x.startsWith("purge")) || RETENTION_KEY_PAIRS.some(([a, b]) => w.some((x, k) => x === a && w[k + 1] === b));
+  return (
+    w.includes("retention") ||
+    RETENTION_KEY_PAIRS.some(([a, b]) => w.some((x, k) => x === a && w[k + 1] === b)) ||
+    (w.some((x) => x === "ttl" || x.startsWith("purge")) && w.some((x) => RETENTION_CONTEXT_WORDS.has(x)))
+  );
 };
 
 /**

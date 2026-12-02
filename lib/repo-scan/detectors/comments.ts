@@ -103,38 +103,53 @@ function closeOf(line: string, from: number, quote: string): number {
   return -1;
 }
 
-/** Python: whether a string opening at column j of line i stands as a statement (a docstring or a bare string). */
-function statementPosition(lines: string[], code: string[], i: number, j: number): boolean {
-  if (!/^\s*[rRbBuUfF]{0,2}$/.test(lines[i].slice(0, j))) return false;
-  for (let k = i - 1; k >= 0; k--) {
-    const prev = code[k].trimEnd();
-    if (!prev.trim()) continue;
-    return !/[([{,=+\-*/%&|\\]$/.test(prev);
-  }
-  return true;
+/**
+ * Python: whether a string opening at column j of a line indented by `indent` stands as a statement (a docstring or
+ * a bare string). `prev` is the end of the last earlier line with code on it ("" when there is none).
+ */
+function statementPosition(line: string, indent: number, j: number, prev: string): boolean {
+  if (j - indent > 2 || !/^[rRbBuUfF]*$/.test(line.slice(indent, j))) return false;
+  return !/[([{,=+\-*/%&|\\]$/.test(prev);
 }
+
+/** The last characters of code that a regex literal or a docstring test looks back at (the longest keyword and the character before it). */
+const TAIL = 12;
 
 /** JS: what may stand before a regex literal (anything else makes `/` a division). */
 const REGEX_AFTER_CHAR = /[(,=:[!&|?{};+\-*%<>~^]/;
 const REGEX_AFTER_WORD = /\b(?:return|typeof|case|do|else|in|of|yield|await|void|delete|instanceof|new|throw)$/;
 
-/** JS: the index just past a regex literal starting at `j` (flags included), or -1 when `/` there is not a regex on this line. */
-function regexEnd(line: string, j: number, prev: string): number {
+/**
+ * JS: the index just past a regex literal starting at `j` (flags included), or -1 when `/` there is not a regex on
+ * this line. `seen` holds, for this line, the result already found from each (column, inside a class) state of the
+ * scan, so every state is scanned once per line however many `/` start a scan.
+ */
+function regexEnd(line: string, j: number, prev: string, seen: Map<number, number>): number {
   if (/(?:\+\+|--)$/.test(prev)) return -1; // i++ / 2 is a division
   if (prev && !REGEX_AFTER_CHAR.test(prev[prev.length - 1]) && !REGEX_AFTER_WORD.test(prev)) return -1;
+  const path: number[] = [];
   let cls = false;
+  let end = -1;
   for (let k = j + 1; k < line.length; k++) {
+    const state = 2 * k + (cls ? 1 : 0);
+    const known = seen.get(state);
+    if (known !== undefined) {
+      end = known;
+      break;
+    }
+    path.push(state);
     const c = line[k];
     if (c === "\\") k++;
     else if (c === "[") cls = true;
     else if (c === "]") cls = false;
     else if (c === "/" && !cls) {
-      let e = k + 1;
-      while (e < line.length && /[a-z]/i.test(line[e])) e++;
-      return e;
+      end = k + 1;
+      while (end < line.length && /[a-z]/i.test(line[end])) end++;
+      break;
     }
   }
-  return -1;
+  for (const state of path) seen.set(state, end);
+  return end;
 }
 
 function build(path: string, lines: string[]): CodeView {
@@ -149,19 +164,23 @@ function build(path: string, lines: string[]): CodeView {
   let mode: { kind: "block" } | { kind: "string"; quote: string; doc: boolean } | null = null;
   // JS: for each open `${` of a template literal, how many `{` are open inside it.
   const interp: number[] = [];
+  // The end of the last line with code on it (its last TAIL characters), for statementPosition and regexEnd.
+  let lastCode = "";
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const out = line.split("");
+    const indent = line.length - line.trimStart().length;
+    const lineClose = line.lastIndexOf("*/");
+    const regexSeen = new Map<number, number>();
     const blankRange = (from: number, to: number) => {
       for (let k = from; k < Math.min(to, out.length); k++) if (out[k] !== "\t") out[k] = " ";
     };
     /** The code before column j that a regex literal would follow: this line's, else the previous code line's end. */
     const prevCode = (j: number) => {
-      const here = out.slice(0, j).join("").trimEnd();
-      if (here) return here;
-      for (let k = code.length - 1; k >= 0; k--) if (code[k].trim()) return code[k].trimEnd();
-      return "";
+      let e = j - 1;
+      while (e >= 0 && /\s/.test(out[e])) e--;
+      return e >= 0 ? out.slice(Math.max(0, e - TAIL + 1), e + 1).join("") : lastCode;
     };
     inString.push(mode?.kind === "string");
     // JS: a `/` (division or regex) already read in code on this line. A regex can be mistaken for a division and
@@ -228,13 +247,13 @@ function build(path: string, lines: string[]): CodeView {
         break;
       }
       if (lang.block && line.startsWith("/*", j)) {
-        const end = line.indexOf("*/", j + 2);
+        const end = lineClose >= j + 2 ? line.indexOf("*/", j + 2) : -1;
         if (end >= 0) {
           blankRange(j, end + 2);
           j = end + 2;
           continue;
         }
-        if (!line.slice(0, j).trim() && before(lastBlockClose, i, j + 2)) {
+        if (j <= indent && before(lastBlockClose, i, j + 2)) {
           mode = { kind: "block" };
           blankRange(j, line.length);
           break;
@@ -244,7 +263,7 @@ function build(path: string, lines: string[]): CodeView {
       }
       if (lang.js && c === "/") {
         sawSlash = true;
-        const end = regexEnd(line, j, prevCode(j));
+        const end = regexEnd(line, j, prevCode(j), regexSeen);
         if (end > 0) {
           j = end;
           continue;
@@ -255,7 +274,7 @@ function build(path: string, lines: string[]): CodeView {
         if (triple) {
           const end = closeOf(line, j + 3, triple);
           const spans = end < 0 && before(lastQuote[triple], i + 1, 0);
-          const doc = statementPosition(lines, code, i, j) && (end >= 0 || spans);
+          const doc = statementPosition(line, indent, j, lastCode) && (end >= 0 || spans);
           if (doc) blankRange(j, end < 0 ? line.length : end + 3);
           if (end < 0) {
             if (spans) mode = { kind: "string", quote: triple, doc };
@@ -286,7 +305,10 @@ function build(path: string, lines: string[]): CodeView {
     }
     // A JS template literal still open at the line's end without a backtick on a later line: it ends here.
     if (mode?.kind === "string" && mode.quote === "`" && !before(lastQuote["`"], i + 1, 0)) mode = null;
-    code.push(out.join(""));
+    const done = out.join("");
+    code.push(done);
+    const end = done.trimEnd();
+    if (end) lastCode = end.slice(-TAIL);
   }
   return { code, inString };
 }

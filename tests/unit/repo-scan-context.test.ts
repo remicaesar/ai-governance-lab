@@ -49,6 +49,11 @@ describe("contextOf: the context of a path, from path conventions across languag
     ["README.md", "docs"],
     ["packages/api/CHANGELOG.md", "docs"],
     ["guide/intro.mdx", "docs"],
+    ["app/docs/assistant/route.ts", "production"],
+    ["src/examples/agent.ts", "production"],
+    ["packages/web/doc/client.ts", "production"],
+    ["app/docs/getting-started.md", "docs"],
+    ["app/docs/tests/route.ts", "test"],
   ])("%s is %s", (path, context) => {
     expect(contextOf(path)).toBe(context);
   });
@@ -230,6 +235,36 @@ describe("retention reads code and config keys, not prose in data files", () => 
     expect(has(detectFile("data/curriculum/week1.json", '{ "summary": "Discusses data retention under GDPR." }\n'), "retention")).toBe(false);
     expect(has(detectFile("docs/runbook.yaml", "steps:\n  - purge drafts after the retention period\n"), "retention")).toBe(false);
   });
+
+  it("does not take a cache, token or job TTL for a retention rule", () => {
+    for (const key of ["cache_ttl", "token_ttl", "ttlSecondsAfterFinished"]) {
+      expect(has(detectFile("config/settings.yaml", `app:\n  ${key}: 60\n`), "retention")).toBe(false);
+      expect(has(detectFile("config/settings.json", `{\n  "${key}": 60\n}\n`), "retention")).toBe(false);
+    }
+  });
+
+  it("matches a TTL or purge key only together with a retention, days or data word", () => {
+    for (const key of ["transcript_retention_days", "purge_after_days", "data_ttl", "ttl_days", "retainFor", "keep_for"]) {
+      expect(has(detectFile("config/settings.yaml", `app:\n  ${key}: 30\n`), "retention", 2)).toBe(true);
+    }
+    expect(has(detectFile("config/settings.yaml", "jobs:\n  purge_schedule: nightly\n"), "retention")).toBe(false);
+  });
+});
+
+describe("the comment lexer stays linear on hostile input", () => {
+  const timed = (path: string, text: string) => {
+    const t = performance.now();
+    detectFile(path, text);
+    return performance.now() - t;
+  };
+  it("a Python file of 20k one-line docstrings", () => {
+    expect(timed("app/hostile.py", '"""a"""\n'.repeat(20_000))).toBeLessThan(1000);
+  });
+  it("JS lines of 4000 characters full of slashes or unclosed regex classes", () => {
+    expect(timed("src/slashes.ts", `${"a/".repeat(2000)}\n`.repeat(250))).toBeLessThan(1000);
+    expect(timed("src/classes.ts", `${"(/[".repeat(1333)}\n`.repeat(250))).toBeLessThan(1000);
+    expect(timed("src/blocks.go", `${"x /* ".repeat(800)}\n`.repeat(250))).toBeLessThan(1000);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -295,5 +330,11 @@ describe("significance: test, fixture and docs context", () => {
   it("production changes keep today's ratings", () => {
     expect(only([], [f("openai", "src/a.ts", { context: "production" })])).toMatchObject({ significance: "high", rule: "provider-new" });
     expect(only([], [f("model:gpt-5", "src/a.ts")])).toMatchObject({ significance: "medium", rule: "model-changed" });
+  });
+
+  it("a new provider in an App Router docs route is production code and high", () => {
+    const [finding] = detectFile("app/docs/assistant/route.ts", 'import OpenAI from "openai";\n');
+    expect(finding).toMatchObject({ subject: "openai", context: "production" });
+    expect(only([], [finding])).toMatchObject({ significance: "high", rule: "provider-new" });
   });
 });
