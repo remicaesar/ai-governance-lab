@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { GithubSource } from "@/components/compliance/GithubSource";
 import { addRepoConnectionAction, removeRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
+import { isHostedMode } from "@/lib/hosted/config";
 
 export const metadata = { title: "Repositories — Compliance Lab" };
 
@@ -137,7 +138,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
             <div>
               <label className="label" htmlFor="localPath">Absolute path to the repository</label>
               <input id="localPath" name="localPath" className="input font-mono" placeholder="/Users/you/code/project" required />
-              <p className="mt-1 text-xs text-muted">A directory on this machine. Git repositories are read through git (commit and branch recorded); other directories are walked. Set AIGL_REPO_ROOTS to restrict which directories may be connected.</p>
+              <p className="mt-1 text-xs text-muted">A directory on this machine. Git repositories are read through git (commit and branch recorded); other directories are walked. {isHostedMode() ? "In the hosted demo, connections are limited to the data directory unless AIGL_REPO_ROOTS says otherwise." : "Set AIGL_REPO_ROOTS to restrict which directories may be connected."}</p>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div>
