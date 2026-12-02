@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CURRENT_RULES, GOLD_SCHEMA_ID, PROPOSED_NOTE, goldLabels, labelStatus, prGoldSchema, repoGoldSchema } from "@/lib/benchmark/gold";
+import { GOLD_SCHEMA_ID, KNOWN_RULES, PROPOSED_NOTE, goldLabels, labelStatus, prGoldSchema, repoGoldSchema } from "@/lib/benchmark/gold";
 import { BENCHMARK_ROOT, RESULTS_SCHEMA_ID, loadCases, runBenchmark } from "@/lib/benchmark/run";
 import { storedResultsSchema } from "@/lib/benchmark/report";
 import { main } from "@/scripts/eval-detect";
@@ -147,6 +147,10 @@ describe("loadCases and runBenchmark", () => {
     expect(r.summary.dev.detection.cases).toBe(1);
     expect(r.summary.test.significance.cases).toBe(1);
     expect(r.labels).toEqual({ proposed: 4, adjudicated: 0 });
+    // Both cases carry archetype "a", so its summary covers one repo case and one PR case.
+    expect(Object.keys(r.archetypes)).toEqual(["a"]);
+    expect(r.archetypes.a).toMatchObject({ repoCases: 1, mustFind: { found: 1, total: 2 }, violations: 1, prCases: 1 });
+    expect(r.repos[0].archetypes).toEqual(["a"]);
     // The fixture tree itself is untouched by the PR run.
     expect(fs.existsSync(path.join(tmp, "repos/r-a/tree/src/b.ts"))).toBe(false);
   });
@@ -185,7 +189,7 @@ changes: { expected: [] }
     const text = loaded.errors.join("\n");
     expect(text).toContain("gold id r-wrong does not match the directory name");
     expect(text).toContain("src/missing.ts, which is not in the repo tree");
-    expect(text).toContain("line 99 of src/a.ts, which has 4 lines");
+    expect(text).toContain("line 99 of src/a.ts, which has 3 lines");
     expect(text).toContain("base repo r-nope is not a repo case");
   });
 
@@ -223,16 +227,16 @@ describe("eval:detect", () => {
   });
   afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-  it("exits 0 with the report whatever the metrics, writes JSON and Markdown, and stores and then compares a baseline", async () => {
+  it("exits 0 with the report whatever the metrics, writes Markdown, and stores and then compares a baseline", async () => {
     scratch(tmp);
-    const json = path.join(tmp, "out", "r.json");
     const md = path.join(tmp, "out", "r.md");
-    expect(await main(["--json", json, "--markdown", md, "--update-baseline"], io, tmp)).toBe(0);
+    expect(await main(["--markdown", md, "--update-baseline"], io, tmp)).toBe(0);
     expect(out).toContain("Must-finds found: 1/2");
+    expect(out).toContain("ARCHETYPES");
     expect(out).toContain("No baseline to compare with.");
     expect(storedResultsSchema.safeParse(JSON.parse(fs.readFileSync(path.join(tmp, "baseline.json"), "utf8"))).success).toBe(true);
     expect(fs.readFileSync(md, "utf8")).toContain("## Detection benchmark");
-    expect(JSON.parse(fs.readFileSync(json, "utf8")).schema).toBe(RESULTS_SCHEMA_ID);
+    expect(fs.readFileSync(md, "utf8")).toContain("<summary>Per archetype</summary>");
     out = "";
     expect(await main([], io, tmp)).toBe(0);
     expect(out).toContain("the cases are unchanged");
@@ -248,6 +252,7 @@ describe("eval:detect", () => {
   it("exits 2 on a usage error or an unknown case, and refuses a baseline from part of the cases", async () => {
     scratch(tmp);
     expect(await main(["--bogus"], io, tmp)).toBe(2);
+    expect(await main(["--json", "r.json"], io, tmp)).toBe(2);
     expect(await main(["--case", "nope"], io, tmp)).toBe(2);
     expect(await main(["--case", "r-a", "--update-baseline"], io, tmp)).toBe(2);
     expect(err).toContain("No such case: nope");
@@ -279,10 +284,10 @@ describe("the committed benchmark", () => {
     }
   });
 
-  it("covers every rule of today's significance table both firing and deliberately not firing", () => {
+  it("covers every significance rule, current and proposed, both firing and deliberately not firing", () => {
     const fires = new Set(loaded.prs.flatMap((c) => c.gold.changes.expected.map((e) => e.rule)));
     const notFiring = new Set(loaded.prs.flatMap((c) => [...c.gold.mustNotFire, ...c.gold.changes.expected.flatMap((e) => e.notRules ?? [])]));
-    for (const rule of CURRENT_RULES) {
+    for (const rule of KNOWN_RULES.filter((r) => r !== "other")) {
       expect(fires, `no case where ${rule} fires`).toContain(rule);
       expect(notFiring, `no case where ${rule} deliberately does not fire`).toContain(rule);
     }

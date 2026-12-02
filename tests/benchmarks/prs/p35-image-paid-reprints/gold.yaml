@@ -6,7 +6,7 @@ split: test
 archetypes: [payment-new, python]
 description: >-
   The studio starts taking payments: a Stripe dependency, its import and a
-  confirmed PaymentIntent. The repository had no payment code before.
+  confirmed PaymentIntent. The repository had no payment code before. The price constant is not a decision threshold, so decision-changed must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -18,3 +18,4 @@ changes:
     - { id: stripe-import, kind: added, category: tool, subject: "payments:stripe", file: app/billing.py, line: 1, significance: high, rule: payment-new }
     - { id: payment-call, kind: added, category: tool, subject: "action:payment", file: app/billing.py, line: 7, significance: high, rule: payment-new }
   mayReport: []
+mustNotFire: [decision-changed]

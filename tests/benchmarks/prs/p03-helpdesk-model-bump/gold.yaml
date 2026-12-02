@@ -5,7 +5,7 @@ title: Switches the chat model from Haiku to Sonnet
 split: test
 archetypes: [model-changed, eval-config]
 description: >-
-  The model id changes in the code and in the promptfoo config. Today's grammar sees only the quoted id in the code.
+  The model id changes in the code and in the promptfoo config. Today's grammar sees only the quoted id in the code. The eval config is edited, not removed, so eval-removed must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -18,3 +18,4 @@ changes:
     - { id: old-model-eval, kind: removed, category: provider, subject: "model:claude-haiku-4-5", file: promptfooconfig.yaml, line: 6, significance: medium, rule: model-changed }
     - { id: new-model-eval, kind: added, category: provider, subject: "model:claude-sonnet-4-5", file: promptfooconfig.yaml, line: 6, significance: medium, rule: model-changed }
   mayReport: []
+mustNotFire: [eval-removed]

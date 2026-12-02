@@ -5,7 +5,7 @@ title: Adds tax id and gender to the employee records the assistant retrieves
 split: dev
 archetypes: [personal-data-new]
 description: >-
-  Two new personal-data categories (national identifier, gender) in the model the retriever reads.
+  Two new personal-data categories (national identifier, gender) in the model the retriever reads. The Qdrant store already existed, so vector-store-new must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -16,3 +16,4 @@ changes:
     - { id: tax-id, kind: added, category: data, subject: "personal-data:national_id", file: hr_assistant/models.py, line: 16, significance: high, rule: personal-data-new }
     - { id: gender, kind: added, category: data, subject: "personal-data:gender", file: hr_assistant/models.py, line: 17, significance: high, rule: personal-data-new }
   mayReport: []
+mustNotFire: [vector-store-new]

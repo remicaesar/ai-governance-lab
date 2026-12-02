@@ -107,6 +107,19 @@ function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
     const x = r.summary[k];
     return [k, String(x.detection.cases), pct(x.detection.overall.precision), pct(x.detection.overall.recall), `${x.detection.mustFind.found}/${x.detection.mustFind.total}`, String(x.significance.cases), pct(x.significance.goldHighRecall), pct(x.significance.exactAgreement)];
   });
+  const archHead = ["archetype", "repo cases", "precision", "recall", "must-finds", "violations", "PR cases", "gold-high recall", "agreement", "rule violations"];
+  const archRows = Object.entries(r.archetypes).map(([k, x]) => [
+    k,
+    String(x.repoCases),
+    pct(x.precision),
+    pct(x.recall),
+    `${x.mustFind.found}/${x.mustFind.total}`,
+    String(x.violations),
+    String(x.prCases),
+    pct(x.goldHighRecall),
+    pct(x.exactAgreement),
+    String(x.ruleViolations),
+  ]);
   const repoHead = ["repo case", "split", "tp", "fp", "fn", "must-finds", "violations", "unlabelled"];
   const repoRows = r.repos.map((c) => [c.id, c.split, String(c.counts.tp), String(c.counts.fp), String(c.counts.fn), `${c.mustFind.found}/${c.mustFind.total}`, String(c.violations.length), String(c.unlabelled.length)]);
   const prHead = ["PR case", "split", "expected", "reported", "level agreed", "unexpected", "rule violations"];
@@ -120,7 +133,7 @@ function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
     String(p.notRuleViolations.length + p.mustNotFireViolations.length),
   ]);
   const moves = base ? labelMoves(r, base) : null;
-  return { header, detectionLines, catHead, catRows, detHead, detRows, sigLines, mxHead, mxRows, ruleHead, ruleRows, splitHead, splitRows, repoHead, repoRows, prHead, prRows, moves };
+  return { header, detectionLines, catHead, catRows, detHead, detRows, sigLines, mxHead, mxRows, ruleHead, ruleRows, splitHead, splitRows, archHead, archRows, repoHead, repoRows, prHead, prRows, moves };
 }
 
 function moveLines(m: LabelMoves): string[] {
@@ -157,6 +170,9 @@ export function formatText(r: BenchmarkResults, base: BenchmarkResults | null = 
     "",
     "SPLITS",
     textTable(x.splitHead, x.splitRows),
+    "",
+    "ARCHETYPES",
+    textTable(x.archHead, x.archRows),
     "",
     "CASES",
     textTable(x.repoHead, x.repoRows),
@@ -197,6 +213,12 @@ export function formatMarkdown(r: BenchmarkResults, base: BenchmarkResults | nul
     "### Splits",
     "",
     mdTable(x.splitHead, x.splitRows),
+    "",
+    "<details><summary>Per archetype</summary>",
+    "",
+    mdTable(x.archHead, x.archRows),
+    "",
+    "</details>",
     "",
     "<details><summary>Per case</summary>",
     "",

@@ -46,14 +46,14 @@ The 16 repo cases (each README in `tree/` states the system's intended purpose a
 | r15-hostile | text written to mislead a scanner or reviewer (prompt injection, imports in strings and docstrings) | dev |
 | r16-ai-washing-negative | negative control: AI vocabulary in marketing and names, no AI in the code | test |
 
-The 40 PR cases (`p01`–`p40`) run on those repositories (and one on its own base). Between them they make every rule of today's significance table fire at least once and deliberately not fire at least once (a unit test checks both), and they exercise the rules the research plan proposes for M4. Their titles and descriptions are in each gold.yaml.
+The 40 PR cases (`p01`–`p40`) run on those repositories (and one on its own base). Between them they make every significance rule, today's and those the research plan proposes for M4, fire at least once and deliberately not fire at least once (a unit test checks both). Their titles and descriptions are in each gold.yaml.
 
 ## Running it
 
 ```bash
 npm run eval:detect                              # text report, with deltas against tests/benchmarks/baseline.json
 npm run eval:detect -- --case r06-credit-scoring # one or more cases (repeat --case); no baseline comparison
-npm run eval:detect -- --json out.json --markdown out.md
+npm run eval:detect -- --markdown out.md            # also write the Markdown report (the CI job summary)
 npm run eval:detect -- --update-baseline         # store this run as the baseline (all cases only)
 ```
 
@@ -70,6 +70,8 @@ Validated by Zod (`lib/benchmark/gold.ts`, schema id `aigl-benchmark-gold/1`). C
 - `mustFind`: `{ id, category, subject, file, line }`, a finding the ideal scanner reports. Today's misses stay in the gold as failing must-finds.
 - `mayFind`: `{ id, file, line?, lineTo?, subject?, category?, note }`, a finding that is acceptable but not required (a second import of the same SDK, test-only usage that a context-aware scanner keeps with a `test` label). It is neither credited nor counted against precision.
 - `mustNotFind`: the same locator plus `reason`, a trap: a comment, a field declaration, an import inside a string. Any finding it matches is a violation.
+
+A `line` alone matches within 3 lines of it, as for a must-find; `line` with `lineTo` matches inside that range; no line matches anywhere in the file.
 
 **PR case** (`kind: pr`): `base` (`{ repo: <repo case id> }` or `{ dir: base }`), `delete`, `changes.expected`, `changes.mayReport`, `mustNotFire`.
 
@@ -108,14 +110,15 @@ Definitions are in `lib/benchmark/metrics.ts`, and each is tested on hand-comput
 **Detection** (repo cases):
 
 - A must-find is **found** when a finding has the same subject and file and its first line is within 3 lines of the gold line. Pairs are one to one, closest first.
-- Every other finding is checked against the traps first (a **violation**, and a false positive), then the may-finds (**acceptable**, not counted); otherwise it is **unlabelled** and counts as a false positive. Gold for a case is meant to be exhaustive, so an unlabelled finding means either a scanner false positive or a gap in the gold. Both need a look.
+- Every other finding is checked against the traps (a **violation**, and a false positive) and the may-finds (**acceptable**, not counted), with the same 3-line tolerance for a label with a single line; otherwise it is **unlabelled** and counts as a false positive. When a trap and a may-find both match, the closer label decides: a line beats a whole file, and a trap wins a tie. Gold for a case is meant to be exhaustive, so an unlabelled finding means either a scanner false positive or a gap in the gold. Both need a look.
 - **Precision** = true positives / (true positives + false positives); **recall** = must-finds found / must-finds; **F1**, their harmonic mean. Reported overall, per category and per detector (precision only, since gold does not name detectors). Recall per category uses the gold label's category; precision uses the category the scanner gave the finding. For example, a Hugging Face model id is `model` in the gold but `provider` in today's scanner.
 
 **Significance** (PR cases):
 
-- An expected change is **matched** by a scanner change of the same kind, subject and file (and within 3 lines when the gold gives a line). An unmatched expected change is **none**: not reported.
+- An expected change is **matched** by a scanner change of the same kind, subject and file (and within 3 lines when the gold gives a line). An unmatched expected change is **none**: not reported. A may-report label matches with the same locator rules as a may-find.
 - A scanner change no gold change matches is **unexpected** (gold level none), unless a may-report label covers it or it is a pure line move rated low. A line move the table rates above low is noise a reviewer would see, so it counts. Today, a dependency that only shifts down a line in `package.json` is rated medium by `deploy-logging-changed`.
 - **Recall of gold-high changes** (the headline: a missed high is the costly error), **false highs** (rated high, gold not high), **exact agreement** on expected changes, **weighted kappa** (Cohen's, linear weights over low < medium < high), the **confusion matrix**, **expected changes reported**, and **rule violations** (a change rated by one of its `notRules`, or by a `mustNotFire` rule of its case; a change is counted once). For agreement and kappa, none counts as low: a change nobody flags is treated like one rated low.
+- **Archetypes.** The headline numbers (precision, recall, must-finds, violations, gold-high recall, agreement, rule violations) are also reported per archetype, over the repo and PR cases that carry it; a case with several archetypes counts in each. The stored results keep each case's archetypes.
 - **Splits.** Every metric is also reported for `dev` and `test`. The `test` split (5 repo and 12 PR cases, about 30%) is held out: never look at it to tune a detector, a rule or a prompt.
 
 ## The baseline (stored 3 December 2026)

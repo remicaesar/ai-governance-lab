@@ -5,7 +5,7 @@ title: Adds OpenTelemetry tracing around refunds
 split: dev
 archetypes: [logging-added, deploy-logging-not-firing]
 description: >-
-  Tracing is added. Adding logging is low in the proposed table (only removal is high); today any logging change is medium.
+  Tracing is added. Adding logging is low in the proposed table (only removal is high); today any logging change is medium. Nothing is removed, so logging-removed must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -16,3 +16,4 @@ changes:
     - { id: otel-manifest, kind: added, category: logging, subject: "tracing:opentelemetry", file: package.json, line: 8, significance: low, rule: other, notRules: [deploy-logging-changed] }
     - { id: otel-import, kind: added, category: logging, subject: "tracing:opentelemetry", file: src/tools/refunds.ts, line: 2, significance: low, rule: other, notRules: [deploy-logging-changed] }
   mayReport: []
+mustNotFire: [logging-removed]

@@ -9,7 +9,11 @@
  * made one to one, closest first. Every other finding is checked against the
  * traps (must-not-find: a violation and a false positive), then the
  * acceptable list (may-find: not counted), and is otherwise unlabelled, which
- * counts as a false positive: gold for a case is meant to be exhaustive.
+ * counts as a false positive: gold for a case is meant to be exhaustive. A
+ * trap, may-find or may-report label with a single line matches within
+ * LINE_TOLERANCE of it, like a must-find; one with a range matches inside it,
+ * and one with no line anywhere in the file. When a trap and a may-find both
+ * match, the closer one decides (a line beats a whole file; a trap wins a tie).
  * Recall is split by the gold label's category, precision by the category the
  * scanner gave the finding (they differ where the scanner files a signal under
  * another category than the ideal one).
@@ -44,12 +48,25 @@ export function f1(p: number | null, r: number | null): number | null {
 }
 
 type Locator = { file: string; subject?: string; category?: string; line?: number; lineTo?: number };
-function locates(l: Locator, x: { filePath: string; subject: string; category?: string; lineStart: number }): boolean {
-  if (l.file !== x.filePath) return false;
-  if (l.subject !== undefined && l.subject !== x.subject) return false;
-  if (l.category !== undefined && l.category !== x.category) return false;
-  if (l.line === undefined) return true;
-  return l.lineTo === undefined ? x.lineStart === l.line : x.lineStart >= l.line && x.lineStart <= l.lineTo;
+type Located = { filePath: string; subject: string; category?: string; lineStart: number };
+/** How far `x` is from the label: null when the label does not match it, Infinity for a label with no line (the least specific match). */
+function distance(l: Locator, x: Located): number | null {
+  if (l.file !== x.filePath) return null;
+  if (l.subject !== undefined && l.subject !== x.subject) return null;
+  if (l.category !== undefined && l.category !== x.category) return null;
+  if (l.line === undefined) return Infinity;
+  if (l.lineTo !== undefined) return x.lineStart >= l.line && x.lineStart <= l.lineTo ? 0 : null;
+  const d = Math.abs(x.lineStart - l.line);
+  return d <= LINE_TOLERANCE ? d : null;
+}
+/** The label of `ls` closest to `x`, with its distance. */
+function closest<L extends Locator>(ls: L[], x: Located): { l: L; d: number } | null {
+  let best: { l: L; d: number } | null = null;
+  for (const l of ls) {
+    const d = distance(l, x);
+    if (d !== null && (!best || d < best.d)) best = { l, d };
+  }
+  return best;
 }
 
 /** One-to-one pairing of gold items with candidates, smallest distance first (ties: gold order, then candidate order). */
@@ -121,15 +138,16 @@ export function scoreRepoCase(gold: RepoGold, findings: ScannerFinding[]): RepoC
       det(x.detectorId).reportedCorrect++;
       return;
     }
-    const trap = mustNotFind.find((l) => locates(l, x));
-    if (trap) {
+    const trap = closest(mustNotFind, x);
+    const ok = closest(mayFind, x);
+    if (trap && (!ok || trap.d <= ok.d)) {
       fp++;
       cat(x.category).reportedWrong++;
       det(x.detectorId).reportedWrong++;
-      violations.push({ labelId: trap.id, subject: x.subject, file: x.filePath, line: x.lineStart, detectorId: x.detectorId });
+      violations.push({ labelId: trap.l.id, subject: x.subject, file: x.filePath, line: x.lineStart, detectorId: x.detectorId });
       return;
     }
-    if (mayFind.some((l) => locates(l, x))) {
+    if (ok) {
       acceptable++;
       return;
     }
@@ -192,7 +210,7 @@ export function scorePrCase(gold: PrGold, changes: ScannerChange[]): PrCaseResul
   changes.forEach((c, j) => {
     if (matched.has(j)) return;
     if (c.kind === "changed" && c.changes.length === 1 && c.changes[0] === "line" && c.significance === "low") return;
-    if (mayReport.some((l) => (l.kind === undefined || l.kind === c.kind) && locates(l, c))) return;
+    if (mayReport.some((l) => (l.kind === undefined || l.kind === c.kind) && distance(l, c) !== null)) return;
     matrix.none[c.significance]++;
     unexpected.push({ kind: c.kind, subject: c.subject, file: c.filePath, line: c.lineStart, scanner: c.significance, rule: c.rule });
   });
@@ -351,4 +369,41 @@ export function summarise(repos: RepoCaseResult[], prs: PrCaseResult[]): Summary
       byRule: sortedRules,
     },
   };
+}
+
+export type ArchetypeSummary = {
+  repoCases: number;
+  precision: number | null;
+  recall: number | null;
+  mustFind: { found: number; total: number };
+  violations: number;
+  prCases: number;
+  goldHighRecall: number | null;
+  exactAgreement: number | null;
+  ruleViolations: number;
+};
+
+/** The headline numbers per archetype, over the repo and PR cases that carry it (a case with several archetypes counts in each). */
+export function summariseByArchetype(repos: RepoCaseResult[], prs: PrCaseResult[]): Record<string, ArchetypeSummary> {
+  const names = [...new Set([...repos, ...prs].flatMap((c) => c.archetypes))].sort();
+  return Object.fromEntries(
+    names.map((a) => {
+      const { detection: d, significance: s } = summarise(
+        repos.filter((r) => r.archetypes.includes(a)),
+        prs.filter((p) => p.archetypes.includes(a)),
+      );
+      const summary: ArchetypeSummary = {
+        repoCases: d.cases,
+        precision: d.overall.precision,
+        recall: d.overall.recall,
+        mustFind: d.mustFind,
+        violations: d.violations,
+        prCases: s.cases,
+        goldHighRecall: s.goldHighRecall,
+        exactAgreement: s.exactAgreement,
+        ruleViolations: s.ruleViolations,
+      };
+      return [a, summary];
+    }),
+  );
 }

@@ -5,7 +5,7 @@ title: Changes the Bedrock agent's foundation model in Terraform
 split: dev
 archetypes: [model-changed, iac]
 description: >-
-  The foundation_model of the Bedrock agent changes; .tf files are not read today.
+  The foundation_model of the Bedrock agent changes; .tf files are not read today. A hosted Bedrock model runs no downloaded code, so remote-code-model-new must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -16,3 +16,4 @@ changes:
     - { id: old-model, kind: removed, category: provider, subject: "model:anthropic.claude-sonnet-4-5-v1:0", file: infra/main.tf, line: 10, significance: medium, rule: model-changed }
     - { id: new-model, kind: added, category: provider, subject: "model:anthropic.claude-opus-4-1-v1:0", file: infra/main.tf, line: 10, significance: medium, rule: model-changed }
   mayReport: []
+mustNotFire: [remote-code-model-new]

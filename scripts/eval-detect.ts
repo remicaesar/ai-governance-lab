@@ -1,5 +1,5 @@
 /**
- * npm run eval:detect -- [--case <id>]... [--json <file>] [--markdown <file>] [--baseline <file>] [--update-baseline]
+ * npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline]
  *
  * Runs the detection benchmark (docs/BENCHMARK.md): scans every fictional
  * repository under tests/benchmarks/repos, diffs every PR case under
@@ -19,22 +19,21 @@ import path from "node:path";
 import { BENCHMARK_ROOT, loadCases, runBenchmark, type BenchmarkResults } from "@/lib/benchmark/run";
 import { formatMarkdown, formatText, storedResultsSchema } from "@/lib/benchmark/report";
 
-export const USAGE = "Usage: npm run eval:detect -- [--case <id>]... [--json <file>] [--markdown <file>] [--baseline <file>] [--update-baseline]";
+export const USAGE = "Usage: npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline]";
 export const DEFAULT_BASELINE = path.join(BENCHMARK_ROOT, "baseline.json");
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-type Args = { cases: string[]; json?: string; markdown?: string; baseline?: string; updateBaseline: boolean };
+type Args = { cases: string[]; markdown?: string; baseline?: string; updateBaseline: boolean };
 
 export function parseArgs(argv: string[]): Args | string {
   const a: Args = { cases: [], updateBaseline: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--update-baseline") a.updateBaseline = true;
-    else if (arg === "--case" || arg === "--json" || arg === "--markdown" || arg === "--baseline") {
+    else if (arg === "--case" || arg === "--markdown" || arg === "--baseline") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--case") a.cases.push(v);
-      else if (arg === "--json") a.json = v;
       else if (arg === "--markdown") a.markdown = v;
       else a.baseline = v;
     } else return `Unknown argument ${arg}.`;
@@ -86,7 +85,6 @@ export async function main(argv: string[], io: Io, root: string = BENCHMARK_ROOT
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, text);
     };
-    if (args.json) write(resolve(args.json), `${JSON.stringify(results, null, 2)}\n`);
     if (args.markdown) write(resolve(args.markdown), formatMarkdown(results, baseline));
     io.out(formatText(results, baseline));
     if (args.updateBaseline) {

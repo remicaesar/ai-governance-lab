@@ -5,7 +5,7 @@ title: Moves the email column into a contacts table
 split: test
 archetypes: [negative-control, personal-data-not-new]
 description: >-
-  Email moves to a new table in another file. Email was already held, so personal-data-new must not fire.
+  Email moves to a new table in another file. Email was already held, so personal-data-new must not fire. The negative control has no model or camera input, so biometric-new must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -16,4 +16,4 @@ changes:
     - { id: email-removed, kind: removed, category: data, subject: "personal-data:email", file: db/schema.sql, line: 4, significance: low, rule: other }
     - { id: email-added, kind: added, category: data, subject: "personal-data:email", file: db/contacts.sql, line: 3, significance: low, rule: other, notRules: [personal-data-new] }
   mayReport: []
-mustNotFire: [personal-data-new]
+mustNotFire: [personal-data-new, biometric-new]

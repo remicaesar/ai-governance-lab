@@ -25,7 +25,7 @@ import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
 import { scanRepository } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type RawFinding } from "@/lib/repo-scan/types";
 import { goldLabels, labelStatus, prGoldSchema, repoGoldSchema, type PrGold, type RepoGold } from "./gold";
-import { scorePrCase, scoreRepoCase, summarise, type PrCaseResult, type RepoCaseResult, type ScannerChange, type Summary } from "./metrics";
+import { scorePrCase, scoreRepoCase, summarise, summariseByArchetype, type ArchetypeSummary, type PrCaseResult, type RepoCaseResult, type ScannerChange, type Summary } from "./metrics";
 
 export const BENCHMARK_ROOT = path.join(process.cwd(), "tests", "benchmarks");
 export const RESULTS_SCHEMA_ID = "aigl-benchmark-results/1";
@@ -52,7 +52,10 @@ export function listTree(dir: string, errors: string[], label: string): Tree {
   return out;
 }
 
-const lineCount = (file: string) => fs.readFileSync(file, "utf8").split(/\r?\n/).length;
+const lineCount = (file: string) => {
+  const text = fs.readFileSync(file, "utf8");
+  return (text.match(/\n/g)?.length ?? 0) + (text && !text.endsWith("\n") ? 1 : 0);
+};
 
 function readGold<T>(file: string, schema: { safeParse: (x: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, errors: string[], label: string): T | null {
   let raw: unknown;
@@ -209,8 +212,9 @@ export type BenchmarkResults = {
   casesDigest: string;
   labels: { proposed: number; adjudicated: number };
   summary: { all: Summary; dev: Summary; test: Summary };
-  repos: { id: string; split: string; counts: RepoCaseResult["counts"]; mustFind: { found: number; total: number }; missed: string[]; violations: RepoCaseResult["violations"]; unlabelled: RepoCaseResult["unlabelled"] }[];
-  prs: { id: string; split: string; expected: PrCaseResult["expected"]; unexpected: PrCaseResult["unexpected"]; notRuleViolations: PrCaseResult["notRuleViolations"]; mustNotFireViolations: PrCaseResult["mustNotFireViolations"] }[];
+  archetypes: Record<string, ArchetypeSummary>;
+  repos: { id: string; split: string; archetypes: string[]; counts: RepoCaseResult["counts"]; mustFind: { found: number; total: number }; missed: string[]; violations: RepoCaseResult["violations"]; unlabelled: RepoCaseResult["unlabelled"] }[];
+  prs: { id: string; split: string; archetypes: string[]; expected: PrCaseResult["expected"]; unexpected: PrCaseResult["unexpected"]; notRuleViolations: PrCaseResult["notRuleViolations"]; mustNotFireViolations: PrCaseResult["mustNotFireViolations"] }[];
 };
 
 /** The results in their stored form: summaries plus what a later run needs to say which labels moved. */
@@ -229,16 +233,18 @@ export function toResults(loaded: LoadedCases, repos: RepoCaseResult[], prs: PrC
     casesDigest: loaded.casesDigest,
     labels,
     summary: { all: summarise(repos, prs), dev: split("dev"), test: split("test") },
+    archetypes: summariseByArchetype(repos, prs),
     repos: repos.map((r) => ({
       id: r.id,
       split: r.split,
+      archetypes: r.archetypes,
       counts: r.counts,
       mustFind: { found: r.mustFind.filter((m) => m.found).length, total: r.mustFind.length },
       missed: r.mustFind.filter((m) => !m.found).map((m) => m.id),
       violations: r.violations,
       unlabelled: r.unlabelled,
     })),
-    prs: prs.map((p) => ({ id: p.id, split: p.split, expected: p.expected, unexpected: p.unexpected, notRuleViolations: p.notRuleViolations, mustNotFireViolations: p.mustNotFireViolations })),
+    prs: prs.map((p) => ({ id: p.id, split: p.split, archetypes: p.archetypes, expected: p.expected, unexpected: p.unexpected, notRuleViolations: p.notRuleViolations, mustNotFireViolations: p.mustNotFireViolations })),
   };
 }
 

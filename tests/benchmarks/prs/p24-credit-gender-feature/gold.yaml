@@ -5,7 +5,7 @@ title: Adds gender as a scoring feature
 split: dev
 archetypes: [personal-data-new, training-feature]
 description: >-
-  Gender is added to the applicants table and to the model's features.
+  Gender is added to the applicants table and to the model's features. The model is the same logistic regression with one more feature, so ml-model-new must not fire.
 provenance:
   author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
   created: "2026-12-03"
@@ -17,3 +17,4 @@ changes:
     - { id: gender-feature, kind: added, category: data, subject: "personal-data:gender", file: scoring/train.py, line: 6, significance: high, rule: personal-data-new, note: "a personal-data field used as a training feature" }
   mayReport:
     - { id: feature-builder, file: scoring/features.py, note: "the feature builder reads the new field" }
+mustNotFire: [ml-model-new]

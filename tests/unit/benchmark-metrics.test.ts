@@ -5,18 +5,18 @@
  */
 import { describe, expect, it } from "vitest";
 import { GOLD_SCHEMA_ID, type PrGold, type RepoGold } from "@/lib/benchmark/gold";
-import { LINE_TOLERANCE, ratio, f1, scorePrCase, scoreRepoCase, summarise, weightedKappa, type ScannerChange, type ScannerFinding } from "@/lib/benchmark/metrics";
+import { LINE_TOLERANCE, ratio, f1, scorePrCase, scoreRepoCase, summarise, summariseByArchetype, weightedKappa, type ScannerChange, type ScannerFinding } from "@/lib/benchmark/metrics";
 
 const provenance = { author: "test", created: "2026-12-03", labels: { status: "proposed" as const, by: null, on: null } };
 
-function repoGold(findings: Partial<RepoGold["findings"]>): RepoGold {
+function repoGold(findings: Partial<RepoGold["findings"]>, archetypes = ["test"]): RepoGold {
   return {
     schema: GOLD_SCHEMA_ID,
     id: "r-test",
     kind: "repo",
     title: "t",
     split: "dev",
-    archetypes: ["test"],
+    archetypes,
     description: "d",
     provenance,
     findings: { mustFind: [], mayFind: [], mustNotFind: [], ...findings },
@@ -80,6 +80,25 @@ describe("scoreRepoCase", () => {
     expect(r.violations).toEqual([{ labelId: "trap", subject: "kill-switch", file: "db/schema.ts", line: 4, detectorId: "oversight.kill-switch" }]);
     expect(r.counts).toEqual({ tp: 0, fp: 1, fn: 0, acceptable: 2 });
     expect(r.unlabelled).toEqual([]);
+  });
+
+  it("matches a single-line trap within the line tolerance, as a must-find is matched", () => {
+    const gold = repoGold({ mustNotFind: [{ id: "trap", subject: "kill-switch", file: "db/schema.ts", line: 4, reason: "field declaration" }] });
+    // Lines 1 and 7 are 3 away from 4 (inside the tolerance); line 8 is 4 away.
+    const r = scoreRepoCase(gold, [f("kill-switch", "db/schema.ts", 1), f("kill-switch", "db/schema.ts", 7), f("kill-switch", "db/schema.ts", 8)]);
+    expect(r.violations.map((v) => v.line)).toEqual([1, 7]);
+    expect(r.unlabelled.map((u) => u.line)).toEqual([8]);
+  });
+
+  it("lets the closer of a trap and a may-find decide when both are within the tolerance", () => {
+    // The r04 shape: a doc comment (trap, line 1) right above the flag's definition (may-find, line 2).
+    const gold = repoGold({
+      mustNotFind: [{ id: "doc", subject: "kill-switch", file: "src/flags.ts", line: 1, reason: "doc comment" }],
+      mayFind: [{ id: "def", subject: "kill-switch", file: "src/flags.ts", line: 2, note: "definition" }],
+    });
+    const r = scoreRepoCase(gold, [f("kill-switch", "src/flags.ts", 1), f("kill-switch", "src/flags.ts", 2)]);
+    expect(r.violations.map((v) => v.line)).toEqual([1]);
+    expect(r.counts).toEqual({ tp: 0, fp: 1, fn: 0, acceptable: 1 });
   });
 
   it("applies a trap's line range inclusively and its category filter", () => {
@@ -222,6 +241,22 @@ describe("weightedKappa", () => {
     ).toBe(1);
     expect(weightedKappa([["low", "low"]])).toBeNull();
     expect(weightedKappa([])).toBeNull();
+  });
+});
+
+describe("summariseByArchetype", () => {
+  it("summarises each archetype over exactly the repo and PR cases that carry it", () => {
+    // Repo case A (archetypes x, y): 1 tp. Repo case B (archetype y): 1 fn.
+    const a = scoreRepoCase(repoGold({ mustFind: [{ id: "a", category: "provider", subject: "anthropic", file: "a.ts", line: 1 }] }, ["x", "y"]), [f("anthropic", "a.ts", 1)]);
+    const b = scoreRepoCase(repoGold({ mustFind: [{ id: "b", category: "provider", subject: "openai", file: "b.ts", line: 1 }] }, ["y"]), []);
+    // PR case (archetype z): one gold-high change, missed.
+    const p = scorePrCase(prGold({ archetypes: ["z"], changes: { expected: [{ id: "h", kind: "added", category: "provider", subject: "openai", file: "x.ts", significance: "high", rule: "provider-new" }], mayReport: [] } }), []);
+    const s = summariseByArchetype([a, b], [p]);
+    expect(Object.keys(s)).toEqual(["x", "y", "z"]);
+    // x: case A only, recall 1/1. y: cases A and B, recall 1/2. z: no repo case, the PR case's high missed.
+    expect(s.x).toMatchObject({ repoCases: 1, mustFind: { found: 1, total: 1 }, recall: 1, prCases: 0 });
+    expect(s.y).toMatchObject({ repoCases: 2, mustFind: { found: 1, total: 2 }, recall: 0.5, prCases: 0 });
+    expect(s.z).toMatchObject({ repoCases: 0, recall: null, prCases: 1, goldHighRecall: 0, exactAgreement: 0 });
   });
 });
 
