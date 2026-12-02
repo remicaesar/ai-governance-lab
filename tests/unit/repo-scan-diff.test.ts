@@ -103,8 +103,36 @@ describe("governance significance (deterministic table)", () => {
     expect(entry(d, "anthropic", "unchanged")).toMatchObject({ significance: null, rule: null });
   });
 
+  describe("approval gate bypassed (EMI-99)", () => {
+    const gate = f("oversight", "approval-gate:approveRefund", "src/oversight/approval.ts", 2, "export async function approveRefund(", { basis: "inferred" });
+    const call = (filePath: string, line: number, evidence = "await approveRefund(orderId, amount)") => f("oversight", "approval-call:approveRefund", filePath, line, evidence, { basis: "inferred" });
+
+    it("high: a call to a gate that is still defined disappears", () => {
+      const d = diffFindings([gate, call("src/agent.ts", 38)], [gate]);
+      expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "removed", significance: "high", rule: "approval-gate-bypassed", reason: "Approval gate bypassed", before: { filePath: "src/agent.ts", lineStart: 38 } });
+    });
+
+    it("high: one of two call sites disappears while the gate stays defined", () => {
+      const d = diffFindings([gate, call("src/agent.ts", 38), call("src/batch.ts", 12, "approveRefund(id, n)")], [gate, call("src/agent.ts", 38)]);
+      expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed", before: { filePath: "src/batch.ts" } });
+      expect(entry(d, "approval-call:approveRefund", "unchanged").significance).toBeNull();
+    });
+
+    it("not flagged: a call that moves within its file or to another file, or is unchanged", () => {
+      const d = diffFindings([gate, call("src/agent.ts", 38), call("src/batch.ts", 12)], [gate, call("src/agent.ts", 40), call("src/jobs.ts", 3)]);
+      expect(d.filter((e) => e.rule === "approval-gate-bypassed")).toEqual([]);
+      expect(entry(d, "approval-call:approveRefund", "changed")).toMatchObject({ changes: ["line"], significance: "low" });
+    });
+
+    it("the gate definition removed too: only the definition is rated (oversight-removed); the dropped call is low", () => {
+      const d = diffFindings([gate, call("src/agent.ts", 38)], []);
+      expect(entry(d, "approval-gate:approveRefund")).toMatchObject({ significance: "high", rule: "oversight-removed" });
+      expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "removed", significance: "low", rule: "other" });
+    });
+  });
+
   it("documents every rule with a level and a description", () => {
-    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "oversight-removed", "personal-data-new", "model-changed", "mcp-new", "deploy-logging-changed"]);
+    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "model-changed", "mcp-new", "deploy-logging-changed"]);
     for (const r of SIGNIFICANCE_RULES) {
       expect(["high", "medium"]).toContain(r.level);
       expect(r.label.length).toBeGreaterThan(5);

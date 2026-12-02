@@ -55,6 +55,7 @@ A detector has an id and a version (stored on every finding), the categories it 
 | `mcp.config`, `mcp.code` | `.mcp.json` and similar; code | configured MCP servers; MCP server/client construction |
 | `agent-tools.declared`, `agent-tools.loop` | code | tools declared to a model (Anthropic `input_schema`, OpenAI function tools, `@tool`, MCP `server.tool`); loops that act on tool calls |
 | `oversight.approval`, `oversight.kill-switch`, `oversight.logging` | code | approval-gate functions, kill switches, audit logging — always *inferred* |
+| `oversight.approval-call` | code (whole scan) | each line that calls an approval gate found by `oversight.approval` in the same scan (`approval-call:<name>`; not the gate's definition, its import or a comment) — *inferred*: a call on the line does not prove it runs on every path. Run after every file is read, because a gate is usually defined in one file and called in another |
 | `data.personal-fields`, `data.retention`, `data.payment-action`, `data.decision` | schemas; code and config | personal-data fields, retention rules (*inferred*), payment calls (e.g. `stripe.refunds.create`), automated thresholds (*inferred*) |
 | `env.example` | `.env.example`, `.env.sample`, `.env.template` | provider and service **key names only** |
 | `deploy.container`, `deploy.ci`, `deploy.ci-env`, `deploy.model-id` | Dockerfile/compose, CI workflows, code and config | deployment surfaces, key names they pass, model ids named in code |
@@ -142,7 +143,8 @@ A rescan creates a new scan of the same connection (nothing earlier is changed) 
 | `payment-new` | high | an added `action:payment` or `payments:*` subject that is new |
 | `provider-new` | high | an added provider subject (not a `model:` id) that is new — a new model provider |
 | `agent-tool-new` | high | an added `tool:*`, `action:*` or agent subject that is new — a new agent, tool or external action |
-| `oversight-removed` | high | a removed oversight subject (approval gate, kill switch) that no longer appears anywhere |
+| `approval-gate-bypassed` | high | a removed `approval-call:<name>` call site while the gate `approval-gate:<name>` is still defined in the newer scan and the newer scan has fewer call sites of it than the older one — the action no longer goes through the gate. A call that moves (within its file, or to another file) keeps the count and is not flagged |
+| `oversight-removed` | high | a removed oversight subject (approval gate, kill switch) that no longer appears anywhere; not a gate call site (when the gate definition goes too, the definition is the high change and the dropped call is low) |
 | `personal-data-new` | high | an added `personal-data:*` subject that is new — a new personal-data category |
 | `model-changed` | medium | a `model:` id added or removed (a changed model id or version shows as one removed and one added) |
 | `mcp-new` | medium | an added MCP subject that is new — a new MCP server or SDK use |

@@ -77,6 +77,12 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
     for (const s of ["anthropic", "openai", "langchain", "tool:issue_refund", "tool:send_email", "approval-gate:approveRefund", "pgvector", "personal-data:email", "action:payment", "mcp-server:helpdesk", "model:claude-sonnet-4-5"]) expect(subjects.has(s), s).toBe(true);
   });
 
+  it("records each call site of an approval gate defined in the same scan (EMI-99), not its definition or import", async () => {
+    const r = await scanRepository(ACME);
+    const calls = r.findings.filter((f) => f.subject === "approval-call:approveRefund");
+    expect(calls).toEqual([expect.objectContaining({ detectorId: "oversight.approval-call", category: "oversight", filePath: "src/agent.ts", lineStart: 38, basis: "inferred" })]);
+  });
+
   it("points every finding at a real line of a real file, with that line's text as evidence", async () => {
     const r = await scanRepository(ACME);
     expect(r.findings.length).toBeGreaterThan(10);

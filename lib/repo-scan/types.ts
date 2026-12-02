@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 
-export const SCANNER_VERSION = "repo-scan-0.1.0";
+export const SCANNER_VERSION = "repo-scan-0.2.0";
 
 export const FINDING_CATEGORIES = ["provider", "framework", "agent", "tool", "mcp", "vector_store", "oversight", "data", "decision", "logging", "deployment"] as const;
 export type FindingCategory = (typeof FINDING_CATEGORIES)[number];

@@ -1,5 +1,20 @@
 # Development log
 
+## 2026-12-02 — approval gate bypassed (repo:check gap, EMI-99)
+
+Branch `fm/aigl-gate-bypass`. No migration, no new dependency. Testing `npm run repo:check` (M11.6a) on a throwaway copy of the fictional `acme-support-agent` showed a gap: deleting the approval gate was rated high, but keeping `approveRefund` defined and changing `src/agent.ts:38` to call another function was rated low (`threshold:AUTO_APPROVE_LIMIT`, evidence changed) and the command exited 0, so a pull request could route around the human approval and pass.
+
+### Decisions
+
+- **Call sites become findings.** A whole-scan pass (`detectApprovalCalls` in `lib/repo-scan/scan.ts`, helpers in `lib/repo-scan/detectors/oversight.ts`) takes the gate names from the scan's own `approval-gate:*` findings and records each code line that calls one as `approval-call:<name>` (detector `oversight.approval-call`, category oversight, *inferred*), fingerprinted like every other finding. It runs after all files are read because the gate is defined in one file and called in another; the per-file detector interface stays unchanged. Definition lines, imports and comment lines are not call sites. It is skipped when a caller's detector list leaves out `oversight.approval`, and it respects the findings cap. Base and head scans both go through `scanRepository`, so `repo:check` and the app's rescan comparison (M11.2) get it alike. `SCANNER_VERSION` is now `repo-scan-0.2.0`.
+- **New significance rule `approval-gate-bypassed` (high)**, before `oversight-removed` in `SIGNIFICANCE_RULES`: a removed call site whose gate is still defined in the newer scan, when the newer scan has fewer call sites of that gate than the older one. Counting, rather than "subject gone everywhere", catches one of two call sites being dropped while a call that moves to another file (removed plus added, same count) is not flagged; a call moved within its file is a changed pair (low). If several call sites are removed and only some re-added elsewhere, every removed one is rated high: the rule cannot tell which call moved.
+- **`oversight-removed` no longer applies to call sites**: when the gate definition goes too, the definition is the high change and the dropped call is low, so one removal is not reported twice.
+- **Fixture**: `tests/fixtures/repos/acme-gate-bypass/src/agent.ts` is an overlay for the acme fixture reproducing the bypass (gate still defined and imported, line 38 calls `withinRefundPolicy`).
+
+### Tests
+
+Test-first: the new cases in `tests/unit/repo-check.test.ts` (bypass exits 1 with a high `approval-gate-bypassed` change at `src/agent.ts:38`; a call moved by inserted lines or into another file does not flag), `tests/unit/repo-scan-diff.test.ts` (the rule, one of two call sites dropped, moves, definition removed too, rule order) and `tests/unit/repo-scan.test.ts` (one call site found in the acme fixture, at `src/agent.ts:38`) were run first and failed (6 failures; repo:check exited 0 on the bypass). After the change: `npm run typecheck`, `npm run lint` and `npm test` (54 files, 671 tests) pass. By hand, the captain's reproduction on a throwaway git copy: `repo:check --base <base>` now prints `HIGH (1) removed approval-call:approveRefund src/agent.ts:38 [approval-gate-bypassed] Approval gate bypassed` and exits 1. `npm run build` and the two repository e2e specs (`repo-assessment`, `repo-rescan`, which show the diff page) pass; the full e2e suite was not run.
+
 ## 2026-12-02 — per-provision status badges on lesson pages, legislation only
 
 Branch `fm/aigl-provision-badges` (Linear EMI-97). No migration, no new dependency, no provision check or source status changed.

@@ -4,7 +4,7 @@
  * approval gate, it does not prove one is enforced.
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
-import { hit, isCode } from "./util";
+import { escapeRe, hit, isCode, isCommentLine } from "./util";
 
 const APPROVAL_DEF = /\b(?:function|def|const|let|var)\s+([A-Za-z_]*(?:[Aa]pprov|[Cc]onfirm[A-Z_]|[Hh]uman_?[Rr]eview|[Mm]anual_?[Rr]eview|[Ss]ign_?[Oo]ff|[Ee]scalat)[A-Za-z0-9_]*)/;
 const APPROVAL_MARKER = /\b(interrupt_before|interrupt_after|human_in_the_loop|humanInTheLoop|HumanApproval|requires?_approval|requireApproval|needsApproval|needs_approval)\b/;
@@ -32,6 +32,55 @@ function logging(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
   file.lines.forEach((line, i) => {
     if (AUDIT_LOG.test(line)) out.push(hit(file, { category: "logging", subject: "audit-log", line: i + 1, basis: "inferred", confidence: "low" }));
+  });
+  return out;
+}
+
+/**
+ * Call sites of approval gates (EMI-99). Unlike the detectors above this needs
+ * the whole scan: the gate names come from the approval-gate findings of the
+ * same scan (a gate defined in one file, called in another), so the scanner
+ * runs it after every file has been read (scan.ts). A call site is a line
+ * that calls a gate name and is neither the gate's definition nor a comment.
+ * Inferred: a call on the line does not prove it runs on every path.
+ * One finding per call line, subject approval-call:<name>, fingerprinted like
+ * every other finding (detector, subject, file), so the M11.2 diff can see a
+ * call disappear while its gate stays defined ("approval gate bypassed").
+ */
+export const APPROVAL_CALL_DETECTOR = { id: "oversight.approval-call", version: "1", category: "oversight" } as const;
+export const APPROVAL_GATE_PREFIX = "approval-gate:";
+export const APPROVAL_CALL_PREFIX = "approval-call:";
+/** At most this many gate names are looked for (they come from the scan's own findings). */
+export const MAX_GATE_NAMES = 100;
+const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+/** The gate names to look for, from a scan's approval-gate findings. */
+export function approvalGateNames(findings: { detectorId: string; subject: string }[]): string[] {
+  const names = new Set<string>();
+  for (const f of findings) {
+    if (f.detectorId !== "oversight.approval" || !f.subject.startsWith(APPROVAL_GATE_PREFIX)) continue;
+    const name = f.subject.slice(APPROVAL_GATE_PREFIX.length);
+    if (IDENT.test(name)) names.add(name);
+  }
+  return [...names].sort().slice(0, MAX_GATE_NAMES);
+}
+
+/** A matcher for calls of any of `names` (null when there are none). */
+export function approvalCallPattern(names: string[]): RegExp | null {
+  return names.length ? new RegExp(`(?<![A-Za-z0-9_$])(${names.map(escapeRe).join("|")})\\s*\\(`) : null;
+}
+
+/** The call sites in one code file of the gates `call` matches (see approvalCallPattern). */
+export function approvalCalls(file: ScanFile, call: RegExp | null): DetectorHit[] {
+  if (!call || !isCode(file.path)) return [];
+  const out: DetectorHit[] = [];
+  file.lines.forEach((line, i) => {
+    if (isCommentLine(line)) return;
+    const m = call.exec(line);
+    if (!m) return;
+    const def = APPROVAL_DEF.exec(line);
+    if (def && def[1] === m[1]) return; // the gate's own definition
+    out.push(hit(file, { category: APPROVAL_CALL_DETECTOR.category, subject: `${APPROVAL_CALL_PREFIX}${m[1]}`, line: i + 1, basis: "inferred", confidence: "medium" }));
   });
   return out;
 }
