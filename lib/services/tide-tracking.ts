@@ -37,6 +37,7 @@ import * as s from "@/lib/db/schema";
 import { SIGNIFICANCES, type Significance } from "@/lib/repo-scan/diff";
 import { fingerprint } from "@/lib/repo-scan/scan";
 import { inTransaction, recordAudit } from "@/lib/services/audit";
+import { runReview, type RunReview } from "@/lib/services/tide-review";
 
 type PullRequestRow = typeof s.tidePullRequests.$inferSelect;
 type CheckRunRow = typeof s.tideCheckRuns.$inferSelect;
@@ -323,6 +324,8 @@ export type PullRequestDetail = {
   groups: Record<Significance, DecidedChange[]>;
   /** Every check of the pull request by head commit, newest first. */
   history: { headSha: string; runs: RunSummary[] }[];
+  /** TIDE 5: Claude's review of the shown check, if the Action sent one (model-generated, advisory). */
+  review: RunReview | null;
 };
 
 /** One pull request of a tracked repository by number, with a check's changes grouped by significance and the history of its checks; null if unknown (or `runId` is not one of its checks). */
@@ -345,5 +348,5 @@ export function pullRequestDetail(db: DB, repoId: number, number: number, opts: 
     if (h) h.runs.push(summarize(r));
     else history.push({ headSha: r.headSha, runs: [summarize(r)] });
   }
-  return { pr, status: pullRequestStatus(db, pr.id, today), run, isLatest: run !== null && run.id === counted?.id, latestRun: runs[0] ?? null, groups, history };
+  return { pr, status: pullRequestStatus(db, pr.id, today), run, isLatest: run !== null && run.id === counted?.id, latestRun: runs[0] ?? null, groups, history, review: run ? runReview(db, run.id) : null };
 }

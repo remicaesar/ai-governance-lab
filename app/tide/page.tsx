@@ -10,7 +10,7 @@ import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { ChangeBars } from "@/components/visualizations/ChangeBars";
-import { ConnectRepoForm, RotateKeyForm, UntrackForm, WorkflowFile, type SetupInfo } from "@/components/tide/TideForms";
+import { ClaudeReviewNote, ConnectRepoForm, RotateKeyForm, UntrackForm, WorkflowFile, type SetupInfo } from "@/components/tide/TideForms";
 import { readChecker } from "@/lib/tide/checker";
 import { renderWorkflow, WORKFLOW_PATH } from "@/lib/tide/workflow";
 import { CONNECT_REPOSITORY_ANCHOR, tideHeaderAction } from "@/lib/tide/nav";
@@ -220,6 +220,7 @@ function TrackedRepositories({ repos, setup }: { repos: DashboardRepo[]; setup: 
                 <p className="text-xs text-muted">
                   Repository secrets: <code className="font-mono">TIDE_URL</code> = <code className="font-mono">{setup.tideUrl}</code>, <code className="font-mono">TIDE_KEY</code> = this repository&apos;s key (shown once; rotate to get a new one).
                 </p>
+                <ClaudeReviewNote />
                 <WorkflowFile setup={setup} />
               </div>
             </details>

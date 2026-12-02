@@ -36,7 +36,8 @@ import { SIGNIFICANCES, type ChangeKind, type Significance } from "@/lib/repo-sc
 import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
 import { generateRepositoryKey, hashRepositoryKey, parseRepositoryKey, verifyRepositoryKey } from "@/lib/tide/key";
-import { checkRunInputSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
+import { checkRunInputSchema, modelReviewSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type ModelReviewInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
+import { recordModelReview } from "@/lib/services/tide-review";
 import { assessPullRequest, carryForwardDecisions, NEEDS_DECISION, todayUtc, type ChangeState } from "@/lib/services/tide-tracking";
 
 /** TIDE's workspace key (lib/db/workspace.ts); the underscore keeps it outside MATTER_SLUG_RE, so no matter slug can ever equal it. */
@@ -180,10 +181,13 @@ const atOrAbove = (sig: Significance, failOn: Significance) => SIGNIFICANCES.ind
  * listed that do not match their counts, or more low changes listed than
  * counted. An errored run (exit code 2) carries no counts or changes. A run of
  * a pull request takes over the decisions of its previous check
- * (carryForwardDecisions, TIDE 3).
+ * (carryForwardDecisions, TIDE 3). TIDE 5: a model review sent with the run
+ * is stored with it (lib/services/tide-review.ts); it never changes the run.
  */
-export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { run: CheckRunRow; changes: ChangeRow[] } {
+export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: ModelReviewInput): { run: CheckRunRow; changes: ChangeRow[] } {
   const v = checkRunInputSchema.parse(input);
+  const r = review === undefined ? undefined : modelReviewSchema.parse(review);
+  if (r && r.items.some((i) => i.change >= v.changes.length)) throw new Error(`The model review names a change the run does not list (it lists ${v.changes.length}).`);
   if (!getTrackedRepository(db, repoId)) throw new Error("Unknown tracked repository.");
   const n = v.counts;
   if (v.exitCode === 2) {
@@ -229,6 +233,8 @@ export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { 
     recordAudit(tx, "tide_check_run", run.id, "create", null, { ...run, changeRows: changes.length });
     // TIDE 3: the previous check's decisions, onto the same changes of this one.
     carryForwardDecisions(tx, run, changes);
+    // TIDE 5: advisory, stored beside the run; the run's outcome is already written and is not touched.
+    if (review !== undefined) recordModelReview(tx, run.id, changes, review);
     return { run, changes };
   });
 }
@@ -257,9 +263,11 @@ function storedRunFor(db: DB, repoId: number, prNumber: number | null, headSha: 
  * updates the pull request's details and state. The one exception: a
  * completed run (exit code 0 or 1) replaces nothing but is stored when only an
  * errored run exists for that head, so a transient error does not hide the
- * real result. Validated and refused exactly as recordCheckRun.
+ * real result. Validated and refused exactly as recordCheckRun. TIDE 5: a
+ * model review is stored only with a newly stored run; a resubmission's
+ * review is not stored, so the stored run keeps the review it had, or none.
  */
-export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput): { run: CheckRunRow; duplicate: boolean } {
+export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: ModelReviewInput): { run: CheckRunRow; duplicate: boolean } {
   const v = checkRunInputSchema.parse(input);
   return inTransaction(db, (tx) => {
     if (!getTrackedRepository(tx, repoId)) throw new Error("Unknown tracked repository.");
@@ -268,7 +276,7 @@ export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput): {
       if (v.pullRequest) upsertPullRequest(tx, repoId, v.pullRequest);
       return { run: stored, duplicate: true };
     }
-    return { run: recordCheckRun(tx, repoId, input).run, duplicate: false };
+    return { run: recordCheckRun(tx, repoId, input, review).run, duplicate: false };
   });
 }
 

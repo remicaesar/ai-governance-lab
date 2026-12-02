@@ -54,6 +54,15 @@ export function WorkflowFile({ setup }: { setup: SetupInfo }) {
   );
 }
 
+/** TIDE 5: the optional Claude review, turned on by the repository's own secret (docs/TIDE.md). */
+export function ClaudeReviewNote() {
+  return (
+    <p className="mt-1 text-xs text-muted" data-testid="tide-claude-review-note">
+      Optional: add an <code className="font-mono">ANTHROPIC_API_KEY</code> repository secret (your own Anthropic API key) to have Claude review each pull request&apos;s governance-relevant changes inside the Action, from its diff with secret-like values redacted and the check&apos;s findings. The review is added to the comment and shown here, labelled model-generated; it never changes the check&apos;s result. A repository variable <code className="font-mono">TIDE_MODEL</code> picks the model: <code className="font-mono">claude-sonnet-5-5</code> (default) or <code className="font-mono">claude-opus-5-5</code>. Without the secret nothing is sent to Anthropic.
+    </p>
+  );
+}
+
 function KeyReveal({ result, setup }: { result: TideKeyResult & { key: string; fullName: string }; setup: SetupInfo }) {
   const secretsUrl = `https://github.com/${result.fullName}/settings/secrets/actions`;
   return (
@@ -80,6 +89,7 @@ function KeyReveal({ result, setup }: { result: TideKeyResult & { key: string; f
             <p className="mt-1 text-xs text-bad">This address is local: GitHub cannot reach it. Use the hosted copy&apos;s https address (docs/DEPLOY_RAILWAY.md) as TIDE_URL.</p>
           )}
           <p className="mt-1 text-xs text-muted">The key is shown only now. If it is lost, rotate it on this page and replace the secret.</p>
+          <ClaudeReviewNote />
         </li>
         <li>
           <WorkflowFile setup={setup} />

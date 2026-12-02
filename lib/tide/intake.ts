@@ -19,6 +19,8 @@
  * and answers 200 `{ ok, checkRunId, duplicate }` once the run is stored, or
  * found already stored for the same (repository, pull request, head commit).
  * Responses are minimal JSON. Nothing is logged: neither the key nor the body.
+ * TIDE 5: an optional model review in the body is stored beside the run
+ * (lib/services/tide-review.ts); receiving it makes no outbound request.
  */
 import type { DB } from "@/lib/db/open";
 import { authenticateRepositoryKey, receiveCheckRun } from "@/lib/services/tide";
@@ -95,7 +97,8 @@ export async function handleIntake(db: DB, req: IntakeRequest, limiter: TideRate
 
   try {
     // The raw run (not the parsed one): the service validates and sanitises it itself.
-    const { run, duplicate } = receiveCheckRun(db, repo.id, (json as { checkRun: Parameters<typeof receiveCheckRun>[2] }).checkRun);
+    const raw = json as { checkRun: Parameters<typeof receiveCheckRun>[2]; modelReview?: Parameters<typeof receiveCheckRun>[3] };
+    const { run, duplicate } = receiveCheckRun(db, repo.id, raw.checkRun, raw.modelReview);
     return { status: 200, body: { ok: true, checkRunId: run.id, duplicate } };
   } catch (e) {
     return refuse(422, e instanceof Error ? e.message.slice(0, 300) : "The run was refused.");
