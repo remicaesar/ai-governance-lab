@@ -53,7 +53,7 @@ The 40 PR cases (`p01`–`p40`) run on those repositories (and one on its own ba
 ```bash
 npm run eval:detect                              # text report, with deltas against tests/benchmarks/baseline.json
 npm run eval:detect -- --case r06-credit-scoring # one or more cases (repeat --case); no baseline comparison
-npm run eval:detect -- --markdown out.md            # also write the Markdown report (the CI job summary)
+npm run eval:detect -- --markdown out.md         # also write the Markdown report (the CI job summary)
 npm run eval:detect -- --update-baseline         # store this run as the baseline (all cases only)
 ```
 
