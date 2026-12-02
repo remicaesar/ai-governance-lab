@@ -76,10 +76,10 @@ export type ChangeInput = z.input<typeof changeInputSchema>;
 export const CHECK_EVENTS = ["pull_request", "push", "manual"] as const;
 export const FAIL_ON = ["high", "medium", "low"] as const;
 
-/** One `npm run repo:check` result as TIDE stores it. */
 /** The most changes one check run may list. */
 export const MAX_INTAKE_CHANGES = 2000;
 
+/** One `npm run repo:check` result as TIDE stores it. */
 export const checkRunInputSchema = z
   .object({
     event: z.enum(CHECK_EVENTS).default("pull_request"),
