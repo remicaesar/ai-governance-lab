@@ -9,10 +9,15 @@
  * assessment data in the same file: connections, scans, findings and their
  * reviews (lib/services/repo-assessment.ts), compared with the M11.2 diff and
  * graded by the unchanged SIGNIFICANCE_RULES (lib/repo-scan/diff.ts). It also
- * defines the tables and writes TIDE 2 and 3 build on: a tracked repository,
- * its pull requests, and the check runs the GitHub Action reports, each with
- * its counts, outcome, commits and change rows. TIDE 1 has no intake endpoint
- * and no connect flow; nothing here makes a network request.
+ * holds the tracked repositories, their pull requests, and the check runs the
+ * GitHub Action reports, each with its counts, outcome, commits and change
+ * rows.
+ *
+ * TIDE 2 adds the connect flow (connectRepository: a per-repository intake
+ * key, returned once and stored only as its hash; rotateRepositoryKey;
+ * untrackRepository revokes it), key authentication for the intake endpoint
+ * (authenticateRepositoryKey) and the intake's idempotent write
+ * (receiveCheckRun). Nothing here makes a network request.
  *
  * Every write records an audit row in the same transaction. Repository-derived
  * text from a check run is untrusted: it is redacted again, stripped of control
@@ -20,13 +25,13 @@
  * characters), as the scanner does for findings.
  */
 import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
-import { z } from "zod";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
-import { CHANGE_FIELD_LABELS, SIGNIFICANCES, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
-import { redact, snippet } from "@/lib/repo-scan/redact";
+import { SIGNIFICANCES, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
 import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
+import { generateRepositoryKey, hashRepositoryKey, parseRepositoryKey, verifyRepositoryKey } from "@/lib/tide/key";
+import { checkRunInputSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
 
 /** TIDE's workspace key (lib/db/workspace.ts); the underscore keeps it outside MATTER_SLUG_RE, so no matter slug can ever equal it. */
 export const TIDE_KEY = "_tide";
@@ -38,88 +43,12 @@ export type ChangeRow = typeof s.tideChanges.$inferSelect;
 
 // ---------------------------------------------------------------- validation
 
-/** Control characters removed, secrets redacted, cut to `max`. */
-const text = (max: number) => z.string().transform((x) => redact(x).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max));
-const plain = (max: number) => z.string().trim().max(max).transform((x) => x.replace(/[\u0000-\u001f\u007f]/g, ""));
+// The input contract lives in lib/tide/schema.ts (no database import), so the
+// Action's checker bundle validates its summary against the same schemas.
+export { CHECK_EVENTS, FAIL_ON, FULL_NAME_RE, PR_STATES, checkRunInputSchema, pullRequestInputSchema, type ChangeInput, type CheckRunInput, type PullRequestInput } from "@/lib/tide/schema";
 
-/** owner/repo as GitHub allows it. */
-export const FULL_NAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
-const sha = z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/, "A commit SHA is 40 (or 64) lowercase hexadecimal characters.");
-const githubLink = (re: RegExp, what: string) =>
-  z
-    .string()
-    .trim()
-    .max(500)
-    .refine((x) => x === "" || re.test(x), `${what} must be an https://github.com link.`)
-    .default("");
-const PR_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/pull\/\d+$/;
-const RUN_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/actions\/runs\/\d+(?:\/attempts\/\d+)?$/;
-
-const trackInput = z.object({
-  fullName: z.string().trim().regex(FULL_NAME_RE, "Give the repository as owner/repo."),
-  label: plain(200).default(""),
-  defaultBranch: plain(255).default(""),
-  connectionId: z.number().int().positive().nullable().default(null),
-});
-
-export const PR_STATES = ["open", "closed", "merged"] as const;
-export const pullRequestInputSchema = z
-  .object({
-    number: z.number().int().positive(),
-    title: text(300).default(""),
-    author: plain(100).default(""),
-    url: githubLink(PR_URL_RE, "A pull request URL"),
-    baseRef: plain(255).default(""),
-    headRef: plain(255).default(""),
-    state: z.enum(PR_STATES).default("open"),
-  })
-  .strict();
-export type PullRequestInput = z.input<typeof pullRequestInputSchema>;
-
-const count = z.number().int().min(0);
-const changeInput = z
-  .object({
-    kind: z.enum(["added", "removed", "changed"]),
-    significance: z.enum(SIGNIFICANCES),
-    rule: plain(60).nullable().default(null),
-    reason: text(300).default(""),
-    category: plain(40),
-    subject: text(300),
-    filePath: text(1000),
-    lineStart: count,
-    lineEnd: count,
-    /** Redacted again and cut to 200 characters (lib/repo-scan/redact.ts snippet). */
-    evidence: z.string().max(8000).default("").transform(snippet),
-    detectorId: plain(80).default(""),
-    changes: z.array(z.enum(Object.keys(CHANGE_FIELD_LABELS) as [keyof typeof CHANGE_FIELD_LABELS, ...(keyof typeof CHANGE_FIELD_LABELS)[]])).max(5).default([]),
-  })
-  .strict();
-
-export type ChangeInput = z.input<typeof changeInput>;
-
-export const CHECK_EVENTS = ["pull_request", "push", "manual"] as const;
-export const FAIL_ON = ["high", "medium", "low"] as const;
-
-/** One `npm run repo:check` result as TIDE stores it (TIDE 2's intake builds this from the Action's summary). */
-export const checkRunInputSchema = z
-  .object({
-    event: z.enum(CHECK_EVENTS).default("pull_request"),
-    pullRequest: pullRequestInputSchema.nullable().default(null),
-    headSha: sha,
-    baseSha: sha.nullable().default(null),
-    failOn: z.enum(FAIL_ON).default("high"),
-    exitCode: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-    scannerVersion: plain(40).default(""),
-    counts: z.object({ added: count, removed: count, changed: count, unchanged: count, high: count, medium: count, low: count }).strict().nullable().default(null),
-    limitsHit: z.array(text(200)).max(20).default([]),
-    warnings: z.array(text(500)).max(50).default([]),
-    error: text(1000).default(""),
-    changes: z.array(changeInput).max(2000).default([]),
-    ranAt: z.iso.datetime(),
-    runUrl: githubLink(RUN_URL_RE, "A run URL"),
-  })
-  .strict();
-export type CheckRunInput = z.input<typeof checkRunInputSchema>;
+/** A tracked repository as the audit trail records it: never its key hash. */
+const auditable = ({ keyHash, ...row }: TideRepoRow) => ({ ...row, hasKey: keyHash !== "" });
 
 // ---------------------------------------------------------------- tracked repositories
 
@@ -132,9 +61,9 @@ export function getTrackedRepository(db: DB, id: number): TideRepoRow | null {
   return row && !row.removedAt ? row : null;
 }
 
-/** Starts tracking owner/repo (TIDE 2's connect flow calls this). GitHub names are case-insensitive, so a second entry in another case is refused. */
-export function trackRepository(db: DB, input: z.input<typeof trackInput>): TideRepoRow {
-  const v = trackInput.parse(input);
+/** Starts tracking owner/repo, without a key (connectRepository issues one). GitHub names are case-insensitive, so a second entry in another case is refused. */
+export function trackRepository(db: DB, input: TrackInput): TideRepoRow {
+  const v = trackInputSchema.parse(input);
   const dup = listTrackedRepositories(db).find((r) => r.fullName.toLowerCase() === v.fullName.toLowerCase());
   if (dup) throw new Error(`${v.fullName} is already tracked (as "${dup.label}").`);
   if (v.connectionId !== null && !ra.getConnection(db, v.connectionId)) throw new Error("Unknown repository connection.");
@@ -144,18 +73,52 @@ export function trackRepository(db: DB, input: z.input<typeof trackInput>): Tide
       .values({ fullName: v.fullName, label: v.label || v.fullName, defaultBranch: v.defaultBranch, connectionId: v.connectionId })
       .returning()
       .get();
-    recordAudit(tx, "tide_repo", row.id, "create", null, row);
+    recordAudit(tx, "tide_repo", row.id, "create", null, auditable(row));
     return row;
   });
 }
 
-/** Stops tracking a repository; its pull requests, check runs and changes are kept for the record. */
+/**
+ * TIDE 2's connect flow: tracks owner/repo and issues its intake key, in one
+ * transaction. The key is returned this once and never stored (only its
+ * hash, lib/tide/key.ts); the caller shows it to the owner and forgets it.
+ */
+export function connectRepository(db: DB, input: TrackInput): { repo: TideRepoRow; key: string } {
+  return inTransaction(db, (tx) => {
+    const created = trackRepository(tx, input);
+    const key = generateRepositoryKey(created.id);
+    const repo = tx.update(s.tideRepos).set({ keyHash: hashRepositoryKey(key), keyIssuedAt: new Date().toISOString() }).where(eq(s.tideRepos.id, created.id)).returning().get();
+    return { repo, key };
+  });
+}
+
+/** Issues a new intake key for a tracked repository; the previous key stops working at once. Returns the new key, this once. */
+export function rotateRepositoryKey(db: DB, id: number): string {
+  const before = getTrackedRepository(db, id);
+  if (!before) throw new Error("Unknown tracked repository.");
+  const key = generateRepositoryKey(id);
+  inTransaction(db, (tx) => {
+    const after = tx.update(s.tideRepos).set({ keyHash: hashRepositoryKey(key), keyIssuedAt: new Date().toISOString() }).where(eq(s.tideRepos.id, id)).returning().get();
+    recordAudit(tx, "tide_repo", id, "update", auditable(before), auditable(after));
+  });
+  return key;
+}
+
+/** The tracked repository whose current key this is; null for a malformed, unknown, rotated-out or revoked key. */
+export function authenticateRepositoryKey(db: DB, presented: string): TideRepoRow | null {
+  const parsed = parseRepositoryKey(presented);
+  if (!parsed) return null;
+  const repo = getTrackedRepository(db, parsed.repoId);
+  return repo && verifyRepositoryKey(presented, repo.keyHash) ? repo : null;
+}
+
+/** Stops tracking a repository and revokes its key; its pull requests, check runs and changes are kept for the record. */
 export function untrackRepository(db: DB, id: number): boolean {
   const before = getTrackedRepository(db, id);
   if (!before) return false;
   return inTransaction(db, (tx) => {
-    const after = tx.update(s.tideRepos).set({ removedAt: new Date().toISOString() }).where(eq(s.tideRepos.id, id)).returning().get();
-    recordAudit(tx, "tide_repo", id, "delete", before, after);
+    const after = tx.update(s.tideRepos).set({ removedAt: new Date().toISOString(), keyHash: "" }).where(eq(s.tideRepos.id, id)).returning().get();
+    recordAudit(tx, "tide_repo", id, "delete", auditable(before), auditable(after));
     return true;
   });
 }
@@ -259,6 +222,45 @@ export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput): { 
   });
 }
 
+/** The run already stored for (repository, pull request number or none, head commit), preferring a completed one; null if none. */
+function storedRunFor(db: DB, repoId: number, prNumber: number | null, headSha: string): CheckRunRow | null {
+  let prId: number | null = null;
+  if (prNumber !== null) {
+    const pr = db.select().from(s.tidePullRequests).where(and(eq(s.tidePullRequests.repoId, repoId), eq(s.tidePullRequests.number, prNumber))).get();
+    if (!pr) return null;
+    prId = pr.id;
+  }
+  const runs = db
+    .select()
+    .from(s.tideCheckRuns)
+    .where(and(eq(s.tideCheckRuns.repoId, repoId), prId === null ? isNull(s.tideCheckRuns.pullRequestId) : eq(s.tideCheckRuns.pullRequestId, prId), eq(s.tideCheckRuns.headSha, headSha)))
+    .orderBy(desc(s.tideCheckRuns.id))
+    .all();
+  return runs.find((r) => r.outcome !== "error") ?? runs[0] ?? null;
+}
+
+/**
+ * The intake's write (TIDE 2): records a check run once per (repository, pull
+ * request, head commit). A resubmission of the same head (a re-run job, a
+ * retried request, the pull request closing) stores no new run; it still
+ * updates the pull request's details and state. The one exception: a
+ * completed run (exit code 0 or 1) replaces nothing but is stored when only an
+ * errored run exists for that head, so a transient error does not hide the
+ * real result. Validated and refused exactly as recordCheckRun.
+ */
+export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput): { run: CheckRunRow; duplicate: boolean } {
+  const v = checkRunInputSchema.parse(input);
+  return inTransaction(db, (tx) => {
+    if (!getTrackedRepository(tx, repoId)) throw new Error("Unknown tracked repository.");
+    const stored = storedRunFor(tx, repoId, v.pullRequest?.number ?? null, v.headSha);
+    if (stored && (stored.outcome !== "error" || v.exitCode === 2)) {
+      if (v.pullRequest) upsertPullRequest(tx, repoId, v.pullRequest);
+      return { run: stored, duplicate: true };
+    }
+    return { run: recordCheckRun(tx, repoId, input).run, duplicate: false };
+  });
+}
+
 export function listCheckRuns(db: DB, repoId: number, limit = 50): CheckRunRow[] {
   return db.select().from(s.tideCheckRuns).where(eq(s.tideCheckRuns.repoId, repoId)).orderBy(desc(s.tideCheckRuns.ranAt), desc(s.tideCheckRuns.id)).limit(limit).all();
 }
@@ -318,6 +320,10 @@ export type DashboardRepo = {
   openHigh: { total: number; fromScans: number; fromPullRequests: number };
   /** Open pull requests; null for a repository only scanned in the app (not tracked through the Action). */
   openPullRequests: number | null;
+  /** A repository tracked through the Action (TIDE 2) that has not reported a check yet. */
+  awaitingFirstCheck: boolean;
+  /** For a tracked repository: its default branch and when its current key was issued (null: no key; issue one by rotating). */
+  tracked: { defaultBranch: string; keyIssuedAt: string | null } | null;
   /** Changes in the feed window, by significance. */
   recent: Record<Significance, number>;
 };
@@ -391,7 +397,8 @@ export function tideDashboard(db: DB): TideDashboard {
 
     feed.push(...items);
     const recent = Object.fromEntries(SIGNIFICANCES.map((sig) => [sig, items.filter((x) => x.significance === sig).length])) as Record<Significance, number>;
-    return { key, label, fullName: t?.fullName ?? "", trackedRepoId: t?.id ?? null, connectionId: conn?.id ?? null, latestScan, latestCheck, openHigh: { total: fromScans + fromPullRequests, fromScans, fromPullRequests }, openPullRequests, recent };
+    const tracked = t ? { defaultBranch: t.defaultBranch, keyIssuedAt: t.keyHash ? t.keyIssuedAt : null } : null;
+    return { key, label, fullName: t?.fullName ?? "", trackedRepoId: t?.id ?? null, connectionId: conn?.id ?? null, latestScan, latestCheck, openHigh: { total: fromScans + fromPullRequests, fromScans, fromPullRequests }, openPullRequests, awaitingFirstCheck: t !== null && latestCheck === null, tracked, recent };
   });
 
   repos.sort((a, b) => b.openHigh.total - a.openHigh.total || a.label.localeCompare(b.label));

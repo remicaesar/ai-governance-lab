@@ -192,8 +192,14 @@ describe("request gate", () => {
     }
   });
 
-  it("leaves only the login page, the login and logout endpoints and the health check public", () => {
-    expect([...PUBLIC_PATHS].sort()).toEqual(["/api/auth/login", "/api/auth/logout", "/api/health", "/login"]);
+  it("leaves only the login page, the login and logout endpoints, the health check and TIDE's two key-authenticated endpoints public", () => {
+    expect([...PUBLIC_PATHS].sort()).toEqual(["/api/auth/login", "/api/auth/logout", "/api/health", "/api/tide/checker", "/api/tide/intake", "/login"]);
+    // TIDE: only the exact intake and checker paths; the dashboard and anything else under /api/tide stay behind the login.
+    expect(gateRequest(req({ pathname: "/api/tide/intake", method: "POST" }), hostedEnv(), NOW)).toEqual({ action: "next" });
+    expect(gateRequest(req({ pathname: "/api/tide/checker", method: "GET" }), hostedEnv(), NOW)).toEqual({ action: "next" });
+    for (const pathname of ["/api/tide", "/api/tide/intake/x", "/api/tide/repos", "/api/tide/intake/../repos"]) expect(gateRequest(req({ pathname, method: "POST" }), hostedEnv(), NOW).action, pathname).toBe("deny");
+    expect(gateRequest(req({ pathname: "/tide" }), hostedEnv(), NOW).action).toBe("redirect");
+    expect(gateRequest(req({ pathname: "/tide", method: "POST", isServerAction: true }), hostedEnv(), NOW)).toEqual({ action: "deny", status: 401 });
     for (const pathname of PUBLIC_PATHS) expect(gateRequest(req({ pathname, method: pathname === "/login" ? "GET" : "POST" }), hostedEnv(), NOW)).toEqual({ action: "next" });
     // Not a prefix match: a path under or beside a public path is still gated.
     expect(gateRequest(req({ pathname: "/login/../dashboard" }), hostedEnv(), NOW).action).toBe("redirect");
