@@ -35,6 +35,17 @@ export class LoginRateLimiter {
     return { allowed: false, retryAfterS: Math.max(1, Math.ceil((until - now) / 1000)) };
   }
 
+  /**
+   * Checks and, when allowed, records the attempt as a failure in one step, before the
+   * (slow, asynchronous) password check runs, so concurrent attempts cannot all pass the
+   * check first. Call succeed() if the password turns out to be right.
+   */
+  attempt(client: string, now: number = Date.now()): RateLimitDecision {
+    const decision = this.check(client, now);
+    if (decision.allowed) this.fail(client, now);
+    return decision;
+  }
+
   fail(client: string, now: number = Date.now()): void {
     const mine = this.failures.get(client) ?? [];
     mine.push(now);
@@ -42,7 +53,14 @@ export class LoginRateLimiter {
     this.allFailures.push(now);
   }
 
+  /** Clears the client's failures and takes back the attempt recorded by attempt() from the overall count. */
   succeed(client: string): void {
+    const mine = this.failures.get(client);
+    const last = mine?.[mine.length - 1];
+    if (last !== undefined) {
+      const i = this.allFailures.lastIndexOf(last);
+      if (i >= 0) this.allFailures.splice(i, 1);
+    }
     this.failures.delete(client);
   }
 }

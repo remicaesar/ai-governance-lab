@@ -42,13 +42,11 @@ export async function POST(request: NextRequest) {
   const back = (error: string) => `/login?error=${error}&next=${encodeURIComponent(next)}`;
 
   const client = clientKey(request);
-  const limit = limiter.check(client);
+  // Recorded as a failure before the password check, so a burst of concurrent attempts cannot all get past the limit.
+  const limit = limiter.attempt(client);
   if (!limit.allowed) return seeOther(back("rate"), { "Retry-After": String(limit.retryAfterS) });
 
-  if (typeof password !== "string" || !(await verifyPassword(password, config.passwordHash))) {
-    limiter.fail(client);
-    return seeOther(back("invalid"));
-  }
+  if (typeof password !== "string" || !(await verifyPassword(password, config.passwordHash))) return seeOther(back("invalid"));
   limiter.succeed(client);
   const res = seeOther(next);
   res.cookies.set(SESSION_COOKIE, signSession(config.sessionSecret), sessionCookieOptions);

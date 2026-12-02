@@ -285,6 +285,14 @@ describe("login and logout endpoints", () => {
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 
+  it("counts concurrent attempts before the slow password check, so a burst cannot exceed the limit", async () => {
+    stubHosted();
+    const { POST } = await import("@/app/api/auth/login/route");
+    const results = await Promise.all(Array.from({ length: 12 }, () => POST(loginRequest("wrong", "198.51.100.5"))));
+    const rated = results.filter((r) => /error=rate/.test(r.headers.get("location") ?? "")).length;
+    expect(rated).toBe(7);
+  });
+
   it("is not available in local mode", async () => {
     vi.stubEnv("AIGL_HOSTED", "");
     const { POST } = await import("@/app/api/auth/login/route");
