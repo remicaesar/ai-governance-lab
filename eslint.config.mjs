@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Fictional repositories the repository scanner reads as data (never built or run).
     "tests/fixtures/repos/**",
+    // The detection benchmark's fictional repositories and pull-request trees (docs/BENCHMARK.md), read as data the same way.
+    "tests/benchmarks/repos/**",
+    "tests/benchmarks/prs/**",
     // Local user data (databases, matters, a matter's cached GitHub clones) before npm run data:relocate; never source.
     "data/local/**",
   ]),

@@ -1,0 +1,28 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r02-image-studio
+title: Image generator that signs its output with C2PA
+split: dev
+archetypes: [image-generation, content-provenance, python, openai]
+description: >-
+  A Python service generating posters with a hosted OpenAI image model and signing
+  each image with a C2PA manifest (Art. 50(2) marking). Tests an image model id
+  outside today's model-id grammar, a content-provenance library, a retention
+  constant and a comment about purging (a trap).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: openai-manifest, category: provider, subject: openai, file: requirements.txt, line: 2 }
+    - { id: openai-import, category: provider, subject: openai, file: app/generate.py, line: 1 }
+    - { id: openai-ci-env, category: provider, subject: openai, file: .github/workflows/ci.yml, line: 10 }
+    - { id: image-model, category: provider, subject: "model:gpt-image-1", file: app/generate.py, line: 5, note: "image model id; today's grammar only knows gpt-<digit> and gpt-4o" }
+    - { id: c2pa-manifest, category: provenance, subject: "content-provenance:c2pa", file: requirements.txt, line: 3, note: "proposed M3 provenance detector" }
+    - { id: c2pa-import, category: provenance, subject: "content-provenance:c2pa", file: app/provenance.py, line: 3 }
+    - { id: draft-retention, category: data, subject: retention, file: app/generate.py, line: 6, note: "DRAFT_RETENTION_DAYS: a retention rule inside an upper-case identifier" }
+    - { id: ci, category: deployment, subject: "ci:.github/workflows/ci.yml", file: .github/workflows/ci.yml, line: 1 }
+    - { id: container, category: deployment, subject: container, file: Dockerfile, line: 1 }
+  mustNotFind:
+    - { id: purge-comment, subject: retention, file: app/generate.py, line: 14, reason: "a comment about a schedule kept elsewhere, not a retention rule" }

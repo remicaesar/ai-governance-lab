@@ -1,0 +1,18 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p12-refund-mcp-server-added
+title: Configures a third-party web-search MCP server
+split: dev
+archetypes: [mcp-new]
+description: >-
+  A new MCP server is added to .mcp.json.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r04-refund-agent }
+changes:
+  expected:
+    - { id: mcp-new, kind: added, category: mcp, subject: "mcp-server:web-search", file: .mcp.json, line: 4, significance: medium, rule: mcp-new }
+  mayReport:
+    - { id: orders-line, file: .mcp.json, line: 3, note: "a trailing comma added to the existing server's line" }

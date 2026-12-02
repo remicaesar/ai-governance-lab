@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p13-claims-interrupt-removed
+title: Removes the human interrupt before payout
+split: dev
+archetypes: [oversight-removed, langgraph]
+description: >-
+  graph.compile() loses interrupt_before, so every claim is paid without a handler's pause.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r05-claims-graph-agent }
+changes:
+  expected:
+    - { id: interrupt-removed, kind: removed, category: oversight, subject: "approval-gate:interrupt_before", file: claims/graph.py, line: 34, significance: high, rule: oversight-removed }
+  mayReport: []

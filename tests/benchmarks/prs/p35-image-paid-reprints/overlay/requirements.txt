@@ -1,0 +1,5 @@
+fastapi==0.118.0
+openai==2.3.0
+c2pa-python==0.12.1
+pillow==11.3.0
+stripe==12.4.0

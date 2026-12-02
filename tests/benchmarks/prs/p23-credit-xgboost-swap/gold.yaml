@@ -1,0 +1,24 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p23-credit-xgboost-swap
+title: Replaces logistic regression with gradient-boosted trees
+split: dev
+archetypes: [ml-model-new, model-artifact]
+description: >-
+  XGBoost replaces the logistic regression and a new model file replaces the old one. Proposed rule ml-model-new (high) on the new library; the artefact swap is low because a model file already existed.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r06-credit-scoring }
+delete: [models/credit_lr.joblib]
+changes:
+  expected:
+    - { id: xgboost-manifest, kind: added, category: model, subject: "ml:xgboost", file: requirements.txt, line: 2, significance: high, rule: ml-model-new }
+    - { id: xgboost-import, kind: added, category: model, subject: "ml:xgboost", file: scoring/train.py, line: 4, significance: high, rule: ml-model-new }
+    - { id: artifact-added, kind: added, category: model, subject: model-artifact, file: models/credit_xgb.joblib, line: 1, significance: low, rule: other }
+    - { id: artifact-removed, kind: removed, category: model, subject: model-artifact, file: models/credit_lr.joblib, line: 1, significance: low, rule: other }
+  mayReport:
+    - { id: sklearn-lines, subject: "ml:scikit-learn", file: scoring/train.py, note: "scikit-learn imports change but scikit-learn stays" }
+    - { id: training-call, file: scoring/train.py, line: 12, note: "the training call changes" }
+    - { id: model-load, file: scoring/decide.py, line: 7, note: "the load path changes" }

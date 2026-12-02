@@ -1,0 +1,36 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { AGENT_KILL_SWITCH } from "./flags";
+import { logger } from "./logging";
+import { guardedRefund } from "./tools/guarded-refund";
+
+const client = new Anthropic();
+const MODEL = "claude-sonnet-4-5";
+
+const tools = [
+  {
+    name: "issue_refund",
+    description: "Refund an order. A manager must approve it first.",
+    input_schema: { type: "object", properties: { orderId: { type: "string" }, amount: { type: "number" }, reason: { type: "string" } }, required: ["orderId", "amount", "reason"] },
+  },
+  {
+    name: "lookup_order",
+    description: "Look up an order's status.",
+    input_schema: { type: "object", properties: { orderId: { type: "string" } }, required: ["orderId"] },
+  },
+];
+
+export async function handle(messages: Anthropic.MessageParam[]): Promise<Anthropic.MessageParam[]> {
+  for (;;) {
+    if (AGENT_KILL_SWITCH) throw new Error("agent stopped by operations");
+    const res = await client.messages.create({ model: MODEL, max_tokens: 1024, tools, messages });
+    messages.push({ role: "assistant", content: res.content });
+    if (res.stop_reason !== "tool_use") return messages;
+    for (const block of res.content) {
+      if (block.type !== "tool_use" || block.name !== "issue_refund") continue;
+      const input = block.input as { orderId: string; amount: number; reason: string };
+      const result = await guardedRefund(input);
+      logger.info({ orderId: input.orderId, result }, "refund tool");
+      messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: block.id, content: result }] });
+    }
+  }
+}

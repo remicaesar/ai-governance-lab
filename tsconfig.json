@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "tests/fixtures/repos", "data/local"]
+  "exclude": ["node_modules", "tests/fixtures/repos", "tests/benchmarks/repos", "tests/benchmarks/prs", "data/local"]
 }

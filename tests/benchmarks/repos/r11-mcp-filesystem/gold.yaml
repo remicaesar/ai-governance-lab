@@ -1,0 +1,28 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r11-mcp-filesystem
+title: MCP server exposing write and delete tools over a user's files
+split: dev
+archetypes: [mcp-server, write-tools, typescript]
+description: >-
+  An MCP server registering read, write and delete tools on a notes vault, plus
+  an example desktop config. Tests registerTool, and a trap: the server's own
+  name read as a tool name by the schema-marker heuristic.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: mcp-manifest, category: mcp, subject: mcp-sdk, file: package.json, line: 6 }
+    - { id: mcp-import, category: mcp, subject: mcp-sdk, file: src/server.ts, line: 1 }
+    - { id: mcp-server-code, category: mcp, subject: mcp-sdk, file: src/server.ts, line: 6 }
+    - { id: tool-read, category: tool, subject: "tool:read_note", file: src/server.ts, line: 8 }
+    - { id: tool-write, category: tool, subject: "tool:write_note", file: src/server.ts, line: 10 }
+    - { id: tool-delete, category: tool, subject: "tool:delete_note", file: src/server.ts, line: 15 }
+  mayFind:
+    - { id: mcp-transport-import, subject: mcp-sdk, file: src/server.ts, line: 2, note: "second SDK import" }
+    - { id: mcp-transport, subject: mcp-sdk, file: src/server.ts, line: 20, note: "the transport" }
+    - { id: example-config, subject: "mcp-server:penrose-notes", file: examples/claude_desktop_config.json, line: 3, note: "an example for users, not a server this repository configures; acceptable" }
+  mustNotFind:
+    - { id: server-name-as-tool, subject: "tool:penrose-notes", file: src/server.ts, line: 6, reason: "the MCP server's name, picked up as a tool name because a later line has inputSchema" }

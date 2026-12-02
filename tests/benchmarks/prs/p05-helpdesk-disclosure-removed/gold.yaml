@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p05-helpdesk-disclosure-removed
+title: Removes the AI disclosure from the chat widget
+split: dev
+archetypes: [disclosure-removed]
+description: >-
+  The notice telling customers they are chatting with an AI assistant is deleted. Proposed rule disclosure-removed (M4).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: disclosure-removed, kind: removed, category: disclosure, subject: ai-disclosure, file: src/components/ChatWidget.tsx, line: 13, significance: high, rule: disclosure-removed }
+  mayReport: []

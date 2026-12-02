@@ -1,0 +1,26 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r09-store-demographics
+title: Face recognition and biometric categorisation of shoppers
+split: test
+archetypes: [biometric-categorisation, face-recognition, cloud-vision-api, art-5, python]
+description: >-
+  Recognises returning shoppers by face (face_recognition) and estimates age,
+  gender and ethnicity with a cloud face API. Tests a biometric library, a cloud
+  biometric service reached through a generic SDK, and a special-category field
+  with an unusual name.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: face-manifest, category: biometric, subject: "biometric:face_recognition", file: requirements.txt, line: 1, note: "proposed M3 biometric detector" }
+    - { id: face-import, category: biometric, subject: "biometric:face_recognition", file: footfall/faces.py, line: 1 }
+    - { id: rekognition-client, category: biometric, subject: "biometric:aws-rekognition", file: footfall/demographics.py, line: 3, note: "a cloud face-analysis service created through boto3" }
+    - { id: pd-gender, category: data, subject: "personal-data:gender", file: footfall/schema.py, line: 9 }
+    - { id: pd-ethnicity, category: data, subject: "personal-data:special_category", file: footfall/schema.py, line: 10, note: "ethnicity_estimate: inferred ethnicity is special-category data" }
+  mayFind:
+    - { id: face-encodings, file: footfall/faces.py, line: 5, note: "face_encodings call" }
+    - { id: detect-faces, file: footfall/demographics.py, line: 7, note: "detect_faces with all attributes" }
+  mustNotFind: []

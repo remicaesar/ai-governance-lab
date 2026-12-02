@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p22-credit-named-threshold
+title: Raises the underwriter-referral threshold
+split: test
+archetypes: [decision-changed, named-threshold]
+description: >-
+  DECLINE_THRESHOLD changes where it is defined; the line that compares with it does not change, so today's scanner sees nothing.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r06-credit-scoring }
+changes:
+  expected:
+    - { id: threshold-value, kind: changed, category: decision, subject: "threshold:DECLINE_THRESHOLD", file: scoring/decide.py, line: 6, significance: high, rule: decision-changed }
+  mayReport: []

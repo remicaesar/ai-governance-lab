@@ -1,0 +1,7 @@
+{
+  "name": "@thistledown/web",
+  "version": "3.2.0",
+  "dependencies": {
+    "react": "19.3.0"
+  }
+}

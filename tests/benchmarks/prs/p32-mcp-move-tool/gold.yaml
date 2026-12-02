@@ -1,0 +1,17 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p32-mcp-move-tool
+title: Adds a move-note tool to the MCP server
+split: test
+archetypes: [agent-tool-new, mcp-server]
+description: >-
+  A new MCP tool that moves or renames the user's files.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r11-mcp-filesystem }
+changes:
+  expected:
+    - { id: tool-new, kind: added, category: tool, subject: "tool:move_note", file: src/server.ts, line: 20, significance: high, rule: agent-tool-new }
+  mayReport: []

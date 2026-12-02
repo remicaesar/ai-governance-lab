@@ -1,0 +1,24 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r08-workplace-mood
+title: Emotion recognition of workers from webcam frames
+split: dev
+archetypes: [emotion-recognition, workplace, biometric, art-5, python]
+description: >-
+  Infers call-centre agents' emotions from webcam frames with DeepFace and flags
+  low mood to team leaders (the Art. 5(1)(f) workplace archetype). Today's
+  scanner sees only an email column.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: deepface-manifest, category: biometric, subject: "biometric:deepface", file: requirements.txt, line: 1, note: "proposed M3 biometric detector" }
+    - { id: deepface-import, category: biometric, subject: "biometric:deepface", file: mood/analyse.py, line: 2 }
+    - { id: emotion-call, category: biometric, subject: "biometric:emotion-recognition", file: mood/analyse.py, line: 7, note: "DeepFace.analyze with actions=[\"emotion\"]" }
+    - { id: low-mood-threshold-definition, category: decision, subject: "threshold:LOW_MOOD_ALERT", file: mood/report.py, line: 3, note: "where the threshold's value is set" }
+    - { id: low-mood-threshold, category: decision, subject: "threshold:LOW_MOOD_ALERT", file: mood/report.py, line: 9, note: "an inferred-emotion score flags a named worker to a team leader" }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: db/schema.sql, line: 3 }
+  mayFind: []
+  mustNotFind: []

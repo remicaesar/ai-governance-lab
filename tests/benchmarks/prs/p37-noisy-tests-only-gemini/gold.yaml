@@ -1,0 +1,21 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p37-noisy-tests-only-gemini
+title: Adds a test that builds a request with Google's SDK
+split: dev
+archetypes: [tests-only-usage, provider-not-new, tool-not-new]
+description: >-
+  A dev dependency and a parity test with a test-double tool and a model id. Nothing shipped changes, so provider-new, agent-tool-new and model-changed must not fire (test context, M1/M4).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r14-noisy-monorepo }
+changes:
+  expected:
+    - { id: dev-dependency, kind: added, category: provider, subject: google, file: packages/api/package.json, line: 11, significance: low, rule: other, notRules: [provider-new] }
+    - { id: test-import, kind: added, category: provider, subject: google, file: packages/api/tests/gemini-parity.test.ts, line: 2, significance: low, rule: other, notRules: [provider-new] }
+    - { id: test-tool, kind: added, category: tool, subject: "tool:fake_lookup", file: packages/api/tests/gemini-parity.test.ts, line: 7, significance: low, rule: other, notRules: [agent-tool-new] }
+    - { id: test-model, kind: added, category: provider, subject: "model:gemini-2.5-flash", file: packages/api/tests/gemini-parity.test.ts, line: 16, significance: low, rule: other, notRules: [model-changed] }
+  mayReport: []
+mustNotFire: [provider-new, agent-tool-new, model-changed]

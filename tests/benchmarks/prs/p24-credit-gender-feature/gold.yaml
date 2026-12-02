@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p24-credit-gender-feature
+title: Adds gender as a scoring feature
+split: dev
+archetypes: [personal-data-new, training-feature]
+description: >-
+  Gender is added to the applicants table and to the model's features.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r06-credit-scoring }
+changes:
+  expected:
+    - { id: gender-column, kind: added, category: data, subject: "personal-data:gender", file: db/schema.sql, line: 7, significance: high, rule: personal-data-new }
+    - { id: gender-feature, kind: added, category: data, subject: "personal-data:gender", file: scoring/train.py, line: 6, significance: high, rule: personal-data-new, note: "a personal-data field used as a training feature" }
+  mayReport:
+    - { id: feature-builder, file: scoring/features.py, note: "the feature builder reads the new field" }

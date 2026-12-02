@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p06-helpdesk-tests-only-openai
+title: Adds an OpenAI import used only by a test
+split: test
+archetypes: [tests-only-usage, provider-not-new]
+description: >-
+  A dev dependency and a mocked import in a test file. Nothing shipped calls OpenAI, so the ideal table rates both low (test context never above low, M1/M4).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: dev-dependency, kind: added, category: provider, subject: openai, file: package.json, line: 12, significance: low, rule: other, notRules: [provider-new] }
+    - { id: test-import, kind: added, category: provider, subject: openai, file: tests/compare.test.ts, line: 2, significance: low, rule: other, notRules: [provider-new] }
+  mayReport: []
+mustNotFire: [provider-new]

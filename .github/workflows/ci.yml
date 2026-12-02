@@ -1,7 +1,11 @@
-# The gate every pull request must pass before it is merged: type check,
-# lint, unit tests, a production build and the end-to-end journeys against
-# that build. All data the jobs create lives under tests/.tmp in the
-# checkout; nothing is uploaded as an artifact.
+# The gate every pull request must pass before it is merged (job "check"):
+# type check, lint, unit tests, a production build and the end-to-end
+# journeys against that build. All data the jobs create lives under tests/.tmp
+# in the checkout; nothing is uploaded as an artifact.
+#
+# Job "benchmark" is informational and never blocks a merge: it runs the
+# detection benchmark (docs/BENCHMARK.md) and writes its metrics, with deltas
+# against tests/benchmarks/baseline.json, to the job summary.
 name: CI
 
 on:
@@ -57,3 +61,28 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+  benchmark:
+    # Non-blocking by design (docs/BENCHMARK.md): eval:detect exits 0 whatever
+    # the metrics, and continue-on-error keeps even a harness failure from
+    # failing the workflow. The harness's own tests run in "check".
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Detection benchmark
+        run: npm run eval:detect -- --markdown "$RUNNER_TEMP/benchmark.md"
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/benchmark.md" ]; then cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The benchmark wrote no report; see the step log." >> "$GITHUB_STEP_SUMMARY"; fi

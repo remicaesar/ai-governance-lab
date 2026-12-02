@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p27-helpdesk-face-expressions
+title: Reads customers' facial expressions to escalate sooner
+split: dev
+archetypes: [biometric-new, emotion-recognition, npm]
+description: >-
+  The chat widget adds face-api.js to read the customer's expressions from the webcam. The pino dependency only moves down a line.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: faceapi-manifest, kind: added, category: biometric, subject: "biometric:face-api.js", file: package.json, line: 7, significance: high, rule: biometric-new }
+    - { id: faceapi-import, kind: added, category: biometric, subject: "biometric:face-api.js", file: src/lib/frustration.ts, line: 1, significance: high, rule: biometric-new }
+    - { id: expressions-call, kind: added, category: biometric, subject: "biometric:emotion-recognition", file: src/lib/frustration.ts, line: 5, significance: high, rule: biometric-new }
+  mayReport: []

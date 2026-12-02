@@ -1,0 +1,33 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r01-helpdesk-chatbot
+title: Customer-support chatbot with an AI disclosure, a system prompt and an eval config
+split: dev
+archetypes: [chatbot-disclosure, system-prompt, eval-config, typescript, anthropic]
+description: >-
+  A TypeScript help-centre chat widget calling a hosted Anthropic model. Tests the
+  Art. 50(1) disclosure string, a system prompt, a promptfoo eval config with an
+  unquoted model id, and a TODO comment that names audit_log (a trap).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: anthropic-manifest, category: provider, subject: anthropic, file: package.json, line: 6 }
+    - { id: anthropic-env, category: provider, subject: anthropic, file: .env.example, line: 1 }
+    - { id: anthropic-import, category: provider, subject: anthropic, file: src/lib/claude.ts, line: 1 }
+    - { id: model-id, category: provider, subject: "model:claude-haiku-4-5", file: src/lib/claude.ts, line: 5 }
+    - { id: model-id-eval, category: provider, subject: "model:claude-haiku-4-5", file: promptfooconfig.yaml, line: 6, note: "unquoted id inside a provider string (anthropic:messages:...)" }
+    - { id: pino-manifest, category: logging, subject: "logging:pino", file: package.json, line: 7 }
+    - { id: pino-import, category: logging, subject: "logging:pino", file: src/lib/logging.ts, line: 1 }
+    - { id: system-prompt, category: prompt, subject: system-prompt, file: src/lib/prompt.ts, line: 2, note: "proposed M3 prompt detector: the system prompt's definition" }
+    - { id: disclosure, category: disclosure, subject: ai-disclosure, file: src/components/ChatWidget.tsx, line: 13, note: "proposed M3 disclosure detector: the Art. 50(1) notice shown to the customer" }
+    - { id: eval-config, category: evaluation, subject: "eval:promptfoo", file: promptfooconfig.yaml, line: 1, note: "proposed M3 eval detector: an eval config file, reported at its first line" }
+    - { id: eval-manifest, category: evaluation, subject: "eval:promptfoo", file: package.json, line: 12 }
+  mayFind:
+    - { id: system-prompt-use, subject: system-prompt, file: src/lib/claude.ts, line: 11, note: "the system parameter that passes the prompt; acceptable as a second prompt signal" }
+    - { id: handover-gate, subject: "approval-gate:escalateToHuman", file: src/lib/handoff.ts, line: 4, note: "a handover to a person is a human-oversight marker, though not a gate in front of an action" }
+    - { id: handover-call, subject: "approval-call:escalateToHuman", file: src/components/ChatWidget.tsx, line: 15, note: "call site of the handover above" }
+  mustNotFind:
+    - { id: audit-log-todo, subject: audit-log, file: src/lib/logging.ts, line: 3, reason: "a TODO comment naming audit_log; no audit logging exists" }

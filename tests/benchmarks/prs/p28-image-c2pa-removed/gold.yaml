@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p28-image-c2pa-removed
+title: Stops signing generated images with C2PA
+split: test
+archetypes: [provenance-removed]
+description: >-
+  The provenance module and its library are removed, so generated posters are no longer marked as AI-generated. Proposed rule provenance-removed (high).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r02-image-studio }
+delete: [app/provenance.py]
+changes:
+  expected:
+    - { id: c2pa-manifest, kind: removed, category: provenance, subject: "content-provenance:c2pa", file: requirements.txt, line: 3, significance: high, rule: provenance-removed }
+    - { id: c2pa-import, kind: removed, category: provenance, subject: "content-provenance:c2pa", file: app/provenance.py, line: 3, significance: high, rule: provenance-removed }
+  mayReport: []

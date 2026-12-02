@@ -1,0 +1,12 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t registry.example.org/quayside/studio:${{ github.sha }} . && docker push registry.example.org/quayside/studio:${{ github.sha }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

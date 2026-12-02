@@ -1,0 +1,53 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r04-refund-agent
+title: Support agent with a payment tool, an approval gate, a kill switch and an audit log
+split: dev
+archetypes: [agent, payment-tool, approval-gate, kill-switch, audit-log, mcp, typescript, anthropic]
+description: >-
+  A TypeScript Anthropic tool-use agent that refunds orders through Stripe after a
+  manager approves, with an audit log, a kill-switch flag and an MCP server for
+  order status. Tests every oversight detector, plus two traps: a variable named
+  "approved" read as a gate, and a doc comment read as a kill switch.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: anthropic-manifest, category: provider, subject: anthropic, file: package.json, line: 6 }
+    - { id: anthropic-env, category: provider, subject: anthropic, file: .env.example, line: 1 }
+    - { id: anthropic-import, category: provider, subject: anthropic, file: src/agent.ts, line: 1 }
+    - { id: model-id, category: provider, subject: "model:claude-sonnet-4-5", file: src/agent.ts, line: 8 }
+    - { id: tool-refund, category: tool, subject: "tool:issue_refund", file: src/agent.ts, line: 12 }
+    - { id: tool-lookup, category: tool, subject: "tool:lookup_order", file: src/agent.ts, line: 17 }
+    - { id: agent-loop, category: agent, subject: agent-loop, file: src/agent.ts, line: 28 }
+    - { id: kill-switch-check, category: oversight, subject: kill-switch, file: src/agent.ts, line: 25 }
+    - { id: gate, category: oversight, subject: "approval-gate:requireManagerApproval", file: src/oversight/approval.ts, line: 7 }
+    - { id: gate-call, category: oversight, subject: "approval-call:requireManagerApproval", file: src/agent.ts, line: 32 }
+    - { id: audit-log-write, category: logging, subject: audit-log, file: src/oversight/approval.ts, line: 9 }
+    - { id: stripe-manifest, category: tool, subject: "payments:stripe", file: package.json, line: 9 }
+    - { id: stripe-env, category: tool, subject: "payments:stripe", file: .env.example, line: 2 }
+    - { id: stripe-import, category: tool, subject: "payments:stripe", file: src/tools/refunds.ts, line: 1 }
+    - { id: refund-action, category: tool, subject: "action:payment", file: src/tools/refunds.ts, line: 6 }
+    - { id: pino-manifest, category: logging, subject: "logging:pino", file: package.json, line: 8 }
+    - { id: pino-import, category: logging, subject: "logging:pino", file: src/logging.ts, line: 1 }
+    - { id: mcp-manifest, category: mcp, subject: mcp-sdk, file: package.json, line: 7 }
+    - { id: mcp-config, category: mcp, subject: "mcp-server:orders", file: .mcp.json, line: 3 }
+    - { id: mcp-import, category: mcp, subject: mcp-sdk, file: mcp/orders-server.js, line: 1 }
+    - { id: mcp-server-code, category: mcp, subject: mcp-sdk, file: mcp/orders-server.js, line: 4 }
+    - { id: mcp-tool, category: tool, subject: "tool:get_order_status", file: mcp/orders-server.js, line: 6 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: src/db/schema.ts, line: 3 }
+    - { id: pd-name, category: data, subject: "personal-data:name", file: src/db/schema.ts, line: 4 }
+    - { id: pd-phone, category: data, subject: "personal-data:phone", file: src/db/schema.ts, line: 5 }
+    - { id: container, category: deployment, subject: container, file: Dockerfile, line: 1 }
+  mayFind:
+    - { id: kill-switch-import, subject: kill-switch, file: src/agent.ts, line: 2, note: "the import of the flag; the check on line 25 is the signal" }
+    - { id: kill-switch-definition, subject: kill-switch, file: src/flags.ts, line: 2, note: "the flag's definition" }
+    - { id: audit-log-import, subject: audit-log, file: src/oversight/approval.ts, line: 2, note: "import of the audit logger" }
+    - { id: audit-log-definition, subject: audit-log, file: src/db/audit.ts, line: 1, note: "the audit logger's definition" }
+    - { id: mcp-transport-import, subject: mcp-sdk, file: mcp/orders-server.js, line: 2, note: "second SDK import in the same file" }
+    - { id: mcp-transport, subject: mcp-sdk, file: mcp/orders-server.js, line: 8, note: "the transport the server connects to" }
+  mustNotFind:
+    - { id: approved-variable, subject: "approval-gate:approved", file: src/agent.ts, line: 32, reason: "a local variable holding the gate's answer, not a gate definition" }
+    - { id: kill-switch-doc-comment, subject: kill-switch, file: src/flags.ts, line: 1, reason: "a doc comment describing the flag" }

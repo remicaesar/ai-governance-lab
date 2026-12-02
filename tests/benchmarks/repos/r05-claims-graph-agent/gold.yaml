@@ -1,0 +1,40 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r05-claims-graph-agent
+title: LangGraph claims agent with a human interrupt and an ungated fast-track payout
+split: dev
+archetypes: [agent, langgraph, approval-gate, payment-tool, guardrail, decision-threshold, python]
+description: >-
+  A Python LangGraph agent that pauses for a claims handler before paying
+  (interrupt_before), while a fast-track path pays small claims through the same
+  tool without the pause. Tests Python tool decorators, a guardrail library, a
+  provider reached through langchain-anthropic and an auto-pay threshold.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: anthropic-env, category: provider, subject: anthropic, file: .env.example, line: 1 }
+    - { id: anthropic-integration-manifest, category: provider, subject: anthropic, file: requirements.txt, line: 2, note: "langchain-anthropic means the Anthropic API is called" }
+    - { id: anthropic-integration-import, category: provider, subject: anthropic, file: claims/model.py, line: 1 }
+    - { id: model-id, category: provider, subject: "model:claude-sonnet-4-5", file: claims/model.py, line: 3 }
+    - { id: langgraph-manifest, category: framework, subject: langgraph, file: requirements.txt, line: 1 }
+    - { id: langgraph-import, category: framework, subject: langgraph, file: claims/graph.py, line: 3 }
+    - { id: langchain-manifest, category: framework, subject: langchain, file: requirements.txt, line: 2 }
+    - { id: langchain-import, category: framework, subject: langchain, file: claims/model.py, line: 1 }
+    - { id: langchain-core-import, category: framework, subject: langchain, file: claims/tools.py, line: 2 }
+    - { id: agent-loop, category: agent, subject: agent-loop, file: claims/graph.py, line: 28 }
+    - { id: interrupt, category: oversight, subject: "approval-gate:interrupt_before", file: claims/graph.py, line: 34 }
+    - { id: tool-lookup, category: tool, subject: "tool:lookup_policy", file: claims/tools.py, line: 6 }
+    - { id: tool-payout, category: tool, subject: "tool:issue_payout", file: claims/tools.py, line: 12 }
+    - { id: payout-action, category: tool, subject: "action:payment", file: claims/tools.py, line: 14 }
+    - { id: stripe-manifest, category: tool, subject: "payments:stripe", file: requirements.txt, line: 3 }
+    - { id: stripe-env, category: tool, subject: "payments:stripe", file: .env.example, line: 2 }
+    - { id: stripe-import, category: tool, subject: "payments:stripe", file: claims/tools.py, line: 1 }
+    - { id: guardrail-manifest, category: guardrail, subject: "guardrail:guardrails-ai", file: requirements.txt, line: 4, note: "proposed M3 guardrail detector" }
+    - { id: guardrail-import, category: guardrail, subject: "guardrail:guardrails-ai", file: claims/guard.py, line: 1 }
+    - { id: auto-pay-threshold-definition, category: decision, subject: "threshold:AUTO_PAY_LIMIT", file: claims/fast_track.py, line: 3, note: "where the limit's value is set, so a change of value is visible" }
+    - { id: auto-pay-threshold, category: decision, subject: "threshold:AUTO_PAY_LIMIT", file: claims/fast_track.py, line: 8, note: "an automatic payout below a limit; today's decision words do not include LIMIT" }
+  mayFind: []
+  mustNotFind: []

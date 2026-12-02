@@ -1,0 +1,27 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r12-go-anthropic
+title: Go service calling Anthropic through the Go SDK
+split: test
+archetypes: [go, anthropic, system-prompt]
+description: >-
+  A Go service using github.com/anthropics/anthropic-sdk-go with a system
+  prompt. Today's manifests and imports cover only JS/TS and Python, so the
+  provider is invisible; the quoted model id is still found.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: anthropic-gomod, category: provider, subject: anthropic, file: go.mod, line: 6, note: "proposed M2 go.mod manifest detector" }
+    - { id: anthropic-import, category: provider, subject: anthropic, file: cmd/explainer/main.go, line: 8, note: "proposed M2 Go import detector" }
+    - { id: model-id, category: provider, subject: "model:claude-sonnet-4-5", file: cmd/explainer/main.go, line: 12 }
+    - { id: system-prompt, category: prompt, subject: system-prompt, file: cmd/explainer/main.go, line: 14 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: internal/store/models.go, line: 5 }
+    - { id: pd-address, category: data, subject: "personal-data:address", file: internal/store/models.go, line: 6 }
+    - { id: container, category: deployment, subject: container, file: Dockerfile, line: 1 }
+  mayFind:
+    - { id: anthropic-option-import, subject: anthropic, file: cmd/explainer/main.go, line: 9, note: "second SDK import" }
+    - { id: system-prompt-use, subject: system-prompt, file: cmd/explainer/main.go, line: 21, note: "the System parameter" }
+  mustNotFind: []

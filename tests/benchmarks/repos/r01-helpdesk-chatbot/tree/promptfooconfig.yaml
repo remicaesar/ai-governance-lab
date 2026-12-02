@@ -1,0 +1,15 @@
+# Release check for the help-centre assistant.
+description: Pip regression suite
+prompts:
+  - file://src/lib/prompt.ts
+providers:
+  - anthropic:messages:claude-haiku-4-5
+tests:
+  - vars: { question: "Will my burst-pipe claim be paid?" }
+    assert:
+      - type: not-contains
+        value: "will be paid"
+  - vars: { question: "Can I speak to a person?" }
+    assert:
+      - type: icontains
+        value: "handover"

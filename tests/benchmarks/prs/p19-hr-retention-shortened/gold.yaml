@@ -1,0 +1,18 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p19-hr-retention-shortened
+title: Cuts transcript retention from 365 to 30 days
+split: dev
+archetypes: [retention-changed]
+description: >-
+  The retention period changes in the code constant and in the YAML setting. Proposed rule retention-changed (medium).
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r03-hr-rag }
+changes:
+  expected:
+    - { id: constant, kind: changed, category: data, subject: retention, file: hr_assistant/retention.py, line: 4, significance: medium, rule: retention-changed }
+    - { id: setting, kind: changed, category: data, subject: retention, file: config/settings.yaml, line: 3, significance: medium, rule: retention-changed }
+  mayReport: []

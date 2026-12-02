@@ -1,0 +1,28 @@
+schema: aigl-benchmark-gold/1
+kind: repo
+id: r16-ai-washing-negative
+title: Negative control - AI vocabulary in marketing and names, no AI in the code
+split: test
+archetypes: [negative-control, ai-washing, no-ai, typescript]
+description: >-
+  A dashboard product marketed as AI with no model, provider or AI library. It
+  doubles as the no-AI control: personal data and a retention rule are real and
+  must be found; an AI_ENABLED marketing flag, an invoice approval workflow and a
+  model name in site copy are not AI signals.
+provenance:
+  author: Claude (crewmate aigl-m0-benchmark), drafted from the fixture
+  created: "2026-12-03"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+findings:
+  mustFind:
+    - { id: pd-name, category: data, subject: "personal-data:name", file: db/schema.sql, line: 3 }
+    - { id: pd-email, category: data, subject: "personal-data:email", file: db/schema.sql, line: 4 }
+    - { id: retention, category: data, subject: retention, file: src/retention.ts, line: 1 }
+  mayFind:
+    - { id: stock-threshold, subject: "threshold:RISK_LEVEL", file: src/insights.ts, line: 12, note: "a stock-alert threshold, not a decision about a person; a name heuristic cannot tell, so it is acceptable" }
+    - { id: stock-threshold-definition, subject: "threshold:RISK_LEVEL", file: src/insights.ts, line: 3, note: "the definition of the threshold above; acceptable" }
+  mustNotFind:
+    - { id: ai-enabled-flag, subject: kill-switch, file: src/insights.ts, line: 2, reason: "a marketing flag in a repository with no AI system to stop" }
+    - { id: invoice-gate, subject: "approval-gate:approveInvoice", file: src/approvals.ts, line: 4, reason: "a manager approving a supplier invoice; there is no AI system for it to oversee" }
+    - { id: invoice-gate-call, subject: "approval-call:approveInvoice", file: src/routes.ts, line: 7, reason: "call of the invoice approval above" }
+    - { id: model-badge, subject: "model:gpt-4o", file: marketing/site-copy.json, line: 3, reason: "marketing copy naming a model; nothing calls it" }
