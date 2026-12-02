@@ -2,7 +2,7 @@ import Link from "next/link";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { SIGNIFICANCE_LABELS, SIGNIFICANCES, CHANGE_KIND_LABELS, type Significance } from "@/lib/repo-scan/diff";
 import * as ra from "@/lib/services/repo-assessment";
-import { CHECK_OUTCOME_LABELS, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, tideDashboard, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
+import { CHECK_OUTCOME_LABELS, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
 import { isHostedMode } from "@/lib/hosted/config";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -16,7 +16,7 @@ export const metadata = { title: "TIDE" };
  * workspace file with their latest scan and check, open high-significance
  * changes and the recent changes by significance, built from the existing
  * repository scans and comparisons. Reads only; links lead to the existing
- * repository views in the TIDE workspace (?ws=tide).
+ * repository views in the TIDE workspace (?ws=_tide).
  */
 const SIG_TONE: Record<Significance, "bad" | "warn" | "neutral"> = { high: "bad", medium: "warn", low: "neutral" };
 const KIND_TONE = { added: "info", removed: "bad", changed: "warn" } as const;
@@ -25,7 +25,7 @@ const CHECK_TONE: Record<string, "ok" | "bad" | "warn"> = { passed: "ok", failed
 const when = (iso: string) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
 const short = (sha: string | null) => (sha ? sha.slice(0, 12) : "no commit");
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-const href = (h: string) => wsHref(h, "tide");
+const href = (h: string) => wsHref(h, TIDE_KEY);
 const repoHref = (r: DashboardRepo) => (r.connectionId !== null ? href(`/compliance/repositories/connections/${r.connectionId}`) : undefined);
 
 function HowConnectingWorks({ hosted }: { hosted: boolean }) {

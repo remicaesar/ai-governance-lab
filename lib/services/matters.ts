@@ -27,8 +27,7 @@ export type MatterSummary = MatterInfo & { sizeBytes: number };
 
 /** Lowercase letters, digits and hyphens; no leading or trailing hyphen; never "study". */
 export const MATTER_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-/** "tide" is TIDE's workspace key (lib/db/workspace.ts), so no matter may take it. */
-export const RESERVED_SLUGS = new Set(["study", "new", "files", "tide"]);
+export const RESERVED_SLUGS = new Set(["study", "new", "files"]);
 
 export function assertSlug(slug: string): string {
   if (typeof slug !== "string" || !MATTER_SLUG_RE.test(slug) || RESERVED_SLUGS.has(slug)) {

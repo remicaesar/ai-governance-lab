@@ -108,6 +108,20 @@ describe("relocate data", () => {
     expect(after).toEqual(before);
   });
 
+  it("relocates a matter named 'tide' as a matter, beside TIDE's own file", async () => {
+    const store = new MatterStore(path.join(from, "matters"));
+    store.create({ slug: "tide", name: "Tide client (fictional)" });
+    store.closeAll();
+    openDatabase(path.join(from, "tide", "tide.sqlite"), { seed: false }).$client.close();
+    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to });
+    expect(r.ok).toBe(true);
+    expect(r.copied.map((x) => [x.kind, x.slug])).toEqual([["study", null], ["tide", null], ["matter", "alpha-review"], ["matter", "beta-review"], ["matter", "tide"]]);
+    const copied = new MatterStore(path.join(to, "matters"));
+    expect(copied.list().map((m) => m.slug)).toEqual(["alpha-review", "beta-review", "tide"]);
+    copied.closeAll();
+    expect(fs.existsSync(path.join(to, "tide", "tide.sqlite"))).toBe(true);
+  });
+
   it("while a server holds the database open with writes still in the WAL, the copy includes them and the database file is untouched", async () => {
     const live = openDatabase(path.join(from, "aigl.sqlite"));
     live.$client.pragma("wal_autocheckpoint = 0");

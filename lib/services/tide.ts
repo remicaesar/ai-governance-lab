@@ -28,8 +28,8 @@ import { redact, snippet } from "@/lib/repo-scan/redact";
 import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
 
-/** TIDE's workspace key (lib/db/workspace.ts); reserved as a matter slug. */
-export const TIDE_KEY = "tide";
+/** TIDE's workspace key (lib/db/workspace.ts); the underscore keeps it outside MATTER_SLUG_RE, so no matter slug can ever equal it. */
+export const TIDE_KEY = "_tide";
 
 export type TideRepoRow = typeof s.tideRepos.$inferSelect;
 export type PullRequestRow = typeof s.tidePullRequests.$inferSelect;

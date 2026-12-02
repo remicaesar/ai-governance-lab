@@ -101,8 +101,9 @@ describe("TIDE's data home", () => {
     expect(path.relative(b.mattersDir, b.tideDbPath).startsWith("..")).toBe(true);
   });
 
-  it("reserves the slug 'tide', so no matter can take TIDE's workspace key", () => {
-    expect(() => assertSlug("tide")).toThrow(/reserved/);
+  it("keeps TIDE's workspace key outside the matter slugs, without reserving 'tide'", () => {
+    expect(() => assertSlug(tide.TIDE_KEY)).toThrow(/Matter slug/);
+    expect(assertSlug("tide")).toBe("tide");
   });
 
   it("migrates to the shared schema with the TIDE tables, and holds no seed data", () => {

@@ -54,9 +54,9 @@ test("TIDE: navigation, empty state, connect and scan in TIDE's workspace, dashb
   await expect(help).toContainText("only the summary");
   await expect(help).toContainText("TIDE never pulls code, and this server makes no outbound requests.");
 
-  // Connect a folder in TIDE's own workspace (the existing repository page, ws=tide).
+  // Connect a folder in TIDE's own workspace (the existing repository page, ws=_tide).
   await help.getByRole("link", { name: "connect a folder in TIDE's own workspace" }).click();
-  await expect(page).toHaveURL(/\/compliance\/repositories\?ws=tide$/);
+  await expect(page).toHaveURL(/\/compliance\/repositories\?ws=_tide$/);
   await expect(page.getByTestId("workspace-tag")).toContainText("TIDE workspace (your own repositories)");
   await expect(page.getByTestId("github-fetch-help")).toContainText("TIDE never pulls code");
   await page.getByLabel("Absolute path to the repository").fill(root);
@@ -64,7 +64,7 @@ test("TIDE: navigation, empty state, connect and scan in TIDE's workspace, dashb
   await page.getByRole("button", { name: "Connect repository" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Repository connected: acme-tide" })).toBeVisible();
   await page.getByRole("button", { name: "Scan now" }).click();
-  await expect(page).toHaveURL(/\/compliance\/repositories\/scans\/\d+\?ws=tide$/, { timeout: 60_000 });
+  await expect(page).toHaveURL(/\/compliance\/repositories\/scans\/\d+\?ws=_tide$/, { timeout: 60_000 });
 
   // One scan: listed, nothing to compare yet.
   await page.goto("/tide");
@@ -78,9 +78,9 @@ test("TIDE: navigation, empty state, connect and scan in TIDE's workspace, dashb
   fs.rmSync(path.join(root, "src", "oversight", "approval.ts"));
   git("add", "-A");
   git("commit", "-q", "-m", "v2");
-  await page.goto("/compliance/repositories?ws=tide");
+  await page.goto("/compliance/repositories?ws=_tide");
   await page.getByRole("button", { name: "Rescan" }).click();
-  await expect(page).toHaveURL(/\/compliance\/repositories\/scans\/\d+\?ws=tide$/, { timeout: 60_000 });
+  await expect(page).toHaveURL(/\/compliance\/repositories\/scans\/\d+\?ws=_tide$/, { timeout: 60_000 });
   const scan2 = Number(/scans\/(\d+)/.exec(page.url())![1]);
 
   await page.goto("/tide");
@@ -95,7 +95,7 @@ test("TIDE: navigation, empty state, connect and scan in TIDE's workspace, dashb
 
   // Through to the existing comparison view, in TIDE's workspace.
   await high.locator('[data-subject="mistral"]').getByRole("link", { name: /scan #\d+ → #\d+/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/compliance/repositories/scans/${scan2}/diff\\?base=\\d+&ws=tide$`));
+  await expect(page).toHaveURL(new RegExp(`/compliance/repositories/scans/${scan2}/diff\\?base=\\d+&ws=_tide$`));
   await expect(page.getByTestId("scan-diff")).toContainText("mistral");
 
   // Other areas are unchanged: the study workspace has no repository, and the Compliance Lab still opens.

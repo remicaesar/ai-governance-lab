@@ -10,7 +10,7 @@ export { wsHref } from "@/lib/workspace-href";
 /**
  * A workspace is the database the Compliance Lab reads and writes: the study
  * database (fictional teaching material), one client matter's own file, or
- * TIDE's file (the owner's own repositories, docs/TIDE.md; key "tide", never
+ * TIDE's file (the owner's own repositories, docs/TIDE.md; key "_tide", never
  * remembered by the active-matter cookie, so it is reached only by its links).
  *
  * Pages resolve the workspace from an explicit `ws` query parameter, else the
@@ -55,7 +55,7 @@ export function workspaceByKey(key: string): Workspace {
 export async function resolveWorkspace(override?: string | string[] | null): Promise<Workspace> {
   const explicit = Array.isArray(override) ? override[0] : override;
   const remembered = (await cookies()).get(WS_COOKIE)?.value;
-  // The cookie remembers a matter (or study) only; TIDE is opened by its links (?ws=tide).
+  // The cookie remembers a matter (or study) only; TIDE is opened by its links (?ws=_tide).
   const key = explicit || (remembered === TIDE_KEY ? undefined : remembered) || STUDY_KEY;
   try {
     return workspaceByKey(key);

@@ -170,7 +170,7 @@ describe("request gate", () => {
 
   it("keeps TIDE behind the same login: its dashboard and its repository pages and forms", () => {
     expect(gateRequest(req({ pathname: "/tide" }), hostedEnv(), NOW)).toEqual({ action: "redirect", location: "/login?next=%2Ftide" });
-    expect(gateRequest(req({ pathname: "/compliance/repositories", search: "?ws=tide" }), hostedEnv(), NOW)).toEqual({ action: "redirect", location: "/login?next=%2Fcompliance%2Frepositories%3Fws%3Dtide" });
+    expect(gateRequest(req({ pathname: "/compliance/repositories", search: "?ws=_tide" }), hostedEnv(), NOW)).toEqual({ action: "redirect", location: "/login?next=%2Fcompliance%2Frepositories%3Fws%3D_tide" });
     expect(gateRequest(req({ method: "POST", pathname: "/compliance/repositories", isServerAction: true }), hostedEnv(), NOW)).toEqual({ action: "deny", status: 401 });
     expect(gateRequest(req({ pathname: "/tide", sessionToken: signSession(SECRET, NOW) }), hostedEnv(), NOW)).toEqual({ action: "next" });
   });
