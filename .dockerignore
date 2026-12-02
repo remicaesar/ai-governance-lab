@@ -1,0 +1,25 @@
+# Keep the image to code and fictional content: never local data, builds or secrets.
+.git
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+tests/.tmp
+data/local
+backups
+progress/learning-journal/*.generated.*
+*.generated.md
+*.generated.json
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.*
+!.env.example
+*.pem
+*.tsbuildinfo
+.DS_Store

@@ -40,6 +40,32 @@ export async function startServer(): Promise<ChildProcess> {
   throw new Error("next start did not become ready");
 }
 
+/**
+ * Starts the hosted demo the way Railway does (scripts/start-hosted.sh: the
+ * config check, migrations, then `next start -H 0.0.0.0 -p $PORT`) with the
+ * given hosted variables, and waits for the public health check.
+ */
+export async function startHostedServer(env: Record<string, string>): Promise<ChildProcess> {
+  if (!fs.existsSync(path.join(process.cwd(), ".next", "BUILD_ID"))) throw new Error("Run `npm run build` before the e2e tests.");
+  const child = spawn("sh", [path.join(process.cwd(), "scripts", "start-hosted.sh")], {
+    env: { ...process.env, ...env, PORT: String(PORT), NODE_ENV: "production" },
+    // The script ends with `exec next start`, so this child becomes the server and stopServer's signal reaches it.
+    stdio: "ignore",
+  });
+  for (let i = 0; i < 150; i++) {
+    if (child.exitCode !== null) throw new Error(`start-hosted.sh exited with ${child.exitCode}`);
+    try {
+      const r = await fetch(`${BASE}/api/health`);
+      if (r.ok) return child;
+    } catch {
+      /* not up yet */
+    }
+    await new Promise((res) => setTimeout(res, 300));
+  }
+  child.kill("SIGTERM");
+  throw new Error("the hosted server did not become ready");
+}
+
 export async function stopServer(child: ChildProcess | undefined) {
   if (!child || child.exitCode !== null) return;
   await new Promise<void>((resolve) => {

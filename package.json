@@ -6,6 +6,7 @@
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3000",
+    "start:hosted": "sh scripts/start-hosted.sh",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -26,7 +27,9 @@
     "sources:export-checks": "tsx scripts/export-source-checks.ts",
     "sources:schedule": "tsx scripts/schedule-sources.ts",
     "sources:discover": "tsx scripts/discover.ts",
-    "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts"
+    "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts",
+    "hosted:hash-password": "tsx scripts/hosted-hash-password.ts",
+    "demo:seed": "tsx scripts/demo-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.9.0",
