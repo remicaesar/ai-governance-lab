@@ -106,7 +106,7 @@ export function connectionPath(db: DB, conn: Pick<ConnectionRow, "kind" | "local
  * Checks, before anything is cloned, that a github connection for `url` may
  * be recorded at `localPath` (the cached copy's expected real path, which may
  * not exist yet): the URL is an https://github.com repository URL, the path lies
- * inside AIGL_REPO_ROOTS when set, and no other connection in this workspace
+ * inside the allowlist (allowedRootsFromEnv) when there is one, and no other connection in this workspace
  * uses that folder. Returns the existing github connection for the same URL
  * (GitHub names are case-insensitive), if any.
  */

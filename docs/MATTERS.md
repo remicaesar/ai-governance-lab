@@ -71,4 +71,4 @@ Convention: **one Lab matter = one plugin matter with the same slug** in each pl
 
 - No automated restore from the JSON export; restore a matter by copying a `.sqlite` backup to `<data>/matters/<slug>/matter.sqlite` while the server is stopped (delete any `-wal` and `-shm` files beside it first).
 - A library snapshot inside a matter is not refreshed automatically when the study library record changes. The system page and the library page warn when the matter's copy differs from the study library, and "Refresh the matter's copy" on the library page brings it up to date, recording the change in the matter's own history.
-- No authentication; the app listens on 127.0.0.1 and is single-user.
+- No authentication locally; the app listens on 127.0.0.1 and is single-user (the hosted demo mode, `docs/DEPLOY_RAILWAY.md`, adds a shared-password login and holds fictional data only).
