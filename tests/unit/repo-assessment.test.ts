@@ -93,9 +93,9 @@ describe("connections", () => {
       vi.stubEnv("AIGL_DATA_DIR", dir);
       vi.stubEnv("AIGL_REPO_ROOTS", "");
       const db = memoryDb();
-      await expect(ra.addConnection(db, { label: "root", localPath: "/", organizationId: null })).rejects.toThrow(/outside the directories allowed/);
-      await expect(ra.addConnection(db, { label: "app", localPath: process.cwd(), organizationId: null })).rejects.toThrow(/outside the directories allowed/);
-      await expect(ra.addConnection(db, { label: "acme", localPath: ACME, organizationId: null })).rejects.toThrow(/outside the directories allowed/);
+      await expect(ra.addConnection(db, { label: "root", localPath: "/", organizationId: null })).rejects.toThrow(/outside the allowed directories/);
+      await expect(ra.addConnection(db, { label: "app", localPath: process.cwd(), organizationId: null })).rejects.toThrow(/outside the allowed directories/);
+      await expect(ra.addConnection(db, { label: "acme", localPath: ACME, organizationId: null })).rejects.toThrow(/outside the allowed directories/);
       const inside = path.join(dir, "matters", "demo", "files", "acme");
       fs.cpSync(ACME, inside, { recursive: true });
       const conn = await ra.addConnection(db, { label: "acme", localPath: inside, organizationId: null });
@@ -109,7 +109,7 @@ describe("connections", () => {
       vi.stubEnv("AIGL_REPO_ROOTS", path.dirname(ACME));
       const db = memoryDb();
       expect((await ra.addConnection(db, { label: "acme", localPath: ACME, organizationId: null })).localPath).toBe(fs.realpathSync(ACME));
-      await expect(ra.addConnection(db, { label: "data", localPath: dir, organizationId: null })).rejects.toThrow(/outside the directories allowed/);
+      await expect(ra.addConnection(db, { label: "data", localPath: dir, organizationId: null })).rejects.toThrow(/outside the allowed directories/);
     });
 
     it("leaves local mode without an allowlist when AIGL_REPO_ROOTS is unset", async () => {

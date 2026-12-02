@@ -116,7 +116,7 @@ export async function checkGithubConnection(db: DB, input: { url: string; localP
   const roots = opts.allowedRoots ?? allowedRootsFromEnv();
   if (roots.length) {
     const allowed = await Promise.all(roots.map((r) => fs.realpath(r).catch(() => path.resolve(r))));
-    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the directories allowed by AIGL_REPO_ROOTS.");
+    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the allowed directories (AIGL_REPO_ROOTS, or the data directory in hosted mode).");
   }
   const all = listConnections(db);
   const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === input.url.toLowerCase());
