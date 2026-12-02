@@ -253,9 +253,11 @@ describe("no network from the Next.js server", () => {
     expect(fromKey).toEqual(expect.arrayContaining(["lib/model-assist/key.ts"]));
   });
 
-  it("no page, route, action or component reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude client, the Anthropic SDK or the API key", () => {
-    const entries = ["app", "components"].flatMap((d) => sourceFiles(path.join(root, d)));
-    expect(entries.length).toBeGreaterThan(0);
+  it("no page, route, action, component or the proxy reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude client, the Anthropic SDK or the API key", () => {
+    // proxy.ts is the hosted demo's login gate; it runs on every request, so it is held to the same rule.
+    const entries = [...["app", "components"].flatMap((d) => sourceFiles(path.join(root, d))), path.join(root, "proxy.ts")];
+    expect(entries.length).toBeGreaterThan(1);
+    expect(fs.existsSync(path.join(root, "proxy.ts"))).toBe(true);
     expect(reachable(entries).filter(fetcherModule).map((f) => path.relative(root, f))).toEqual([]);
   });
 });

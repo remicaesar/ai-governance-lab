@@ -26,7 +26,9 @@
     "sources:export-checks": "tsx scripts/export-source-checks.ts",
     "sources:schedule": "tsx scripts/schedule-sources.ts",
     "sources:discover": "tsx scripts/discover.ts",
-    "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts"
+    "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts",
+    "hosted:hash-password": "tsx scripts/hosted-hash-password.ts",
+    "demo:seed": "tsx scripts/demo-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.9.0",

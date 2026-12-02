@@ -1,0 +1,82 @@
+import { expect, test } from "@playwright/test";
+import { execFileSync, spawnSync, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { hashPassword } from "../../lib/hosted/password";
+import { DB_DIR, resetDb, startHostedServer, stopServer } from "./server";
+
+/**
+ * Hosted demo mode (docs/DEPLOY_RAILWAY.md), end to end against a production
+ * build started by scripts/start-hosted.sh: the login gate on pages, server
+ * actions and API routes, login → dashboard, the demo banner, the seeded demo
+ * matter, and logout. The password and secret are throwaway test values.
+ */
+let server: ChildProcess | undefined;
+const PASSWORD = "e2e demo password, not a real one";
+const SECRET = "e2e-session-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+const DATA = path.join(DB_DIR, "hosted");
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async () => {
+  resetDb();
+  fs.mkdirSync(DATA, { recursive: true });
+  const env: NodeJS.ProcessEnv = { ...process.env, AIGL_DATA_DIR: DATA };
+  delete env.AIGL_DB_PATH;
+  delete env.AIGL_MATTERS_DIR;
+  execFileSync(path.join(process.cwd(), "node_modules", ".bin", "tsx"), ["scripts/demo-seed.ts"], { env, stdio: "ignore" });
+  const hash = await hashPassword(PASSWORD, { cost: 1024 });
+  server = await startHostedServer({ AIGL_HOSTED: "1", AIGL_DEMO_PASSWORD_HASH: hash, AIGL_SESSION_SECRET: SECRET, AIGL_DATA_DIR: DATA });
+});
+
+test.afterAll(async () => {
+  await stopServer(server);
+});
+
+test("the hosted start command refuses to start without the password hash and session secret", () => {
+  const r = spawnSync("sh", [path.join(process.cwd(), "scripts", "start-hosted.sh")], { env: { PATH: process.env.PATH, NODE_ENV: "production", AIGL_HOSTED: "1", AIGL_DATA_DIR: DATA, PORT: "1" }, encoding: "utf8" });
+  expect(r.status).not.toBe(0);
+  expect(r.stderr).toMatch(/AIGL_DEMO_PASSWORD_HASH/);
+  expect(r.stderr).toMatch(/AIGL_SESSION_SECRET/);
+});
+
+test("without a session, pages go to the login and server actions and API routes are refused", async ({ page, request }) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
+  await expect(page.getByTestId("demo-banner")).toContainText("Demo — do not enter client data");
+  await expect(page.getByLabel("Password")).toBeVisible();
+  // No navigation or workspace details before login.
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+
+  const action = await request.post("/matters", { headers: { "next-action": "0123456789abcdef0123456789abcdef01234567" }, data: "[]", maxRedirects: 0 });
+  expect(action.status()).toBe(401);
+  const api = await request.get("/api/export/backup", { maxRedirects: 0 });
+  expect(api.status()).toBe(401);
+  const health = await request.get("/api/health");
+  expect(await health.json()).toEqual({ ok: true });
+});
+
+test("login → dashboard with the demo banner and the demo matter, then logout", async ({ page, context }) => {
+  await page.goto("/dashboard");
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "password" })).toHaveText("That password is not right.");
+
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByTestId("demo-banner")).toContainText("Demo — do not enter client data");
+
+  const session = (await context.cookies()).find((c) => c.name === "aigl_session");
+  expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
+
+  await page.goto("/matters");
+  await expect(page.getByText("Demo — Acme Support Agent (fictional)").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect((await context.cookies()).find((c) => c.name === "aigl_session")).toBeUndefined();
+  await page.goto("/library");
+  await expect(page).toHaveURL(/\/login\?next=%2Flibrary$/);
+});

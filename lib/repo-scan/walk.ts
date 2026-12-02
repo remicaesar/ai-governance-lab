@@ -59,7 +59,7 @@ export async function resolveRoot(input: string, allowedRoots: string[] = []): P
   if (!st.isDirectory()) throw new Error("That path is not a directory.");
   if (allowedRoots.length) {
     const allowed = await Promise.all(allowedRoots.map((r) => fs.realpath(r).catch(() => path.resolve(r))));
-    if (!allowed.some((a) => within(a, real))) throw new Error("That path is outside the directories allowed by AIGL_REPO_ROOTS.");
+    if (!allowed.some((a) => within(a, real))) throw new Error("That path is outside the allowed directories (AIGL_REPO_ROOTS, or the data directory in hosted mode).");
   }
   return real;
 }

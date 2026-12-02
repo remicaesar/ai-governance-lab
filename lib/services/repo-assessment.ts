@@ -33,6 +33,7 @@ import { proposeCandidate, repoScanAnswers, type CandidateProposal, type Reviewe
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
 import { resolveRoot, within } from "@/lib/repo-scan/walk";
+import { isHostedMode } from "@/lib/hosted/config";
 import * as ev from "@/lib/services/evidence";
 import { FINDING_STATUS_LABELS, REPO_EVIDENCE_ORIGIN, TECHNICAL_ONLY_CAVEAT } from "@/lib/services/repo-evidence-state";
 
@@ -46,12 +47,17 @@ export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
 export { FINDING_STATUS_LABELS, staleFindings, evidenceRecheck, TECHNICAL_ONLY_CAVEAT, isRepoEvidence, repoSourceLabel, repoEvidenceSources } from "@/lib/services/repo-evidence-state";
 export const SCAN_STATUS_LABELS: Record<string, string> = { running: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
 
-/** AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside. */
+/**
+ * AIGL_REPO_ROOTS: an optional list of directories (path-delimited) a connection must lie inside.
+ * In hosted mode (AIGL_HOSTED=1) it defaults to the data directory (AIGL_DATA_DIR, the volume).
+ */
 export function allowedRootsFromEnv(env: Record<string, string | undefined> = process.env): string[] {
-  return (env.AIGL_REPO_ROOTS ?? "")
+  const roots = (env.AIGL_REPO_ROOTS ?? "")
     .split(path.delimiter)
     .map((x) => x.trim())
     .filter(Boolean);
+  if (roots.length || !isHostedMode(env)) return roots;
+  return [(env.AIGL_DATA_DIR ?? "").trim()].filter(Boolean);
 }
 
 // ---------------------------------------------------------------- connections
@@ -100,7 +106,7 @@ export function connectionPath(db: DB, conn: Pick<ConnectionRow, "kind" | "local
  * Checks, before anything is cloned, that a github connection for `url` may
  * be recorded at `localPath` (the cached copy's expected real path, which may
  * not exist yet): the URL is an https://github.com repository URL, the path lies
- * inside AIGL_REPO_ROOTS when set, and no other connection in this workspace
+ * inside the allowlist (allowedRootsFromEnv) when there is one, and no other connection in this workspace
  * uses that folder. Returns the existing github connection for the same URL
  * (GitHub names are case-insensitive), if any.
  */
@@ -110,7 +116,7 @@ export async function checkGithubConnection(db: DB, input: { url: string; localP
   const roots = opts.allowedRoots ?? allowedRootsFromEnv();
   if (roots.length) {
     const allowed = await Promise.all(roots.map((r) => fs.realpath(r).catch(() => path.resolve(r))));
-    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the directories allowed by AIGL_REPO_ROOTS.");
+    if (!allowed.some((a) => within(a, input.localPath))) throw new Error("That path is outside the allowed directories (AIGL_REPO_ROOTS, or the data directory in hosted mode).");
   }
   const all = listConnections(db);
   const existing = all.find((x) => x.kind === "github" && x.sourceUrl.toLowerCase() === input.url.toLowerCase());

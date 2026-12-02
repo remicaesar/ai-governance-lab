@@ -4,6 +4,8 @@ import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
 import { MobileNav, Sidebar } from "@/components/navigation/Sidebar";
 import { ActiveMatterBanner } from "@/components/layout/WorkspaceBanner";
+import { DemoBanner } from "@/components/layout/DemoBanner";
+import { hostedState } from "@/lib/hosted/server";
 
 export const metadata: Metadata = {
   title: { default: "AI Governance Lab", template: "%s · AI Governance Lab" },
@@ -16,7 +18,24 @@ export const dynamic = "force-dynamic";
 // Applies the saved theme before first paint to avoid a flash of the wrong theme.
 const themeScript = `try{var t=localStorage.getItem('aigl-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const hosted = await hostedState();
+  // Hosted demo without a session: only the login page gets this far (proxy.ts), and it gets no navigation or workspace details.
+  if (hosted.hosted && !hosted.authed) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        </head>
+        <body>
+          <main id="main" className="mx-auto max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 md:px-8 md:pt-8">
+            <DemoBanner showLogout={false} />
+            {children}
+          </main>
+        </body>
+      </html>
+    );
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -31,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="min-w-0 flex-1">
             <MobileNav />
             <main id="main" className="mx-auto max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 md:px-8 md:pt-8 xl:px-10">
+              {hosted.hosted ? <DemoBanner showLogout /> : null}
               <ActiveMatterBanner />
               {children}
             </main>
