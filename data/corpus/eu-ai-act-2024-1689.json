@@ -1,0 +1,2203 @@
+{
+  "format": "aigl-corpus/1",
+  "generatedBy": "npm run corpus:build (lib/corpus/build.ts) from data/corpus/manifest.json and the source cache; do not edit by hand",
+  "sourceId": "eu-ai-act-2024-1689",
+  "instrument": "AI Act",
+  "citeAs": [
+    "eu-ai-act-2024-1689",
+    "eu-ai-omnibus-2026-1744"
+  ],
+  "textFrom": {
+    "sourceId": "eu-ai-act-consolidated",
+    "celex": "02024R1689-20260727",
+    "consolidationDate": "2026-07-27",
+    "endpoint": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+    "checkedAt": "2026-11-29T22:16:18.237Z",
+    "documentHash": "6766f74690f9d406b184d07aa494a1ef1ad52275958e402edf46d29da24f6c13"
+  },
+  "licence": {
+    "class": "open",
+    "attribution": "Source: EUR-Lex / Publications Office of the European Union, CELEX 02024R1689-20260727 (https://publications.europa.eu/resource/celex/02024R1689-20260727). © European Union. Reused under Commission Decision 2011/833/EU on the reuse of Commission documents; the text is reproduced verbatim from the normalised official copy. A consolidated text is a documentation tool without legal effect: cite the Official Journal texts."
+  },
+  "statusNote": "No verification status is stored here. A chunk's status is the Library's for its reference on eu-ai-act-2024-1689 (deriveProvisionBasis), read when the corpus is used.",
+  "deletions": [
+    {
+      "reference": "Art. 10(5)",
+      "marker": "M1",
+      "amendedBy": "Regulation (EU) 2026/1744"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(1)",
+      "reference": "Art. 9(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "1.\nA risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+      "sha256": "80b6e8f7c53cd71fe1d8a6a6a1dc4db0f0ef705ce5d074ebf8e3938dfc84d32a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(2)",
+      "reference": "Art. 9(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "2.\nThe risk management system shall be understood as a continuous iterative process planned and run throughout the entire lifecycle of a high-risk AI system, requiring regular systematic review and updating. It shall comprise the following steps:\n(a)\nthe identification and analysis of the known and the reasonably foreseeable risks that the high-risk AI system can pose to health, safety or fundamental rights when the high-risk AI system is used in accordance with its intended purpose;\n(b)\nthe estimation and evaluation of the risks that may emerge when the high-risk AI system is used in accordance with its intended purpose, and under conditions of reasonably foreseeable misuse;\n(c)\nthe evaluation of other risks possibly arising, based on the analysis of data gathered from the post-market monitoring system referred to in Article 72;\n(d)\nthe adoption of appropriate and targeted risk management measures designed to address the risks identified pursuant to point (a).",
+      "sha256": "28ff7d2ba817fe905db01ee128ac15e182ef50ac75a952eee23b3e5dbd8e8fee",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(2)(a)",
+      "reference": "Art. 9(2)(a)",
+      "parent": "Art. 9(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(a)\nthe identification and analysis of the known and the reasonably foreseeable risks that the high-risk AI system can pose to health, safety or fundamental rights when the high-risk AI system is used in accordance with its intended purpose;",
+      "sha256": "4ee966f16b7a2704a68f65b7dcf1edc30d16a502af4517a6f59eeaea9ec08a07",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(2)(b)",
+      "reference": "Art. 9(2)(b)",
+      "parent": "Art. 9(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(b)\nthe estimation and evaluation of the risks that may emerge when the high-risk AI system is used in accordance with its intended purpose, and under conditions of reasonably foreseeable misuse;",
+      "sha256": "46bf2fbfccddbe0466a4f81c07dec780fabf51535aed80845b2e1d5840537b5e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(2)(c)",
+      "reference": "Art. 9(2)(c)",
+      "parent": "Art. 9(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(c)\nthe evaluation of other risks possibly arising, based on the analysis of data gathered from the post-market monitoring system referred to in Article 72;",
+      "sha256": "1801e1f355f6de019bd7bacb24aefa9a84e83a72a8916d3df396998c55add3f4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(2)(d)",
+      "reference": "Art. 9(2)(d)",
+      "parent": "Art. 9(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(d)\nthe adoption of appropriate and targeted risk management measures designed to address the risks identified pursuant to point (a).",
+      "sha256": "960d73cd543ec021d0de7b6048e2a9051e27e80a01e57baba1a365dfb6120e63",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(3)",
+      "reference": "Art. 9(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "3.\nThe risks referred to in this Article shall concern only those which may be reasonably mitigated or eliminated through the development or design of the high-risk AI system, or the provision of adequate technical information.",
+      "sha256": "e36e6d27cca583a530c0d2f29b5a7fe1b773fafc1181c9c356c266ed50079a6e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(4)",
+      "reference": "Art. 9(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "4.\nThe risk management measures referred to in paragraph 2, point (d), shall give due consideration to the effects and possible interaction resulting from the combined application of the requirements set out in this Section, with a view to minimising risks more effectively while achieving an appropriate balance in implementing the measures to fulfil those requirements.",
+      "sha256": "69efe64bbef437d13fdc2d04b50347c546a27525e4fb7766d1777f33b3373688",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(5)",
+      "reference": "Art. 9(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "5.\nThe risk management measures referred to in paragraph 2, point (d), shall be such that the relevant residual risk associated with each hazard, as well as the overall residual risk of the high-risk AI systems is judged to be acceptable.\nIn identifying the most appropriate risk management measures, the following shall be ensured:\n(a)\nelimination or reduction of risks identified and evaluated pursuant to paragraph 2 in as far as technically feasible through adequate design and development of the high-risk AI system;\n(b)\nwhere appropriate, implementation of adequate mitigation and control measures addressing risks that cannot be eliminated;\n(c)\nprovision of information required pursuant to Article 13 and, where appropriate, training to deployers.\nWith a view to eliminating or reducing risks related to the use of the high-risk AI system, due consideration shall be given to the technical knowledge, experience, education, the training to be expected by the deployer, and the presumable context in which the system is intended to be used.",
+      "sha256": "bb541967a8c060d5037f78a1103c034a599331b2613e290848778d67a53e3a48",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(5)(a)",
+      "reference": "Art. 9(5)(a)",
+      "parent": "Art. 9(5)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(a)\nelimination or reduction of risks identified and evaluated pursuant to paragraph 2 in as far as technically feasible through adequate design and development of the high-risk AI system;",
+      "sha256": "08ba4b2ed1f4590394dbe1658b561b1615d9b806b42b4f874923512f31782687",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(5)(b)",
+      "reference": "Art. 9(5)(b)",
+      "parent": "Art. 9(5)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(b)\nwhere appropriate, implementation of adequate mitigation and control measures addressing risks that cannot be eliminated;",
+      "sha256": "b901e26d988cd3bf3272196ff6b6337193dfa9bea6ef308f03445e368192aa23",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(5)(c)",
+      "reference": "Art. 9(5)(c)",
+      "parent": "Art. 9(5)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "(c)\nprovision of information required pursuant to Article 13 and, where appropriate, training to deployers.",
+      "sha256": "941e41e0e4b0ad52dd9cb25a8196352570d5d9288b5af611af44ba3b360ab533",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(6)",
+      "reference": "Art. 9(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "6.\nHigh-risk AI systems shall be tested for the purpose of identifying the most appropriate and targeted risk management measures. Testing shall ensure that high-risk AI systems perform consistently for their intended purpose and that they are in compliance with the requirements set out in this Section.",
+      "sha256": "38684d8af75a36016ca60dc55f8997135094be545188963042cf000958c1cdf2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(7)",
+      "reference": "Art. 9(7)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "7.\nTesting procedures may include testing in real-world conditions in accordance with Article 60.",
+      "sha256": "efe81db474f8ae62f46a2653f82e396f9065f404aedb375f1254bec5e7ff523c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(8)",
+      "reference": "Art. 9(8)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "8.\nThe testing of high-risk AI systems shall be performed, as appropriate, at any time throughout the development process, and, in any event, prior to their being placed on the market or put into service. Testing shall be carried out against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose of the high-risk AI system.",
+      "sha256": "b6199c63b81ef8f347a837af5c376d4dbfb0c04124f7b14c725fe93aebdf77f2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(9)",
+      "reference": "Art. 9(9)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "9.\nWhen implementing the risk management system as provided for in paragraphs 1 to 7, providers shall give consideration to whether in view of its intended purpose the high-risk AI system is likely to have an adverse impact on persons under the age of 18 and, as appropriate, other vulnerable groups.",
+      "sha256": "0d47d5cd14a27a833a84c2c3baba64dede9258e0e6bd7fca6c2d4638ed54bb6d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 9(10)",
+      "reference": "Art. 9(10)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 9 — Risk management system"
+      ],
+      "text": "10.\nFor providers of high-risk AI systems that are subject to requirements regarding internal risk management processes under other relevant provisions of Union law, the aspects provided in paragraphs 1 to 9 may be part of, or combined with, the risk management procedures established pursuant to that law.",
+      "sha256": "501c6622c93673e60b0145a25f963215fa538439cc78a206b3dd433221bbe762",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(1)",
+      "reference": "Art. 10(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "1.\nHigh-risk AI systems which make use of techniques involving the training of AI models with data shall be developed on the basis of training, validation and testing data sets that meet the quality criteria referred to in paragraphs 2, 3 and 4 of this Article and in Article 4a(1) whenever such data sets are used.",
+      "sha256": "13551c1b7e8924f593e365a1d3b774fb78f29b8b6792674189468fdb2d3ffdbc",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)",
+      "reference": "Art. 10(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "2.\nTraining, validation and testing data sets shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular:\n(a)\nthe relevant design choices;\n(b)\ndata collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;\n(c)\nrelevant data-preparation processing operations, such as annotation, labelling, cleaning, updating, enrichment and aggregation;\n(d)\nthe formulation of assumptions, in particular with respect to the information that the data are supposed to measure and represent;\n(e)\nan assessment of the availability, quantity and suitability of the data sets that are needed;\n(f)\nexamination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law, especially where data outputs influence inputs for future operations;\n(g)\nappropriate measures to detect, prevent and mitigate possible biases identified according to point (f);\n(h)\nthe identification of relevant data gaps or shortcomings that prevent compliance with this Regulation, and how those gaps and shortcomings can be addressed.",
+      "sha256": "bd3b1e8f7f5c719dd142493ed6e6f93f4c522ac5f577708754b5d1810d048bac",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(a)",
+      "reference": "Art. 10(2)(a)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(a)\nthe relevant design choices;",
+      "sha256": "4725217ac6c5b221f19e209a4e4989e1822a4c685c387b14fab6750a66af5914",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(b)",
+      "reference": "Art. 10(2)(b)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(b)\ndata collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+      "sha256": "e099846c4c651adf4d344583f0cb75a7ce3630ef2d17a7c14c0503f746d12254",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(c)",
+      "reference": "Art. 10(2)(c)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(c)\nrelevant data-preparation processing operations, such as annotation, labelling, cleaning, updating, enrichment and aggregation;",
+      "sha256": "790115db92d550b32dab1014bb5cae55cf26bed785881c11ad72abc4e31a4c39",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(d)",
+      "reference": "Art. 10(2)(d)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(d)\nthe formulation of assumptions, in particular with respect to the information that the data are supposed to measure and represent;",
+      "sha256": "9349e596a7af2eb342622ea82c644520bfbce465a92ec47636e9642d2a7a677d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(e)",
+      "reference": "Art. 10(2)(e)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(e)\nan assessment of the availability, quantity and suitability of the data sets that are needed;",
+      "sha256": "f37e32c34198f4b0cf49cf7737b68231f3cdd59d2ee8617620b7e81837e3fac5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(f)",
+      "reference": "Art. 10(2)(f)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(f)\nexamination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law, especially where data outputs influence inputs for future operations;",
+      "sha256": "74b1d59f22848166de4dd60b04591490a731dda8f196ba1e13551ea09bf1b484",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(g)",
+      "reference": "Art. 10(2)(g)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(g)\nappropriate measures to detect, prevent and mitigate possible biases identified according to point (f);",
+      "sha256": "284c61c89e2124fecfdeaef6c19bb909041d6897bdf75debfd9aee2820c25862",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(2)(h)",
+      "reference": "Art. 10(2)(h)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "(h)\nthe identification of relevant data gaps or shortcomings that prevent compliance with this Regulation, and how those gaps and shortcomings can be addressed.",
+      "sha256": "cf268898ce38a4c1b955b3fe9787abfb4423a1d7d2ec903d4df8910a5e718b83",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(3)",
+      "reference": "Art. 10(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "3.\nTraining, validation and testing data sets shall be relevant, sufficiently representative, and to the best extent possible, free of errors and complete in view of the intended purpose. They shall have the appropriate statistical properties, including, where applicable, as regards the persons or groups of persons in relation to whom the high-risk AI system is intended to be used. Those characteristics of the data sets may be met at the level of individual data sets or at the level of a combination thereof.",
+      "sha256": "f5be7e42b3a7a0d9f7648539ec5ec0e305517457b9214db04ff3f37b88c0e53c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(4)",
+      "reference": "Art. 10(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "4.\nData sets shall take into account, to the extent required by the intended purpose, the characteristics or elements that are particular to the specific geographical, contextual, behavioural or functional setting within which the high-risk AI system is intended to be used.",
+      "sha256": "5635c538188b26b5f5086f47dd428d61d38e111d9db3fae00a5beff49c299dbe",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 10(6)",
+      "reference": "Art. 10(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 10 — Data and data governance"
+      ],
+      "text": "6.\nFor the development of high-risk AI systems not using techniques involving the training of AI models, paragraphs 2, 3 and 4 of this Article and Article 4a(1) shall apply only to the testing data sets.",
+      "sha256": "897182ec97f4eeea89391dc0230c7818686d31b8ea63ed1b1e6108a060456082",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 11(1)",
+      "reference": "Art. 11(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 11 — Technical documentation"
+      ],
+      "text": "1.\nThe technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.\nThat technical documentation shall be drawn up in such a way as to demonstrate that the high-risk AI system complies with the requirements set out in this Section and to provide national competent authorities and notified bodies with the necessary information in a clear and comprehensive form to assess the compliance of the AI system with those requirements. It shall contain, at a minimum, the elements set out in Annex IV. SMEs, including start-ups, and SMCs, may provide the elements of the technical documentation specified in Annex IV in a simplified manner. To that end, the Commission shall establish a simplified technical documentation form targeted at the needs of SMEs, including start-ups, and SMCs. Where an SME, including a start-up, or an SMC, opts to provide the information required in Annex IV in a simplified manner, it shall use the form referred to in this paragraph. Notified bodies shall accept the form for the purposes of the conformity assessment.",
+      "sha256": "93485e3c920e9b246df330338898e5491152e501c16ebc236c9c4289d8b9d5f0",
+      "markers": [
+        "B",
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 11(2)",
+      "reference": "Art. 11(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 11 — Technical documentation"
+      ],
+      "text": "2.\nWhere a high-risk AI system related to a product covered by the Union harmonisation legislation listed in Section A of Annex I is placed on the market or put into service, a single set of technical documentation shall be drawn up containing all the information set out in paragraph 1, as well as the information required under those legal acts.",
+      "sha256": "b316281f709ca09e1fc1882fd423e86394a27da85f672dff8d4bfce1d754fac3",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 11(3)",
+      "reference": "Art. 11(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 11 — Technical documentation"
+      ],
+      "text": "3.\nThe Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend Annex IV, where necessary, to ensure that, in light of technical progress, the technical documentation provides all the information necessary to assess the compliance of the system with the requirements set out in this Section.",
+      "sha256": "2828cbfc41b5961983dc86f1f693eaf764d6119be6955533310fccfffd57048b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(1)",
+      "reference": "Art. 12(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "1.\nHigh-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+      "sha256": "c862f0777c22028f3c9b6d5f4aebd62736a6b637e14782be4ac63f60295aaaed",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(2)",
+      "reference": "Art. 12(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "2.\nIn order to ensure a level of traceability of the functioning of a high-risk AI system that is appropriate to the intended purpose of the system, logging capabilities shall enable the recording of events relevant for:\n(a)\nidentifying situations that may result in the high-risk AI system presenting a risk within the meaning of Article 79(1) or in a substantial modification;\n(b)\nfacilitating the post-market monitoring referred to in Article 72; and\n(c)\nmonitoring the operation of high-risk AI systems referred to in Article 26(5).",
+      "sha256": "88f7ab36709fe90892497ae8dfad067361f9fb9853e541d3ad2f40f230eae94b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(2)(a)",
+      "reference": "Art. 12(2)(a)",
+      "parent": "Art. 12(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(a)\nidentifying situations that may result in the high-risk AI system presenting a risk within the meaning of Article 79(1) or in a substantial modification;",
+      "sha256": "d659e1e587dce6866ed89424d41f80a8329b255fb948ca4302c3f6c21550c72d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(2)(b)",
+      "reference": "Art. 12(2)(b)",
+      "parent": "Art. 12(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(b)\nfacilitating the post-market monitoring referred to in Article 72; and",
+      "sha256": "50bd76b3a146fc409485cf96c7dd6ed360b81cd5ed2ea6d76ab020b38da8412f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(2)(c)",
+      "reference": "Art. 12(2)(c)",
+      "parent": "Art. 12(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(c)\nmonitoring the operation of high-risk AI systems referred to in Article 26(5).",
+      "sha256": "0a4ca64559082d7072777421d1882cf2e3948906d657d7feac43e856443d446a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(3)",
+      "reference": "Art. 12(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "3.\nFor high-risk AI systems referred to in point 1 (a), of Annex III, the logging capabilities shall provide, at a minimum:\n(a)\nrecording of the period of each use of the system (start date and time and end date and time of each use);\n(b)\nthe reference database against which input data has been checked by the system;\n(c)\nthe input data for which the search has led to a match;\n(d)\nthe identification of the natural persons involved in the verification of the results, as referred to in Article 14(5).",
+      "sha256": "4eea7bfcc647a486cb9888866f1afe6db9c39d6f8ffff0602803bc926856aebb",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(3)(a)",
+      "reference": "Art. 12(3)(a)",
+      "parent": "Art. 12(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(a)\nrecording of the period of each use of the system (start date and time and end date and time of each use);",
+      "sha256": "6d83be2e9665d149926746aed58d3324c68d2b9a456f41bea2bb7af07fda8c47",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(3)(b)",
+      "reference": "Art. 12(3)(b)",
+      "parent": "Art. 12(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(b)\nthe reference database against which input data has been checked by the system;",
+      "sha256": "b9894c31b7e0ae188ed68411b12dc90a50ba8c200f9e81500e5a8e382f7cc179",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(3)(c)",
+      "reference": "Art. 12(3)(c)",
+      "parent": "Art. 12(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(c)\nthe input data for which the search has led to a match;",
+      "sha256": "1115fce5e62854331c7d1e310e85eea10818fa2efc489f93ff20a74e636e30db",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 12(3)(d)",
+      "reference": "Art. 12(3)(d)",
+      "parent": "Art. 12(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 12 — Record-keeping"
+      ],
+      "text": "(d)\nthe identification of the natural persons involved in the verification of the results, as referred to in Article 14(5).",
+      "sha256": "6d79768eab077003e9c88393a4a96ef5d81c9b61f0c254ab17d9c11c83b18132",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(1)",
+      "reference": "Art. 13(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "1.\nHigh-risk AI systems shall be designed and developed in such a way as to ensure that their operation is sufficiently transparent to enable deployers to interpret a system’s output and use it appropriately. An appropriate type and degree of transparency shall be ensured with a view to achieving compliance with the relevant obligations of the provider and deployer set out in Section 3.",
+      "sha256": "aa02a417a59041114607e8dc0933041f63cd7382244b7430c246b5d2dc085d9c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(2)",
+      "reference": "Art. 13(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "2.\nHigh-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+      "sha256": "d80b43c3dda33665cca9f28de5930350d8af70ba39c9249a0d203b979eadbd51",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)",
+      "reference": "Art. 13(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "3.\nThe instructions for use shall contain at least the following information:\n(a)\nthe identity and the contact details of the provider and, where applicable, of its authorised representative;\n(b)\nthe characteristics, capabilities and limitations of performance of the high-risk AI system, including:\n(i)\nits intended purpose;\n(ii)\nthe level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated and which can be expected, and any known and foreseeable circumstances that may have an impact on that expected level of accuracy, robustness and cybersecurity;\n(iii)\nany known or foreseeable circumstance, related to the use of the high-risk AI system in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, which may lead to risks to the health and safety or fundamental rights referred to in Article 9(2);\n(iv)\nwhere applicable, the technical capabilities and characteristics of the high-risk AI system to provide information that is relevant to explain its output;\n(v)\nwhen appropriate, its performance regarding specific persons or groups of persons on which the system is intended to be used;\n(vi)\nwhen appropriate, specifications for the input data, or any other relevant information in terms of the training, validation and testing data sets used, taking into account the intended purpose of the high-risk AI system;\n(vii)\nwhere applicable, information to enable deployers to interpret the output of the high-risk AI system and use it appropriately;\n(c)\nthe changes to the high-risk AI system and its performance which have been pre-determined by the provider at the moment of the initial conformity assessment, if any;\n(d)\nthe human oversight measures referred to in Article 14, including the technical measures put in place to facilitate the interpretation of the outputs of the high-risk AI systems by the deployers;\n(e)\nthe computational and hardware resources needed, the expected lifetime of the high-risk AI system and any necessary maintenance and care measures, including their frequency, to ensure the proper functioning of that AI system, including as regards software updates;\n(f)\nwhere relevant, a description of the mechanisms included within the high-risk AI system that allows deployers to properly collect, store and interpret the logs in accordance with Article 12.",
+      "sha256": "094b079276ced392c1e68e6564877504e1b1262c2f6a7e6e3897a63231806276",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(a)",
+      "reference": "Art. 13(3)(a)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(a)\nthe identity and the contact details of the provider and, where applicable, of its authorised representative;",
+      "sha256": "a2bd8b6eefe87512a44c101cae840b2ee09658cb847a9a9deaf642e1f2a48249",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(b)",
+      "reference": "Art. 13(3)(b)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(b)\nthe characteristics, capabilities and limitations of performance of the high-risk AI system, including:\n(i)\nits intended purpose;\n(ii)\nthe level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated and which can be expected, and any known and foreseeable circumstances that may have an impact on that expected level of accuracy, robustness and cybersecurity;\n(iii)\nany known or foreseeable circumstance, related to the use of the high-risk AI system in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, which may lead to risks to the health and safety or fundamental rights referred to in Article 9(2);\n(iv)\nwhere applicable, the technical capabilities and characteristics of the high-risk AI system to provide information that is relevant to explain its output;\n(v)\nwhen appropriate, its performance regarding specific persons or groups of persons on which the system is intended to be used;\n(vi)\nwhen appropriate, specifications for the input data, or any other relevant information in terms of the training, validation and testing data sets used, taking into account the intended purpose of the high-risk AI system;\n(vii)\nwhere applicable, information to enable deployers to interpret the output of the high-risk AI system and use it appropriately;",
+      "sha256": "a84e55a96a7ba6c1df17b64f4c1568ab63cc645a9340cbe7fe31e89c7b4e2b98",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(c)",
+      "reference": "Art. 13(3)(c)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(c)\nthe changes to the high-risk AI system and its performance which have been pre-determined by the provider at the moment of the initial conformity assessment, if any;",
+      "sha256": "0946e45440d0b7b59f459a7fde0075650bbaa2ae4bd36f91c18e9791311ed775",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(d)",
+      "reference": "Art. 13(3)(d)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(d)\nthe human oversight measures referred to in Article 14, including the technical measures put in place to facilitate the interpretation of the outputs of the high-risk AI systems by the deployers;",
+      "sha256": "ac4e42b468d0dc26e658e697552a4bb797bf93d497878b0666afadcd3234713c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(e)",
+      "reference": "Art. 13(3)(e)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(e)\nthe computational and hardware resources needed, the expected lifetime of the high-risk AI system and any necessary maintenance and care measures, including their frequency, to ensure the proper functioning of that AI system, including as regards software updates;",
+      "sha256": "c9253c31e8ab0bacd67215f72a10dde60348be31f6a39a9d8ab32bcb5e9ce860",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 13(3)(f)",
+      "reference": "Art. 13(3)(f)",
+      "parent": "Art. 13(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 13 — Transparency and provision of information to deployers"
+      ],
+      "text": "(f)\nwhere relevant, a description of the mechanisms included within the high-risk AI system that allows deployers to properly collect, store and interpret the logs in accordance with Article 12.",
+      "sha256": "caf198d1094f8c8149dff2a8552822427a09f5f67a39a98a856956a339598c0d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(1)",
+      "reference": "Art. 14(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "1.\nHigh-risk AI systems shall be designed and developed in such a way, including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons during the period in which they are in use.",
+      "sha256": "55fa48b0248960f58cddba98cd40b52c8df3876496131b075f2d4cb902dfeb71",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(2)",
+      "reference": "Art. 14(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "2.\nHuman oversight shall aim to prevent or minimise the risks to health, safety or fundamental rights that may emerge when a high-risk AI system is used in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, in particular where such risks persist despite the application of other requirements set out in this Section.",
+      "sha256": "c079ea31cdf1389373d58d1e5fe8a9c5a9257bc5a349cc6352bdd4876f4388de",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(3)",
+      "reference": "Art. 14(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "3.\nThe oversight measures shall be commensurate with the risks, level of autonomy and context of use of the high-risk AI system, and shall be ensured through either one or both of the following types of measures:\n(a)\nmeasures identified and built, when technically feasible, into the high-risk AI system by the provider before it is placed on the market or put into service;\n(b)\nmeasures identified by the provider before placing the high-risk AI system on the market or putting it into service and that are appropriate to be implemented by the deployer.",
+      "sha256": "7ee1c28a5a5bc45acca1971fa796419ce8ffe4eb04a413b4a857c3f065274735",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(3)(a)",
+      "reference": "Art. 14(3)(a)",
+      "parent": "Art. 14(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(a)\nmeasures identified and built, when technically feasible, into the high-risk AI system by the provider before it is placed on the market or put into service;",
+      "sha256": "4e8035b36953288f46ed364ed3a3e1387b97eb11ce220ca9faab9bebf8f2f408",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(3)(b)",
+      "reference": "Art. 14(3)(b)",
+      "parent": "Art. 14(3)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(b)\nmeasures identified by the provider before placing the high-risk AI system on the market or putting it into service and that are appropriate to be implemented by the deployer.",
+      "sha256": "7d9983ba5b6157d3226365cf86c9c21f304439e6a98b50ecb9385c03ecc8305d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)",
+      "reference": "Art. 14(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "4.\nFor the purpose of implementing paragraphs 1, 2 and 3, the high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate:\n(a)\nto properly understand the relevant capacities and limitations of the high-risk AI system and be able to duly monitor its operation, including in view of detecting and addressing anomalies, dysfunctions and unexpected performance;\n(b)\nto remain aware of the possible tendency of automatically relying or over-relying on the output produced by a high-risk AI system (automation bias), in particular for high-risk AI systems used to provide information or recommendations for decisions to be taken by natural persons;\n(c)\nto correctly interpret the high-risk AI system’s output, taking into account, for example, the interpretation tools and methods available;\n(d)\nto decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;\n(e)\nto intervene in the operation of the high-risk AI system or interrupt the system through a ‘stop’ button or a similar procedure that allows the system to come to a halt in a safe state.",
+      "sha256": "d0a560e63781f75d1e0f7dc0d8cb11afe3bfb058c8b9df8010fabcefcfa7b35c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)(a)",
+      "reference": "Art. 14(4)(a)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(a)\nto properly understand the relevant capacities and limitations of the high-risk AI system and be able to duly monitor its operation, including in view of detecting and addressing anomalies, dysfunctions and unexpected performance;",
+      "sha256": "461728113f08806a286754be6993790d1795686144dd86d02a1debcd93e97511",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)(b)",
+      "reference": "Art. 14(4)(b)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(b)\nto remain aware of the possible tendency of automatically relying or over-relying on the output produced by a high-risk AI system (automation bias), in particular for high-risk AI systems used to provide information or recommendations for decisions to be taken by natural persons;",
+      "sha256": "388bc16b5a6f6eafbec64132e3009e7d6cf719e1060acb79930ab62468a97049",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)(c)",
+      "reference": "Art. 14(4)(c)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(c)\nto correctly interpret the high-risk AI system’s output, taking into account, for example, the interpretation tools and methods available;",
+      "sha256": "395f4fef0632007958d56e576016b441b4ef0b086c141abfadd52817bf8fff73",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)(d)",
+      "reference": "Art. 14(4)(d)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(d)\nto decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+      "sha256": "84938d99563054d5adb96c2965fc10403d4af34c523c5d6bb3225d79de8eb212",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(4)(e)",
+      "reference": "Art. 14(4)(e)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "(e)\nto intervene in the operation of the high-risk AI system or interrupt the system through a ‘stop’ button or a similar procedure that allows the system to come to a halt in a safe state.",
+      "sha256": "844c8b9ca6fdb176c48605749ec4bad3f0d65d93c24db7865b6e5316ca8b6013",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 14(5)",
+      "reference": "Art. 14(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 14 — Human oversight"
+      ],
+      "text": "5.\nFor high-risk AI systems referred to in point 1(a) of Annex III, the measures referred to in paragraph 3 of this Article shall be such as to ensure that, in addition, no action or decision is taken by the deployer on the basis of the identification resulting from the system unless that identification has been separately verified and confirmed by at least two natural persons with the necessary competence, training and authority.\nThe requirement for a separate verification by at least two natural persons shall not apply to high-risk AI systems used for the purposes of law enforcement, migration, border control or asylum, where Union or national law considers the application of this requirement to be disproportionate.",
+      "sha256": "e2524a44de02cbe42b26eab0daf4f9fe7478d129951045ee7213f41fe87a5801",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 15(1)",
+      "reference": "Art. 15(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 15 — Accuracy, robustness and cybersecurity"
+      ],
+      "text": "1.\nHigh-risk AI systems shall be designed and developed in such a way that they achieve an appropriate level of accuracy, robustness, and cybersecurity, and that they perform consistently in those respects throughout their lifecycle.",
+      "sha256": "980e88302cfbf787602292080a80c6b1c8397c0f0256452db4583030276df6fc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 15(2)",
+      "reference": "Art. 15(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 15 — Accuracy, robustness and cybersecurity"
+      ],
+      "text": "2.\nTo address the technical aspects of how to measure the appropriate levels of accuracy and robustness set out in paragraph 1 and any other relevant performance metrics, the Commission shall, in cooperation with relevant stakeholders and organisations such as metrology and benchmarking authorities, encourage, as appropriate, the development of benchmarks and measurement methodologies.",
+      "sha256": "196afaa27db40f5b59af53161b80b442fc0a4253fe26b59590e4f9c19d6bd345",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 15(3)",
+      "reference": "Art. 15(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 15 — Accuracy, robustness and cybersecurity"
+      ],
+      "text": "3.\nThe levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+      "sha256": "2c9775b20b2f4fa45c0e4cb7a83ed6d5b755bc6b762fb2532650ce6c5c65ac42",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 15(4)",
+      "reference": "Art. 15(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 15 — Accuracy, robustness and cybersecurity"
+      ],
+      "text": "4.\nHigh-risk AI systems shall be as resilient as possible regarding errors, faults or inconsistencies that may occur within the system or the environment in which the system operates, in particular due to their interaction with natural persons or other systems. Technical and organisational measures shall be taken in this regard.\nThe robustness of high-risk AI systems may be achieved through technical redundancy solutions, which may include backup or fail-safe plans.\nHigh-risk AI systems that continue to learn after being placed on the market or put into service shall be developed in such a way as to eliminate or reduce as far as possible the risk of possibly biased outputs influencing input for future operations (feedback loops), and as to ensure that any such feedback loops are duly addressed with appropriate mitigation measures.",
+      "sha256": "cacd6cf5f87a2eca2cce505e83cc0cc2659392ebf99bbde20df57fc343c3d2bc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 15(5)",
+      "reference": "Art. 15(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 2 — Requirements for high-risk AI systems",
+        "Article 15 — Accuracy, robustness and cybersecurity"
+      ],
+      "text": "5.\nHigh-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.\nThe technical solutions aiming to ensure the cybersecurity of high-risk AI systems shall be appropriate to the relevant circumstances and the risks.\nThe technical solutions to address AI specific vulnerabilities shall include, where appropriate, measures to prevent, detect, respond to, resolve and control for attacks trying to manipulate the training data set (data poisoning), or pre-trained components used in training (model poisoning), inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion), confidentiality attacks or model flaws.",
+      "sha256": "d1d1f39f58e05c513ae85215d8921663aee6b76a412b82d4007e497ef9e9eb01",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 19(1)",
+      "reference": "Art. 19(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 3 — Obligations of providers and deployers of high-risk AI systems and other parties",
+        "Article 19 — Automatically generated logs"
+      ],
+      "text": "1.\nProviders of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. Without prejudice to applicable Union or national law, the logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law, in particular in Union law on the protection of personal data.",
+      "sha256": "591964142a3afee422cc95210473ac562e23865bb12b3f9ddb0bdb7058f6f374",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 19(2)",
+      "reference": "Art. 19(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER III — HIGH-RISK AI SYSTEMS",
+        "SECTION 3 — Obligations of providers and deployers of high-risk AI systems and other parties",
+        "Article 19 — Automatically generated logs"
+      ],
+      "text": "2.\nProviders that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law shall maintain the logs automatically generated by their high-risk AI systems as part of the documentation kept under the relevant financial services law.",
+      "sha256": "db16ca771cfa2422caf65a539da144c3823dbe6a2c00e7add8dd23bfdc3cad44",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(1)",
+      "reference": "Art. 53(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "1.\nProviders of general-purpose AI models shall:\n(a)\ndraw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;\n(b)\ndraw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i)\nenable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii)\ncontain, at a minimum, the elements set out in Annex XII;\n(c)\nput in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790;\n(d)\ndraw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office.",
+      "sha256": "1752fa411c4bd37a5b9403339c95d222081ec8e54bc62050d00a82e3f91fe588",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(1)(a)",
+      "reference": "Art. 53(1)(a)",
+      "parent": "Art. 53(1)",
+      "level": "point",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "(a)\ndraw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities;",
+      "sha256": "ebc71fdd960ed655f6e3385eea877855b85c2f65bd31486f0e579a25c440c24a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(1)(b)",
+      "reference": "Art. 53(1)(b)",
+      "parent": "Art. 53(1)",
+      "level": "point",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "(b)\ndraw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i)\nenable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii)\ncontain, at a minimum, the elements set out in Annex XII;",
+      "sha256": "a5a630a6d6e52e32167e037b2f67abf0da7a7fbc5670d5618b34197db74fe87d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(1)(c)",
+      "reference": "Art. 53(1)(c)",
+      "parent": "Art. 53(1)",
+      "level": "point",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "(c)\nput in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790;",
+      "sha256": "f779e03b0ad6eeaa669a64828a2996c81e4e6f3a26843cf1434db11cad6d9305",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(1)(d)",
+      "reference": "Art. 53(1)(d)",
+      "parent": "Art. 53(1)",
+      "level": "point",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "(d)\ndraw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office.",
+      "sha256": "cba0719b7872729f5693a4751ffc054e7772ba8f658e99f879e50737a7ba4357",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(2)",
+      "reference": "Art. 53(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "2.\nThe obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available. This exception shall not apply to general-purpose AI models with systemic risks.",
+      "sha256": "abf26da82cbc5556e769b3a09436f1dafc17a6848c3344f195cfa70c3d5e3e30",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(3)",
+      "reference": "Art. 53(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "3.\nProviders of general-purpose AI models shall cooperate as necessary with the Commission and the national competent authorities in the exercise of their competences and powers pursuant to this Regulation.",
+      "sha256": "d06ef4bf06142339415d27fa02b1fb15e753852f9216926dc67d8cf92e3e9f1b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(4)",
+      "reference": "Art. 53(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "4.\nProviders of general-purpose AI models may rely on codes of practice within the meaning of Article 56 to demonstrate compliance with the obligations set out in paragraph 1 of this Article, until a harmonised standard is published. Compliance with European harmonised standards grants providers the presumption of conformity to the extent that those standards cover those obligations. Providers of general-purpose AI models who do not adhere to an approved code of practice or do not comply with a European harmonised standard shall demonstrate alternative adequate means of compliance for assessment by the Commission.",
+      "sha256": "94113c8df9f91244c64fb32d860f613be780a8050a6e9515b14cb0db0ab76726",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(5)",
+      "reference": "Art. 53(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "5.\nFor the purpose of facilitating compliance with Annex XI, in particular points 2 (d) and (e) thereof, the Commission is empowered to adopt delegated acts in accordance with Article 97 to detail measurement and calculation methodologies with a view to allowing for comparable and verifiable documentation.",
+      "sha256": "97c6fce412aaeca0df12aa1b1b10a08a6dca1079d1730c5bea6cf5cd79cbcb11",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(6)",
+      "reference": "Art. 53(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "6.\nThe Commission is empowered to adopt delegated acts in accordance with Article 97(2) to amend Annexes XI and XII in light of evolving technological developments.",
+      "sha256": "70b61f6dc0648166755647acc8386bcd1d73671a16f66aede0dd4ff0ced19d37",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 53(7)",
+      "reference": "Art. 53(7)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 3,
+      "heading": [
+        "CHAPTER V — GENERAL-PURPOSE AI MODELS",
+        "SECTION 2 — Obligations for providers of general-purpose AI models",
+        "Article 53 — Obligations for providers of general-purpose AI models"
+      ],
+      "text": "7.\nAny information or documentation obtained pursuant to this Article, including trade secrets, shall be treated in accordance with the confidentiality obligations set out in Article 78.",
+      "sha256": "87faef087806f53158d4323891b354c63c79a5b8fde4c2cdf8e7f8258e32dc51",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 72(1)",
+      "reference": "Art. 72(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 1 — Post-market monitoring",
+        "Article 72 — Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+      ],
+      "text": "1.\nProviders shall establish and document a post-market monitoring system in a manner that is proportionate to the nature of the AI technologies and the risks of the high-risk AI system.",
+      "sha256": "3417f596ddd9aef0c0dff74ab140806c38d9b6bc661cac39b5afff892ecd398a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 72(2)",
+      "reference": "Art. 72(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 1 — Post-market monitoring",
+        "Article 72 — Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+      ],
+      "text": "2.\nThe post-market monitoring system shall actively and systematically collect, document and analyse relevant data which may be provided by deployers or which may be collected through other sources on the performance of high-risk AI systems throughout their lifetime, and which allow the provider to evaluate the continuous compliance of AI systems with the requirements set out in Chapter III, Section 2. Where relevant, post-market monitoring shall include an analysis of the interaction with other AI systems. This obligation shall not cover sensitive operational data of deployers which are law-enforcement authorities.",
+      "sha256": "476c7f3e8932234bded4057fb98e66780cda44c4fad6110c096e04cde65d21f8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 72(3)",
+      "reference": "Art. 72(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 1 — Post-market monitoring",
+        "Article 72 — Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+      ],
+      "text": "3.\nThe post-market monitoring system shall be based on a post-market monitoring plan. The post-market monitoring plan shall be part of the technical documentation referred to in Annex IV. The Commission, taking utmost account of the opinion of the Board, shall adopt guidance, including a template, on the post-market monitoring plan by 2 September 2027.",
+      "sha256": "8914d77189cbe6dba39382ef8371ab399cf5e82ea1f5f4a6048387a3d463a1ba",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 72(4)",
+      "reference": "Art. 72(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 1 — Post-market monitoring",
+        "Article 72 — Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+      ],
+      "text": "4.\nFor high-risk AI systems covered by the Union harmonisation legislation listed in Section A of Annex I, where a post-market monitoring system and plan are already established under that legislation, in order to ensure consistency, avoid duplications and minimise additional burdens, providers shall have a choice of integrating, as appropriate, the necessary elements described in paragraphs 1, 2 and 3 using the template referred in paragraph 3 into systems and plans already existing under that legislation, provided that it achieves an equivalent level of protection.\nThe first subparagraph of this paragraph shall also apply to high-risk AI systems referred to in point 5 of Annex III placed on the market or put into service by financial institutions that are subject to requirements under Union financial services law regarding their internal governance, arrangements or processes.",
+      "sha256": "ec90830e399792727691207e626ed0022885e9a81d86bd8e3cb4cb06408372c5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(1)",
+      "reference": "Art. 73(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "1.\nProviders of high-risk AI systems placed on the Union market shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred.",
+      "sha256": "f0cfc1802641e7f03e8af9422b6f25ca0472020d6257827a5f643a3e1467623c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(2)",
+      "reference": "Art. 73(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "2.\nThe report referred to in paragraph 1 shall be made immediately after the provider has established a causal link between the AI system and the serious incident or the reasonable likelihood of such a link, and, in any event, not later than 15 days after the provider or, where applicable, the deployer, becomes aware of the serious incident.\nThe period for the reporting referred to in the first subparagraph shall take account of the severity of the serious incident.",
+      "sha256": "35bd3d7ef8e7aac7f68dad6bf7d828f50545f93953efca030229c661515eaeea",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(3)",
+      "reference": "Art. 73(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "3.\nNotwithstanding paragraph 2 of this Article, in the event of a widespread infringement or a serious incident as defined in Article 3, point (49)(b), the report referred to in paragraph 1 of this Article shall be provided immediately, and not later than two days after the provider or, where applicable, the deployer becomes aware of that incident.",
+      "sha256": "c3a6c1b5b74e0a9a4744b39eed94f012b2bc8c27ab5f454c3fac775106055a72",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(4)",
+      "reference": "Art. 73(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "4.\nNotwithstanding paragraph 2, in the event of the death of a person, the report shall be provided immediately after the provider or the deployer has established, or as soon as it suspects, a causal relationship between the high-risk AI system and the serious incident, but not later than 10 days after the date on which the provider or, where applicable, the deployer becomes aware of the serious incident.",
+      "sha256": "654fc8249d87e13e9ee23bb5b4be62a35f7d90f7a2eb8811b02eea25f6e68b89",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(5)",
+      "reference": "Art. 73(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "5.\nWhere necessary to ensure timely reporting, the provider or, where applicable, the deployer, may submit an initial report that is incomplete, followed by a complete report.",
+      "sha256": "86ca888211439b55b813abebe038003558ea148a1cb11a205c90510c95591fc0",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(6)",
+      "reference": "Art. 73(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "6.\nFollowing the reporting of a serious incident pursuant to paragraph 1, the provider shall, without delay, perform the necessary investigations in relation to the serious incident and the AI system concerned. This shall include a risk assessment of the incident, and corrective action.\nThe provider shall cooperate with the competent authorities, and where relevant with the notified body concerned, during the investigations referred to in the first subparagraph, and shall not perform any investigation which involves altering the AI system concerned in a way which may affect any subsequent evaluation of the causes of the incident, prior to informing the competent authorities of such action.",
+      "sha256": "93e823796bda54c8e03316c0cffb53070afe7439cb4147548038aeff9bb95b84",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(7)",
+      "reference": "Art. 73(7)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "7.\nUpon receiving a notification related to a serious incident referred to in Article 3, point (49)(c), the relevant market surveillance authority shall inform the national public authorities or bodies referred to in Article 77(1). The Commission shall develop dedicated guidance to facilitate compliance with the obligations set out in paragraph 1 of this Article. That guidance shall be issued by 2 August 2025, and shall be assessed regularly.",
+      "sha256": "549c4d20a80d99b98bab04b950c57989fb817beb25df955e36004066ebb497a2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(8)",
+      "reference": "Art. 73(8)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "8.\nThe market surveillance authority shall take appropriate measures, as provided for in Article 19 of Regulation (EU) 2019/1020, within seven days from the date it received the notification referred to in paragraph 1 of this Article, and shall follow the notification procedures as provided in that Regulation.",
+      "sha256": "fd361870fac5b3d6a219e18faa57e98da0e7036c86ff3fd625e9b5a6353566ad",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(9)",
+      "reference": "Art. 73(9)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "9.\nFor high-risk AI systems referred to in Annex III that are placed on the market or put into service by providers that are subject to Union legislative instruments laying down reporting obligations equivalent to those set out in this Regulation, the notification of serious incidents shall be limited to those referred to in Article 3, point (49)(c).",
+      "sha256": "091da9d91559d30fdac98cdc83fc2b04208412cc8983845df5468d960dbf3d4c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(10)",
+      "reference": "Art. 73(10)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "10.\nFor high-risk AI systems which are safety components of devices, or are themselves devices, covered by Regulations (EU) 2017/745 and (EU) 2017/746, the notification of serious incidents shall be limited to those referred to in Article 3, point (49)(c) of this Regulation, and shall be made to the national competent authority chosen for that purpose by the Member States where the incident occurred.",
+      "sha256": "f2d88c20474a568473a95384efad3339bf0a48ac35bacc4ea27f14a6f14e2fac",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 73(11)",
+      "reference": "Art. 73(11)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER IX — POST-MARKET MONITORING, INFORMATION SHARING AND MARKET SURVEILLANCE",
+        "SECTION 2 — Sharing of information on serious incidents",
+        "Article 73 — Reporting of serious incidents"
+      ],
+      "text": "11.\nNational competent authorities shall immediately notify the Commission of any serious incident, whether or not they have taken action on it, in accordance with Article 20 of Regulation (EU) 2019/1020.",
+      "sha256": "3ae6d25ac3000ef34ae24783a73138b7f6f62119e78654134732819160af2185",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV",
+      "reference": "Annex IV",
+      "parent": null,
+      "level": "introductory-words",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "The technical documentation referred to in Article 11(1) shall contain at least the following information, as applicable to the relevant AI system:",
+      "sha256": "3ce83c730e41ff2c607b736f175919502a054f5409fb37bcfd71f4b0864a039f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1",
+      "reference": "Annex IV point 1",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "1.\nA general description of the AI system including:\n(a)\nits intended purpose, the name of the provider and the version of the system reflecting its relation to previous versions;\n(b)\nhow the AI system interacts with, or can be used to interact with, hardware or software, including with other AI systems, that are not part of the AI system itself, where applicable;\n(c)\nthe versions of relevant software or firmware, and any requirements related to version updates;\n(d)\nthe description of all the forms in which the AI system is placed on the market or put into service, such as software packages embedded into hardware, downloads, or APIs;\n(e)\nthe description of the hardware on which the AI system is intended to run;\n(f)\nwhere the AI system is a component of products, photographs or illustrations showing external features, the marking and internal layout of those products;\n(g)\na basic description of the user-interface provided to the deployer;\n(h)\ninstructions for use for the deployer, and a basic description of the user-interface provided to the deployer, where applicable;",
+      "sha256": "78b27a846a736fb8e858d742f32a47b6a2725c8a8a05b63ff98c1e1abe4fcd9f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(a)",
+      "reference": "Annex IV point 1(a)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(a)\nits intended purpose, the name of the provider and the version of the system reflecting its relation to previous versions;",
+      "sha256": "67a3492680afdbb8d0432a11284f26b1e8c68fea0c0de34e2b570521b61b0292",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(b)",
+      "reference": "Annex IV point 1(b)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(b)\nhow the AI system interacts with, or can be used to interact with, hardware or software, including with other AI systems, that are not part of the AI system itself, where applicable;",
+      "sha256": "f9f7453975690dbd1411bf8c63d16e46ed6a02175e02722d2475968c9d7b4ae2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(c)",
+      "reference": "Annex IV point 1(c)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(c)\nthe versions of relevant software or firmware, and any requirements related to version updates;",
+      "sha256": "ce45f359ac1b71df1adb45ff479d500df180da8293dffe011e372198d1837f53",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(d)",
+      "reference": "Annex IV point 1(d)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(d)\nthe description of all the forms in which the AI system is placed on the market or put into service, such as software packages embedded into hardware, downloads, or APIs;",
+      "sha256": "10aaa1b26d1f04edf23a58e22cbc6e186d31051dc3136fbd9a85b9715f36168c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(e)",
+      "reference": "Annex IV point 1(e)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(e)\nthe description of the hardware on which the AI system is intended to run;",
+      "sha256": "c3b5ad017ad9db51b8cbe00e56c87f60ef07d7d2527cc001b11f0de8db71f641",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(f)",
+      "reference": "Annex IV point 1(f)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(f)\nwhere the AI system is a component of products, photographs or illustrations showing external features, the marking and internal layout of those products;",
+      "sha256": "b1c2b4b77c38baa633e06e0681a55cc7fac8b052586f6a15d7c99f6c2bb82164",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(g)",
+      "reference": "Annex IV point 1(g)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(g)\na basic description of the user-interface provided to the deployer;",
+      "sha256": "0528437fb7668761d383077655f90a0712b0c20df13a626b74bf59b1c88ce579",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 1(h)",
+      "reference": "Annex IV point 1(h)",
+      "parent": "Annex IV point 1",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(h)\ninstructions for use for the deployer, and a basic description of the user-interface provided to the deployer, where applicable;",
+      "sha256": "f9a0dd4a1154fe46c9e225ad44f632776c06cc059ee9a44d51477fff12a6f4fe",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2",
+      "reference": "Annex IV point 2",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "2.\nA detailed description of the elements of the AI system and of the process for its development, including:\n(a)\nthe methods and steps performed for the development of the AI system, including, where relevant, recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider;\n(b)\nthe design specifications of the system, namely the general logic of the AI system and of the algorithms; the key design choices including the rationale and assumptions made, including with regard to persons or groups of persons in respect of who, the system is intended to be used; the main classification choices; what the system is designed to optimise for, and the relevance of the different parameters; the description of the expected output and output quality of the system; the decisions about any possible trade-off made regarding the technical solutions adopted to comply with the requirements set out in Chapter III, Section 2;\n(c)\nthe description of the system architecture explaining how software components build on or feed into each other and integrate into the overall processing; the computational resources used to develop, train, test and validate the AI system;\n(d)\nwhere relevant, the data requirements in terms of datasheets describing the training methodologies and techniques and the training data sets used, including a general description of these data sets, information about their provenance, scope and main characteristics; how the data was obtained and selected; labelling procedures (e.g. for supervised learning), data cleaning methodologies (e.g. outliers detection);\n(e)\nassessment of the human oversight measures needed in accordance with Article 14, including an assessment of the technical measures needed to facilitate the interpretation of the outputs of AI systems by the deployers, in accordance with Article 13(3), point (d);\n(f)\nwhere applicable, a detailed description of pre-determined changes to the AI system and its performance, together with all the relevant information related to the technical solutions adopted to ensure continuous compliance of the AI system with the relevant requirements set out in Chapter III, Section 2;\n(g)\nthe validation and testing procedures used, including information about the validation and testing data used and their main characteristics; metrics used to measure accuracy, robustness and compliance with other relevant requirements set out in Chapter III, Section 2, as well as potentially discriminatory impacts; test logs and all test reports dated and signed by the responsible persons, including with regard to pre-determined changes as referred to under point (f);\n(h)\ncybersecurity measures put in place;",
+      "sha256": "fe8a1ec961a9d1a3c93a1a43b1515c255044ce4ffcc31c45cbd914936a721243",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(a)",
+      "reference": "Annex IV point 2(a)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(a)\nthe methods and steps performed for the development of the AI system, including, where relevant, recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider;",
+      "sha256": "480acc3a46926c602153c8b17053015413961a074de40345ea40d7b89917fd70",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(b)",
+      "reference": "Annex IV point 2(b)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(b)\nthe design specifications of the system, namely the general logic of the AI system and of the algorithms; the key design choices including the rationale and assumptions made, including with regard to persons or groups of persons in respect of who, the system is intended to be used; the main classification choices; what the system is designed to optimise for, and the relevance of the different parameters; the description of the expected output and output quality of the system; the decisions about any possible trade-off made regarding the technical solutions adopted to comply with the requirements set out in Chapter III, Section 2;",
+      "sha256": "dec744abed909fa5fa408a929ae73e46a1819dd9746460f8562ac1181ec4917d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(c)",
+      "reference": "Annex IV point 2(c)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(c)\nthe description of the system architecture explaining how software components build on or feed into each other and integrate into the overall processing; the computational resources used to develop, train, test and validate the AI system;",
+      "sha256": "a83421d010f849dab8393935e9eca12f814b6b1a869e92429d88ac83e69532f8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(d)",
+      "reference": "Annex IV point 2(d)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(d)\nwhere relevant, the data requirements in terms of datasheets describing the training methodologies and techniques and the training data sets used, including a general description of these data sets, information about their provenance, scope and main characteristics; how the data was obtained and selected; labelling procedures (e.g. for supervised learning), data cleaning methodologies (e.g. outliers detection);",
+      "sha256": "70e527732d2cc5238bb8cb7ded9b1170cbae2aa647e0f5534d2c5489ecdf541f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(e)",
+      "reference": "Annex IV point 2(e)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(e)\nassessment of the human oversight measures needed in accordance with Article 14, including an assessment of the technical measures needed to facilitate the interpretation of the outputs of AI systems by the deployers, in accordance with Article 13(3), point (d);",
+      "sha256": "24f38fca422ec80757d355c885ab97eb85ce41baa536d05deff398f40f9e48a8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(f)",
+      "reference": "Annex IV point 2(f)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(f)\nwhere applicable, a detailed description of pre-determined changes to the AI system and its performance, together with all the relevant information related to the technical solutions adopted to ensure continuous compliance of the AI system with the relevant requirements set out in Chapter III, Section 2;",
+      "sha256": "e37767333a0753be7ac4f622f9daa4098a88838124717c70e1b2b6ae5cbc5ebe",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(g)",
+      "reference": "Annex IV point 2(g)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(g)\nthe validation and testing procedures used, including information about the validation and testing data used and their main characteristics; metrics used to measure accuracy, robustness and compliance with other relevant requirements set out in Chapter III, Section 2, as well as potentially discriminatory impacts; test logs and all test reports dated and signed by the responsible persons, including with regard to pre-determined changes as referred to under point (f);",
+      "sha256": "66e9ee9cedd86881fd8f4e9d3b8265e853ad7efbce6a5b32d423a2d4d5e4a98f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 2(h)",
+      "reference": "Annex IV point 2(h)",
+      "parent": "Annex IV point 2",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "(h)\ncybersecurity measures put in place;",
+      "sha256": "86e1f740ee1965c4a28b98d40ca5faf2bc0ab7e026856fc1c3e48d11a03df2af",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 3",
+      "reference": "Annex IV point 3",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "3.\nDetailed information about the monitoring, functioning and control of the AI system, in particular with regard to: its capabilities and limitations in performance, including the degrees of accuracy for specific persons or groups of persons on which the system is intended to be used and the overall expected level of accuracy in relation to its intended purpose; the foreseeable unintended outcomes and sources of risks to health and safety, fundamental rights and discrimination in view of the intended purpose of the AI system; the human oversight measures needed in accordance with Article 14, including the technical measures put in place to facilitate the interpretation of the outputs of AI systems by the deployers; specifications on input data, as appropriate;",
+      "sha256": "fae7d82d59ce0046843b971f464ee3f443883e1d61ca926529c77f9c759c2498",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 4",
+      "reference": "Annex IV point 4",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "4.\nA description of the appropriateness of the performance metrics for the specific AI system;",
+      "sha256": "c7f63c5ab5b593b7a2d394a6b8d230f4c678ac693e5bbe62dc6bf2f750fc79f6",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 5",
+      "reference": "Annex IV point 5",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "5.\nA detailed description of the risk management system in accordance with Article 9;",
+      "sha256": "5d2fa246ee6b437173c4c676d6c2a2b03b071f6b9055119937bcc654c86a4900",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 6",
+      "reference": "Annex IV point 6",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "6.\nA description of relevant changes made by the provider to the system through its lifecycle;",
+      "sha256": "a8c00bf97d420188ea013c159a8bd327d61ca43b800014e0f3367c7e2a7b1f2a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 7",
+      "reference": "Annex IV point 7",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "7.\nA list of the harmonised standards applied in full or in part the references of which have been published in the Official Journal of the European Union; where no such harmonised standards have been applied, a detailed description of the solutions adopted to meet the requirements set out in Chapter III, Section 2, including a list of other relevant standards and technical specifications applied;",
+      "sha256": "d029581c7c043b4b3644fced9c293bc78ee4ef69e59a4e1fef0102a5d1d46a11",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 8",
+      "reference": "Annex IV point 8",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "8.\nA copy of the EU declaration of conformity referred to in Article 47;",
+      "sha256": "fa80990778d7b0b2265987b576337702c28725a749e2beae4d2e8f5d5bd15a42",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Annex IV point 9",
+      "reference": "Annex IV point 9",
+      "parent": null,
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX IV — Technical documentation referred to in Article 11(1)"
+      ],
+      "text": "9.\nA detailed description of the system in place to evaluate the AI system performance in the post-market phase in accordance with Article 72, including the post-market monitoring plan referred to in Article 72(3).",
+      "sha256": "adce94e49b984d4c2f71d0f3c36c2ca25f666859594af498f8804d0445968636",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": []
+    }
+  ]
+}

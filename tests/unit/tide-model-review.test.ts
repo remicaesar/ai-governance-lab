@@ -163,10 +163,10 @@ describe("what is sent to Claude", () => {
     const offered = schema.properties.changes.items.properties.obligations.items.properties.provision.enum;
     expect(offered).toEqual(PROVISION_CATALOGUE.map((p) => p.provision));
     expect(offered).toEqual(expect.arrayContaining(["Art. 16", "Art. 26(2)", "Art. 50(1)", "Annex III point 5(b)"]));
-    expect(offered).not.toContain("Art. 14");
+    expect(offered).not.toContain("Art. 17");
     expect(catalogueStatus("Art. 16")).toBe("VERIFIED");
     expect(catalogueStatus("Art. 113")).toBe("REQUIRES_UPDATE");
-    expect(catalogueStatus("Art. 14")).toBeNull();
+    expect(catalogueStatus("Art. 17")).toBeNull();
   });
 });
 
@@ -183,7 +183,7 @@ describe("Claude's reply", () => {
     ["not JSON", "here is my review"],
     ["an extra key", JSON.stringify({ summary: "s", changes: [replyItem("C1", { compliant: true })] })],
     ["a status it may not set", JSON.stringify({ summary: "s", changes: [replyItem("C1", { obligations: [{ provision: "Art. 16", why: "w", status: "VERIFIED" }] })] })],
-    ["a provision the lab does not record", JSON.stringify({ summary: "s", changes: [replyItem("C1", { obligations: [{ provision: "Art. 14", why: "oversight" }] })] })],
+    ["a provision the lab does not record", JSON.stringify({ summary: "s", changes: [replyItem("C1", { obligations: [{ provision: "Art. 17", why: "quality management" }] })] })],
     ["a change that was not sent", JSON.stringify({ summary: "s", changes: [replyItem("C9")] })],
     ["the same change twice", JSON.stringify({ summary: "s", changes: [replyItem("C1"), replyItem("C1")] })],
     ["an overlong field", JSON.stringify({ summary: "s", changes: [replyItem("C1", { explanation: "x".repeat(5000) })] })],
@@ -371,7 +371,7 @@ describe("the intake contract (aigl-tide-intake/1, backward compatible)", () => 
 
   it.each([
     ["a review naming a change the run does not list", review({ items: [{ change: 3, explanation: "e", obligations: [], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] })],
-    ["a provision the lab does not record", review({ items: [{ change: 0, explanation: "e", obligations: [{ provision: "Art. 14", why: "w" }], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] })],
+    ["a provision the lab does not record", review({ items: [{ change: 0, explanation: "e", obligations: [{ provision: "Art. 17", why: "w" }], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] })],
     ["an unavailable review carrying items", review({ status: "unavailable", reason: "x" })],
     ["an unavailable review without a reason", review({ status: "unavailable", summary: "", items: [] })],
     ["a review not labelled model-generated", { ...review(), generatedBy: "human" } as unknown as ModelReviewInput],

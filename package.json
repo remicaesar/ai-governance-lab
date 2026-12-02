@@ -29,6 +29,7 @@
     "sources:schedule": "tsx scripts/schedule-sources.ts",
     "sources:discover": "tsx scripts/discover.ts",
     "content:ai-act-structure": "tsx scripts/extract-ai-act-structure.ts",
+    "corpus:build": "tsx scripts/build-corpus.ts",
     "hosted:hash-password": "tsx scripts/hosted-hash-password.ts",
     "demo:seed": "tsx scripts/demo-seed.ts"
   },

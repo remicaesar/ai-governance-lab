@@ -1,0 +1,26 @@
+{
+  "format": "aigl-corpus-manifest/1",
+  "note": "Which provisions `npm run corpus:build` cuts into chunks (docs/CORPUS.md). Edit this file, then rebuild; never edit the generated <source id>.json files. Priorities follow the owner's decision D2(a) in the detection research plan: Arts. 12, 14, 15, 9, 10, 11 and Annex IV first, then Arts. 13, 19, 72 and 73, then Art. 53.",
+  "corpora": [
+    {
+      "sourceId": "eu-ai-act-2024-1689",
+      "instrument": "AI Act",
+      "textFrom": "eu-ai-act-consolidated",
+      "citeAs": ["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744"],
+      "provisions": [
+        { "provision": "Art. 12", "priority": 1 },
+        { "provision": "Art. 14", "priority": 1 },
+        { "provision": "Art. 15", "priority": 1 },
+        { "provision": "Art. 9", "priority": 1 },
+        { "provision": "Art. 10", "priority": 1 },
+        { "provision": "Art. 11", "priority": 1 },
+        { "provision": "Annex IV", "priority": 1 },
+        { "provision": "Art. 13", "priority": 2 },
+        { "provision": "Art. 19", "priority": 2 },
+        { "provision": "Art. 72", "priority": 2 },
+        { "provision": "Art. 73", "priority": 2 },
+        { "provision": "Art. 53", "priority": 3 }
+      ]
+    }
+  ]
+}

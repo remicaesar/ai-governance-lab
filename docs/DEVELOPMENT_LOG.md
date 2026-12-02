@@ -1,5 +1,77 @@
 # Development log
 
+## 2026-12-03 — Corpus v1: provision-level AI Act corpus (M6)
+
+Branch `fm/aigl-m6-corpus-v1`. Milestone M6 of the detection research plan. The owner approved all of its decisions as option (a); D2(a) sets the Tier 1 provisions and their order.
+
+**What it adds:**
+- `npm run corpus:build`;
+- `data/corpus/eu-ai-act-2024-1689.json`: 123 chunks, the verbatim text of AI Act Arts. 12, 14, 15, 9, 10, 11 and Annex IV, then 13, 19, 72 and 73, then 53, as amended by Regulation (EU) 2026/1744;
+- Library records for those provisions, as agent proposals awaiting the owner's sign-off;
+- a TIDE review catalogue that can cite them.
+
+No migration, no new dependency. See `docs/CORPUS.md`.
+
+### Decisions
+
+- **Text from the consolidated text, statuses from the OJ record.**
+  - The chunks are cut from the cached consolidated text `02024R1689-20260727` (record `eu-ai-act-consolidated`). That consolidation includes 2026/1744.
+  - They belong to `eu-ai-act-2024-1689`, the record TIDE's catalogue uses, and cite the OJ texts (`eu-ai-act-2024-1689`, `eu-ai-omnibus-2026-1744`).
+  - The consolidation's `▼B` / `▼M1` markers are removed from the text and kept per chunk as `markers` and `amendedBy` (from the text's "Amended by" table); `▼M1 —————` is recorded as the deletion of Art. 10(5).
+- **What was checked.**
+  - All three texts were fetched again from the Publications Office on 2026-12-03 into a scratch data directory: unchanged since the 2026-11-29 reading. A Cellar discovery run (eu-cellar) found no amending act or consolidated version not already in the library.
+  - Each unit was compared with the OJ text, whitespace collapsed: the 119 units 2026/1744 does not touch are identical. Art. 10(1), 10(6), 11(1) (second subparagraph) and 72(3) match 2026/1744 Art. 1(9)(a), (9)(c), (10) and (30) word for word, and Art. 1(9)(b) deletes 10(5).
+  - Every phrase quoted in the new Library notes (60) was checked verbatim against the fetched texts.
+  - No Tier 1 provision's amended wording was left unconfirmed.
+- **Units.**
+  - Paragraphs and, one level down, lettered points; annex points and their lettered points; introductory words.
+  - Paragraphs and their points overlap on purpose.
+  - A letter is a point only when it continues the sequence, so a nested "(i)" stays inside its point. A subparagraph after a last point belongs to the paragraph only. An article ends at the next article, section, chapter or annex heading.
+  - The segmenter is new (`lib/corpus/build.ts`). The Library's `extractProvision` was left unchanged: its excerpts feed stored provision hashes. Its excerpt for a lettered point stops at the first nested Roman numeral ("Art. 13(3)(b)" ends before "(i)"); this was noted, not changed.
+- **No status in the corpus.**
+  - A chunk's status is derived when it is used, by `deriveProvisionBasis`: from the seed (`corpusWithStatus`, pure) or from a study database (`corpusChunksWithStatus`).
+  - The seed derivation the TIDE catalogue used is now shared in `lib/sources/seed-basis.ts`. The catalogue's behaviour is unchanged.
+- **Library records, never VERIFIED.** The verifier is `Claude (agent, aigl-m6-corpus-v1), counsel to re-check`, the date 2026-12-03, and each note starts "Agent proposal, owner to sign off".
+  - On `eu-ai-act-2024-1689` (rev 4): the unchanged paragraphs are UNVERIFIED. The paragraphs 2026/1744 replaced (Art. 10(1), 10(6), 11(1), 72(3)) and the deleted Art. 10(5) are REQUIRES UPDATE, as for Art. 25(2) and 43(3).
+  - On `eu-ai-act-consolidated` (rev 3): article-level UNVERIFIED checks.
+  - On `eu-ai-omnibus-2026-1744` (rev 5): Art. 1(9), (10) and (30), plus Art. 1(18) (new Art. 42(3), CRA deemed compliance with Art. 15) and Art. 1(31)(c) (new Art. 75(1a), serious incidents to the AI Office), UNVERIFIED.
+  - Reference updates reach existing databases in the usual way: applying the seed to a database built from the previous seed added the checks.
+- **Determinism and freshness.**
+  - The build takes no clock. It cuts from the newest reading shipped in `data/seed/source-checks.json` and refuses text whose hash differs.
+  - It writes a gzip snapshot of that text (`tests/fixtures/corpus/eu-ai-act-consolidated.txt.gz`, 89 KB), so CI can rebuild the corpus byte for byte without the source cache.
+  - When a refresh ships a new reading, the integrity test fails until the corpus is rebuilt.
+- **TIDE.**
+  - The catalogue grows from 65 to 145 references, none of the new ones VERIFIED (in all: 45 Verified, 88 Unverified, 12 Requires update).
+  - The reviewer prompt and the request shape are unchanged (labels only; text in the request is M8).
+  - The unrecorded example in `tests/unit/tide-model-review.test.ts` and `docs/TIDE.md` moved from Art. 14 to Art. 17.
+  - The checker bundles the seed, so **its SHA-256 changes**. The hosted build's hash depends on where it is built (a rebuild of the base commit here did not give the pinned hash either), so read the new pin from the TIDE dashboard after deploying. Then copy the workflow again into this repository (`.github/workflows/tide.yml`) and every tracked repository.
+
+### Tests
+
+The new tests were written before the code they test.
+
+- **Before the Library change**, with `lib/corpus` in place, the run failed for the right reasons: 4 failed, 62 passed.
+  - "Art. 12: expected null not to be null" (the catalogue could not cite it);
+  - "expected 0 to be greater than 10" (no agent proposals);
+  - "Art. 10(1): expected 'UNVERIFIED' to be 'REQUIRES_UPDATE'", from both the seed and the database.
+- **Hand mutations**, made and reverted:
+  - treating any letter as a sibling point failed 2 segmentation tests;
+  - disabling the hash check failed the refusal test.
+- **Coverage.** `tests/unit/corpus.test.ts` (19 tests) covers:
+  - segmentation on a fixture in the consolidated format;
+  - determinism;
+  - the committed corpus's integrity;
+  - Tier 1 coverage in D2(a) order;
+  - the amended wording;
+  - the shipped reading;
+  - licence and attribution;
+  - the snapshot rebuild;
+  - statuses from the seed and from a database;
+  - the agent proposals;
+  - the catalogue.
+- **Results.** `npm run typecheck`, `npm run lint` and `npm test` pass, and `npm run corpus:build -- --check` reports the committed file unchanged.
+- **Not tested.** No review was run against the live Anthropic API. Whether a 145-value provision enum compiles as quickly as the 65-value one was not measured: the documented limits name no enum size.
+
 ## 2026-12-03 — detection benchmark (research plan M0)
 
 Branch `fm/aigl-m0-benchmark`. No migration, no new dependency (`yaml` and `zod` were already declared). Milestone M0 of the detection research plan: measure first. `tests/benchmarks/` holds 16 fictional repositories and 40 fictional pull requests, each with a `gold.yaml` stating what an ideal scanner and significance table report. `npm run eval:detect` scores today's scanner against the gold and prints per-category, per-detector and per-archetype precision and recall, must-find and must-not-find results, and significance agreement, with deltas against a stored baseline. A non-blocking CI job writes the report to the job summary. No detector or significance rule changed. See `docs/BENCHMARK.md`.
