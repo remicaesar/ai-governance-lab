@@ -330,11 +330,13 @@ export function mdText(s: string): string {
 
 const CONF_LABEL = { low: "low", medium: "medium", high: "high" } as const;
 
-/** The review's section of the pull request comment, after repo:check's Markdown. */
+/** The review's section of the pull request comment, after repo:check's Markdown, at most maxChars long: whole trailing change reviews are dropped first, then the whole section for a one-line note, then that note too. */
 export function reviewMarkdown(review: ModelReviewInput, changes: ChangeInput[], maxChars = Infinity): string {
+  const omittedAll = "\n_Claude review omitted to fit the comment; the full review is in TIDE._\n";
+  const within = (s: string) => (s.length <= maxChars ? s : omittedAll.length <= maxChars ? omittedAll : "");
   if (review.status !== "ok") {
     const reason = mdText(review.reason ?? "");
-    return review.status === "skipped" ? `\n### Claude review\n\nNot run: ${reason}\n` : `\n### Claude review\n\nClaude review unavailable: ${reason}\n`;
+    return within(review.status === "skipped" ? `\n### Claude review\n\nNot run: ${reason}\n` : `\n### Claude review\n\nClaude review unavailable: ${reason}\n`);
   }
   const out = [
     "",
@@ -383,5 +385,5 @@ export function reviewMarkdown(review: ModelReviewInput, changes: ChangeInput[],
     shown++;
   }
   if (shown < blocks.length) text += omitted(blocks.length - shown);
-  return text;
+  return within(text);
 }

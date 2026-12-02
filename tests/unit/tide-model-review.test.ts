@@ -303,6 +303,32 @@ describe("the review in the pull request comment", () => {
     expect(md).toContain("### Claude review (model-generated)");
   });
 
+  it("holds the whole section, header and escaped summary included, to the budget: a one-line note when only that fits, nothing below it", () => {
+    const summary = "<T>&".repeat(500);
+    const review: ModelReviewInput = {
+      generatedBy: "model",
+      model: "claude-sonnet-5-5",
+      requestedModel: "claude-sonnet-5-5",
+      generatedAt: "2026-12-02T12:00:00.000Z",
+      status: "ok",
+      summary,
+      items: [{ change: 0, explanation: "e", obligations: [], controls: [], remediation: "", acceptRationale: "", confidence: "low" }],
+    };
+    const full = reviewMarkdown(review, [change()]);
+    expect(full.length).toBeGreaterThan(summary.length * 3);
+    const note = "_Claude review omitted to fit the comment; the full review is in TIDE._";
+    for (const budget of [summary.length, 200]) {
+      const md = reviewMarkdown(review, [change()], budget);
+      expect(md.length).toBeLessThanOrEqual(budget);
+      expect(md.trim()).toBe(note);
+      expect(md).not.toContain("<details>");
+    }
+    for (const budget of [0, -500, 50]) expect(reviewMarkdown(review, [change()], budget)).toBe("");
+    const unavailable: ModelReviewInput = { generatedBy: "model", model: "claude-sonnet-5-5", requestedModel: "claude-sonnet-5-5", generatedAt: "2026-12-02T12:00:00.000Z", status: "unavailable", reason: "x".repeat(400) };
+    expect(reviewMarkdown(unavailable, [], 200).trim()).toBe(note);
+    expect(reviewMarkdown(unavailable, [], -1)).toBe("");
+  });
+
   it("says why when the review is unavailable", () => {
     const md = reviewMarkdown({ generatedBy: "model", model: "claude-sonnet-5-5", requestedModel: "claude-sonnet-5-5", generatedAt: "2026-12-02T12:00:00.000Z", status: "unavailable", reason: "Request timed out." }, []);
     expect(md).toContain("Claude review unavailable: Request timed out.");
