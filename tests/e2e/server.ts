@@ -47,8 +47,13 @@ export async function startServer(): Promise<ChildProcess> {
  */
 export async function startHostedServer(env: Record<string, string>): Promise<ChildProcess> {
   if (!fs.existsSync(path.join(process.cwd(), ".next", "BUILD_ID"))) throw new Error("Run `npm run build` before the e2e tests.");
+  const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env, PORT: String(PORT), NODE_ENV: "production" };
+  // Like Railway, the hosted demo finds its data through AIGL_DATA_DIR alone;
+  // inherited overrides (CI sets both) would point it somewhere else.
+  delete childEnv.AIGL_DB_PATH;
+  delete childEnv.AIGL_MATTERS_DIR;
   const child = spawn("sh", [path.join(process.cwd(), "scripts", "start-hosted.sh")], {
-    env: { ...process.env, ...env, PORT: String(PORT), NODE_ENV: "production" },
+    env: childEnv,
     // The script ends with `exec next start`, so this child becomes the server and stopServer's signal reaches it.
     stdio: "ignore",
   });
