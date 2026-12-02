@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { decideTideChangeAction } from "@/app/actions/tide";
 
 /**
@@ -9,6 +9,9 @@ import { decideTideChangeAction } from "@/app/actions/tide";
  * and may carry an expiry date; a fix request may carry a note. Either may link
  * a control or an evidence item from the study workspace or a client matter,
  * by reference. The server checks all of it and audits the decision.
+ *
+ * The expiry date applies to an accepted risk only: it is disabled, and so not
+ * submitted, while "Request a fix" is chosen.
  *
  * Submitted through onSubmit rather than the form's action, so a refused
  * decision (no reason, a past date) keeps what the owner entered instead of
@@ -20,6 +23,7 @@ export type CurrentDecision = { decision: string; reason: string; expiresAt: str
 export function DecisionForm({ changeId, subject, current, links }: { changeId: number; subject: string; current: CurrentDecision; links: LinkOption[] }) {
   const id = (x: string) => `tide-d-${changeId}-${x}`;
   const [state, formAction, pending] = useActionState(decideTideChangeAction, null);
+  const [decision, setDecision] = useState(current?.decision ?? "");
   return (
     <form
       className="mt-2 space-y-3 rounded border border-rule p-3"
@@ -34,10 +38,10 @@ export function DecisionForm({ changeId, subject, current, links }: { changeId: 
         <legend className="label">Decision on {subject}</legend>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-1.5">
-            <input type="radio" name="decision" value="accept_risk" required defaultChecked={current?.decision === "accept_risk"} /> Accept the risk
+            <input type="radio" name="decision" value="accept_risk" required defaultChecked={current?.decision === "accept_risk"} onChange={(e) => setDecision(e.currentTarget.value)} /> Accept the risk
           </label>
           <label className="flex items-center gap-1.5">
-            <input type="radio" name="decision" value="request_fix" required defaultChecked={current?.decision === "request_fix"} /> Request a fix
+            <input type="radio" name="decision" value="request_fix" required defaultChecked={current?.decision === "request_fix"} onChange={(e) => setDecision(e.currentTarget.value)} /> Request a fix
           </label>
         </div>
       </fieldset>
@@ -52,7 +56,7 @@ export function DecisionForm({ changeId, subject, current, links }: { changeId: 
           <label className="label" htmlFor={id("expiresAt")}>
             Accepted until (optional)
           </label>
-          <input id={id("expiresAt")} type="date" name="expiresAt" className="input" defaultValue={current?.expiresAt ?? ""} />
+          <input id={id("expiresAt")} type="date" name="expiresAt" className="input" defaultValue={current?.expiresAt ?? ""} disabled={decision === "request_fix"} />
         </div>
         <div className="md:col-span-2">
           <label className="label" htmlFor={id("link")}>

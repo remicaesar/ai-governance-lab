@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getTideDb } from "@/lib/db";
 import * as tide from "@/lib/services/tide";
 import * as tt from "@/lib/services/tide-tracking";
-import { workspaceLinkResolver } from "@/lib/tide/link-resolver";
+import { linkedLabel, workspaceLinkResolver } from "@/lib/tide/link-resolver";
 import { errorMessage, str, type ActionResult } from "./util";
 
 /**
@@ -80,15 +80,12 @@ export async function decideTideChangeAction(_prev: ActionResult | null, fd: For
     if (!Number.isInteger(changeId) || changeId <= 0) throw new Error("The form is missing the change; reload the page and try again.");
     const decision = str(fd, "decision");
     if (!(tt.DECISIONS as readonly string[]).includes(decision)) throw new Error("Choose: accept the risk, or request a fix.");
-    const d = tt.decideChange(
-      getTideDb(),
-      changeId,
-      { decision: decision as tt.Decision, reason: str(fd, "reason"), expiresAt: str(fd, "expiresAt").trim() || null, link: linkRef(str(fd, "link")) },
-      { resolveLink: workspaceLinkResolver },
-    );
+    const link = linkRef(str(fd, "link"));
+    const d = tt.decideChange(getTideDb(), changeId, { decision: decision as tt.Decision, reason: str(fd, "reason"), expiresAt: str(fd, "expiresAt").trim() || null, link }, { resolveLink: workspaceLinkResolver });
     revalidatePath(PAGE, "layout");
     const until = d.expiresAt ? ` until ${d.expiresAt}` : "";
-    return { ok: true, message: `${tt.DECISION_LABELS[d.decision as tt.Decision]}${until}${d.linkLabel ? `, linked to ${d.linkLabel}` : ""}. Recorded in TIDE's audit trail.` };
+    const label = link ? linkedLabel(link) : null;
+    return { ok: true, message: `${tt.DECISION_LABELS[d.decision as tt.Decision]}${until}${label ? `, linked to ${label}` : ""}. Recorded in TIDE's audit trail.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

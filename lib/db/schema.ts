@@ -1148,11 +1148,10 @@ export const tideDecisions = sqliteTable(
     reason: text("reason").notNull().default(""),
     /** accept_risk only: the last day the acceptance counts (YYYY-MM-DD), or null. */
     expiresAt: text("expires_at"),
-    /** The linked record's workspace key ("" when none), kind (control | evidence) and id, and its label when linked. */
+    /** The linked record's workspace key ("" when none), kind (control | evidence) and id: a reference only; its text stays in that workspace's file. */
     linkWorkspace: text("link_workspace").notNull().default(""),
     linkKind: text("link_kind").notNull().default(""),
     linkId: integer("link_id"),
-    linkLabel: text("link_label").notNull().default(""),
     /** Carried onto a change that differs from the one decided: the owner must review it again. */
     needsReview: integer("needs_review", { mode: "boolean" }).notNull().default(false),
     /** The earlier check's decision this one was carried from, or null for one the owner made on this change. */

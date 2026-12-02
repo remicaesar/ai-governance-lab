@@ -111,11 +111,7 @@ const run = (headSha: string, changes: tide.ChangeInput[], over: Partial<tide.Ch
 });
 
 /** A resolver that knows control 3 and evidence item 5 in the "acme-own" workspace. */
-const resolveLink: tt.LinkResolver = (ref) => {
-  if (ref.workspace === "acme-own" && ref.kind === "control" && ref.id === 3) return { label: "Control #3: Human approval of refunds over 500 EUR" };
-  if (ref.workspace === "acme-own" && ref.kind === "evidence" && ref.id === 5) return { label: "Evidence #5: Refund approval log, November" };
-  return null;
-};
+const resolveLink: tt.LinkResolver = (ref) => ref.workspace === "acme-own" && ((ref.kind === "control" && ref.id === 3) || (ref.kind === "evidence" && ref.id === 5));
 const opts = { resolveLink, today: TODAY };
 
 const first = () => tide.recordCheckRun(db, repoId, run(SHA_1, [provider(), gateRemoved(), lowModel()]));
@@ -135,7 +131,7 @@ describe("deciding on a change", () => {
     const { changes } = first();
     const c = bySubject(changes, "mistral");
     const d = tt.decideChange(db, c.id, { decision: "accept_risk", reason: "Fallback only, covered by the vendor DPA", expiresAt: "2027-03-31", link: { workspace: "acme-own", kind: "control", id: 3 } }, opts);
-    expect(d).toMatchObject({ changeId: c.id, decision: "accept_risk", reason: "Fallback only, covered by the vendor DPA", expiresAt: "2027-03-31", linkWorkspace: "acme-own", linkKind: "control", linkId: 3, linkLabel: "Control #3: Human approval of refunds over 500 EUR", needsReview: false, carriedFromId: null });
+    expect(d).toMatchObject({ changeId: c.id, decision: "accept_risk", reason: "Fallback only, covered by the vendor DPA", expiresAt: "2027-03-31", linkWorkspace: "acme-own", linkKind: "control", linkId: 3, needsReview: false, carriedFromId: null });
     expect(d.fingerprint).toBe(tt.changeFingerprint(c));
     const audit = decisionAudit();
     expect(audit).toHaveLength(1);
@@ -230,7 +226,7 @@ describe("decisions carry forward to the next check of the same pull request", (
     // Next push: the provider moved two lines down (unchanged otherwise), the gate's evidence changed, the low change is gone, a new high appeared.
     const second = tide.recordCheckRun(db, repoId, run(SHA_2, [provider({ lineStart: 3, lineEnd: 3 }), gateRemoved({ evidence: "export async function approveRefundV2(" }), provider({ subject: "cohere", evidence: 'import { CohereClient } from "cohere-ai";', filePath: "src/rerank.ts" })]));
     const moved = tt.decisionForChange(db, bySubject(second.changes, "mistral").id)!;
-    expect(moved).toMatchObject({ decision: "accept_risk", reason: "Fallback only", linkLabel: "Control #3: Human approval of refunds over 500 EUR", needsReview: false, carriedFromId: accepted.id, decidedAt: accepted.decidedAt });
+    expect(moved).toMatchObject({ decision: "accept_risk", reason: "Fallback only", linkWorkspace: "acme-own", linkKind: "control", linkId: 3, needsReview: false, carriedFromId: accepted.id, decidedAt: accepted.decidedAt });
     expect(tt.changeState(moved, TODAY)).toBe("accepted");
     const changed = tt.decisionForChange(db, bySubject(second.changes, "approval-gate:approveRefund").id)!;
     expect(changed).toMatchObject({ decision: "request_fix", reason: "Restore the gate", needsReview: true, carriedFromId: fix.id });

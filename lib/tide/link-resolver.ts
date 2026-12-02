@@ -26,11 +26,14 @@ export function findLinked(ref: LinkRef): { ws: Workspace; target: LinkTarget } 
   return ws && target ? { ws, target } : null;
 }
 
-/** Resolves a reference for decideChange: the label kept with the decision names the workspace and the record. */
-export const workspaceLinkResolver: LinkResolver = (ref) => {
+/** Checks a reference for decideChange; what it finds is never stored in TIDE's file. */
+export const workspaceLinkResolver: LinkResolver = (ref) => findLinked(ref) !== null;
+
+/** The workspace and record a reference names, read from that workspace's file, or null when this copy does not have it. */
+export function linkedLabel(ref: LinkRef): string | null {
   const found = findLinked(ref);
-  return found ? { label: `${found.ws.label} · ${found.target.label}` } : null;
-};
+  return found ? `${found.ws.label} · ${found.target.label}` : null;
+}
 
 export type LinkWorkspace = { key: string; label: string; targets: LinkTarget[] };
 

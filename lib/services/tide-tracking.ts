@@ -7,8 +7,8 @@
  * and evidence belong to an organisation and a system, which live in the study
  * workspace or a client matter, never in TIDE's file; so a link is a
  * reference (workspace key, kind and id), checked through a resolver when it
- * is made and shown read-only with the label it had then. Every decision is
- * audited in TIDE's file (entity tide_decision).
+ * is made and resolved again in that workspace's file when shown; no text of
+ * the linked record is stored in TIDE's file. Every decision is audited in TIDE's file (entity tide_decision).
  *
  * Decisions carry forward. When the next check of the same pull request
  * arrives (recordCheckRun calls carryForwardDecisions in its transaction), each
@@ -54,8 +54,8 @@ export type LinkKind = (typeof LINK_KINDS)[number];
 export const LINK_KIND_LABELS: Record<LinkKind, string> = { control: "control", evidence: "evidence item" };
 
 export type LinkRef = { workspace: string; kind: LinkKind; id: number };
-/** Resolves a reference to a live control or evidence item in its workspace; null when there is none. */
-export type LinkResolver = (ref: LinkRef) => { label: string } | null;
+/** Whether a reference names a live control or evidence item in its workspace. */
+export type LinkResolver = (ref: LinkRef) => boolean;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const decisionInputSchema = z
@@ -143,12 +143,7 @@ export function decideChange(db: DB, changeId: number, input: DecisionInput, opt
     if (!validDate(v.expiresAt)) throw new Error("The expiry date is not a valid date (YYYY-MM-DD).");
     if (v.expiresAt < today) throw new Error("The expiry date is in the past.");
   }
-  let linkLabel = "";
-  if (v.link) {
-    const found = opts.resolveLink(v.link);
-    if (!found) throw new Error(`No live ${LINK_KIND_LABELS[v.link.kind]} #${v.link.id} in workspace "${v.link.workspace}".`);
-    linkLabel = found.label.slice(0, 300);
-  }
+  if (v.link && !opts.resolveLink(v.link)) throw new Error(`No live ${LINK_KIND_LABELS[v.link.kind]} #${v.link.id} in workspace "${v.link.workspace}".`);
   const values = {
     decision: v.decision,
     reason: v.reason,
@@ -156,7 +151,6 @@ export function decideChange(db: DB, changeId: number, input: DecisionInput, opt
     linkWorkspace: v.link?.workspace ?? "",
     linkKind: v.link?.kind ?? "",
     linkId: v.link?.id ?? null,
-    linkLabel,
     needsReview: false,
     decidedAt: new Date().toISOString(),
   };
@@ -206,7 +200,7 @@ export function carryForwardDecisions(tx: DB, run: CheckRunRow, changes: ChangeR
 
   const carried: DecisionRow[] = [];
   const carry = (c: ChangeRow, from: DecisionRow, changed: boolean) => {
-    const kept = { pullRequestId: from.pullRequestId, decision: from.decision, reason: from.reason, expiresAt: from.expiresAt, linkWorkspace: from.linkWorkspace, linkKind: from.linkKind, linkId: from.linkId, linkLabel: from.linkLabel, decidedAt: from.decidedAt };
+    const kept = { pullRequestId: from.pullRequestId, decision: from.decision, reason: from.reason, expiresAt: from.expiresAt, linkWorkspace: from.linkWorkspace, linkKind: from.linkKind, linkId: from.linkId, decidedAt: from.decidedAt };
     const row = tx
       .insert(s.tideDecisions)
       .values({ ...kept, checkRunId: run.id, changeId: c.id, fingerprint: changeFingerprint(c), needsReview: from.needsReview || changed, carriedFromId: from.id })

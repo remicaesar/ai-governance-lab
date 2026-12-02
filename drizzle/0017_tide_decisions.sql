@@ -10,7 +10,6 @@ CREATE TABLE `tide_decisions` (
 	`link_workspace` text DEFAULT '' NOT NULL,
 	`link_kind` text DEFAULT '' NOT NULL,
 	`link_id` integer,
-	`link_label` text DEFAULT '' NOT NULL,
 	`needs_review` integer DEFAULT false NOT NULL,
 	`carried_from_id` integer,
 	`decided_at` text NOT NULL,

@@ -5909,14 +5909,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
         "needs_review": {
           "name": "needs_review",
           "type": "integer",

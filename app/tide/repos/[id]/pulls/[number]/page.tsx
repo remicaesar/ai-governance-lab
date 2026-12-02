@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS, SIGNIFICANCES, type ChangeField, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
 import * as tide from "@/lib/services/tide";
-import { CHANGE_STATE_LABELS, DECISION_LABELS, PR_STATUS_LABELS, pullRequestDetail, type ChangeState, type Decision, type DecidedChange, type LinkKind, type PullRequestStatus } from "@/lib/services/tide-tracking";
+import { CHANGE_STATE_LABELS, DECISION_LABELS, LINK_KIND_LABELS, PR_STATUS_LABELS, pullRequestDetail, todayUtc, type ChangeState, type Decision, type DecidedChange, type LinkKind, type PullRequestStatus } from "@/lib/services/tide-tracking";
 import { findLinked, linkWorkspaces } from "@/lib/tide/link-resolver";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -31,28 +31,29 @@ const lines = (a: number, b: number) => (a === b ? `line ${a}` : `lines ${a}–$
 
 function LinkedRecord({ d }: { d: NonNullable<DecidedChange["decision"]> }) {
   if (!d.linkKind || d.linkId === null) return null;
-  // Read only: the record stays in its own workspace; open it there when this copy has it.
-  const live = findLinked({ workspace: d.linkWorkspace, kind: d.linkKind as LinkKind, id: d.linkId });
+  // Read only: the record and its text stay in their own workspace; TIDE keeps the reference and reads the label there when this copy has it.
+  const kind = d.linkKind as LinkKind;
+  const live = findLinked({ workspace: d.linkWorkspace, kind, id: d.linkId });
   return (
     <div className="mt-0.5 text-xs" data-testid="tide-decision-link">
       Linked:{" "}
       {live ? (
         <Link className="link" href={wsHref(live.target.path, d.linkWorkspace)}>
-          {d.linkLabel}
+          {live.ws.label} · {live.target.label}
         </Link>
       ) : (
         <span>
-          {d.linkLabel} <span className="text-muted">(not available on this copy)</span>
+          <span className="font-mono">{d.linkWorkspace}</span> · {LINK_KIND_LABELS[kind] ?? d.linkKind} #{d.linkId} <span className="text-muted">(not available on this copy)</span>
         </span>
       )}
     </div>
   );
 }
 
-function ChangeItem({ x, decide, links }: { x: DecidedChange; decide: boolean; links: LinkOption[] }) {
+function ChangeItem({ x, decide, links, today }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string }) {
   const c = x.change;
   const d = x.decision;
-  const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
+  const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt && d.expiresAt >= today ? d.expiresAt : null, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
   return (
     <li className="py-3 text-[13px]" data-testid="tide-change" data-subject={c.subject} data-state={x.state}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -99,7 +100,8 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
   if (!repo || !Number.isInteger(n) || n <= 0) notFound();
   const runId = sp.run !== undefined ? Number(sp.run) : undefined;
   if (runId !== undefined && (!Number.isInteger(runId) || runId <= 0)) notFound();
-  const d = pullRequestDetail(db, repo.id, n, { runId });
+  const today = todayUtc();
+  const d = pullRequestDetail(db, repo.id, n, { runId, today });
   if (!d) notFound();
   const base = `/tide/repos/${repo.id}/pulls/${d.pr.number}`;
   const decide = d.isLatest && d.pr.state === "open";
@@ -202,7 +204,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
                   </h3>
                   <ul className="divide-y divide-rule">
                     {g.map((x) => (
-                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} />
+                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} />
                     ))}
                   </ul>
                 </div>
