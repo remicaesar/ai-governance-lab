@@ -1,6 +1,6 @@
 {
   "format": "aigl-corpus-manifest/1",
-  "note": "Which provisions `npm run corpus:build` cuts into chunks (docs/CORPUS.md). Edit this file, then rebuild; never edit the generated <source id>.json files. Priorities follow the owner's decision D2(a) in the detection research plan: Arts. 12, 14, 15, 9, 10, 11 and Annex IV first, then Arts. 13, 19, 72 and 73, then Art. 53.",
+  "note": "Which provisions `npm run corpus:build` cuts into chunks (docs/CORPUS.md). Edit this file, then rebuild; never edit the generated <source id>.json files. Priorities follow the owner's decision D2(a) in the detection research plan: Arts. 12, 14, 15, 9, 10, 11 and Annex IV first, then Arts. 13, 19, 72 and 73, then Art. 53. Art. 4a follows them at priority 1: Regulation (EU) 2026/1744 inserted it in place of the deleted Art. 10(5).",
   "corpora": [
     {
       "sourceId": "eu-ai-act-2024-1689",
@@ -19,7 +19,8 @@
         { "provision": "Art. 19", "priority": 2 },
         { "provision": "Art. 72", "priority": 2 },
         { "provision": "Art. 73", "priority": 2 },
-        { "provision": "Art. 53", "priority": 3 }
+        { "provision": "Art. 53", "priority": 3 },
+        { "provision": "Art. 4a", "priority": 1 }
       ]
     }
   ]

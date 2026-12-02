@@ -12,7 +12,7 @@ import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { seedChecks, seedProvisionBasis, seedRecord } from "@/lib/sources/seed-basis";
 import { corpusFileSchema, type CorpusChunk, type CorpusFile } from "./schema";
 
-export { CORPUS_MANIFEST, latestShippedReading, TIER1_AI_ACT } from "./manifest";
+export { CORPUS_MANIFEST, corpusReading, TIER1_AI_ACT } from "./manifest";
 
 /** Every committed corpus file, validated. */
 export const CORPORA: readonly CorpusFile[] = [corpusFileSchema.parse(aiAct)];

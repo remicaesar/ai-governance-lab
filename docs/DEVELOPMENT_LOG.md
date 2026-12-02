@@ -6,7 +6,7 @@ Branch `fm/aigl-m6-corpus-v1`. Milestone M6 of the detection research plan. The 
 
 **What it adds:**
 - `npm run corpus:build`;
-- `data/corpus/eu-ai-act-2024-1689.json`: 123 chunks, the verbatim text of AI Act Arts. 12, 14, 15, 9, 10, 11 and Annex IV, then 13, 19, 72 and 73, then 53, as amended by Regulation (EU) 2026/1744;
+- `data/corpus/eu-ai-act-2024-1689.json`: 133 chunks, the verbatim text of AI Act Arts. 12, 14, 15, 9, 10, 11 and Annex IV, then 13, 19, 72 and 73, then 53, as amended by Regulation (EU) 2026/1744, and Art. 4a, which 2026/1744 inserted in place of the deleted Art. 10(5);
 - Library records for those provisions, as agent proposals awaiting the owner's sign-off;
 - a TIDE review catalogue that can cite them.
 
@@ -32,16 +32,17 @@ No migration, no new dependency. See `docs/CORPUS.md`.
   - A chunk's status is derived when it is used, by `deriveProvisionBasis`: from the seed (`corpusWithStatus`, pure) or from a study database (`corpusChunksWithStatus`).
   - The seed derivation the TIDE catalogue used is now shared in `lib/sources/seed-basis.ts`. The catalogue's behaviour is unchanged.
 - **Library records, never VERIFIED.** The verifier is `Claude (agent, aigl-m6-corpus-v1), counsel to re-check`, the date 2026-12-03, and each note starts "Agent proposal, owner to sign off".
-  - On `eu-ai-act-2024-1689` (rev 4): the unchanged paragraphs are UNVERIFIED. The paragraphs 2026/1744 replaced (Art. 10(1), 10(6), 11(1), 72(3)) and the deleted Art. 10(5) are REQUIRES UPDATE, as for Art. 25(2) and 43(3).
+  - On `eu-ai-act-2024-1689` (rev 4): the unchanged paragraphs are UNVERIFIED. The paragraphs 2026/1744 replaced (Art. 10(1), 10(6), 11(1), 72(3)) and the deleted Art. 10(5) are REQUIRES UPDATE, as for Art. 25(2) and 43(3). The Art. 10(5) check is marked `"deleted": true` (a new optional field of a seed provision check). `Art. 4a` is added to the record's provisions, with an UNVERIFIED check of Art. 4a(1)-(2) read in the consolidated text.
   - On `eu-ai-act-consolidated` (rev 3): article-level UNVERIFIED checks.
   - On `eu-ai-omnibus-2026-1744` (rev 5): Art. 1(9), (10) and (30), plus Art. 1(18) (new Art. 42(3), CRA deemed compliance with Art. 15) and Art. 1(31)(c) (new Art. 75(1a), serious incidents to the AI Office), UNVERIFIED.
   - Reference updates reach existing databases in the usual way: applying the seed to a database built from the previous seed added the checks.
 - **Determinism and freshness.**
-  - The build takes no clock. It cuts from the newest reading shipped in `data/seed/source-checks.json` and refuses text whose hash differs.
+  - The build takes no clock. It cuts from the reading the committed corpus records, or from a newer successful reading shipped in `data/seed/source-checks.json` whose document hash differs, and refuses text whose hash is not the reading's.
   - It writes a gzip snapshot of that text (`tests/fixtures/corpus/eu-ai-act-consolidated.txt.gz`, 89 KB), so CI can rebuild the corpus byte for byte without the source cache.
-  - When a refresh ships a new reading, the integrity test fails until the corpus is rebuilt.
+  - The integrity test compares document hashes only: it fails when a refresh ships a newer successful reading with different text, until the corpus is rebuilt. A newer reading of the same text, or a failed or blocked check, leaves the corpus current.
 - **TIDE.**
-  - The catalogue grows from 65 to 145 references, none of the new ones VERIFIED (in all: 45 Verified, 88 Unverified, 12 Requires update).
+  - The catalogue grows from 65 to 147 references, none of the new ones VERIFIED (in all: 45 Verified, 91 Unverified, 11 Requires update).
+  - A provision a check marks deleted is left out of the catalogue, so the review cannot cite repealed law: Art. 10(5) is not citable, its replacement Art. 4a is (Unverified). Replaced paragraphs that still exist (Art. 10(1), 25(2), 43(3)) stay citable as Requires update.
   - The reviewer prompt and the request shape are unchanged (labels only; text in the request is M8).
   - The unrecorded example in `tests/unit/tide-model-review.test.ts` and `docs/TIDE.md` moved from Art. 14 to Art. 17.
   - The checker bundles the seed, so **its SHA-256 changes**. The hosted build's hash depends on where it is built (a rebuild of the base commit here did not give the pinned hash either), so read the new pin from the TIDE dashboard after deploying. Then copy the workflow again into this repository (`.github/workflows/tide.yml`) and every tracked repository.
@@ -57,20 +58,21 @@ The new tests were written before the code they test.
 - **Hand mutations**, made and reverted:
   - treating any letter as a sibling point failed 2 segmentation tests;
   - disabling the hash check failed the refusal test.
-- **Coverage.** `tests/unit/corpus.test.ts` (19 tests) covers:
+- **Coverage.** `tests/unit/corpus.test.ts` (24 tests) covers:
   - segmentation on a fixture in the consolidated format;
   - determinism;
   - the committed corpus's integrity;
   - Tier 1 coverage in D2(a) order;
   - the amended wording;
-  - the shipped reading;
+  - which reading a corpus is cut from (same text, failed or blocked newest check, changed text);
+  - the same output whatever the manifest's order;
   - licence and attribution;
   - the snapshot rebuild;
   - statuses from the seed and from a database;
   - the agent proposals;
-  - the catalogue.
+  - the catalogue, which never offers a deleted provision.
 - **Results.** `npm run typecheck`, `npm run lint` and `npm test` pass, and `npm run corpus:build -- --check` reports the committed file unchanged.
-- **Not tested.** No review was run against the live Anthropic API. Whether a 145-value provision enum compiles as quickly as the 65-value one was not measured: the documented limits name no enum size.
+- **Not tested.** No review was run against the live Anthropic API. Whether a 147-value provision enum compiles as quickly as the 65-value one was not measured: the documented limits name no enum size.
 
 ## 2026-12-03 — detection benchmark (research plan M0)
 

@@ -6,9 +6,10 @@
  *   npm run corpus:build -- --check          rebuild in memory and compare with the committed files; writes nothing
  *   npm run corpus:build -- --cache <dir>    read the cache from <dir> (default: the data directory's cache/)
  *
- * Each corpus is cut from the newest reading of its text record that the
- * repository ships (data/seed/source-checks.json). The cached text for that
- * reading (<cache>/sources/<id>/text/<document hash>.txt, written by
+ * Each corpus is cut from the reading its committed file records, or from
+ * the newest successful reading of its text record that the repository ships
+ * (data/seed/source-checks.json) when that one is newer and its text differs
+ * (corpusReading). The cached text for that reading (<cache>/sources/<id>/text/<document hash>.txt, written by
  * `npm run sources:refresh`) must exist and hash to the reading's document
  * hash. It also writes a gzip snapshot of that text to
  * tests/fixtures/corpus/<text record>.txt.gz, so the content-integrity test
@@ -20,7 +21,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import sourcesFile from "@/data/seed/sources.json";
 import { buildCorpus, corpusJson, type CorpusTextInput } from "@/lib/corpus/build";
-import { CORPUS_MANIFEST, latestShippedReading } from "@/lib/corpus/manifest";
+import { CORPUS_MANIFEST, corpusReading } from "@/lib/corpus/manifest";
+import { corpusFileSchema } from "@/lib/corpus/schema";
 import { resolveDataLocation } from "@/lib/db/data-dir";
 import { sourceCacheDir } from "@/lib/services/source-checks";
 
@@ -49,8 +51,11 @@ export function buildAll(opts: { cacheDir: string; outDir: string; fixturesDir: 
   let ok = true;
   const files: string[] = [];
   for (const entry of CORPUS_MANIFEST.corpora) {
-    const reading = latestShippedReading(entry.textFrom);
-    if (!reading) throw new Error(`data/seed/source-checks.json ships no successful reading of ${entry.textFrom}: run \`npm run sources:refresh -- --ids ${entry.textFrom}\`, then \`npm run sources:export-checks\`.`);
+    const out = path.join(opts.outDir, `${entry.sourceId}.json`);
+    const committed = fs.existsSync(out) ? corpusFileSchema.parse(JSON.parse(fs.readFileSync(out, "utf8"))).textFrom : null;
+    const recorded = committed?.sourceId === entry.textFrom ? { sourceId: committed.sourceId, endpoint: committed.endpoint, checkedAt: committed.checkedAt, documentHash: committed.documentHash } : null;
+    const reading = corpusReading(entry.textFrom, recorded);
+    if (!reading) throw new Error(`No committed corpus records a reading of ${entry.textFrom}, and data/seed/source-checks.json ships no successful one: run \`npm run sources:refresh -- --ids ${entry.textFrom}\`, then \`npm run sources:export-checks\`.`);
     const dir = sourceCacheDir(opts.cacheDir, entry.textFrom);
     const file = dir ? path.join(dir, "text", `${reading.documentHash}.txt`) : null;
     if (!file || !fs.existsSync(file)) {
@@ -62,7 +67,6 @@ export function buildAll(opts: { cacheDir: string; outDir: string; fixturesDir: 
     const corpus = buildCorpus(entry, { text, reading, textRecord });
     const snapshot = snapshotPath(opts.fixturesDir, entry.textFrom);
     const snapshotSame = fs.existsSync(snapshot) && zlib.gunzipSync(fs.readFileSync(snapshot)).toString("utf8") === text;
-    const out = path.join(opts.outDir, `${entry.sourceId}.json`);
     const json = corpusJson(corpus);
     files.push(out);
     if (opts.check) {

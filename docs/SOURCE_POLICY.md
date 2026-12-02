@@ -105,7 +105,7 @@ Records with the `manual` recipe are never fetched. Open the source, look for a 
 
 ### The provision-level corpus
 
-`npm run corpus:build` cuts the verbatim text of selected provisions from the cached text of an open-licence record into `data/corpus/` (`docs/CORPUS.md`). It reads only the cache, from the newest reading shipped in `data/seed/source-checks.json`, refuses text whose hash is not that reading's, and stores no status: a chunk's status is always derived from the Library (`deriveProvisionBasis`) when it is used. When a refresh ships a changed reading of a corpus's text record, the content-integrity tests fail until the corpus is rebuilt and the changed provisions are re-read.
+`npm run corpus:build` cuts the verbatim text of selected provisions from the cached text of an open-licence record into `data/corpus/` (`docs/CORPUS.md`). It reads only the cache, from the reading the committed corpus records or a newer successful reading shipped in `data/seed/source-checks.json` whose text differs, refuses text whose hash is not that reading's, and stores no status: a chunk's status is always derived from the Library (`deriveProvisionBasis`) when it is used. The content-integrity tests fail only when a newer successful shipped reading has a different document hash; a newer reading of the same text, or a failed or blocked check, leaves the corpus current. They then fail until the corpus is rebuilt and the changed provisions are re-read.
 
 ## Discovery: new developments
 

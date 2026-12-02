@@ -29,6 +29,196 @@
   ],
   "chunks": [
     {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)",
+      "reference": "Art. 4a(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "1.\nTo the extent strictly necessary to ensure bias detection and correction in relation to high-risk AI systems in accordance with Article 10(2), points (f) and (g), of this Regulation, providers of such systems may exceptionally process special categories of personal data, subject to appropriate safeguards for the fundamental rights and freedoms of natural persons. In addition to the provisions set out in Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680, as applicable, all the following conditions shall be met in order for such processing to occur:\n(a)\nthe bias detection and correction cannot be effectively fulfilled by processing other data, including synthetic or anonymised data;\n(b)\nthe special categories of personal data are subject to technical limitations on the re-use of personal data, and state-of-the-art security and privacy-preserving measures, including pseudonymisation;\n(c)\nthe special categories of personal data are subject to measures to ensure that the personal data processed are secured and protected, subject to suitable safeguards, including strict controls and documentation of the access, to avoid misuse and to ensure that only authorised persons have access to those personal data with appropriate confidentiality obligations;\n(d)\nthe special categories of personal data are not transmitted, transferred or otherwise accessed by other parties;\n(e)\nthe special categories of personal data are deleted once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first; and\n(f)\nthe records of processing activities pursuant to Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680 include the reasons why the processing of special categories of personal data was strictly necessary to detect and correct biases, and why that objective could not be achieved by processing other data.",
+      "sha256": "a187ec761bf00deac4513eb5405eab7bc16efdb64495ce3c77761b122a0283b1",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(a)",
+      "reference": "Art. 4a(1)(a)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(a)\nthe bias detection and correction cannot be effectively fulfilled by processing other data, including synthetic or anonymised data;",
+      "sha256": "c7521be651f8621f50be884656e45d807055a23c65ab12a1e3dd9cbe4f1d90a0",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(b)",
+      "reference": "Art. 4a(1)(b)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(b)\nthe special categories of personal data are subject to technical limitations on the re-use of personal data, and state-of-the-art security and privacy-preserving measures, including pseudonymisation;",
+      "sha256": "c428ec3d0741f5c1ef6bd058b9745642843cb5f78f1454f8f66646dcc6c11a6c",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(c)",
+      "reference": "Art. 4a(1)(c)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(c)\nthe special categories of personal data are subject to measures to ensure that the personal data processed are secured and protected, subject to suitable safeguards, including strict controls and documentation of the access, to avoid misuse and to ensure that only authorised persons have access to those personal data with appropriate confidentiality obligations;",
+      "sha256": "03911543860b1ee52be50756a63ed45ed4e668dda2f69e7f9430a387b829fa40",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(d)",
+      "reference": "Art. 4a(1)(d)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(d)\nthe special categories of personal data are not transmitted, transferred or otherwise accessed by other parties;",
+      "sha256": "175b20f461a55deeba7c4553779c3ed78a8880e097556c81fb4452739d4f88d6",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(e)",
+      "reference": "Art. 4a(1)(e)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(e)\nthe special categories of personal data are deleted once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first; and",
+      "sha256": "59d6dfcd7be26218984134f4e6b84f2e1aa1acf2eaa0e3c6beba856b321f853c",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(1)(f)",
+      "reference": "Art. 4a(1)(f)",
+      "parent": "Art. 4a(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(f)\nthe records of processing activities pursuant to Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680 include the reasons why the processing of special categories of personal data was strictly necessary to detect and correct biases, and why that objective could not be achieved by processing other data.",
+      "sha256": "e5c9937f3adfd74bf44ce9cdc7775b94790e27c1df1c235c43498fc82c88f99e",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(2)",
+      "reference": "Art. 4a(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "2.\nProviders and deployers of other AI systems and models and deployers of high-risk AI systems may exceptionally process special categories of personal data to the extent that:\n(a)\nsuch processing is strictly necessary to ensure bias detection and correction in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited pursuant to Union law, especially where data outputs influence inputs for future operations; and\n(b)\nall of the conditions and safeguards set out in paragraph 1 are applied.\nThis paragraph does not create any obligation to conduct such bias detection and correction.",
+      "sha256": "510245ee92447abe1c03c66e3cd4352dafaa3afe41e8a74cb78622e49059bb05",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(2)(a)",
+      "reference": "Art. 4a(2)(a)",
+      "parent": "Art. 4a(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(a)\nsuch processing is strictly necessary to ensure bias detection and correction in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited pursuant to Union law, especially where data outputs influence inputs for future operations; and",
+      "sha256": "4dc672086009a5fdf6974d47507214648faef5482702453336e93b8408f8b1d5",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
+      "chunkId": "eu-ai-act-2024-1689#Art. 4a(2)(b)",
+      "reference": "Art. 4a(2)(b)",
+      "parent": "Art. 4a(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4a — Processing of special categories of personal data for bias detection and correction"
+      ],
+      "text": "(b)\nall of the conditions and safeguards set out in paragraph 1 are applied.",
+      "sha256": "2bcde88c9f85ffcb5b3a19746c55d377c6cbe5e8f073454a15195dc7259bed60",
+      "markers": [
+        "M1"
+      ],
+      "amendedBy": [
+        "Regulation (EU) 2026/1744"
+      ]
+    },
+    {
       "chunkId": "eu-ai-act-2024-1689#Art. 9(1)",
       "reference": "Art. 9(1)",
       "parent": null,

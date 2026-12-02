@@ -2,7 +2,8 @@
  * The AI Act provisions TIDE's model review may cite (TIDE 5, docs/TIDE.md):
  * exactly the provisions the lab records on its reference record of
  * Regulation (EU) 2024/1689 (data/seed/sources.json, `eu-ai-act-2024-1689`),
- * each with the status the lab's recorded checks support
+ * except those a check marks deleted (repealed law is never citable), each
+ * with the status the lab's recorded checks support
  * (deriveProvisionBasis, as for an obligation's cited provision).
  *
  * The model chooses provisions only from this list (the output schema's enum)
@@ -13,7 +14,7 @@
  */
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { parseProvisions } from "@/lib/sources/provisions";
-import { seedChecks, seedProvisionBasis, seedRecord } from "@/lib/sources/seed-basis";
+import { seedChecks, seedDeletedProvisions, seedProvisionBasis, seedRecord } from "@/lib/sources/seed-basis";
 
 export const CATALOGUE_SOURCE_ID = "eu-ai-act-2024-1689";
 export const CATALOGUE_INSTRUMENT = "AI Act";
@@ -23,8 +24,9 @@ export type CatalogueProvision = { provision: string; status: VerificationStatus
 function build(): CatalogueProvision[] {
   const rec = seedRecord(CATALOGUE_SOURCE_ID);
   const checks = seedChecks(rec);
+  const deleted = seedDeletedProvisions(rec);
   const refs = new Map<string, string>();
-  for (const text of [...(rec.provisions ?? []), ...checks.map((c) => c.provision)]) for (const ref of parseProvisions(text).refs) if (!refs.has(ref.toLowerCase())) refs.set(ref.toLowerCase(), ref);
+  for (const text of [...(rec.provisions ?? []), ...checks.map((c) => c.provision)]) for (const ref of parseProvisions(text).refs) if (!refs.has(ref.toLowerCase()) && !deleted.has(ref.toLowerCase())) refs.set(ref.toLowerCase(), ref);
   return [...refs.values()]
     .map((provision) => ({ provision, status: seedProvisionBasis(rec, provision, checks).status }))
     .sort((a, b) => a.provision.localeCompare(b.provision, "en", { numeric: true }));

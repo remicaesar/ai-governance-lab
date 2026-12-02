@@ -9,7 +9,7 @@
 import sourcesFile from "@/data/seed/sources.json";
 import { deriveProvisionBasis, parseProvisions, type ProvisionBasis, type ProvisionCheck } from "./provisions";
 
-type SeedEntry = string | { provision: string; status?: string };
+type SeedEntry = string | { provision: string; status?: string; deleted?: boolean };
 export type SeedBasisRecord = { id: string; title: string; verificationStatus: string; provisions?: string[]; verifiedProvisions?: SeedEntry[] };
 
 export function seedRecord(sourceId: string): SeedBasisRecord {
@@ -26,6 +26,13 @@ export function seedChecks(rec: SeedBasisRecord): ProvisionCheck[] {
     for (const ref of parseProvisions(entry.provision).refs) checks.push({ provision: ref, status: entry.status });
   }
   return checks;
+}
+
+/** Lower-cased canonical references of the record's checks marked deleted (provisions an amending act deleted). */
+export function seedDeletedProvisions(rec: SeedBasisRecord): Set<string> {
+  const out = new Set<string>();
+  for (const e of rec.verifiedProvisions ?? []) if (typeof e !== "string" && e.deleted) for (const ref of parseProvisions(e.provision).refs) out.add(ref.toLowerCase());
+  return out;
 }
 
 /** A provision's basis on a seed record. */

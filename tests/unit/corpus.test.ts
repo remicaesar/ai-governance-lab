@@ -21,8 +21,10 @@ import sourcesFile from "@/data/seed/sources.json";
 import sourceChecks from "@/data/seed/source-checks.json";
 import manifest from "@/data/corpus/manifest.json";
 import { buildCorpus, corpusJson, segmentDocument, type CorpusTextInput } from "@/lib/corpus/build";
+import type { ShippedCheck } from "@/lib/corpus/manifest";
 import { corpusFileSchema, corpusManifestSchema } from "@/lib/corpus/schema";
-import { CORPORA, corpusWithStatus, latestShippedReading, TIER1_AI_ACT } from "@/lib/corpus";
+import { CORPORA, corpusReading, corpusWithStatus, TIER1_AI_ACT } from "@/lib/corpus";
+import { replyJsonSchema } from "@/lib/tide/model-review";
 import { corpusChunksWithStatus } from "@/lib/services/corpus";
 import { sha256 } from "@/lib/sources/normalise";
 import { parseProvisions } from "@/lib/sources/provisions";
@@ -189,14 +191,40 @@ describe("corpus segmentation (fixture)", () => {
     expect(() => buildCorpus({ ...fixtureEntry, provisions: [{ provision: "Art. 12", priority: 1 }] }, fixtureInput())).toThrow(/Art\. 12/);
   });
 
-  it("segments the document once per container, whatever the order of the manifest", () => {
-    const seg = segmentDocument(FIXTURE);
-    expect(seg.amendingActs).toEqual({ M1: "Regulation (EU) 2026/1744" });
+  it("gives the same chunks, in document order, and the same bytes whatever the order of the manifest", () => {
+    const reversed = buildCorpus({ ...fixtureEntry, provisions: [...fixtureEntry.provisions].reverse() }, fixtureInput());
+    expect(reversed.chunks.map((c) => c.reference)).toEqual(corpus.chunks.map((c) => c.reference));
+    expect(corpusJson(reversed)).toBe(corpusJson(corpus));
+    expect(segmentDocument(FIXTURE).amendingActs).toEqual({ M1: "Regulation (EU) 2026/1744" });
+  });
+});
+
+describe("which reading a corpus is cut from", () => {
+  const recorded = { sourceId: "fixture-consolidated", endpoint: "https://example.invalid/celex/02024R1689-20260727", checkedAt: "2026-11-29T22:16:18.237Z", documentHash: "a".repeat(64) };
+  const check = (over: Partial<ShippedCheck>): ShippedCheck => ({ sourceId: recorded.sourceId, endpoint: recorded.endpoint, checkedAt: "2026-12-10T00:00:00.000Z", outcome: "unchanged", documentHash: recorded.documentHash, ...over });
+
+  it("stays on the recorded reading when a newer reading has the same text", () => {
+    expect(corpusReading(recorded.sourceId, recorded, [check({ outcome: "unchanged" })])).toEqual(recorded);
+  });
+
+  it("stays on the recorded reading when the newest shipped check failed or was blocked", () => {
+    for (const outcome of ["blocked", "failed"]) expect(corpusReading(recorded.sourceId, recorded, [check({ outcome, documentHash: null })]), outcome).toEqual(recorded);
+  });
+
+  it("moves to a newer successful reading whose text differs", () => {
+    const changed = check({ outcome: "changed", documentHash: "b".repeat(64) });
+    expect(corpusReading(recorded.sourceId, recorded, [changed])).toEqual({ sourceId: recorded.sourceId, endpoint: changed.endpoint, checkedAt: changed.checkedAt, documentHash: changed.documentHash });
+    expect(corpusReading(recorded.sourceId, recorded, [check({ outcome: "changed", documentHash: "b".repeat(64), checkedAt: "2026-11-01T00:00:00.000Z" })])).toEqual(recorded);
+  });
+
+  it("takes the newest successful shipped reading when no corpus records one, and none when none is shipped", () => {
+    expect(corpusReading(recorded.sourceId, null, [check({})])!.documentHash).toBe(recorded.documentHash);
+    expect(corpusReading(recorded.sourceId, null, [check({ outcome: "blocked", documentHash: null })])).toBeNull();
   });
 });
 
 describe("corpus v1 (committed files)", () => {
-  it("has a valid manifest whose AI Act entry is the Tier 1 list in the owner's order (D2(a))", () => {
+  it("has a valid manifest whose AI Act entry is the Tier 1 list in the owner's order (D2(a)), then Art. 4a", () => {
     const m = corpusManifestSchema.parse(manifest);
     const aia = m.corpora.find((c) => c.sourceId === "eu-ai-act-2024-1689")!;
     expect(aia.provisions.map((p) => [p.provision, p.priority])).toEqual([
@@ -212,8 +240,9 @@ describe("corpus v1 (committed files)", () => {
       ["Art. 72", 2],
       ["Art. 73", 2],
       ["Art. 53", 3],
+      ["Art. 4a", 1],
     ]);
-    expect(TIER1_AI_ACT).toEqual(aia.provisions.map((p) => p.provision));
+    expect(aia.provisions.slice(0, TIER1_AI_ACT.length).map((p) => p.provision)).toEqual(TIER1_AI_ACT);
   });
 
   it("every chunk parses as a provision, hashes to its own text and cites a Library record", () => {
@@ -247,7 +276,8 @@ describe("corpus v1 (committed files)", () => {
     expect(aia.textFrom).toMatchObject({ sourceId: "eu-ai-act-consolidated", celex: "02024R1689-20260727", consolidationDate: "2026-07-27" });
     expect(aia.citeAs).toEqual(["eu-ai-act-2024-1689", "eu-ai-omnibus-2026-1744"]);
     const chunk = (r: string) => aia.chunks.find((c) => c.reference === r)!;
-    for (const r of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)"]) expect(chunk(r).amendedBy, r).toEqual(["Regulation (EU) 2026/1744"]);
+    for (const r of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)", "Art. 4a(1)", "Art. 4a(2)"]) expect(chunk(r).amendedBy, r).toEqual(["Regulation (EU) 2026/1744"]);
+    expect(chunk("Art. 4a(2)").text).toContain("This paragraph does not create any obligation to conduct such bias detection and correction.");
     expect(chunk("Art. 10(1)").text).toContain("in Article 4a(1) whenever such data sets are used");
     expect(chunk("Art. 11(1)").text).toContain("SMEs, including start-ups, and SMCs, may provide the elements of the technical documentation specified in Annex IV in a simplified manner");
     expect(chunk("Art. 72(3)").text).toContain("by 2 September 2027");
@@ -255,11 +285,10 @@ describe("corpus v1 (committed files)", () => {
     for (const r of ["Art. 12(1)", "Art. 14(4)", "Art. 15(5)", "Art. 13(3)", "Art. 19(1)", "Art. 53(1)", "Art. 73(2)", "Annex IV point 2"]) expect(chunk(r).amendedBy, r).toEqual([]);
   });
 
-  it("was cut from the newest reading the repository ships for its text record (data/seed/source-checks.json)", () => {
+  it("is cut from the current text: no newer shipped reading of its text record (data/seed/source-checks.json) has a different text", () => {
     for (const corpus of CORPORA) {
-      const reading = latestShippedReading(corpus.textFrom.sourceId);
-      expect(reading, corpus.textFrom.sourceId).not.toBeNull();
-      expect(corpus.textFrom).toMatchObject({ endpoint: reading!.endpoint, checkedAt: reading!.checkedAt, documentHash: reading!.documentHash });
+      const reading = corpusReading(corpus.textFrom.sourceId, corpus.textFrom);
+      expect(reading?.documentHash, corpus.textFrom.sourceId).toBe(corpus.textFrom.documentHash);
     }
     expect((sourceChecks as { checks: unknown[] }).checks.length).toBeGreaterThan(0);
   });
@@ -281,9 +310,10 @@ describe("corpus v1 (committed files)", () => {
       const text = zlib.gunzipSync(fs.readFileSync(snapshot)).toString("utf8");
       expect(sha256(text), "the snapshot is not the text of the reading the corpus records: run npm run corpus:build").toBe(corpus.textFrom.documentHash);
       const entry = corpusManifestSchema.parse(manifest).corpora.find((c) => c.sourceId === corpus.sourceId)!;
+      const { sourceId, endpoint, checkedAt, documentHash } = corpus.textFrom;
       const rebuilt = buildCorpus(entry, {
         text,
-        reading: latestShippedReading(corpus.textFrom.sourceId)!,
+        reading: { sourceId, endpoint, checkedAt, documentHash },
         textRecord: sourcesFile.sources.find((s) => s.id === corpus.textFrom.sourceId) as CorpusTextInput["textRecord"],
       });
       expect(corpusJson(rebuilt)).toBe(fs.readFileSync(path.join(process.cwd(), "data", "corpus", `${corpus.sourceId}.json`), "utf8"));
@@ -301,6 +331,7 @@ describe("corpus statuses are the Library's, never VERIFIED by this milestone", 
     expect(s("Annex IV point 2(a)")).toBe("UNVERIFIED");
     // Paragraphs Regulation (EU) 2026/1744 replaced stay REQUIRES UPDATE on the record of the original text.
     for (const r of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)"]) expect(s(r), r).toBe("REQUIRES_UPDATE");
+    expect(s("Art. 4a(1)")).toBe("UNVERIFIED");
   });
 
   it("reads the same statuses from a study database, so a later sign-off in the app is picked up", () => {
@@ -330,11 +361,25 @@ describe("TIDE review catalogue", () => {
   it("can cite every Tier 1 provision, each with the Library's status and none VERIFIED", () => {
     for (const p of TIER1_AI_ACT) expect(catalogueStatus(p), p).not.toBeNull();
     for (const p of ["Art. 12(1)", "Art. 12(2)", "Art. 14(4)", "Art. 15(5)", "Art. 19(1)", "Art. 53(1)", "Art. 72(1)", "Art. 73(1)", "Annex IV point 2", "Annex IV point 9"]) expect(catalogueStatus(p), p).toBe("UNVERIFIED");
-    for (const p of ["Art. 10(1)", "Art. 10(5)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)"]) expect(catalogueStatus(p), p).toBe("REQUIRES_UPDATE");
+    for (const p of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)", "Art. 25(2)", "Art. 43(3)"]) expect(catalogueStatus(p), p).toBe("REQUIRES_UPDATE");
+    for (const p of ["Art. 4a", "Art. 4a(1)", "Art. 4a(2)"]) expect(catalogueStatus(p), p).toBe("UNVERIFIED");
     // Every paragraph-level chunk of the corpus is a provision the review may cite.
     const aia = CORPORA.find((c) => c.sourceId === "eu-ai-act-2024-1689")!;
     for (const c of aia.chunks.filter((x) => x.level === "paragraph" || x.level === "annex-point")) expect(catalogueStatus(c.reference), c.reference).not.toBeNull();
     // The catalogue only grew: what it offered before is still there.
     for (const p of ["Art. 16", "Art. 26(2)", "Art. 50(1)", "Annex III point 5(b)", "Art. 113"]) expect(PROVISION_CATALOGUE.map((x) => x.provision)).toContain(p);
+  });
+
+  it("never offers a provision an amending act deleted, although the Library keeps its check", () => {
+    const deleted = CORPORA.flatMap((c) => c.deletions.map((d) => d.reference));
+    expect(deleted).toContain("Art. 10(5)");
+    const schema = replyJsonSchema() as { properties: { changes: { items: { properties: { obligations: { items: { properties: { provision: { enum: string[] } } } } } } } } };
+    const offered = schema.properties.changes.items.properties.obligations.items.properties.provision.enum;
+    for (const r of deleted) {
+      expect(catalogueStatus(r), r).toBeNull();
+      expect(offered, r).not.toContain(r);
+    }
+    const rec = sourcesFile.sources.find((s) => s.id === "eu-ai-act-2024-1689") as { verifiedProvisions: (string | { provision: string; deleted?: boolean })[] };
+    expect(rec.verifiedProvisions).toContainEqual(expect.objectContaining({ provision: "Art. 10(5)", deleted: true }));
   });
 });

@@ -130,6 +130,8 @@ const seedProvisionSchema = z.union([
     /** Who checked this provision and when, when not the record's (or the run's) verifier and date. */
     verifiedBy: text(300).optional(),
     date: partialDate.optional(),
+    /** The provision no longer exists (an amending act deleted it): kept as a record of the check, never offered for citation. */
+    deleted: z.literal(true).optional(),
   }),
 ]);
 
