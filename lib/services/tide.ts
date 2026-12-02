@@ -19,7 +19,7 @@
  * characters and cut to its limit before it is stored (evidence to 200
  * characters), as the scanner does for findings.
  */
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
@@ -267,8 +267,8 @@ export function listChanges(db: DB, checkRunId: number): ChangeRow[] {
   return db.select().from(s.tideChanges).where(eq(s.tideChanges.checkRunId, checkRunId)).orderBy(asc(s.tideChanges.id)).all();
 }
 
-function latestRunForPullRequest(db: DB, pullRequestId: number): CheckRunRow | null {
-  return db.select().from(s.tideCheckRuns).where(eq(s.tideCheckRuns.pullRequestId, pullRequestId)).orderBy(desc(s.tideCheckRuns.ranAt), desc(s.tideCheckRuns.id)).get() ?? null;
+function latestCountedRunForPullRequest(db: DB, pullRequestId: number): CheckRunRow | null {
+  return db.select().from(s.tideCheckRuns).where(and(eq(s.tideCheckRuns.pullRequestId, pullRequestId), ne(s.tideCheckRuns.outcome, "error"))).orderBy(desc(s.tideCheckRuns.ranAt), desc(s.tideCheckRuns.id)).get() ?? null;
 }
 
 // ---------------------------------------------------------------- dashboard (read only)
@@ -374,7 +374,7 @@ export function tideDashboard(db: DB): TideDashboard {
       const prById = new Map(prs.map((p) => [p.id, p]));
       const open = prs.filter((p) => p.state === "open");
       openPullRequests = open.length;
-      for (const p of open) fromPullRequests += latestRunForPullRequest(db, p.id)?.high ?? 0;
+      for (const p of open) fromPullRequests += latestCountedRunForPullRequest(db, p.id)?.high ?? 0;
       const runs = listCheckRuns(db, t.id, FEED_RUNS_PER_REPO);
       const prOf = (r: CheckRunRow) => (r.pullRequestId !== null ? (prById.get(r.pullRequestId) ?? null) : null);
       if (runs[0]) {

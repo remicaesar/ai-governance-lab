@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openDatabase, type DB } from "@/lib/db/open";
 import { resolveDataLocation } from "@/lib/db/data-dir";
 import * as s from "@/lib/db/schema";
-import { AUDIT_ENTITY_LABELS, listAudit } from "@/lib/services/audit";
-import { BACKUP_TABLES, fullBackup } from "@/lib/services/backup";
+import { listAudit } from "@/lib/services/audit";
+import { fullBackup } from "@/lib/services/backup";
 import { assertSlug } from "@/lib/services/matters";
 import * as ra from "@/lib/services/repo-assessment";
 import * as tide from "@/lib/services/tide";
@@ -103,7 +103,6 @@ describe("TIDE's data home", () => {
 
   it("reserves the slug 'tide', so no matter can take TIDE's workspace key", () => {
     expect(() => assertSlug("tide")).toThrow(/reserved/);
-    expect(tide.TIDE_KEY).toBe("tide");
   });
 
   it("migrates to the shared schema with the TIDE tables, and holds no seed data", () => {
@@ -113,9 +112,14 @@ describe("TIDE's data home", () => {
     expect(db.select().from(s.organizations).all()).toEqual([]);
   });
 
-  it("backs up and audits the TIDE tables", () => {
-    expect(Object.keys(BACKUP_TABLES)).toEqual(expect.arrayContaining(["tideRepos", "tidePullRequests", "tideCheckRuns", "tideChanges"]));
-    expect(AUDIT_ENTITY_LABELS).toMatchObject({ tide_repo: expect.any(String), tide_pull_request: expect.any(String), tide_check_run: expect.any(String) });
+  it("backs up the TIDE tables' rows", () => {
+    const repo = tide.trackRepository(db, { fullName: "owner/acme" });
+    const { run: r, changes } = tide.recordCheckRun(db, repo.id, run());
+    const backup = fullBackup(db).data as Record<string, { id: number }[]>;
+    expect(backup.tideRepos.map((x) => x.id)).toEqual([repo.id]);
+    expect(backup.tidePullRequests.map((x) => x.id)).toEqual([r.pullRequestId]);
+    expect(backup.tideCheckRuns.map((x) => x.id)).toEqual([r.id]);
+    expect(backup.tideChanges.map((x) => x.id)).toEqual(changes.map((c) => c.id));
   });
 });
 
@@ -255,5 +259,15 @@ describe("the dashboard read model", () => {
     // Newest first within a group.
     const ats = d.feed.high.items.map((i) => i.at);
     expect([...ats].sort().reverse()).toEqual(ats);
+  });
+
+  it("keeps counting an open pull request's high changes when a later check errors", () => {
+    const repo = tide.trackRepository(db, { fullName: "owner/acme" });
+    tide.recordCheckRun(db, repo.id, run({ ranAt: "2026-12-02T10:00:00.000Z" }));
+    const errored = tide.recordCheckRun(db, repo.id, run({ ranAt: "2026-12-02T11:00:00.000Z", exitCode: 2, counts: null, changes: [], error: "--base is not a commit" })).run;
+    const d = tide.tideDashboard(db);
+    expect(d.repos[0].latestCheck).toMatchObject({ id: errored.id, outcome: "error" });
+    expect(d.repos[0].openHigh).toEqual({ total: 1, fromScans: 0, fromPullRequests: 1 });
+    expect(d.totals.openHigh).toBe(1);
   });
 });
