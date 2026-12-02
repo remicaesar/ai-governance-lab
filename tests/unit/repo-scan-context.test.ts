@@ -107,6 +107,14 @@ describe("comments and docstrings are skipped, per language and conservatively",
     expect(has(fs, "audit-log", 4)).toBe(true);
   });
 
+  it("fails closed when a / earlier on the line makes a later // or /* ambiguous: the rest of the line stays code", () => {
+    const text = ['if (x) /\\/\\//.test(s) || require("openai");', "let n = i++ / 2; const m = k / 2; await auditLog.record(n); // tail", "// audit_log in a whole-line comment is still skipped"].join("\n");
+    const fs = detectFile("src/a.ts", text);
+    expect(has(fs, "openai", 1)).toBe(true);
+    expect(has(fs, "audit-log", 2)).toBe(true);
+    expect(has(fs, "audit-log", 3)).toBe(false);
+  });
+
   it("reads a template literal's ${…} as code, so a backtick inside it does not end the template early", () => {
     const text = ['const s = `a ${"`"} b // not a comment`; await auditLog.record(s);', "const t = `x ${f({ y: 1 })} z`; // audit_log here is a comment"].join("\n");
     const fs = detectFile("src/a.ts", text);

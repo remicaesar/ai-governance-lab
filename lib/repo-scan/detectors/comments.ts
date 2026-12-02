@@ -15,7 +15,9 @@
  *   it; a `/*` after code on its line is a comment only up to a `*\/` on the
  *   same line. So a mis-read `/*` cannot blank code that runs. In JS/TS a
  *   regex literal (`/https?:\/\//`, `/["'`]/`) is skipped as a unit, and a
- *   template literal's `${…}` is read as code. Terraform, HCL and PHP also
+ *   template literal's `${…}` is read as code. Telling a regex from a division
+ *   is a guess, so after any `/` in code on a line, a later `//` or `/*` on
+ *   that line is left as code (fail closed). Terraform, HCL and PHP also
  *   take `#`.
  * - Hash (Ruby, shell, YAML, TOML, INI, Dockerfile, requirements, R, Perl):
  *   `#` at the start of a line or after white space, outside strings.
@@ -117,6 +119,7 @@ const REGEX_AFTER_WORD = /\b(?:return|typeof|case|do|else|in|of|yield|await|void
 
 /** JS: the index just past a regex literal starting at `j` (flags included), or -1 when `/` there is not a regex on this line. */
 function regexEnd(line: string, j: number, prev: string): number {
+  if (/(?:\+\+|--)$/.test(prev)) return -1; // i++ / 2 is a division
   if (prev && !REGEX_AFTER_CHAR.test(prev[prev.length - 1]) && !REGEX_AFTER_WORD.test(prev)) return -1;
   let cls = false;
   for (let k = j + 1; k < line.length; k++) {
@@ -160,6 +163,9 @@ function build(path: string, lines: string[]): CodeView {
       return "";
     };
     inString.push(mode?.kind === "string");
+    // JS: a `/` (division or regex) already read in code on this line. A regex can be mistaken for a division and
+    // the reverse, so after one a `//` or `/*` on the same line is left as code rather than blanked (fail closed).
+    let sawSlash = false;
     let j = 0;
     while (j < line.length) {
       if (mode?.kind === "block") {
@@ -207,6 +213,10 @@ function build(path: string, lines: string[]): CodeView {
         j++;
         continue;
       }
+      if (lang.js && sawSlash && (line.startsWith("//", j) || line.startsWith("/*", j))) {
+        j += 2;
+        continue;
+      }
       const lc = lang.line.find((m) => line.startsWith(m, j) && (m !== "#" || !lang.hashAfterSpace || j === 0 || /\s/.test(line[j - 1])));
       if (lc) {
         blankRange(j, line.length);
@@ -228,6 +238,7 @@ function build(path: string, lines: string[]): CodeView {
         continue;
       }
       if (lang.js && c === "/") {
+        sawSlash = true;
         const end = regexEnd(line, j, prevCode(j));
         if (end > 0) {
           j = end;
