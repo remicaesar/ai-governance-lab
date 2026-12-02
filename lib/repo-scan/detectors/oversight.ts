@@ -40,13 +40,14 @@ function logging(file: ScanFile): DetectorHit[] {
  * Call sites of approval gates (EMI-99). Unlike the detectors above this needs
  * the whole scan: the gate names come from the approval-gate findings of the
  * same scan (a gate defined in one file, called in another), so the scanner
- * runs it after every file has been read (scan.ts). A call site is a line
- * that calls a gate name and is neither the gate's definition nor a comment.
+ * runs it after every file has been read (scan.ts). A call site is a call of
+ * a gate name on a line that is not a comment; every gate called on a line is
+ * recorded, except the gate a definition on that line defines.
  * Inferred: a call on the line does not prove it runs on every path.
  * Test and spec files (tests/, test/, __tests__/, *.test.*, *.spec.*) are not
  * searched: a test calling the gate must not stand in for a production call
  * that a pull request drops.
- * One finding per call line, subject approval-call:<name>, fingerprinted like
+ * One finding per gate per call line, subject approval-call:<name>, fingerprinted like
  * every other finding (detector, subject, file), so the M11.2 diff can see a
  * call disappear while its gate stays defined ("approval gate bypassed").
  */
