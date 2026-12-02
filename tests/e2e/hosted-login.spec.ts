@@ -81,6 +81,19 @@ test("login → dashboard with the demo banner and the demo matter, then logout"
   await expect(page.getByTestId("demo-banner")).toContainText("Demo — do not enter client data");
   await expect(page.getByTestId("tide-connect-help")).toContainText("only folders on the data volume");
 
+  // Hosted, the header button leads to TIDE's own connect form, never to the local-folder form;
+  // the local-folder form says that a GitHub repository is tracked through TIDE, with a link.
+  const headerAction = page.getByTestId("tide-header-action");
+  await expect(headerAction).toHaveText("Connect a repository");
+  await expect(headerAction).toHaveAttribute("href", "/tide#connect-repository");
+  await expect(page.locator("#connect-repository").getByTestId("tide-connect")).toBeVisible();
+  await page.goto("/compliance/repositories");
+  const note = page.getByTestId("hosted-github-note");
+  await expect(note).toContainText("Tracking a GitHub repository (owner/repo) is done through TIDE → Connect a repository");
+  await note.getByRole("link", { name: "connect it in TIDE" }).click();
+  await expect(page).toHaveURL(/\/tide#connect-repository$/);
+  await expect(page.getByTestId("tide-connect").getByLabel("GitHub repository (owner/repo)")).toBeVisible();
+
   // Connecting a repository after login; its Action, which has no session, reaches the intake by key alone.
   await page.getByTestId("tide-connect").getByLabel("GitHub repository (owner/repo)").fill("owner/hosted-e2e");
   await page.getByRole("button", { name: "Connect and issue a key" }).click();

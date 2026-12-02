@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { GithubSource } from "@/components/compliance/GithubSource";
 import { addRepoConnectionAction, removeRepoConnectionAction, runRepoScanAction } from "@/app/actions/repo-assessment";
 import { isHostedMode } from "@/lib/hosted/config";
+import { CONNECT_REPOSITORY_HREF } from "@/lib/tide/nav";
 
 export const metadata = { title: "Repositories — Compliance Lab" };
 
@@ -27,6 +28,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
   const orgs = listOrganizations(db);
   const connections = ra.listConnections(db);
   const orgName = new Map(orgs.map((o) => [o.id, o.name]));
+  const hosted = isHostedMode();
 
   return (
     <div>
@@ -133,12 +135,21 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
         <p className="text-sm">This matter is closed; reopen it on the <Link className="link" href="/matters">Matters</Link> page to connect or scan repositories.</p>
       ) : (
         <Section title="Connect a local repository">
+          {hosted ? (
+            <p className="mb-3 max-w-3xl rounded border border-rule bg-surface-2 p-3 text-sm" data-testid="hosted-github-note">
+              Tracking a GitHub repository (owner/repo) is done through <strong>TIDE → Connect a repository</strong>:{" "}
+              <Link className="link" href={CONNECT_REPOSITORY_HREF}>
+                connect it in TIDE
+              </Link>
+              . This form connects only a folder already on this server&apos;s data volume, given as an absolute path.
+            </p>
+          ) : null}
           <ActionForm action={addRepoConnectionAction} className="card max-w-3xl space-y-3">
             <input type="hidden" name="ws" value={ws.key} />
             <div>
               <label className="label" htmlFor="localPath">Absolute path to the repository</label>
               <input id="localPath" name="localPath" className="input font-mono" placeholder="/Users/you/code/project" required />
-              <p className="mt-1 text-xs text-muted">A directory on this machine. Git repositories are read through git (commit and branch recorded); other directories are walked. {isHostedMode() ? "In the hosted demo, connections are limited to the data directory unless AIGL_REPO_ROOTS says otherwise." : "Set AIGL_REPO_ROOTS to restrict which directories may be connected."}</p>
+              <p className="mt-1 text-xs text-muted">A directory on this machine. Git repositories are read through git (commit and branch recorded); other directories are walked. {hosted ? "In the hosted demo, connections are limited to the data directory unless AIGL_REPO_ROOTS says otherwise." : "Set AIGL_REPO_ROOTS to restrict which directories may be connected."}</p>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div>
@@ -162,7 +173,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
         {ws.kind === "tide" ? (
           <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
             <p>
-              GitHub repositories reach TIDE through a GitHub Action in each repository you track, which checks every pull request and sends TIDE only the summary; TIDE never pulls code. Connect a GitHub repository on the <Link className="link" href="/tide">TIDE dashboard</Link>; here you can connect a local folder instead.
+              GitHub repositories reach TIDE through a GitHub Action in each repository you track, which checks every pull request and sends TIDE only the summary; TIDE never pulls code. Connect a GitHub repository with <Link className="link" href={CONNECT_REPOSITORY_HREF}>TIDE → Connect a repository</Link>; here you can connect a local folder instead.
             </p>
           </div>
         ) : (

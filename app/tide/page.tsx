@@ -13,6 +13,7 @@ import { ChangeBars } from "@/components/visualizations/ChangeBars";
 import { ConnectRepoForm, RotateKeyForm, UntrackForm, WorkflowFile, type SetupInfo } from "@/components/tide/TideForms";
 import { readChecker } from "@/lib/tide/checker";
 import { renderWorkflow, WORKFLOW_PATH } from "@/lib/tide/workflow";
+import { CONNECT_REPOSITORY_ANCHOR, tideHeaderAction } from "@/lib/tide/nav";
 
 export const metadata = { title: "TIDE" };
 
@@ -237,6 +238,7 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
   const hosted = isHostedMode();
   const anyChange = SIGNIFICANCES.some((sig) => d.feed[sig].total > 0);
   const setup = await setupInfo();
+  const headerAction = tideHeaderAction(hosted);
 
   return (
     <div>
@@ -254,8 +256,8 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
           </>
         }
         actions={
-          <Link className="btn" href={href("/compliance/repositories")}>
-            Repositories in TIDE
+          <Link className="btn" href={headerAction.href} data-testid="tide-header-action">
+            {headerAction.label}
           </Link>
         }
       />
@@ -266,7 +268,7 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
         </p>
       ) : null}
 
-      <Section title="Connect a repository">
+      <Section title="Connect a repository" id={CONNECT_REPOSITORY_ANCHOR}>
         <p className="mb-3 max-w-3xl text-sm text-muted">
           Track one of your GitHub repositories: TIDE issues its key (shown once, stored only as a hash) and the workflow file to add. The Action then reports every pull request&apos;s check here.
         </p>
