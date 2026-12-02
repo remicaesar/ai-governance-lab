@@ -73,7 +73,7 @@ export function approvalGateNames(findings: { detectorId: string; subject: strin
 
 /** A matcher for calls of any of `names` (null when there are none). */
 export function approvalCallPattern(names: string[]): RegExp | null {
-  return names.length ? new RegExp(`(?<![A-Za-z0-9_$])(${names.map(escapeRe).join("|")})\\s*\\(`) : null;
+  return names.length ? new RegExp(`(?<![A-Za-z0-9_$])(${names.map(escapeRe).join("|")})\\s*\\(`, "g") : null;
 }
 
 /** The call sites in one code file of the gates `call` matches (see approvalCallPattern). */
@@ -82,11 +82,11 @@ export function approvalCalls(file: ScanFile, call: RegExp | null): DetectorHit[
   const out: DetectorHit[] = [];
   file.lines.forEach((line, i) => {
     if (isCommentLine(line)) return;
-    const m = call.exec(line);
-    if (!m) return;
-    const def = APPROVAL_DEF.exec(line);
-    if (def && def[1] === m[1]) return; // the gate's own definition
-    out.push(hit(file, { category: APPROVAL_CALL_DETECTOR.category, subject: `${APPROVAL_CALL_PREFIX}${m[1]}`, line: i + 1, basis: "inferred", confidence: "medium" }));
+    const def = APPROVAL_DEF.exec(line)?.[1];
+    for (const m of line.matchAll(call)) {
+      if (m[1] === def) continue; // the gate's own definition
+      out.push(hit(file, { category: APPROVAL_CALL_DETECTOR.category, subject: `${APPROVAL_CALL_PREFIX}${m[1]}`, line: i + 1, basis: "inferred", confidence: "medium" }));
+    }
   });
   return out;
 }

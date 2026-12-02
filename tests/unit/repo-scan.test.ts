@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { SNIPPET_MAX, redact, snippet } from "@/lib/repo-scan/redact";
-import { scanRepository } from "@/lib/repo-scan/scan";
+import { detectApprovalCalls, scanRepository } from "@/lib/repo-scan/scan";
 import { resolveRoot, isSecretFile, isExcludedPath } from "@/lib/repo-scan/walk";
 import { scanResultSchema } from "@/lib/repo-scan/types";
 import { fakeSecrets, gitCommitAll } from "./repo-scan-fixtures";
@@ -97,6 +97,17 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("records every approval-gate call on a line, and a definition line that calls another gate", () => {
+    const gates = ["approveRefund", "escalateTicket", "requireApproval"].map((n) => ({ detectorId: "oversight.approval", subject: `approval-gate:${n}` }));
+    const lines = ["if (!(await escalateTicket(t)) || !(await approveRefund(o, a))) continue;", "function approveRefund(x) { return requireApproval(x) }"];
+    const { calls } = detectApprovalCalls(gates, [{ path: "src/agent.ts", lines }]);
+    expect(calls.map((c) => [c.lineStart, c.subject]).sort()).toEqual([
+      [1, "approval-call:approveRefund"],
+      [1, "approval-call:escalateTicket"],
+      [2, "approval-call:requireApproval"],
+    ]);
   });
 
   it("records in limitsHit when there are more approval-gate names than it looks for calls of", async () => {
