@@ -18,9 +18,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import type { DB } from "@/lib/db/open";
-import { authenticateRepositoryKey } from "@/lib/services/tide";
-import { UNAUTHORIZED } from "./intake";
-import { bearerToken } from "./key";
+import { authenticate, UNAUTHORIZED } from "./intake";
 import { CHECKER_FILE_NAME, checkerPath } from "./checker-path";
 import type { TideRateLimiter } from "./rate-limit";
 
@@ -50,14 +48,15 @@ export type CheckerResponse = { status: number; headers: Record<string, string>;
 
 const json = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
-/** GET /api/tide/checker: the same limits and key check as the intake, then the file. */
-export async function handleCheckerDownload(db: DB, authorization: string | null, limiter: TideRateLimiter, opts: { file?: string; now?: number } = {}): Promise<CheckerResponse> {
+/** GET /api/tide/checker: the same key check and limits as the intake, then the file. */
+export async function handleCheckerDownload(db: DB, authorization: string | null, client: string, limiter: TideRateLimiter, opts: { file?: string; now?: number } = {}): Promise<CheckerResponse> {
   const now = opts.now ?? Date.now();
-  const overall = limiter.takeGlobal(now);
-  if (!overall.allowed) return { status: 429, headers: { ...json, "Retry-After": String(overall.retryAfterS) }, error: "Too many requests; try again later." };
-  const token = bearerToken(authorization);
-  const repo = token ? authenticateRepositoryKey(db, token) : null;
-  if (!repo) return { status: 401, headers: { ...json, "WWW-Authenticate": "Bearer" }, error: UNAUTHORIZED };
+  const repo = authenticate(db, authorization);
+  if (!repo) {
+    const failed = limiter.failAuth(client, now);
+    if (!failed.allowed) return { status: 429, headers: { ...json, "Retry-After": String(failed.retryAfterS) }, error: "Too many requests; try again later." };
+    return { status: 401, headers: { ...json, "WWW-Authenticate": "Bearer" }, error: UNAUTHORIZED };
+  }
   const mine = limiter.takeKey(repo.id, now);
   if (!mine.allowed) return { status: 429, headers: { ...json, "Retry-After": String(mine.retryAfterS) }, error: "Too many requests; try again later." };
   const checker = readChecker(opts.file);

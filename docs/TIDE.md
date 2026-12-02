@@ -52,16 +52,16 @@ The summary (`aigl-tide-intake/1`, `intakeBodySchema` in `lib/tide/schema.ts`) h
 
 | Status | When |
 |---|---|
-| 429 | more than 300 requests in 10 minutes overall (every request counts, failed ones too), with `Retry-After` |
-| 401 | a missing, malformed, unknown, rotated-out or revoked key (`WWW-Authenticate: Bearer`) |
-| 429 | more than 60 requests in 10 minutes for this key (a run makes two: download and intake) |
+| 401 | a missing, malformed, unknown, rotated-out or revoked key (`WWW-Authenticate: Bearer`); a malformed key is refused by its format, before any lookup |
+| 429 | instead of 401, once more than 20 failed authentications in 10 minutes came from that client address, or 200 from all addresses, with `Retry-After` |
+| 429 | more than 60 requests in 10 minutes for this key (a run makes two: download and intake), or 300 authenticated requests overall |
 | 415 | a body not declared as `application/json` |
 | 413 | a body over 2 MiB, by its declared length or as it is read (reading stops at the cap) |
 | 400 | not JSON, or not the intake schema (unknown fields refused) |
 | 409 | a summary naming another repository than the key's, or linking into one |
 | 422 | a run that contradicts itself (the `recordCheckRun` refusals below) |
 
-and answers `200 {"ok": true, "checkRunId": <id>, "duplicate": <bool>}`. Responses are minimal JSON; nothing is logged. The limits are in memory (`lib/tide/rate-limit.ts`): the hosted copy is one instance, and a restart clears them.
+and answers `200 {"ok": true, "checkRunId": <id>, "duplicate": <bool>}`. Responses are minimal JSON; nothing is logged. The key is checked before anything is counted, and failed and authenticated requests have separate budgets, so a flood of bad keys is cut off without using up a valid key's budget: the repository's own Action keeps getting through (`tests/unit/tide-intake.test.ts`). The client address is the one Railway's edge reports (`X-Real-IP`, else the first `X-Forwarded-For` entry), as for the login. The limits are in memory (`lib/tide/rate-limit.ts`): the hosted copy is one instance, and a restart clears them.
 
 It is **idempotent per (repository, pull request, head commit)** (`receiveCheckRun`): a resubmission — a re-run job, a retried request, the pull request closing — stores no new run, answers `duplicate: true` with the stored run, and still updates the pull request's title, branches and state (so a merge is recorded). One exception: when only an errored run exists for that head, a completed run is stored, so a transient error does not hide the real result.
 

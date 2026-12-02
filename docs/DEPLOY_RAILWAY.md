@@ -66,7 +66,7 @@ TIDE's GitHub Action (`docs/TIDE.md`, "How results reach TIDE") needs a server G
 
 The Action downloads the checker from `/api/tide/checker`; the image builds it (`npm run build` runs `npm run tide:checker`, so `build/tide/aigl-tide-check.mjs` always matches the deployed code), and the workflow pins its SHA-256. **A deploy that changes the scanner or its significance rules changes the checker**: the Action then stops with "TIDE serves a different checker than this workflow pins" until you copy the workflow again from the dashboard (the secrets stay). Rotate a key on the dashboard if it leaks and replace the secret; **Stop tracking** revokes it at once.
 
-`/api/tide/intake` and `/api/tide/checker` are the only paths besides the login and the health check that answer without a session, and they answer only a valid repository key: limits of 60 requests per key and 300 overall per 10 minutes (in memory), JSON only, a 2 MiB body cap. The intake stores only the summary: counts, changes with redacted snippets of at most 200 characters, commits and links; no source files.
+`/api/tide/intake` and `/api/tide/checker` are the only paths besides the login and the health check that answer without a session, and they answer only a valid repository key: limits of 60 requests per key and 300 authenticated requests overall per 10 minutes, and, counted separately so they never block a valid key, 20 failed authentications per client address and 200 overall (in memory), JSON only, a 2 MiB body cap. The intake stores only the summary: counts, changes with redacted snippets of at most 200 characters, commits and links; no source files.
 
 ## Cost
 

@@ -89,9 +89,10 @@ function stream(text: string, chunk = 64 * 1024): ReadableStream<Uint8Array> {
   });
 }
 
-const request = (key: string | null, payload: unknown, opts: { contentType?: string | null; contentLength?: boolean } = {}): IntakeRequest => {
+const request = (key: string | null, payload: unknown, opts: { contentType?: string | null; contentLength?: boolean; client?: string } = {}): IntakeRequest => {
   const text = typeof payload === "string" ? payload : JSON.stringify(payload);
   return {
+    client: opts.client ?? "192.0.2.1",
     authorization: key === null ? null : `Bearer ${key}`,
     contentType: opts.contentType === undefined ? "application/json" : opts.contentType,
     contentLength: opts.contentLength === false ? null : String(Buffer.byteLength(text)),
@@ -99,7 +100,7 @@ const request = (key: string | null, payload: unknown, opts: { contentType?: str
   };
 };
 
-const limiter = () => new TideRateLimiter({ perKey: 1000, global: 1000 });
+const limiter = () => new TideRateLimiter({ perKey: 1000, global: 1000, failuresPerClient: 1000, failuresGlobal: 1000 });
 
 describe("the repository key", () => {
   it("is issued once at connect, random and high-entropy, and stored only as its hash", () => {
@@ -282,24 +283,39 @@ describe("the intake endpoint (handleIntake)", () => {
     expect((await handleIntake(db, request(key, body({}, "Owner/ACME")), limiter())).status).toBe(200);
   });
 
-  it("limits requests per key and overall with 429 and Retry-After", async () => {
+  it("limits authenticated requests per key and overall with 429 and Retry-After", async () => {
     const a = tide.connectRepository(db, { fullName: "owner/acme" });
     const b = tide.connectRepository(db, { fullName: "owner/beta" });
-    // Every request counts toward the overall limit, refused ones included.
-    const lim = new TideRateLimiter({ perKey: 2, global: 4, windowMs: 60_000 });
+    // Only authenticated requests count toward the key's and the overall budget.
+    const lim = new TideRateLimiter({ perKey: 2, global: 3, windowMs: 60_000 });
     const t = 1_000_000;
     expect((await handleIntake(db, request(a.key, body()), lim, t)).status).toBe(200);
     expect((await handleIntake(db, request(a.key, body()), lim, t)).status).toBe(200);
     const perKey = await handleIntake(db, request(a.key, body()), lim, t);
     expect(perKey.status).toBe(429);
     expect(Number(perKey.headers?.["Retry-After"])).toBeGreaterThan(0);
-    // Another key still has room per key, until the overall limit.
+    // Another key still has room per key, until the overall limit (the refused request above did not count).
     expect((await handleIntake(db, request(b.key, body({}, "owner/beta")), lim, t)).status).toBe(200);
     expect((await handleIntake(db, request(b.key, body({}, "owner/beta")), lim, t)).status).toBe(429);
-    // Failed authentication counts toward the overall limit too.
-    expect((await handleIntake(db, request("nonsense", body()), lim, t)).status).toBe(429);
     // The window passes.
     expect((await handleIntake(db, request(a.key, body()), lim, t + 60_001)).status).toBe(200);
+  });
+
+  it("limits failed authentication per client and overall, without using up a valid key's budget", async () => {
+    const a = tide.connectRepository(db, { fullName: "owner/acme" });
+    const lim = new TideRateLimiter({ perKey: 5, global: 5, failuresPerClient: 3, failuresGlobal: 6, windowMs: 60_000 });
+    const t = 2_000_000;
+    // A flood of bad keys from one address: 401, then 429 once its failures run out.
+    for (let i = 0; i < 3; i++) expect((await handleIntake(db, request("nonsense", body(), { client: "198.51.100.9" }), lim, t)).status).toBe(401);
+    const blocked = await handleIntake(db, request(a.key.slice(0, -1) + "x", body(), { client: "198.51.100.9" }), lim, t);
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers?.["Retry-After"])).toBeGreaterThan(0);
+    // Rotating addresses hits the overall failure cap.
+    for (let i = 0; i < 3; i++) expect((await handleIntake(db, request(null, body(), { client: `203.0.113.${i}` }), lim, t)).status).toBe(401);
+    expect((await handleIntake(db, request(null, body(), { client: "203.0.113.99" }), lim, t)).status).toBe(429);
+    // The repository's own Action still gets through, from any address, even the flooding one.
+    expect((await handleIntake(db, request(a.key, body(), { client: "198.51.100.9" }), lim, t)).status).toBe(200);
+    expect((await handleIntake(db, request(a.key, body(), { client: "192.0.2.50" }), lim, t)).status).toBe(200);
   });
 });
 
@@ -308,14 +324,14 @@ describe("the checker download (handleCheckerDownload)", () => {
     const { repo, key } = tide.connectRepository(db, { fullName: "owner/acme" });
     const file = path.join(base, "aigl-tide-check.mjs");
     fs.writeFileSync(file, "console.log('checker');\n");
-    const ok = await handleCheckerDownload(db, `Bearer ${key}`, limiter(), { file });
+    const ok = await handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file });
     expect(ok.status).toBe(200);
     expect(ok.bytes?.toString()).toBe("console.log('checker');\n");
     expect(ok.headers["X-Checker-SHA256"]).toMatch(/^[0-9a-f]{64}$/);
-    expect((await handleCheckerDownload(db, "Bearer nonsense", limiter(), { file })).status).toBe(401);
-    expect((await handleCheckerDownload(db, null, limiter(), { file })).status).toBe(401);
-    expect((await handleCheckerDownload(db, `Bearer ${key}`, limiter(), { file: path.join(base, "missing.mjs") })).status).toBe(503);
+    expect((await handleCheckerDownload(db, "Bearer nonsense", "192.0.2.1", limiter(), { file })).status).toBe(401);
+    expect((await handleCheckerDownload(db, null, "192.0.2.1", limiter(), { file })).status).toBe(401);
+    expect((await handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file: path.join(base, "missing.mjs") })).status).toBe(503);
     tide.untrackRepository(db, repo.id);
-    expect((await handleCheckerDownload(db, `Bearer ${key}`, limiter(), { file })).status).toBe(401);
+    expect((await handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file })).status).toBe(401);
   });
 });

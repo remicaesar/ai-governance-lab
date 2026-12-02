@@ -8,12 +8,12 @@
 import type { NextRequest } from "next/server";
 import { getTideDb } from "@/lib/db";
 import { handleIntake } from "@/lib/tide/intake";
-import { tideRateLimiter } from "@/lib/tide/rate-limit";
+import { clientAddress, tideRateLimiter } from "@/lib/tide/rate-limit";
 
 export async function POST(request: NextRequest) {
   const res = await handleIntake(
     getTideDb(),
-    { authorization: request.headers.get("authorization"), contentType: request.headers.get("content-type"), contentLength: request.headers.get("content-length"), body: request.body },
+    { client: clientAddress(request.headers), authorization: request.headers.get("authorization"), contentType: request.headers.get("content-type"), contentLength: request.headers.get("content-length"), body: request.body },
     tideRateLimiter(),
   );
   return Response.json(res.body, { status: res.status, headers: { "Cache-Control": "no-store", ...res.headers } });

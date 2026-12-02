@@ -6,9 +6,10 @@
  * Action has no session) and authenticated by the tracked repository's own key
  * alone (`Authorization: Bearer <key>`). In order, it refuses:
  *
- *   429 the overall request limit is reached (counted before authentication),
- *   401 a missing, malformed, unknown, rotated-out or revoked key,
- *   429 the key's own request limit is reached,
+ *   401 a missing, malformed, unknown, rotated-out or revoked key, or 429
+ *       once that client's or the overall failed-authentication limit is
+ *       reached (failures never use up a valid key's budget),
+ *   429 the key's own or the overall authenticated-request limit is reached,
  *   415 a body that is not declared as JSON,
  *   413 a body over MAX_INTAKE_BYTES, by its declared length or as it is read,
  *   400 a body that is not JSON or not the intake schema (lib/tide/schema.ts),
@@ -21,11 +22,11 @@
  */
 import type { DB } from "@/lib/db/open";
 import { authenticateRepositoryKey, receiveCheckRun } from "@/lib/services/tide";
-import { bearerToken } from "./key";
+import { bearerToken, parseRepositoryKey } from "./key";
 import type { TideRateLimiter } from "./rate-limit";
 import { INTAKE_SCHEMA_ID, intakeBodySchema, MAX_INTAKE_BYTES, PR_URL_RE, RUN_URL_RE } from "./schema";
 
-export type IntakeRequest = { authorization: string | null; contentType: string | null; contentLength: string | null; body: ReadableStream<Uint8Array> | null };
+export type IntakeRequest = { client: string; authorization: string | null; contentType: string | null; contentLength: string | null; body: ReadableStream<Uint8Array> | null };
 export type IntakeResponse = { status: number; body: Record<string, unknown>; headers?: Record<string, string> };
 
 const refuse = (status: number, error: string, headers?: Record<string, string>): IntakeResponse => ({ status, body: { ok: false, error }, headers });
@@ -51,16 +52,21 @@ export async function readCapped(body: ReadableStream<Uint8Array> | null, max: n
   return Buffer.concat(parts);
 }
 
+/** The tracked repository whose key the Authorization header carries; null otherwise. A malformed key is refused by its format alone, before any lookup. */
+export function authenticate(db: DB, authorization: string | null): ReturnType<typeof authenticateRepositoryKey> {
+  const token = bearerToken(authorization);
+  return token && parseRepositoryKey(token) ? authenticateRepositoryKey(db, token) : null;
+}
+
 const isJson = (contentType: string | null) => /^application\/json\s*(?:;|$)/i.test(contentType?.trim() ?? "");
 const sameRepo = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export async function handleIntake(db: DB, req: IntakeRequest, limiter: TideRateLimiter, now: number = Date.now()): Promise<IntakeResponse> {
-  const overall = limiter.takeGlobal(now);
-  if (!overall.allowed) return tooMany(overall.retryAfterS);
-
-  const token = bearerToken(req.authorization);
-  const repo = token ? authenticateRepositoryKey(db, token) : null;
-  if (!repo) return refuse(401, UNAUTHORIZED, { "WWW-Authenticate": "Bearer" });
+  const repo = authenticate(db, req.authorization);
+  if (!repo) {
+    const failed = limiter.failAuth(req.client, now);
+    return failed.allowed ? refuse(401, UNAUTHORIZED, { "WWW-Authenticate": "Bearer" }) : tooMany(failed.retryAfterS);
+  }
 
   const mine = limiter.takeKey(repo.id, now);
   if (!mine.allowed) return tooMany(mine.retryAfterS);
