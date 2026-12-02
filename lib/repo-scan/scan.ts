@@ -47,10 +47,10 @@ export const MAX_LINE_CHARS = 4000;
 const splitLines = (text: string) => text.split(/\r?\n/).map((l) => (l.length > MAX_LINE_CHARS ? l.slice(0, MAX_LINE_CHARS) : l));
 
 /** Turns one detector's hits on one file into finished (redacted, validated, deduped, capped) findings, appended to `out`. */
-function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>) {
+function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>, cap = PER_FILE_DETECTOR_CAP) {
   let n = 0;
   for (const h of hits) {
-    if (n >= PER_FILE_DETECTOR_CAP) break;
+    if (n >= cap) break;
     const f: RawFinding = {
       detectorId: d.id,
       detectorVersion: d.version,
@@ -104,7 +104,7 @@ export function detectApprovalCalls(findings: { detectorId: string; subject: str
     } catch {
       continue;
     }
-    finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set());
+    finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set(), Infinity);
   }
   return { calls: out.sort(order), gatesDropped: dropped };
 }

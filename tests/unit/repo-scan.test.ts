@@ -110,6 +110,14 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
     ]);
   });
 
+  it("records every approval-gate call site in a file, beyond the per-file detector cap", () => {
+    const gates = ["approveRefund", "requireApproval"].map((n) => ({ detectorId: "oversight.approval", subject: `approval-gate:${n}` }));
+    const lines = [...Array.from({ length: 30 }, (_, i) => `await requireApproval(step${i});`), "await approveRefund(orderId, amount);"];
+    const { calls } = detectApprovalCalls(gates, [{ path: "src/workflow.ts", lines }]);
+    expect(calls.filter((c) => c.subject === "approval-call:requireApproval")).toHaveLength(30);
+    expect(calls.filter((c) => c.subject === "approval-call:approveRefund").map((c) => c.lineStart)).toEqual([31]);
+  });
+
   it("records in limitsHit when there are more approval-gate names than it looks for calls of", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-gate-names-"));
     try {
