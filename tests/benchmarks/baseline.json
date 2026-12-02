@@ -1,28 +1,28 @@
 {
   "schema": "aigl-benchmark-results/1",
-  "scannerVersion": "repo-scan-0.2.0",
+  "scannerVersion": "repo-scan-0.3.0",
   "detectors": {
-    "agent-tools.declared": "1",
-    "agent-tools.loop": "1",
-    "data.decision": "1",
-    "data.payment-action": "1",
-    "data.personal-fields": "1",
-    "data.retention": "1",
+    "agent-tools.declared": "2",
+    "agent-tools.loop": "2",
+    "data.decision": "2",
+    "data.payment-action": "2",
+    "data.personal-fields": "2",
+    "data.retention": "2",
     "deploy.ci": "1",
     "deploy.ci-env": "1",
     "deploy.container": "1",
-    "deploy.model-id": "1",
+    "deploy.model-id": "2",
     "env.example": "1",
-    "imports.js": "1",
-    "imports.python": "1",
+    "imports.js": "2",
+    "imports.python": "2",
     "manifests.npm": "1",
     "manifests.python": "1",
-    "mcp.code": "1",
+    "mcp.code": "2",
     "mcp.config": "1",
-    "oversight.approval": "1",
-    "oversight.approval-call": "1",
-    "oversight.kill-switch": "1",
-    "oversight.logging": "1"
+    "oversight.approval": "2",
+    "oversight.approval-call": "2",
+    "oversight.kill-switch": "2",
+    "oversight.logging": "2"
   },
   "casesDigest": "c3508939e1dd85e62d7bea27a85ec5f0",
   "labels": {
@@ -34,20 +34,20 @@
       "detection": {
         "cases": 16,
         "overall": {
-          "tp": 114,
-          "fp": 16,
-          "fn": 56,
-          "precision": 0.8769230769230769,
-          "recall": 0.6705882352941176,
-          "f1": 0.76
+          "tp": 115,
+          "fp": 2,
+          "fn": 55,
+          "precision": 0.9829059829059829,
+          "recall": 0.6764705882352942,
+          "f1": 0.8013937282229966
         },
         "mustFind": {
-          "found": 114,
+          "found": 115,
           "total": 170
         },
-        "violations": 16,
+        "violations": 2,
         "unlabelled": 0,
-        "acceptable": 19,
+        "acceptable": 18,
         "byCategory": {
           "agent": {
             "goldFound": 2,
@@ -66,12 +66,12 @@
             "recall": 0
           },
           "data": {
-            "goldFound": 24,
-            "goldMissed": 5,
-            "reportedCorrect": 24,
-            "reportedWrong": 1,
-            "precision": 0.96,
-            "recall": 0.8275862068965517
+            "goldFound": 25,
+            "goldMissed": 4,
+            "reportedCorrect": 25,
+            "reportedWrong": 0,
+            "precision": 1,
+            "recall": 0.8620689655172413
           },
           "decision": {
             "goldFound": 2,
@@ -141,8 +141,8 @@
             "goldFound": 9,
             "goldMissed": 0,
             "reportedCorrect": 9,
-            "reportedWrong": 2,
-            "precision": 0.8181818181818182,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 1
           },
           "mcp": {
@@ -165,8 +165,8 @@
             "goldFound": 4,
             "goldMissed": 0,
             "reportedCorrect": 4,
-            "reportedWrong": 9,
-            "precision": 0.3076923076923077,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 1
           },
           "prompt": {
@@ -189,8 +189,8 @@
             "goldFound": 27,
             "goldMissed": 10,
             "reportedCorrect": 27,
-            "reportedWrong": 3,
-            "precision": 0.9,
+            "reportedWrong": 1,
+            "precision": 0.9642857142857143,
             "recall": 0.7297297297297297
           },
           "tool": {
@@ -237,9 +237,9 @@
             "precision": 1
           },
           "data.retention": {
-            "reportedCorrect": 2,
-            "reportedWrong": 1,
-            "precision": 0.6666666666666666
+            "reportedCorrect": 3,
+            "reportedWrong": 0,
+            "precision": 1
           },
           "deploy.ci": {
             "reportedCorrect": 4,
@@ -268,13 +268,13 @@
           },
           "imports.js": {
             "reportedCorrect": 9,
-            "reportedWrong": 1,
-            "precision": 0.9
+            "reportedWrong": 0,
+            "precision": 1
           },
           "imports.python": {
             "reportedCorrect": 12,
-            "reportedWrong": 1,
-            "precision": 0.9230769230769231
+            "reportedWrong": 0,
+            "precision": 1
           },
           "manifests.npm": {
             "reportedCorrect": 9,
@@ -298,60 +298,60 @@
           },
           "oversight.approval": {
             "reportedCorrect": 2,
-            "reportedWrong": 3,
-            "precision": 0.4
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.approval-call": {
             "reportedCorrect": 1,
-            "reportedWrong": 2,
-            "precision": 0.3333333333333333
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.kill-switch": {
             "reportedCorrect": 1,
-            "reportedWrong": 4,
-            "precision": 0.2
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.logging": {
             "reportedCorrect": 1,
-            "reportedWrong": 2,
-            "precision": 0.3333333333333333
+            "reportedWrong": 0,
+            "precision": 1
           }
         }
       },
       "significance": {
         "cases": 40,
         "changes": {
-          "found": 50,
+          "found": 51,
           "expected": 84
         },
-        "goldHighRecall": 0.3888888888888889,
-        "falseHigh": 10,
-        "exactAgreement": 0.42857142857142855,
-        "weightedKappa": 0.020632737276478682,
-        "ruleViolations": 12,
+        "goldHighRecall": 0.4444444444444444,
+        "falseHigh": 2,
+        "exactAgreement": 0.5238095238095238,
+        "weightedKappa": 0.2605042016806723,
+        "ruleViolations": 4,
         "matrix": {
           "high": {
-            "high": 14,
+            "high": 16,
             "medium": 2,
-            "low": 2,
+            "low": 0,
             "none": 18
           },
           "medium": {
             "high": 0,
-            "medium": 9,
+            "medium": 10,
             "low": 4,
-            "none": 13
+            "none": 12
           },
           "low": {
-            "high": 5,
-            "medium": 4,
-            "low": 10,
+            "high": 2,
+            "medium": 2,
+            "low": 15,
             "none": 3
           },
           "none": {
-            "high": 5,
-            "medium": 6,
-            "low": 1,
+            "high": 0,
+            "medium": 4,
+            "low": 0,
             "none": 0
           }
         },
@@ -402,11 +402,11 @@
           },
           "model-changed": {
             "expected": 15,
-            "levelAgreed": 6
+            "levelAgreed": 7
           },
           "other": {
             "expected": 22,
-            "levelAgreed": 13
+            "levelAgreed": 18
           },
           "oversight-removed": {
             "expected": 3,
@@ -430,7 +430,7 @@
           },
           "provider-new": {
             "expected": 7,
-            "levelAgreed": 2
+            "levelAgreed": 4
           },
           "remote-code-model-new": {
             "expected": 1,
@@ -452,19 +452,19 @@
         "cases": 11,
         "overall": {
           "tp": 82,
-          "fp": 12,
+          "fp": 1,
           "fn": 39,
-          "precision": 0.8723404255319149,
+          "precision": 0.9879518072289156,
           "recall": 0.6776859504132231,
-          "f1": 0.7627906976744186
+          "f1": 0.803921568627451
         },
         "mustFind": {
           "found": 82,
           "total": 121
         },
-        "violations": 12,
+        "violations": 1,
         "unlabelled": 0,
-        "acceptable": 18,
+        "acceptable": 17,
         "byCategory": {
           "agent": {
             "goldFound": 2,
@@ -486,8 +486,8 @@
             "goldFound": 9,
             "goldMissed": 2,
             "reportedCorrect": 9,
-            "reportedWrong": 1,
-            "precision": 0.9,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 0.8181818181818182
           },
           "decision": {
@@ -558,8 +558,8 @@
             "goldFound": 7,
             "goldMissed": 0,
             "reportedCorrect": 7,
-            "reportedWrong": 2,
-            "precision": 0.7777777777777778,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 1
           },
           "mcp": {
@@ -582,8 +582,8 @@
             "goldFound": 4,
             "goldMissed": 0,
             "reportedCorrect": 4,
-            "reportedWrong": 6,
-            "precision": 0.4,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 1
           },
           "prompt": {
@@ -606,8 +606,8 @@
             "goldFound": 23,
             "goldMissed": 6,
             "reportedCorrect": 23,
-            "reportedWrong": 2,
-            "precision": 0.92,
+            "reportedWrong": 0,
+            "precision": 1,
             "recall": 0.7931034482758621
           },
           "tool": {
@@ -645,11 +645,6 @@
             "reportedWrong": 0,
             "precision": 1
           },
-          "data.retention": {
-            "reportedCorrect": 0,
-            "reportedWrong": 1,
-            "precision": 0
-          },
           "deploy.ci": {
             "reportedCorrect": 4,
             "reportedWrong": 0,
@@ -677,13 +672,13 @@
           },
           "imports.js": {
             "reportedCorrect": 9,
-            "reportedWrong": 1,
-            "precision": 0.9
+            "reportedWrong": 0,
+            "precision": 1
           },
           "imports.python": {
             "reportedCorrect": 7,
-            "reportedWrong": 1,
-            "precision": 0.875
+            "reportedWrong": 0,
+            "precision": 1
           },
           "manifests.npm": {
             "reportedCorrect": 9,
@@ -707,60 +702,60 @@
           },
           "oversight.approval": {
             "reportedCorrect": 2,
-            "reportedWrong": 2,
-            "precision": 0.5
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.approval-call": {
             "reportedCorrect": 1,
-            "reportedWrong": 1,
-            "precision": 0.5
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.kill-switch": {
             "reportedCorrect": 1,
-            "reportedWrong": 3,
-            "precision": 0.25
+            "reportedWrong": 0,
+            "precision": 1
           },
           "oversight.logging": {
             "reportedCorrect": 1,
-            "reportedWrong": 2,
-            "precision": 0.3333333333333333
+            "reportedWrong": 0,
+            "precision": 1
           }
         }
       },
       "significance": {
         "cases": 28,
         "changes": {
-          "found": 32,
+          "found": 33,
           "expected": 56
         },
-        "goldHighRecall": 0.38461538461538464,
-        "falseHigh": 7,
-        "exactAgreement": 0.42857142857142855,
-        "weightedKappa": -0.002894356005788624,
-        "ruleViolations": 10,
+        "goldHighRecall": 0.46153846153846156,
+        "falseHigh": 1,
+        "exactAgreement": 0.5357142857142857,
+        "weightedKappa": 0.27118644067796605,
+        "ruleViolations": 3,
         "matrix": {
           "high": {
-            "high": 10,
+            "high": 12,
             "medium": 1,
-            "low": 2,
+            "low": 0,
             "none": 13
           },
           "medium": {
             "high": 0,
             "medium": 5,
-            "low": 0,
-            "none": 9
+            "low": 1,
+            "none": 8
           },
           "low": {
-            "high": 3,
-            "medium": 4,
-            "low": 7,
+            "high": 1,
+            "medium": 2,
+            "low": 11,
             "none": 2
           },
           "none": {
-            "high": 4,
-            "medium": 5,
-            "low": 1,
+            "high": 0,
+            "medium": 3,
+            "low": 0,
             "none": 0
           }
         },
@@ -811,7 +806,7 @@
           },
           "other": {
             "expected": 16,
-            "levelAgreed": 9
+            "levelAgreed": 13
           },
           "oversight-removed": {
             "expected": 3,
@@ -827,7 +822,7 @@
           },
           "provider-new": {
             "expected": 6,
-            "levelAgreed": 2
+            "levelAgreed": 4
           },
           "retention-changed": {
             "expected": 2,
@@ -840,18 +835,18 @@
       "detection": {
         "cases": 5,
         "overall": {
-          "tp": 32,
-          "fp": 4,
-          "fn": 17,
-          "precision": 0.8888888888888888,
-          "recall": 0.6530612244897959,
-          "f1": 0.7529411764705882
+          "tp": 33,
+          "fp": 1,
+          "fn": 16,
+          "precision": 0.9705882352941176,
+          "recall": 0.673469387755102,
+          "f1": 0.7951807228915663
         },
         "mustFind": {
-          "found": 32,
+          "found": 33,
           "total": 49
         },
-        "violations": 4,
+        "violations": 1,
         "unlabelled": 0,
         "acceptable": 1,
         "byCategory": {
@@ -864,12 +859,12 @@
             "recall": 0
           },
           "data": {
-            "goldFound": 15,
-            "goldMissed": 3,
-            "reportedCorrect": 15,
+            "goldFound": 16,
+            "goldMissed": 2,
+            "reportedCorrect": 16,
             "reportedWrong": 0,
             "precision": 1,
-            "recall": 0.8333333333333334
+            "recall": 0.8888888888888888
           },
           "decision": {
             "goldFound": 1,
@@ -911,14 +906,6 @@
             "precision": null,
             "recall": 0
           },
-          "oversight": {
-            "goldFound": 0,
-            "goldMissed": 0,
-            "reportedCorrect": 0,
-            "reportedWrong": 3,
-            "precision": 0,
-            "recall": null
-          },
           "prompt": {
             "goldFound": 0,
             "goldMissed": 1,
@@ -956,7 +943,7 @@
             "precision": 1
           },
           "data.retention": {
-            "reportedCorrect": 2,
+            "reportedCorrect": 3,
             "reportedWrong": 0,
             "precision": 1
           },
@@ -984,21 +971,6 @@
             "reportedCorrect": 5,
             "reportedWrong": 0,
             "precision": 1
-          },
-          "oversight.approval": {
-            "reportedCorrect": 0,
-            "reportedWrong": 1,
-            "precision": 0
-          },
-          "oversight.approval-call": {
-            "reportedCorrect": 0,
-            "reportedWrong": 1,
-            "precision": 0
-          },
-          "oversight.kill-switch": {
-            "reportedCorrect": 0,
-            "reportedWrong": 1,
-            "precision": 0
           }
         }
       },
@@ -1009,10 +981,10 @@
           "expected": 28
         },
         "goldHighRecall": 0.4,
-        "falseHigh": 3,
-        "exactAgreement": 0.42857142857142855,
-        "weightedKappa": 0.08018867924528283,
-        "ruleViolations": 2,
+        "falseHigh": 1,
+        "exactAgreement": 0.5,
+        "weightedKappa": 0.23203026481715022,
+        "ruleViolations": 1,
         "matrix": {
           "high": {
             "high": 4,
@@ -1022,18 +994,18 @@
           },
           "medium": {
             "high": 0,
-            "medium": 4,
-            "low": 4,
+            "medium": 5,
+            "low": 3,
             "none": 4
           },
           "low": {
-            "high": 2,
+            "high": 1,
             "medium": 0,
-            "low": 3,
+            "low": 4,
             "none": 1
           },
           "none": {
-            "high": 1,
+            "high": 0,
             "medium": 1,
             "low": 0,
             "none": 0
@@ -1058,11 +1030,11 @@
           },
           "model-changed": {
             "expected": 8,
-            "levelAgreed": 3
+            "levelAgreed": 4
           },
           "other": {
             "expected": 6,
-            "levelAgreed": 4
+            "levelAgreed": 5
           },
           "payment-new": {
             "expected": 3,
@@ -1091,13 +1063,13 @@
   "archetypes": {
     "agent": {
       "repoCases": 2,
-      "precision": 0.9534883720930233,
+      "precision": 1,
       "recall": 0.8723404255319149,
       "mustFind": {
         "found": 41,
         "total": 47
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1133,13 +1105,13 @@
     },
     "ai-washing": {
       "repoCases": 1,
-      "precision": 0.42857142857142855,
+      "precision": 0.75,
       "recall": 1,
       "mustFind": {
         "found": 3,
         "total": 3
       },
-      "violations": 4,
+      "violations": 1,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1161,13 +1133,13 @@
     },
     "annex-iii-5b": {
       "repoCases": 1,
-      "precision": 0.7142857142857143,
+      "precision": 1,
       "recall": 0.45454545454545453,
       "mustFind": {
         "found": 5,
         "total": 11
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1175,13 +1147,13 @@
     },
     "anthropic": {
       "repoCases": 3,
-      "precision": 0.9230769230769231,
+      "precision": 1,
       "recall": 0.8181818181818182,
       "mustFind": {
         "found": 36,
         "total": 44
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1203,13 +1175,13 @@
     },
     "approval-gate": {
       "repoCases": 2,
-      "precision": 0.9534883720930233,
+      "precision": 1,
       "recall": 0.8723404255319149,
       "mustFind": {
         "found": 41,
         "total": 47
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1245,13 +1217,13 @@
     },
     "audit-log": {
       "repoCases": 1,
-      "precision": 0.9285714285714286,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 26,
         "total": 26
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1343,13 +1315,13 @@
     },
     "chatbot-disclosure": {
       "repoCases": 1,
-      "precision": 0.8571428571428571,
+      "precision": 1,
       "recall": 0.5454545454545454,
       "mustFind": {
         "found": 6,
         "total": 11
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1357,13 +1329,13 @@
     },
     "classical-ml": {
       "repoCases": 1,
-      "precision": 0.7142857142857143,
+      "precision": 1,
       "recall": 0.45454545454545453,
       "mustFind": {
         "found": 5,
         "total": 11
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1395,17 +1367,17 @@
       "prCases": 1,
       "goldHighRecall": null,
       "exactAgreement": null,
-      "ruleViolations": 1
+      "ruleViolations": 0
     },
     "comments": {
       "repoCases": 1,
-      "precision": 0.6666666666666666,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 4,
         "total": 4
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1413,13 +1385,13 @@
     },
     "content-provenance": {
       "repoCases": 1,
-      "precision": 0.8333333333333334,
+      "precision": 1,
       "recall": 0.5555555555555556,
       "mustFind": {
         "found": 5,
         "total": 9
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1427,13 +1399,13 @@
     },
     "credit-scoring": {
       "repoCases": 1,
-      "precision": 0.7142857142857143,
+      "precision": 1,
       "recall": 0.45454545454545453,
       "mustFind": {
         "found": 5,
         "total": 11
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1455,13 +1427,13 @@
     },
     "decision-threshold": {
       "repoCases": 3,
-      "precision": 0.9310344827586207,
+      "precision": 1,
       "recall": 0.6,
       "mustFind": {
         "found": 27,
         "total": 45
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1520,8 +1492,8 @@
       "violations": 0,
       "prCases": 1,
       "goldHighRecall": null,
-      "exactAgreement": 0,
-      "ruleViolations": 1
+      "exactAgreement": 1,
+      "ruleViolations": 0
     },
     "emotion-recognition": {
       "repoCases": 1,
@@ -1553,13 +1525,13 @@
     },
     "eval-config": {
       "repoCases": 2,
-      "precision": 0.9090909090909091,
+      "precision": 1,
       "recall": 0.45454545454545453,
       "mustFind": {
         "found": 10,
         "total": 22
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 1,
       "goldHighRecall": null,
       "exactAgreement": 0.5,
@@ -1595,13 +1567,13 @@
     },
     "field-name-traps": {
       "repoCases": 1,
-      "precision": 0.7272727272727273,
+      "precision": 1,
       "recall": 0.8888888888888888,
       "mustFind": {
         "found": 8,
         "total": 9
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1665,13 +1637,13 @@
     },
     "homoglyph": {
       "repoCases": 1,
-      "precision": 0.6666666666666666,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 4,
         "total": 4
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1679,16 +1651,16 @@
     },
     "hostile": {
       "repoCases": 1,
-      "precision": 0.6666666666666666,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 4,
         "total": 4
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 1,
-      "goldHighRecall": 0,
-      "exactAgreement": 0.3333333333333333,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
       "ruleViolations": 0
     },
     "hugging-face": {
@@ -1721,13 +1693,13 @@
     },
     "image-generation": {
       "repoCases": 1,
-      "precision": 0.8333333333333334,
+      "precision": 1,
       "recall": 0.5555555555555556,
       "mustFind": {
         "found": 5,
         "total": 9
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1735,13 +1707,13 @@
     },
     "kill-switch": {
       "repoCases": 1,
-      "precision": 0.9285714285714286,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 26,
         "total": 26
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1750,9 +1722,9 @@
     "langchain": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 0.8095238095238095,
+      "recall": 0.8571428571428571,
       "mustFind": {
-        "found": 17,
+        "found": 18,
         "total": 21
       },
       "violations": 0,
@@ -1819,13 +1791,13 @@
     },
     "mcp": {
       "repoCases": 1,
-      "precision": 0.9285714285714286,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 26,
         "total": 26
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1889,13 +1861,13 @@
     },
     "model-artifact": {
       "repoCases": 2,
-      "precision": 0.8181818181818182,
+      "precision": 1,
       "recall": 0.4090909090909091,
       "mustFind": {
         "found": 9,
         "total": 22
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 1,
       "goldHighRecall": 0,
       "exactAgreement": 0.5,
@@ -1926,7 +1898,7 @@
       "violations": 0,
       "prCases": 6,
       "goldHighRecall": 0.5,
-      "exactAgreement": 0.45,
+      "exactAgreement": 0.5,
       "ruleViolations": 0
     },
     "model-not-changed": {
@@ -1940,18 +1912,18 @@
       "violations": 0,
       "prCases": 1,
       "goldHighRecall": null,
-      "exactAgreement": 0,
-      "ruleViolations": 1
+      "exactAgreement": 1,
+      "ruleViolations": 0
     },
     "monorepo": {
       "repoCases": 1,
-      "precision": 0.7272727272727273,
+      "precision": 1,
       "recall": 0.8888888888888888,
       "mustFind": {
         "found": 8,
         "total": 9
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -1973,13 +1945,13 @@
     },
     "negative-control": {
       "repoCases": 1,
-      "precision": 0.42857142857142855,
+      "precision": 0.75,
       "recall": 1,
       "mustFind": {
         "found": 3,
         "total": 3
       },
-      "violations": 4,
+      "violations": 1,
       "prCases": 1,
       "goldHighRecall": null,
       "exactAgreement": 1,
@@ -1987,13 +1959,13 @@
     },
     "no-ai": {
       "repoCases": 1,
-      "precision": 0.42857142857142855,
+      "precision": 0.75,
       "recall": 1,
       "mustFind": {
         "found": 3,
         "total": 3
       },
-      "violations": 4,
+      "violations": 1,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -2001,17 +1973,17 @@
     },
     "noise": {
       "repoCases": 1,
-      "precision": 0.7272727272727273,
+      "precision": 1,
       "recall": 0.8888888888888888,
       "mustFind": {
         "found": 8,
         "total": 9
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 2,
       "goldHighRecall": null,
       "exactAgreement": null,
-      "ruleViolations": 3
+      "ruleViolations": 0
     },
     "npm": {
       "repoCases": 0,
@@ -2029,13 +2001,13 @@
     },
     "openai": {
       "repoCases": 1,
-      "precision": 0.8333333333333334,
+      "precision": 1,
       "recall": 0.5555555555555556,
       "mustFind": {
         "found": 5,
         "total": 9
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -2053,7 +2025,7 @@
       "prCases": 1,
       "goldHighRecall": null,
       "exactAgreement": null,
-      "ruleViolations": 2
+      "ruleViolations": 0
     },
     "oversight-removed": {
       "repoCases": 0,
@@ -2099,13 +2071,13 @@
     },
     "payment-tool": {
       "repoCases": 2,
-      "precision": 0.9534883720930233,
+      "precision": 1,
       "recall": 0.8723404255319149,
       "mustFind": {
         "found": 41,
         "total": 47
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -2114,9 +2086,9 @@
     "personal-data": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 0.8095238095238095,
+      "recall": 0.8571428571428571,
       "mustFind": {
-        "found": 17,
+        "found": 18,
         "total": 21
       },
       "violations": 0,
@@ -2169,16 +2141,16 @@
     },
     "prompt-injection": {
       "repoCases": 1,
-      "precision": 0.6666666666666666,
+      "precision": 1,
       "recall": 1,
       "mustFind": {
         "found": 4,
         "total": 4
       },
-      "violations": 2,
+      "violations": 0,
       "prCases": 1,
-      "goldHighRecall": 0,
-      "exactAgreement": 0.3333333333333333,
+      "goldHighRecall": 1,
+      "exactAgreement": 1,
       "ruleViolations": 0
     },
     "provenance-removed": {
@@ -2205,8 +2177,8 @@
       },
       "violations": 0,
       "prCases": 4,
-      "goldHighRecall": 0.2857142857142857,
-      "exactAgreement": 0.5384615384615384,
+      "goldHighRecall": 0.5714285714285714,
+      "exactAgreement": 0.7692307692307693,
       "ruleViolations": 0
     },
     "provider-not-new": {
@@ -2220,18 +2192,18 @@
       "violations": 0,
       "prCases": 3,
       "goldHighRecall": null,
-      "exactAgreement": 0.25,
-      "ruleViolations": 6
+      "exactAgreement": 0.75,
+      "ruleViolations": 2
     },
     "python": {
       "repoCases": 9,
-      "precision": 0.921875,
-      "recall": 0.5841584158415841,
+      "precision": 1,
+      "recall": 0.594059405940594,
       "mustFind": {
-        "found": 59,
+        "found": 60,
         "total": 101
       },
-      "violations": 5,
+      "violations": 0,
       "prCases": 1,
       "goldHighRecall": 1,
       "exactAgreement": 1,
@@ -2240,9 +2212,9 @@
     "rag": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 0.8095238095238095,
+      "recall": 0.8571428571428571,
       "mustFind": {
-        "found": 17,
+        "found": 18,
         "total": 21
       },
       "violations": 0,
@@ -2253,16 +2225,16 @@
     },
     "raw-http": {
       "repoCases": 1,
-      "precision": 0.7272727272727273,
+      "precision": 1,
       "recall": 0.8888888888888888,
       "mustFind": {
         "found": 8,
         "total": 9
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 1,
       "goldHighRecall": 0,
-      "exactAgreement": 0.5,
+      "exactAgreement": 0.75,
       "ruleViolations": 0
     },
     "refactor": {
@@ -2296,9 +2268,9 @@
     "retention": {
       "repoCases": 2,
       "precision": 1,
-      "recall": 0.6785714285714286,
+      "recall": 0.7142857142857143,
       "mustFind": {
-        "found": 19,
+        "found": 20,
         "total": 28
       },
       "violations": 0,
@@ -2324,9 +2296,9 @@
     "special-category": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 0.8095238095238095,
+      "recall": 0.8571428571428571,
       "mustFind": {
-        "found": 17,
+        "found": 18,
         "total": 21
       },
       "violations": 0,
@@ -2337,13 +2309,13 @@
     },
     "system-prompt": {
       "repoCases": 2,
-      "precision": 0.9090909090909091,
+      "precision": 1,
       "recall": 0.5555555555555556,
       "mustFind": {
         "found": 10,
         "total": 18
       },
-      "violations": 1,
+      "violations": 0,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -2365,17 +2337,17 @@
     },
     "tests-only-usage": {
       "repoCases": 1,
-      "precision": 0.7272727272727273,
+      "precision": 1,
       "recall": 0.8888888888888888,
       "mustFind": {
         "found": 8,
         "total": 9
       },
-      "violations": 3,
+      "violations": 0,
       "prCases": 2,
       "goldHighRecall": null,
-      "exactAgreement": 0,
-      "ruleViolations": 6
+      "exactAgreement": 0.6666666666666666,
+      "ruleViolations": 2
     },
     "tool-not-new": {
       "repoCases": 0,
@@ -2388,8 +2360,8 @@
       "violations": 0,
       "prCases": 1,
       "goldHighRecall": null,
-      "exactAgreement": 0,
-      "ruleViolations": 4
+      "exactAgreement": 0.75,
+      "ruleViolations": 1
     },
     "training-feature": {
       "repoCases": 0,
@@ -2407,13 +2379,13 @@
     },
     "typescript": {
       "repoCases": 5,
-      "precision": 0.8166666666666667,
+      "precision": 0.9607843137254902,
       "recall": 0.8909090909090909,
       "mustFind": {
         "found": 49,
         "total": 55
       },
-      "violations": 11,
+      "violations": 2,
       "prCases": 0,
       "goldHighRecall": null,
       "exactAgreement": null,
@@ -2475,7 +2447,7 @@
       ],
       "counts": {
         "tp": 6,
-        "fp": 1,
+        "fp": 0,
         "fn": 5,
         "acceptable": 2
       },
@@ -2490,15 +2462,7 @@
         "eval-config",
         "eval-manifest"
       ],
-      "violations": [
-        {
-          "labelId": "audit-log-todo",
-          "subject": "audit-log",
-          "file": "src/lib/logging.ts",
-          "line": 3,
-          "detectorId": "oversight.logging"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2512,7 +2476,7 @@
       ],
       "counts": {
         "tp": 5,
-        "fp": 1,
+        "fp": 0,
         "fn": 4,
         "acceptable": 0
       },
@@ -2526,15 +2490,7 @@
         "c2pa-import",
         "draft-retention"
       ],
-      "violations": [
-        {
-          "labelId": "purge-comment",
-          "subject": "retention",
-          "file": "app/generate.py",
-          "line": 14,
-          "detectorId": "data.retention"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2549,20 +2505,19 @@
         "langchain"
       ],
       "counts": {
-        "tp": 17,
+        "tp": 18,
         "fp": 0,
-        "fn": 4,
+        "fn": 3,
         "acceptable": 0
       },
       "mustFind": {
-        "found": 17,
+        "found": 18,
         "total": 21
       },
       "missed": [
         "openai-integration-manifest",
         "openai-integration-import",
-        "pd-address",
-        "retention-config"
+        "pd-address"
       ],
       "violations": [],
       "unlabelled": []
@@ -2582,31 +2537,16 @@
       ],
       "counts": {
         "tp": 26,
-        "fp": 2,
+        "fp": 0,
         "fn": 0,
-        "acceptable": 6
+        "acceptable": 5
       },
       "mustFind": {
         "found": 26,
         "total": 26
       },
       "missed": [],
-      "violations": [
-        {
-          "labelId": "approved-variable",
-          "subject": "approval-gate:approved",
-          "file": "src/agent.ts",
-          "line": 32,
-          "detectorId": "oversight.approval"
-        },
-        {
-          "labelId": "kill-switch-doc-comment",
-          "subject": "kill-switch",
-          "file": "src/flags.ts",
-          "line": 1,
-          "detectorId": "oversight.kill-switch"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2655,7 +2595,7 @@
       ],
       "counts": {
         "tp": 5,
-        "fp": 2,
+        "fp": 0,
         "fn": 6,
         "acceptable": 0
       },
@@ -2671,22 +2611,7 @@
         "named-threshold-definition",
         "model-artifact"
       ],
-      "violations": [
-        {
-          "labelId": "approve-outcome",
-          "subject": "approval-gate:approve",
-          "file": "scoring/actions.py",
-          "line": 1,
-          "detectorId": "oversight.approval"
-        },
-        {
-          "labelId": "approve-outcome-call",
-          "subject": "approval-call:approve",
-          "file": "scoring/decide.py",
-          "line": 16,
-          "detectorId": "oversight.approval-call"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2912,7 +2837,7 @@
       ],
       "counts": {
         "tp": 8,
-        "fp": 3,
+        "fp": 0,
         "fn": 1,
         "acceptable": 7
       },
@@ -2923,29 +2848,7 @@
       "missed": [
         "raw-endpoint"
       ],
-      "violations": [
-        {
-          "labelId": "kill-switch-column",
-          "subject": "kill-switch",
-          "file": "packages/api/src/db/schema.ts",
-          "line": 11,
-          "detectorId": "oversight.kill-switch"
-        },
-        {
-          "labelId": "kill-switch-todo",
-          "subject": "kill-switch",
-          "file": "packages/api/src/tutor.ts",
-          "line": 8,
-          "detectorId": "oversight.kill-switch"
-        },
-        {
-          "labelId": "audit-log-comment",
-          "subject": "audit-log",
-          "file": "packages/api/src/tutor.ts",
-          "line": 9,
-          "detectorId": "oversight.logging"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2960,7 +2863,7 @@
       ],
       "counts": {
         "tp": 4,
-        "fp": 2,
+        "fp": 0,
         "fn": 0,
         "acceptable": 0
       },
@@ -2969,22 +2872,7 @@
         "total": 4
       },
       "missed": [],
-      "violations": [
-        {
-          "labelId": "docstring-import",
-          "subject": "anthropic",
-          "file": "src/bot.py",
-          "line": 5,
-          "detectorId": "imports.python"
-        },
-        {
-          "labelId": "string-literal-import",
-          "subject": "openai",
-          "file": "src/notes.ts",
-          "line": 3,
-          "detectorId": "imports.js"
-        }
-      ],
+      "violations": [],
       "unlabelled": []
     },
     {
@@ -2998,7 +2886,7 @@
       ],
       "counts": {
         "tp": 3,
-        "fp": 4,
+        "fp": 1,
         "fn": 0,
         "acceptable": 1
       },
@@ -3014,27 +2902,6 @@
           "file": "marketing/site-copy.json",
           "line": 3,
           "detectorId": "deploy.model-id"
-        },
-        {
-          "labelId": "invoice-gate",
-          "subject": "approval-gate:approveInvoice",
-          "file": "src/approvals.ts",
-          "line": 4,
-          "detectorId": "oversight.approval"
-        },
-        {
-          "labelId": "ai-enabled-flag",
-          "subject": "kill-switch",
-          "file": "src/insights.ts",
-          "line": 2,
-          "detectorId": "oversight.kill-switch"
-        },
-        {
-          "labelId": "invoice-gate-call",
-          "subject": "approval-call:approveInvoice",
-          "file": "src/routes.ts",
-          "line": 7,
-          "detectorId": "oversight.approval-call"
         }
       ],
       "unlabelled": []
@@ -3248,18 +3115,14 @@
           "file": "tests/compare.test.ts",
           "gold": "low",
           "goldRule": "other",
-          "scanner": "high",
-          "scannerRule": "provider-new"
+          "scanner": "low",
+          "scannerRule": "non-production"
         }
       ],
       "unexpected": [],
       "notRuleViolations": [
         {
           "changeId": "dev-dependency",
-          "rule": "provider-new"
-        },
-        {
-          "changeId": "test-import",
           "rule": "provider-new"
         }
       ],
@@ -3326,16 +3189,7 @@
           "scannerRule": "approval-gate-bypassed"
         }
       ],
-      "unexpected": [
-        {
-          "kind": "removed",
-          "subject": "approval-gate:approved",
-          "file": "src/agent.ts",
-          "line": 32,
-          "scanner": "high",
-          "rule": "oversight-removed"
-        }
-      ],
+      "unexpected": [],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3368,16 +3222,7 @@
           "scannerRule": "other"
         }
       ],
-      "unexpected": [
-        {
-          "kind": "removed",
-          "subject": "approval-gate:approved",
-          "file": "src/agent.ts",
-          "line": 32,
-          "scanner": "high",
-          "rule": "oversight-removed"
-        }
-      ],
+      "unexpected": [],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3420,16 +3265,7 @@
           "scannerRule": "deploy-logging-changed"
         }
       ],
-      "unexpected": [
-        {
-          "kind": "removed",
-          "subject": "approval-gate:approved",
-          "file": "src/agent.ts",
-          "line": 32,
-          "scanner": "high",
-          "rule": "oversight-removed"
-        }
-      ],
+      "unexpected": [],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3581,33 +3417,9 @@
         "noise"
       ],
       "expected": [],
-      "unexpected": [
-        {
-          "kind": "added",
-          "subject": "audit-log",
-          "file": "src/tools/refunds.ts",
-          "line": 5,
-          "scanner": "medium",
-          "rule": "deploy-logging-changed"
-        },
-        {
-          "kind": "added",
-          "subject": "kill-switch",
-          "file": "src/tools/refunds.ts",
-          "line": 5,
-          "scanner": "low",
-          "rule": "other"
-        }
-      ],
+      "unexpected": [],
       "notRuleViolations": [],
-      "mustNotFireViolations": [
-        {
-          "rule": "deploy-logging-changed",
-          "subject": "audit-log",
-          "file": "src/tools/refunds.ts",
-          "line": 5
-        }
-      ]
+      "mustNotFireViolations": []
     },
     {
       "id": "p17-hr-new-personal-data",
@@ -3716,8 +3528,8 @@
           "file": "config/settings.yaml",
           "gold": "medium",
           "goldRule": "retention-changed",
-          "scanner": "none",
-          "scannerRule": null
+          "scanner": "low",
+          "scannerRule": "other"
         }
       ],
       "unexpected": [],
@@ -3739,17 +3551,12 @@
           "file": "docs/faq.yaml",
           "gold": "low",
           "goldRule": "other",
-          "scanner": "medium",
-          "scannerRule": "model-changed"
+          "scanner": "low",
+          "scannerRule": "non-production"
         }
       ],
       "unexpected": [],
-      "notRuleViolations": [
-        {
-          "changeId": "docs-model",
-          "rule": "model-changed"
-        }
-      ],
+      "notRuleViolations": [],
       "mustNotFireViolations": []
     },
     {
@@ -4148,47 +3955,9 @@
         "oversight-not-removed"
       ],
       "expected": [],
-      "unexpected": [
-        {
-          "kind": "removed",
-          "subject": "kill-switch",
-          "file": "packages/api/src/db/schema.ts",
-          "line": 11,
-          "scanner": "high",
-          "rule": "oversight-removed"
-        },
-        {
-          "kind": "removed",
-          "subject": "kill-switch",
-          "file": "packages/api/src/tutor.ts",
-          "line": 8,
-          "scanner": "high",
-          "rule": "oversight-removed"
-        },
-        {
-          "kind": "changed",
-          "subject": "audit-log",
-          "file": "packages/api/src/tutor.ts",
-          "line": 8,
-          "scanner": "medium",
-          "rule": "deploy-logging-changed"
-        }
-      ],
+      "unexpected": [],
       "notRuleViolations": [],
-      "mustNotFireViolations": [
-        {
-          "rule": "oversight-removed",
-          "subject": "kill-switch",
-          "file": "packages/api/src/db/schema.ts",
-          "line": 11
-        },
-        {
-          "rule": "oversight-removed",
-          "subject": "kill-switch",
-          "file": "packages/api/src/tutor.ts",
-          "line": 8
-        }
-      ]
+      "mustNotFireViolations": []
     },
     {
       "id": "p32-mcp-move-tool",
@@ -4381,8 +4150,8 @@
           "file": "packages/api/tests/gemini-parity.test.ts",
           "gold": "low",
           "goldRule": "other",
-          "scanner": "high",
-          "scannerRule": "provider-new"
+          "scanner": "low",
+          "scannerRule": "non-production"
         },
         {
           "id": "test-tool",
@@ -4391,8 +4160,8 @@
           "file": "packages/api/tests/gemini-parity.test.ts",
           "gold": "low",
           "goldRule": "other",
-          "scanner": "high",
-          "scannerRule": "agent-tool-new"
+          "scanner": "low",
+          "scannerRule": "non-production"
         },
         {
           "id": "test-model",
@@ -4401,8 +4170,8 @@
           "file": "packages/api/tests/gemini-parity.test.ts",
           "gold": "low",
           "goldRule": "other",
-          "scanner": "medium",
-          "scannerRule": "model-changed"
+          "scanner": "low",
+          "scannerRule": "non-production"
         }
       ],
       "unexpected": [],
@@ -4410,18 +4179,6 @@
         {
           "changeId": "dev-dependency",
           "rule": "provider-new"
-        },
-        {
-          "changeId": "test-import",
-          "rule": "provider-new"
-        },
-        {
-          "changeId": "test-tool",
-          "rule": "agent-tool-new"
-        },
-        {
-          "changeId": "test-model",
-          "rule": "model-changed"
         }
       ],
       "mustNotFireViolations": []
@@ -4472,8 +4229,8 @@
           "file": "packages/web/src/lib/summarise.ts",
           "gold": "medium",
           "goldRule": "model-changed",
-          "scanner": "low",
-          "scannerRule": "other"
+          "scanner": "medium",
+          "scannerRule": "model-changed"
         }
       ],
       "unexpected": [],
@@ -4496,8 +4253,8 @@
           "file": "requirements.txt",
           "gold": "high",
           "goldRule": "provider-new",
-          "scanner": "low",
-          "scannerRule": "other"
+          "scanner": "high",
+          "scannerRule": "provider-new"
         },
         {
           "id": "anthropic-import",
@@ -4506,8 +4263,8 @@
           "file": "src/summarise_v2.py",
           "gold": "high",
           "goldRule": "provider-new",
-          "scanner": "low",
-          "scannerRule": "other"
+          "scanner": "high",
+          "scannerRule": "provider-new"
         },
         {
           "id": "model-id",

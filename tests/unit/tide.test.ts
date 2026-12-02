@@ -173,6 +173,13 @@ describe("tracked repositories, pull requests and check runs (the tables TIDE 2 
     expect(tide.listChanges(db, r.id).map((c) => c.significance)).toEqual(["high", "low"]);
   });
 
+  it("stores each change's context (M1), and an empty context for a summary from a checker that sends none", () => {
+    const repo = tide.trackRepository(db, { fullName: "owner/acme" });
+    const { changes } = tide.recordCheckRun(db, repo.id, run({ changes: [change(), change({ significance: "low", rule: null, filePath: "tests/fixtures/a.ts", context: "fixture" })] }));
+    expect(changes.map((c) => c.context)).toEqual(["", "fixture"]);
+    expect(tide.checkRunInputSchema.safeParse(run({ changes: [change({ context: "staging" as never })] })).success).toBe(false);
+  });
+
   it("refuses a check run whose listed high or medium changes do not match its counts, whose exit code contradicts them, or for an untracked repository", () => {
     const repo = tide.trackRepository(db, { fullName: "owner/acme" });
     expect(() => tide.recordCheckRun(db, repo.id, run({ counts: { added: 2, removed: 0, changed: 0, unchanged: 10, high: 2, medium: 0, low: 1 } }))).toThrow(/high/);

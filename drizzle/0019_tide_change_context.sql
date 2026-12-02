@@ -1,0 +1,1 @@
+ALTER TABLE `tide_changes` ADD `context` text DEFAULT '' NOT NULL;

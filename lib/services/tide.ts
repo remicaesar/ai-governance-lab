@@ -226,7 +226,7 @@ export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput, rev
     const changes = v.changes.map((c) =>
       tx
         .insert(s.tideChanges)
-        .values({ checkRunId: run.id, kind: c.kind, significance: c.significance, rule: c.rule ?? "", reason: c.reason, category: c.category, subject: c.subject, detectorId: c.detectorId, filePath: c.filePath, lineStart: c.lineStart, lineEnd: c.lineEnd, evidence: c.evidence, changedFields: c.changes })
+        .values({ checkRunId: run.id, kind: c.kind, significance: c.significance, rule: c.rule ?? "", reason: c.reason, category: c.category, subject: c.subject, detectorId: c.detectorId, filePath: c.filePath, lineStart: c.lineStart, lineEnd: c.lineEnd, evidence: c.evidence, changedFields: c.changes, context: c.context ?? "" })
         .returning()
         .get(),
     );

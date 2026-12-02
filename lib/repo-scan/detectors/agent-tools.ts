@@ -1,6 +1,7 @@
 /** Tool definitions an agent can call (function-calling schemas, @tool functions, MCP tools) and agent loops that act on tool calls. */
 import type { Detector, DetectorHit, ScanFile } from "../types";
-import { PY_CODE, hit, isCode, isCommentLine } from "./util";
+import { codeLines } from "./comments";
+import { PY_CODE, hit, isCode } from "./util";
 
 /** Lines that mark a tool schema: Anthropic input_schema, OpenAI function tools, Gemini function declarations, Vercel AI tool(). */
 const SCHEMA_MARKER = /\binput_?[sS]chema\b|\btype["']?\s*:\s*["']function["']|\bfunction_declarations\b|\bfunctionDeclarations\b|\btool\(\s*\{/;
@@ -18,10 +19,9 @@ function declared(file: ScanFile): DetectorHit[] {
     seen.add(key);
     out.push(hit(file, { category: "tool", subject: `tool:${name}`, line }));
   };
-  const L = file.lines;
+  const L = codeLines(file);
   for (let i = 0; i < L.length; i++) {
     const line = L[i];
-    if (isCommentLine(line)) continue;
     const reg = REGISTER.exec(line);
     if (reg) add(reg[1], i + 1);
     if (PY_CODE.test(file.path) && PY_DECORATOR.test(line)) {
@@ -64,13 +64,13 @@ const LOOP = /\bstop_reason\s*[!=]==?\s*["']tool_use["']|\bfinish_reason\s*[!=]=
 
 function loop(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (!isCommentLine(line) && LOOP.test(line)) out.push(hit(file, { category: "agent", subject: "agent-loop", line: i + 1 }));
+  codeLines(file).forEach((line, i) => {
+    if (LOOP.test(line)) out.push(hit(file, { category: "agent", subject: "agent-loop", line: i + 1 }));
   });
   return out;
 }
 
 export const agentToolsDetectors: Detector[] = [
-  { id: "agent-tools.declared", version: "1", categories: ["tool"], matches: (p) => isCode(p), detect: declared },
-  { id: "agent-tools.loop", version: "1", categories: ["agent"], matches: (p) => isCode(p), detect: loop },
+  { id: "agent-tools.declared", version: "2", categories: ["tool"], matches: (p) => isCode(p), detect: declared },
+  { id: "agent-tools.loop", version: "2", categories: ["agent"], matches: (p) => isCode(p), detect: loop },
 ];

@@ -34,7 +34,17 @@
  * oversight-removed and the dropped call is low. Matching is by count and
  * position, not call flow: these ratings are a review signal about whether the
  * action is still gated, not proof either way.
+ *
+ * Context (M1, detection research plan §6.1.1): a change to a finding in a
+ * test, fixture or documentation file (lib/repo-scan/context.ts) is low
+ * whatever the table says (rule "non-production"), and such findings do not
+ * count when deciding whether a subject is new, gone or how many call sites a
+ * gate has: only production findings do. So a provider a test already used is
+ * still new when production code starts calling it, and a production kill
+ * switch removed is still removed while a test mentions one. A finding stored
+ * before M1 has no context; its path gives it.
  */
+import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
 
@@ -49,6 +59,8 @@ export type DiffableFinding = {
   evidence: string;
   confidence: Confidence | string;
   basis: FindingBasis | string;
+  /** production | test | fixture | docs (M1); absent on a finding stored before M1, when the path decides. */
+  context?: string | null;
 };
 
 export const CHANGE_KINDS = ["added", "removed", "changed", "unchanged"] as const;
@@ -73,7 +85,7 @@ export type DiffEntry<B extends DiffableFinding, A extends DiffableFinding = B> 
   changes: ChangeField[];
   /** null for unchanged findings. */
   significance: Significance | null;
-  /** The SIGNIFICANCE_RULES id that matched, "other" for low, null for unchanged. */
+  /** The SIGNIFICANCE_RULES id that matched, "non-production" for a test, fixture or docs change (always low), "other" for any other low change, null for unchanged. */
   rule: string | null;
   /** Why the significance was given, for the reader. */
   reason: string;
@@ -166,10 +178,13 @@ function pairUp<B extends DiffableFinding, A extends DiffableFinding>(before: B[
 }
 
 /** Compares the findings of an older scan (`before`) with a newer one (`after`). */
+export const NON_PRODUCTION_RULE = { id: "non-production", label: "Test, fixture or documentation context: never above low" } as const;
+
 export function diffFindings<B extends DiffableFinding, A extends DiffableFinding = B>(before: B[], after: A[]): DiffEntry<B, A>[] {
+  /** How many production findings each subject has (test, fixture and docs findings do not count). */
   const tally = (fs: DiffableFinding[]) => {
     const m = new Map<string, number>();
-    for (const f of fs) m.set(f.subject, (m.get(f.subject) ?? 0) + 1);
+    for (const f of fs) if (contextOfFinding(f) === "production") m.set(f.subject, (m.get(f.subject) ?? 0) + 1);
     return m;
   };
   const nb = tally(before);
@@ -181,6 +196,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const classify = (kind: ChangeKind, b: B | null, a: A | null, changes: ChangeField[] = []): DiffEntry<B, A> => {
     if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "" };
     const f: DiffableFinding = (a ?? b)!;
+    if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label };
     const rule = SIGNIFICANCE_RULES.find((r) => r.applies({ kind, f, changes, ...ctx }));
     return rule
       ? { kind, before: b, after: a, changes, significance: rule.level, rule: rule.id, reason: rule.label }

@@ -129,6 +129,23 @@ describe("repo:check exit codes", () => {
     expect((await run(root, "--base", baseSha, "--fail-on", "medium")).code).toBe(1);
   });
 
+  it("exits 0 when a pull request adds AI signals only in test fixtures, and rates them low (M1: the benchmark fixtures that turned the lab's TIDE check red)", async () => {
+    commit(() => {
+      const tree = path.join(root, "tests", "benchmarks", "repos", "r99-demo", "tree", "src");
+      fs.mkdirSync(tree, { recursive: true });
+      fs.writeFileSync(path.join(tree, "agent.ts"), 'import OpenAI from "openai";\nimport { Mistral } from "@mistralai/mistralai";\nconst tools = [{ name: "wire_money", input_schema: { type: "object" } }];\nconst res = await stripe.refunds.create({ amount });\n');
+      fs.mkdirSync(path.join(root, "tests", "unit"), { recursive: true });
+      fs.writeFileSync(path.join(root, "tests", "unit", "agent.test.ts"), 'import Groq from "groq-sdk";\nimport { Mistral } from "@mistralai/mistralai";\n');
+    });
+    const r = await run(root, "--base", baseSha, "--json");
+    expect(r.code).toBe(0);
+    const json = JSON.parse(r.out) as { failing: number; changes: { rule: string; significance: string; subject: string; context: string }[] };
+    expect(json.failing).toBe(0);
+    expect(json.changes.length).toBeGreaterThan(0);
+    expect(json.changes.every((c) => c.significance === "low" && c.rule === "non-production")).toBe(true);
+    expect(json.changes.find((c) => c.subject === "mistral")).toMatchObject({ context: expect.stringMatching(/^(test|fixture)$/) });
+  });
+
   it("exits 0 when nothing governance-significant changed (a README edit)", async () => {
     commit(() => fs.appendFileSync(path.join(root, "README.md"), "\nMore prose.\n"));
     const r = await run(root, "--base", baseSha);

@@ -1111,6 +1111,8 @@ export const tideChanges = sqliteTable(
     evidence: text("evidence").notNull().default(""),
     /** For a changed finding: what differs (line, evidence, detector_version, basis, confidence). */
     changedFields: text("changed_fields", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /** M1: production | test | fixture | docs, as the checker reported it ("" from a checker built before M1). */
+    context: text("context").notNull().default(""),
     createdAt: createdAt(),
   },
   (t) => [index("tide_changes_run_idx").on(t.checkRunId)],

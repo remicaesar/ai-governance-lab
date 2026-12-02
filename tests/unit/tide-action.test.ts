@@ -119,6 +119,8 @@ describe("the checker the Action runs (scripts/tide-check.ts)", () => {
     // The comment is the existing repo:check Markdown, with its marker for updating the Action's own comment.
     expect(r.markdown).toMatch(/^<!-- aigl-repo-check -->/);
     expect(r.markdown).toContain("approveRefund");
+    // M1: each change says whether it is in production, test, fixture or docs code.
+    expect(run.changes!.every((c) => c.context === "production")).toBe(true);
   });
 
   it("is accepted by TIDE's service as it is written", async () => {
