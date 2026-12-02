@@ -203,3 +203,77 @@ test("TIDE 2: connect a GitHub repository, its key shown once, the Action's summ
   expect(JSON.stringify(tide.prepare("select * from audit_log").all())).not.toContain(key);
   tide.close();
 });
+
+test("TIDE 3: a pull request's check through the intake, its page, accepting the risk with a reason, and the dashboard count updating", async ({ page }) => {
+  await page.goto("/tide");
+  const connect = page.getByTestId("tide-connect");
+  await connect.getByLabel("GitHub repository (owner/repo)").fill("owner/e2e-pr");
+  await connect.getByRole("button", { name: "Connect and issue a key" }).click();
+  const key = await page.getByTestId("tide-key-reveal").getByTestId("tide-key").inputValue();
+  const intake = await page.request.post("/api/tide/intake", { data: JSON.stringify(summary("owner/e2e-pr")), headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` } });
+  expect(intake.status()).toBe(200);
+
+  // The dashboard: one open high change needing a decision, linked to the pull request.
+  await page.goto("/tide");
+  await expect(page.getByTestId("tide-totals")).toContainText("1 need a decision");
+  const row = page.getByTestId("tide-repos").getByRole("row").filter({ hasText: "owner/e2e-pr" });
+  await expect(row.getByTestId("tide-open-high").locator(".num")).toHaveText("1");
+  const awaiting = page.getByTestId("tide-awaiting-decision").locator('[data-subject="mistral-e2e"]');
+  await expect(awaiting).toContainText("src/fallback.ts:1");
+  await expect(awaiting).toContainText("Needs a decision");
+
+  // The repository's pull requests.
+  await row.getByRole("link", { name: "Pull requests" }).click();
+  await expect(page).toHaveURL(/\/tide\/repos\/\d+$/);
+  const pr = page.getByTestId("tide-pr-21");
+  await expect(pr.getByTestId("tide-pr-status")).toHaveText("Fail");
+  await expect(pr.getByTestId("tide-pr-open-high")).toHaveText("1");
+  await expect(pr.getByTestId("tide-pr-needs-decision")).toHaveText("1");
+
+  // The pull request's page: the change under High, with its file and line.
+  await pr.getByRole("link", { name: "#21 Add a fallback model" }).click();
+  await expect(page).toHaveURL(/\/tide\/repos\/\d+\/pulls\/21$/);
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("Fail");
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("1 open high");
+  const change = page.getByTestId("tide-pr-high").locator('[data-subject="mistral-e2e"]');
+  await expect(change.getByTestId("tide-change-location")).toHaveText("src/fallback.ts:1");
+  await expect(change).toHaveAttribute("data-state", "undecided");
+  await expect(page.getByTestId("tide-pr-history").getByTestId("tide-pr-run")).toHaveCount(1);
+
+  // Accepting the risk needs a reason.
+  await change.getByText("Decide", { exact: true }).click();
+  await change.getByRole("radio", { name: "Accept the risk" }).check();
+  await change.getByRole("button", { name: "Record decision" }).click();
+  await expect(change.getByRole("status")).toHaveText("Give a reason to accept the risk.");
+  await change.getByLabel(/^Reason/).fill("Fallback provider only, covered by the vendor review");
+  await change.getByLabel(/Link a control or evidence item/).selectOption({ index: 1 });
+  const linked = await change.getByLabel(/Link a control or evidence item/).locator("option:checked").innerText();
+  expect(linked).toMatch(/^(Control|Evidence) #\d+: /);
+  await change.getByRole("button", { name: "Record decision" }).click();
+  await expect(change.getByRole("status")).toContainText("Risk accepted");
+  await expect(change.getByRole("status")).toContainText("Recorded in TIDE's audit trail.");
+
+  await page.reload();
+  await expect(change).toHaveAttribute("data-state", "accepted");
+  await expect(change.getByTestId("tide-decision")).toContainText("Fallback provider only, covered by the vendor review");
+  const link = change.getByTestId("tide-decision-link").getByRole("link");
+  await expect(link).toContainText(linked);
+  await expect(link).toHaveAttribute("href", /^\/compliance\/(systems|orgs)\/\d+/);
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("Pass");
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("0 open high");
+
+  // The dashboard count follows.
+  await page.goto("/tide");
+  await expect(page.getByTestId("tide-totals")).toContainText("0 need a decision");
+  await expect(row.getByTestId("tide-open-high").locator(".num")).toHaveText("0");
+  await expect(page.getByTestId("tide-awaiting-none")).toBeVisible();
+
+  // The decision is in TIDE's audit trail, in TIDE's file only.
+  const tide = new Database(path.join(DB_DIR, "tide", "tide.sqlite"), { readonly: true });
+  const audit = tide.prepare("select action, json_extract(after, '$.reason') as reason from audit_log where entity = 'tide_decision'").all();
+  expect(audit).toEqual([{ action: "create", reason: "Fallback provider only, covered by the vendor review" }]);
+  tide.close();
+  const study = new Database(DB_FILE, { readonly: true });
+  expect(study.prepare("select count(*) as n from tide_decisions").get()).toEqual({ n: 0 });
+  study.close();
+});

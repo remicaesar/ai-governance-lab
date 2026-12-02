@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { SIGNIFICANCE_LABELS, SIGNIFICANCES, CHANGE_KIND_LABELS, type Significance } from "@/lib/repo-scan/diff";
 import * as ra from "@/lib/services/repo-assessment";
-import { CHECK_OUTCOME_LABELS, FULL_NAME_RE, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
+import { CHECK_OUTCOME_LABELS, FULL_NAME_RE, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type AwaitingDecision, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
+import { CHANGE_STATE_LABELS } from "@/lib/services/tide-tracking";
 import { isHostedMode } from "@/lib/hosted/config";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
@@ -23,7 +24,9 @@ export const metadata = { title: "TIDE" };
  * repositories' GitHub Action reports (TIDE 2). Connecting a repository issues
  * its key (shown once) and the workflow file; rotating and untracking are the
  * only writes here. Links lead to the existing repository views in the TIDE
- * workspace (?ws=_tide).
+ * workspace (?ws=_tide) and to each tracked repository's pull requests, where
+ * the owner decides on their changes (TIDE 3); the high changes of open pull
+ * requests still needing a decision are listed here.
  */
 const SIG_TONE: Record<Significance, "bad" | "warn" | "neutral"> = { high: "bad", medium: "warn", low: "neutral" };
 const KIND_TONE = { added: "info", removed: "bad", changed: "warn" } as const;
@@ -34,6 +37,8 @@ const short = (sha: string | null) => (sha ? sha.slice(0, 12) : "no commit");
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const href = (h: string) => wsHref(h, TIDE_KEY);
 const repoHref = (r: DashboardRepo) => (r.connectionId !== null ? href(`/compliance/repositories/connections/${r.connectionId}`) : undefined);
+const prsHref = (repoId: number) => `/tide/repos/${repoId}`;
+const prHref = (repoId: number, n: number) => `/tide/repos/${repoId}/pulls/${n}`;
 
 function HowConnectingWorks({ hosted }: { hosted: boolean }) {
   return (
@@ -48,7 +53,7 @@ function HowConnectingWorks({ hosted }: { hosted: boolean }) {
           It sends TIDE <strong>only the summary</strong> — the counts, the high, medium and low changes with redacted snippets of at most 200 characters, the head and base commits and the links — with that repository&apos;s own key. No source files.
         </li>
       </ol>
-      <p>TIDE never pulls code, and this server makes no outbound requests. Its intake only receives. Connect a repository above to get its key and workflow; its pull requests and their checks then appear here (per-PR pages and decisions come in TIDE 3).</p>
+      <p>TIDE never pulls code, and this server makes no outbound requests. Its intake only receives. Connect a repository above to get its key and workflow; its pull requests and their checks then appear here, each with its own page where you accept a change&apos;s risk or request a fix.</p>
       <p className="text-muted">
         You can also <Link className="link" href={href("/compliance/repositories")}>connect a folder in TIDE&apos;s own workspace</Link> and scan it: its scans and comparisons show here.
         {hosted ? " On the hosted demo, only folders on the data volume can be connected." : ""} TIDE keeps its records in its own file, apart from the study workspace and every client matter.
@@ -129,15 +134,64 @@ function FeedEntry({ i }: { i: FeedItem }) {
           <Link className="link" href={href(`/compliance/repositories/scans/${i.source.headScanId}/diff?base=${i.source.baseScanId}`)}>
             scan #{i.source.baseScanId} → #{i.source.headScanId}
           </Link>
-        ) : i.source.pullRequest?.url ? (
-          <a className="link" href={i.source.pullRequest.url} rel="noreferrer noopener" target="_blank">
-            PR #{i.source.pullRequest.number}
-          </a>
+        ) : i.source.pullRequest ? (
+          <>
+            <Link className="link" href={prHref(i.source.trackedRepoId, i.source.pullRequest.number)}>
+              PR #{i.source.pullRequest.number}
+            </Link>
+            {i.source.pullRequest.url ? (
+              <>
+                {" "}
+                (
+                <a className="link" href={i.source.pullRequest.url} rel="noreferrer noopener" target="_blank">
+                  GitHub
+                </a>
+                )
+              </>
+            ) : null}
+          </>
         ) : (
           <span>check #{i.source.checkRunId}</span>
         )}
       </div>
     </li>
+  );
+}
+
+function AwaitingDecisions({ items }: { items: AwaitingDecision[] }) {
+  return (
+    <Section title="Open high changes needing a decision">
+      <p className="mb-3 max-w-3xl text-xs text-muted">
+        High-significance changes in the latest check of each open pull request that have no decision yet, changed since they were decided, or whose accepted risk has expired. Open a pull request to accept the risk (with a reason) or request a fix.
+      </p>
+      {items.length ? (
+        <ul className="max-w-4xl divide-y divide-rule" data-testid="tide-awaiting-decision">
+          {items.map((x) => (
+            <li key={x.changeId} className="py-2 text-[13px]" data-testid="tide-awaiting-item" data-subject={x.subject}>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <Pill tone={KIND_TONE[x.kind as keyof typeof KIND_TONE] ?? "neutral"}>{CHANGE_KIND_LABELS[x.kind as keyof typeof KIND_TONE] ?? x.kind}</Pill>
+                <span className="font-mono text-ink">{x.subject}</span>
+                <Pill tone={x.state === "undecided" ? "bad" : "warn"}>{CHANGE_STATE_LABELS[x.state]}</Pill>
+                <span className="text-xs text-muted">in {x.repoLabel}</span>
+              </div>
+              <div className="mt-0.5 text-xs text-muted">
+                <span className="font-mono">
+                  {x.filePath}:{x.lineStart}
+                </span>
+                {x.reason ? ` · ${x.reason}` : ""} ·{" "}
+                <Link className="link" href={prHref(x.repoId, x.prNumber)}>
+                  PR #{x.prNumber} {x.prTitle}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted" data-testid="tide-awaiting-none">
+          None: every high change of an open pull request has a decision.
+        </p>
+      )}
+    </Section>
   );
 }
 
@@ -228,7 +282,8 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
           <p className="mb-6 text-sm" data-testid="tide-totals">
             <span className="num text-ink">{d.totals.repos === 1 ? "1 repository" : `${d.totals.repos} repositories`}</span> ·{" "}
             <span className={`num ${d.totals.openHigh ? "text-bad" : "text-ink"}`}>{d.totals.openHigh} open high</span> ·{" "}
-            <span className="num text-ink">{plural(d.totals.openPullRequests, "open pull request")}</span>
+            <span className="num text-ink">{plural(d.totals.openPullRequests, "open pull request")}</span> ·{" "}
+            <span className={`num ${d.totals.awaitingDecision ? "text-bad" : "text-ink"}`}>{d.totals.awaitingDecision} need a decision</span>
           </p>
 
           <Section title="Repositories">
@@ -255,6 +310,13 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
                           <span className="font-medium">{r.label}</span>
                         )}
                         {r.fullName && r.fullName !== r.label ? <div className="font-mono text-xs text-muted">{r.fullName}</div> : null}
+                        {r.trackedRepoId !== null ? (
+                          <div className="text-xs">
+                            <Link className="link" href={prsHref(r.trackedRepoId)}>
+                              Pull requests
+                            </Link>
+                          </div>
+                        ) : null}
                       </td>
                       <td>
                         <LatestScan r={r} />
@@ -270,16 +332,26 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
                           </div>
                         ) : null}
                       </td>
-                      <td className="num text-sm">{r.openPullRequests ?? <span className="text-xs text-muted">—</span>}</td>
+                      <td className="num text-sm">
+                        {r.openPullRequests === null ? (
+                          <span className="text-xs text-muted">—</span>
+                        ) : (
+                          <Link className="link" href={prsHref(r.trackedRepoId!)}>
+                            {r.openPullRequests}
+                          </Link>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p className="mt-2 text-xs text-muted">
-              Open high: from scans, the high-significance changes between a repository&apos;s two latest completed scans, unless a person has confirmed or rejected the newer finding (a removed approval gate or kill switch stays open until a later scan); from pull requests, the high changes in each open pull request&apos;s latest check that did not error.
+              Open high: from scans, the high-significance changes between a repository&apos;s two latest completed scans, unless a person has confirmed or rejected the newer finding (a removed approval gate or kill switch stays open until a later scan); from pull requests, the high changes in each open pull request&apos;s latest check that did not error, except those whose risk you accepted (a fix request leaves a change open).
             </p>
           </Section>
+
+          <AwaitingDecisions items={d.awaitingDecision} />
 
           <Section title="Recent changes by significance">
             <p className="mb-3 text-xs text-muted">

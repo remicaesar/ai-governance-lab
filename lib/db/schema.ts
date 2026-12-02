@@ -746,7 +746,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion | tide_repo | tide_pull_request | tide_check_run */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion | tide_repo | tide_pull_request | tide_check_run | tide_decision */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
@@ -1114,6 +1114,54 @@ export const tideChanges = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("tide_changes_run_idx").on(t.checkRunId)],
+);
+
+/**
+ * TIDE 3: the owner's decision on one change of a pull request's check —
+ * accept the risk (a reason is required, an expiry optional) or request a fix
+ * — optionally linked to a control or evidence item in another workspace by
+ * reference (workspace key, kind and id only; no label or text of the record
+ * is stored, it is read from its own workspace when shown). One
+ * decision per change row. When the next check of the same pull request
+ * arrives, each decision is copied onto the matching change of that check by
+ * fingerprint (carriedFromId names the earlier decision): unchanged, it keeps
+ * counting; changed, it is marked for re-review.
+ */
+export const tideDecisions = sqliteTable(
+  "tide_decisions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    pullRequestId: integer("pull_request_id")
+      .notNull()
+      .references(() => tidePullRequests.id, { onDelete: "cascade" }),
+    checkRunId: integer("check_run_id")
+      .notNull()
+      .references(() => tideCheckRuns.id, { onDelete: "cascade" }),
+    changeId: integer("change_id")
+      .notNull()
+      .references(() => tideChanges.id, { onDelete: "cascade" }),
+    /** The change's fingerprint (detector, subject and path; lib/repo-scan/scan.ts), which carries the decision to later checks. */
+    fingerprint: text("fingerprint").notNull(),
+    /** accept_risk | request_fix */
+    decision: text("decision").notNull(),
+    /** Why: required to accept a risk, optional for a fix request. */
+    reason: text("reason").notNull().default(""),
+    /** accept_risk only: the last day the acceptance counts (YYYY-MM-DD), or null. */
+    expiresAt: text("expires_at"),
+    /** The linked record's workspace key ("" when none), kind (control | evidence) and id: a reference only; its text stays in that workspace's file. */
+    linkWorkspace: text("link_workspace").notNull().default(""),
+    linkKind: text("link_kind").notNull().default(""),
+    linkId: integer("link_id"),
+    /** Carried onto a change that differs from the one decided: the owner must review it again. */
+    needsReview: integer("needs_review", { mode: "boolean" }).notNull().default(false),
+    /** The earlier check's decision this one was carried from, or null for one the owner made on this change. */
+    carriedFromId: integer("carried_from_id"),
+    /** When the owner made the decision (kept when it is carried). */
+    decidedAt: text("decided_at").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("tide_decisions_change_idx").on(t.changeId), index("tide_decisions_pr_idx").on(t.pullRequestId), index("tide_decisions_run_idx").on(t.checkRunId)],
 );
 
 // ---------------------------------------------------------------------------

@@ -8,8 +8,8 @@
  * action, and every decision on an obligation-catalogue proposal
  * (lib/services/obligation-catalogue.ts), and every repository connection, scan,
  * finding review and scan-to-inventory link (lib/services/repo-assessment.ts),
- * and every TIDE tracked repository, pull request and check run
- * (lib/services/tide.ts), writes one audit_log row in the same
+ * and every TIDE tracked repository, pull request, check run and decision
+ * (lib/services/tide.ts, lib/services/tide-tracking.ts), writes one audit_log row in the same
  * transaction as the change. The row goes into the database the change was made in, so a
  * client matter's trail lives only in that matter's file.
  *
@@ -21,7 +21,7 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { getMatterInfo } from "@/lib/services/matters";
 
-export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal", "repo_connection", "repo_scan", "repo_finding", "repo_system_link", "model_assist_run", "model_suggestion", "tide_repo", "tide_pull_request", "tide_check_run"] as const;
+export const AUDIT_ENTITIES = ["organization", "system", "component", "dependency", "impact_assessment", "obligation", "control", "risk", "evidence", "remediation", "obligation_proposal", "repo_connection", "repo_scan", "repo_finding", "repo_system_link", "model_assist_run", "model_suggestion", "tide_repo", "tide_pull_request", "tide_check_run", "tide_decision"] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   organization: "Organisation",
@@ -44,6 +44,7 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   tide_repo: "TIDE tracked repository",
   tide_pull_request: "TIDE pull request",
   tide_check_run: "TIDE check run (with its changes)",
+  tide_decision: "TIDE decision on a pull-request change",
 };
 
 export type AuditAction = "create" | "update" | "delete" | "restore";
