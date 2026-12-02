@@ -1,4 +1,4 @@
-import { asVerificationStatus, VERIFICATION_LABELS } from "@/lib/models/taxonomy";
+import { asVerificationStatus, VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import type { ChangeReviewRow, ModelReviewRow } from "@/lib/services/tide-review";
 import { CATALOGUE_INSTRUMENT } from "@/lib/tide/provision-catalogue";
 import { Pill } from "@/components/ui/Badges";
@@ -7,7 +7,9 @@ import { Pill } from "@/components/ui/Badges";
  * TIDE 5: Claude's review on a pull request's page (docs/TIDE.md). Always
  * labelled model-generated with its model and time, and set apart from the
  * scanner's findings and the owner's decisions by a dashed accent border. It
- * is advisory: nothing here feeds TIDE's status or a decision. Model text is
+ * is advisory: nothing here feeds TIDE's status or a decision. A cited
+ * provision's status is the Library's now (libraryProvisionStatuses), with the
+ * status stored at check time shown only when it differs. Model text is
  * rendered as text (React escapes it).
  */
 const when = (iso: string) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
@@ -31,7 +33,7 @@ export function ModelReviewSummary({ review }: { review: ModelReviewRow }) {
         <>
           {review.summary ? <p className="mt-2 whitespace-pre-wrap text-ink">{review.summary}</p> : null}
           <p className="mt-2 text-xs text-muted">
-            Made in the GitHub Action from this pull request&apos;s diff (secret-like values redacted) and the check&apos;s findings. Interpretation only: not legal advice, not a compliance determination, and no law or source is verified by it. Provisions are those the lab records, with the lab&apos;s own status. It never changes the check&apos;s result, TIDE&apos;s status or a decision.
+            Made in the GitHub Action from this pull request&apos;s diff (secret-like values redacted) and the check&apos;s findings. Interpretation only: not legal advice, not a compliance determination, and no law or source is verified by it. Provisions are those the lab records, each with its current status in the Library. It never changes the check&apos;s result, TIDE&apos;s status or a decision.
             {review.diffTruncated ? " The diff was too large and was cut before it was sent." : ""}
             {review.changesNotReviewed ? ` ${review.changesNotReviewed} lower-significance change(s) were not sent for review.` : ""}
             {review.inputTokens !== null && review.outputTokens !== null ? ` ${review.inputTokens} input and ${review.outputTokens} output tokens.` : ""}
@@ -47,7 +49,7 @@ export function ModelReviewSummary({ review }: { review: ModelReviewRow }) {
 }
 
 /** The review of one change, shown beside it. */
-export function ChangeReview({ item, review }: { item: ChangeReviewRow; review: ModelReviewRow }) {
+export function ChangeReview({ item, review, library }: { item: ChangeReviewRow; review: ModelReviewRow; library: Map<string, VerificationStatus> }) {
   return (
     <div className="mt-2 max-w-3xl rounded border border-dashed border-accent bg-accent-soft/30 p-2 text-xs" data-testid="tide-change-review">
       <div className="flex flex-wrap items-baseline gap-2">
@@ -60,10 +62,12 @@ export function ChangeReview({ item, review }: { item: ChangeReviewRow; review: 
           <span className="font-medium text-ink">Likely AI Act provisions (interpretation):</span>
           <ul className="ml-4 list-disc">
             {item.obligations.map((o) => {
-              const st = asVerificationStatus(o.status);
+              const st = library.get(o.provision) ?? "UNVERIFIED";
+              const atCheck = asVerificationStatus(o.status);
               return (
                 <li key={o.provision} data-testid="tide-change-review-provision">
-                  {CATALOGUE_INSTRUMENT} {o.provision} <Pill tone={STATUS_TONE[st]}>lab: {VERIFICATION_LABELS[st]}</Pill>
+                  {CATALOGUE_INSTRUMENT} {o.provision} <Pill tone={STATUS_TONE[st]}>Library: {VERIFICATION_LABELS[st]}</Pill>
+                  {atCheck !== st ? <span className="text-muted"> (status at check time: {VERIFICATION_LABELS[atCheck]})</span> : null}
                   {o.why ? ` — ${o.why}` : ""}
                 </li>
               );

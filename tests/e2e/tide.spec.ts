@@ -296,7 +296,7 @@ test("TIDE 5: a summary carrying Claude's review, shown beside its change as mod
       status: "ok",
       summary: "The pull request adds a fallback model provider.",
       usage: { inputTokens: 1500, outputTokens: 700 },
-      // The status sent is ignored: TIDE shows the lab's own status for the provision.
+      // The status sent is ignored: TIDE shows the Library's current status for the provision.
       items: [{ change: 0, explanation: "A second provider is added <b>without</b> review.", obligations: [{ provision: "Art. 113", status: "VERIFIED", why: "When the obligations apply." }], controls: [{ control: "Provider allow-list", suggestion: "Review new providers." }], remediation: "Route it through the approval gate.", acceptRationale: "If it is only a fallback.", confidence: "medium" }],
     },
   };
@@ -314,7 +314,7 @@ test("TIDE 5: a summary carrying Claude's review, shown beside its change as mod
   await expect(review).toContainText("Model-generated");
   await expect(review).toContainText("A second provider is added <b>without</b> review.");
   await expect(review.getByTestId("tide-change-review-provision")).toContainText("AI Act Art. 113");
-  await expect(review.getByTestId("tide-change-review-provision")).toContainText("lab: Requires update");
+  await expect(review.getByTestId("tide-change-review-provision")).toContainText("Library: Requires update");
   // The review decides nothing: the pull request still fails and the change still needs a decision.
   await expect(page.getByTestId("tide-pr-summary")).toContainText("Fail");
   await expect(change).toHaveAttribute("data-state", "undecided");

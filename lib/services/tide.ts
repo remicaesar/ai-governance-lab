@@ -37,7 +37,7 @@ import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
 import { generateRepositoryKey, hashRepositoryKey, parseRepositoryKey, verifyRepositoryKey } from "@/lib/tide/key";
 import { checkRunInputSchema, modelReviewSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type ModelReviewInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
-import { modelReviewOf, recordModelReview } from "@/lib/services/tide-review";
+import { recordModelReview } from "@/lib/services/tide-review";
 import { assessPullRequest, carryForwardDecisions, NEEDS_DECISION, todayUtc, type ChangeState } from "@/lib/services/tide-tracking";
 
 /** TIDE's workspace key (lib/db/workspace.ts); the underscore keeps it outside MATTER_SLUG_RE, so no matter slug can ever equal it. */
@@ -264,9 +264,8 @@ function storedRunFor(db: DB, repoId: number, prNumber: number | null, headSha: 
  * completed run (exit code 0 or 1) replaces nothing but is stored when only an
  * errored run exists for that head, so a transient error does not hide the
  * real result. Validated and refused exactly as recordCheckRun. TIDE 5: a
- * resubmission carrying a model review adds it to the stored run when that
- * run has none yet (a re-run job after the secret was added); it never
- * replaces one.
+ * model review is stored only with a newly stored run; a resubmission's
+ * review is not stored, so the stored run keeps the review it had, or none.
  */
 export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: ModelReviewInput): { run: CheckRunRow; duplicate: boolean } {
   const v = checkRunInputSchema.parse(input);
@@ -275,7 +274,6 @@ export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput, re
     const stored = storedRunFor(tx, repoId, v.pullRequest?.number ?? null, v.headSha);
     if (stored && (stored.outcome !== "error" || v.exitCode === 2)) {
       if (v.pullRequest) upsertPullRequest(tx, repoId, v.pullRequest);
-      if (review !== undefined && !modelReviewOf(tx, stored.id)) recordModelReview(tx, stored.id, listChanges(tx, stored.id), review);
       return { run: stored, duplicate: true };
     }
     return { run: recordCheckRun(tx, repoId, input, review).run, duplicate: false };

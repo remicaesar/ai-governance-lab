@@ -8,14 +8,19 @@
  * A review is labelled model-generated with its model and time wherever it is
  * shown. It is advisory: no code path here touches a check run's exit code or
  * outcome, TIDE's status for a pull request, or a decision. Each cited
- * provision's status is the lab's (the schema sets it from the provision
- * catalogue), never the model's. Every write records an audit row in the same
- * transaction.
+ * provision's stored status is the lab's at check time (the schema sets it
+ * from the provision catalogue), never the model's; the pull request's page
+ * shows the Library's current status instead (libraryProvisionStatuses).
+ * Every write records an audit row in the same transaction.
  */
 import { asc, eq } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { inTransaction, recordAudit } from "@/lib/services/audit";
+import type { VerificationStatus } from "@/lib/models/taxonomy";
+import { listProvisionChecks } from "@/lib/services/provisions";
+import { deriveProvisionBasis } from "@/lib/sources/provisions";
+import { CATALOGUE_SOURCE_ID } from "@/lib/tide/provision-catalogue";
 import { modelReviewSchema, type ModelReviewInput } from "@/lib/tide/schema";
 
 export type ModelReviewRow = typeof s.tideModelReviews.$inferSelect;
@@ -70,4 +75,18 @@ export function runReview(db: DB, checkRunId: number): RunReview | null {
   if (!review) return null;
   const rows = db.select().from(s.tideChangeReviews).where(eq(s.tideChangeReviews.modelReviewId, review.id)).orderBy(asc(s.tideChangeReviews.id)).all();
   return { review, byChange: new Map(rows.map((r) => [r.changeId, r])) };
+}
+
+/**
+ * Each provision a run's review cites, with the status the study database's
+ * Library record of the AI Act (CATALOGUE_SOURCE_ID) and its provision checks
+ * support now. Unverified when the record is missing or no check covers the
+ * provision; the status stored with the review is never used. Read only.
+ */
+export function libraryProvisionStatuses(studyDb: DB, review: RunReview): Map<string, VerificationStatus> {
+  const source = studyDb.select().from(s.sources).where(eq(s.sources.id, CATALOGUE_SOURCE_ID)).get() ?? null;
+  const checks = source ? listProvisionChecks(studyDb, source.id) : [];
+  const out = new Map<string, VerificationStatus>();
+  for (const item of review.byChange.values()) for (const o of item.obligations) if (!out.has(o.provision)) out.set(o.provision, deriveProvisionBasis(source, checks, o.provision).status);
+  return out;
 }

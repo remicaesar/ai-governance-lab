@@ -24,7 +24,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { errorMarkdown, fitComment, fitToLimit, intakeBodyFromError, intakeBodyFromResult, readPullRequestEvent, type FailOn, type GithubContext, type PullRequestEvent } from "@/lib/tide/action";
+import { errorMarkdown, fitComment, fitToLimit, MAX_COMMENT_CHARS, intakeBodyFromError, intakeBodyFromResult, readPullRequestEvent, type FailOn, type GithubContext, type PullRequestEvent } from "@/lib/tide/action";
 import { FAIL_ON, formatMarkdown, runRepoCheck } from "@/lib/repo-scan/check";
 import { anthropicReviewClient } from "@/lib/tide/claude-review-client";
 import { DIFF_EXCLUDES, reviewMarkdown, reviewPullRequest, type ReviewClient } from "@/lib/tide/model-review";
@@ -123,6 +123,7 @@ export async function main(argv: string[], env: Record<string, string | undefine
     code = 2;
   }
 
+  markdown = fitComment(markdown);
   // TIDE 5: Claude's review, only with the repository's key and only while the pull request is open. The exit code is already fixed.
   if (ev.pullRequest.state === "open") {
     const run = body.checkRun;
@@ -141,13 +142,13 @@ export async function main(argv: string[], env: Record<string, string | undefine
         review = { generatedBy: "model", model: review.model, requestedModel: review.requestedModel, generatedAt: review.generatedAt, status: "unavailable", reason: "the review did not fit TIDE's intake schema or size limit, so none of it was used." };
       }
       body = { ...body, modelReview: review };
-      markdown = `${markdown.replace(/\n+$/, "")}\n${reviewMarkdown(review, run.changes ?? [])}`;
+      markdown = `${markdown.replace(/\n+$/, "")}\n${reviewMarkdown(review, run.changes ?? [], MAX_COMMENT_CHARS - markdown.length)}`;
       io.out(review.status === "ok" ? `Claude review: ${review.items?.length ?? 0} change(s) reviewed by ${review.model} (model-generated; the exit code is unchanged).` : `Claude review ${review.status}: ${review.reason}`);
     }
   }
 
   fs.writeFileSync(args.out, JSON.stringify(body));
-  fs.writeFileSync(args.markdown, fitComment(markdown));
+  fs.writeFileSync(args.markdown, markdown);
   const n = body.checkRun.counts;
   io.out(n ? `TIDE check: ${n.high} high, ${n.medium} medium, ${n.low} low (exit ${code}).` : `TIDE check: could not run (exit ${code}).`);
   return code;

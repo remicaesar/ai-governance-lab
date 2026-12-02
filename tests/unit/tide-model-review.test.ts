@@ -9,7 +9,8 @@ import { listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
 import * as tide from "@/lib/services/tide";
 import { pullRequestDetail } from "@/lib/services/tide-tracking";
-import { runReview } from "@/lib/services/tide-review";
+import { upsertProvisionChecks } from "@/lib/services/provisions";
+import { libraryProvisionStatuses, runReview } from "@/lib/services/tide-review";
 import { handleIntake, type IntakeRequest } from "@/lib/tide/intake";
 import {
   buildReviewRequest,
@@ -29,6 +30,7 @@ import {
 import { catalogueStatus, PROVISION_CATALOGUE } from "@/lib/tide/provision-catalogue";
 import { TideRateLimiter } from "@/lib/tide/rate-limit";
 import { INTAKE_SCHEMA_ID, intakeBodySchema, MAX_REVIEW_CHANGES, type ChangeInput, type IntakeBody, type ModelReviewInput } from "@/lib/tide/schema";
+import { MAX_COMMENT_CHARS } from "@/lib/tide/action";
 import { renderWorkflow } from "@/lib/tide/workflow";
 import { main } from "@/scripts/tide-check";
 
@@ -273,11 +275,32 @@ describe("the review in the pull request comment", () => {
     expect(md).toContain("### Claude review (model-generated)");
     expect(md).toMatch(/not a compliance determination/);
     expect(md).toMatch(/pass\/fail result above comes from the deterministic check alone/);
-    expect(md).toContain("AI Act Art. 113 (lab status: Requires update)");
+    expect(md).toContain("AI Act Art. 113 (lab status at check time: Requires update)");
     expect(md).not.toContain("<script>");
     expect(md).not.toContain("![x]");
     expect(md).not.toMatch(/@someone/);
     expect(mdText("a\nb <i>")).toBe("a b &lt;i&gt;");
+  });
+
+  it("fits the space left in the comment by dropping whole trailing change reviews, never cutting inside <details>, and says how many were left out", () => {
+    const items = Array.from({ length: 30 }, (_, i) => ({ change: i, explanation: `Change ${i}: ${"x".repeat(3000)}`, obligations: [], controls: [], remediation: "", acceptRationale: "", confidence: "low" as const }));
+    const changes = items.map((_, i) => change({ subject: `s${i}`, filePath: `src/f${i}.ts` }));
+    const review: ModelReviewInput = { generatedBy: "model", model: "claude-sonnet-5-5", requestedModel: "claude-sonnet-5-5", generatedAt: "2026-12-02T12:00:00.000Z", status: "ok", summary: "s", items };
+    const full = reviewMarkdown(review, changes);
+    expect(full.length).toBeGreaterThan(MAX_COMMENT_CHARS);
+    expect(full.match(/<details>/g)).toHaveLength(30);
+    const budget = 20_000;
+    const md = reviewMarkdown(review, changes, budget);
+    expect(md.length).toBeLessThanOrEqual(budget);
+    const opened = md.match(/<details>/g)?.length ?? 0;
+    expect(opened).toBeGreaterThan(0);
+    expect(opened).toBeLessThan(30);
+    expect(md.match(/<\/details>/g)).toHaveLength(opened);
+    expect(md.lastIndexOf("<details>")).toBeLessThan(md.lastIndexOf("</details>"));
+    expect(md).toContain(`Change ${opened - 1}: `);
+    expect(md).not.toContain(`Change ${opened}: `);
+    expect(md.trimEnd().endsWith(`_${30 - opened} further change review(s) omitted to fit the comment; the full review is in TIDE._`)).toBe(true);
+    expect(md).toContain("### Claude review (model-generated)");
   });
 
   it("says why when the review is unavailable", () => {
@@ -399,17 +422,53 @@ describe("TIDE stores the review beside the run and never lets it decide anythin
     expect(backup.tideChangeReviews).toHaveLength(1);
   });
 
-  it("stores an unavailable review's reason, and adds a review to a re-sent head once, never replacing it", async () => {
+  const payload = (r?: ModelReviewInput) => ({ schema: INTAKE_SCHEMA_ID, repository: "owner/acme", checkRun: run(), ...(r ? { modelReview: r } : {}) });
+  const unavailable: ModelReviewInput = { generatedBy: "model", model: "claude-sonnet-5-5", requestedModel: "claude-sonnet-5-5", generatedAt: "2026-12-02T12:00:00.000Z", status: "unavailable", reason: "Request timed out." };
+
+  it("keeps a stored run's review unchanged when the same head is re-sent with a different review", async () => {
     const { repo, key } = tide.connectRepository(db, { fullName: "owner/acme", defaultBranch: "main" });
-    const payload = (r?: ModelReviewInput) => ({ schema: INTAKE_SCHEMA_ID, repository: "owner/acme", checkRun: run(), ...(r ? { modelReview: r } : {}) });
-    expect((await handleIntake(db, req(key, payload()), limiter())).status).toBe(200);
+    expect(await handleIntake(db, req(key, payload(unavailable)), limiter())).toMatchObject({ status: 200, body: { duplicate: false } });
     const runId = pullRequestDetail(db, repo.id, 7)!.run!.id;
-    expect(runReview(db, runId)).toBeNull();
-    const unavailable: ModelReviewInput = { generatedBy: "model", model: "claude-sonnet-5-5", requestedModel: "claude-sonnet-5-5", generatedAt: "2026-12-02T12:00:00.000Z", status: "unavailable", reason: "Request timed out." };
-    expect(await handleIntake(db, req(key, payload(unavailable)), limiter())).toMatchObject({ status: 200, body: { duplicate: true } });
     expect(await handleIntake(db, req(key, payload(okReview)), limiter())).toMatchObject({ status: 200, body: { duplicate: true } });
     expect(runReview(db, runId)!.review).toMatchObject({ status: "unavailable", reason: "Request timed out." });
     expect(runReview(db, runId)!.byChange.size).toBe(0);
+    expect(listAudit(db).filter((a) => a.entity === "tide_model_review")).toHaveLength(1);
+  });
+
+  it("stores no review on a run stored without one when the same head is re-sent carrying a review", async () => {
+    const { repo, key } = tide.connectRepository(db, { fullName: "owner/acme", defaultBranch: "main" });
+    expect((await handleIntake(db, req(key, payload()), limiter())).status).toBe(200);
+    const runId = pullRequestDetail(db, repo.id, 7)!.run!.id;
+    expect(await handleIntake(db, req(key, payload(okReview)), limiter())).toMatchObject({ status: 200, body: { duplicate: true } });
+    expect(runReview(db, runId)).toBeNull();
+    expect(listAudit(db).filter((a) => a.entity === "tide_model_review")).toHaveLength(0);
+  });
+
+  it("shows each cited provision with the Library's current status from the study database, Unverified without a Library record, never the stored one", () => {
+    const { repo } = tide.connectRepository(db, { fullName: "owner/acme", defaultBranch: "main" });
+    const cites: ModelReviewInput = { ...okReview, items: [{ ...okReview.items![0], obligations: [{ provision: "Art. 16", why: "provider duties" }, { provision: "Art. 113", why: "timing" }] }] };
+    tide.recordCheckRun(db, repo.id, run(), cites);
+    const rr = runReview(db, pullRequestDetail(db, repo.id, 7)!.run!.id)!;
+    expect(catalogueStatus("Art. 16")).toBe("VERIFIED");
+    expect([...rr.byChange.values()][0].obligations.find((o) => o.provision === "Art. 16")!.status).toBe("VERIFIED");
+
+    const study = openDatabase(path.join(base, "aigl.sqlite"));
+    try {
+      expect(libraryProvisionStatuses(study, rr).get("Art. 16")).toBe("VERIFIED");
+      upsertProvisionChecks(study, "eu-ai-act-2024-1689", [{ provision: "Art. 16", status: "REQUIRES_UPDATE", note: "test: amended", verifiedBy: null, verifiedDate: null }]);
+      const live = libraryProvisionStatuses(study, rr);
+      expect(live.get("Art. 16")).toBe("REQUIRES_UPDATE");
+      expect(live.get("Art. 113")).toBe("REQUIRES_UPDATE");
+    } finally {
+      study.$client.close();
+    }
+
+    const empty = openDatabase(path.join(base, "empty.sqlite"), { seed: false });
+    try {
+      expect(libraryProvisionStatuses(empty, rr)).toEqual(new Map([["Art. 16", "UNVERIFIED"], ["Art. 113", "UNVERIFIED"]]));
+    } finally {
+      empty.$client.close();
+    }
   });
 
   it("refuses a summary whose review names a change the run does not list, storing nothing", async () => {

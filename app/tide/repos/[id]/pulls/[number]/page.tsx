@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { tideWorkspace, wsHref } from "@/lib/db/workspace";
+import { studyWorkspace, tideWorkspace, wsHref } from "@/lib/db/workspace";
+import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS, SIGNIFICANCES, type ChangeField, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
 import * as tide from "@/lib/services/tide";
 import { CHANGE_STATE_LABELS, DECISION_LABELS, LINK_KIND_LABELS, PR_STATUS_LABELS, pullRequestDetail, todayUtc, type ChangeState, type Decision, type DecidedChange, type LinkKind, type PullRequestStatus } from "@/lib/services/tide-tracking";
@@ -10,7 +11,7 @@ import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { DecisionForm, type LinkOption } from "@/components/tide/DecisionForm";
 import { ChangeReview, ModelReviewSummary } from "@/components/tide/ModelReview";
-import type { RunReview } from "@/lib/services/tide-review";
+import { libraryProvisionStatuses, type RunReview } from "@/lib/services/tide-review";
 
 export const metadata = { title: "Pull request — TIDE" };
 
@@ -21,7 +22,9 @@ export const metadata = { title: "Pull request — TIDE" };
  * (linked to a control or evidence item by reference), and every check of the
  * pull request by head commit. An earlier check (?run=) is shown read only.
  * TIDE 5: when the Action sent Claude's review, it is shown beside each
- * change, labelled model-generated and set apart; it decides nothing.
+ * change, labelled model-generated and set apart; it decides nothing. Each
+ * provision it cites is shown with its current status in the study
+ * database's Library, read only.
  * Repository-derived text is rendered as text (React escapes it).
  */
 const SIG_TONE: Record<Significance, "bad" | "warn" | "neutral"> = { high: "bad", medium: "warn", low: "neutral" };
@@ -54,7 +57,7 @@ function LinkedRecord({ d }: { d: NonNullable<DecidedChange["decision"]> }) {
   );
 }
 
-function ChangeItem({ x, decide, links, today, review }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null }) {
+function ChangeItem({ x, decide, links, today, review, library }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null; library: Map<string, VerificationStatus> }) {
   const c = x.change;
   const d = x.decision;
   const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt && d.expiresAt >= today ? d.expiresAt : null, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
@@ -76,7 +79,7 @@ function ChangeItem({ x, decide, links, today, review }: { x: DecidedChange; dec
         {c.changedFields.length ? ` · ${c.changedFields.map((f) => CHANGE_FIELD_LABELS[f as ChangeField] ?? f).join(", ")}` : ""}
       </div>
       {c.evidence ? <pre className="mt-1 max-w-3xl overflow-x-auto whitespace-pre-wrap rounded bg-surface-2 p-1.5 font-mono text-xs">{c.evidence}</pre> : null}
-      {review && review.byChange.get(c.id) ? <ChangeReview item={review.byChange.get(c.id)!} review={review.review} /> : null}
+      {review && review.byChange.get(c.id) ? <ChangeReview item={review.byChange.get(c.id)!} review={review.review} library={library} /> : null}
       {d ? (
         <div className="mt-1 text-xs" data-testid="tide-decision">
           <span className="font-medium text-ink">{DECISION_LABELS[d.decision as Decision] ?? d.decision}</span>
@@ -111,6 +114,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
   const base = `/tide/repos/${repo.id}/pulls/${d.pr.number}`;
   const decide = d.isLatest && d.pr.state === "open";
   const links: LinkOption[] = decide ? linkWorkspaces().map((w) => ({ workspace: w.key, workspaceLabel: w.label, targets: w.targets.map((t) => ({ value: `${w.key}|${t.kind}|${t.id}`, label: t.label })) })) : [];
+  const library = d.review ? libraryProvisionStatuses(studyWorkspace().db, d.review) : new Map<string, VerificationStatus>();
   const total = SIGNIFICANCES.reduce((t, sig) => t + d.groups[sig].length, 0);
 
   return (
@@ -210,7 +214,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
                   </h3>
                   <ul className="divide-y divide-rule">
                     {g.map((x) => (
-                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} review={d.review} />
+                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} review={d.review} library={library} />
                     ))}
                   </ul>
                 </div>
