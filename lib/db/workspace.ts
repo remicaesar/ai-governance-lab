@@ -1,14 +1,17 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { getDb, type DB } from "./index";
+import { getDb, getTideDb, type DB } from "./index";
 import { resolveMattersDir } from "./open";
 import { getMatterInfo, MatterStore, type MatterInfo } from "@/lib/services/matters";
+import { TIDE_KEY } from "@/lib/services/tide";
 export { wsHref } from "@/lib/workspace-href";
 
 /**
  * A workspace is the database the Compliance Lab reads and writes: the study
- * database (fictional teaching material) or one client matter's own file.
+ * database (fictional teaching material), one client matter's own file, or
+ * TIDE's file (the owner's own repositories, docs/TIDE.md; key "_tide", never
+ * remembered by the active-matter cookie, so it is reached only by its links).
  *
  * Pages resolve the workspace from an explicit `ws` query parameter, else the
  * active-matter cookie, else the study database. Server actions never use the
@@ -20,7 +23,8 @@ export const STUDY_KEY = "study";
 
 export type Workspace =
   | { kind: "study"; key: typeof STUDY_KEY; db: DB; label: string; info: null; readOnly: false }
-  | { kind: "matter"; key: string; db: DB; label: string; info: MatterInfo; readOnly: boolean };
+  | { kind: "matter"; key: string; db: DB; label: string; info: MatterInfo; readOnly: boolean }
+  | { kind: "tide"; key: typeof TIDE_KEY; db: DB; label: string; info: null; readOnly: false };
 
 const globalForStore = globalThis as unknown as { __aiglMatters?: MatterStore };
 
@@ -33,9 +37,14 @@ export function studyWorkspace(): Workspace {
   return { kind: "study", key: STUDY_KEY, db: getDb(), label: "Study workspace (fictional teaching data)", info: null, readOnly: false };
 }
 
+export function tideWorkspace(): Workspace {
+  return { kind: "tide", key: TIDE_KEY, db: getTideDb(), label: "TIDE (your own repositories)", info: null, readOnly: false };
+}
+
 /** Throws for an unknown key; never falls back silently. */
 export function workspaceByKey(key: string): Workspace {
   if (key === STUDY_KEY) return studyWorkspace();
+  if (key === TIDE_KEY) return tideWorkspace();
   const store = getMatterStore();
   const db = store.db(key);
   const info = getMatterInfo(db)!;
@@ -45,7 +54,9 @@ export function workspaceByKey(key: string): Workspace {
 /** For pages and route handlers: explicit ?ws=, else the cookie, else study. An unknown key falls back to study. */
 export async function resolveWorkspace(override?: string | string[] | null): Promise<Workspace> {
   const explicit = Array.isArray(override) ? override[0] : override;
-  const key = explicit || (await cookies()).get(WS_COOKIE)?.value || STUDY_KEY;
+  const remembered = (await cookies()).get(WS_COOKIE)?.value;
+  // The cookie remembers a matter (or study) only; TIDE is opened by its links (?ws=_tide).
+  const key = explicit || (remembered === TIDE_KEY ? undefined : remembered) || STUDY_KEY;
   try {
     return workspaceByKey(key);
   } catch {

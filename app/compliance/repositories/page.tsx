@@ -159,6 +159,13 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
       )}
 
       <Section title="Fetch a GitHub repository">
+        {ws.kind === "tide" ? (
+          <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
+            <p>
+              GitHub repositories reach TIDE through a GitHub Action in each repository you track (TIDE 2), which checks every pull request and sends TIDE only the summary; TIDE never pulls code. Until then, connect a local folder above. <Link className="link" href="/tide">Back to TIDE</Link>
+            </p>
+          </div>
+        ) : (
         <div className="card max-w-3xl space-y-2 text-sm" data-testid="github-fetch-help">
           <p>
             The app never contacts GitHub. Fetch from a terminal in the AI Governance Lab folder; the command clones the repository read-only and shallow (one commit of the default branch, no hooks, tags or submodules) into this workspace&apos;s own <code className="font-mono">repo-cache</code> folder ({ws.kind === "matter" ? "inside the matter's folder" : "in the data directory"}) and adds it here as a GitHub connection. Scan it like any other repository; run the command again to refresh the copy.
@@ -168,6 +175,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
             A public repository needs no token. For a private one, first store a read-only GitHub token (fine-grained only, with only Contents: Read-only and Metadata: Read-only; classic tokens are refused) in the macOS keychain with <code className="font-mono">npm run repo:token -- set</code>; the fetch refuses a token that can write repository contents (GitHub offers no way to verify its other permissions), and the token is never stored in the database, a report or an export. Only https://github.com/&lt;owner&gt;/&lt;repo&gt; URLs are accepted, and a 200 MB size limit applies (change it with --max-mb). Removing a GitHub connection deletes its cached copy.
           </p>
         </div>
+        )}
       </Section>
     </div>
   );

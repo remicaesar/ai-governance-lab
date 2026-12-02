@@ -746,7 +746,7 @@ export const auditLog = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     at: text("at").notNull().default(now),
-    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion */
+    /** organization | system | component | dependency | impact_assessment | obligation | control | risk | evidence | remediation | obligation_proposal | repo_connection | repo_scan | repo_finding | repo_system_link | model_assist_run | model_suggestion | tide_repo | tide_pull_request | tide_check_run */
     entity: text("entity").notNull(),
     entityId: integer("entity_id").notNull(),
     /** create | update | delete | restore */
@@ -989,6 +989,131 @@ export const modelSuggestions = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("model_suggestions_scan_idx").on(t.scanId), index("model_suggestions_run_idx").on(t.runId)],
+);
+
+// ---------------------------------------------------------------------------
+// TIDE — PR governance dashboard (docs/TIDE.md)
+//
+// The owner's own repositories, kept in TIDE's own file (<data>/tide/tide.sqlite),
+// never in the study database or a client matter. Every table exists in every
+// file (one schema), but only the TIDE file is written. TIDE 1 reads the
+// repository scans above; these tables receive pull-request results from the
+// GitHub Action in TIDE 2 (intake) and carry per-PR tracking in TIDE 3. No
+// source code is stored: a change keeps a path, a line range and a redacted
+// snippet of at most 200 characters, like a finding.
+// ---------------------------------------------------------------------------
+
+/** A GitHub repository TIDE tracks. */
+export const tideRepos = sqliteTable(
+  "tide_repos",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** owner/repo, as GitHub names it (compared case-insensitively). */
+    fullName: text("full_name").notNull(),
+    label: text("label").notNull(),
+    defaultBranch: text("default_branch").notNull().default(""),
+    /** The connection in the same file whose app scans belong to this repository, if any. */
+    connectionId: integer("connection_id").references(() => repoConnections.id, { onDelete: "set null" }),
+    /** TIDE 2: a hash of the repository's own intake key ("" until one is issued). The key itself is never stored. */
+    keyHash: text("key_hash").notNull().default(""),
+    keyIssuedAt: text("key_issued_at"),
+    createdAt: createdAt(),
+    removedAt: text("removed_at"),
+  },
+  (t) => [index("tide_repos_connection_idx").on(t.connectionId)],
+);
+
+/** A pull request of a tracked repository, as the GitHub Action last reported it. */
+export const tidePullRequests = sqliteTable(
+  "tide_pull_requests",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    repoId: integer("repo_id")
+      .notNull()
+      .references(() => tideRepos.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    title: text("title").notNull().default(""),
+    author: text("author").notNull().default(""),
+    /** https://github.com/<owner>/<repo>/pull/<number>; a link only, never fetched. */
+    url: text("url").notNull().default(""),
+    baseRef: text("base_ref").notNull().default(""),
+    headRef: text("head_ref").notNull().default(""),
+    /** open | closed | merged */
+    state: text("state").notNull().default("open"),
+    closedAt: text("closed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("tide_pull_requests_repo_number_idx").on(t.repoId, t.number)],
+);
+
+/** One `npm run repo:check` run reported for a tracked repository: its status, commits and counts. */
+export const tideCheckRuns = sqliteTable(
+  "tide_check_runs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    repoId: integer("repo_id")
+      .notNull()
+      .references(() => tideRepos.id, { onDelete: "cascade" }),
+    pullRequestId: integer("pull_request_id").references(() => tidePullRequests.id, { onDelete: "set null" }),
+    /** pull_request | push | manual */
+    event: text("event").notNull().default("pull_request"),
+    headSha: text("head_sha").notNull(),
+    /** Null when the run compared nothing (no --base). */
+    baseSha: text("base_sha"),
+    /** repo:check's --fail-on threshold: high | medium | low */
+    failOn: text("fail_on").notNull().default("high"),
+    /** repo:check's exit code: 0 passed, 1 failed (a change at or above the threshold), 2 error. */
+    exitCode: integer("exit_code").notNull(),
+    /** passed | failed | error, from the exit code. */
+    outcome: text("outcome").notNull(),
+    added: integer("added").notNull().default(0),
+    removed: integer("removed").notNull().default(0),
+    changed: integer("changed").notNull().default(0),
+    unchanged: integer("unchanged").notNull().default(0),
+    high: integer("high").notNull().default(0),
+    medium: integer("medium").notNull().default(0),
+    low: integer("low").notNull().default(0),
+    limitsHit: text("limits_hit", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    warnings: text("warnings", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    error: text("error").notNull().default(""),
+    scannerVersion: text("scanner_version").notNull().default(""),
+    /** When the check ran (as reported), and when TIDE stored it. */
+    ranAt: text("ran_at").notNull(),
+    runUrl: text("run_url").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tide_check_runs_repo_idx").on(t.repoId), index("tide_check_runs_pr_idx").on(t.pullRequestId)],
+);
+
+/** One governance-relevant difference a check run reported (unchanged findings are not stored). */
+export const tideChanges = sqliteTable(
+  "tide_changes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    checkRunId: integer("check_run_id")
+      .notNull()
+      .references(() => tideCheckRuns.id, { onDelete: "cascade" }),
+    /** added | removed | changed */
+    kind: text("kind").notNull(),
+    /** high | medium | low (lib/repo-scan/diff.ts SIGNIFICANCE_RULES) */
+    significance: text("significance").notNull(),
+    /** The significance rule that applied ("" for low). */
+    rule: text("rule").notNull().default(""),
+    reason: text("reason").notNull().default(""),
+    category: text("category").notNull(),
+    subject: text("subject").notNull(),
+    detectorId: text("detector_id").notNull().default(""),
+    filePath: text("file_path").notNull(),
+    lineStart: integer("line_start").notNull(),
+    lineEnd: integer("line_end").notNull(),
+    /** Redacted again on receipt, at most 200 characters. */
+    evidence: text("evidence").notNull().default(""),
+    /** For a changed finding: what differs (line, evidence, detector_version, basis, confidence). */
+    changedFields: text("changed_fields", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tide_changes_run_idx").on(t.checkRunId)],
 );
 
 // ---------------------------------------------------------------------------

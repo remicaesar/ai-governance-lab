@@ -2,12 +2,13 @@
 
 AI Governance Lab keeps client work apart from study work and apart from every other client. This page describes how, and how a Lab matter maps to the matter workspaces of the Claude for Legal plugins.
 
-## Two kinds of database
+## The database files
 
 | Database | File | Holds |
 |---|---|---|
 | Study database | `<data>/aigl.sqlite` (`AIGL_DB_PATH`; `<data>` is the data directory, see `docs/ARCHITECTURE.md` "Data locations") | Learning progress, quiz attempts, written work, journal, the research library, the Policy Observatory, Research Studio, and the fictional Quillmere case. Organisations here are always recorded as fictional. |
 | One file per client matter | `<data>/matters/<slug>/matter.sqlite` (`AIGL_MATTERS_DIR`, default: a `matters/` folder next to the study database) | One client's organisation(s), AI-system inventory, screenings, impact assessments, obligations, controls, and the library sources and annotations used in that matter. No seed or example data. |
+| TIDE's file (not a matter) | `<data>/tide/tide.sqlite` | The owner's own repositories for the TIDE dashboard (`docs/TIDE.md`): their connections, scans and findings, and the tables for pull-request results. Never a client's repository. TIDE's workspace key is `_tide`, which no matter slug can be (slugs cannot start with an underscore), so no slug is reserved for it. |
 
 Both use the same schema and migrations (`drizzle/`). Every matter file is migrated when it is opened and by `npm run db:setup`. Each matter directory also has a `files/` folder for working documents (plugin outputs, notes, evidence). A system's Evidence tab lists that folder read-only, uploads files into `files/uploads/`, and records evidence items that point at a file in it; a path outside the matter's own `files/` folder is refused (see `docs/COMPLIANCE_WORKFLOWS.md`, "Evidence register"). GitHub repositories fetched for the matter (`npm run repo:fetch -- <url> --matter <slug>`) are cached in the matter's own `repo-cache/` folder, recorded relative to the matter's folder; `npm run data:relocate` copies it with the matter (see `docs/REPO_ASSESSMENT.md`, "GitHub repositories"). By default the data directory is outside the repository; on an installation that still uses `data/local/` inside the checkout, that folder is git-ignored and `npm run data:relocate` copies it out.
 
@@ -71,4 +72,4 @@ Convention: **one Lab matter = one plugin matter with the same slug** in each pl
 
 - No automated restore from the JSON export; restore a matter by copying a `.sqlite` backup to `<data>/matters/<slug>/matter.sqlite` while the server is stopped (delete any `-wal` and `-shm` files beside it first).
 - A library snapshot inside a matter is not refreshed automatically when the study library record changes. The system page and the library page warn when the matter's copy differs from the study library, and "Refresh the matter's copy" on the library page brings it up to date, recording the change in the matter's own history.
-- No authentication locally; the app listens on 127.0.0.1 and is single-user (the hosted demo mode, `docs/DEPLOY_RAILWAY.md`, adds a shared-password login and holds fictional data only).
+- No authentication locally; the app listens on 127.0.0.1 and is single-user (the hosted demo mode, `docs/DEPLOY_RAILWAY.md`, adds a shared-password login and holds fictional data, plus the owner's own repositories in TIDE, never a client matter).

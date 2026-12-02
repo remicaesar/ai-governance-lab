@@ -26,6 +26,11 @@ export function resolveMattersDir(): string {
   return resolveDataLocation().mattersDir;
 }
 
+/** TIDE's own workspace file (<data>/tide/tide.sqlite; docs/TIDE.md). */
+export function resolveTideDbPath(): string {
+  return resolveDataLocation().tideDbPath;
+}
+
 export function migrationsFolder(): string {
   return path.join(process.cwd(), "drizzle");
 }

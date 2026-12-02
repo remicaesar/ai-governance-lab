@@ -1,6 +1,6 @@
 # Hosted demo on Railway
 
-A demo copy of the lab, for showing it and studying from a phone. **Demo data only**: every hosted page says "Demo — do not enter client data", and real client matters stay on the owner's Mac. The local app is unchanged: with no hosted variables set, `npm run start` still binds to 127.0.0.1:3000 with no login.
+A demo copy of the lab, for showing it and studying from a phone. **Demo data only, plus the owner's own repositories in TIDE**: every hosted page says "Demo — do not enter client data", and real client matters stay on the owner's Mac. TIDE (`/tide`, `docs/TIDE.md`) may hold data from the owner's own repositories on the hosted copy — the owner's decision of 2 December 2026: it is a demo, only the owner's repositories, all the owner's data — in its own file on the volume (`/data/tide/tide.sqlite`), behind the same login. No client's repository or matter goes there. The local app is unchanged: with no hosted variables set, `npm run start` still binds to 127.0.0.1:3000 with no login.
 
 Hosted mode is one service, SQLite on a `/data` volume, one instance, and a password login with a signed session cookie. The Railway setup (project, service, volume, variables, domain) is done by the owner in their own account; nothing in this repository talks to Railway.
 
@@ -12,7 +12,8 @@ Hosted mode is one service, SQLite on a `/data` volume, one instance, and a pass
 | Login | none | one shared demo password; session cookie `aigl_session` (HttpOnly, Secure, SameSite=Lax, 7 days, HMAC-signed) |
 | Gate | `proxy.ts` passes everything through | `proxy.ts`: pages without a session redirect to `/login`; server actions, other POSTs and `/api/*` get 401 |
 | Public paths | — | `/login`, `/api/auth/login`, `/api/auth/logout`, `/api/health` |
-| Data | app-data directory | `AIGL_DATA_DIR` (the volume, `/data`) |
+| Data | app-data directory | `AIGL_DATA_DIR` (the volume, `/data`); TIDE's file at `/data/tide/tide.sqlite` |
+| TIDE | `/tide`, no login | `/tide` behind the same login; may hold the owner's own repositories' data (never a client's) |
 | Banner | none | "Demo — do not enter client data", with **Log out** |
 | Outbound requests from the server | none | none (`repo:fetch`, `repo:token`, `assist` and `sources:*` stay command-line tools on your Mac; the hosted server never runs them) |
 
@@ -61,9 +62,9 @@ The demo runs on the owner's Railway Hobby plan and **shares that plan's monthly
 
 ## Backups and reset
 
-- Logged in, download a JSON backup of the study database from **Settings** ("Download a full JSON backup"), and a matter's file from **Client Matters** ("Download matter file").
+- Logged in, download a JSON backup of the study database from **Settings** ("Download a full JSON backup"), and a matter's file from **Client Matters** ("Download matter file"). TIDE's file is backed up from a shell on the service with `npm run backup -- --tide` (to `/data/backups/`).
 - To reset the demo, delete the volume's contents (or the volume) in Railway and redeploy; the next start recreates the fictional data.
 
 ## Checks
 
-The hosted path is covered by `tests/unit/hosted.test.ts` (configuration refusal, password hash, session signing and expiry, rate limit, the gate for pages, server actions and API routes in both modes, the login and logout endpoints), `tests/unit/demo-seed.test.ts`, and the e2e `tests/e2e/hosted-login.spec.ts`, which starts the production build through `scripts/start-hosted.sh` and walks login → dashboard → demo matter → logout. The no-outbound import-graph test (`tests/unit/source-freshness.test.ts`) includes `proxy.ts`.
+The hosted path is covered by `tests/unit/hosted.test.ts` (configuration refusal, password hash, session signing and expiry, rate limit, the gate for pages, server actions and API routes in both modes — TIDE's dashboard and its repository pages included — the login and logout endpoints), `tests/unit/demo-seed.test.ts`, and the e2e `tests/e2e/hosted-login.spec.ts`, which starts the production build through `scripts/start-hosted.sh` and walks login → dashboard → demo matter → TIDE → logout. The no-outbound import-graph test (`tests/unit/source-freshness.test.ts`) includes `proxy.ts`.

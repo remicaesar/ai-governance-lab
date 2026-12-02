@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { STUDY_KEY, WS_COOKIE, getMatterStore, workspaceByKey } from "@/lib/db/workspace";
 import { assertSlug } from "@/lib/services/matters";
+import { TIDE_KEY } from "@/lib/services/tide";
 import { createMatterFromIntake, type IntakeInput } from "@/lib/services/intake";
 import { errorMessage, str, type ActionResult } from "./util";
 
@@ -18,6 +19,7 @@ async function setActive(key: string) {
 export async function switchWorkspaceAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const key = str(fd, "ws") || STUDY_KEY;
+    if (key === TIDE_KEY) throw new Error("TIDE is not a matter; open it from TIDE in the navigation.");
     workspaceByKey(key); // throws for an unknown matter
     await setActive(key);
   } catch (e) {

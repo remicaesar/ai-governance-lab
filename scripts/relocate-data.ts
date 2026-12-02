@@ -1,7 +1,7 @@
 /**
  * npm run data:relocate
  *
- * Copies the study database and every client-matter file out of the
+ * Copies the study database, TIDE's file and every client-matter file out of the
  * repository folder (data/local/) into the app-data directory. Online backup,
  * then PRAGMA integrity_check on every copy, then a summary and a
  * RELOCATED.txt marker beside the originals so the app switches to the copy.
@@ -44,7 +44,7 @@ async function main() {
   const r = await relocateData({ fromDbPath: loc.dbPath, fromMattersDir: loc.mattersDir, toDir: to });
 
   for (const c of r.copied) {
-    const label = c.kind === "study" ? "study database" : `matter ${c.slug}`;
+    const label = c.kind === "study" ? "study database" : c.kind === "tide" ? "TIDE workspace" : `matter ${c.slug}`;
     const extra = `${c.kind === "matter" ? `, ${c.workingFiles} working file(s)` : ""}${c.cachedRepos ? `, ${c.cachedRepos} cached GitHub repositor${c.cachedRepos === 1 ? "y" : "ies"} (repo-cache/)` : ""}`;
     console.log(`  ${c.integrity === "ok" ? "ok  " : "FAIL"} ${label}: ${displayPath(c.to)} (${(c.bytes / 1024).toFixed(0)} KB${extra}; integrity_check: ${c.integrity})`);
   }

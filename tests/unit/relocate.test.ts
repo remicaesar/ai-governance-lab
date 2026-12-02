@@ -83,6 +83,45 @@ describe("relocate data", () => {
     expect(fs.readFileSync(path.join(to, "matters", "alpha-review", "files", "notes", "memo.md"), "utf8")).toBe("fictional working note");
   });
 
+  it("copies TIDE's own file (tide/tide.sqlite) and its repo-cache when it exists, leaving the original unchanged", async () => {
+    const tide = openDatabase(path.join(from, "tide", "tide.sqlite"), { seed: false });
+    tide.$client.prepare("insert into tide_repos (full_name, label) values ('owner/acme', 'owner/acme')").run();
+    tide.$client.close();
+    fs.mkdirSync(path.join(from, "tide", "repo-cache", "owner__acme"), { recursive: true });
+    fs.writeFileSync(path.join(from, "tide", "repo-cache", "owner__acme", "README.md"), "fictional");
+    const before = snapshot(from);
+    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to });
+    expect(r.ok).toBe(true);
+    expect(r.copied.map((x) => [x.kind, x.slug, x.integrity])).toEqual([
+      ["study", null, "ok"],
+      ["tide", null, "ok"],
+      ["matter", "alpha-review", "ok"],
+      ["matter", "beta-review", "ok"],
+    ]);
+    expect(r.copied.find((x) => x.kind === "tide")!.cachedRepos).toBe(1);
+    const copy = new Database(path.join(to, "tide", "tide.sqlite"), { readonly: true });
+    expect(copy.prepare("select full_name from tide_repos").all()).toEqual([{ full_name: "owner/acme" }]);
+    copy.close();
+    expect(fs.readFileSync(path.join(to, "tide", "repo-cache", "owner__acme", "README.md"), "utf8")).toBe("fictional");
+    const after = snapshot(from);
+    delete after[RELOCATED_MARKER];
+    expect(after).toEqual(before);
+  });
+
+  it("relocates a matter named 'tide' as a matter, beside TIDE's own file", async () => {
+    const store = new MatterStore(path.join(from, "matters"));
+    store.create({ slug: "tide", name: "Tide client (fictional)" });
+    store.closeAll();
+    openDatabase(path.join(from, "tide", "tide.sqlite"), { seed: false }).$client.close();
+    const r = await relocateData({ fromDbPath: path.join(from, "aigl.sqlite"), fromMattersDir: path.join(from, "matters"), toDir: to });
+    expect(r.ok).toBe(true);
+    expect(r.copied.map((x) => [x.kind, x.slug])).toEqual([["study", null], ["tide", null], ["matter", "alpha-review"], ["matter", "beta-review"], ["matter", "tide"]]);
+    const copied = new MatterStore(path.join(to, "matters"));
+    expect(copied.list().map((m) => m.slug)).toEqual(["alpha-review", "beta-review", "tide"]);
+    copied.closeAll();
+    expect(fs.existsSync(path.join(to, "tide", "tide.sqlite"))).toBe(true);
+  });
+
   it("while a server holds the database open with writes still in the WAL, the copy includes them and the database file is untouched", async () => {
     const live = openDatabase(path.join(from, "aigl.sqlite"));
     live.$client.pragma("wal_autocheckpoint = 0");

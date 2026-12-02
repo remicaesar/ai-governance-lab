@@ -58,6 +58,10 @@ export const BACKUP_TABLES = {
   repoSystemLinks: s.repoSystemLinks,
   modelAssistRuns: s.modelAssistRuns,
   modelSuggestions: s.modelSuggestions,
+  tideRepos: s.tideRepos,
+  tidePullRequests: s.tidePullRequests,
+  tideCheckRuns: s.tideCheckRuns,
+  tideChanges: s.tideChanges,
 };
 
 /** Full JSON backup of every table, soft-deleted records and the audit trail included. */
