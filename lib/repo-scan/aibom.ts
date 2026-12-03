@@ -63,14 +63,6 @@ export const AIBOM_MEDIA_TYPE = "application/vnd.cyclonedx+json; version=1.6";
 export const AIBOM_STATEMENT =
   "Static evidence of presence: every component and service here was found by AI Governance Lab's deterministic scanner in the repository's files at the commit named in metadata. It is not a complete inventory of the AI system: a model chosen at run time, a service reached through another service, or data outside the repository is not here, and the absence of anything proves nothing. It is not a compliance determination or a certification.";
 
-/** Which reviewed findings an AI-BOM from the app is built from. The command line has no review state: it uses every finding, labelled unreviewed. */
-export const AIBOM_INCLUDES = ["confirmed", "unrejected"] as const;
-export type AibomInclude = (typeof AIBOM_INCLUDES)[number];
-export const AIBOM_INCLUDE_LABELS: Record<AibomInclude, string> = {
-  confirmed: "confirmed findings only",
-  unrejected: "every finding not rejected (unreviewed and needing clarification included)",
-};
-
 /** A finding as the AI-BOM reads it: a scan's raw finding, a stored and reviewed one, or a TIDE change. */
 export type AibomFinding = {
   detectorId: string;
@@ -92,6 +84,8 @@ export type AibomInput = {
   scannerVersion: string;
   /** What the findings are, in words (metadata property aigl:selection). */
   selection: string;
+  /** Whether the findings were reviewed, and how much of the repository they cover (metadata property aigl:review-scope). */
+  reviewScope: string;
   limitsHit?: string[];
   /** metadata.timestamp: when the AI-BOM was made. */
   timestamp: Date | string;
@@ -141,9 +135,9 @@ const REVIEWED = new Set(["confirmed", "rejected", "needs_clarification"]);
 /** confirmed, rejected or needs_clarification as stored; anything else (observed, inferred, none) is unreviewed. */
 export const reviewStatusOf = (f: Pick<AibomFinding, "status">) => (f.status && REVIEWED.has(f.status) ? f.status : "unreviewed");
 
-/** The findings an app AI-BOM is built from: confirmed ones, or every one not rejected. */
-export function selectForAibom<T extends Pick<AibomFinding, "status">>(findings: T[], include: AibomInclude): T[] {
-  return findings.filter((f) => (include === "confirmed" ? reviewStatusOf(f) === "confirmed" : reviewStatusOf(f) !== "rejected"));
+/** The findings an app AI-BOM is built from: confirmed ones only. The command line has no review state: it uses every finding, labelled unreviewed. */
+export function selectForAibom<T extends Pick<AibomFinding, "status">>(findings: T[]): T[] {
+  return findings.filter((f) => reviewStatusOf(f) === "confirmed");
 }
 
 // ---------------------------------------------------------------- mapping
@@ -369,7 +363,7 @@ export function buildAibom(input: AibomInput): CdxBom {
       continue;
     }
     const cards = [...new Set(e.modelCards)].sort(cmp);
-    const ext = [...e.externalReferences, ...cards.map((c) => ({ type: "model-card", url: c, comment: "Path relative to the repository root." }))];
+    const ext = [...e.externalReferences, ...cards.map((c) => ({ type: "model-card", url: c.split("/").map(encodeURIComponent).join("/"), comment: "Path relative to the repository root." }))];
     components.push({
       type: e.type!,
       "bom-ref": e.ref,
@@ -401,6 +395,7 @@ export function buildAibom(input: AibomInput): CdxBom {
     { name: "aigl:scanner-version", value: clean(input.scannerVersion) },
     { name: "aigl:commit-sha", value: commit ?? "none (not a git repository, or no commit)" },
     { name: "aigl:selection", value: clean(input.selection) },
+    { name: "aigl:review-scope", value: clean(input.reviewScope) },
     ...(repo.branch ? [{ name: "aigl:branch", value: clean(repo.branch) }] : []),
     ...(repo.uncommittedChanges ? [{ name: "aigl:uncommitted-changes", value: clean(repo.uncommittedChanges) }] : []),
     ...(input.limitsHit ?? []).map((l) => ({ name: "aigl:limit-hit", value: `${clean(l)} (findings are incomplete)` })),

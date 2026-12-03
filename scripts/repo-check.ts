@@ -67,6 +67,7 @@ export function repoCheckAibom(r: RepoCheckResult, root: string, timestamp: Date
       repository: { name: path.basename(root), commitSha: h.commitSha, branch: h.branch && h.branch !== "(detached)" ? h.branch : undefined, uncommittedChanges: h.worktreeDirty },
       scannerVersion: SCANNER_VERSION,
       selection: "every finding of the head scan, unreviewed (npm run repo:check; the command line has no review state)",
+      reviewScope: "unreviewed: every finding of the head scan; the whole repository as scanned",
       limitsHit: h.limitsHit,
       timestamp,
     }),

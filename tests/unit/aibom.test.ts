@@ -63,6 +63,7 @@ const input = (scan: ScanResult, over: Partial<AibomInput> = {}): AibomInput => 
   repository: { name: "fixture", commitSha: "a".repeat(40), branch: "main" },
   scannerVersion: SCANNER_VERSION,
   selection: "all findings, unreviewed",
+  reviewScope: "unreviewed",
   timestamp: AT,
   ...over,
 });
@@ -184,6 +185,15 @@ describe("buildAibom: content", () => {
     expect(cyclonedxErrors(bom)).toEqual([]);
   });
 
+  it("a model card at a path with a space gives an IRI-reference url, percent-encoded, and keeps the raw path", () => {
+    const card: AibomFinding = { detectorId: "model.card", category: "model", subject: "model-card", filePath: "My Models/sentiment/README.md", lineStart: 1, basis: "observed", confidence: "high" };
+    const bom = buildAibom(input(ml, { findings: [card] }));
+    expect(cyclonedxErrors(bom)).toEqual([]);
+    const model = component(bom, "model:card:My Models/sentiment/README.md")!;
+    expect(model.externalReferences).toEqual([expect.objectContaining({ type: "model-card", url: "My%20Models/sentiment/README.md" })]);
+    expect(props(model.modelCard, "aigl:model-card-file")).toEqual(["My Models/sentiment/README.md"]);
+  });
+
   it("never holds prompt text: a prompt is a configuration data component with its hash and length", () => {
     const bom = buildAibom(input(ml));
     const finding = ml.findings.find((f) => f.subject === "system-prompt")!;
@@ -259,8 +269,7 @@ describe("buildAibom: determinism", () => {
 
 describe("selectForAibom", () => {
   const fs_ = [{ status: "confirmed" }, { status: "rejected" }, { status: "needs_clarification" }, { status: "observed" }, { status: "inferred" }, {}];
-  it("confirmed: only confirmed findings", () => expect(selectForAibom(fs_, "confirmed")).toEqual([{ status: "confirmed" }]));
-  it("unrejected: everything but rejected findings", () => expect(selectForAibom(fs_, "unrejected")).toHaveLength(5));
+  it("only confirmed findings", () => expect(selectForAibom(fs_)).toEqual([{ status: "confirmed" }]));
   it("labels review status in the AI-BOM", () => {
     const f = acme.findings.find((x) => x.subject === "agent-loop")!;
     const bom = buildAibom(input(acme, { findings: [{ ...f, status: "confirmed" }, { ...f, lineStart: 99, status: "needs_clarification" }] }));

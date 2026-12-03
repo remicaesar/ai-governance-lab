@@ -238,6 +238,7 @@ describe("repo:check outputs", () => {
     expect(meta["aigl:commit-sha"]).toBe(head);
     expect(meta["aigl:scanner-version"]).toBe(SCANNER_VERSION);
     expect(meta["aigl:selection"]).toMatch(/unreviewed/);
+    expect(meta["aigl:review-scope"]).toMatch(/^unreviewed:/);
     expect(meta["aigl:statement"]).toMatch(/static evidence of presence/i);
     expect(bom.components.map((c: { "bom-ref": string }) => c["bom-ref"])).toContain("model:api:claude-sonnet-4-5");
   });

@@ -140,7 +140,7 @@ From the dashboard, a tracked repository's **Pull requests** link (or its open-P
 
 - TIDE's status, the open high count and the count needing a decision;
 - the changes of the **latest check that did not error**, grouped by significance (high, medium, low), each with its kind, subject, category (its label; the stored value on hover), its context when it is not production code (*test context*, *test fixture context*, *documentation context*; M1), **file and line** (`path:line`, or `path:start–end`), the rule's reason, what changed and the redacted snippet, its decision, and a form to decide. When the latest check errored, the page says so and shows the latest one that completed;
-- a download of the shown check's **AI-BOM** (CycloneDX 1.6 JSON; M5, `docs/AIBOM.md`): the components it reports as added or changed, unreviewed. The repository page offers the AI-BOM of the latest completed scan of the repository's linked connection, when it has one;
+- a download of the shown check's **AI-BOM** (CycloneDX 1.6 JSON; M5, `docs/AIBOM.md`): only the components it reports as added or changed, unreviewed (`aigl:review-scope`). The repository page offers the AI-BOM of the confirmed findings of the latest completed scan of the repository's linked connection, when it has one;
 - **Checks by head commit**: every check of the pull request grouped by its head commit, newest first, with its outcome, counts, error and Action-run link. An earlier check opens read only (`?run=<id>`), with the decisions it carried then.
 
 Repository-derived text is rendered as text, never interpreted.

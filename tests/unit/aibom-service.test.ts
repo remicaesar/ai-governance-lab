@@ -76,12 +76,12 @@ describe("scanAibom and pullRequestAibom", () => {
     for (const f of ra.listFindings(db, scanId).filter((x) => x.subject === subject)) ra.reviewFinding(db, f.id, { decision, note });
   };
 
-  it("builds from confirmed findings by default, labelled confirmed, valid CycloneDX 1.6", async () => {
+  it("builds from confirmed findings, labelled confirmed, valid CycloneDX 1.6", async () => {
     const { scan } = await scanned();
-    expect(parse(scanAibom(db, scan.id, "confirmed", { timestamp: AT })).components).toEqual([]);
+    expect(parse(scanAibom(db, scan.id, { timestamp: AT })).components).toEqual([]);
     review(scan.id, "model:claude-sonnet-4-5", "confirmed");
     review(scan.id, "agent-loop", "confirmed");
-    const r = scanAibom(db, scan.id, "confirmed", { timestamp: AT });
+    const r = scanAibom(db, scan.id, { timestamp: AT });
     const bom = parse(r);
     expect(cyclonedxErrors(bom)).toEqual([]);
     expect(bom.components.map((c: { "bom-ref": string }) => c["bom-ref"]).sort()).toEqual(["agent", "model:api:claude-sonnet-4-5"]);
@@ -89,36 +89,39 @@ describe("scanAibom and pullRequestAibom", () => {
     expect(bom.services.map((x: { "bom-ref": string }) => x["bom-ref"])).toEqual(["service:anthropic"]);
     expect(props(bom.components[0], "aigl:review-status")).toEqual(["confirmed"]);
     expect(props(bom.metadata, "aigl:selection")[0]).toMatch(/^confirmed findings only of scan #\d+$/);
+    expect(props(bom.metadata, "aigl:review-scope")[0]).toMatch(/^confirmed:/);
     expect(props(bom.metadata, "aigl:scanner-version")).toEqual([scan.scannerVersion]);
     expect(bom.metadata.component.name).toBe("Acme Support Agent");
     expect(r.ok && r.download.filename).toBe(`aibom-acme-support-agent-scan-${scan.id}-confirmed.cdx.json`);
   });
 
-  it("unrejected: every finding but rejected ones, with their review status", async () => {
+  it("leaves out rejected, needing-clarification and unreviewed findings", async () => {
     const { scan } = await scanned();
     review(scan.id, "agent-loop", "confirmed");
     review(scan.id, "pgvector", "rejected", "not used in production");
-    const bom = parse(scanAibom(db, scan.id, "unrejected", { timestamp: AT }));
+    for (const f of ra.listFindings(db, scan.id).filter((x) => x.subject === "model:claude-sonnet-4-5")) ra.reviewFinding(db, f.id, { decision: "needs_clarification", note: "which deployment?" });
+    const bom = parse(scanAibom(db, scan.id, { timestamp: AT }));
     expect(cyclonedxErrors(bom)).toEqual([]);
-    expect(bom.components.some((c: { "bom-ref": string }) => c["bom-ref"] === "library:pgvector")).toBe(false);
+    expect(bom.components.map((c: { "bom-ref": string }) => c["bom-ref"])).toEqual(["agent"]);
     const statuses = bom.components.flatMap((c: { properties: { name: string; value: string }[] }) => props(c, "aigl:review-status"));
-    expect(new Set(statuses)).toEqual(new Set(["confirmed", "unreviewed"]));
+    expect(statuses).toEqual(["confirmed"]);
   });
 
   it("is deterministic for a given timestamp, and keeps the label out of the file name under heightened confidentiality", async () => {
     const { conn, scan } = await scanned();
-    const a = scanAibom(db, scan.id, "unrejected", { timestamp: AT });
-    const b = scanAibom(db, scan.id, "unrejected", { timestamp: AT });
+    review(scan.id, "agent-loop", "confirmed");
+    const a = scanAibom(db, scan.id, { timestamp: AT });
+    const b = scanAibom(db, scan.id, { timestamp: AT });
     expect(a.ok && b.ok && a.download.text === b.download.text).toBe(true);
-    const h = scanAibom(db, scan.id, "unrejected", { timestamp: AT, heightened: true, filenamePrefix: "acme-matter-" });
-    expect(h.ok && h.download.filename).toBe(`acme-matter-aibom-connection-${conn.id}-scan-${scan.id}-unrejected.cdx.json`);
+    const h = scanAibom(db, scan.id, { timestamp: AT, heightened: true, filenamePrefix: "acme-matter-" });
+    expect(h.ok && h.download.filename).toBe(`acme-matter-aibom-connection-${conn.id}-scan-${scan.id}-confirmed.cdx.json`);
   });
 
   it("refuses an unknown scan and one that did not complete", async () => {
     const { scan } = await scanned();
-    expect(scanAibom(db, 9999, "confirmed")).toMatchObject({ ok: false, status: 404 });
+    expect(scanAibom(db, 9999)).toMatchObject({ ok: false, status: 404 });
     db.update(s.repoScans).set({ status: "failed" }).where(eq(s.repoScans.id, scan.id)).run();
-    expect(scanAibom(db, scan.id, "confirmed")).toMatchObject({ ok: false, status: 409 });
+    expect(scanAibom(db, scan.id)).toMatchObject({ ok: false, status: 409 });
   });
 
   it("a TIDE repository offers the latest completed scan of its linked connection", async () => {
@@ -142,6 +145,7 @@ describe("scanAibom and pullRequestAibom", () => {
     expect(selection).toContain("pull request #7");
     expect(selection).toContain("2 removed one(s) are left out");
     expect(props(bom.components[0], "aigl:review-status")).toEqual(["unreviewed"]);
+    expect(props(bom.metadata, "aigl:review-scope")).toEqual(["unreviewed: TIDE check changes only (the pull request's added and changed findings, not the whole repository)"]);
     expect(r.ok && r.download.filename).toMatch(/^aibom-owner-acme-pr-7-check-\d+\.cdx\.json$/);
     expect(r.ok && r.download.text).not.toContain("@mistralai/mistralai");
   });
@@ -157,17 +161,17 @@ describe("scanAibom and pullRequestAibom", () => {
 describe("AI-BOM routes", () => {
   withTempData();
 
-  it("GET /api/export/aibom/scan/[id]?ws=_tide downloads a scan's AI-BOM; a bad include is refused", async () => {
+  it("GET /api/export/aibom/scan/[id]?ws=_tide downloads a scan's AI-BOM of confirmed findings only, whatever the query asks", async () => {
     const db = getTideDb();
     const conn = await ra.addConnection(db, { label: "acme", localPath: ACME }, { allowedRoots: [path.dirname(ACME)] });
     const scan = await ra.runScan(db, conn.id);
     const res = await scanRoute(new Request(`http://x/api/export/aibom/scan/${scan.id}?ws=_tide&include=unrejected`), { params: Promise.resolve({ id: String(scan.id) }) });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/vnd.cyclonedx+json; version=1.6");
-    expect(res.headers.get("content-disposition")).toBe(`attachment; filename="aibom-acme-scan-${scan.id}-unrejected.cdx.json"`);
-    expect(cyclonedxErrors(JSON.parse(await res.text()))).toEqual([]);
-    const bad = await scanRoute(new Request(`http://x/api/export/aibom/scan/${scan.id}?ws=_tide&include=everything`), { params: Promise.resolve({ id: String(scan.id) }) });
-    expect(bad.status).toBe(400);
+    expect(res.headers.get("content-disposition")).toBe(`attachment; filename="aibom-acme-scan-${scan.id}-confirmed.cdx.json"`);
+    const bom = JSON.parse(await res.text());
+    expect(cyclonedxErrors(bom)).toEqual([]);
+    expect(bom.components).toEqual([]);
     const missing = await scanRoute(new Request("http://x/api/export/aibom/scan/999?ws=_tide"), { params: Promise.resolve({ id: "999" }) });
     expect(missing.status).toBe(404);
     const ws = await scanRoute(new Request(`http://x/api/export/aibom/scan/${scan.id}?ws=no-such-matter`), { params: Promise.resolve({ id: String(scan.id) }) });

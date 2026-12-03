@@ -59,17 +59,13 @@ export default async function TideRepoPage({ params }: { params: Promise<{ id: s
           <>
             AI-BOM (CycloneDX 1.6 JSON) of the latest scan, <Link className="link" href={`/compliance/repositories/scans/${scan.id}?ws=_tide`}>#{scan.id}</Link>
             {scan.commitSha ? <> at <span className="font-mono">{scan.commitSha.slice(0, 12)}</span></> : null}:{" "}
-            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=_tide&include=confirmed`} download data-testid="tide-repo-aibom-confirmed">
+            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=_tide`} download data-testid="tide-repo-aibom-confirmed">
               confirmed findings
-            </a>{" "}
-            ·{" "}
-            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=_tide&include=unrejected`} download data-testid="tide-repo-aibom-unrejected">
-              all findings not rejected
             </a>
             . Static evidence of presence, not a complete inventory.
           </>
         ) : (
-          <span className="text-muted">No AI-BOM for the whole repository: it has no linked repository connection with a completed scan. Each pull request&apos;s page offers an AI-BOM of what it adds or changes.</span>
+          <span className="text-muted">No AI-BOM for the whole repository: it has no linked repository connection with a completed scan. Each pull request&apos;s page offers an unreviewed AI-BOM of what it adds or changes.</span>
         )}
       </p>
 

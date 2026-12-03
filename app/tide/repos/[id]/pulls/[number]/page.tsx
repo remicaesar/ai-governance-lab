@@ -212,7 +212,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
         {d.run && d.run.outcome !== "error" ? (
           <p className="mb-3 text-xs" data-testid="tide-pr-aibom">
             <a className="link" href={`/api/tide/repos/${repo.id}/pulls/${d.pr.number}/aibom${d.isLatest ? "" : `?run=${d.run.id}`}`} download>
-              Download the AI-BOM of this check
+              Download the unreviewed AI-BOM of this check
             </a>{" "}
             <span className="text-muted">(CycloneDX 1.6 JSON): the components this check reports as added or changed, unreviewed; the rest of the repository is not in it.</span>
           </p>
