@@ -24,13 +24,15 @@
  * (120000) and gitlinks (160000) are skipped; excluded directories and secret
  * files are never read or written. The per-file and total-bytes caps apply
  * while extracting; the file-count cap is applied by the scan of the
- * written files, counting text files exactly as for the head.
+ * written files, counting text files exactly as for the head. A file over
+ * the per-file cap is not read: as for the head, only its path goes through
+ * the path-only detectors (model artefacts by name), under the findings cap.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { execGit, execGitBytes } from "./git";
-import { SKIPPED_LISTED, scanRepository, type ScanOptions } from "./scan";
+import { SKIPPED_LISTED, detectPath, order, scanRepository, type ScanOptions } from "./scan";
 import { DEFAULT_LIMITS, type ScanLimits, type ScanResult, type SkippedFile } from "./types";
 import { isExcludedPath, isSecretFile, within } from "./walk";
 
@@ -109,6 +111,7 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
   const skipped: SkippedFile[] = [];
   const limitsHit: string[] = [];
   const wanted: TreeEntry[] = [];
+  const tooLarge: string[] = [];
   let totalBytes = 0;
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
@@ -117,8 +120,10 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
     else if (isSecretFile(e.path)) skipped.push({ path: e.path, reason: "secret_file" });
     else if (e.mode === "120000") skipped.push({ path: e.path, reason: "symlink" });
     else if ((e.mode !== "100644" && e.mode !== "100755") || e.size < 0) skipped.push({ path: e.path, reason: "not_regular_file" });
-    else if (e.size > limits.maxFileBytes) skipped.push({ path: e.path, reason: "too_large" });
-    else if (totalBytes + e.size > limits.maxTotalBytes) {
+    else if (e.size > limits.maxFileBytes) {
+      skipped.push({ path: e.path, reason: "too_large" });
+      tooLarge.push(e.path);
+    } else if (totalBytes + e.size > limits.maxTotalBytes) {
       limitsHit.push(`total-bytes cap (${limits.maxTotalBytes} bytes) reached; ${entries.length - i} base file(s) not read`);
       break;
     } else {
@@ -158,8 +163,12 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
       }
     }
     const scanned = await scanRepository(dir, { ...opts, files: written });
+    const fromPaths = scanned.cancelled ? [] : tooLarge.flatMap((p) => detectPath(p, opts.detectors));
+    const room = Math.max(0, limits.maxFindings - scanned.findings.length);
+    if (fromPaths.length > room) limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${fromPaths.length - room} finding(s) of oversized base file(s) not recorded`);
     return {
       ...scanned,
+      findings: [...scanned.findings, ...fromPaths.slice(0, room)].sort(order),
       root,
       mode: "git",
       commitSha: sha,

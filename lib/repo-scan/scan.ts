@@ -39,7 +39,7 @@ export function fingerprint(f: { detectorId: string; subject: string; filePath: 
   return createHash("sha256").update(`${f.detectorId}\u0000${f.subject}\u0000${f.filePath}`).digest("hex").slice(0, 24);
 }
 
-const order = (a: RawFinding, b: RawFinding) =>
+export const order = (a: RawFinding, b: RawFinding) =>
   a.filePath.localeCompare(b.filePath) || a.lineStart - b.lineStart || a.detectorId.localeCompare(b.detectorId) || a.subject.localeCompare(b.subject);
 
 /** Detectors see at most this many characters of a line (a snippet keeps 200), which bounds the regex work on minified or hostile files. */
@@ -85,6 +85,24 @@ export function detectFile(path: string, text: string, detectors: Detector[] = D
       hits = d.detect(file);
     } catch {
       continue; // a detector failing on odd input never fails the scan
+    }
+    finish(d, path, hits, out, seen);
+  }
+  return out.sort(order);
+}
+
+/** Runs the path-only detectors (model artefacts by name) on a file the scan does not read as text; nothing of the file is opened here. */
+export function detectPath(path: string, detectors: Detector[] = DETECTORS): RawFinding[] {
+  const file = { path, text: "", lines: [] as string[] };
+  const out: RawFinding[] = [];
+  const seen = new Set<string>();
+  for (const d of detectorsFor(path, detectors)) {
+    if (!d.pathOnly) continue;
+    let hits;
+    try {
+      hits = d.detect(file);
+    } catch {
+      continue;
     }
     finish(d, path, hits, out, seen);
   }
@@ -196,8 +214,20 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         skip(rel, ok.reason);
         continue;
       }
+      /** Findings from the path alone, for a file not read as text; false when the findings cap is reached. */
+      const fromPath = () => {
+        for (const f of detectPath(rel, detectors)) {
+          if (findings.length >= limits.maxFindings) break;
+          findings.push(f);
+        }
+        if (findings.length < limits.maxFindings) return true;
+        limitsHit.push(`findings cap (${limits.maxFindings}) reached; later files were not read`);
+        stopped = "findings";
+        return false;
+      };
       if (ok.size > limits.maxFileBytes) {
         skip(rel, "too_large");
+        if (!fromPath()) break;
         continue;
       }
       if (totalBytes + ok.size > limits.maxTotalBytes) {
@@ -215,6 +245,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       totalBytes += buf.length;
       if (isBinary(buf)) {
         skip(rel, "binary");
+        if (!fromPath()) break;
         continue;
       }
       filesScanned++;

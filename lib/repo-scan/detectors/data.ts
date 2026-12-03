@@ -5,6 +5,7 @@
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeLines } from "./comments";
+import { INFERENCE_CALL } from "./ml";
 import { base, hit, isCode, isConfig } from "./util";
 
 /** Field name (snake_case) → the personal-data category it indicates. */
@@ -78,8 +79,8 @@ function paymentAction(file: ScanFile): DetectorHit[] {
 }
 
 const DECISION_WORDS = ["APPROV", "REJECT", "DECLINE", "SCORE", "THRESHOLD", "ELIGIB", "RISK", "CUTOFF"];
-/** An UPPER_CASE constant next to a comparison operator: tokenised first, then tested for a decision word (no nested quantifiers). */
-const COMPARED_CONST = /([<>]=?)\s*([A-Z][A-Z0-9_]{0,80})\b|\b([A-Z][A-Z0-9_]{0,80})\s*[<>]=?/g;
+/** An UPPER_CASE constant next to a comparison operator: tokenised first, then tested for a decision word (no nested quantifiers). The `>` of an arrow (`=>`, `->`) is not a comparison (M2). */
+const COMPARED_CONST = /((?<![=-])[<>]=?)\s*([A-Z][A-Z0-9_]{0,80})\b|\b([A-Z][A-Z0-9_]{0,80})\s*[<>]=?/g;
 function decisionConstant(line: string): string | null {
   for (const m of line.matchAll(COMPARED_CONST)) {
     const name = m[2] ?? m[3];
@@ -89,22 +90,49 @@ function decisionConstant(line: string): string | null {
 }
 const DECISION_SNAKE = /\b(credit_?score|risk_?score|creditScore|riskScore|auto_?approve|autoApprove|auto_?decline|autoDecline|eligib\w*)\b\s*(?:[<>]=?|===?)\s*[\w.]/i;
 
+const NUM = String.raw`[-+]?(?:\d+\.\d*|\.\d+|\d+)\b`;
+/** A comparison operator that is not part of `->` or `=>`. */
+const CMP = String.raw`(?<![=\-<>])[<>]=?`;
+/** `score = model.predict_proba(…)…`: a variable that holds a model's output. */
+const SCORE_VAR = /^\s*([A-Za-z_]\w*)\s*(?::\s*[\w.[\]| ]{1,40})?=(?!=).*\.(?:predict_proba|predict_log_proba|decision_function|predict)\s*\(/;
+/** An inference call compared with a number on the same line, in either order (bounded, so a hostile line cannot make it quadratic). */
+const INLINE_CUTOFF = new RegExp(String.raw`\.(?:predict_proba|predict_log_proba|decision_function|predict)\s*\([^)\n]{0,200}\)(?:\s*\[[^\]\n]{0,20}\]){0,4}\s*${CMP}\s*${NUM}|${NUM}\s*${CMP}\s*[\w.]{0,80}\.(?:predict_proba|predict_log_proba|decision_function|predict)\s*\(`);
+/** A name compared with a number, in either order: [name before, name after]. */
+const NAME_CUTOFF = new RegExp(String.raw`\b([A-Za-z_]\w{0,80})(?:\s*\[[^\]\n]{0,20}\]){0,4}\s*${CMP}\s*${NUM}|${NUM}\s*${CMP}\s*([A-Za-z_]\w{0,80})\b`, "g");
+
+/**
+ * Automated decision thresholds (inferred): an UPPER_CASE constant with a
+ * decision word, or a snake-case score name, compared on a line; since M2
+ * also a literal cutoff on a model's output
+ * (`p_default > 0.7` where `p_default = model.predict_proba(…)`, subject
+ * `threshold:literal`: the value stays out of the subject, so a new cutoff
+ * value is a changed finding, not a new one).
+ */
 function decision(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  codeLines(file).forEach((line, i) => {
+  const code = codeLines(file);
+  code.forEach((line, i) => {
     const name = decisionConstant(line);
-    if (name) out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
-    else {
+    if (name) {
+      out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
+    } else {
       const s = DECISION_SNAKE.exec(line);
       if (s) out.push(hit(file, { category: "decision", subject: `threshold:${s[1]}`, line: i + 1, basis: "inferred", confidence: "low" }));
     }
   });
-  return out;
+  if (code.some((l) => INFERENCE_CALL.test(l))) {
+    const vars = new Set(code.map((l) => SCORE_VAR.exec(l)?.[1]).filter((v): v is string => !!v));
+    const varCutoff = (line: string) => vars.size > 0 && [...line.matchAll(NAME_CUTOFF)].some((m) => vars.has(m[1] ?? m[2]));
+    code.forEach((line, i) => {
+      if (INLINE_CUTOFF.test(line) || varCutoff(line)) out.push(hit(file, { category: "decision", subject: "threshold:literal", line: i + 1, basis: "inferred", confidence: "medium" }));
+    });
+  }
+  return out.sort((a, b) => a.lineStart - b.lineStart);
 }
 
 export const dataDetectors: Detector[] = [
   { id: "data.personal-fields", version: "2", categories: ["data"], matches: schemaLike, detect: personalFields },
   { id: "data.retention", version: "2", categories: ["data"], matches: (p) => isCode(p) || isConfig(p) || /\.sql$/i.test(p), detect: retention },
   { id: "data.payment-action", version: "2", categories: ["tool"], matches: isCode, detect: paymentAction },
-  { id: "data.decision", version: "2", categories: ["decision"], matches: isCode, detect: decision },
+  { id: "data.decision", version: "3", categories: ["decision"], matches: isCode, detect: decision },
 ];

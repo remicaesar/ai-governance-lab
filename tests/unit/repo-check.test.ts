@@ -297,6 +297,22 @@ describe("base and head caps", () => {
     expect(r.counts).toMatchObject({ added: 0, removed: 0, changed: 0 });
     expect(r.exitCode).toBe(0);
   });
+
+  it("finds an oversized model file from its path on both sides, so an unchanged one is not reported as added", async () => {
+    const { runRepoCheck } = await import("@/lib/repo-scan/check");
+    const scan = { limits: { maxFileBytes: 1024 } };
+    commit(() => {
+      fs.mkdirSync(path.join(root, "models"));
+      fs.writeFileSync(path.join(root, "models", "encoder.safetensors"), Buffer.alloc(4096, 0x41));
+    });
+    const unchanged = await runRepoCheck({ path: root, base: "HEAD", scan });
+    expect(unchanged.base!.findings.filter((f) => f.subject === "model-artifact").map((f) => f.filePath)).toEqual(["models/encoder.safetensors"]);
+    expect(unchanged.base!.skipped).toContainEqual({ path: "models/encoder.safetensors", reason: "too_large" });
+    expect(unchanged.counts).toMatchObject({ added: 0, removed: 0, changed: 0 });
+    expect(unchanged.exitCode).toBe(0);
+    const added = await runRepoCheck({ path: root, base: baseSha, scan });
+    expect(added.entries!.filter((e) => e.kind === "added").map((e) => `${e.after!.subject}@${e.after!.filePath}`)).toContain("model-artifact@models/encoder.safetensors");
+  });
 });
 
 describe("resolveBaseCommit", () => {

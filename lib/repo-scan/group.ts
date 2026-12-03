@@ -39,7 +39,29 @@ const VENDORS: Record<string, string> = {
 const GPAI_VENDORS = new Set(["anthropic", "openai", "google", "mistral", "cohere", "aws-bedrock"]);
 const HOSTED_VECTOR = new Set(["pinecone", "qdrant", "weaviate", "chroma", "milvus"]);
 
-const modelVendor = (id: string) => (/^claude-/.test(id) ? "anthropic" : /^(gpt-|text-embedding-)/.test(id) ? "openai" : /^gemini-/.test(id) ? "google" : /^(mistral-|codestral)/.test(id) ? "mistral" : /^command-r/.test(id) ? "cohere" : "");
+/**
+ * The vendor whose API serves a model id, or "" when the id does not say
+ * (an open-weights family, or a Hugging Face Hub id `org/name`, which is
+ * downloaded and run where the code runs, not called through a provider API).
+ * A Bedrock id (`anthropic.claude-…`, `us.amazon.nova-…`) is AWS Bedrock.
+ */
+const modelVendor = (id: string) =>
+  id.includes("/")
+    ? ""
+    : /^(?:(?:us|eu|apac|global|us-gov)\.)?(?:anthropic|amazon|meta|mistral|cohere|ai21|deepseek|qwen|openai|writer)\./.test(id)
+      ? "aws-bedrock"
+      : /^claude-/.test(id)
+        ? "anthropic"
+        : /^(?:gpt-|chatgpt-|text-embedding-|o[1-9](?:-|$)|dall-e-|whisper-|tts-)/.test(id)
+          ? "openai"
+          : /^gemini-/.test(id)
+            ? "google"
+            : /^(?:mistral-|codestral|ministral|pixtral|magistral|devstral|open-mistral|open-mixtral)/.test(id)
+              ? "mistral"
+              : /^(?:command-|embed-(?:english|multilingual))/.test(id)
+                ? "cohere"
+                : "";
+const isHubModel = (subject: string) => subject.startsWith("model:") && subject.includes("/");
 const loc = (f: ReviewedFinding) => `${f.filePath}:${f.lineStart}`;
 const uniq = <T>(xs: T[]) => [...new Set(xs)];
 const ids = (fs: ReviewedFinding[]) => uniq(fs.map((f) => f.id)).sort((a, b) => a - b);
@@ -55,14 +77,26 @@ export function proposeCandidate(all: ReviewedFinding[]): CandidateProposal {
   };
 
   const vendorFs = by((f) => f.category === "provider" && !f.subject.startsWith("model:") && f.subject in VENDORS);
-  const modelFs = by((f) => f.subject.startsWith("model:"));
+  const allModelFs = by((f) => f.subject.startsWith("model:"));
+  const hubFs = allModelFs.filter((f) => isHubModel(f.subject));
+  const modelFs = allModelFs.filter((f) => !isHubModel(f.subject));
   const vendors = uniq([...vendorFs.map((f) => f.subject), ...modelFs.map((f) => modelVendor(after(f.subject, "model:"))).filter(Boolean)]);
   const vendorNames = vendors.map((v) => VENDORS[v] ?? v);
   set("provider", vendorNames.length ? `${vendorNames.join("; ")} (third-party model provider; from repository scan)` : "", [...vendorFs, ...modelFs]);
 
+  // Model type (M2): a provider API, Hugging Face Hub weights and classical or deep-learning models are described separately, never all as an API-served LLM.
+  const types: { text: string; fs: ReviewedFinding[] }[] = [];
   const models = uniq(modelFs.map((f) => after(f.subject, "model:")));
-  if (models.length) set("modelType", `Large language model accessed through a provider API: ${models.join(", ")}`, [...modelFs, ...vendorFs]);
-  else if (vendorFs.length) set("modelType", "Large language model accessed through a provider API (model id not found in code)", vendorFs);
+  if (models.length) types.push({ text: `Large language model accessed through a provider API: ${models.join(", ")}`, fs: [...modelFs, ...vendorFs] });
+  else if (vendorFs.length) types.push({ text: "Large language model accessed through a provider API (model id not found in code)", fs: vendorFs });
+  const hubModels = uniq(hubFs.map((f) => after(f.subject, "model:")));
+  if (hubModels.length) types.push({ text: `Model from the Hugging Face Hub, downloaded and run by the code: ${hubModels.join(", ")}`, fs: hubFs });
+  const mlFs = by((f) => f.subject.startsWith("ml:"));
+  const artifactFs = by((f) => f.subject === "model-artifact");
+  const libs = uniq(mlFs.map((f) => after(f.subject, "ml:")));
+  if (libs.length) types.push({ text: `Machine-learning model built or run in the code with ${libs.join(", ")}${artifactFs.length ? ` (model files: ${uniq(artifactFs.map((f) => f.filePath)).join(", ")})` : ""}`, fs: [...mlFs, ...artifactFs] });
+  else if (artifactFs.length) types.push({ text: `Serialised model file in the repository: ${uniq(artifactFs.map((f) => f.filePath)).join(", ")}`, fs: artifactFs });
+  if (types.length) set("modelType", types.map((t) => t.text).join("; "), types.flatMap((t) => t.fs));
 
   const toolFs = by((f) => f.subject.startsWith("tool:"));
   const actionFs = by((f) => f.subject.startsWith("action:"));
@@ -103,6 +137,11 @@ export function proposeCandidate(all: ReviewedFinding[]): CandidateProposal {
     const id = after(f.subject, "model:");
     comp("model", id, VENDORS[modelVendor(id)] ?? "", `Model id named in the code (${loc(f)}); from repository scan.`, f);
   }
+  for (const f of hubFs) {
+    const id = after(f.subject, "model:");
+    comp("model", id, `${id.split("/")[0]} (published on the Hugging Face Hub)`, `Hugging Face Hub model loaded by the code (${loc(f)}); from repository scan.`, f);
+  }
+  for (const f of artifactFs) comp("model", f.filePath, "", `Serialised model file in the repository (${f.evidence}); from repository scan.`, f);
   for (const f of by((x) => x.subject === "agent-loop")) comp("agent", "Agent loop (tool use)", "", `Agent loop that acts on tool calls (${loc(f)}); from repository scan.`, f);
   for (const f of toolFs) comp("tool", after(f.subject, "tool:"), "", `Tool declared to the model (${loc(f)}); from repository scan.`, f);
   for (const f of by((x) => x.category === "vector_store")) comp("service", `Vector store: ${f.subject}`, "", `Retrieval store used by the code (${loc(f)}); from repository scan.`, f);
