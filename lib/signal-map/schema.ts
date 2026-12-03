@@ -28,9 +28,10 @@ export const SIGNAL_MAP_ROLES = ["provider", "deployer"] as const;
  * The screening fact an entry's tier is read from:
  * - `high-risk`: ScreeningResult.highRisk.status;
  * - `gpai-model`: the answer to `g_is_gpai_model` (the organisation places a general-purpose AI model on the market);
- * - `any-ai-system`: ScreeningResult.applicability (the AI Act applies at all).
+ * - `any-ai-system`: ScreeningResult.applicability (the AI Act applies at all);
+ * - `screening-answers`: the screening answers alone, for obligations outside the AI Act (GDPR, Colorado, CCD2, ECOA, NYC LL144): neither AI Act applicability nor AI Act roles are read.
  */
-export const SIGNAL_MAP_TIERS = ["high-risk", "gpai-model", "any-ai-system"] as const;
+export const SIGNAL_MAP_TIERS = ["high-risk", "gpai-model", "any-ai-system", "screening-answers"] as const;
 export type SignalMapRole = (typeof SIGNAL_MAP_ROLES)[number];
 export type SignalMapTier = (typeof SIGNAL_MAP_TIERS)[number];
 
@@ -48,17 +49,33 @@ export const signalKey = (s: { category: string; subject: string }) => `${s.cate
 
 export const appliesIfSchema = z
   .object({
-    /** Any of these roles, as the screening records them. */
-    roles: z.array(z.enum(SIGNAL_MAP_ROLES)).min(1),
+    /** Any of these roles, as the screening records them. None for the `screening-answers` tier. */
+    roles: z.array(z.enum(SIGNAL_MAP_ROLES)).default([]),
     tier: z.enum(SIGNAL_MAP_TIERS),
     /** Screening answers that must also hold (question id, accepted answers). */
     answers: z.array(z.object({ question: z.string().min(1), oneOf: z.array(z.string().min(1)).min(1) }).strict()).default([]),
+    /** Whether every answer must hold (`all`) or one is enough (`any`). */
+    answersMatch: z.enum(["all", "any"]).default("all"),
     /** The condition in words, including what the screening cannot tell. Interpretation. */
     note: prose,
   })
-  .strict();
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.tier === "screening-answers") {
+      if (c.roles.length) ctx.addIssue({ code: "custom", path: ["roles"], message: "The screening-answers tier reads no AI Act role." });
+      if (!c.answers.length) ctx.addIssue({ code: "custom", path: ["answers"], message: "The screening-answers tier needs at least one screening answer." });
+    } else if (!c.roles.length) ctx.addIssue({ code: "custom", path: ["roles"], message: "An AI Act tier needs at least one role." });
+    if (c.answersMatch === "any" && c.answers.length < 2) ctx.addIssue({ code: "custom", path: ["answersMatch"], message: "`any` needs at least two answers." });
+  });
 
 export const CHANGE_KINDS = ["added", "removed", "changed"] as const;
+
+/** Framework references, ids only (decision D9(a): no text). OWASP Top 10 for LLM applications (`LLM01`) and for agentic applications (`ASI01`). */
+const owaspId = z.string().regex(/^(?:LLM|ASI)\d{2}$/);
+/** A MITRE ATLAS technique or mitigation id (`AML.T0051`). */
+const atlasId = z.string().regex(/^AML\.[TM]\d{4}(?:\.\d{3})?$/);
+/** A NIST AI RMF 1.0 subcategory id (`MEASURE 2.4`). */
+const nistId = z.string().regex(/^(?:GOVERN|MAP|MEASURE|MANAGE) \d+\.\d+$/);
 
 export const signalMapEntrySchema = z
   .object({
@@ -70,8 +87,8 @@ export const signalMapEntrySchema = z
     obligation: prose,
     /** The provisions the entry cites: corpus chunk ids only (a test checks each exists). */
     provisions: z.array(chunkId),
-    /** Provisions the obligation rests on that the corpus does not hold yet: named on their Library record, never cited, until the corpus adds them. */
-    notYetInCorpus: z.array(z.object({ sourceId, reference: z.string().min(1), note: prose }).strict()),
+    /** Provisions the obligation rests on that the corpus does not hold yet: named on their Library record, never cited, until the corpus adds them. An empty reference points at the whole record (one with no provision to name). */
+    notYetInCorpus: z.array(z.object({ sourceId, reference: z.string(), note: prose }).strict()),
     appliesIf: appliesIfSchema,
     /** Detector signals whose presence is relevant evidence (a test checks the real detectors report each). */
     signals: z.array(signalSchema),
@@ -89,6 +106,11 @@ export const signalMapEntrySchema = z
     changesToRate: z.array(z.object({ change: z.enum(CHANGE_KINDS), signals: z.array(z.string().regex(/^[a-z_]+\|\S+$/)).min(1), note: prose }).strict()).default([]),
     /** The lab's reading of the provisions for this purpose, labelled as interpretation. */
     interpretation: prose,
+    /** Security framework references the plan ties to the entry, ids only (D9(a)); not in the Library, never cited. */
+    owasp: z.array(owaspId).default([]),
+    atlas: z.array(atlasId).default([]),
+    nist: z.array(nistId).default([]),
+    draftView: z.literal(true),
   })
   .strict()
   .superRefine((e, ctx) => {
@@ -126,7 +148,7 @@ export type SignalMapFile = z.infer<typeof signalMapFileSchema>;
 
 export const CROSSWALK_FRAMEWORKS = ["ai-act", "nist-ai-rmf", "iso-iec-42001"] as const;
 /** How `from` relates to `to`. Never equivalence (plan §5.4). */
-export const CROSSWALK_RELATIONS = ["addresses", "partially-addresses", "related"] as const;
+export const CROSSWALK_RELATIONS = ["addresses", "partially addresses", "related"] as const;
 
 export const crosswalkNodeSchema = z
   .object({
@@ -181,13 +203,16 @@ export const crosswalkFileSchema = z
             from: z.string().min(1),
             to: z.string().min(1),
             relation: z.enum(CROSSWALK_RELATIONS),
-            basis: z.discriminatedUnion("kind", [
-              z.object({ kind: z.literal("published-crosswalk"), document: slug, locator: prose }).strict(),
-              z.object({ kind: z.literal("lab-interpretation") }).strict(),
-            ]),
             note: prose,
+            draftView: z.literal(true),
+            basis: z
+              .discriminatedUnion("kind", [
+                z.object({ kind: z.literal("published-crosswalk"), document: slug, locator: prose }).strict(),
+                z.object({ kind: z.literal("lab-interpretation") }).strict(),
+              ])
+              .optional(),
             /** Who checked the edge against which texts: an agent proposal, never a verification. */
-            check: z.object({ by: prose, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), what: prose }).strict(),
+            check: z.object({ by: prose, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), what: prose }).strict().optional(),
           })
           .strict(),
       )

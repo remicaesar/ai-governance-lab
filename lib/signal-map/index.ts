@@ -33,11 +33,6 @@ export function signalMatches(signal: { category: FindingCategory; subject: stri
   return signal.subject.endsWith("*") ? finding.subject.startsWith(signal.subject.slice(0, -1)) : finding.subject === signal.subject;
 }
 
-/** The map entries with a signal that a finding matches. */
-export function entriesForFinding(finding: { category: string; subject: string }, map: SignalMapFile = SIGNAL_MAP): SignalMapEntry[] {
-  return map.entries.filter((e) => e.signals.some((s) => signalMatches(s, finding)));
-}
-
 // ---------------------------------------------------------------- applies-if
 
 const fromAnswer = (v: string | undefined, accepted: string[]): Indication => (v === undefined || v === "" || v === "unknown" ? "undetermined" : accepted.includes(v) ? "indicated" : "not_indicated_on_answers");
@@ -55,15 +50,20 @@ function any(parts: Indication[]): Indication {
 }
 
 /**
- * Whether an entry's condition holds on a saved screening: its roles (any
- * of), its tier and its screening answers (all of). The result is a
- * screening indication, never a legal classification.
+ * Whether an entry's condition holds on a saved screening: its screening
+ * answers (all of, or any of), and for an AI Act tier also its roles (any
+ * of) and the tier. The `screening-answers` tier reads the answers alone, so
+ * an obligation outside the AI Act does not depend on the AI Act applying.
+ * The result is a screening indication, never a legal classification.
  */
 export function entryApplies(entry: SignalMapEntry, result: ScreeningResult, answers: ScreeningAnswers): Indication {
   const c = entry.appliesIf;
+  const parts = c.answers.map((a) => fromAnswer(answers[a.question], a.oneOf));
+  const answered = c.answersMatch === "any" ? any(parts) : all(parts);
+  if (c.tier === "screening-answers") return answered;
   const role = any(c.roles.map((r) => result.roles[r]));
   const tier = c.tier === "high-risk" ? result.highRisk.status : c.tier === "gpai-model" ? fromAnswer(answers["g_is_gpai_model"], ["yes"]) : result.applicability;
-  return all([role, tier, ...c.answers.map((a) => fromAnswer(answers[a.question], a.oneOf))]);
+  return all([role, tier, answered]);
 }
 
 // ---------------------------------------------------------------- statuses

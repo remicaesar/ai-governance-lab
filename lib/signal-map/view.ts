@@ -42,18 +42,24 @@ export function renderSignalMapView(): string {
     "| # | Entry | Applies if (screening) | Cited provisions (corpus) | Not yet in the corpus | Signals |",
     "|---|---|---|---|---|---|",
   );
+  const condition = (c: (typeof map.entries)[number]["appliesIf"]) => {
+    const answers = c.answers.map((a) => `${a.question} = ${a.oneOf.join("/")}`).join(c.answersMatch === "any" ? " or " : ", ");
+    return c.tier === "screening-answers" ? `screening answers only; ${answers}` : `${c.roles.join(" or ")}; ${c.tier}${answers ? `; ${answers}` : ""}`;
+  };
+  const gapRef = (g: { sourceId: string; reference: string }) => `${g.sourceId} ${g.reference || "(whole record)"}`;
   for (const e of map.entries) {
-    const roles = e.appliesIf.roles.join(" or ");
-    const answers = e.appliesIf.answers.map((a) => `${a.question} = ${a.oneOf.join("/")}`).join(", ");
     const cited = e.provisions.length ? e.provisions.map((x) => `${x.reference} (${badge(x.status)})`).join("; ") : "none: not citable";
-    const gaps = e.notYetInCorpus.length ? e.notYetInCorpus.map((g) => `${g.sourceId} ${g.reference}`).join("; ") : "—";
+    const gaps = e.notYetInCorpus.length ? e.notYetInCorpus.map(gapRef).join("; ") : "—";
     const signals = e.signals.length ? e.signals.map((s) => `\`${signalKey(s)}\``).join(", ") : e.noCodeSignal ? "no code signal" : "none yet";
-    p(`| ${e.planRow} | \`${e.id}\` ${cell(e.title)} | ${roles}; ${e.appliesIf.tier}${answers ? `; ${answers}` : ""} | ${cell(cited)} | ${cell(gaps)} | ${cell(signals)} |`);
+    p(`| ${e.planRow} | \`${e.id}\` ${cell(e.title)} | ${cell(condition(e.appliesIf))} | ${cell(cited)} | ${cell(gaps)} | ${cell(signals)} |`);
   }
 
   for (const e of map.entries) {
     p("", `## ${e.planRow}. ${e.title} (\`${e.id}\`)`, "", `**Obligation (interpretation).** ${e.obligation}`, "");
-    p(`**Applies if.** Roles: ${e.appliesIf.roles.join(" or ")}. Tier: ${e.appliesIf.tier}.${e.appliesIf.answers.length ? ` Screening answers: ${e.appliesIf.answers.map((a) => `\`${a.question}\` = ${a.oneOf.join(" or ")}`).join(", ")}.` : ""} ${e.appliesIf.note}`, "");
+    const c = e.appliesIf;
+    const answerText = c.answers.map((a) => `\`${a.question}\` = ${a.oneOf.join(" or ")}`).join(c.answersMatch === "any" ? "; or " : ", ");
+    const scope = c.tier === "screening-answers" ? "Screening answers only (no AI Act tier or role)." : `Roles: ${c.roles.join(" or ")}. Tier: ${c.tier}.`;
+    p(`**Applies if.** ${scope}${c.answers.length ? ` Screening answers${c.answersMatch === "any" ? " (any of)" : ""}: ${answerText}.` : ""} ${c.note}`, "");
     if (e.provisions.length) {
       p("**Cited provisions** (corpus chunks, with the Library's status):", "");
       for (const x of e.provisions) p(`- ${instrumentOf.get(x.sourceId) ?? x.sourceId} ${x.reference}: ${badge(x.status)}. ${x.statusReason}`);
@@ -61,7 +67,7 @@ export function renderSignalMapView(): string {
     } else p("**Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.", "");
     if (e.notYetInCorpus.length) {
       p("**Not yet in the corpus** (named on their Library record, never cited):", "");
-      for (const g of e.notYetInCorpus) p(`- \`${g.sourceId}\` ${g.reference} (Library: ${badge(g.status)}). ${g.note}`);
+      for (const g of e.notYetInCorpus) p(`- \`${g.sourceId}\` ${g.reference || "(whole record)"} (Library: ${badge(g.status)}). ${g.note}`);
       p("");
     }
     if (e.signals.length) {
@@ -69,6 +75,8 @@ export function renderSignalMapView(): string {
       for (const s of e.signals) p(`- \`${signalKey(s)}\` (${CATEGORY_LABELS[s.category]}): ${s.reads}`);
       p("");
     }
+    const frameworks = ([["OWASP", e.owasp], ["MITRE ATLAS", e.atlas], ["NIST AI RMF", e.nist]] as const).filter(([, ids]) => ids.length).map(([name, ids]) => `${name} ${ids.join(", ")}`);
+    if (frameworks.length) p(`**Security framework references** (ids only, not in the Library, never cited): ${frameworks.join("; ")}.`, "");
     if (e.noCodeSignal) p(`**No code signal.** ${e.noCodeSignal}`, "");
     if (e.detectorGaps.length) p(`**Not detected yet:** ${e.detectorGaps.join(" ")}`, "");
     p(`**Presence means.** ${e.presenceMeans}`, "", `**Absence does not prove.** ${e.absenceDoesNotProve}`, "", "**Evidence to ask for:**", "");
@@ -91,7 +99,7 @@ export function renderSignalMapView(): string {
   };
   p("", "| From | Relation | To | Basis | Note |", "|---|---|---|---|---|");
   for (const e of cw.edges) {
-    const basis = e.basis.kind === "published-crosswalk" ? `published crosswalk \`${e.basis.document}\`, ${e.basis.locator}` : "lab interpretation";
+    const basis = !e.basis ? "not recorded" : e.basis.kind === "published-crosswalk" ? `published crosswalk \`${e.basis.document}\`, ${e.basis.locator}` : "lab interpretation";
     p(`| ${cell(label(e.from))} | ${e.relation} | ${cell(label(e.to))} | ${basis} | ${cell(e.note)} |`);
   }
   p("", "NIST quotes:", "");

@@ -88,7 +88,11 @@
           "note": "A retention rule changed: check the new period against Art. 19(1)."
         }
       ],
-      "interpretation": "Interpretation: Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read."
+      "interpretation": "Interpretation: Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-14-override-stop",
@@ -163,7 +167,11 @@
           "note": "A stop mechanism removed."
         }
       ],
-      "interpretation": "Interpretation: Art. 14(4)(d) and (e) are the two oversight capabilities with the clearest code counterpart: a branch where a person's decision prevails over the output, and a way to halt the system. The obligation is on the system 'as appropriate and proportionate' (Art. 14(4)) and 'commensurate with the risks, level of autonomy and context of use' (Art. 14(3)), so the expected strength of a gate depends on what the system does. A name-based gate finding is an inferred lead, not proof of enforcement."
+      "interpretation": "Interpretation: Art. 14(4)(d) and (e) are the two oversight capabilities with the clearest code counterpart: a branch where a person's decision prevails over the output, and a way to halt the system. The obligation is on the system 'as appropriate and proportionate' (Art. 14(4)) and 'commensurate with the risks, level of autonomy and context of use' (Art. 14(3)), so the expected strength of a gate depends on what the system does. A name-based gate finding is an inferred lead, not proof of enforcement.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-14-interpretability-automation-bias",
@@ -198,7 +206,11 @@
         "How overseers are made aware of automation bias (Art. 14(4)(b))."
       ],
       "changesToRate": [],
-      "interpretation": "Interpretation: Art. 14(4)(b) is about the overseers' awareness of the 'tendency of automatically relying or over-relying on the output', particularly where the system gives 'information or recommendations for decisions to be taken by natural persons'; Art. 14(4)(c) is about correct interpretation 'taking into account, for example, the interpretation tools and methods available'. Their code counterparts are explanation tooling and how output is shown; the duty itself is met largely through design and instructions, which a scanner does not read."
+      "interpretation": "Interpretation: Art. 14(4)(b) is about the overseers' awareness of the 'tendency of automatically relying or over-relying on the output', particularly where the system gives 'information or recommendations for decisions to be taken by natural persons'; Art. 14(4)(c) is about correct interpretation 'taking into account, for example, the interpretation tools and methods available'. Their code counterparts are explanation tooling and how output is shown; the duty itself is met largely through design and instructions, which a scanner does not read.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-15-accuracy-testing",
@@ -267,7 +279,11 @@
           "note": "A model swapped: check that the evaluation changed with it."
         }
       ],
-      "interpretation": "Interpretation: Art. 9(8) requires testing 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose', and Annex IV point 2(g) asks for the metrics used and 'test logs and all test reports dated and signed by the responsible persons'. Evaluation configs are the code-side trace of that testing. A model change without a matching evaluation change is a reason to ask whether the declared accuracy (Art. 15(3)) still holds."
+      "interpretation": "Interpretation: Art. 9(8) requires testing 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose', and Annex IV point 2(g) asks for the metrics used and 'test logs and all test reports dated and signed by the responsible persons'. Evaluation configs are the code-side trace of that testing. A model change without a matching evaluation change is a reason to ask whether the declared accuracy (Art. 15(3)) still holds.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-15-robustness-cybersecurity",
@@ -280,7 +296,13 @@
         "eu-ai-act-2024-1689#Art. 15(5)",
         "eu-ai-act-2024-1689#Annex IV point 2(h)"
       ],
-      "notYetInCorpus": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-cra-2024-2847",
+          "reference": "Art. 12",
+          "note": "Cyber Resilience Act, high-risk AI systems: the plan reads it as the one statutory 'deemed to comply' link between the CRA's essential requirements and the AI Act's cybersecurity requirement. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus."
+        }
+      ],
       "appliesIf": {
         "roles": [
           "provider"
@@ -328,7 +350,20 @@
           "note": "A new MCP server connected: check its source and pinning."
         }
       ],
-      "interpretation": "Interpretation: Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient."
+      "interpretation": "Interpretation: Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient.",
+      "owasp": [
+        "LLM01",
+        "LLM05",
+        "LLM06",
+        "ASI01",
+        "ASI02",
+        "ASI03",
+        "ASI04",
+        "ASI05"
+      ],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-10-data-governance",
@@ -400,7 +435,11 @@
           "note": "Training added: Art. 10 now applies to training data, not only testing data (Art. 10(6))."
         }
       ],
-      "interpretation": "Interpretation: as amended by Regulation (EU) 2026/1744, Art. 10(1) refers to the quality criteria in paragraphs 2-4 'and in Article 4a(1)', and Art. 10(6) limits them to the testing data sets for systems not trained with data; Art. 10(5) was deleted and replaced by Art. 4a. A training call is therefore the code fact that decides how much of Art. 10 bites. Special-category fields are relevant both to the bias examination (Art. 10(2)(f)) and to the conditions of Art. 4a."
+      "interpretation": "Interpretation: as amended by Regulation (EU) 2026/1744, Art. 10(1) refers to the quality criteria in paragraphs 2-4 'and in Article 4a(1)', and Art. 10(6) limits them to the testing data sets for systems not trained with data; Art. 10(5) was deleted and replaced by Art. 4a. A training call is therefore the code fact that decides how much of Art. 10 bites. Special-category fields are relevant both to the bias examination (Art. 10(2)(f)) and to the conditions of Art. 4a.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-11-technical-documentation",
@@ -453,7 +492,11 @@
           "note": "A model card deleted, or a model changed without its card changing."
         }
       ],
-      "interpretation": "Interpretation: Art. 11(1) requires documentation 'drawn up before that system is placed on the market or put into service' and 'kept up-to date', containing 'at a minimum, the elements set out in Annex IV'. A model card overlaps with Annex IV point 1 (general description) and point 2(b) (design specifications), but repository documents are inputs, not the documentation itself."
+      "interpretation": "Interpretation: Art. 11(1) requires documentation 'drawn up before that system is placed on the market or put into service' and 'kept up-to date', containing 'at a minimum, the elements set out in Annex IV'. A model card overlaps with Annex IV point 1 (general description) and point 2(b) (design specifications), but repository documents are inputs, not the documentation itself.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-annex-iv-third-party-components",
@@ -465,7 +508,13 @@
         "eu-ai-act-2024-1689#Annex IV point 1(b)",
         "eu-ai-act-2024-1689#Annex IV point 1(c)"
       ],
-      "notYetInCorpus": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-cra-2024-2847",
+          "reference": "Annex I Part II(1)",
+          "note": "Cyber Resilience Act vulnerability handling requirement the plan names for third-party components. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus."
+        }
+      ],
       "appliesIf": {
         "roles": [
           "provider"
@@ -528,7 +577,11 @@
           "note": "A new provider or model: check the documentation lists it."
         }
       ],
-      "interpretation": "Interpretation: Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used."
+      "interpretation": "Interpretation: Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-50-1-interaction-disclosure",
@@ -581,7 +634,11 @@
           "note": "A disclosure removed."
         }
       ],
-      "interpretation": "Interpretation: the disclosure detector was built for this provision (M3). Because Art. 50 is not in the corpus, the entry is a pointer only: the reviewer may not cite it from this map until the corpus holds the text."
+      "interpretation": "Interpretation: the disclosure detector was built for this provision (M3). Because Art. 50 is not in the corpus, the entry is a pointer only: the reviewer may not cite it from this map until the corpus holds the text.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-50-2-synthetic-content-marking",
@@ -642,7 +699,11 @@
           "note": "Marking or a label removed."
         }
       ],
-      "interpretation": "Interpretation: machine-readable marking is one of the few transparency duties with a direct code signal (a C2PA manifest, a watermark call). A visible label is a different measure. Because Art. 50 is not in the corpus, the entry is a pointer only."
+      "interpretation": "Interpretation: machine-readable marking is one of the few transparency duties with a direct code signal (a C2PA manifest, a watermark call). A visible label is a different measure. Because Art. 50 is not in the corpus, the entry is a pointer only.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-biometric-emotion",
@@ -704,7 +765,11 @@
           "note": "A biometric or emotion library added."
         }
       ],
-      "interpretation": "Interpretation: the biometric detector distinguishes emotion recognition from categorisation (M3), which maps to Art. 5(1)(f) and (g) respectively. None of these provisions is in the corpus, so the entry is a pointer: it tells a reviewer to screen the use, not what the law requires."
+      "interpretation": "Interpretation: the biometric detector distinguishes emotion recognition from categorisation (M3), which maps to Art. 5(1)(f) and (g) respectively. None of these provisions is in the corpus, so the entry is a pointer: it tells a reviewer to screen the use, not what the law requires.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "annex-iii-5b-credit-scoring",
@@ -727,23 +792,47 @@
           "sourceId": "us-colorado-sb26-189",
           "reference": "Sec. 1",
           "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map."
+        },
+        {
+          "sourceId": "us-ecoa-15-usc-1691",
+          "reference": "Sec. 1691(a)",
+          "note": "ECOA prohibition on discrimination in any aspect of a credit transaction (a provision on the Library record); not in the corpus."
+        },
+        {
+          "sourceId": "us-ecoa-15-usc-1691",
+          "reference": "Sec. 1691(d)(2)",
+          "note": "ECOA statement of reasons for adverse action (a provision on the Library record); not in the corpus."
+        },
+        {
+          "sourceId": "us-reg-b-12-cfr-1002",
+          "reference": "Sec. 1002.9",
+          "note": "Regulation B notifications, including adverse action notices (the provision the Library record names); not in the corpus."
         }
       ],
       "appliesIf": {
-        "roles": [
-          "provider",
-          "deployer"
-        ],
-        "tier": "any-ai-system",
+        "tier": "screening-answers",
         "answers": [
           {
             "question": "hr_annex_iii_area",
             "oneOf": [
               "5"
             ]
+          },
+          {
+            "question": "s_consumer_credit",
+            "oneOf": [
+              "yes"
+            ]
+          },
+          {
+            "question": "us_credit_decisions",
+            "oneOf": [
+              "yes"
+            ]
           }
         ],
-        "note": "Relevant when the screening places the intended purpose in Annex III area 5; point 5(b) itself is a further question (hr_annex_iii_listed)."
+        "answersMatch": "any",
+        "note": "Relevant when the screening records a credit context: Annex III area 5, consumer creditworthiness assessment (CCD2) or US credit decisions (ECOA, Regulation B, Colorado). Not gated on the AI Act applying: CCD2, ECOA and Colorado do not depend on it. The Annex III point 5(b) classification itself also needs the AI Act to apply and a yes to hr_annex_iii_listed."
       },
       "signals": [
         {
@@ -780,7 +869,11 @@
           "note": "A threshold or feature change in a system screened high-risk."
         }
       ],
-      "interpretation": "Interpretation: this entry is about classification, not a requirement: if the screening indicates Annex III point 5(b), the high-risk entries of this map (logging, oversight, accuracy, data) apply. None of its provisions is in the corpus."
+      "interpretation": "Interpretation: this entry is about classification, not a requirement: if the screening indicates Annex III point 5(b), the high-risk entries of this map (logging, oversight, accuracy, data) apply. None of its provisions is in the corpus.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "annex-iii-4-employment",
@@ -792,24 +885,32 @@
         {
           "sourceId": "eu-ai-act-2024-1689",
           "reference": "Annex III point 4",
-          "note": "The high-risk area; not in the corpus. NYC Local Law 144 (Library record us-nyc-ll144-aedt) is outside this map's v1."
+          "note": "The high-risk area; not in the corpus."
+        },
+        {
+          "sourceId": "us-nyc-ll144-aedt",
+          "reference": "",
+          "note": "NYC Local Law 144 of 2021 on automated employment decision tools. The Library record is the regulator's guidance page and names no provision, so the whole record is named; not in the corpus."
         }
       ],
       "appliesIf": {
-        "roles": [
-          "provider",
-          "deployer"
-        ],
-        "tier": "any-ai-system",
+        "tier": "screening-answers",
         "answers": [
           {
             "question": "hr_annex_iii_area",
             "oneOf": [
               "4"
             ]
+          },
+          {
+            "question": "us_nyc_employment",
+            "oneOf": [
+              "yes"
+            ]
           }
         ],
-        "note": "Relevant when the screening places the intended purpose in Annex III area 4."
+        "answersMatch": "any",
+        "note": "Relevant when the screening places the intended purpose in Annex III area 4, or records hiring or promotion decisions in New York City. Not gated on the AI Act applying: NYC Local Law 144 does not depend on it. The Annex III classification itself also needs the AI Act to apply."
       },
       "signals": [
         {
@@ -840,7 +941,11 @@
           "note": "A cutoff changed in a system screened high-risk."
         }
       ],
-      "interpretation": "Interpretation: a classification entry like the credit one. Its provisions are not in the corpus, so it is a pointer only."
+      "interpretation": "Interpretation: a classification entry like the credit one. Its provisions are not in the corpus, so it is a pointer only.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-72-post-market-monitoring",
@@ -894,7 +999,11 @@
           "note": "Monitoring removed."
         }
       ],
-      "interpretation": "Interpretation: Art. 72(2) requires the system to 'actively and systematically collect, document and analyse relevant data ... on the performance of high-risk AI systems throughout their lifetime'. Drift and performance monitoring is the code-side part of that; Art. 12(2)(b) links logging to it. As amended, Art. 72(3) provides for Commission guidance including a template for the plan by 2 September 2027."
+      "interpretation": "Interpretation: Art. 72(2) requires the system to 'actively and systematically collect, document and analyse relevant data ... on the performance of high-risk AI systems throughout their lifetime'. Drift and performance monitoring is the code-side part of that; Art. 12(2)(b) links logging to it. As amended, Art. 72(3) provides for Commission guidance including a template for the plan by 2 September 2027.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-73-serious-incidents",
@@ -926,7 +1035,11 @@
         "How the system is preserved for investigation (Art. 73(6))."
       ],
       "changesToRate": [],
-      "interpretation": "Interpretation: Art. 73(2) requires reporting 'immediately after the provider has established a causal link ... or the reasonable likelihood of such a link, and, in any event, not later than 15 days' after awareness. Alerting code would help meet that, but the duty is procedural; the map records the gap rather than a weak signal."
+      "interpretation": "Interpretation: Art. 73(2) requires reporting 'immediately after the provider has established a causal link ... or the reasonable likelihood of such a link, and, in any event, not later than 15 days' after awareness. Alerting code would help meet that, but the duty is procedural; the map records the gap rather than a weak signal.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-substantial-modification",
@@ -1018,7 +1131,11 @@
           "note": "A model replaced."
         }
       ],
-      "interpretation": "Interpretation: Annex IV point 6 requires 'a description of relevant changes made by the provider to the system through its lifecycle', and Art. 12(2)(a) names logging of situations that may result 'in a substantial modification'. Model replacement, fine-tuning and prompt rewrites are the code changes most likely to matter. The definition and its consequences (Arts. 3(23), 25(1), 43(4)) are not in the corpus."
+      "interpretation": "Interpretation: Annex IV point 6 requires 'a description of relevant changes made by the provider to the system through its lifecycle', and Art. 12(2)(a) names logging of situations that may result 'in a substantial modification'. Model replacement, fine-tuning and prompt rewrites are the code changes most likely to matter. The definition and its consequences (Arts. 3(23), 25(1), 43(4)) are not in the corpus.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-53-gpai-provider",
@@ -1065,7 +1182,11 @@
         "The published training-content summary (Art. 53(1)(d))."
       ],
       "changesToRate": [],
-      "interpretation": "Interpretation: Art. 53(1)(c) requires a policy that identifies and complies with a reservation of rights 'including through state-of-the-art technologies', which is where crawler code becomes evidence. No detector reads crawlers yet."
+      "interpretation": "Interpretation: Art. 53(1)(c) requires a policy that identifies and complies with a reservation of rights 'including through state-of-the-art technologies', which is where crawler code becomes evidence. No detector reads crawlers yet.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-26-1-deployer-instructions",
@@ -1112,7 +1233,11 @@
           "note": "A model id changed: check it against the instructions for use."
         }
       ],
-      "interpretation": "Interpretation: model and parameter configuration is the most direct code counterpart of using a system 'in accordance with the instructions for use'. Art. 26 is not in the corpus, so the entry is a pointer only."
+      "interpretation": "Interpretation: model and parameter configuration is the most direct code counterpart of using a system 'in accordance with the instructions for use'. Art. 26 is not in the corpus, so the entry is a pointer only.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "gdpr-personal-data-to-providers",
@@ -1128,16 +1253,12 @@
         },
         {
           "sourceId": "eu-gdpr-2016-679",
-          "reference": "Art. 44",
-          "note": "General principle for transfers (Chapter V); the GDPR is not in the corpus."
+          "reference": "Arts. 44-49",
+          "note": "Transfers of personal data to third countries (Chapter V); the GDPR is not in the corpus."
         }
       ],
       "appliesIf": {
-        "roles": [
-          "provider",
-          "deployer"
-        ],
-        "tier": "any-ai-system",
+        "tier": "screening-answers",
         "answers": [
           {
             "question": "d_personal_data",
@@ -1146,7 +1267,7 @@
             ]
           }
         ],
-        "note": "Relevant when the system processes personal data. The controller and processor roles are not the AI Act roles; the screening does not record them."
+        "note": "Relevant when the system processes personal data, whether or not the AI Act applies. The controller and processor roles are not the AI Act roles; the screening does not record them."
       },
       "signals": [
         {
@@ -1178,7 +1299,11 @@
           "note": "A new provider where personal data are processed."
         }
       ],
-      "interpretation": "Interpretation: a pointer to data-protection review. The GDPR is not in the corpus; the entry cites nothing."
+      "interpretation": "Interpretation: a pointer to data-protection review. The GDPR is not in the corpus; the entry cites nothing.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "gdpr-22-automated-decisions",
@@ -1193,17 +1318,18 @@
           "note": "Automated individual decision-making; the GDPR is not in the corpus."
         },
         {
+          "sourceId": "cjeu-c-634-21",
+          "reference": "GDPR Art. 22(1)",
+          "note": "Case C-634/21 (SCHUFA): the judgment's operative part interprets GDPR Art. 22(1), including where a third party draws strongly on a score; the judgment is not in the corpus."
+        },
+        {
           "sourceId": "us-colorado-sb26-189",
           "reference": "Sec. 1",
           "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map."
         }
       ],
       "appliesIf": {
-        "roles": [
-          "provider",
-          "deployer"
-        ],
-        "tier": "any-ai-system",
+        "tier": "screening-answers",
         "answers": [
           {
             "question": "d_solely_automated",
@@ -1212,7 +1338,7 @@
             ]
           }
         ],
-        "note": "Relevant when the screening records decisions with legal or similarly significant effects taken solely by automated processing."
+        "note": "Relevant when the screening records decisions with legal or similarly significant effects taken solely by automated processing, whether or not the system is an AI system under the AI Act (a rule-based engine counts)."
       },
       "signals": [
         {
@@ -1248,7 +1374,11 @@
           "note": "A human-review step removed from a decision path."
         }
       ],
-      "interpretation": "Interpretation: a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing."
+      "interpretation": "Interpretation: a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "retention-and-deletion",
@@ -1272,13 +1402,16 @@
         }
       ],
       "appliesIf": {
-        "roles": [
-          "provider",
-          "deployer"
+        "tier": "screening-answers",
+        "answers": [
+          {
+            "question": "d_personal_data",
+            "oneOf": [
+              "yes"
+            ]
+          }
         ],
-        "tier": "any-ai-system",
-        "answers": [],
-        "note": "Art. 19(1) binds providers of high-risk systems and Art. 4a(1)(e) providers processing special-category data for bias detection; storage limitation applies wherever personal data are processed."
+        "note": "Relevant when the system processes personal data: storage limitation and the Colorado records apply whether or not the AI Act does. The AI Act parts bind only where it applies: Art. 19(1) providers of high-risk systems, Art. 4a(1)(e) providers processing special-category data for bias detection."
       },
       "signals": [
         {
@@ -1304,7 +1437,11 @@
           "note": "A retention period changed."
         }
       ],
-      "interpretation": "Interpretation: the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'."
+      "interpretation": "Interpretation: the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "prompt-injection-and-leakage",
@@ -1322,7 +1459,7 @@
         ],
         "tier": "high-risk",
         "answers": [],
-        "note": "The AI Act duty binds providers of high-risk systems. The security practice the plan lists (OWASP's LLM risks) applies more widely but is not in the Library, so it is not cited."
+        "note": "The AI Act duty binds providers of high-risk systems. The security practice the plan lists (the OWASP and ATLAS ids below) applies more widely but is not in the Library, so it is not cited."
       },
       "signals": [
         {
@@ -1379,7 +1516,16 @@
           "note": "A guardrail removed."
         }
       ],
-      "interpretation": "Interpretation: prompt injection is a case of 'inputs designed to cause the AI model to make a mistake' and prompt leakage a case of 'confidentiality attacks' in Art. 15(5), third subparagraph, read for systems built on language models. That reading is the lab's, not a statement of the provision's scope."
+      "interpretation": "Interpretation: prompt injection is a case of 'inputs designed to cause the AI model to make a mistake' and prompt leakage a case of 'confidentiality attacks' in Art. 15(5), third subparagraph, read for systems built on language models. That reading is the lab's, not a statement of the provision's scope.",
+      "owasp": [
+        "LLM01",
+        "LLM07"
+      ],
+      "atlas": [
+        "AML.T0051"
+      ],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "excessive-agency",
@@ -1399,7 +1545,7 @@
         ],
         "tier": "high-risk",
         "answers": [],
-        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (OWASP's excessive-agency risks) is not in the Library, so it is not cited."
+        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (the OWASP ids below) is not in the Library, so it is not cited."
       },
       "signals": [
         {
@@ -1458,7 +1604,15 @@
           "note": "A gate removed."
         }
       ],
-      "interpretation": "Interpretation: for an agent, Art. 14(4)(d)-(e) become concrete as the ability to reject a proposed action and to halt the loop; Art. 9(5)(a) asks for risks to be eliminated or reduced 'through adequate design and development', which for tools means limiting what they can do."
+      "interpretation": "Interpretation: for an agent, Art. 14(4)(d)-(e) become concrete as the ability to reject a proposed action and to halt the loop; Art. 9(5)(a) asks for risks to be eliminated or reduced 'through adequate design and development', which for tools means limiting what they can do.",
+      "owasp": [
+        "LLM06",
+        "ASI02",
+        "ASI03"
+      ],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "supply-chain-remote-code",
@@ -1476,7 +1630,7 @@
         ],
         "tier": "high-risk",
         "answers": [],
-        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (OWASP's supply-chain risks, MITRE ATLAS) is not in the Library, so it is not cited."
+        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (the OWASP ids below, and MITRE ATLAS techniques for loading downloaded weights and remote code, for which the plan gives no id) is not in the Library, so it is not cited."
       },
       "signals": [
         {
@@ -1518,7 +1672,14 @@
           "note": "A new remote model loaded with remote code, or a new unsafe load."
         }
       ],
-      "interpretation": "Interpretation: Art. 15(5) names attacks on 'pre-trained components used in training (model poisoning)'; loading third-party weights with code execution enabled is the code pattern closest to that exposure. Annex IV point 2(a) makes the same components a documentation item."
+      "interpretation": "Interpretation: Art. 15(5) names attacks on 'pre-trained components used in training (model poisoning)'; loading third-party weights with code execution enabled is the code pattern closest to that exposure. Annex IV point 2(a) makes the same components a documentation item.",
+      "owasp": [
+        "LLM03",
+        "ASI04"
+      ],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     },
     {
       "id": "aia-4-ai-literacy",
@@ -1551,7 +1712,11 @@
         "The organisation's AI literacy measures, as the replaced Art. 4 requires them."
       ],
       "changesToRate": [],
-      "interpretation": "Interpretation: listed so the map is complete against the plan's §5.3 table and says plainly that this obligation has no technical signal."
+      "interpretation": "Interpretation: listed so the map is complete against the plan's §5.3 table and says plainly that this obligation has no technical signal.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
     }
   ]
 }

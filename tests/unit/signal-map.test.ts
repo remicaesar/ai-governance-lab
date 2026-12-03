@@ -14,8 +14,7 @@ import { crosswalkFileSchema, signalMapFileSchema } from "@/lib/signal-map/schem
 import { renderSignalMapView, SIGNAL_MAP_VIEW_PATH } from "@/lib/signal-map/view";
 import { signalMapWithStatusFromDb } from "@/lib/services/signal-map";
 import { upsertProvisionChecks } from "@/lib/services/provisions";
-import { parseProvisions } from "@/lib/sources/provisions";
-import { seedProvisionBasis, seedRecord } from "@/lib/sources/seed-basis";
+import { covers, parseProvisions } from "@/lib/sources/provisions";
 import sourcesFile from "@/data/seed/sources.json";
 import { memoryDb } from "./helpers";
 
@@ -117,6 +116,9 @@ describe("signal map v1: format and content", () => {
     expect(bad(e)).toBe(true);
     expect(bad({ ...e, provisions: [], notYetInCorpus: [] })).toBe(false);
     expect(bad({ ...e, changesToRate: [{ change: "removed", signals: ["logging|nonexistent-subject"], note: "x" }] })).toBe(false);
+    expect(bad({ ...e, appliesIf: { ...e.appliesIf, tier: "screening-answers", answers: [{ question: "d_personal_data", oneOf: ["yes"] }] } })).toBe(false);
+    expect(bad({ ...e, owasp: ["LLM01: Prompt Injection"] })).toBe(false);
+    expect(bad({ ...e, draftView: false })).toBe(false);
     const edge = CROSSWALK.edges[0];
     expect(crosswalkFileSchema.safeParse({ ...crosswalkJson, edges: [{ ...edge, relation: "equivalent" }] }).success).toBe(false);
   });
@@ -132,29 +134,98 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     for (const e of SIGNAL_MAP.entries) {
       for (const g of e.notYetInCorpus) {
         expect(seedIds.has(g.sourceId), `${e.id}: ${g.sourceId}`).toBe(true);
-        expect(parseProvisions(g.reference).structured, `${e.id}: ${g.reference}`).toBe(true);
+        // A reference parses as one, or is empty: the whole record, for a record that names no provision.
+        if (g.reference !== "") expect(parseProvisions(g.reference).structured, `${e.id}: ${g.reference}`).toBe(true);
         // If the corpus already holds it, it must be cited instead.
         expect(chunkIds.has(`${g.sourceId}#${g.reference}`), `${e.id}: ${g.reference} is in the corpus`).toBe(false);
       }
     }
   });
 
-  it("stores no status: no status field and no VERIFIED anywhere in the map or the crosswalk", () => {
-    for (const [name, json] of [["map", mapJson], ["crosswalk", crosswalkJson]] as const) {
-      const text = JSON.stringify(json);
-      expect(text, name).not.toMatch(/"(?:status|verificationStatus)"\s*:/);
-      expect(text, name).not.toMatch(/VERIFIED/);
-    }
+  it("stores no status: the schemas refuse a status on the file, an entry, a named provision, a crosswalk node and an edge", () => {
+    const e = SIGNAL_MAP.entries.find((x) => x.notYetInCorpus.length > 0)!;
+    const mapWith = (over: object) => signalMapFileSchema.safeParse({ ...mapJson, ...over }).success;
+    expect(mapWith({})).toBe(true);
+    expect(mapWith({ status: "VERIFIED" })).toBe(false);
+    expect(mapWith({ entries: [{ ...e, status: "VERIFIED" }] })).toBe(false);
+    expect(mapWith({ entries: [{ ...e, notYetInCorpus: [{ ...e.notYetInCorpus[0], verificationStatus: "VERIFIED" }] }] })).toBe(false);
+    const cwWith = (over: object) => crosswalkFileSchema.safeParse({ ...crosswalkJson, ...over }).success;
+    expect(cwWith({})).toBe(true);
+    expect(cwWith({ nodes: CROSSWALK.nodes.map((n, i) => (i === 0 ? { ...n, status: "VERIFIED" } : n)) })).toBe(false);
+    expect(cwWith({ edges: [{ ...CROSSWALK.edges[0], status: "VERIFIED" }] })).toBe(false);
   });
 
-  it("reads each provision's status live from the Library's reference data, exactly as the corpus and TIDE do", () => {
-    for (const e of signalMapWithStatus().entries) {
-      for (const p of e.provisions) {
-        const [sourceId, reference] = p.chunkId.split("#");
-        expect(p.status, p.chunkId).toBe(seedProvisionBasis(seedRecord(sourceId), reference).status);
+  it("reads each provision's status from the Library's reference data: the statuses the seed's recorded checks give", () => {
+    const withStatus = signalMapWithStatus().entries;
+    const cited = (id: string, ref: string) => withStatus.find((e) => e.id === id)!.provisions.find((x) => x.reference === ref)!.status;
+    const named = (id: string, sourceId: string, ref: string) => withStatus.find((e) => e.id === id)!.notYetInCorpus.find((x) => x.sourceId === sourceId && x.reference === ref)!.status;
+    // data/seed/sources.json, eu-ai-act-2024-1689: "Art. 10(1)" REQUIRES_UPDATE, "Art. 11(1)" REQUIRES_UPDATE, "Art. 72(3)" REQUIRES_UPDATE, "Art. 12(1)-(3)" UNVERIFIED.
+    expect(cited("aia-10-data-governance", "Art. 10(1)")).toBe("REQUIRES_UPDATE");
+    expect(cited("aia-11-technical-documentation", "Art. 11(1)")).toBe("REQUIRES_UPDATE");
+    expect(cited("aia-72-post-market-monitoring", "Art. 72(3)")).toBe("REQUIRES_UPDATE");
+    expect(cited("aia-12-logging", "Art. 12(1)")).toBe("UNVERIFIED");
+    // The same record checks "Art. 50(1)-(2)" and "Art. 26(1),(2),(4),(5),(6)" as verified.
+    expect(named("aia-50-1-interaction-disclosure", "eu-ai-act-2024-1689", "Art. 50(1)")).toBe("VERIFIED");
+    expect(named("aia-26-1-deployer-instructions", "eu-ai-act-2024-1689", "Art. 26(1)")).toBe("VERIFIED");
+    // cjeu-c-634-21 checks "GDPR Art. 22(1)"; eu-cra-2024-2847 checks Art. 71 only; us-nyc-ll144-aedt names no provision.
+    expect(named("gdpr-22-automated-decisions", "cjeu-c-634-21", "GDPR Art. 22(1)")).toBe("VERIFIED");
+    expect(named("aia-15-robustness-cybersecurity", "eu-cra-2024-2847", "Art. 12")).toBe("UNVERIFIED");
+    expect(named("annex-iii-4-employment", "us-nyc-ll144-aedt", "")).toBe("UNVERIFIED");
+    for (const e of withStatus) expect(e.citable, e.id).toBe(e.provisions.length > 0);
+  });
+
+  /**
+   * The provisions each row of the plan's §5.3 table names (the plan, as the
+   * M7 brief restates it), on the Library record that holds them. A row the
+   * plan names by instrument only (ECOA, Regulation B, NYC LL144, CJEU
+   * C-634/21, Colorado SB26-189) gives no reference: any reference on that
+   * record covers it. Row 25 names "Art. 4 as replaced": the seed's AI Act
+   * record says Art. 4 was replaced by Regulation (EU) 2026/1744 Art. 1(5).
+   */
+  const AIA = "eu-ai-act-2024-1689";
+  const GDPR = "eu-gdpr-2016-679";
+  const CO = "us-colorado-sb26-189";
+  const PLAN_ROWS: Record<number, { provisions: [string, string | null][]; owasp?: string[] }> = {
+    1: { provisions: [[AIA, "Art. 12(1)-(2)"], [AIA, "Art. 19(1)"], [AIA, "Art. 26(6)"]] },
+    2: { provisions: [[AIA, "Art. 14(4)(d)-(e)"]] },
+    3: { provisions: [[AIA, "Art. 14(4)(b)-(c)"], [AIA, "Art. 13(3)(b)(iv)"]] },
+    4: { provisions: [[AIA, "Art. 15(1), (3)"], [AIA, "Art. 13(3)(b)(ii)"], [AIA, "Annex IV point 2(g)"]] },
+    5: { provisions: [[AIA, "Art. 15(4)-(5)"], ["eu-cra-2024-2847", "Art. 12"]], owasp: ["LLM01", "LLM05", "LLM06", "ASI01", "ASI02", "ASI03", "ASI04", "ASI05"] },
+    6: { provisions: [[AIA, "Art. 10(2)-(4)"], [AIA, "Art. 4a"]] },
+    7: { provisions: [[AIA, "Art. 11"], [AIA, "Annex IV point 1"], [AIA, "Annex IV point 2"], [AIA, "Annex IV point 3"], [AIA, "Annex IV point 4"], [AIA, "Annex IV point 5"], [AIA, "Annex IV point 6"]] },
+    8: { provisions: [[AIA, "Annex IV point 2(a)"], ["eu-cra-2024-2847", "Annex I Part II(1)"]] },
+    9: { provisions: [[AIA, "Art. 50(1)"]] },
+    10: { provisions: [[AIA, "Art. 50(2)"]] },
+    11: { provisions: [[AIA, "Art. 5(1)(f)-(g)"], [AIA, "Art. 50(3)"], [AIA, "Annex III point 1"]] },
+    12: { provisions: [[AIA, "Annex III point 5(b)"], ["eu-ccd2-2023-2225", "Art. 18"], ["us-ecoa-15-usc-1691", null], ["us-reg-b-12-cfr-1002", null], [CO, null]] },
+    13: { provisions: [[AIA, "Annex III point 4"], ["us-nyc-ll144-aedt", null]] },
+    14: { provisions: [[AIA, "Art. 72"]] },
+    15: { provisions: [[AIA, "Art. 73"]] },
+    16: { provisions: [[AIA, "Art. 3(23)"], [AIA, "Art. 25(1)"], [AIA, "Art. 43(4)"]] },
+    17: { provisions: [[AIA, "Art. 53(1)(a)-(d)"]] },
+    18: { provisions: [[AIA, "Art. 26(1)"]] },
+    19: { provisions: [[GDPR, "Art. 28"], [GDPR, "Arts. 44-49"]] },
+    20: { provisions: [[GDPR, "Art. 22"], ["cjeu-c-634-21", null], [CO, null]] },
+    21: { provisions: [[GDPR, "Art. 5(1)(e)"], [CO, null]] },
+    22: { provisions: [], owasp: ["LLM01", "LLM07"] },
+    23: { provisions: [], owasp: ["LLM06", "ASI02", "ASI03"] },
+    24: { provisions: [], owasp: ["LLM03", "ASI04"] },
+    25: { provisions: [["eu-ai-omnibus-2026-1744", "Art. 1(5)"]] },
+  };
+
+  it("names every provision and OWASP id its row of the plan's §5.3 table gives, cited or not yet in the corpus", () => {
+    const overlap = (x: string, y: string) => covers(x, y) || covers(y, x);
+    expect(Object.keys(PLAN_ROWS).length).toBe(25);
+    for (const e of SIGNAL_MAP.entries) {
+      const row = PLAN_ROWS[e.planRow];
+      const named = [...e.provisions.map((c) => c.split("#") as [string, string]), ...e.notYetInCorpus.map((g) => [g.sourceId, g.reference] as [string, string])];
+      for (const [sourceId, ref] of row.provisions) {
+        const onRecord = named.filter(([sid]) => sid === sourceId).flatMap(([, r]) => (r === "" ? [] : parseProvisions(r).refs));
+        if (ref === null) expect(named.some(([sid]) => sid === sourceId), `${e.id} (row ${e.planRow}): ${sourceId}`).toBe(true);
+        else for (const x of parseProvisions(ref).refs) expect(onRecord.some((y) => overlap(x, y)), `${e.id} (row ${e.planRow}): ${sourceId} ${x}`).toBe(true);
       }
-      for (const g of e.notYetInCorpus) expect(g.status, `${e.id}: ${g.reference}`).toBe(seedProvisionBasis(seedRecord(g.sourceId), g.reference).status);
-      expect(e.citable).toBe(e.provisions.length > 0);
+      expect(e.owasp, e.id).toEqual(expect.arrayContaining(row.owasp ?? []));
+      expect(e.draftView, e.id).toBe(true);
     }
   });
 
@@ -257,6 +328,26 @@ describe("signal map v1: applies-if conditions are screening facts", () => {
     expect(entryApplies(entry("aia-50-1-interaction-disclosure"), anyTier, {})).toBe("undetermined");
   });
 
+  it("applies an obligation outside the AI Act on its own screening facts: a rule-based credit engine still meets GDPR Art. 22", () => {
+    const notAi = screening({ applicability: "not_indicated_on_answers", roles: { provider: "not_indicated_on_answers", deployer: "not_indicated_on_answers", notes: [] }, highRisk: { status: "not_indicated_on_answers", route: null, findings: [], applicationDate: null } });
+    const answers: ScreeningAnswers = { is_ai_system: "no", d_personal_data: "yes", d_solely_automated: "yes" };
+    expect(entryApplies(entry("gdpr-22-automated-decisions"), notAi, answers)).toBe("indicated");
+    expect(entryApplies(entry("gdpr-personal-data-to-providers"), notAi, answers)).toBe("indicated");
+    expect(entryApplies(entry("retention-and-deletion"), notAi, answers)).toBe("indicated");
+    expect(entryApplies(entry("gdpr-22-automated-decisions"), notAi, { ...answers, d_solely_automated: "no" })).toBe("not_indicated_on_answers");
+    // An AI Act entry on the same screening does not apply.
+    expect(entryApplies(entry("aia-12-logging"), notAi, answers)).toBe("not_indicated_on_answers");
+  });
+
+  it("applies the credit entry on any credit context the screening records, without the AI Act applying", () => {
+    const notAi = screening({ applicability: "not_indicated_on_answers", roles: { provider: "not_indicated_on_answers", deployer: "not_indicated_on_answers", notes: [] } });
+    const credit = entry("annex-iii-5b-credit-scoring");
+    expect(entryApplies(credit, notAi, { us_credit_decisions: "yes" })).toBe("indicated");
+    expect(entryApplies(credit, notAi, { s_consumer_credit: "yes", hr_annex_iii_area: "none", us_credit_decisions: "no" })).toBe("indicated");
+    expect(entryApplies(credit, notAi, { s_consumer_credit: "no", hr_annex_iii_area: "none", us_credit_decisions: "no" })).toBe("not_indicated_on_answers");
+    expect(entryApplies(credit, notAi, { s_consumer_credit: "no", hr_annex_iii_area: "none" })).toBe("undetermined");
+  });
+
   it("applies the GPAI provider duties only on a yes to the GPAI-model question", () => {
     expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "yes" })).toBe("indicated");
     expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "no" })).toBe("not_indicated_on_answers");
@@ -272,7 +363,8 @@ describe("crosswalk scaffold (plan §5.4)", () => {
     for (const e of cw.edges) {
       expect(nodes.has(e.from), e.from).toBe(true);
       expect(nodes.has(e.to), e.to).toBe(true);
-      expect(["addresses", "partially-addresses", "related"]).toContain(e.relation);
+      expect(["addresses", "partially addresses", "related"]).toContain(e.relation);
+      expect(e.draftView).toBe(true);
     }
   });
 
@@ -300,6 +392,9 @@ describe("crosswalk scaffold (plan §5.4)", () => {
   it("grounds every edge in a published crosswalk it records (with the document hash) or labels it lab interpretation", () => {
     const docs = new Map(CROSSWALK.publishedCrosswalks.map((d) => [d.key, d]));
     for (const e of CROSSWALK.edges) {
+      expect(e.basis, `${e.from} -> ${e.to}`).toBeDefined();
+      expect(e.check, `${e.from} -> ${e.to}`).toBeDefined();
+      if (!e.basis || !e.check) continue;
       if (e.basis.kind === "published-crosswalk") {
         const d = docs.get(e.basis.document);
         expect(d, e.basis.document).toBeDefined();
@@ -307,14 +402,15 @@ describe("crosswalk scaffold (plan §5.4)", () => {
       } else expect(e.basis.kind).toBe("lab-interpretation");
       expect(e.check.by).toMatch(/counsel to re-check/);
     }
-    expect(CROSSWALK.edges.some((e) => e.basis.kind === "published-crosswalk")).toBe(true);
-    expect(CROSSWALK.edges.some((e) => e.basis.kind === "lab-interpretation")).toBe(true);
+    expect(CROSSWALK.edges.some((e) => e.basis?.kind === "published-crosswalk")).toBe(true);
+    expect(CROSSWALK.edges.some((e) => e.basis?.kind === "lab-interpretation")).toBe(true);
   });
 
   it("reads node statuses live from the Library, so no node is VERIFIED unless a recorded check makes it so", () => {
-    for (const n of crosswalkWithStatus().nodes) {
-      expect(n.status, n.id).toBe(seedProvisionBasis(seedRecord(n.sourceId), n.ref).status);
-    }
+    // data/seed/sources.json records "Art. 12(1)-(3)" and "Art. 72(1)-(2),(4)" as UNVERIFIED on the AI Act record.
+    const nodes = new Map(crosswalkWithStatus().nodes.map((n) => [n.id, n]));
+    expect(nodes.get("ai-act:Art. 12(1)")!.status).toBe("UNVERIFIED");
+    expect(nodes.get("ai-act:Art. 72(2)")!.status).toBe("UNVERIFIED");
     // ISO/IEC 42001 is a metadata-only, UNVERIFIED record; NIST subcategories are not among its recorded checks.
     for (const n of crosswalkWithStatus().nodes.filter((x) => x.framework !== "ai-act")) expect(n.status, n.id).toBe("UNVERIFIED");
   });
