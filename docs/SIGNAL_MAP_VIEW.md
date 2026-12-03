@@ -25,7 +25,7 @@
 | 9 | `aia-50-1-interaction-disclosure` Telling people they are interacting with an AI system | provider; any-ai-system; t_interacts = yes | none: not citable | eu-ai-act-2024-1689 Art. 50(1) | `disclosure\|ai-disclosure` |
 | 10 | `aia-50-2-synthetic-content-marking` Marking AI-generated content | provider; any-ai-system; t_synthetic = yes | none: not citable | eu-ai-act-2024-1689 Art. 50(2) | `provenance\|content-provenance:*`, `disclosure\|ai-content-label` |
 | 11 | `aia-biometric-emotion` Emotion recognition and biometric categorisation | provider or deployer; any-ai-system | none: not citable | eu-ai-act-2024-1689 Art. 5(1)(f); eu-ai-act-2024-1689 Art. 5(1)(g); eu-ai-act-2024-1689 Art. 50(3); eu-ai-act-2024-1689 Annex III point 1 | `biometric\|biometric:*` |
-| 12 | `annex-iii-5b-credit-scoring` Creditworthiness and credit scoring | screening answers only; hr_annex_iii_area = 5 or s_consumer_credit = yes or us_credit_decisions = yes | none: not citable | eu-ai-act-2024-1689 Annex III point 5(b); eu-ccd2-2023-2225 Art. 18; us-colorado-sb26-189 Sec. 1; us-ecoa-15-usc-1691 Sec. 1691(a); us-ecoa-15-usc-1691 Sec. 1691(d)(2); us-reg-b-12-cfr-1002 Sec. 1002.9 | `decision\|threshold:*`, `model\|ml-inference`, `model\|ml:*` |
+| 12 | `annex-iii-5b-credit-scoring` Creditworthiness and credit scoring | screening answers only; s_consumer_credit = yes or us_credit_decisions = yes | none: not citable | eu-ai-act-2024-1689 Annex III point 5(b); eu-ccd2-2023-2225 Art. 18; us-colorado-sb26-189 Sec. 1; us-ecoa-15-usc-1691 Sec. 1691(a); us-ecoa-15-usc-1691 Sec. 1691(d)(2); us-reg-b-12-cfr-1002 Sec. 1002.9 | `decision\|threshold:*`, `model\|ml-inference`, `model\|ml:*` |
 | 13 | `annex-iii-4-employment` Employment and workers' management | screening answers only; hr_annex_iii_area = 4 or us_nyc_employment = yes | none: not citable | eu-ai-act-2024-1689 Annex III point 4; us-nyc-ll144-aedt (whole record) | `decision\|threshold:*`, `model\|ml-inference` |
 | 14 | `aia-72-post-market-monitoring` Post-market monitoring | provider; high-risk | Art. 72(1) (Unverified); Art. 72(2) (Unverified); Art. 72(3) (Requires update); Annex IV point 9 (Unverified); Art. 12(2)(b) (Unverified); Art. 9(2)(c) (Unverified) | — | `monitoring\|monitoring:*`, `logging\|tracing:*` |
 | 15 | `aia-73-serious-incidents` Reporting serious incidents | provider; high-risk | Art. 73(1) (Unverified); Art. 73(2) (Unverified); Art. 73(6) (Unverified) | — | none yet |
@@ -34,7 +34,8 @@
 | 18 | `aia-26-1-deployer-instructions` Deployers using the system as instructed | deployer; high-risk | none: not citable | eu-ai-act-2024-1689 Art. 26(1) | `provider\|model:*` |
 | 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | none: not citable | eu-gdpr-2016-679 Art. 28; eu-gdpr-2016-679 Arts. 44-49 | `data\|personal-data:*`, `provider\|*` |
 | 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | none: not citable | eu-gdpr-2016-679 Art. 22; cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
-| 21 | `retention-and-deletion` Retention and deletion | screening answers only; d_personal_data = yes | Art. 19(1) (Unverified); Art. 4a(1)(e) (Unverified) | eu-gdpr-2016-679 Art. 5(1)(e); us-colorado-sb26-189 Sec. 1 | `data\|retention` |
+| 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | Art. 19(1) (Unverified); Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
+| 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | none: not citable | eu-gdpr-2016-679 Art. 5(1)(e); us-colorado-sb26-189 Sec. 1 | `data\|retention` |
 | 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | Art. 15(5) (Unverified); Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
 | 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | Art. 14(4)(d) (Unverified); Art. 14(4)(e) (Unverified); Art. 15(4) (Unverified); Art. 9(5)(a) (Unverified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*` |
 | 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | Art. 15(5) (Unverified); Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
@@ -464,7 +465,7 @@
 
 **Obligation (interpretation).** AI systems intended to evaluate the creditworthiness of natural persons or establish their credit score (other than for detecting financial fraud) are high-risk under Annex III point 5(b); credit law adds its own creditworthiness-assessment duties.
 
-**Applies if.** Screening answers only (no AI Act tier or role). Screening answers (any of): `hr_annex_iii_area` = 5; or `s_consumer_credit` = yes; or `us_credit_decisions` = yes. Relevant when the screening records a credit context: Annex III area 5, consumer creditworthiness assessment (CCD2) or US credit decisions (ECOA, Regulation B, Colorado). Not gated on the AI Act applying: CCD2, ECOA and Colorado do not depend on it. The Annex III point 5(b) classification itself also needs the AI Act to apply and a yes to hr_annex_iii_listed.
+**Applies if.** Screening answers only (no AI Act tier or role). Screening answers (any of): `s_consumer_credit` = yes; or `us_credit_decisions` = yes. Relevant when the screening records a credit decision: consumer creditworthiness assessment (s_consumer_credit, CCD2) or US credit decisions (us_credit_decisions, ECOA, Regulation B, Colorado; asked only with a US nexus). Annex III area 5 alone is not enough: it also covers public benefits, life and health insurance pricing and emergency-call triage, and the screening does not record point 5(b) as such. Not gated on the AI Act applying: CCD2, ECOA and Colorado do not depend on it. The Annex III point 5(b) classification itself also needs the AI Act to apply.
 
 **Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.
 
@@ -776,21 +777,16 @@
 
 **Interpretation.** a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing.
 
-## 21. Retention and deletion (`retention-and-deletion`)
+## 21. Retention of logs and deletion of bias-detection data (AI Act) (`aia-retention-logs-and-bias-data`)
 
-**Obligation (interpretation).** Logs of high-risk systems must be kept for an appropriate period of at least six months, special-category data processed for bias detection must be deleted once the bias is corrected or the retention period ends, and personal data generally must not be kept longer than necessary.
+**Obligation (interpretation).** Logs of high-risk systems must be kept for an appropriate period of at least six months, and special-category data processed for bias detection must be deleted once the bias is corrected or the retention period ends.
 
-**Applies if.** Screening answers only (no AI Act tier or role). Screening answers: `d_personal_data` = yes. Relevant when the system processes personal data: storage limitation and the Colorado records apply whether or not the AI Act does. The AI Act parts bind only where it applies: Art. 19(1) providers of high-risk systems, Art. 4a(1)(e) providers processing special-category data for bias detection.
+**Applies if.** Roles: provider. Tier: high-risk. Art. 19(1) binds providers of high-risk systems. Art. 4a(1)(e) binds those processing special-category data for bias detection under Art. 4a, which the screening does not record; the entry is read on the high-risk provider tier (interpretation, for the owner's review). Storage limitation outside the AI Act is the separate entry retention-and-deletion.
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
 - AI Act Art. 19(1): Unverified. Recorded check: Art. 19(1) (unverified).
 - AI Act Art. 4a(1)(e): Unverified. Recorded check: Art. 4a(1)(e) (unverified).
-
-**Not yet in the corpus** (named on their Library record, never cited):
-
-- `eu-gdpr-2016-679` Art. 5(1)(e) (Library: Unverified). Storage limitation; the GDPR is not in the corpus.
-- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map.
 
 **Signals:**
 
@@ -798,7 +794,7 @@
 
 **Not detected yet:** Retention in cloud storage lifecycle rules and in identifiers the heuristics do not match.
 
-**Presence means.** The code or configuration sets a retention period. Its value must be read: too short can breach a minimum (Art. 19(1)), too long can breach a maximum (deletion duties).
+**Presence means.** The code or configuration sets a retention period. Its value must be read: too short can breach the log minimum (Art. 19(1)), too long can breach the deletion duty for bias-detection data (Art. 4a(1)(e)).
 
 **Absence does not prove.** No retention finding does not mean data are kept forever: retention is often set in the storage service.
 
@@ -811,6 +807,39 @@
 - changed: `data|retention`. A retention period changed.
 
 **Interpretation.** the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'.
+
+## 21. Retention and deletion of personal data (GDPR, Colorado) (`retention-and-deletion`)
+
+**Obligation (interpretation).** Personal data must not be kept in a form that permits identification for longer than necessary for the purposes of the processing, and Colorado's record-keeping rules set their own periods.
+
+**Applies if.** Screening answers only (no AI Act tier or role). Screening answers: `d_personal_data` = yes. Relevant when the system processes personal data, whether or not the AI Act applies. The AI Act's retention duties are the separate entry aia-retention-logs-and-bias-data.
+
+**Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.
+
+**Not yet in the corpus** (named on their Library record, never cited):
+
+- `eu-gdpr-2016-679` Art. 5(1)(e) (Library: Unverified). Storage limitation; the GDPR is not in the corpus.
+- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map.
+
+**Signals:**
+
+- `data|retention` (Personal data and retention): a retention rule or key (inferred)
+
+**Not detected yet:** Retention in cloud storage lifecycle rules and in identifiers the heuristics do not match.
+
+**Presence means.** The code or configuration sets a retention period. Its value must be read against the purposes of the processing and any record-keeping period: too long can breach storage limitation.
+
+**Absence does not prove.** No retention finding does not mean data are kept forever: retention is often set in the storage service.
+
+**Evidence to ask for:**
+
+- Each retention period, what it applies to, and the rule that sets it.
+
+**Pull-request changes worth rating** (input for M4; no significance is set here):
+
+- changed: `data|retention`. A retention period changed.
+
+**Interpretation.** a retention setting is where storage limitation becomes concrete in code, but whether a period is necessary depends on the purposes of the processing, which no scan can read. GDPR Art. 5(1)(e) and the Colorado records are not in the corpus, so nothing in this entry can be cited yet.
 
 ## 22. Prompt injection and prompt leakage (`prompt-injection-and-leakage`)
 

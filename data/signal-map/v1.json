@@ -813,12 +813,6 @@
         "tier": "screening-answers",
         "answers": [
           {
-            "question": "hr_annex_iii_area",
-            "oneOf": [
-              "5"
-            ]
-          },
-          {
             "question": "s_consumer_credit",
             "oneOf": [
               "yes"
@@ -832,7 +826,7 @@
           }
         ],
         "answersMatch": "any",
-        "note": "Relevant when the screening records a credit context: Annex III area 5, consumer creditworthiness assessment (CCD2) or US credit decisions (ECOA, Regulation B, Colorado). Not gated on the AI Act applying: CCD2, ECOA and Colorado do not depend on it. The Annex III point 5(b) classification itself also needs the AI Act to apply and a yes to hr_annex_iii_listed."
+        "note": "Relevant when the screening records a credit decision: consumer creditworthiness assessment (s_consumer_credit, CCD2) or US credit decisions (us_credit_decisions, ECOA, Regulation B, Colorado; asked only with a US nexus). Annex III area 5 alone is not enough: it also covers public benefits, life and health insurance pricing and emergency-call triage, and the screening does not record point 5(b) as such. Not gated on the AI Act applying: CCD2, ECOA and Colorado do not depend on it. The Annex III point 5(b) classification itself also needs the AI Act to apply."
       },
       "signals": [
         {
@@ -1381,14 +1375,59 @@
       "draftView": true
     },
     {
-      "id": "retention-and-deletion",
-      "title": "Retention and deletion",
+      "id": "aia-retention-logs-and-bias-data",
+      "title": "Retention of logs and deletion of bias-detection data (AI Act)",
       "planRow": 21,
-      "obligation": "Logs of high-risk systems must be kept for an appropriate period of at least six months, special-category data processed for bias detection must be deleted once the bias is corrected or the retention period ends, and personal data generally must not be kept longer than necessary.",
+      "obligation": "Logs of high-risk systems must be kept for an appropriate period of at least six months, and special-category data processed for bias detection must be deleted once the bias is corrected or the retention period ends.",
       "provisions": [
         "eu-ai-act-2024-1689#Art. 19(1)",
         "eu-ai-act-2024-1689#Art. 4a(1)(e)"
       ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Art. 19(1) binds providers of high-risk systems. Art. 4a(1)(e) binds those processing special-category data for bias detection under Art. 4a, which the screening does not record; the entry is read on the high-risk provider tier (interpretation, for the owner's review). Storage limitation outside the AI Act is the separate entry retention-and-deletion."
+      },
+      "signals": [
+        {
+          "category": "data",
+          "subject": "retention",
+          "reads": "a retention rule or key (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Retention in cloud storage lifecycle rules and in identifiers the heuristics do not match."
+      ],
+      "presenceMeans": "The code or configuration sets a retention period. Its value must be read: too short can breach the log minimum (Art. 19(1)), too long can breach the deletion duty for bias-detection data (Art. 4a(1)(e)).",
+      "absenceDoesNotProve": "No retention finding does not mean data are kept forever: retention is often set in the storage service.",
+      "evidence": [
+        "Each retention period, what it applies to, and the rule that sets it."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "data|retention"
+          ],
+          "note": "A retention period changed."
+        }
+      ],
+      "interpretation": "Interpretation: the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'.",
+      "owasp": [],
+      "atlas": [],
+      "nist": [],
+      "draftView": true
+    },
+    {
+      "id": "retention-and-deletion",
+      "title": "Retention and deletion of personal data (GDPR, Colorado)",
+      "planRow": 21,
+      "obligation": "Personal data must not be kept in a form that permits identification for longer than necessary for the purposes of the processing, and Colorado's record-keeping rules set their own periods.",
+      "provisions": [],
       "notYetInCorpus": [
         {
           "sourceId": "eu-gdpr-2016-679",
@@ -1411,7 +1450,7 @@
             ]
           }
         ],
-        "note": "Relevant when the system processes personal data: storage limitation and the Colorado records apply whether or not the AI Act does. The AI Act parts bind only where it applies: Art. 19(1) providers of high-risk systems, Art. 4a(1)(e) providers processing special-category data for bias detection."
+        "note": "Relevant when the system processes personal data, whether or not the AI Act applies. The AI Act's retention duties are the separate entry aia-retention-logs-and-bias-data."
       },
       "signals": [
         {
@@ -1423,7 +1462,7 @@
       "detectorGaps": [
         "Retention in cloud storage lifecycle rules and in identifiers the heuristics do not match."
       ],
-      "presenceMeans": "The code or configuration sets a retention period. Its value must be read: too short can breach a minimum (Art. 19(1)), too long can breach a maximum (deletion duties).",
+      "presenceMeans": "The code or configuration sets a retention period. Its value must be read against the purposes of the processing and any record-keeping period: too long can breach storage limitation.",
       "absenceDoesNotProve": "No retention finding does not mean data are kept forever: retention is often set in the storage service.",
       "evidence": [
         "Each retention period, what it applies to, and the rule that sets it."
@@ -1437,7 +1476,7 @@
           "note": "A retention period changed."
         }
       ],
-      "interpretation": "Interpretation: the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'.",
+      "interpretation": "Interpretation: a retention setting is where storage limitation becomes concrete in code, but whether a period is necessary depends on the purposes of the processing, which no scan can read. GDPR Art. 5(1)(e) and the Colorado records are not in the corpus, so nothing in this entry can be cited yet.",
       "owasp": [],
       "atlas": [],
       "nist": [],

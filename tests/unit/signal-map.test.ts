@@ -176,16 +176,18 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
 
   /**
    * The provisions each row of the plan's §5.3 table names (the plan, as the
-   * M7 brief restates it), on the Library record that holds them. A row the
-   * plan names by instrument only (ECOA, Regulation B, NYC LL144, CJEU
-   * C-634/21, Colorado SB26-189) gives no reference: any reference on that
-   * record covers it. Row 25 names "Art. 4 as replaced": the seed's AI Act
-   * record says Art. 4 was replaced by Regulation (EU) 2026/1744 Art. 1(5).
+   * M7 brief restates it), on the Library record that holds them. Where the
+   * plan names an instrument only (ECOA, Regulation B, Colorado SB26-189,
+   * CJEU C-634/21), the reference is the provision that record names in
+   * data/seed/sources.json; NYC LL144's record names none, so it is the whole
+   * record (""). Row 25 names "Art. 4 as replaced": the seed's AI Act record
+   * says Art. 4 was replaced by Regulation (EU) 2026/1744 Art. 1(5). A row
+   * may be split across entries (row 21): the entries together cover it.
    */
   const AIA = "eu-ai-act-2024-1689";
   const GDPR = "eu-gdpr-2016-679";
   const CO = "us-colorado-sb26-189";
-  const PLAN_ROWS: Record<number, { provisions: [string, string | null][]; owasp?: string[] }> = {
+  const PLAN_ROWS: Record<number, { provisions: [string, string][]; owasp?: string[] }> = {
     1: { provisions: [[AIA, "Art. 12(1)-(2)"], [AIA, "Art. 19(1)"], [AIA, "Art. 26(6)"]] },
     2: { provisions: [[AIA, "Art. 14(4)(d)-(e)"]] },
     3: { provisions: [[AIA, "Art. 14(4)(b)-(c)"], [AIA, "Art. 13(3)(b)(iv)"]] },
@@ -197,16 +199,16 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     9: { provisions: [[AIA, "Art. 50(1)"]] },
     10: { provisions: [[AIA, "Art. 50(2)"]] },
     11: { provisions: [[AIA, "Art. 5(1)(f)-(g)"], [AIA, "Art. 50(3)"], [AIA, "Annex III point 1"]] },
-    12: { provisions: [[AIA, "Annex III point 5(b)"], ["eu-ccd2-2023-2225", "Art. 18"], ["us-ecoa-15-usc-1691", null], ["us-reg-b-12-cfr-1002", null], [CO, null]] },
-    13: { provisions: [[AIA, "Annex III point 4"], ["us-nyc-ll144-aedt", null]] },
+    12: { provisions: [[AIA, "Annex III point 5(b)"], ["eu-ccd2-2023-2225", "Art. 18"], ["us-ecoa-15-usc-1691", "Sec. 1691(a)"], ["us-ecoa-15-usc-1691", "Sec. 1691(d)(2)"], ["us-reg-b-12-cfr-1002", "Sec. 1002.9"], [CO, "Sec. 1"]] },
+    13: { provisions: [[AIA, "Annex III point 4"], ["us-nyc-ll144-aedt", ""]] },
     14: { provisions: [[AIA, "Art. 72"]] },
     15: { provisions: [[AIA, "Art. 73"]] },
     16: { provisions: [[AIA, "Art. 3(23)"], [AIA, "Art. 25(1)"], [AIA, "Art. 43(4)"]] },
     17: { provisions: [[AIA, "Art. 53(1)(a)-(d)"]] },
     18: { provisions: [[AIA, "Art. 26(1)"]] },
     19: { provisions: [[GDPR, "Art. 28"], [GDPR, "Arts. 44-49"]] },
-    20: { provisions: [[GDPR, "Art. 22"], ["cjeu-c-634-21", null], [CO, null]] },
-    21: { provisions: [[GDPR, "Art. 5(1)(e)"], [CO, null]] },
+    20: { provisions: [[GDPR, "Art. 22"], ["cjeu-c-634-21", "GDPR Art. 22(1)"], [CO, "Sec. 1"]] },
+    21: { provisions: [[GDPR, "Art. 5(1)(e)"], [CO, "Sec. 1"]] },
     22: { provisions: [], owasp: ["LLM01", "LLM07"] },
     23: { provisions: [], owasp: ["LLM06", "ASI02", "ASI03"] },
     24: { provisions: [], owasp: ["LLM03", "ASI04"] },
@@ -216,16 +218,20 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
   it("names every provision and OWASP id its row of the plan's §5.3 table gives, cited or not yet in the corpus", () => {
     const overlap = (x: string, y: string) => covers(x, y) || covers(y, x);
     expect(Object.keys(PLAN_ROWS).length).toBe(25);
-    for (const e of SIGNAL_MAP.entries) {
-      const row = PLAN_ROWS[e.planRow];
-      const named = [...e.provisions.map((c) => c.split("#") as [string, string]), ...e.notYetInCorpus.map((g) => [g.sourceId, g.reference] as [string, string])];
+    for (const e of SIGNAL_MAP.entries) expect(e.draftView, e.id).toBe(true);
+    for (const [rowNo, row] of Object.entries(PLAN_ROWS)) {
+      const entries = SIGNAL_MAP.entries.filter((e) => e.planRow === Number(rowNo));
+      expect(entries.length, `row ${rowNo}`).toBeGreaterThan(0);
+      const named = entries.flatMap((e) => [...e.provisions.map((c) => c.split("#") as [string, string]), ...e.notYetInCorpus.map((g) => [g.sourceId, g.reference] as [string, string])]);
       for (const [sourceId, ref] of row.provisions) {
-        const onRecord = named.filter(([sid]) => sid === sourceId).flatMap(([, r]) => (r === "" ? [] : parseProvisions(r).refs));
-        if (ref === null) expect(named.some(([sid]) => sid === sourceId), `${e.id} (row ${e.planRow}): ${sourceId}`).toBe(true);
-        else for (const x of parseProvisions(ref).refs) expect(onRecord.some((y) => overlap(x, y)), `${e.id} (row ${e.planRow}): ${sourceId} ${x}`).toBe(true);
+        const onRecord = named.filter(([sid]) => sid === sourceId).map(([, r]) => r);
+        if (ref === "") expect(onRecord, `row ${rowNo}: ${sourceId} (whole record)`).toContain("");
+        else {
+          const refs = onRecord.flatMap((r) => (r === "" ? [] : parseProvisions(r).refs));
+          for (const x of parseProvisions(ref).refs) expect(refs.some((y) => overlap(x, y)), `row ${rowNo}: ${sourceId} ${x}`).toBe(true);
+        }
       }
-      expect(e.owasp, e.id).toEqual(expect.arrayContaining(row.owasp ?? []));
-      expect(e.draftView, e.id).toBe(true);
+      expect(entries.flatMap((e) => e.owasp), `row ${rowNo}`).toEqual(expect.arrayContaining(row.owasp ?? []));
     }
   });
 
@@ -334,18 +340,29 @@ describe("signal map v1: applies-if conditions are screening facts", () => {
     expect(entryApplies(entry("gdpr-22-automated-decisions"), notAi, answers)).toBe("indicated");
     expect(entryApplies(entry("gdpr-personal-data-to-providers"), notAi, answers)).toBe("indicated");
     expect(entryApplies(entry("retention-and-deletion"), notAi, answers)).toBe("indicated");
+    expect(entryApplies(entry("aia-retention-logs-and-bias-data"), notAi, answers)).toBe("not_indicated_on_answers");
     expect(entryApplies(entry("gdpr-22-automated-decisions"), notAi, { ...answers, d_solely_automated: "no" })).toBe("not_indicated_on_answers");
     // An AI Act entry on the same screening does not apply.
     expect(entryApplies(entry("aia-12-logging"), notAi, answers)).toBe("not_indicated_on_answers");
   });
 
-  it("applies the credit entry on any credit context the screening records, without the AI Act applying", () => {
+  it("applies the credit entry on a credit decision the screening records, without the AI Act applying", () => {
     const notAi = screening({ applicability: "not_indicated_on_answers", roles: { provider: "not_indicated_on_answers", deployer: "not_indicated_on_answers", notes: [] } });
     const credit = entry("annex-iii-5b-credit-scoring");
-    expect(entryApplies(credit, notAi, { us_credit_decisions: "yes" })).toBe("indicated");
-    expect(entryApplies(credit, notAi, { s_consumer_credit: "yes", hr_annex_iii_area: "none", us_credit_decisions: "no" })).toBe("indicated");
-    expect(entryApplies(credit, notAi, { s_consumer_credit: "no", hr_annex_iii_area: "none", us_credit_decisions: "no" })).toBe("not_indicated_on_answers");
-    expect(entryApplies(credit, notAi, { s_consumer_credit: "no", hr_annex_iii_area: "none" })).toBe("undetermined");
+    expect(entryApplies(credit, notAi, { us_nexus: "yes", us_credit_decisions: "yes", s_consumer_credit: "no" })).toBe("indicated");
+    expect(entryApplies(credit, notAi, { s_consumer_credit: "yes", us_nexus: "no" })).toBe("indicated");
+    expect(entryApplies(credit, notAi, { s_consumer_credit: "no", us_nexus: "yes", us_credit_decisions: "no" })).toBe("not_indicated_on_answers");
+    expect(entryApplies(credit, notAi, { us_nexus: "no" })).toBe("undetermined");
+  });
+
+  it("does not apply the credit entry to other Annex III point 5 systems: insurance pricing and public benefits make no credit decision", () => {
+    // Annex III point 5 also covers public assistance benefits (5(a)) and life and health insurance pricing (5(c)).
+    const area5 = screening({ highRisk: { status: "indicated", route: null, findings: [], applicationDate: null } });
+    const credit = entry("annex-iii-5b-credit-scoring");
+    const insurancePricing: ScreeningAnswers = { hr_annex_iii_area: "5", hr_annex_iii_listed: "yes", s_consumer_credit: "no", us_nexus: "no" };
+    const publicBenefits: ScreeningAnswers = { hr_annex_iii_area: "5", hr_annex_iii_listed: "yes", s_consumer_credit: "no", us_nexus: "no" };
+    expect(entryApplies(credit, area5, insurancePricing)).toBe("not_indicated_on_answers");
+    expect(entryApplies(credit, area5, publicBenefits)).toBe("not_indicated_on_answers");
   });
 
   it("applies the GPAI provider duties only on a yes to the GPAI-model question", () => {

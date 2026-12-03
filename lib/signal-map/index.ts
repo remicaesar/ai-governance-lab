@@ -10,7 +10,7 @@
  */
 import mapJson from "@/data/signal-map/v1.json";
 import crosswalkJson from "@/data/frameworks/crosswalk.json";
-import type { Indication, ScreeningAnswers, ScreeningResult } from "@/lib/assessment/classification";
+import { QUESTIONS, type Indication, type ScreeningAnswers, type ScreeningResult } from "@/lib/assessment/classification";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
@@ -35,6 +35,9 @@ export function signalMatches(signal: { category: FindingCategory; subject: stri
 
 // ---------------------------------------------------------------- applies-if
 
+/** Whether the screening asks a question on these answers: one it does not ask (a US question without a US nexus) cannot hold. */
+const asked = (question: string, answers: ScreeningAnswers) => QUESTIONS.find((q) => q.id === question)?.relevantIf?.(answers) ?? true;
+
 const fromAnswer = (v: string | undefined, accepted: string[]): Indication => (v === undefined || v === "" || v === "unknown" ? "undetermined" : accepted.includes(v) ? "indicated" : "not_indicated_on_answers");
 
 /** All of: any not indicated makes the whole not indicated; otherwise any undetermined makes it undetermined. */
@@ -58,7 +61,7 @@ function any(parts: Indication[]): Indication {
  */
 export function entryApplies(entry: SignalMapEntry, result: ScreeningResult, answers: ScreeningAnswers): Indication {
   const c = entry.appliesIf;
-  const parts = c.answers.map((a) => fromAnswer(answers[a.question], a.oneOf));
+  const parts = c.answers.map((a) => (asked(a.question, answers) ? fromAnswer(answers[a.question], a.oneOf) : "not_indicated_on_answers"));
   const answered = c.answersMatch === "any" ? any(parts) : all(parts);
   if (c.tier === "screening-answers") return answered;
   const role = any(c.roles.map((r) => result.roles[r]));
