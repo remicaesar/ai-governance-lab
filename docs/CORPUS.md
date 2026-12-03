@@ -195,7 +195,7 @@ Each chunk in the request carries `freshness` and, when stale, `freshness_note`.
 - a newer reading marks a chunk whose provision it hashes differently or cannot locate, marks every unhashed chunk when the document differs, and leaves alone a reading that is older, of the same text, failed or blocked, or of another record;
 - the committed watch list: official source, next date, UNVERIFIED, well-formed `affects`, and the committed corpus marked accordingly from the seed and from a database;
 - seeding leaves the hash of every development not on the watch list unchanged;
-- TIDE's request carries `freshness` and `freshness_note`, the prompt carries the caveat rule, and the comment marks stale citations.
+- TIDE's request carries `freshness` and `freshness_note`, the prompt carries the sole-basis rule, the checker removes a stale chunk cited as the sole basis (`stale_basis_sole_basis`) and keeps one cited beside a current chunk, and the comment marks stale citations.
 
 **Statuses:**
 - none of the Tier 1 chunks is VERIFIED, read from the seed and from a database;
