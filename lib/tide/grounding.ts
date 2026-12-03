@@ -13,13 +13,14 @@
  *   normalisation only. A claim that fails is removed and counted; the rest
  *   of the review stands (decision D10(a)).
  * - Conditions: `applies_if` must be one the selecting map entries carry, and
- *   must not contradict the owner-declared system facts.
+ *   neither it nor the chunk's scope (every selecting entry's tier or roles)
+ *   may be ruled out by the owner-declared system facts.
  */
 import { CORPORA } from "@/lib/corpus";
 import type { CorpusFile } from "@/lib/corpus/schema";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { seedBasis, SIGNAL_MAP, signalMatches, splitChunkId, type BasisOf } from "@/lib/signal-map";
-import type { SignalMapEntry, SignalMapFile } from "@/lib/signal-map/schema";
+import type { SignalMapEntry, SignalMapFile, SignalMapRole, SignalMapTier } from "@/lib/signal-map/schema";
 import { normaliseQuote } from "./quotes";
 import type { AppliesIf } from "./schema";
 import type { SystemFacts } from "./system-facts";
@@ -47,8 +48,8 @@ export type SentChunk = {
   status: VerificationStatus;
   /** The conditions the review may state this chunk under. */
   appliesIf: AppliesIf[];
-  /** The signal-map entries that selected it. */
-  entries: string[];
+  /** The signal-map entries that selected it, with the tier and roles each states it under. */
+  entries: { id: string; tier: SignalMapTier; roles: SignalMapRole[] }[];
 };
 
 export type ChangeGrounding = {
@@ -121,7 +122,7 @@ export function selectProvisions(
           if (!g.chunkIds.includes(chunkId)) g.chunksNotSent++;
           continue;
         }
-        if (!s.entries.includes(e.id)) s.entries.push(e.id);
+        if (!s.entries.some((x) => x.id === e.id)) s.entries.push({ id: e.id, tier: e.appliesIf.tier, roles: e.appliesIf.roles });
         for (const a of entryConditions(e)) if (!s.appliesIf.includes(a)) s.appliesIf.push(a);
         if (!g.chunkIds.includes(chunkId)) g.chunkIds.push(chunkId);
       }
@@ -132,13 +133,23 @@ export function selectProvisions(
 
 export const allowedAppliesIf = (chunk: Pick<SentChunk, "appliesIf">, a: AppliesIf) => chunk.appliesIf.includes(a);
 
-/** Whether the owner-declared facts make a condition false (the review should have abstained as not applicable). */
-export function contradictsFacts(a: AppliesIf, facts: SystemFacts | null): boolean {
+const roleContradicts = (role: SignalMapRole, facts: SystemFacts) => (role === "provider" ? facts.role === "deployer" : facts.role === "provider");
+
+/**
+ * Whether the owner-declared facts make a claim false (the review should have
+ * abstained as not applicable): the stated condition itself, or the chunk's
+ * scope, when for every entry that selected it the facts rule out its tier
+ * (a high-risk entry on a declared not-high-risk system) or each of its roles.
+ */
+export function contradictsFacts(a: AppliesIf, chunk: Pick<SentChunk, "entries">, facts: SystemFacts | null): boolean {
   if (!facts) return false;
-  if (a === "high_risk") return facts.riskTier === "not-high-risk";
-  if (a === "provider" || a === "gpai_provider") return facts.role === "deployer";
-  if (a === "deployer") return facts.role === "provider";
-  return false;
+  if (a === "high_risk" && facts.riskTier === "not-high-risk") return true;
+  if ((a === "provider" || a === "gpai_provider") && facts.role === "deployer") return true;
+  if (a === "deployer" && facts.role === "provider") return true;
+  return (
+    chunk.entries.length > 0 &&
+    chunk.entries.every((e) => (e.tier === "high-risk" && facts.riskTier === "not-high-risk") || (e.roles.length > 0 && e.roles.every((r) => roleContradicts(r, facts))))
+  );
 }
 
 // ---------------------------------------------------------------- quotes

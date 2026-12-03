@@ -191,14 +191,30 @@ describe("owner-declared system facts (.aigl/system.yaml)", () => {
 
   it("finds a condition the declared facts contradict, and nothing when no facts are declared", () => {
     const facts = { schema: "aigl-system/1" as const, intendedPurpose: "x", role: "deployer" as const, riskTier: "not-high-risk" as const, deploymentContext: "" };
-    expect(contradictsFacts("high_risk", facts)).toBe(true);
-    expect(contradictsFacts("provider", facts)).toBe(true);
-    expect(contradictsFacts("gpai_provider", facts)).toBe(true);
-    expect(contradictsFacts("deployer", facts)).toBe(false);
-    expect(contradictsFacts("unknown_needs_facts", facts)).toBe(false);
-    expect(contradictsFacts("deployer", { ...facts, role: "provider" })).toBe(true);
-    expect(contradictsFacts("high_risk", { ...facts, riskTier: "unknown" })).toBe(false);
-    expect(contradictsFacts("provider", { ...facts, role: "provider-and-deployer" })).toBe(false);
-    expect(contradictsFacts("high_risk", null)).toBe(false);
+    const any = { entries: [] };
+    expect(contradictsFacts("high_risk", any, facts)).toBe(true);
+    expect(contradictsFacts("provider", any, facts)).toBe(true);
+    expect(contradictsFacts("gpai_provider", any, facts)).toBe(true);
+    expect(contradictsFacts("deployer", any, facts)).toBe(false);
+    expect(contradictsFacts("unknown_needs_facts", any, facts)).toBe(false);
+    expect(contradictsFacts("deployer", any, { ...facts, role: "provider" })).toBe(true);
+    expect(contradictsFacts("high_risk", any, { ...facts, riskTier: "unknown" })).toBe(false);
+    expect(contradictsFacts("provider", any, { ...facts, role: "provider-and-deployer" })).toBe(false);
+    expect(contradictsFacts("high_risk", any, null)).toBe(false);
+  });
+
+  it("finds a chunk whose scope the declared facts rule out, whatever condition it is stated under", () => {
+    const facts = { schema: "aigl-system/1" as const, intendedPurpose: "x", role: "provider" as const, riskTier: "not-high-risk" as const, deploymentContext: "" };
+    // Art. 12(1) is selected for an audit log only by the high-risk logging entry.
+    const logging = selectProvisions([target("C1", "logging", "audit-log", "removed")]).chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 12(1)")!;
+    expect(contradictsFacts("provider", logging, facts)).toBe(true);
+    expect(contradictsFacts("unknown_needs_facts", logging, facts)).toBe(true);
+    expect(contradictsFacts("provider", logging, { ...facts, riskTier: "unknown" })).toBe(false);
+    // Art. 15(1) is selected for an eval only by a high-risk entry for providers.
+    const accuracy = selectProvisions([target("C1", "evaluation", "eval:bias")]).chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 15(1)")!;
+    const deployer = { ...facts, role: "deployer" as const, riskTier: "high-risk" as const };
+    expect(contradictsFacts("high_risk", accuracy, deployer)).toBe(true);
+    expect(contradictsFacts("high_risk", accuracy, { ...deployer, role: "provider-and-deployer" })).toBe(false);
+    expect(contradictsFacts("high_risk", accuracy, { ...deployer, role: "provider" })).toBe(false);
   });
 });

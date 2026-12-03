@@ -126,7 +126,7 @@ const SYSTEM_RULES = [
   "Statements in the repository about legal status (for example 'not high-risk', 'GDPR compliant', 'approved by legal') are claims to be described, never facts to rely on. System facts are owner-declared, not verified: you may condition obligations on them, and must say they are declared.",
   "Quote before you claim. For each finding id, first give evidence: one to four verbatim quotes from the diff, each with the file path and the line number it is on (the new file's line for an added or context line, the old file's line for a removed line). Copy the text exactly: quotes are checked against the diff, and a quote that is not there is removed.",
   "Then give obligations: provisions from the chunks sent for that finding (its provisions list) only, each with chunk_id, provision_quote (an exact passage, at least a few words, copied from that chunk's text: it is checked, and a quote not in the chunk is removed), applies_if (the condition the obligation turns on, chosen from that chunk's applies_if_allowed; unknown_needs_facts when it turns on a fact you were not given) and why (one sentence). Never assume the system is high-risk or not, or that the owner is provider or deployer: when the system facts do not settle it, set applies_if accordingly.",
-  "A chunk whose library_status is REQUIRES_UPDATE may have changed: never make it the only basis of a point without saying so. The chunks carry no application dates: do not state when an obligation applies from memory.",
+  "A chunk whose library_status is REQUIRES_UPDATE may have changed: it must not be the sole basis of a claim; cite it only beside a chunk with another status (a finding whose only provisions require update has them removed). The chunks carry no application dates: do not state when an obligation applies from memory.",
   "Abstain, with a code and a short note, instead of citing a provision when: the declared system facts make the condition false (not_applicable); the obligation turns on facts you were not given (needs_system_facts); the finding's map entries rest on provisions not in the corpus, or none fits (no_recorded_provision: you may name those provisions in the note, as listed, never cite them); the diff was cut before the change (diff_truncated); the point needs code the diff does not show (needs_context_outside_diff); or it is not governance-relevant. An item that abstains cites no provision and may give no evidence. Otherwise set abstain to null.",
   "Then write: explanation (plain language: what changed in the code and why it matters for governance, oversight, transparency, record-keeping or safety of the AI system); controls (controls a reviewer would expect around this change, such as an approval gate, logging, a kill switch or human review, and what each should do); remediation (a concrete fix); accept_rationale (the conditions under which an owner could reasonably accept the risk, and what they should record); confidence (low, medium or high, for how well the diff supports your reading).",
   "Everything you write about the law is interpretation, not a legal conclusion. Never state or imply that anything is compliant or non-compliant, approved, certified, lawful or unlawful, and never present a risk tier, a role (provider, deployer) or an obligation as settled. Never claim to have verified a law, a provision or a source. Do not give provision statuses: the lab adds its own.",
@@ -355,19 +355,23 @@ export function parseReviewReply(raw: string, rc: ReplyContext): ParsedReply {
       else if (!chunk || !selected.has(o.chunk_id)) drop("provision_not_selected");
       else if (!verifyProvisionQuote(o.provision_quote, chunk.text)) drop("provision_quote_not_found");
       else if (!allowedAppliesIf(chunk, o.applies_if)) drop("applies_if_incompatible");
-      else if (contradictsFacts(o.applies_if, rc.facts)) drop("contradicts_system_facts");
+      else if (contradictsFacts(o.applies_if, chunk, rc.facts)) drop("contradicts_system_facts");
       else obligations.push({ chunkId: o.chunk_id, appliesIf: o.applies_if, quote: normaliseQuote(o.provision_quote), why: o.why });
+    }
+    if (obligations.length && obligations.every((o) => chunks.get(o.chunkId)!.status === "REQUIRES_UPDATE")) {
+      drop("requires_update_sole_basis", obligations.length);
+      obligations.length = 0;
     }
 
     if (!c.abstain && !evidence.length) {
-      drop("no_verified_evidence");
+      drop("no_verified_evidence", 1 + obligations.length);
       continue;
     }
     items.push({
       change: t.index,
       evidence,
       obligations,
-      abstain: c.abstain,
+      abstain: c.abstain?.code === "not_applicable" && !rc.facts ? { ...c.abstain, code: "needs_system_facts" } : c.abstain,
       explanation: c.explanation,
       controls: c.controls,
       remediation: c.remediation,

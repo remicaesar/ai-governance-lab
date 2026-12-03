@@ -295,9 +295,12 @@ describe("Claude's reply: every quote verified, a failing claim removed and coun
     expect(p.dropped).toEqual(
       expect.arrayContaining([
         { reason: "evidence_quote_not_found", count: 1 },
-        { reason: "no_verified_evidence", count: 1 },
+        // The change review and the one provision it had kept.
+        { reason: "no_verified_evidence", count: 2 },
       ]),
     );
+    const bare = parseReviewReply(raw([replyItem("C1", { evidence: [], obligations: [] })]), replyCtx());
+    expect(bare.dropped).toEqual([{ reason: "no_verified_evidence", count: 1 }]);
     const partly = parseReviewReply(raw([replyItem("C1", { evidence: [evidence(), evidence({ line: 40 })] })]), replyCtx());
     expect(partly.items[0].evidence).toHaveLength(1);
     expect(partly.dropped).toEqual([{ reason: "evidence_quote_not_found", count: 1 }]);
@@ -322,6 +325,50 @@ describe("Claude's reply: every quote verified, a failing claim removed and coun
     const withFacts = parseReviewReply(raw([replyItem("C1")]), replyCtx({ facts: FACTS }));
     expect(withFacts.items[0].obligations).toEqual([]);
     expect(withFacts.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
+  });
+
+  it("removes a provision whose scope the declared facts rule out, even under a condition they do not contradict", () => {
+    const art12 = `${AIA}#Art. 12(1)`;
+    const logging = reviewTargets([change({ category: "logging", subject: "audit-log" })]);
+    const quote12 = "technically allow for the automatic recording of events (logs)";
+    const asProvider = replyItem("C1", { obligations: [obligation({ chunk_id: art12, provision_quote: quote12, applies_if: "provider" })] });
+    const notHighRisk = { ...FACTS, role: "provider" as const, riskTier: "not-high-risk" as const };
+    const p = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection: selectProvisions(logging), facts: notHighRisk }));
+    expect(p.items[0].obligations).toEqual([]);
+    expect(p.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
+    const unknownTier = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection: selectProvisions(logging), facts: { ...notHighRisk, riskTier: "unknown" } }));
+    expect(unknownTier.items[0].obligations).toHaveLength(1);
+
+    const art15 = `${AIA}#Art. 15(1)`;
+    const evals = reviewTargets([change({ category: "evaluation", subject: "eval:bias" })]);
+    const asHighRisk = replyItem("C1", { obligations: [obligation({ chunk_id: art15, provision_quote: "achieve an appropriate level of accuracy, robustness, and cybersecurity", applies_if: "high_risk" })] });
+    const deployer = { ...FACTS, role: "deployer" as const, riskTier: "high-risk" as const };
+    const mirror = parseReviewReply(raw([asHighRisk]), replyCtx({ targets: evals, selection: selectProvisions(evals), facts: deployer }));
+    expect(mirror.items[0].obligations).toEqual([]);
+    expect(mirror.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
+    const provider = parseReviewReply(raw([asHighRisk]), replyCtx({ targets: evals, selection: selectProvisions(evals), facts: { ...deployer, role: "provider" } }));
+    expect(provider.items[0].obligations).toHaveLength(1);
+  });
+
+  it("removes provisions that rest only on chunks marked Requires update, and keeps one cited beside a chunk with another status", () => {
+    const targets = reviewTargets([change(), providerChange()]);
+    const statusOf = (sourceId: string, reference: string) => ({ status: reference === "Art. 14(4)(e)" ? ("REQUIRES_UPDATE" as const) : ("UNVERIFIED" as const), refs: [], reason: "test" });
+    const rc = replyCtx({ selection: selectProvisions(targets, { statusOf }) });
+    const sole = parseReviewReply(raw([replyItem("C1")]), rc);
+    expect(sole.items).toHaveLength(1);
+    expect(sole.items[0].obligations).toEqual([]);
+    expect(sole.dropped).toEqual([{ reason: "requires_update_sole_basis", count: 1 }]);
+    const beside = obligation({ chunk_id: ART_14_1, provision_quote: "effectively overseen by natural persons" });
+    const both = parseReviewReply(raw([replyItem("C1", { obligations: [obligation(), beside] })]), rc);
+    expect(both.items[0].obligations!.map((o) => o.chunkId)).toEqual([ART_14_4_E, ART_14_1]);
+    expect(both.dropped).toEqual([]);
+  });
+
+  it("stores not_applicable as needs_system_facts when no system facts were sent, keeping the note", () => {
+    const note = "The owner declares the system not high-risk.";
+    const p = parseReviewReply(raw([replyItem("C1", { evidence: [], obligations: [], abstain: { code: "not_applicable", note } })]), replyCtx());
+    expect(p.items[0].abstain).toEqual({ code: "needs_system_facts", note });
+    expect(p.dropped).toEqual([]);
   });
 
   it("keeps a coded abstention without a diff quote, and removes provisions an abstaining item still cites", () => {
@@ -851,7 +898,9 @@ describe("the checker with a grounded Claude review (scripts/tide-check.ts)", ()
     const review = r.body.modelReview as GroundedReviewInput;
     expect(review).toMatchObject({ format: GROUNDED_REVIEW_FORMAT, generatedBy: "model", status: "ok", systemFacts: "sent" });
     expect(review.items!.length).toBe(r.body.checkRun.changes!.length);
-    expect(review.items!.some((i) => i.obligations?.length)).toBe(true);
+    // The base declares a not-high-risk deployer, which rules out every high-risk chunk sent; the pull request's own high-risk provider facts would have kept them.
+    expect(review.items!.every((i) => !i.obligations?.length)).toBe(true);
+    expect(review.dropped).toContainEqual({ reason: "contradicts_system_facts", count: expect.any(Number) });
     const prompt = review.items!.find((i) => r.body.checkRun.changes![i.change].filePath === "prompts/system.txt")!;
     expect(prompt.evidence).toEqual([{ file: "prompts/system.txt", line: 1, side: "new", quote: "", withheld: true }]);
     expect(intakeBodySchema.safeParse(r.body).success).toBe(true);
