@@ -140,6 +140,52 @@ describe("Java and Kotlin manifests and imports", () => {
   });
 });
 
+describe("Cargo, Gemfile, composer.json, conda environment.yml and setup.cfg manifests", () => {
+  it("reads Cargo.toml dependency tables and per-crate tables, not the package itself, features or comments", () => {
+    const fs = find(
+      "Cargo.toml",
+      ['[package]', 'name = "anthropic"', 'version = "0.1.0"', "", "[dependencies]", 'async-openai = "0.28"', 'serde = { version = "1", features = ["derive"] }', '# tch = "0.20"', 'linfa-logistic = "0.7"', "", "[features]", 'ort = []', "", "[dev-dependencies.candle-core]", 'version = "0.9"', "", "[target.'cfg(unix)'.dependencies]", 'anthropic = "0.0.8"'].join("\n"),
+    );
+    expect(subjects(fs)).toEqual(["openai@6", "ml:linfa@9", "ml:candle@14", "anthropic@18"]);
+    expect(one(fs, "openai")).toMatchObject({ category: "provider", basis: "observed", detectorId: "manifests.rust" });
+    none(find("Cargo.toml", '[dependencies]\nserde = "1"\ntokio = { version = "1" }\n'), /./);
+  });
+
+  it("reads Gemfile gem lines, not comments or other gems", () => {
+    const fs = find("Gemfile", 'source "https://rubygems.org"\ngem "rails", "~> 8.0"\ngem "ruby-openai", "~> 7.0"\n# gem "anthropic"\ngem(\'langchainrb\')\n  gem "rumale"\n');
+    expect(subjects(fs)).toEqual(["openai@3", "langchain@5", "ml:rumale@6"]);
+    expect(one(fs, "openai")).toMatchObject({ category: "provider", detectorId: "manifests.ruby" });
+    none(find("Gemfile", 'gem "rails"\ngem "pg"\n'), /./);
+  });
+
+  it("reads composer.json require and require-dev, not other keys", () => {
+    const fs = find("composer.json", JSON.stringify({ name: "acme/app", require: { php: "^8.3", "openai-php/client": "^0.10", "theodo-group/llphant": "^0.9" }, "require-dev": { "php-ai/php-ml": "^0.10" }, suggest: { "anthropic-ai/sdk": "for Claude" } }, null, 2));
+    expect(subjects(fs)).toEqual(["openai@5", "llphant@6", "ml:php-ml@9"]);
+    expect(one(fs, "openai")).toMatchObject({ category: "provider", detectorId: "manifests.php" });
+    none(find("composer.json", JSON.stringify({ require: { "laravel/framework": "^11" } }, null, 2)), /./);
+  });
+
+  it("reads a conda environment.yml dependencies list and its nested pip list with the Python table, conda names included", () => {
+    const fs = find(
+      "environment.yml",
+      ["name: credit", "channels:", "  - conda-forge", "dependencies:", "  - python=3.11", "  - scikit-learn=1.6", "  - conda-forge::py-xgboost>=2.0", "  # - lightgbm", "  - pytorch", "  - pip", "  - pip:", "      - anthropic==0.69.0", "      - -e .", "variables:", "  - torch"].join("\n"),
+    );
+    expect(subjects(fs)).toEqual(["ml:scikit-learn@6", "ml:xgboost@7", "ml:torch@9", "anthropic@12"]);
+    expect(one(fs, "anthropic")).toMatchObject({ category: "provider", detectorId: "manifests.python" });
+    none(find("environment.yml", "name: data\ndependencies:\n  - pandas\n  - numpy=2\n"), /./);
+  });
+
+  it("reads setup.cfg install_requires and extras_require, on the key line and continuation lines, not other options", () => {
+    const fs = find(
+      "setup.cfg",
+      ["[metadata]", "name = openai", "", "[options]", "packages = find:", "install_requires =", "    requests>=2", "    xgboost>=2.0", "    # torch", "    anthropic; python_version>='3.9'", "python_requires = >=3.9", "", "[options.extras_require]", "ml = scikit-learn>=1.5", "llm =", "    openai>=1.0", "", "[flake8]", "ignore = torch"].join("\n"),
+    );
+    expect(subjects(fs)).toEqual(["ml:xgboost@8", "anthropic@10", "ml:scikit-learn@14", "openai@16"]);
+    expect(one(fs, "openai")).toMatchObject({ category: "provider", detectorId: "manifests.python" });
+    none(find("setup.cfg", "[options]\ninstall_requires =\n    requests\n    click\n"), /./);
+  });
+});
+
 describe("classical ML and deep-learning libraries", () => {
   it("reports ML libraries in Python manifests and imports as ml:<library> (framework), not joblib or pandas", () => {
     const req = find("requirements.txt", "scikit-learn==1.6.1\npandas==2.3.2\njoblib==1.5.1\nxgboost==3.0.5\nlightgbm==4.6.0\ntorch==2.8.0\ntensorflow-cpu==2.20.0\nsentence-transformers==5.1.1\ncatboost==1.2.8\nstatsmodels==0.14.5\nonnxruntime-gpu==1.23.0\n");
@@ -163,6 +209,21 @@ describe("classical ML and deep-learning libraries", () => {
     expect(one(ts, "openai")).toMatchObject({ lineStart: 1 });
     expect(one(ts, "anthropic")).toMatchObject({ lineStart: 2 });
     expect(one(ts, "vercel-ai-sdk")).toMatchObject({ lineStart: 2 });
+    const google = find("src/gemini.ts", 'import { ChatVertexAI } from "@langchain/google-vertexai";\nimport { vertex } from "@ai-sdk/google-vertex";\nimport { google } from "@ai-sdk/google";\n');
+    expect(pick(google, "google").map((f) => f.lineStart)).toEqual([1, 2, 3]);
+    expect(one(find("requirements.txt", "llama-index-llms-gemini==0.5\n"), "google")).toMatchObject({ category: "provider", lineStart: 1 });
+  });
+
+  it("does not read Google data and tool integrations (community, Firestore, Cloud SQL) as the google model provider", () => {
+    const req = find("requirements.txt", "langchain-google-community==2.0\nlangchain-google-firestore==0.5\nlangchain-google-cloud-sql-pg==0.14\n");
+    none(req, "google");
+    expect(pick(req, "langchain").map((f) => f.lineStart)).toEqual([1, 2, 3]);
+    const py = find("search/tools.py", "from langchain_google_community import GoogleSearchAPIWrapper\nimport langchain_google_firestore\n");
+    none(py, "google");
+    expect(pick(py, "langchain").map((f) => f.lineStart)).toEqual([1, 2]);
+    const ts = find("src/store.ts", 'import { FirestoreChatMessageHistory } from "@langchain/google-firestore";\n');
+    none(ts, "google");
+    expect(one(ts, "langchain")).toMatchObject({ category: "framework", lineStart: 1 });
   });
 
   it("reports training and inference calls only in a file with ML evidence (inferred)", () => {
@@ -195,7 +256,7 @@ describe("classical ML and deep-learning libraries", () => {
     none(find("app/cache.py", "import pickle\n\ndef read(path):\n    with open(path, 'rb') as f:\n        return pickle.load(f)\n"), /^model-load:/);
   });
 
-  it("reports a literal cutoff on a model score, and where a named threshold is set, as decision findings", () => {
+  it("reports a literal cutoff on a model score and a compared named threshold as decision findings, not where the threshold is set", () => {
     const text = [
       "import joblib",
       "",
@@ -215,7 +276,7 @@ describe("classical ML and deep-learning libraries", () => {
     const fs = find("scoring/decide.py", text);
     expect(pick(fs, "threshold:literal").map((f) => f.lineStart)).toEqual([8, 14]);
     expect(one(fs, "threshold:literal")).toMatchObject({ category: "decision", basis: "inferred", detectorId: "data.decision" });
-    expect(pick(fs, "threshold:DECLINE_THRESHOLD").map((f) => f.lineStart)).toEqual([3, 10]);
+    expect(pick(fs, "threshold:DECLINE_THRESHOLD").map((f) => f.lineStart)).toEqual([10]);
     // An arrow function returning a constant is not a comparison.
     none(find("src/vars.ts", "const vars = code.map((l) => SCORE_VAR.exec(l));\nconst f = () => RISK_LEVEL;\n"), /^threshold:/);
     // No model score in the file: a literal comparison is not a decision threshold.
@@ -389,6 +450,14 @@ describe("hostile input: the new detectors read a 1 MB file in linear time", () 
     expect(timed("pom.xml", lines("<dependency><groupId>com.openai</groupId><artifactId>openai-java</artifactId></dependency>"))).toBeLessThan(1000);
     expect(timed("build.gradle", lines("'a:b:c' "))).toBeLessThan(1000);
     expect(timed("cmd/main.go", `import (\n${`\t"github.com/openai/openai-go/${"a".repeat(3000)}"\n`.repeat(250)}`)).toBeLessThan(1000);
+  });
+
+  it("Cargo, Gemfile, conda and setup.cfg lines", () => {
+    expect(timed("Cargo.toml", lines("[a."))).toBeLessThan(1000);
+    expect(timed("Cargo.toml", `[dependencies]\n${lines("a")}`)).toBeLessThan(1000);
+    expect(timed("Gemfile", lines("gem ( "))).toBeLessThan(1000);
+    expect(timed("environment.yml", `dependencies:\n${lines(" - a::")}`)).toBeLessThan(1000);
+    expect(timed("setup.cfg", `[options]\ninstall_requires =\n${lines(" a[")}`)).toBeLessThan(1000);
   });
 });
 

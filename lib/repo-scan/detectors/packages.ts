@@ -12,8 +12,9 @@
  *   `llama-index-llms-mistralai`, `dev.langchain4j:langchain4j-open-ai`) is
  *   also the provider it calls, beside its framework, so a lookup can return
  *   several hits;
- * - Go modules (go.mod, imports) and Java/Kotlin coordinates and packages
- *   (Maven, Gradle, imports) have their own tables.
+ * - Go modules (go.mod, imports), Java/Kotlin coordinates and packages
+ *   (Maven, Gradle, imports), Rust crates (Cargo.toml), Ruby gems (Gemfile)
+ *   and PHP Composer packages (composer.json) have their own tables.
  */
 import type { FindingCategory } from "../types";
 
@@ -133,12 +134,16 @@ const PY: Record<string, PackageHit> = {
  * The provider a framework's integration package calls, from the part of its
  * name after the framework (`openai` in `langchain-openai`, `google-genai` in
  * `@langchain/google-genai`, `bedrock-converse` in `llama-index-llms-bedrock-converse`).
+ * Only Google's model packages are the google provider (`google`,
+ * `google-genai`, `google-vertexai`, `google-vertex`, `gemini…`, `vertex…`);
+ * other `google-…` integrations (community, firestore, cloud-sql-pg and the
+ * like) are data or tool integrations and stay the framework alone.
  */
 const INTEGRATION: [RegExp, string][] = [
   [/^(?:azure-)?open-?ai\b/, "openai"],
   [/^azure$/, "openai"],
   [/^anthropic\b/, "anthropic"],
-  [/^(?:google|gemini|vertex)/, "google"],
+  [/^(?:google(?:-genai|-vertexai(?:-web)?|-vertex)?$|gemini\b|vertex)/, "google"],
   [/^mistral/, "mistral"],
   [/^cohere\b/, "cohere"],
   [/^ollama\b/, "ollama"],
@@ -322,3 +327,81 @@ export function jvmImport(name: string): PackageHit[] {
   }
   return [];
 }
+
+/** Rust crates (Cargo.toml), by crate name (- and _ equivalent). */
+const RUST: Record<string, PackageHit> = {
+  "async-openai": P("openai"),
+  "openai-api-rs": P("openai"),
+  anthropic: P("anthropic"),
+  "anthropic-sdk": P("anthropic"),
+  "ollama-rs": P("ollama"),
+  "aws-sdk-bedrockruntime": P("aws-bedrock"),
+  "hf-hub": P("huggingface"),
+  "rig-core": F("rig"),
+  rmcp: { subject: "mcp-sdk", category: "mcp" },
+  "qdrant-client": V("qdrant"),
+  pgvector: V("pgvector"),
+  "async-stripe": { subject: "payments:stripe", category: "tool" },
+  ort: ML("onnxruntime"),
+  "candle-core": ML("candle"),
+  "candle-nn": ML("candle"),
+  "candle-transformers": ML("candle"),
+  tch: ML("torch"),
+  linfa: ML("linfa"),
+  smartcore: ML("smartcore"),
+  burn: ML("burn"),
+};
+
+/** The packages a Rust crate stands for (`linfa-…` sub-crates are linfa). */
+export function rustCrate(name: string): PackageHit[] {
+  const n = name.toLowerCase().replace(/_/g, "-");
+  if (Object.hasOwn(RUST, n)) return [RUST[n]];
+  if (n.startsWith("linfa-")) return [ML("linfa")];
+  return [];
+}
+
+/** Ruby gems (Gemfile). */
+const RUBY: Record<string, PackageHit> = {
+  "ruby-openai": P("openai"),
+  openai: P("openai"),
+  anthropic: P("anthropic"),
+  "gemini-ai": P("google"),
+  "cohere-ruby": P("cohere"),
+  "ollama-ai": P("ollama"),
+  "aws-sdk-bedrockruntime": P("aws-bedrock"),
+  langchainrb: F("langchain"),
+  ruby_llm: F("ruby-llm"),
+  mcp: { subject: "mcp-sdk", category: "mcp" },
+  neighbor: V("pgvector"),
+  pgvector: V("pgvector"),
+  "qdrant-ruby": V("qdrant"),
+  pinecone: V("pinecone"),
+  stripe: { subject: "payments:stripe", category: "tool" },
+  rumale: ML("rumale"),
+  "torch-rb": ML("torch"),
+  onnxruntime: ML("onnxruntime"),
+  xgb: ML("xgboost"),
+  lightgbm: ML("lightgbm"),
+};
+
+/** The packages a Ruby gem stands for. */
+export const rubyGem = (name: string): PackageHit[] => (Object.hasOwn(RUBY, name.toLowerCase()) ? [RUBY[name.toLowerCase()]] : []);
+
+/** PHP Composer packages (composer.json), by `vendor/package`. */
+const COMPOSER: Record<string, PackageHit> = {
+  "openai-php/client": P("openai"),
+  "openai-php/laravel": P("openai"),
+  "anthropic-ai/sdk": P("anthropic"),
+  "mozex/anthropic-php": P("anthropic"),
+  "google-gemini-php/client": P("google"),
+  "theodo-group/llphant": F("llphant"),
+  "prism-php/prism": F("prism"),
+  "php-mcp/server": { subject: "mcp-sdk", category: "mcp" },
+  "pgvector/pgvector": V("pgvector"),
+  "stripe/stripe-php": { subject: "payments:stripe", category: "tool" },
+  "php-ai/php-ml": ML("php-ml"),
+  "rubix/ml": ML("rubix"),
+};
+
+/** The packages a Composer package name stands for. */
+export const composerPackage = (name: string): PackageHit[] => (Object.hasOwn(COMPOSER, name.toLowerCase()) ? [COMPOSER[name.toLowerCase()]] : []);

@@ -39,7 +39,7 @@ export function fingerprint(f: { detectorId: string; subject: string; filePath: 
   return createHash("sha256").update(`${f.detectorId}\u0000${f.subject}\u0000${f.filePath}`).digest("hex").slice(0, 24);
 }
 
-const order = (a: RawFinding, b: RawFinding) =>
+export const order = (a: RawFinding, b: RawFinding) =>
   a.filePath.localeCompare(b.filePath) || a.lineStart - b.lineStart || a.detectorId.localeCompare(b.detectorId) || a.subject.localeCompare(b.subject);
 
 /** Detectors see at most this many characters of a line (a snippet keeps 200), which bounds the regex work on minified or hostile files. */

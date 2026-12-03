@@ -93,8 +93,6 @@ const DECISION_SNAKE = /\b(credit_?score|risk_?score|creditScore|riskScore|auto_
 const NUM = String.raw`[-+]?(?:\d+\.\d*|\.\d+|\d+)\b`;
 /** A comparison operator that is not part of `->` or `=>`. */
 const CMP = String.raw`(?<![=\-<>])[<>]=?`;
-/** `NAME = <number>` (with optional declaration keywords and a type), the line where a named threshold's value is set. */
-const DEFINITION = new RegExp(String.raw`^\s*(?:export\s+)?(?:(?:public|private|protected|static|final|const|let|var|val|readonly)\s+){0,4}(?:[\w<>[\]]{1,40}\s+)?([A-Z][A-Z0-9_]{0,80})\s*(?::\s*[\w.[\]| ]{1,40})?=(?!=)\s*${NUM}`);
 /** `score = model.predict_proba(…)…`: a variable that holds a model's output. */
 const SCORE_VAR = /^\s*([A-Za-z_]\w*)\s*(?::\s*[\w.[\]| ]{1,40})?=(?!=).*\.(?:predict_proba|predict_log_proba|decision_function|predict)\s*\(/;
 /** An inference call compared with a number on the same line, in either order (bounded, so a hostile line cannot make it quadratic). */
@@ -105,8 +103,7 @@ const NAME_CUTOFF = new RegExp(String.raw`\b([A-Za-z_]\w{0,80})(?:\s*\[[^\]\n]{0
 /**
  * Automated decision thresholds (inferred): an UPPER_CASE constant with a
  * decision word, or a snake-case score name, compared on a line; since M2
- * also the line where such a constant's number is set (so a change of value
- * is a changed finding there), and a literal cutoff on a model's output
+ * also a literal cutoff on a model's output
  * (`p_default > 0.7` where `p_default = model.predict_proba(…)`, subject
  * `threshold:literal`: the value stays out of the subject, so a new cutoff
  * value is a changed finding, not a new one).
@@ -114,27 +111,15 @@ const NAME_CUTOFF = new RegExp(String.raw`\b([A-Za-z_]\w{0,80})(?:\s*\[[^\]\n]{0
 function decision(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
   const code = codeLines(file);
-  const names = new Set<string>();
   code.forEach((line, i) => {
     const name = decisionConstant(line);
     if (name) {
-      names.add(name);
       out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
     } else {
       const s = DECISION_SNAKE.exec(line);
       if (s) out.push(hit(file, { category: "decision", subject: `threshold:${s[1]}`, line: i + 1, basis: "inferred", confidence: "low" }));
     }
   });
-  if (names.size) {
-    // Where each compared constant is first set to a number (one pass over the file).
-    const defined = new Set<string>();
-    code.forEach((l, i) => {
-      const name = DEFINITION.exec(l)?.[1];
-      if (!name || !names.has(name) || defined.has(name)) return;
-      defined.add(name);
-      out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
-    });
-  }
   if (code.some((l) => INFERENCE_CALL.test(l))) {
     const vars = new Set(code.map((l) => SCORE_VAR.exec(l)?.[1]).filter((v): v is string => !!v));
     const varCutoff = (line: string) => vars.size > 0 && [...line.matchAll(NAME_CUTOFF)].some((m) => vars.has(m[1] ?? m[2]));

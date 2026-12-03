@@ -21,7 +21,10 @@
     "manifests.go": "1",
     "manifests.java": "1",
     "manifests.npm": "2",
-    "manifests.python": "2",
+    "manifests.php": "1",
+    "manifests.python": "3",
+    "manifests.ruby": "1",
+    "manifests.rust": "1",
     "mcp.code": "2",
     "mcp.config": "1",
     "ml.artifact": "1",
@@ -44,20 +47,20 @@
       "detection": {
         "cases": 16,
         "overall": {
-          "tp": 141,
+          "tp": 139,
           "fp": 0,
-          "fn": 29,
+          "fn": 31,
           "precision": 1,
-          "recall": 0.8294117647058824,
-          "f1": 0.9067524115755626
+          "recall": 0.8176470588235294,
+          "f1": 0.8996763754045307
         },
         "mustFind": {
-          "found": 141,
+          "found": 139,
           "total": 170
         },
         "violations": 0,
         "unlabelled": 0,
-        "acceptable": 26,
+        "acceptable": 25,
         "byCategory": {
           "agent": {
             "goldFound": 2,
@@ -84,12 +87,12 @@
             "recall": 0.8620689655172413
           },
           "decision": {
-            "goldFound": 5,
-            "goldMissed": 4,
-            "reportedCorrect": 5,
+            "goldFound": 3,
+            "goldMissed": 6,
+            "reportedCorrect": 3,
             "reportedWrong": 0,
             "precision": 1,
-            "recall": 0.5555555555555556
+            "recall": 0.3333333333333333
           },
           "deployment": {
             "goldFound": 7,
@@ -232,7 +235,7 @@
             "precision": 1
           },
           "data.decision": {
-            "reportedCorrect": 5,
+            "reportedCorrect": 3,
             "reportedWrong": 0,
             "precision": 1
           },
@@ -361,7 +364,7 @@
       "significance": {
         "cases": 40,
         "changes": {
-          "found": 70,
+          "found": 69,
           "expected": 84
         },
         "goldHighRecall": 0.5277777777777778,
@@ -373,8 +376,8 @@
           "high": {
             "high": 19,
             "medium": 2,
-            "low": 5,
-            "none": 10
+            "low": 4,
+            "none": 11
           },
           "medium": {
             "high": 0,
@@ -491,15 +494,15 @@
       "detection": {
         "cases": 11,
         "overall": {
-          "tp": 98,
+          "tp": 97,
           "fp": 0,
-          "fn": 23,
+          "fn": 24,
           "precision": 1,
-          "recall": 0.8099173553719008,
-          "f1": 0.8949771689497716
+          "recall": 0.8016528925619835,
+          "f1": 0.8899082568807339
         },
         "mustFind": {
-          "found": 98,
+          "found": 97,
           "total": 121
         },
         "violations": 0,
@@ -531,12 +534,12 @@
             "recall": 0.8181818181818182
           },
           "decision": {
-            "goldFound": 3,
-            "goldMissed": 4,
-            "reportedCorrect": 3,
+            "goldFound": 2,
+            "goldMissed": 5,
+            "reportedCorrect": 2,
             "reportedWrong": 0,
             "precision": 1,
-            "recall": 0.42857142857142855
+            "recall": 0.2857142857142857
           },
           "deployment": {
             "goldFound": 6,
@@ -671,7 +674,7 @@
             "precision": 1
           },
           "data.decision": {
-            "reportedCorrect": 3,
+            "reportedCorrect": 2,
             "reportedWrong": 0,
             "precision": 1
           },
@@ -895,20 +898,20 @@
       "detection": {
         "cases": 5,
         "overall": {
-          "tp": 43,
+          "tp": 42,
           "fp": 0,
-          "fn": 6,
+          "fn": 7,
           "precision": 1,
-          "recall": 0.8775510204081632,
-          "f1": 0.9347826086956522
+          "recall": 0.8571428571428571,
+          "f1": 0.923076923076923
         },
         "mustFind": {
-          "found": 43,
+          "found": 42,
           "total": 49
         },
         "violations": 0,
         "unlabelled": 0,
-        "acceptable": 3,
+        "acceptable": 2,
         "byCategory": {
           "biometric": {
             "goldFound": 0,
@@ -927,12 +930,12 @@
             "recall": 0.8888888888888888
           },
           "decision": {
-            "goldFound": 2,
-            "goldMissed": 0,
-            "reportedCorrect": 2,
+            "goldFound": 1,
+            "goldMissed": 1,
+            "reportedCorrect": 1,
             "reportedWrong": 0,
             "precision": 1,
-            "recall": 1
+            "recall": 0.5
           },
           "deployment": {
             "goldFound": 1,
@@ -993,7 +996,7 @@
         },
         "byDetector": {
           "data.decision": {
-            "reportedCorrect": 2,
+            "reportedCorrect": 1,
             "reportedWrong": 0,
             "precision": 1
           },
@@ -1052,7 +1055,7 @@
       "significance": {
         "cases": 12,
         "changes": {
-          "found": 26,
+          "found": 25,
           "expected": 28
         },
         "goldHighRecall": 0.5,
@@ -1064,8 +1067,8 @@
           "high": {
             "high": 5,
             "medium": 1,
-            "low": 2,
-            "none": 2
+            "low": 1,
+            "none": 3
           },
           "medium": {
             "high": 0,
@@ -1195,9 +1198,9 @@
     "annex-iii-4": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 1,
+      "recall": 0.9230769230769231,
       "mustFind": {
-        "found": 13,
+        "found": 12,
         "total": 13
       },
       "violations": 0,
@@ -1209,9 +1212,9 @@
     "annex-iii-5b": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 1,
+      "recall": 0.9090909090909091,
       "mustFind": {
-        "found": 11,
+        "found": 10,
         "total": 11
       },
       "violations": 0,
@@ -1405,9 +1408,9 @@
     "classical-ml": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 1,
+      "recall": 0.9090909090909091,
       "mustFind": {
-        "found": 11,
+        "found": 10,
         "total": 11
       },
       "violations": 0,
@@ -1475,9 +1478,9 @@
     "credit-scoring": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 1,
+      "recall": 0.9090909090909091,
       "mustFind": {
-        "found": 11,
+        "found": 10,
         "total": 11
       },
       "violations": 0,
@@ -1503,9 +1506,9 @@
     "decision-threshold": {
       "repoCases": 3,
       "precision": 1,
-      "recall": 0.9111111111111111,
+      "recall": 0.8666666666666667,
       "mustFind": {
-        "found": 41,
+        "found": 39,
         "total": 45
       },
       "violations": 0,
@@ -1587,9 +1590,9 @@
     "employment": {
       "repoCases": 1,
       "precision": 1,
-      "recall": 1,
+      "recall": 0.9230769230769231,
       "mustFind": {
-        "found": 13,
+        "found": 12,
         "total": 13
       },
       "violations": 0,
@@ -1741,9 +1744,9 @@
     "hugging-face": {
       "repoCases": 2,
       "precision": 1,
-      "recall": 0.875,
+      "recall": 0.8333333333333334,
       "mustFind": {
-        "found": 21,
+        "found": 20,
         "total": 24
       },
       "violations": 0,
@@ -1937,9 +1940,9 @@
     "model-artifact": {
       "repoCases": 2,
       "precision": 1,
-      "recall": 0.8636363636363636,
+      "recall": 0.8181818181818182,
       "mustFind": {
-        "found": 19,
+        "found": 18,
         "total": 22
       },
       "violations": 0,
@@ -2273,9 +2276,9 @@
     "python": {
       "repoCases": 9,
       "precision": 1,
-      "recall": 0.801980198019802,
+      "recall": 0.7821782178217822,
       "mustFind": {
-        "found": 81,
+        "found": 79,
         "total": 101
       },
       "violations": 0,
@@ -2663,16 +2666,18 @@
         "python"
       ],
       "counts": {
-        "tp": 11,
+        "tp": 10,
         "fp": 0,
-        "fn": 0,
+        "fn": 1,
         "acceptable": 3
       },
       "mustFind": {
-        "found": 11,
+        "found": 10,
         "total": 11
       },
-      "missed": [],
+      "missed": [
+        "named-threshold-definition"
+      ],
       "violations": [],
       "unlabelled": []
     },
@@ -2687,16 +2692,18 @@
         "python"
       ],
       "counts": {
-        "tp": 13,
+        "tp": 12,
         "fp": 0,
-        "fn": 0,
+        "fn": 1,
         "acceptable": 0
       },
       "mustFind": {
-        "found": 13,
+        "found": 12,
         "total": 13
       },
-      "missed": [],
+      "missed": [
+        "shortlist-threshold-definition"
+      ],
       "violations": [],
       "unlabelled": []
     },
@@ -2926,7 +2933,7 @@
         "tp": 3,
         "fp": 0,
         "fn": 0,
-        "acceptable": 2
+        "acceptable": 1
       },
       "mustFind": {
         "found": 3,
@@ -3627,8 +3634,8 @@
           "file": "scoring/decide.py",
           "gold": "high",
           "goldRule": "decision-changed",
-          "scanner": "low",
-          "scannerRule": "other"
+          "scanner": "none",
+          "scannerRule": null
         }
       ],
       "unexpected": [],
