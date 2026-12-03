@@ -240,7 +240,7 @@ export type EvidenceCheck = { ok: true; side: "old" | "new"; lines: [number, num
 export function verifyEvidenceQuote(e: { file: string; line: number; quote: string }, index: DiffIndex): EvidenceCheck {
   const q = normaliseQuote(e.quote);
   const side = index.get(e.file.replace(/^\.?\//, ""));
-  if (!side || q.length < MIN_EVIDENCE_QUOTE || !Number.isInteger(e.line)) return { ok: false };
+  if (!side || q.length < MIN_EVIDENCE_QUOTE || !Number.isInteger(e.line) || e.line < 1) return { ok: false };
   for (const name of ["new", "old"] as const) {
     const lines = side[name];
     const window: [number, string][] = [];

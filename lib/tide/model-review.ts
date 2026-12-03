@@ -344,7 +344,7 @@ export function parseReviewReply(raw: string, rc: ReplyContext): ParsedReply {
       } catch {
         prompt = true; // When it cannot be told, the quote is withheld.
       }
-      evidence.push(prompt ? { file, line: e.line, side: v.side, quote: "", withheld: true } : { file, line: e.line, side: v.side, quote: normaliseQuote(e.quote), withheld: false });
+      evidence.push(prompt ? { file, line: v.lines[0], side: v.side, quote: "", withheld: true } : { file, line: v.lines[0], side: v.side, quote: normaliseQuote(e.quote), withheld: false });
     }
 
     const scopes = rc.selection.perTarget.get(t.id)?.chunks ?? [];

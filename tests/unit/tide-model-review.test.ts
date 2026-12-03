@@ -305,6 +305,25 @@ describe("Claude's reply: every quote verified, a failing claim removed and coun
     expect(partly.dropped).toEqual([{ reason: "evidence_quote_not_found", count: 1 }]);
   });
 
+  it("stores a diff quote at the line where it matched, not the line Claude named up to two lines away", () => {
+    // The removed gate is old-side line 11 of src/agent.ts; Claude names line 13.
+    const p = parseReviewReply(raw([replyItem("C1", { evidence: [evidence({ line: 13 })] })]), replyCtx());
+    expect(p.items[0].evidence).toEqual([{ file: "src/agent.ts", line: 11, side: "old", quote: "await requireApproval(order, 'refund');", withheld: false }]);
+    expect(p.dropped).toEqual([]);
+  });
+
+  it("removes a diff quote named on a line below 1 and counts it, and the rest of the review stays valid under the intake schema", async () => {
+    // The import is new-side line 1 of src/fallback.ts, inside the ±2 window of line 0.
+    const lineZero = evidence({ file: "src/fallback.ts", line: 0, quote: 'import { Mistral } from "@mistralai/mistralai";' });
+    const s = stub(reply([replyItem("C1"), providerItem({ evidence: [lineZero, evidence({ file: "src/fallback.ts", line: 2, quote: "export const fallback = new Mistral();" })] })]));
+    const r = (await reviewPullRequest(ctx({ client: s.client })))!;
+    expect(r.status).toBe("ok");
+    expect(r.dropped).toEqual([{ reason: "evidence_quote_not_found", count: 1 }]);
+    expect(r.items!.map((i) => i.change)).toEqual([0, 1]);
+    expect(r.items![1].evidence).toEqual([{ file: "src/fallback.ts", line: 2, side: "new", quote: "export const fallback = new Mistral();", withheld: false }]);
+    expect(intakeBodySchema.safeParse({ schema: INTAKE_SCHEMA_ID, repository: "owner/acme", checkRun: { headSha: "b".repeat(40), exitCode: 1, ranAt: "2026-12-02T10:00:00.000Z", changes: [change(), providerChange()] }, modelReview: r }).success).toBe(true);
+  });
+
   it("removes a provision not sent for that change, a condition its map entry does not carry, and one the declared facts contradict", () => {
     const p = parseReviewReply(
       raw([
