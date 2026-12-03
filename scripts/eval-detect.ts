@@ -1,12 +1,14 @@
 /**
- * npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline] [--gate]
+ * npm run eval:detect -- [--case <id>]... [--markdown <file>] [--results <file>] [--baseline <file>] [--update-baseline] [--gate]
  *
  * Runs the detection benchmark (docs/BENCHMARK.md): scans every fictional
  * repository under tests/benchmarks/repos, diffs every PR case under
  * tests/benchmarks/prs, scores both against their gold.yaml and prints the
  * metrics, with deltas against the stored baseline (tests/benchmarks/baseline.json
  * unless --baseline names another). --update-baseline rewrites the baseline
- * from this run (all cases only). Relative paths resolve against the directory
+ * from this run (all cases only); --results writes this run's results JSON
+ * (the baseline's format) to another file and leaves the baseline alone, so
+ * the CI gate can keep it as an artifact. Relative paths resolve against the directory
  * npm was run from (INIT_CWD).
  *
  * --gate (the CI job, decision D1(a), M4) compares the run with the baseline
@@ -25,11 +27,11 @@ import { BENCHMARK_ROOT, loadCases, runBenchmark, type BenchmarkResults } from "
 import { gateResults } from "@/lib/benchmark/gate";
 import { formatMarkdown, formatText, storedResultsSchema } from "@/lib/benchmark/report";
 
-export const USAGE = "Usage: npm run eval:detect -- [--case <id>]... [--markdown <file>] [--baseline <file>] [--update-baseline] [--gate]";
+export const USAGE = "Usage: npm run eval:detect -- [--case <id>]... [--markdown <file>] [--results <file>] [--baseline <file>] [--update-baseline] [--gate]";
 export const DEFAULT_BASELINE = path.join(BENCHMARK_ROOT, "baseline.json");
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-type Args = { cases: string[]; markdown?: string; baseline?: string; updateBaseline: boolean; gate: boolean };
+type Args = { cases: string[]; markdown?: string; results?: string; baseline?: string; updateBaseline: boolean; gate: boolean };
 
 export function parseArgs(argv: string[]): Args | string {
   const a: Args = { cases: [], updateBaseline: false, gate: false };
@@ -37,11 +39,12 @@ export function parseArgs(argv: string[]): Args | string {
     const arg = argv[i];
     if (arg === "--update-baseline") a.updateBaseline = true;
     else if (arg === "--gate") a.gate = true;
-    else if (arg === "--case" || arg === "--markdown" || arg === "--baseline") {
+    else if (arg === "--case" || arg === "--markdown" || arg === "--results" || arg === "--baseline") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--case") a.cases.push(v);
       else if (arg === "--markdown") a.markdown = v;
+      else if (arg === "--results") a.results = v;
       else a.baseline = v;
     } else return `Unknown argument ${arg}.`;
   }
@@ -100,9 +103,11 @@ export async function main(argv: string[], io: Io, root: string = BENCHMARK_ROOT
       fs.writeFileSync(file, text);
     };
     if (args.markdown) write(resolve(args.markdown), formatMarkdown(results, baseline, gate));
+    const json = `${JSON.stringify(results, null, 2)}\n`;
+    if (args.results) write(resolve(args.results), json);
     io.out(formatText(results, baseline, gate));
     if (args.updateBaseline) {
-      write(baselineFile, `${JSON.stringify(results, null, 2)}\n`);
+      write(baselineFile, json);
       io.out(`Baseline written to ${path.relative(cwd, baselineFile) || baselineFile}.`);
     }
     return gate && !gate.pass ? 3 : 0;

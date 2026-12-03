@@ -1,14 +1,16 @@
 # The gate every pull request must pass before it is merged (job "check"):
 # type check, lint, unit tests, a production build and the end-to-end
 # journeys against that build. All data the jobs create lives under tests/.tmp
-# in the checkout; nothing is uploaded as an artifact.
+# in the checkout; job "check" uploads no artifact.
 #
 # Job "benchmark" gates the deterministic detection benchmark (docs/BENCHMARK.md,
 # "CI gate"; decision D1(a)): it fails when a pull request loses a must-find or
 # an expected or gold-high change the stored baseline
 # (tests/benchmarks/baseline.json) had, or adds a must-not-find or rule
 # violation. Every other metric move is advisory and only reported. The
-# metrics, deltas and the gate's verdict go to the job summary.
+# metrics, deltas and the gate's verdict go to the job summary, and the
+# Markdown report and this run's results JSON are uploaded as the artifact
+# "benchmark-report" (kept 30 days).
 name: CI
 
 on:
@@ -85,9 +87,20 @@ jobs:
       - run: npm ci
 
       - name: Detection benchmark (gate)
-        run: npm run eval:detect -- --gate --markdown "$RUNNER_TEMP/benchmark.md"
+        run: npm run eval:detect -- --gate --markdown "$RUNNER_TEMP/benchmark.md" --results "$RUNNER_TEMP/benchmark-results.json"
 
       - name: Job summary
         if: always()
         run: |
           if [ -s "$RUNNER_TEMP/benchmark.md" ]; then cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The benchmark wrote no report; see the step log." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: |
+            ${{ runner.temp }}/benchmark.md
+            ${{ runner.temp }}/benchmark-results.json
+          if-no-files-found: warn
+          retention-days: 30

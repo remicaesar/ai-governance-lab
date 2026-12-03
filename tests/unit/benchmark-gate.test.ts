@@ -111,6 +111,43 @@ describe("gateResults", () => {
     expect(g.advisory.join("\n")).toContain("data.retention");
   });
 
+  it("blocks a found must-find whose label or case is gone from this run; a gone case and a gone missed label are advisory", () => {
+    const labelGone = gateResults(results([repo({ found: ["m1"], missed: ["m3"] })], [pr()]), base);
+    expect(labelGone.pass).toBe(false);
+    expect(labelGone.blocking).toEqual([expect.stringContaining("r-a/m2")]);
+
+    const missedGone = gateResults(results([repo({ missed: [] })], [pr()]), base);
+    expect(missedGone.pass).toBe(true);
+    expect(missedGone.advisory.join("\n")).toContain("r-a/m3");
+
+    const caseGone = gateResults(results([], [pr()]), base);
+    expect(caseGone.pass).toBe(false);
+    expect(caseGone.blocking).toHaveLength(2);
+    expect(caseGone.blocking.join("\n")).toContain("r-a/m1");
+    expect(caseGone.advisory.join("\n")).toContain("r-a");
+
+    const emptyCaseGone = results([repo({ found: [], missed: ["m3"], mustFind: { found: 0, total: 1 } })], [pr()]);
+    const g = gateResults(results([], [pr()]), emptyCaseGone);
+    expect(g.pass).toBe(true);
+    expect(g.advisory.join("\n")).toContain("r-a");
+  });
+
+  it("blocks an expected change the baseline reported whose label or PR case is gone from this run", () => {
+    const changeGone = gateResults(results([repo()], [pr({ expected: [pr().expected[0]] })]), base);
+    expect(changeGone.pass).toBe(false);
+    expect(changeGone.blocking).toEqual([expect.stringContaining("p-a/med")]);
+
+    const caseGone = gateResults(results([repo()], []), base);
+    expect(caseGone.pass).toBe(false);
+    expect(caseGone.blocking).toHaveLength(2);
+    expect(caseGone.advisory.join("\n")).toContain("p-a");
+
+    const unreported = results([repo()], [pr({ expected: [pr().expected[0], { ...pr().expected[1], scanner: "none", scannerRule: null }] })]);
+    const g = gateResults(results([repo()], [pr({ expected: [pr().expected[0]] })]), unreported);
+    expect(g.pass).toBe(true);
+    expect(g.advisory.join("\n")).toContain("p-a/med");
+  });
+
   it("falls back to the baseline's missed list when an older baseline has no found list", () => {
     const old = results([{ ...repo(), found: undefined } as unknown as Repo], [pr()]);
     expect(gateResults(results([repo({ found: ["m1"], missed: ["m2", "m3"] })], [pr()]), old).pass).toBe(false);
@@ -168,6 +205,18 @@ ${mustFind}
     expect(err).toContain("no baseline");
     expect(await main(["--gate", "--case", "r-a"], io, tmp)).toBe(2);
     expect(await main(["--gate", "--update-baseline"], io, tmp)).toBe(2);
+  });
+
+  it("--results writes this run's results JSON next to a --gate run and leaves the baseline untouched", async () => {
+    expect(await main(["--update-baseline"], io, tmp)).toBe(0);
+    const baselineText = fs.readFileSync(path.join(tmp, "baseline.json"), "utf8");
+    w("repos/r-a/tree/src/a.ts", 'import OpenAI from "openai";\n// anthropic removed\n');
+    const file = path.join(tmp, "ci", "results.json");
+    expect(await main(["--gate", "--results", file], io, tmp)).toBe(3);
+    expect(fs.readFileSync(path.join(tmp, "baseline.json"), "utf8")).toBe(baselineText);
+    const written = JSON.parse(fs.readFileSync(file, "utf8")) as BenchmarkResults;
+    expect(written.repos.find((r) => r.id === "r-a")).toMatchObject({ found: ["openai"], missed: ["anthropic"] });
+    expect(await main(["--results"], io, tmp)).toBe(2);
   });
 
   it("writes the gate's verdict into the Markdown summary", async () => {

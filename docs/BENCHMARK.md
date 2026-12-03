@@ -56,13 +56,16 @@ npm run eval:detect -- --case r06-credit-scoring # one or more cases (repeat --c
 npm run eval:detect -- --markdown out.md         # also write the Markdown report (the CI job summary)
 npm run eval:detect -- --update-baseline         # store this run as the baseline (all cases only)
 npm run eval:detect -- --gate                    # the CI gate: compare with the baseline and fail on a blocking regression
+npm run eval:detect -- --results run.json        # also write this run's results JSON (the baseline's format); the baseline is untouched
 ```
+
+`--results` combines with every other option, `--gate` included.
 
 Exit codes: 0 when the benchmark ran (with `--gate`: and nothing blocking regressed); 1 when a gold file or fixture is invalid (each problem is listed), the run failed, or `--gate` finds no baseline; 2 on a usage error, an unknown case, or `--gate` combined with `--case` or `--update-baseline`; 3 when the gate fails. It opens no database and makes no network request.
 
 ## CI gate (M4, decision D1(a))
 
-The `benchmark` job in `.github/workflows/ci.yml` runs `npm run eval:detect -- --gate` on every pull request and on `main`, writes the Markdown report (with the gate's verdict first) to the job summary, and **fails the workflow** on a blocking regression. The harness's own tests (schema, loader, metric arithmetic, the gate, the committed cases' integrity) run in the `check` job with the other unit tests. Whether a failing job also blocks the merge button is the repository's branch-protection setting, which only the owner can change: add `benchmark` to the required checks next to `check`.
+The `benchmark` job in `.github/workflows/ci.yml` runs `npm run eval:detect -- --gate` on every pull request and on `main`, writes the Markdown report (with the gate's verdict first) to the job summary, uploads that report and this run's results JSON (`--results`) as the artifact `benchmark-report` (kept 30 days, uploaded whether the gate passed or failed), and **fails the workflow** on a blocking regression. The harness's own tests (schema, loader, metric arithmetic, the gate, the committed cases' integrity) run in the `check` job with the other unit tests. Whether a failing job also blocks the merge button is the repository's branch-protection setting, which only the owner can change: add `benchmark` to the required checks next to `check`.
 
 The gate (`lib/benchmark/gate.ts`) compares this run with `tests/benchmarks/baseline.json` **label by label**, as decision D1(a) set it: *block CI on any must-find recall loss or new must-not-find violation; reviewer thresholds advisory.*
 
@@ -72,7 +75,8 @@ The gate (`lib/benchmark/gate.ts`) compares this run with `tests/benchmarks/base
 | a must-not-find violation the baseline did not have (case, label, line) | an expected change's level moving in any other way (an agreement move, not a recall loss) |
 | a significance rule violation the baseline did not have: a `mustNotFire` rule that fired, or a change rated by one of its `notRules` (the not-firing counterpart of a must-not-find) | a detector's precision falling by more than one point |
 | an expected PR change the baseline reported and this run does not (the significance counterpart of a must-find) | a new unlabelled finding |
-| a gold-high change the baseline rated high and this run does not (recall of gold-high changes, the plan's headline) | |
+| a gold-high change the baseline rated high and this run does not (recall of gold-high changes, the plan's headline) | a repo or PR case the baseline has and this run does not |
+| a must-find the baseline found, or an expected change it reported, that is absent from this run because its label or its whole case is gone (a gold change never travels with a detector change, §7.5; remove a label by re-baselining in its own pull request) | a must-find the baseline missed, or an expected change it did not report, whose label is gone |
 
 Precision, agreement and kappa stay advisory on purpose: D1(a) blocks recall loss and trap violations only, and every label is still an agent's proposal awaiting the owner's adjudication, so a judgement call should not hard-block a pull request. The research plan's §7.4 also suggests failing on a precision drop of more than a point; D1(a) did not adopt it, so it is reported only. The reviewer (model) layers are not gated here: their thresholds stay advisory until three baseline runs exist (D1(a); M9).
 

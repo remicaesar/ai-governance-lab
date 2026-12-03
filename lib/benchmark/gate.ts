@@ -11,10 +11,14 @@
  *     rule that fired, or a not-rule that rated its change);
  *   - an expected PR change the baseline reported and this run does not;
  *   - a gold-high change the baseline rated high and this run does not (the
- *     recall of gold-high changes, the plan's headline significance metric).
+ *     recall of gold-high changes, the plan's headline significance metric);
+ *   - a must-find the baseline found, or an expected change it reported, that
+ *     is absent from this run (its label or whole case is gone), since a gold
+ *     change never travels with a detector change (§7.5).
  *
  * Advisory (reported, never blocking): a must-find or expected change the
- * baseline does not know (a new gold label or case), any other move of a
+ * baseline does not know (a new gold label or case), a baseline case absent
+ * from this run, a vanished label the baseline missed or did not report, any other move of a
  * significance level, a detector's precision falling by more than a point,
  * and new unlabelled findings. Precision and agreement are left advisory on
  * purpose: D1(a) blocks recall loss and trap violations only, and a gold
@@ -60,6 +64,17 @@ export function gateResults(now: BenchmarkResults, base: BenchmarkResults): Gate
     const hadUnlabelled = new Set(o.unlabelled.map((u) => `${u.subject}|${u.file}|${u.line}`));
     for (const u of r.unlabelled) if (!hadUnlabelled.has(`${u.subject}|${u.file}|${u.line}`)) advisory.push(`new unlabelled finding: ${r.id} ${u.subject} at ${u.file}:${u.line} (${u.detectorId})`);
   }
+  const nowRepos = new Map(now.repos.map((r) => [r.id, new Set([...(r.found ?? []), ...r.missed])]));
+  for (const o of base.repos) {
+    const labels = nowRepos.get(o.id);
+    if (!labels) advisory.push(`${o.id}: a case in the baseline is absent from this run`);
+    if (!o.found) {
+      if (!labels && o.mustFind.found > 0) blocking.push(`must-find lost: ${o.id} had ${o.mustFind.found} must-find(s) found in the baseline and is absent now`);
+      continue;
+    }
+    for (const id of o.found) if (!labels?.has(id)) blocking.push(`must-find lost: ${o.id}/${id} was found in the baseline and is absent now`);
+    for (const id of o.missed) if (labels && !labels.has(id)) advisory.push(`must-find label gone: ${o.id}/${id} (missed in the baseline) is absent now`);
+  }
 
   const oldPrs = new Map(base.prs.map((p) => [p.id, p]));
   for (const p of now.prs) {
@@ -85,6 +100,16 @@ export function gateResults(now: BenchmarkResults, base: BenchmarkResults): Gate
     const nr = (v: { changeId: string; rule: string }) => `${v.changeId}|${v.rule}`;
     const hadNr = new Set(o.notRuleViolations.map(nr));
     for (const v of p.notRuleViolations) if (!hadNr.has(nr(v))) blocking.push(`new rule violation: ${p.id}/${v.changeId} was rated by ${v.rule}, which its gold excludes`);
+  }
+  const nowPrs = new Map(now.prs.map((p) => [p.id, new Set(p.expected.map((e) => e.id))]));
+  for (const o of base.prs) {
+    const ids = nowPrs.get(o.id);
+    if (!ids) advisory.push(`${o.id}: a PR case in the baseline is absent from this run`);
+    for (const e of o.expected) {
+      if (ids?.has(e.id)) continue;
+      if (e.scanner !== "none") blocking.push(`expected change lost: ${o.id}/${e.id} was reported in the baseline (${e.scanner}) and is absent now`);
+      else if (ids) advisory.push(`expected change gone: ${o.id}/${e.id} (not reported in the baseline) is absent now`);
+    }
   }
 
   const was = detectorStats(base);
