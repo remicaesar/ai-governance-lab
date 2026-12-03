@@ -214,6 +214,7 @@ export const crosswalkFileSchema = z
               .discriminatedUnion("kind", [
                 z.object({ kind: z.literal("published-crosswalk"), document: slug, locator: prose }).strict(),
                 z.object({ kind: z.literal("lab-interpretation") }).strict(),
+                z.object({ kind: z.literal("statutory"), chunk: z.string().min(1), quote: prose }).strict(),
               ])
               .optional(),
             /** Who checked the edge against which texts: an agent proposal, never a verification. */

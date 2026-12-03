@@ -7,10 +7,10 @@
  */
 import { VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import { CATEGORY_LABELS } from "@/lib/repo-scan/types";
-import { CORPORA } from "@/lib/corpus";
+import { CORPORA, corpusChunk } from "@/lib/corpus";
 import { frameworkEntry } from "./frameworks";
 import { crosswalkWithStatus, signalMapWithStatus } from "./index";
-import { signalKey } from "./schema";
+import { signalKey, type CrosswalkFile } from "./schema";
 
 export const SIGNAL_MAP_VIEW_PATH = "docs/SIGNAL_MAP_VIEW.md";
 
@@ -18,6 +18,14 @@ const instrumentOf = new Map(CORPORA.map((c) => [c.sourceId, c.instrument]));
 const badge = (s: VerificationStatus) => VERIFICATION_LABELS[s];
 /** Keeps a table cell on one line and its pipes literal. */
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+
+function basisLabel(basis: CrosswalkFile["edges"][number]["basis"]): string {
+  if (!basis) return "not recorded";
+  if (basis.kind === "published-crosswalk") return `published crosswalk \`${basis.document}\`, ${basis.locator}`;
+  if (basis.kind === "lab-interpretation") return "lab interpretation";
+  const found = corpusChunk(basis.chunk);
+  return `statutory: ${found ? `${found.instrument} ${found.chunk.reference}` : `\`${basis.chunk}\``}, '${basis.quote}'`;
+}
 
 export function renderSignalMapView(): string {
   const map = signalMapWithStatus();
@@ -104,7 +112,7 @@ export function renderSignalMapView(): string {
   };
   p("", "| From | Relation | To | Basis | Note |", "|---|---|---|---|---|");
   for (const e of cw.edges) {
-    const basis = !e.basis ? "not recorded" : e.basis.kind === "published-crosswalk" ? `published crosswalk \`${e.basis.document}\`, ${e.basis.locator}` : "lab interpretation";
+    const basis = cell(basisLabel(e.basis));
     p(`| ${cell(label(e.from))} | ${e.relation} | ${cell(label(e.to))} | ${basis} | ${cell(e.note)} |`);
   }
   p("", "NIST quotes:", "");

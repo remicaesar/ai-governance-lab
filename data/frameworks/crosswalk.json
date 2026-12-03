@@ -223,7 +223,7 @@
       "to": "ai-act:Art. 15(5)",
       "relation": "partially addresses",
       "draftView": true,
-      "basis": { "kind": "lab-interpretation" },
+      "basis": { "kind": "statutory", "chunk": "eu-cra-2024-2847#Art. 12(1)", "quote": "shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation" },
       "note": "Statutory presumption, quoted rather than inferred: a product with digital elements within the CRA that is classified as a high-risk AI system 'shall be deemed to comply with the cybersecurity requirements set out in Article 15' of the AI Act where it meets the CRA's essential requirements (Annex I Parts I and II) and that is shown in the EU declaration of conformity. It covers cybersecurity only, not accuracy or robustness ('Without prejudice'), and only products within both regimes; read with AI Act Art. 42(3) as inserted by Regulation (EU) 2026/1744.",
       "check": { "by": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04", "what": "Read CRA Art. 12(1) and AI Act Art. 15(5) in the corpus." }
     },

@@ -476,7 +476,7 @@ describe("crosswalk scaffold (plan §5.4)", () => {
     }
   });
 
-  it("grounds every edge in a published crosswalk it records (with the document hash) or labels it lab interpretation", () => {
+  it("grounds every edge in a published crosswalk it records (with the document hash), the law's own words, or labels it lab interpretation", () => {
     const docs = new Map(CROSSWALK.publishedCrosswalks.map((d) => [d.key, d]));
     for (const e of CROSSWALK.edges) {
       expect(e.basis, `${e.from} -> ${e.to}`).toBeDefined();
@@ -486,11 +486,37 @@ describe("crosswalk scaffold (plan §5.4)", () => {
         const d = docs.get(e.basis.document);
         expect(d, e.basis.document).toBeDefined();
         expect(d!.sha256).toMatch(/^[0-9a-f]{64}$/);
+      } else if (e.basis.kind === "statutory") {
+        expect(chunkIds.has(e.basis.chunk), e.basis.chunk).toBe(true);
       } else expect(e.basis.kind).toBe("lab-interpretation");
       expect(e.check.by).toMatch(/counsel to re-check/);
     }
     expect(CROSSWALK.edges.some((e) => e.basis?.kind === "published-crosswalk")).toBe(true);
     expect(CROSSWALK.edges.some((e) => e.basis?.kind === "lab-interpretation")).toBe(true);
+  });
+
+  it("quotes a statutory basis verbatim from the corpus chunk it names, and marks the CRA's 'deemed to comply' as statutory", () => {
+    const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+    const text = new Map(CORPORA.flatMap((c) => c.chunks.map((k) => [k.chunkId, norm(k.text)] as const)));
+    const statutory = CROSSWALK.edges.flatMap((e) => (e.basis?.kind === "statutory" ? [{ edge: e, basis: e.basis }] : []));
+    expect(statutory.length).toBeGreaterThan(0);
+    for (const { edge, basis } of statutory) {
+      expect(text.has(basis.chunk), `${edge.from} -> ${edge.to}: ${basis.chunk}`).toBe(true);
+      expect(text.get(basis.chunk), `${edge.from} -> ${edge.to}`).toContain(norm(basis.quote));
+    }
+    // CRA Art. 12(1) (OJ L, 2024/2847): "shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation".
+    const cra = CROSSWALK.edges.find((e) => e.from === "cra:Art. 12(1)" && e.to === "ai-act:Art. 15(5)")!;
+    expect(cra.basis).toEqual({
+      kind: "statutory",
+      chunk: "eu-cra-2024-2847#Art. 12(1)",
+      quote: "shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation",
+    });
+    expect(cra.relation).toBe("partially addresses");
+    const parsed = crosswalkFileSchema.safeParse({
+      ...crosswalkJson,
+      edges: [{ ...crosswalkJson.edges[0], basis: { kind: "statutory", chunk: "eu-cra-2024-2847#Art. 12(1)" } }],
+    });
+    expect(parsed.success).toBe(false);
   });
 
   it("reads node statuses live from the Library, so no node is VERIFIED unless a recorded check makes it so", () => {
