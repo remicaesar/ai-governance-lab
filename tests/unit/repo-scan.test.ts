@@ -7,7 +7,7 @@ import { SNIPPET_MAX, redact, snippet } from "@/lib/repo-scan/redact";
 import { detectApprovalCalls, scanRepository } from "@/lib/repo-scan/scan";
 import { resolveRoot, isSecretFile, isExcludedPath } from "@/lib/repo-scan/walk";
 import { scanResultSchema } from "@/lib/repo-scan/types";
-import { expectLinearTime } from "./linear-time";
+import { expectLinearTime, LINEAR_TIME_TEST_TIMEOUT_MS } from "./linear-time";
 import { fakeSecrets, gitCommitAll } from "./repo-scan-fixtures";
 
 vi.mock("node:child_process", async (importOriginal) => {
@@ -162,7 +162,7 @@ describe("hardening (security review)", () => {
     const { detectFile } = await import("@/lib/repo-scan/scan");
     // Scaling, not a wall-clock bound (see tests/unit/linear-time.ts): 1 MB against 100 KB of one line.
     expectLinearTime((text) => detectFile("src/huge.ts", text), (f) => `if (x > ${"A".repeat(Math.round(1_000_000 * f))}) {}`);
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("resolves git to an absolute path from absolute PATH entries only", async () => {
     const { resolveGitBinary } = await import("@/lib/repo-scan/git");

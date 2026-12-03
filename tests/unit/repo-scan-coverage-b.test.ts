@@ -7,7 +7,7 @@ import { formatMarkdown, formatText, runRepoCheck } from "@/lib/repo-scan/check"
 import * as ra from "@/lib/services/repo-assessment";
 import { intakeBodyFromResult, readPullRequestEvent } from "@/lib/tide/action";
 import { memoryDb } from "./helpers";
-import { expectLinearTime, fill, grid, manyLines, type Maker } from "./linear-time";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 import { SIGNIFICANCE_RULES, diffFindings } from "@/lib/repo-scan/diff";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { proposeCandidate, type ReviewedFinding } from "@/lib/repo-scan/group";
@@ -668,7 +668,7 @@ describe("hostile input: the M3 detectors read a 1 MB file in linear time", () =
     const block = (count: number, len: number) => `${"system_prompt: |\n".repeat(count * 20)}${`${fill("a ")(len)}\n`.repeat(count)}`;
     linear("config/a.yaml", (f) => block(Math.round(250 * f), 3990), (f) => block(250, Math.round(3990 * f)));
     linear("infra/a.tf", manyLines(() => "  instruction = <<EOT", 20_000, 'resource "aws_bedrockagent_agent" "a" {\n'));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("lines full of biometric calls, disclosure words, IaC keys and front matter", () => {
     linear("x.py", ...big("DeepFace.analyze("));
@@ -679,5 +679,5 @@ describe("hostile input: the M3 detectors read a 1 MB file in linear time", () =
     linear("main.tf", manyLines(() => 'resource "azurerm_cognitive_account" "a" {', 20_000));
     linear("README.md", manyLines(() => "license: x", 50_000, "---\n"));
     linear("k8s.yaml", manyLines(() => "- image: vllm/vllm-openai:1", 30_000, "apiVersion: serving.kserve.io/v1\n"));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });

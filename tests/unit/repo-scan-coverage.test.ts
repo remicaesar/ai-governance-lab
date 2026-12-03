@@ -6,7 +6,7 @@ import { diffFindings } from "@/lib/repo-scan/diff";
 import { proposeCandidate, repoScanAnswers, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { detectFile, scanRepository } from "@/lib/repo-scan/scan";
 import type { RawFinding } from "@/lib/repo-scan/types";
-import { expectLinearTime, fill, grid, manyLines, type Maker } from "./linear-time";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 
 /**
  * Coverage pack A (detection research plan §6.1 item 2, milestone M2): Go and
@@ -438,21 +438,21 @@ describe("hostile input: the new detectors read a 1 MB file in linear time", () 
   it("JSON lines full of keys and model ids, and YAML lines full of keys", () => {
     linear("config/models.json", ...big('"a": "gpt-4o", '));
     linear("config/models.yaml", ...big("a: "));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("Python lines full of Hub loading calls, inference calls compared with numbers, and score variables", () => {
     linear("ranker/hostile.py", ...big("m.from_pretrained("));
     linear("scoring/hostile.py", ...big("0.5 > a.predict(", "import torch\n"));
     linear("scoring/vars.py", manyLines((i) => `v${i} = m.predict(x)\nif v${i} > 0.5: pass`, 20_000, "import torch\n"));
     linear("scoring/consts.py", manyLines((i) => `RISK_${i} = 0.5\nif x > RISK_${i}: pass`, 20_000));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("URLs, Maven, Gradle and Go lines", () => {
     linear("src/urls.go", ...big('"https://api.openai.com/" '));
     linear("pom.xml", ...big("<dependency><groupId>com.openai</groupId><artifactId>openai-java</artifactId></dependency>"));
     linear("build.gradle", ...big("'a:b:c' "));
     linear("cmd/main.go", ...grid((len) => `\t"github.com/openai/openai-go/${"a".repeat(len)}"`, { prefix: "import (\n", len: 3000 }));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("Cargo, Gemfile, conda and setup.cfg lines", () => {
     linear("Cargo.toml", ...big("[a."));
@@ -460,7 +460,7 @@ describe("hostile input: the new detectors read a 1 MB file in linear time", () 
     linear("Gemfile", ...big("gem ( "));
     linear("environment.yml", ...big(" - a::", "dependencies:\n"));
     linear("setup.cfg", ...big(" a[", "[options]\ninstall_requires =\n"));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 describe("MCP tools registered by name", () => {

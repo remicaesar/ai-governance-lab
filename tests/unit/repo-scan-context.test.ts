@@ -3,7 +3,7 @@ import { contextOf, FINDING_CONTEXTS } from "@/lib/repo-scan/context";
 import { diffFindings, type DiffableFinding } from "@/lib/repo-scan/diff";
 import { detectFile } from "@/lib/repo-scan/scan";
 import type { RawFinding } from "@/lib/repo-scan/types";
-import { expectLinearTime, fill, grid, manyLines, type Maker } from "./linear-time";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 
 /**
  * M1 precision hygiene (detection research plan §6.1.1): every finding carries
@@ -257,12 +257,12 @@ describe("the comment lexer stays linear on hostile input", () => {
   const linear = (path: string, ...makers: Maker[]) => expectLinearTime((text) => detectFile(path, text), ...makers);
   it("a Python file of 20k one-line docstrings", () => {
     linear("app/hostile.py", manyLines(() => '"""a"""', 20_000));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
   it("JS lines of 4000 characters full of slashes or unclosed regex classes", () => {
     linear("src/slashes.ts", ...grid(fill("a/"), { len: 4000 }));
     linear("src/classes.ts", ...grid(fill("(/["), { len: 3999 }));
     linear("src/blocks.go", ...grid(fill("x /* "), { len: 4000 }));
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 // ---------------------------------------------------------------------------

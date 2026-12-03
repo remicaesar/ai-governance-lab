@@ -26,6 +26,13 @@ import { expect } from "vitest";
  * tens of milliseconds.
  */
 export const SHRINK = 10;
+/**
+ * Per-test timeout for every test that calls `expectLinearTime`. Each call runs the hostile input several
+ * times (a warm-up and three runs per shrink, then one to three full-size runs), so a test of several calls
+ * costs seconds on a shared runner, and vitest's 5000 ms default would become the next flake. A catastrophic
+ * regression still fails on the scaling assertion, not on this budget.
+ */
+export const LINEAR_TIME_TEST_TIMEOUT_MS = 30_000;
 export const SLACK_FACTOR = 4;
 export const SLACK_MS = 50;
 const SMALL_RUNS = 3;
