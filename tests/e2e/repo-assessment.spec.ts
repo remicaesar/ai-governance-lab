@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { ChildProcess } from "node:child_process";
@@ -77,6 +78,39 @@ test("matter: connect a local repository, scan, review, confirm into the invento
   await expect(page.getByTestId("model-suggestions-empty")).toBeVisible();
   const scanId = scanUrl.match(/scans\/(\d+)/)![1];
   await expect(page.getByTestId("assist-command-group")).toHaveText(`npm run assist -- ${scanId} --task group --matter ${SLUG}`);
+
+  // M10: the agentic assessment runs from the command line too; its report file is imported here as suggestions.
+  await expect(page.getByTestId("assess-command")).toHaveText(`npm run assess -- ${scanId} --matter ${SLUG}`);
+  const matterDb = new Database(path.join(DB_DIR, "matters", SLUG, "matter.sqlite"), { readonly: true, fileMustExist: true });
+  const firstFinding = (matterDb.prepare("select id from repo_findings where scan_id = ? order by id limit 1").get(Number(scanId)) as { id: number }).id;
+  matterDb.close();
+  const request = '{"model":"claude-sonnet-5-5","e2e":true}';
+  const report = {
+    format: "aigl-assessment/1",
+    runId: "20261204-e2e00001",
+    createdAt: "2026-12-04T10:00:00.000Z",
+    scan: { id: Number(scanId), commitSha: null, scannerVersion: "e2e" },
+    repository: { headSha: null, worktreeDirty: "unknown", notes: [] },
+    model: { requested: "claude-sonnet-5-5", responded: ["claude-sonnet-5-5"] },
+    request: { text: request, sha256: createHash("sha256").update(request).digest("hex") },
+    budget: { limitUsd: 5, spentUsd: 0.1, maxTurns: 40, turns: 2, toolCalls: 1, usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 }, pricesAsOf: "2026-11-03" },
+    status: "submitted",
+    statusDetail: "Submitted on turn 2.",
+    candidates: [],
+    evidenceMap: [],
+    openQuestions: [{ candidateId: "K1", question: "E2E-ASSESS who approves refunds above the limit?", why: "The gate's owner is not in the code.", findingIds: [firstFinding] }],
+    verification: { checked: 1, kept: 1, dropped: [] },
+    toolLog: [],
+    notice: "Model-generated draft.",
+  };
+  await page.getByTestId("assessment-file").setInputFiles({ name: `scan-${scanId}-e2e.json`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(report)) });
+  await page.getByTestId("import-assessment").click();
+  await expect(page.getByRole("status").filter({ hasText: "Imported 1 suggestion(s)" })).toBeVisible();
+  await expect(page.getByTestId("model-suggestions")).toContainText("E2E-ASSESS who approves refunds above the limit?");
+  await expect(page.getByTestId("model-suggestions")).toContainText("assessment run #");
+  const imported = page.locator('[data-testid^="suggestion-"]').filter({ hasText: "E2E-ASSESS" });
+  await imported.getByRole("button", { name: "Dismiss" }).click();
+  await expect(imported).toContainText(/dismissed by/);
 
   // A rejection needs a reason.
   const openai = await review(page, "openai", "jobs/summarise_tickets.py", "rejected");

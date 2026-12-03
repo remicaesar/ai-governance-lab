@@ -267,9 +267,10 @@ const MAX_NOTE = 2000;
 /**
  * A person accepts a suggestion: its text is copied, still marked as
  * model-drafted, into a field, with audit rows for the field and for the
- * decision. Groups and questions go into the review note of each finding they
- * name, behind a label naming the suggestion, without changing its review
- * status. A description goes into its field of the system the scan was
+ * decision. Groups, questions and evidence-map rows (M10's agentic
+ * assessment, imported by lib/services/assessment-import.ts) go into the
+ * review note of each finding they name, behind a label naming the
+ * suggestion, without changing its review status. A description goes into its field of the system the scan was
  * confirmed into, and the field's origin records the suggestion, who accepted
  * it and when; a field that already holds other text is replaced only when
  * `replace` is set.
@@ -296,7 +297,7 @@ export function acceptSuggestion(db: DB, id: number, opts: { replace?: boolean }
       recordAudit(tx, "repo_system_link", link.id, "update", link, after);
       appliedTo = `system #${sys.id} ${field}`;
     } else {
-      const text = sug.kind === "group" ? `Group "${sug.title}": ${sug.text}` : `Open question: ${sug.text}`;
+      const text = sug.kind === "group" ? `Group "${sug.title}": ${sug.text}` : sug.kind === "evidence" ? `Evidence map, ${sug.title}: ${sug.text}` : `Open question: ${sug.text}`;
       const targets: string[] = [];
       for (const fid of sug.findingIds) {
         const f = ra.getFinding(tx, fid);

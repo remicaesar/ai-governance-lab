@@ -947,7 +947,7 @@ export const modelAssistRuns = sqliteTable(
     scanId: integer("scan_id")
       .notNull()
       .references(() => repoScans.id, { onDelete: "cascade" }),
-    /** group | describe | questions */
+    /** group | describe | questions (npm run assist), or assess (an imported M10 agentic assessment report; `request` is its first request). */
     task: text("task").notNull(),
     requestedModel: text("requested_model").notNull(),
     /** The model the API reports it ran. */
@@ -973,7 +973,7 @@ export const modelSuggestions = sqliteTable(
     scanId: integer("scan_id").notNull(),
     /** Always "model": the text was written by a model, not a person. */
     origin: text("origin").notNull().default("model"),
-    /** group | question | description */
+    /** group | question | description, or evidence (an M10 evidence-map row). */
     kind: text("kind").notNull(),
     /** description: the inventory field it drafts (modelType | toolsAndActions | documentation). */
     field: text("field"),
