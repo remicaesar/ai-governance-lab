@@ -12,7 +12,9 @@
  * outcome, TIDE's status for a pull request, or a decision. Each cited
  * provision's stored status is the lab's at check time (the schema sets it
  * from the provision catalogue), never the model's; the pull request's page
- * shows the Library's current status instead (libraryProvisionStatuses).
+ * shows the Library's current status instead (libraryProvisionStatuses), and
+ * whether a cited chunk's basis may have changed now (M13,
+ * libraryChunkFreshness).
  * Every write records an audit row in the same transaction.
  */
 import { asc, eq } from "drizzle-orm";
@@ -21,6 +23,8 @@ import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { inTransaction, recordAudit } from "@/lib/services/audit";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
+import type { ChunkFreshness } from "@/lib/corpus/freshness";
+import { corpusChunksWithStatus } from "@/lib/services/corpus";
 import { listProvisionChecks } from "@/lib/services/provisions";
 import { deriveProvisionBasis } from "@/lib/sources/provisions";
 import { CATALOGUE_SOURCE_ID } from "@/lib/tide/provision-catalogue";
@@ -141,5 +145,19 @@ export function libraryProvisionStatuses(studyDb: DB, review: RunReview): Map<st
       const r = record(o.sourceId ?? CATALOGUE_SOURCE_ID);
       out.set(key, deriveProvisionBasis(r.source, r.checks, o.provision).status);
     }
+  return out;
+}
+
+/**
+ * The freshness of each corpus chunk the review cites, read from the study
+ * library now (M13, lib/services/corpus.ts): its watch list, source checks,
+ * Library freshness and discovery queue. Chunks no corpus holds are left out.
+ */
+export function libraryChunkFreshness(studyDb: DB, review: RunReview): Map<string, ChunkFreshness> {
+  const cited = new Map<string, Set<string>>();
+  for (const item of review.byChange.values())
+    for (const o of item.obligations) if (o.chunkId && o.sourceId) cited.set(o.sourceId, (cited.get(o.sourceId) ?? new Set()).add(o.chunkId));
+  const out = new Map<string, ChunkFreshness>();
+  for (const [sourceId, ids] of cited) for (const c of corpusChunksWithStatus(studyDb, sourceId)) if (ids.has(c.chunkId)) out.set(c.chunkId, c.freshness);
   return out;
 }

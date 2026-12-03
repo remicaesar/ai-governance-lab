@@ -1286,6 +1286,13 @@ export const regulatoryDevelopments = sqliteTable("regulatory_developments", {
   /** Reference-data revision and managed-field hash, as for sources. */
   seedRev: integer("seed_rev"),
   seedHash: text("seed_hash"),
+  /**
+   * A watch-list item (M13, docs/CORPUS.md "Freshness"): the instrument is
+   * expected and has not happened yet; event_date is its next expected date.
+   */
+  pending: integer("pending", { mode: "boolean" }).notNull().default(false),
+  /** Provisions the pending instrument is expected to change or settle: "<source id>" or "<source id>#<reference>" (lib/validation/developments.ts). */
+  affects: text("affects", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
   createdAt: createdAt(),
 });
 

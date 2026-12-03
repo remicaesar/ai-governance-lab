@@ -5,7 +5,8 @@
  * - Selection: for each change sent for review, the obligation-to-signal map
  *   (data/signal-map/v1.json, M7) picks the entries whose signals match the
  *   change, and those entries' corpus chunks (data/corpus, M6) are sent
- *   verbatim with the Library's status, within a token budget. The review
+ *   verbatim with the Library's status and the chunk's freshness (M13,
+ *   lib/corpus/freshness.ts), within a token budget. The review
  *   may cite only these chunks, each only for a change it was selected for,
  *   and under the conditions of the entries that selected it for that change.
  * - Verification: every quote Claude returns must occur in what it was sent:
@@ -18,7 +19,8 @@
  *   change (every such entry's tier or roles) may be ruled out by the
  *   owner-declared system facts.
  */
-import { CORPORA } from "@/lib/corpus";
+import { CORPORA, seedFreshness } from "@/lib/corpus";
+import type { ChunkFreshness } from "@/lib/corpus/freshness";
 import type { CorpusFile } from "@/lib/corpus/schema";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { seedBasis, SIGNAL_MAP, signalMatches, splitChunkId, type BasisOf } from "@/lib/signal-map";
@@ -48,6 +50,8 @@ export type SentChunk = {
   text: string;
   /** The Library's status for the reference when the review was built (the checker bundle's reference data). */
   status: VerificationStatus;
+  /** Whether the chunk's basis may have changed, and why (M13; the checker bundle's reference data). */
+  freshness: ChunkFreshness;
 };
 
 /** A chunk sent for one change, with what the map entries that selected it for that change allow. */
@@ -96,12 +100,13 @@ const label = (sourceId: string, reference: string, corpora: readonly CorpusFile
  */
 export function selectProvisions(
   targets: TargetLike[],
-  opts: { budgetTokens?: number; map?: SignalMapFile; corpora?: readonly CorpusFile[]; statusOf?: BasisOf } = {},
+  opts: { budgetTokens?: number; map?: SignalMapFile; corpora?: readonly CorpusFile[]; statusOf?: BasisOf; freshnessOf?: (chunkId: string) => ChunkFreshness } = {},
 ): Selection {
   const budget = opts.budgetTokens ?? MAX_PROVISION_TOKENS;
   const map = opts.map ?? SIGNAL_MAP;
   const corpora = opts.corpora ?? CORPORA;
   const statusOf = opts.statusOf ?? seedBasis;
+  const freshnessOf = opts.freshnessOf ?? seedFreshness;
   const byId = new Map(corpora.flatMap((f) => f.chunks.map((c) => [c.chunkId, { file: f, chunk: c }] as const)));
   const sent = new Map<string, SentChunk>();
   const refused = new Set<string>();
@@ -120,7 +125,7 @@ export function selectProvisions(
           if (tokens + cost > budget) refused.add(chunkId);
           else {
             const { sourceId, reference } = splitChunkId(chunkId);
-            s = { chunkId, sourceId, instrument: found.file.instrument, reference, heading: found.chunk.heading, text: found.chunk.text, status: statusOf(sourceId, reference).status };
+            s = { chunkId, sourceId, instrument: found.file.instrument, reference, heading: found.chunk.heading, text: found.chunk.text, status: statusOf(sourceId, reference).status, freshness: freshnessOf(chunkId) };
             sent.set(chunkId, s);
             tokens += cost;
           }

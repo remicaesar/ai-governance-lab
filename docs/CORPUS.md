@@ -101,7 +101,67 @@ The corpus follows the source policy's freshness rules.
    - point `textFrom` at the new consolidated record;
    - rebuild;
    - record the changed provisions as REQUIRES UPDATE until re-read.
-3. **Chunk-level freshness is not built yet** (M13). This means marking a chunk "basis may have changed" in an agent's input when its provision changed after it was verified.
+3. **Between rebuilds, each chunk carries its freshness** (M13): see "Freshness" below.
+
+## Freshness: "basis may have changed" (M13)
+
+Milestone M13 of the detection research plan (§5.5, §8). Each chunk has a **freshness**, `current` or `basis_may_have_changed`, with the reasons and a one-sentence note. Like the status it is read when the corpus is used and never stored in the corpus file. It is a caveat for whoever reads the chunk. It never changes a verification status, and it never marks anything verified.
+
+### When a chunk's basis may have changed
+
+A chunk belongs to its status record (`eu-ai-act-2024-1689`) and to the record its text was cut from (`eu-ai-act-consolidated`); both number provisions as the chunk does. The amending act it is also cited as does not, so it is not matched by provision. For either record:
+
+| Reason | When |
+|---|---|
+| `pending_development` | a **pending development** (a watch-list item, below) names, in `affects`, the whole record, or a provision that contains the chunk (`Art. 13` for `Art. 13(3)(b)`) or that the chunk contains (`Art. 14(4)(e)` for `Art. 14(4)`) |
+| `provision_changed` | the newest successful reading of the text record is newer than the reading the corpus was cut from, its document hash differs, and it hashes the chunk's provision differently, or could no longer locate it. The refresh hashes a provision's excerpt the same way the build hashes a chunk, so the hashes compare directly. A newer reading that hashes the provision as the chunk has it leaves the chunk current |
+| `document_changed` | as above, but the newer reading does not hash this provision, so only the document can be compared |
+| `changed_since_verified` | the Library's own freshness (`lib/sources/freshness.ts`) found a verified provision covering the chunk changed since it was verified (the app only: it needs the check history) |
+| `newer_version_available` | discovery queued a newer version or an amending act of the record and nobody has decided on it (the app only) |
+
+A watch-list item stays pending until a person records otherwise, not until its expected date passes: freshness reads no clock.
+
+| Where | Function | Reads |
+|---|---|---|
+| Pure (what TIDE's checker uses) | `seedFreshness(chunkId)`, `corpusWithStatus(file)` in `lib/corpus/index.ts`; the rule is `chunkFreshness` / `corpusFreshness` in `lib/corpus/freshness.ts` | `data/seed/developments.json` and `data/seed/source-checks.json` (one reading per source, so no "changed since verified") |
+| The app (study database or a matter) | `corpusChunksWithStatus(db, sourceId)` in `lib/services/corpus.ts` | the database's developments, source checks, Library freshness index and discovery queue |
+
+`ChunkWithStatus` (both paths) now carries `freshness` beside `status`, so any agent given chunks (M10 onwards) receives it.
+
+### The watch list
+
+The watch list is **regulatory developments** under the existing mechanism (no new subsystem): a development with `"pending": true` records an instrument that is expected but has not been adopted or published. Each item names its **official source** (`sourceId`, a Library record) and its **next expected date** (`eventDate`): the deadline the law sets, or the close of a consultation, when one is announced and still ahead. Otherwise it is the lab's next re-check date, three months after the item was recorded, and `instrumentStatus` says so. `affects` lists what the instrument is expected to change or settle, as `"<source id>"` or `"<source id>#<reference>"` with one canonical reference (`lib/validation/developments.ts`; the seed loader refuses an unknown record or a reference that does not parse as one provision). Which provisions an item affects is the lab's interpretation, as `draftView` is in the signal map.
+
+Seed items are **UNVERIFIED**: each `instrumentStatus` says where the expected date was read and whether it was re-checked. Migration `0021_development_watch_list` adds the `pending` and `affects` columns to `regulatory_developments`. A record not on the watch list hashes exactly as before, so no seeded development counts as edited locally. A development entered in the app is never pending. To resolve an item, ship a seed revision that sets its `pending` to false (with its `rev` increased, so databases nobody edited take it) and record what happened as a development, or update the item itself to record the event.
+
+The first list (2026-12-04), 14 items:
+
+| Item | Next date | Affects |
+|---|---|---|
+| Delegated acts limiting Arts. 9-15 and 17-25 for Art. 6(1) systems (Art. 2(13)) | 2027-08-02, by law | Art. 2(13) |
+| Post-market monitoring plan guidance and template (Art. 72(3)) | 2027-09-02, by law | Art. 72(3) |
+| Simplified technical documentation form for SMEs and SMCs (Art. 11(1)) | re-check 2027-03-04 | Art. 11(1) |
+| Guidelines on Art. 8(2), 9(10) and 17(3) for Annex I Section A products (Art. 96(1)(g)) | 2027-08-01, by law | Art. 8(2), 9(10), 17(3) |
+| Final high-risk classification guidelines (Art. 6(5); legal deadline 2 Feb 2026 passed) | re-check 2027-03-04 | Art. 6 |
+| Final serious-incident guidance (Art. 73(7); legal deadline 2 Aug 2025 passed) | re-check 2027-03-04 | Art. 73(1) |
+| Addendum to the prohibited-practices guidelines on Art. 5(1)(ba)-(bb) | consultation closes 2027-01-08 | Art. 5(1) |
+| prEN 18228 (risk management) cited in the OJ | re-check 2027-03-04 | Art. 9 |
+| prEN 18229-1 (logging) cited in the OJ | re-check 2027-03-04 | Art. 12 |
+| prEN 18282 (cybersecurity) cited in the OJ | re-check 2027-03-04 | Art. 15(5) |
+| Review of the GPAI Code of Practice (Art. 56(8)) | re-check 2027-03-04 | Art. 53(4) |
+| Council of Europe Framework Convention enters into force | re-check 2027-03-04 | the whole record |
+| Colorado Attorney General rules under SB26-189 | 2027-01-01 | the whole record |
+| Compliance date of the CPPA's ADMT requirements | re-check 2027-03-04 | the whole record |
+
+The dates set by law were read in the consolidated text the corpus is cut from (its snapshot in `tests/fixtures/corpus/`). The consultation, standards, ratification and state-law facts come from agent research on 3 December 2026 and were not re-checked. In corpus v1 this marks 32 of the 133 chunks: Arts. 9 and 12 with their points, and Arts. 11(1), 15(5), 53(4), 72(3) and 73(1); the other items name provisions not yet in the corpus (or other records) and take effect when those are added.
+
+**Left for corpus v2 (M12).** The NY RAISE chapter amendment, California SB 53's effective date and Korea's Enforcement Decree belong on the list too. Their Library records do not exist yet: M12 adds them after its status checks, and the watch items should follow in the same change.
+
+**Harmonised standards, an interpretation.** A cited harmonised standard gives a presumption of conformity "to the extent that those standards cover those requirements" (Art. 40(1)). It does not change the provision's text. The lab still marks the requirement it covers, because how that requirement is shown to be met may change. Remove the `affects` entry if that caveat proves to be noise in the M9 eval.
+
+### In TIDE's review
+
+Each chunk in the request carries `freshness` and, when stale, `freshness_note`. The system prompt says such a chunk may be cited, but any claim resting on it must say so in its `why` and must not present the point as settled. What is pending comes only from the note. Unlike Requires update, a stale chunk is **not** removed as the sole basis: the claim is caveated, not dropped. The pull-request comment adds the lab's note, as at check time, to every cited provision whose basis may have changed. The pull-request page shows the **live** freshness from the study library beside the live status (`libraryChunkFreshness`). The checker bundle now includes `data/seed/developments.json`, so its SHA-256 changes (`docs/TIDE.md`, "After deploying").
 
 ## Licensing
 
@@ -130,6 +190,13 @@ The corpus follows the source policy's freshness rules.
 - no newer shipped reading has a different text;
 - open licence and attribution;
 - the snapshot of the cached source text hashes to the reading's document hash, and rebuilding from it gives the committed file byte for byte.
+
+**Freshness** (`tests/unit/corpus-freshness.test.ts`, M13):
+- a pending item marks the affected provision, its points and a paragraph containing an affected point, and nothing else; a resolved item, another record, or an amending act's own numbering does not;
+- a newer reading marks a chunk whose provision it hashes differently or cannot locate, marks every unhashed chunk when the document differs, and leaves alone a reading that is older, of the same text, failed or blocked, or of another record;
+- the committed watch list: official source, next date, UNVERIFIED, well-formed `affects`, and the committed corpus marked accordingly from the seed and from a database;
+- seeding leaves the hash of every development not on the watch list unchanged;
+- TIDE's request carries `freshness` and `freshness_note`, the prompt carries the caveat rule, and the comment marks stale citations.
 
 **Statuses:**
 - none of the Tier 1 chunks is VERIFIED, read from the seed and from a database;

@@ -29,9 +29,9 @@ import * as s from "@/lib/db/schema";
 import sourcesFile from "@/data/seed/sources.json";
 import developmentsFile from "@/data/seed/developments.json";
 import comparisonFile from "@/data/jurisdictions/comparison.json";
-import { COMPARISON_DIMENSIONS, DEVELOPMENT_EVENT_TYPES, NATURES, VERIFICATION_STATUSES, type VerificationStatus } from "@/lib/models/taxonomy";
+import { COMPARISON_DIMENSIONS, NATURES, VERIFICATION_STATUSES, type VerificationStatus } from "@/lib/models/taxonomy";
 import { parseProvisions } from "@/lib/sources/provisions";
-import { partialDate } from "@/lib/validation/common";
+import { parseAffects, seedDevelopmentsFileSchema, type SeedDevelopment } from "@/lib/validation/developments";
 import { seedSourcesFileSchema, type SeedSourceRecord, type SeedSourcesFile } from "@/lib/validation/sources";
 import {
   diffSourceState,
@@ -49,22 +49,6 @@ import {
 
 // ---------------------------------------------------------------- seed files
 
-const developmentsSchema = z.object({
-  developments: z.array(
-    z.object({
-      key: z.string(),
-      rev: z.number().int().min(1).default(1),
-      jurisdiction: z.string(),
-      title: z.string(),
-      eventType: z.enum(DEVELOPMENT_EVENT_TYPES),
-      eventDate: partialDate,
-      instrumentStatus: z.string(),
-      sourceId: z.string(),
-      verificationStatus: z.enum(VERIFICATION_STATUSES),
-    }),
-  ),
-});
-
 const comparisonSchema = z.object({
   asOf: z.string(),
   entries: z.array(
@@ -81,7 +65,7 @@ const comparisonSchema = z.object({
   ),
 });
 
-export type SeedDevelopment = z.output<typeof developmentsSchema>["developments"][number];
+export type { SeedDevelopment };
 export type SeedComparison = z.output<typeof comparisonSchema>["entries"][number] & { asOf: string };
 
 export type ReferenceSeed = {
@@ -95,7 +79,7 @@ export type ReferenceSeed = {
 
 export function buildReferenceSeed(raw: { sources: unknown; developments: unknown; comparison: unknown }): ReferenceSeed {
   const src = seedSourcesFileSchema.parse(raw.sources);
-  const dev = developmentsSchema.parse(raw.developments).developments;
+  const dev = seedDevelopmentsFileSchema.parse(raw.developments).developments;
   const cmp = comparisonSchema.parse(raw.comparison);
   const comparison = cmp.entries.map((e) => ({ ...e, asOf: cmp.asOf }));
   const sourceIds = new Set(src.sources.map((x) => x.id));
@@ -103,7 +87,10 @@ export function buildReferenceSeed(raw: { sources: unknown; developments: unknow
     const unknown = e.sourceIds.filter((id) => !sourceIds.has(id));
     if (unknown.length) throw new Error(`comparison entry ${e.id} references unknown sources: ${unknown.join(", ")}`);
   }
-  for (const d of dev) if (!sourceIds.has(d.sourceId)) throw new Error(`development ${d.key} references unknown source ${d.sourceId}`);
+  for (const d of dev) {
+    if (!sourceIds.has(d.sourceId)) throw new Error(`development ${d.key} references unknown source ${d.sourceId}`);
+    for (const a of d.affects) if (!sourceIds.has(parseAffects(a).sourceId)) throw new Error(`development ${d.key} affects unknown source ${parseAffects(a).sourceId}`);
+  }
   const revs = JSON.stringify([src.sources.map((x) => [x.id, x.rev]), dev.map((x) => [x.key, x.rev]), comparison.map((x) => [x.id, x.rev])]);
   const version = `${src.seedVersion ?? 1}.${stateHash(revs).slice(0, 12)}`;
   return { version, run: src.verificationRun, sources: src.sources, developments: dev, comparison };
@@ -232,16 +219,32 @@ const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
 };
 
 type DevRow = typeof s.regulatoryDevelopments.$inferSelect;
-type DevState = Pick<DevRow, "jurisdiction" | "title" | "eventType" | "eventDate" | "instrumentStatus" | "sourceId" | "verificationStatus">;
-const devState = (r: DevState): DevState => ({
-  jurisdiction: r.jurisdiction,
-  title: r.title,
-  eventType: r.eventType,
-  eventDate: r.eventDate,
-  instrumentStatus: r.instrumentStatus,
-  sourceId: r.sourceId,
-  verificationStatus: r.verificationStatus,
-});
+type DevFields = Pick<DevRow, "jurisdiction" | "title" | "eventType" | "eventDate" | "instrumentStatus" | "sourceId" | "verificationStatus">;
+/**
+ * The seed-managed fields of a development. The watch-list fields (M13) are
+ * present only when set (pending, or naming what it affects), so a record that
+ * is not on the watch list hashes exactly as it did before they existed and
+ * never counts as edited locally.
+ */
+type DevState = DevFields & { pending?: boolean; affects?: string[] };
+const devState = (r: DevFields & { pending?: boolean | null; affects?: string[] | null }): DevState => {
+  const st: DevState = {
+    jurisdiction: r.jurisdiction,
+    title: r.title,
+    eventType: r.eventType,
+    eventDate: r.eventDate,
+    instrumentStatus: r.instrumentStatus,
+    sourceId: r.sourceId,
+    verificationStatus: r.verificationStatus,
+  };
+  if (r.pending || r.affects?.length) Object.assign(st, { pending: Boolean(r.pending), affects: r.affects ?? [] });
+  return st;
+};
+/** Every column the state stands for, the watch-list fields filled in: what is written and compared. */
+const devColumns = (st: DevState) => ({ ...st, pending: st.pending ?? false, affects: st.affects ?? [] });
+
+/** The hash stored as a seeded development's seed_hash (exported for the tests of the watch-list fields). */
+export const stateHashOfDevelopment = (row: DevFields & { pending?: boolean | null; affects?: string[] | null }) => stateHash(devState(row));
 
 const developmentAdapter: Adapter<SeedDevelopment, DevRow, DevState> = {
   entity: "development",
@@ -252,9 +255,9 @@ const developmentAdapter: Adapter<SeedDevelopment, DevRow, DevState> = {
   state: (_db, row) => devState(row),
   incoming: (rec) => devState(rec),
   legacyView: (st) => st,
-  diff: (a, b) => genericDiff(a, b),
-  insert: (db, rec, st) => void db.insert(s.regulatoryDevelopments).values({ ...st, origin: "seed", seedKey: rec.key }).run(),
-  write: (db, row, _rec, st) => void db.update(s.regulatoryDevelopments).set(st).where(eq(s.regulatoryDevelopments.id, row.id)).run(),
+  diff: (a, b) => genericDiff(devColumns(a), devColumns(b)),
+  insert: (db, rec, st) => void db.insert(s.regulatoryDevelopments).values({ ...devColumns(st), origin: "seed", seedKey: rec.key }).run(),
+  write: (db, row, _rec, st) => void db.update(s.regulatoryDevelopments).set(devColumns(st)).where(eq(s.regulatoryDevelopments.id, row.id)).run(),
   setMeta: (db, key, rev, hash) => void db.update(s.regulatoryDevelopments).set({ seedRev: rev, seedHash: hash }).where(eq(s.regulatoryDevelopments.seedKey, key)).run(),
 };
 

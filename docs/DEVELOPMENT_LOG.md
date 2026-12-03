@@ -1,5 +1,41 @@
 # Development log
 
+## 2026-12-04 — chunk-level freshness and the watch list (research plan M13)
+
+Branch `fm/aigl-m13-freshness`. One migration (`0021_development_watch_list`: two columns on `regulatory_developments`), no new dependency, and the TIDE checker bundle changes (see "Bundle" below). This is milestone M13 of the detection research plan (§5.5, §8). Corpus chunks now carry "basis may have changed" into TIDE's review and into any agent given chunks, and the pending instruments are kept as a watch list of developments. How it works is in `docs/CORPUS.md` ("Freshness"); this entry records the decisions.
+
+### Decisions
+
+- **Freshness is read, never stored, like the status.** `chunkFreshness` / `corpusFreshness` (`lib/corpus/freshness.ts`) are pure and read no clock. The checker feeds them the reference data (`seedFreshness`); the app feeds them the database (`corpusChunksWithStatus`). `ChunkWithStatus` gains `freshness`, so M10's agent receives it without further work. Nothing here touches a verification status.
+- **Two triggers, as the plan asks.** (1) A **pending development** whose `affects` overlaps the chunk's provision, in either direction (a paragraph containing an affected point is marked too, because it contains that text). (2) A **newer successful reading** of the text the corpus was cut from, with different text: chunk-level when the reading hashes the provision (the refresh's excerpt hash equals the build's chunk hash for the same text, checked on `Art. 4a(1)`), document-level otherwise. The same newest-reading rule as `corpusReading` decides what counts as newer. The app adds the Library's "changed since verified" and open newer-version candidates. The shipped checks file holds one reading per source, so the checker cannot know the former.
+- **Matched records.** The chunk's status record and its text record, which number provisions as the chunk does. Not the amending act it is also cited as (2026/1744 `Art. 72(3)` is not AI Act `Art. 72(3)`). `affects` may name a whole record (`"us-colorado-sb26-189"`).
+- **The watch list is developments.** No new subsystem: `pending` and `affects` on the existing seed records and table. A pending item's `eventDate` is the next expected date: the date the law sets, or a consultation close, when one is still ahead. Otherwise it is the lab's re-check date, 2027-03-04 (three months on), and `instrumentStatus` says so; the policy page and the timeline label such items "watch list" so the date is not read as an event. Pending lasts until a person records otherwise; a passed date does not clear it.
+- **Hash stability.** The development state that is hashed for `seed_hash` includes the watch-list fields only when set, so every development already seeded hashes as before and none counts as edited locally (tested). Writes and diffs always carry both columns, so a seed revision that clears `pending` is applied.
+- **Caveat, not drop.** A stale chunk may be cited. The prompt says a claim resting on it must say so in its `why`, with what is pending taken only from `freshness_note`. Requires update keeps its stricter rule (never the sole basis), because that status records known amended text, while freshness is a possibility. The comment adds the lab's note to every stale citation itself, so the caveat does not depend on the model.
+- **Which provisions an item affects is interpretation.** Statutory items affect the provision that calls for them (Art. 72(3), 11(1), 9(10), 73(1)) or the empowering provision (Art. 2(13)). The three prENs affect the requirement each would cover (Art. 9, 12, 15(5)), because a citation in the OJ changes how the requirement is shown to be met (Art. 40(1)), not its text. That marks all of Arts. 9 and 12 for now: 32 of 133 chunks in all. The CORPUS.md note says to drop those entries if the M9 eval shows the caveat is noise.
+- **Coordination with M12.** No corpus or manifest file changed, and no source record was added. The NY RAISE, California SB 53 and Korea items wait for the records M12 adds. The 14 items sit in the middle of `developments.json`, not at the end, to keep clear of appends.
+
+### Tests
+
+Test-first: `tests/unit/corpus-freshness.test.ts` was written before the code and failed for the right reason (`Cannot find package '@/lib/corpus/freshness'`). With the code but before the watch-list data, 8 of its 16 tests failed: the seed-driven, database and TIDE cases. All pass now (17 tests, with the page's live-freshness lookup added after):
+
+- the overlap rule, both directions, and what is ignored;
+- the source-check rule, including an older, same-text, failed, blocked or other-record reading;
+- the Library's findings;
+- the committed watch list (official source, next date, UNVERIFIED, well-formed `affects`) and the loader's refusals;
+- the committed corpus marked from the seed and from a database, a resolved item clearing, a local reading marking one chunk and not another;
+- hash stability and an idempotent re-seed;
+- TIDE's request, prompt and comment;
+- the page's live lookup.
+
+`lib/benchmark/review-eval.ts`'s prompt-hash fixture now gives its synthetic chunks a freshness (one stale, one current). Without that, the 7 eval tests that build requests failed. **The prompt hash changes**, as intended: M9's baseline is still empty, so nothing stored is invalidated.
+
+### Not done
+
+- **The watch list's research facts are not re-checked.** These are the consultation date, the JTC 21 enquiry dates, the ratification count and the Colorado rules date. All items are UNVERIFIED, and their `instrumentStatus` says where each fact came from.
+- **No form for watch items in the app.** A development entered in the Policy Observatory is never pending. Items come from the seed and are resolved by a seed revision that sets `pending` to false; the app cannot set or clear it yet.
+- **Bundle.** The checker now bundles the developments file and the freshness code, so its SHA-256 changes. Refresh the lab's `.github/workflows/tide.yml` pin after this is deployed, as for M8 and M9. Any later edit to the watch list changes the bundle again.
+
 ## 2026-12-04 — repo-scan linear-time tests measure scaling, not wall-clock time
 
 Branch `fm/aigl-flaky-perf-test`. Tests only: no scanner, schema, seed or dependency change. CI on PR #48 failed on a test that PR did not touch: `repo-scan-coverage-b.test.ts`, "hostile input: the M3 detectors read a 1 MB file in linear time", measured 1040.2 ms against a bound of 1000 ms on a shared GitHub runner, while 1164 other tests passed. The bound was a property of the machine, not of the detectors.

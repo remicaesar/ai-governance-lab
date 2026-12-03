@@ -76,7 +76,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
                   <td className="whitespace-nowrap text-xs tabular-nums">{d.eventDate}</td>
                   <td className="text-xs">{d.jurisdiction}</td>
                   <td>
-                    {d.title}
+                    {d.pending ? <Pill tone="warn">Watch list: expected</Pill> : null} {d.title}
                     <div className="text-xs text-muted">
                       {d.instrumentStatus}
                       {d.sourceId ? <> · <Link className="link" href={`/library/${d.sourceId}`}>source</Link></> : d.url ? <> · <a className="link" href={d.url} target="_blank" rel="noopener noreferrer">source</a></> : null}

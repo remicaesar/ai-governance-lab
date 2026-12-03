@@ -32,7 +32,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       <PageHeader
         eyebrow={<Link href="/policy" className="link">Policy Observatory</Link>}
         title="Regulatory timeline"
-        subtitle={`Dated developments from the local records, by jurisdiction. Colour distinguishes adoption, entry into force and date of application. Dates after today (${today}) are scheduled, not events that have happened. Partial dates (YYYY-MM) are shown as recorded.`}
+        subtitle={`Dated developments from the local records, by jurisdiction. Colour distinguishes adoption, entry into force and date of application. Dates after today (${today}) are scheduled, not events that have happened; watch-list items are instruments still expected, dated by their next expected date or the lab's next re-check. Partial dates (YYYY-MM) are shown as recorded.`}
       />
       <form className="mb-4 flex items-center gap-2 text-sm">
         <label htmlFor="from">From year</label>
@@ -60,10 +60,10 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
                   <td key={l}>
                     <ul className="space-y-1.5">
                       {devs.filter((d) => d.jurisdiction === l && d.eventDate.startsWith(y)).map((d) => (
-                        <li key={d.id} className={`text-xs ${d.eventDate > today ? "opacity-70" : ""}`}>
+                        <li key={d.id} className={`text-xs ${d.pending || d.eventDate > today ? "opacity-70" : ""}`} data-pending={d.pending ? "true" : undefined}>
                           <span className={`mr-1 inline-block h-2 w-2 rounded-full ${TONE[d.eventType as DevelopmentEventType] ?? "bg-line"}`} aria-hidden />
                           <span className="font-mono tabular-nums">{d.eventDate.slice(5) || "—"}</span> {d.title}
-                          {d.eventDate > today ? <em className="text-muted"> (scheduled)</em> : null}{" "}
+                          {d.pending ? <em className="text-muted"> (watch list: expected or next re-check, not an event)</em> : d.eventDate > today ? <em className="text-muted"> (scheduled)</em> : null}{" "}
                           {d.sourceId ? <Link className="link" href={`/library/${d.sourceId}`}>src</Link> : null} <VerificationBadge status={d.verificationStatus} />
                         </li>
                       ))}

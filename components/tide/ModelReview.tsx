@@ -1,4 +1,5 @@
 import { corpusChunk } from "@/lib/corpus";
+import type { ChunkFreshness } from "@/lib/corpus/freshness";
 import { asVerificationStatus, VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import { provisionKey, type ChangeReviewRow, type ModelReviewRow } from "@/lib/services/tide-review";
 import { CATALOGUE_INSTRUMENT } from "@/lib/tide/provision-catalogue";
@@ -11,7 +12,8 @@ import { Pill } from "@/components/ui/Badges";
  * the scanner's findings and the owner's decisions by a dashed accent border.
  * It is advisory: nothing here feeds TIDE's status or a decision. A cited
  * provision's status is the Library's now (libraryProvisionStatuses), with the
- * status stored at check time shown only when it differs. A grounded review
+ * status stored at check time shown only when it differs, and a cited chunk
+ * whose basis may have changed now says so and why (M13, libraryChunkFreshness). A grounded review
  * (M8) also shows the verified quotes from the diff and the provision, the
  * condition each provision is stated under, any abstention, the facts state
  * and how many claims the checker removed. Model text is rendered as text
@@ -87,7 +89,7 @@ function GroundingNotes({ review }: { review: ModelReviewRow }) {
 }
 
 /** The review of one change, shown beside it. */
-export function ChangeReview({ item, review, library }: { item: ChangeReviewRow; review: ModelReviewRow; library: Map<string, VerificationStatus> }) {
+export function ChangeReview({ item, review, library, freshness = new Map() }: { item: ChangeReviewRow; review: ModelReviewRow; library: Map<string, VerificationStatus>; freshness?: Map<string, ChunkFreshness> }) {
   return (
     <div className="mt-2 max-w-3xl rounded border border-dashed border-accent bg-accent-soft/30 p-2 text-xs" data-testid="tide-change-review">
       <div className="flex flex-wrap items-baseline gap-2">
@@ -131,6 +133,11 @@ export function ChangeReview({ item, review, library }: { item: ChangeReviewRow;
                   {instrument} {o.provision} <Pill tone={STATUS_TONE[st]}>Library: {VERIFICATION_LABELS[st]}</Pill>
                   {atCheck !== st ? <span className="text-muted"> (status at check time: {VERIFICATION_LABELS[atCheck]})</span> : null}
                   {o.appliesIf && known(APPLIES_IF, o.appliesIf) ? <span className="text-muted"> · {APPLIES_IF_LABELS[o.appliesIf as AppliesIf]}</span> : null}
+                  {o.chunkId && freshness.get(o.chunkId)?.note ? (
+                    <div className="text-muted" data-testid="tide-change-review-provision-freshness">
+                      <Pill tone="warn">Basis may have changed</Pill> {freshness.get(o.chunkId)!.note.replace(/^Basis may have changed: /, "")}
+                    </div>
+                  ) : null}
                   {o.quote ? (
                     <blockquote className="my-0.5 border-l-2 border-accent pl-2 italic text-ink" data-testid="tide-change-review-provision-quote">
                       {o.quote}
