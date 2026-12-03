@@ -15,8 +15,7 @@
  *   chunk's (or the provision could no longer be located); otherwise the
  *   document as a whole;
  * - the Library's own freshness (lib/sources/freshness.ts) found a provision
- *   covering it changed since verified, or a newer version of the record
- *   awaits a decision in the discovery queue (the app supplies these).
+ *   covering it changed since verified (the app supplies this).
  *
  * Freshness is a caveat for whoever reads the chunk, never a status: nothing
  * here changes a verification status or marks anything verified. It takes no
@@ -60,16 +59,13 @@ export type FreshnessInputs = {
   checks: readonly FreshnessCheck[];
   /** Provisions the Library found changed since verified, per record (the app's freshness index). */
   changedSinceVerified?: readonly { sourceId: string; provisions: readonly string[] }[];
-  /** Newer versions or amending acts awaiting a decision in the discovery queue, per record. */
-  newerVersions?: readonly { sourceId: string; title: string; eventDate: string }[];
 };
 
 export type FreshnessReason =
   | { kind: "pending_development"; key: string | null; title: string; expected: string; sourceId: string | null; verificationStatus: VerificationStatus; affects: string }
   | { kind: "provision_changed"; sourceId: string; checkedAt: string }
   | { kind: "document_changed"; sourceId: string; checkedAt: string }
-  | { kind: "changed_since_verified"; sourceId: string; provision: string }
-  | { kind: "newer_version_available"; sourceId: string; title: string; eventDate: string };
+  | { kind: "changed_since_verified"; sourceId: string; provision: string };
 
 export type ChunkFreshness = {
   state: ChunkFreshnessState;
@@ -110,8 +106,6 @@ function noteOf(reasons: FreshnessReason[]): string {
         return `a newer reading of the source text (${r.checkedAt.slice(0, 10)}) differs from the text this chunk was cut from`;
       case "changed_since_verified":
         return `the Library found ${r.provision} changed since it was verified`;
-      case "newer_version_available":
-        return `a newer version or amending act awaits review ("${r.title}", ${r.eventDate})`;
     }
   });
   return parts.length ? `Basis may have changed: ${parts.join("; ")}.` : "";
@@ -136,7 +130,6 @@ function freshnessWith(file: CorpusFile, chunk: CorpusChunk, inputs: FreshnessIn
     if (!records.has(c.sourceId)) continue;
     for (const p of c.provisions) if (overlaps(p, chunk.reference)) reasons.push({ kind: "changed_since_verified", sourceId: c.sourceId, provision: p });
   }
-  for (const n of inputs.newerVersions ?? []) if (records.has(n.sourceId)) reasons.push({ kind: "newer_version_available", sourceId: n.sourceId, title: n.title, eventDate: n.eventDate });
   return reasons.length ? { state: BASIS_MAY_HAVE_CHANGED, reasons, note: noteOf(reasons) } : CURRENT;
 }
 

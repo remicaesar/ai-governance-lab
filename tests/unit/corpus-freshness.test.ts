@@ -29,8 +29,9 @@ import { applyReferenceSeed, buildReferenceSeed, loadReferenceSeed, stateHashOfD
 import { insertCheck } from "@/lib/services/source-checks";
 import { libraryChunkFreshness, type RunReview } from "@/lib/services/tide-review";
 import comparisonFile from "@/data/jurisdictions/comparison.json";
-import { selectProvisions } from "@/lib/tide/grounding";
-import { buildReviewRequest, prepareDiff, REVIEW_SYSTEM_PROMPT, reviewMarkdown, reviewTargets } from "@/lib/tide/model-review";
+import type { BasisOf } from "@/lib/signal-map";
+import { indexDiff, selectProvisions } from "@/lib/tide/grounding";
+import { buildReviewRequest, parseReviewReply, prepareDiff, reviewMarkdown, reviewTargets } from "@/lib/tide/model-review";
 import { GROUNDED_REVIEW_FORMAT, type ChangeInput, type GroundedReviewInput } from "@/lib/tide/schema";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
@@ -130,14 +131,9 @@ describe("chunk freshness from source checks", () => {
     expect(chunkFreshness(FILE, chunk("Art. 12(1)"), { developments: [], checks: [read(), read({ checkedAt: "2027-02-01T00:00:00.000Z", outcome: "changed", documentHash: FILE.textFrom.documentHash })] }).state).toBe("current");
   });
 
-  it("adds what the Library's own freshness found: a provision changed since verified, a newer version awaiting a decision", () => {
-    const f = chunkFreshness(FILE, chunk("Art. 12(2)"), {
-      developments: [],
-      checks: [],
-      changedSinceVerified: [{ sourceId: AIA, provisions: ["Art. 12"] }],
-      newerVersions: [{ sourceId: FILE.textFrom.sourceId, title: "A newer consolidated version", eventDate: "2027-03-01" }],
-    });
-    expect(f.reasons.map((r) => r.kind)).toEqual(["changed_since_verified", "newer_version_available"]);
+  it("adds what the Library's own freshness found: a provision changed since verified", () => {
+    const f = chunkFreshness(FILE, chunk("Art. 12(2)"), { developments: [], checks: [], changedSinceVerified: [{ sourceId: AIA, provisions: ["Art. 12"] }] });
+    expect(f.reasons).toEqual([{ kind: "changed_since_verified", sourceId: AIA, provision: "Art. 12" }]);
     expect(chunkFreshness(FILE, chunk("Art. 13(1)"), { developments: [], checks: [], changedSinceVerified: [{ sourceId: AIA, provisions: ["Art. 12"] }] }).state).toBe("current");
   });
 
@@ -287,10 +283,45 @@ describe("TIDE's grounded review carries chunk freshness", () => {
     expect(custom.chunks.every((c) => c.freshness.note === "Basis may have changed: test.")).toBe(true);
   });
 
-  it("tells Claude to caveat any claim resting on a stale chunk, without dropping it", () => {
-    expect(REVIEW_SYSTEM_PROMPT).toMatch(/freshness/);
-    expect(REVIEW_SYSTEM_PROMPT).toMatch(/basis_may_have_changed/);
-    expect(REVIEW_SYSTEM_PROMPT).toMatch(/must say so in its why/);
+  describe("a stale chunk is never the sole basis of a claim", () => {
+    const DIFF = ["diff --git a/src/agent.ts b/src/agent.ts", "--- a/src/agent.ts", "+++ b/src/agent.ts", "@@ -10,3 +10,2 @@", "   const entry = build();", "-  auditLog.write(entry);", "   return entry;"].join("\n");
+    const ART_12_1 = `${AIA}#Art. 12(1)`;
+    const ART_19_1 = `${AIA}#Art. 19(1)`;
+    const art12 = { chunk_id: ART_12_1, provision_quote: "technically allow for the automatic recording of events", applies_if: "high_risk", why: "w" };
+    const art19 = { chunk_id: ART_19_1, provision_quote: "shall keep the logs referred to in Article 12(1)", applies_if: "high_risk", why: "w" };
+    const item = (obligations: unknown[]) => ({
+      id: "C1",
+      evidence: [{ file: "src/agent.ts", line: 11, quote: "auditLog.write(entry);" }],
+      obligations,
+      abstain: null,
+      explanation: "e",
+      controls: [],
+      remediation: "r",
+      accept_rationale: "a",
+      confidence: "medium",
+    });
+    const parse = (obligations: unknown[], statusOf: BasisOf = () => ({ status: "UNVERIFIED", refs: [], reason: "test" })) =>
+      parseReviewReply(JSON.stringify({ summary: "s", changes: [item(obligations)] }), { targets, selection: selectProvisions(targets, { statusOf }), diffIndex: indexDiff(DIFF), facts: null, isPromptLine: () => false });
+
+    it("removes the provisions of a change review that rests only on a chunk whose basis may have changed, counted under their own reason", () => {
+      const p = parse([art12]);
+      expect(p.items).toHaveLength(1);
+      expect(p.items[0].obligations).toEqual([]);
+      expect(p.dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 1 }]);
+    });
+
+    it("keeps a stale chunk cited beside a current one", () => {
+      const p = parse([art12, art19]);
+      expect(p.items[0].obligations!.map((o) => o.chunkId)).toEqual([ART_12_1, ART_19_1]);
+      expect(p.dropped).toEqual([]);
+    });
+
+    it("removes a stale chunk cited only beside one that requires update, and keeps the Requires update reason when every chunk requires update", () => {
+      const art19RequiresUpdate: BasisOf = (_s, r) => ({ status: r === "Art. 19(1)" ? "REQUIRES_UPDATE" : "UNVERIFIED", refs: [], reason: "test" });
+      expect(parse([art12, art19], art19RequiresUpdate).dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 2 }]);
+      const allRequireUpdate: BasisOf = () => ({ status: "REQUIRES_UPDATE", refs: [], reason: "test" });
+      expect(parse([art12, art19], allRequireUpdate).dropped).toEqual([{ reason: "requires_update_sole_basis", count: 2 }]);
+    });
   });
 
   it("marks, in the pull request comment, every cited provision whose basis may have changed", () => {

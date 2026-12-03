@@ -117,14 +117,13 @@ A chunk belongs to its status record (`eu-ai-act-2024-1689`) and to the record i
 | `provision_changed` | the newest successful reading of the text record is newer than the reading the corpus was cut from, its document hash differs, and it hashes the chunk's provision differently, or could no longer locate it. The refresh hashes a provision's excerpt the same way the build hashes a chunk, so the hashes compare directly. A newer reading that hashes the provision as the chunk has it leaves the chunk current |
 | `document_changed` | as above, but the newer reading does not hash this provision, so only the document can be compared |
 | `changed_since_verified` | the Library's own freshness (`lib/sources/freshness.ts`) found a verified provision covering the chunk changed since it was verified (the app only: it needs the check history) |
-| `newer_version_available` | discovery queued a newer version or an amending act of the record and nobody has decided on it (the app only) |
 
 A watch-list item stays pending until a person records otherwise, not until its expected date passes: freshness reads no clock.
 
 | Where | Function | Reads |
 |---|---|---|
 | Pure (what TIDE's checker uses) | `seedFreshness(chunkId)`, `corpusWithStatus(file)` in `lib/corpus/index.ts`; the rule is `chunkFreshness` / `corpusFreshness` in `lib/corpus/freshness.ts` | `data/seed/developments.json` and `data/seed/source-checks.json` (one reading per source, so no "changed since verified") |
-| The app (study database or a matter) | `corpusChunksWithStatus(db, sourceId)` in `lib/services/corpus.ts` | the database's developments, source checks, Library freshness index and discovery queue |
+| The app (study database or a matter) | `corpusChunksWithStatus(db, sourceId)` in `lib/services/corpus.ts` | the database's developments, source checks and Library freshness index |
 
 `ChunkWithStatus` (both paths) now carries `freshness` beside `status`, so any agent given chunks (M10 onwards) receives it.
 
@@ -155,13 +154,13 @@ The first list (2026-12-04), 14 items:
 
 The dates set by law were read in the consolidated text the corpus is cut from (its snapshot in `tests/fixtures/corpus/`). The consultation, standards, ratification and state-law facts come from agent research on 3 December 2026 and were not re-checked. In corpus v1 this marks 32 of the 133 chunks: Arts. 9 and 12 with their points, and Arts. 11(1), 15(5), 53(4), 72(3) and 73(1); the other items name provisions not yet in the corpus (or other records) and take effect when those are added.
 
-**Left for corpus v2 (M12).** The NY RAISE chapter amendment, California SB 53's effective date and Korea's Enforcement Decree belong on the list too. Their Library records do not exist yet: M12 adds them after its status checks, and the watch items should follow in the same change.
+**Left for corpus v2 (M12).** The NY RAISE chapter amendment, California SB 53's effective date and Korea's Enforcement Decree belong on the list too. Their Library records do not exist yet, and M12 adds them in parallel after its status checks, so adding them here would duplicate records. Deferring them is a sequencing decision recorded by firstmate for the owner. M12 should add, once its records exist, a pending watch-list development for Korea's AI Basic Act Enforcement Decree text and one for the NY RAISE Act chapter amendment.
 
 **Harmonised standards, an interpretation.** A cited harmonised standard gives a presumption of conformity "to the extent that those standards cover those requirements" (Art. 40(1)). It does not change the provision's text. The lab still marks the requirement it covers, because how that requirement is shown to be met may change. Remove the `affects` entry if that caveat proves to be noise in the M9 eval.
 
 ### In TIDE's review
 
-Each chunk in the request carries `freshness` and, when stale, `freshness_note`. The system prompt says such a chunk may be cited, but any claim resting on it must say so in its `why` and must not present the point as settled. What is pending comes only from the note. Unlike Requires update, a stale chunk is **not** removed as the sole basis: the claim is caveated, not dropped. The pull-request comment adds the lab's note, as at check time, to every cited provision whose basis may have changed. The pull-request page shows the **live** freshness from the study library beside the live status (`libraryChunkFreshness`). The checker bundle now includes `data/seed/developments.json`, so its SHA-256 changes (`docs/TIDE.md`, "After deploying").
+Each chunk in the request carries `freshness` and, when stale, `freshness_note`. The system prompt says such a chunk, like one marked Requires update, must not be the sole basis of a claim (the plan's §6.2 rule); cited beside a current chunk, the claim must say so in its `why` and must not present the point as settled. What is pending comes only from the note. The checker enforces the rule: when every provision a change review keeps rests on a chunk that requires update or whose basis may have changed, and at least one is the latter, they are all removed and counted as `stale_basis_sole_basis` (`parseReviewReply`; all Requires update keeps `requires_update_sole_basis`). The pull-request comment adds the lab's note, as at check time, to every cited provision whose basis may have changed. The pull-request page shows the **live** freshness from the study library beside the live status (`libraryChunkFreshness`). The checker bundle now includes `data/seed/developments.json`, so its SHA-256 changes (`docs/TIDE.md`, "After deploying").
 
 ## Licensing
 

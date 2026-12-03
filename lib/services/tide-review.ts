@@ -151,7 +151,7 @@ export function libraryProvisionStatuses(studyDb: DB, review: RunReview): Map<st
 /**
  * The freshness of each corpus chunk the review cites, read from the study
  * library now (M13, lib/services/corpus.ts): its watch list, source checks,
- * Library freshness and discovery queue. Chunks no corpus holds are left out.
+ * and Library freshness. Chunks no corpus holds are left out.
  */
 export function libraryChunkFreshness(studyDb: DB, review: RunReview): Map<string, ChunkFreshness> {
   const cited = new Map<string, Set<string>>();

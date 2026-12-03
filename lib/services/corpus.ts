@@ -4,14 +4,13 @@
  * the chunk's Library record there, so a verification recorded in the app is
  * reflected at once, and its freshness (M13, lib/corpus/freshness.ts) from
  * that database's developments (the watch list among them), source checks,
- * Library freshness and discovery queue. Read-only.
+ * and Library freshness. Read-only.
  */
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { CORPORA, type ChunkWithStatus } from "@/lib/corpus";
 import { corpusFreshness, type FreshnessInputs } from "@/lib/corpus/freshness";
 import type { CorpusFile } from "@/lib/corpus/schema";
-import { openNewerVersions } from "./monitoring";
 import { provisionBasis } from "./provisions";
 import { freshnessIndex } from "./source-checks";
 
@@ -19,7 +18,6 @@ import { freshnessIndex } from "./source-checks";
 export function corpusFreshnessInputs(db: DB, file: CorpusFile): FreshnessInputs {
   const records = [file.sourceId, file.textFrom.sourceId];
   const index = freshnessIndex(db);
-  const newer = openNewerVersions(db);
   return {
     developments: db
       .select()
@@ -29,7 +27,6 @@ export function corpusFreshnessInputs(db: DB, file: CorpusFile): FreshnessInputs
       .sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.title.localeCompare(b.title)),
     checks: db.select().from(s.sourceChecks).all(),
     changedSinceVerified: records.map((sourceId) => ({ sourceId, provisions: index.get(sourceId)?.changedProvisions ?? [] })),
-    newerVersions: records.flatMap((sourceId) => (newer.get(sourceId) ?? []).map((c) => ({ sourceId, title: c.title, eventDate: c.eventDate }))),
   };
 }
 
