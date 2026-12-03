@@ -125,6 +125,12 @@ describe("Java and Kotlin manifests and imports", () => {
     expect(one(catalogue, "ml:onnxruntime")).toMatchObject({ category: "framework", lineStart: 3 });
   });
 
+  it("reads suffixed Spring AI and LangChain4j Google model artifacts as the google provider beside their framework", () => {
+    const kts = find("build.gradle.kts", 'dependencies {\n    implementation("org.springframework.ai:spring-ai-starter-model-google-genai-embedding:1.1.0")\n    implementation("dev.langchain4j:langchain4j-google-ai-gemini-spring-boot-starter:1.0.0-beta3")\n}\n');
+    expect(subjects(kts).sort()).toEqual(["google@2", "google@3", "langchain4j@3", "spring-ai@2"]);
+    expect(pick(kts, "google").every((f) => f.category === "provider" && f.detectorId === "manifests.java")).toBe(true);
+  });
+
   it("reads Java and Kotlin imports, including integration packages that name a provider", () => {
     const java = find(
       "src/main/java/com/example/lending/Explainer.java",
@@ -215,9 +221,9 @@ describe("classical ML and deep-learning libraries", () => {
   });
 
   it("does not read Google data and tool integrations (community, Firestore, Cloud SQL) as the google model provider", () => {
-    const req = find("requirements.txt", "langchain-google-community==2.0\nlangchain-google-firestore==0.5\nlangchain-google-cloud-sql-pg==0.14\n");
+    const req = find("requirements.txt", "langchain-google-community==2.0\nlangchain-google-firestore==0.5\nlangchain-google-cloud-sql-pg==0.14\nlangchain-google-alloydb-pg==0.9\nlangchain-google-spanner==0.8\nlangchain-google-datastore==0.4\nlangchain-google-bigtable==0.6\nlangchain-google-memorystore-redis==0.4\n");
     none(req, "google");
-    expect(pick(req, "langchain").map((f) => f.lineStart)).toEqual([1, 2, 3]);
+    expect(pick(req, "langchain").map((f) => f.lineStart)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     const py = find("search/tools.py", "from langchain_google_community import GoogleSearchAPIWrapper\nimport langchain_google_firestore\n");
     none(py, "google");
     expect(pick(py, "langchain").map((f) => f.lineStart)).toEqual([1, 2]);

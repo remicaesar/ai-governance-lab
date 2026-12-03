@@ -143,7 +143,7 @@ const INTEGRATION: [RegExp, string][] = [
   [/^(?:azure-)?open-?ai\b/, "openai"],
   [/^azure$/, "openai"],
   [/^anthropic\b/, "anthropic"],
-  [/^(?:google(?:-genai|-vertexai(?:-web)?|-vertex)?$|gemini\b|vertex)/, "google"],
+  [/^(?:google(?:-(?:genai|vertexai|vertex)(?:-|$)|$)|gemini(?:-|$)|vertex(?:ai)?(?:-|$))/, "google"],
   [/^mistral/, "mistral"],
   [/^cohere\b/, "cohere"],
   [/^ollama\b/, "ollama"],
@@ -269,7 +269,7 @@ const JVM_COORDS: [string, string, PackageHit][] = [
   ["org.tribuo", "*", ML("tribuo")],
 ];
 const jvmProvider = (framework: string, artifact: string): PackageHit[] =>
-  framework === "langchain4j" ? integration(artifact.replace(/^langchain4j-/, "").replace(/^(?:google-ai|vertex-ai)-gemini/, "google")) : framework === "spring-ai" ? integration(artifact.replace(/^spring-ai-(?:starter-model-|starter-)?/, "").replace(/-spring-boot-starter$/, "").replace(/^vertex-ai/, "vertex")) : [];
+  framework === "langchain4j" ? integration(artifact.replace(/^langchain4j-/, "").replace(/-spring-boot-starter$/, "").replace(/^(?:google-ai|vertex-ai)-gemini/, "google")) : framework === "spring-ai" ? integration(artifact.replace(/^spring-ai-(?:starter-model-|starter-)?/, "").replace(/-spring-boot-starter$/, "").replace(/^vertex-ai/, "vertex")) : [];
 
 /** The packages a Maven/Gradle coordinate stands for. */
 export function jvmCoordinate(group: string, artifact: string): PackageHit[] {
