@@ -197,7 +197,7 @@ export function toJson(r: RepoCheckResult) {
     base: r.base ? { rev: clean(r.baseRev ?? ""), ...scan(r.base) } : null,
     counts: r.counts,
     failing: r.failing,
-    changes: changedOnly(r).map((e) => ({ kind: e.kind, significance: e.significance, rule: e.rule, reason: e.reason, changes: e.changes, ...finding(at(e)) })),
+    changes: changedOnly(r).map((e) => ({ kind: e.kind, significance: e.significance, rule: e.rule, reason: e.reason, signals: e.signals, changes: e.changes, ...finding(at(e)) })),
     findings: r.base ? undefined : r.head.findings.map(finding),
     warnings: r.warnings.map(clean),
     caveat: CAVEAT,

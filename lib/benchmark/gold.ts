@@ -10,7 +10,8 @@
  *
  * Gold describes the ideal, not today's scanner: categories, subjects and
  * significance rules the scanner does not have yet are allowed (the PROPOSED_*
- * lists below, from the research plan's milestones M2 to M4), and today's
+ * lists below, from the research plan's milestones M2 to M4; M4 emptied the
+ * rule list), and today's
  * misses are recorded as failing must-finds. Every label carries an
  * adjudication status; labels written by an agent are "proposed" until the
  * owner adjudicates them.
@@ -33,20 +34,14 @@ export const PROPOSED_CATEGORIES = ["documentation"] as const;
 export const BENCHMARK_CATEGORIES = [...FINDING_CATEGORIES, ...PROPOSED_CATEGORIES] as const;
 export type BenchmarkCategory = (typeof BENCHMARK_CATEGORIES)[number];
 
-/** Significance rules planned for M4 (research plan §6.1.4); gold may name them. "other" is the table's fallback (low). */
-export const PROPOSED_RULES = [
-  "decision-changed",
-  "ml-model-new",
-  "biometric-new",
-  "logging-removed",
-  "retention-changed",
-  "prompt-changed",
-  "disclosure-removed",
-  "provenance-removed",
-  "eval-removed",
-  "remote-code-model-new",
-  "vector-store-new",
-] as const;
+/**
+ * Significance rules gold may name that the table does not have yet. Empty
+ * since M4 (repo-scan-0.6.0), which added the eleven the research plan
+ * proposed (§6.1.4): decision-changed, ml-model-new, biometric-new,
+ * logging-removed, retention-changed, prompt-changed, disclosure-removed,
+ * provenance-removed, eval-removed, remote-code-model-new, vector-store-new.
+ */
+export const PROPOSED_RULES: readonly string[] = [];
 export const CURRENT_RULES = SIGNIFICANCE_RULES.map((r) => r.id);
 export const KNOWN_RULES: readonly string[] = [...CURRENT_RULES, ...PROPOSED_RULES, "other"];
 

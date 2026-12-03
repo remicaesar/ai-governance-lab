@@ -6,6 +6,7 @@
  * it, and it says so.
  */
 import { z } from "zod";
+import type { GateResult } from "./gate";
 import { PROPOSED_NOTE } from "./gold";
 import { LEVELS, type Summary } from "./metrics";
 import { RESULTS_SCHEMA_ID, type BenchmarkResults } from "./run";
@@ -67,7 +68,7 @@ function textTable(head: Row, rows: Row[]): string {
 }
 const mdTable = (head: Row, rows: Row[]) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
 
-function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
+function sections(r: BenchmarkResults, base: BenchmarkResults | null, gate: GateResult | null) {
   const all = r.summary.all;
   const b: Summary | null = base ? (base.summary.all as Summary) : null;
   const d = all.detection;
@@ -80,7 +81,9 @@ function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
         ? `Compared with the stored baseline (scanner ${base.scannerVersion}); the cases are unchanged, so a move comes from the scanner.`
         : `Compared with the stored baseline (scanner ${base.scannerVersion}); the CASES CHANGED since it was stored, so a move may come from the gold or fixtures, not the scanner.`
       : "No baseline to compare with.",
-    "Metrics only: nothing here fails the build, and none of it says a repository or system is compliant.",
+    gate
+      ? `Gate (decision D1(a)): ${gate.pass ? "pass" : "FAIL"}. The build fails on a must-find lost, an expected or gold-high change lost, or a new must-not-find or rule violation against the baseline; everything else is advisory. None of it says a repository or system is compliant.`
+      : "Metrics only: nothing here fails the build (run with --gate for the CI gate), and none of it says a repository or system is compliant.",
   ];
   const detectionLines = [
     `Precision ${pct(d.overall.precision)}${delta(d.overall.precision, b?.detection.overall.precision)}, recall ${pct(d.overall.recall)}${delta(d.overall.recall, b?.detection.overall.recall)}, F1 ${pct(d.overall.f1)}${delta(d.overall.f1, b?.detection.overall.f1)}.`,
@@ -102,6 +105,9 @@ function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
   const mxRows = LEVELS.map((g) => [g, ...LEVELS.map((x) => String(s.matrix[g][x]))]);
   const ruleHead = ["gold rule", "expected", "level agreed"];
   const ruleRows = Object.entries(s.byRule).map(([k, v]) => [k, String(v.expected), String(v.levelAgreed)]);
+  const oldRules = (b?.significance as { rules?: Summary["significance"]["rules"] } | undefined)?.rules;
+  const perRuleHead = ["rule", "expected", "rated by it", "recall", "fired", "fired correctly", "precision"];
+  const perRuleRows = Object.entries(s.rules ?? {}).map(([k, v]) => [k, String(v.expected), String(v.recalled), `${pct(v.recall)}${delta(v.recall, oldRules?.[k]?.recall)}`, String(v.fired), String(v.firedCorrect), `${pct(v.precision)}${delta(v.precision, oldRules?.[k]?.precision)}`]);
   const splitHead = ["split", "repo cases", "precision", "recall", "must-finds", "PR cases", "gold-high recall", "agreement"];
   const splitRows = (["dev", "test"] as const).map((k) => {
     const x = r.summary[k];
@@ -133,7 +139,16 @@ function sections(r: BenchmarkResults, base: BenchmarkResults | null) {
     String(p.notRuleViolations.length + p.mustNotFireViolations.length),
   ]);
   const moves = base ? labelMoves(r, base) : null;
-  return { header, detectionLines, catHead, catRows, detHead, detRows, sigLines, mxHead, mxRows, ruleHead, ruleRows, splitHead, splitRows, archHead, archRows, repoHead, repoRows, prHead, prRows, moves };
+  const gateLines = gate ? gateText(gate) : null;
+  return { gateLines, header, detectionLines, catHead, catRows, detHead, detRows, sigLines, mxHead, mxRows, ruleHead, ruleRows, perRuleHead, perRuleRows, splitHead, splitRows, archHead, archRows, repoHead, repoRows, prHead, prRows, moves };
+}
+
+function gateText(g: GateResult): string[] {
+  const out = [g.pass ? "GATE: PASS (nothing the baseline found or kept clean regressed)." : `GATE: FAIL (${g.blocking.length} blocking regression(s) against the baseline).`];
+  if (g.blocking.length) out.push(`Blocking (${g.blocking.length}):`, ...g.blocking.map((x) => `  - ${x}`));
+  if (g.advisory.length) out.push(`Advisory, not blocking (${g.advisory.length}):`, ...g.advisory.map((x) => `  - ${x}`));
+  if (!g.pass) out.push("If the move is intended (an adjudicated gold change, or a deliberate trade-off the owner accepts), re-baseline in the same pull request: npm run eval:detect -- --update-baseline (docs/BENCHMARK.md, \"CI gate\").");
+  return out;
 }
 
 function moveLines(m: LabelMoves): string[] {
@@ -149,8 +164,8 @@ function moveLines(m: LabelMoves): string[] {
   return out.length ? out : ["No label moved."];
 }
 
-export function formatText(r: BenchmarkResults, base: BenchmarkResults | null = null): string {
-  const x = sections(r, base);
+export function formatText(r: BenchmarkResults, base: BenchmarkResults | null = null, gate: GateResult | null = null): string {
+  const x = sections(r, base, gate);
   return [
     ...x.header,
     "",
@@ -168,6 +183,8 @@ export function formatText(r: BenchmarkResults, base: BenchmarkResults | null = 
     "",
     textTable(x.ruleHead, x.ruleRows),
     "",
+    textTable(x.perRuleHead, x.perRuleRows),
+    "",
     "SPLITS",
     textTable(x.splitHead, x.splitRows),
     "",
@@ -179,15 +196,17 @@ export function formatText(r: BenchmarkResults, base: BenchmarkResults | null = 
     "",
     textTable(x.prHead, x.prRows),
     ...(x.moves ? ["", "SINCE THE BASELINE", ...moveLines(x.moves)] : []),
+    ...(x.gateLines ? ["", ...x.gateLines] : []),
     "",
   ].join("\n");
 }
 
-export function formatMarkdown(r: BenchmarkResults, base: BenchmarkResults | null = null): string {
-  const x = sections(r, base);
+export function formatMarkdown(r: BenchmarkResults, base: BenchmarkResults | null = null, gate: GateResult | null = null): string {
+  const x = sections(r, base, gate);
   return [
     "## Detection benchmark",
     "",
+    ...(gate ? [`**Gate: ${gate.pass ? "pass" : "FAIL"}** (decision D1(a)).`, "", ...(x.gateLines && x.gateLines.length > 1 ? ["```", ...x.gateLines.slice(1), "```", ""] : [])] : []),
     ...x.header.map((l) => `${l}  `),
     "",
     "### Detection",
@@ -209,6 +228,12 @@ export function formatMarkdown(r: BenchmarkResults, base: BenchmarkResults | nul
     mdTable(x.mxHead, x.mxRows),
     "",
     mdTable(x.ruleHead, x.ruleRows),
+    "",
+    "<details><summary>Per rule: recall and precision</summary>",
+    "",
+    mdTable(x.perRuleHead, x.perRuleRows),
+    "",
+    "</details>",
     "",
     "### Splits",
     "",

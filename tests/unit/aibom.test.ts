@@ -157,7 +157,8 @@ describe("buildAibom: content", () => {
     const bom = buildAibom(input(acme));
     const out = props(bom.metadata, "aigl:not-in-bom");
     expect(out).toContain("5 oversight finding(s)");
-    expect(out).toContain("1 decision finding(s)");
+    // The compared AUTO_APPROVE_LIMIT and, since M4, the line that defines it.
+    expect(out).toContain("2 decision finding(s)");
     expect(bom.components.some((c) => c.name.includes("approve"))).toBe(false);
   });
 

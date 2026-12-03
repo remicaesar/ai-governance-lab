@@ -91,7 +91,7 @@ describe("system prompts and prompt files (hashed, never stored in full)", () =>
     expect(moved.lineStart).toBe(before.lineStart + 2);
     expect(moved.evidence).toBe(before.evidence);
     const [diff] = diffFindings([before], [edited]);
-    expect(diff).toMatchObject({ kind: "changed", significance: "low", rule: "other" });
+    expect(diff).toMatchObject({ kind: "changed", significance: "medium", rule: "prompt-changed" });
     expect(diff.changes).toContain("evidence");
   });
 
@@ -436,7 +436,7 @@ describe("model cards, datasheets and the model category", () => {
   });
 });
 
-describe("significance: the table stays as it is (M4 adds the rules)", () => {
+describe("significance of the new categories (the M4 table)", () => {
   const f = (category: RawFinding["category"], subject: string, filePath = "src/a.py", lineStart = 1, evidence = "x"): RawFinding => ({
     detectorId: "d",
     detectorVersion: "1",
@@ -451,16 +451,30 @@ describe("significance: the table stays as it is (M4 adds the rules)", () => {
     context: "production",
   });
 
-  it("keeps the same rule ids in the same order", () => {
-    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "approval-call-moved", "model-changed", "mcp-new", "deploy-logging-changed"]);
+  it("keeps M3's rule ids, in order, among M4's (tests/unit/significance-v2.test.ts covers the new ones)", () => {
+    const ids = SIGNIFICANCE_RULES.map((r) => r.id);
+    const m3 = ["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "approval-call-moved", "model-changed", "mcp-new", "deploy-logging-changed"];
+    expect(ids.filter((id) => m3.includes(id))).toEqual(m3);
   });
 
-  it("rates new-category changes low until M4, in production too", () => {
+  it("rates the new categories by M4's rules in production: new biometrics and ML high, a removed disclosure, marking or eval rated, the rest low", () => {
     const added = [f("biometric", "biometric:deepface"), f("biometric", "biometric:emotion-recognition"), f("evaluation", "eval:promptfoo"), f("guardrail", "guardrail:guardrails-ai"), f("monitoring", "monitoring:evidently"), f("provenance", "content-provenance:c2pa"), f("infrastructure", "iac:aws-bedrock", "infra/main.tf"), f("prompt", "system-prompt"), f("disclosure", "ai-disclosure", "src/Chat.tsx"), f("model", "model-card", "MODEL_CARD.md"), f("model", "ml:xgboost", "requirements.txt")];
-    const up = diffFindings([], added);
-    expect(up.map((e) => `${e.kind} ${e.after!.subject} ${e.significance} ${e.rule}`).sort()).toEqual(added.map((x) => `added ${x.subject} low other`).sort());
-    const down = diffFindings(added, []);
-    expect(down.every((e) => e.kind === "removed" && e.significance === "low" && e.rule === "other")).toBe(true);
+    const up = Object.fromEntries(diffFindings([], added).map((e) => [e.after!.subject, `${e.significance} ${e.rule}`]));
+    expect(up).toEqual({
+      "biometric:deepface": "high biometric-new",
+      "biometric:emotion-recognition": "high biometric-new",
+      "ml:xgboost": "high ml-model-new",
+      "eval:promptfoo": "low other",
+      "guardrail:guardrails-ai": "low other",
+      "monitoring:evidently": "low other",
+      "content-provenance:c2pa": "low other",
+      "iac:aws-bedrock": "low other",
+      "system-prompt": "low other",
+      "ai-disclosure": "low other",
+      "model-card": "low other",
+    });
+    const down = Object.fromEntries(diffFindings(added, []).map((e) => [e.before!.subject, `${e.significance} ${e.rule}`]));
+    expect(down).toMatchObject({ "ai-disclosure": "high disclosure-removed", "content-provenance:c2pa": "high provenance-removed", "eval:promptfoo": "medium eval-removed", "biometric:deepface": "low other", "guardrail:guardrails-ai": "low other", "monitoring:evidently": "low other", "model-card": "low other", "iac:aws-bedrock": "low other" });
   });
 
   it("still rates a Hub model swap medium through the subject rule", () => {

@@ -9,7 +9,7 @@ The obligation-to-signal map links legal provisions to the code and configuratio
 - **A draft view of lab interpretation.** Every entry is the lab's reading of the provisions for one purpose: which repository evidence is worth looking at. It is not legal advice, not a classification, and not a statement that any system complies or does not comply. It waits for the owner's review.
 - **Absence proves nothing.** This is written once for the map and again in every entry (`absenceDoesNotProve`). The scanner reads names and literal text; controls can live in infrastructure, other repositories, vendor services or procedures it never sees.
 - **A signal never sets a status.** A matching finding is evidence to look at. Nothing in the map changes an obligation's status, a screening answer or a finding's significance.
-- **No significance and no reviewer change.** The map is input for M4 (significance v2, whose labels will cite entry ids) and M8 (the grounded reviewer, which will select chunks through it). Neither is changed here. `changesToRate` records the pull-request changes the plan names as worth rating, without a level.
+- **No significance and no reviewer change.** The map is input for M4 (significance v2, whose rule labels cite entry ids: `SIGNIFICANCE_RULES` in `lib/repo-scan/diff.ts`, a test holding every cited id to this map) and M8 (the grounded reviewer, which will select chunks through it). The map itself sets no level. `changesToRate` records the pull-request changes the plan names as worth rating, without a level.
 
 ## Files
 

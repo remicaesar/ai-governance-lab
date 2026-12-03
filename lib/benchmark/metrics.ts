@@ -283,10 +283,47 @@ export type Summary = {
     matrix: Matrix;
     /** Per gold rule: expected changes, and how many the scanner rated at the gold level. */
     byRule: Record<string, { expected: number; levelAgreed: number }>;
+    /** Per rule: recall and precision of the rule itself (ruleStats; M4). */
+    rules: Record<string, RuleStats>;
   };
 };
 
 const same = (g: Level, s: Level) => ORD[g] === ORD[s];
+
+export type RuleStats = { expected: number; recalled: number; fired: number; firedCorrect: number; recall: number | null; precision: number | null };
+/** The table's fallbacks, not rules: a low change no rule rates, and the context rule. */
+const NOT_A_RULE = new Set(["other", "non-production"]);
+
+/**
+ * Per-rule recall and precision (M4). Recall: of the expected changes gold
+ * gives a rule, the share the scanner rated by that rule. Precision: of the
+ * reported changes the rule rated (matched to an expected change, or
+ * unexpected), the share gold gives that rule. A change a may-report label
+ * covers, or a low line move, is not counted (as in scorePrCase). The
+ * fallbacks "other" and "non-production" are not rules and are left out.
+ */
+export function ruleStats(prs: { expected: { goldRule: string; scannerRule: string | null }[]; unexpected: { rule: string }[] }[]): Record<string, RuleStats> {
+  const m: Record<string, Omit<RuleStats, "recall" | "precision">> = {};
+  const at = (r: string) => (m[r] ??= { expected: 0, recalled: 0, fired: 0, firedCorrect: 0 });
+  for (const p of prs) {
+    for (const e of p.expected) {
+      if (!NOT_A_RULE.has(e.goldRule)) {
+        at(e.goldRule).expected++;
+        if (e.scannerRule === e.goldRule) at(e.goldRule).recalled++;
+      }
+      if (e.scannerRule && !NOT_A_RULE.has(e.scannerRule)) {
+        at(e.scannerRule).fired++;
+        if (e.scannerRule === e.goldRule) at(e.scannerRule).firedCorrect++;
+      }
+    }
+    for (const u of p.unexpected) if (!NOT_A_RULE.has(u.rule)) at(u.rule).fired++;
+  }
+  return Object.fromEntries(
+    Object.keys(m)
+      .sort()
+      .map((r) => [r, { ...m[r], recall: ratio(m[r].recalled, m[r].expected), precision: ratio(m[r].firedCorrect, m[r].fired) }]),
+  );
+}
 
 export function summarise(repos: RepoCaseResult[], prs: PrCaseResult[]): Summary {
   let tp = 0;
@@ -367,6 +404,7 @@ export function summarise(repos: RepoCaseResult[], prs: PrCaseResult[]): Summary
       ruleViolations,
       matrix,
       byRule: sortedRules,
+      rules: ruleStats(prs),
     },
   };
 }

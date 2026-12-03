@@ -12,7 +12,7 @@ import { FINDING_CONTEXTS } from "./context";
 
 export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.5.0";
+export const SCANNER_VERSION = "repo-scan-0.6.0";
 
 /**
  * Finding categories. The first eleven are the original ones; M3 (detection
