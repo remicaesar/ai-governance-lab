@@ -99,6 +99,19 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
             ) : null}
           </p>
         ) : null}
+        {scan.status === "completed" ? (
+          <p className="mt-2 text-sm" data-testid="scan-aibom">
+            AI-BOM (CycloneDX 1.6 JSON):{" "}
+            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=${encodeURIComponent(ws.key)}&include=confirmed`} download data-testid="aibom-confirmed">
+              confirmed findings
+            </a>{" "}
+            ·{" "}
+            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=${encodeURIComponent(ws.key)}&include=unrejected`} download data-testid="aibom-unrejected">
+              all findings not rejected
+            </a>
+            <span className="block text-xs text-muted">Static evidence of presence at this scan&apos;s commit, not a complete inventory: models, data, libraries, frameworks and services with the file and line each was found at (docs/AIBOM.md).</span>
+          </p>
+        ) : null}
         {scan.skipped.length ? (
           <details className="mt-2 text-xs">
             <summary className="cursor-pointer text-muted">Skipped paths ({scan.filesSkipped})</summary>

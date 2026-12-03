@@ -5,6 +5,8 @@ import path from "node:path";
 import net from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { main } from "@/scripts/repo-check";
+import { SCANNER_VERSION } from "@/lib/repo-scan/types";
+import { cyclonedxErrors } from "./aibom-schema";
 import { fakeSecrets } from "./repo-scan-fixtures";
 
 /**
@@ -220,6 +222,52 @@ describe("repo:check outputs", () => {
     expect(j).toMatchObject({ exitCode: 1, failOn: "high", base: { commitSha: baseSha } });
     expect(j.counts.high).toBeGreaterThan(0);
     expect(j.changes).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "removed", rule: "oversight-removed", subject: "approval-gate:approveRefund", filePath: "src/oversight/approval.ts" })]));
+  });
+
+  it("--aibom writes the head's AI-BOM as CycloneDX 1.6 JSON, valid against the official schema, and keeps the exit code (M5)", async () => {
+    commit(removeApprovalGate);
+    const head = git(root, "rev-parse", "HEAD").trim();
+    const file = path.join(tmp, "out", "aibom.cdx.json");
+    const r = await run(root, "--base", baseSha, "--aibom", file);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("oversight-removed");
+    const bom = JSON.parse(fs.readFileSync(file, "utf8"));
+    expect(cyclonedxErrors(bom)).toEqual([]);
+    expect(bom).toMatchObject({ bomFormat: "CycloneDX", specVersion: "1.6", metadata: { component: { name: "acme", version: head } } });
+    const meta = Object.fromEntries(bom.metadata.properties.map((p: { name: string; value: string }) => [p.name, p.value]));
+    expect(meta["aigl:commit-sha"]).toBe(head);
+    expect(meta["aigl:scanner-version"]).toBe(SCANNER_VERSION);
+    expect(meta["aigl:selection"]).toMatch(/unreviewed/);
+    expect(meta["aigl:statement"]).toMatch(/static evidence of presence/i);
+    expect(bom.components.map((c: { "bom-ref": string }) => c["bom-ref"])).toContain("model:api:claude-sonnet-4-5");
+  });
+
+  it("--aibom without --base writes the AI-BOM of the scan; SOURCE_DATE_EPOCH fixes its timestamp, so two runs give the same bytes", async () => {
+    vi.stubEnv("SOURCE_DATE_EPOCH", "1796292000");
+    try {
+      const a = path.join(tmp, "a.cdx.json");
+      const b = path.join(tmp, "b.cdx.json");
+      expect((await run(root, "--aibom", a)).code).toBe(0);
+      expect((await run(root, "--aibom", b)).code).toBe(0);
+      expect(fs.readFileSync(b, "utf8")).toBe(fs.readFileSync(a, "utf8"));
+      expect(JSON.parse(fs.readFileSync(a, "utf8")).metadata.timestamp).toBe(new Date(1796292000 * 1000).toISOString().replace(".000Z", "Z"));
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("--aibom needs a file, and a bad SOURCE_DATE_EPOCH is a usage error", async () => {
+    expect((await run(root, "--aibom")).code).toBe(2);
+    expect((await run(root, "--aibom", "--json")).code).toBe(2);
+    vi.stubEnv("SOURCE_DATE_EPOCH", "yesterday");
+    try {
+      const r = await run(root, "--aibom", path.join(tmp, "x.cdx.json"));
+      expect(r.code).toBe(2);
+      expect(r.err).toContain("SOURCE_DATE_EPOCH");
+      expect(fs.existsSync(path.join(tmp, "x.cdx.json"))).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("never prints a secret, in text, JSON or Markdown, for the base or the head", async () => {

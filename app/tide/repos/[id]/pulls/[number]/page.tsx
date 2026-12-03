@@ -209,6 +209,14 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
         ) : (
           <p className="text-sm text-muted">{d.status.status === "error" ? "Every check of this pull request errored; nothing to decide yet." : "No check reported yet."}</p>
         )}
+        {d.run && d.run.outcome !== "error" ? (
+          <p className="mb-3 text-xs" data-testid="tide-pr-aibom">
+            <a className="link" href={`/api/tide/repos/${repo.id}/pulls/${d.pr.number}/aibom${d.isLatest ? "" : `?run=${d.run.id}`}`} download>
+              Download the AI-BOM of this check
+            </a>{" "}
+            <span className="text-muted">(CycloneDX 1.6 JSON): the components this check reports as added or changed, unreviewed; the rest of the repository is not in it.</span>
+          </p>
+        ) : null}
         {d.run && total === 0 ? <p className="text-sm text-muted">This check found no governance-relevant change.</p> : null}
         {d.review ? <ModelReviewSummary review={d.review.review} /> : null}
         {d.run && d.run.limitsHit.length ? <p className="mb-2 text-xs text-warn">Limits hit: {d.run.limitsHit.join("; ")}</p> : null}

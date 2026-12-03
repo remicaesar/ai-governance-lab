@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { tideWorkspace } from "@/lib/db/workspace";
 import * as tide from "@/lib/services/tide";
 import { listPullRequestSummaries, PR_STATUS_LABELS, type PullRequestStatus } from "@/lib/services/tide-tracking";
+import { tideRepositoryScan } from "@/lib/services/aibom";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
@@ -26,6 +27,7 @@ export default async function TideRepoPage({ params }: { params: Promise<{ id: s
   if (!repo) notFound();
   const prs = listPullRequestSummaries(db, repo.id);
   const open = prs.filter((p) => p.state === "open");
+  const scan = tideRepositoryScan(db, repo.id);
 
   return (
     <div>
@@ -50,6 +52,25 @@ export default async function TideRepoPage({ params }: { params: Promise<{ id: s
       <p className="mb-6 text-sm" data-testid="tide-pr-totals">
         <span className="num text-ink">{prs.length === 1 ? "1 pull request" : `${prs.length} pull requests`}</span> · <span className="num text-ink">{open.length} open</span> ·{" "}
         <span className={`num ${open.some((p) => p.openHigh) ? "text-bad" : "text-ink"}`}>{open.reduce((t, p) => t + p.openHigh, 0)} open high in open pull requests</span>
+      </p>
+
+      <p className="mb-6 max-w-3xl text-sm" data-testid="tide-repo-aibom">
+        {scan ? (
+          <>
+            AI-BOM (CycloneDX 1.6 JSON) of the latest scan, <Link className="link" href={`/compliance/repositories/scans/${scan.id}?ws=_tide`}>#{scan.id}</Link>
+            {scan.commitSha ? <> at <span className="font-mono">{scan.commitSha.slice(0, 12)}</span></> : null}:{" "}
+            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=_tide&include=confirmed`} download data-testid="tide-repo-aibom-confirmed">
+              confirmed findings
+            </a>{" "}
+            ·{" "}
+            <a className="link" href={`/api/export/aibom/scan/${scan.id}?ws=_tide&include=unrejected`} download data-testid="tide-repo-aibom-unrejected">
+              all findings not rejected
+            </a>
+            . Static evidence of presence, not a complete inventory.
+          </>
+        ) : (
+          <span className="text-muted">No AI-BOM for the whole repository: it has no linked repository connection with a completed scan. Each pull request&apos;s page offers an AI-BOM of what it adds or changes.</span>
+        )}
       </p>
 
       <Section title="Pull requests">

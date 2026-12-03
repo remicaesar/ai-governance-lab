@@ -32,7 +32,7 @@ export type ComponentKind = "model" | "agent" | "tool" | "service" | "dataset" |
 export type ProposedComponent = { name: string; kind: ComponentKind; supplier: string; description: string; findingIds: number[] };
 export type CandidateProposal = { fields: Partial<Record<CandidateField, ProposedField>>; components: ProposedComponent[]; findingIds: number[] };
 
-const VENDORS: Record<string, string> = {
+export const VENDORS: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
   google: "Google",
@@ -44,7 +44,7 @@ const VENDORS: Record<string, string> = {
 };
 /** Vendors whose hosted models are general-purpose AI models supplied by another provider. */
 const GPAI_VENDORS = new Set(["anthropic", "openai", "google", "mistral", "cohere", "aws-bedrock"]);
-const HOSTED_VECTOR = new Set(["pinecone", "qdrant", "weaviate", "chroma", "milvus"]);
+export const HOSTED_VECTOR = new Set(["pinecone", "qdrant", "weaviate", "chroma", "milvus"]);
 
 /**
  * The vendor whose API serves a model id, or "" when the id does not say
@@ -52,7 +52,7 @@ const HOSTED_VECTOR = new Set(["pinecone", "qdrant", "weaviate", "chroma", "milv
  * downloaded and run where the code runs, not called through a provider API).
  * A Bedrock id (`anthropic.claude-…`, `us.amazon.nova-…`) is AWS Bedrock.
  */
-const modelVendor = (id: string) =>
+export const modelVendor = (id: string) =>
   id.includes("/")
     ? ""
     : /^(?:(?:us|eu|apac|global|us-gov)\.)?(?:anthropic|amazon|meta|mistral|cohere|ai21|deepseek|qwen|openai|writer)\./.test(id)

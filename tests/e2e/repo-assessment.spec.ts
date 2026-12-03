@@ -106,6 +106,16 @@ test("matter: connect a local repository, scan, review, confirm into the invento
   await expect(panel).toContainText("issue_refund");
   await expect(panel).toContainText("from finding");
   await expect(panel).not.toContainText("Jurisdiction");
+
+  // M5: the scan's AI-BOM of confirmed findings, CycloneDX 1.6 JSON, as a download.
+  const aibomHref = await page.getByTestId("aibom-confirmed").getAttribute("href");
+  expect(aibomHref).toContain(`ws=${SLUG}`);
+  const aibom = await page.request.get(aibomHref!);
+  expect(aibom.status()).toBe(200);
+  expect(aibom.headers()["content-disposition"]).toMatch(new RegExp(`attachment; filename="${SLUG}-aibom-.*-confirmed\\.cdx\\.json"`));
+  const bom = await aibom.json();
+  expect(bom).toMatchObject({ bomFormat: "CycloneDX", specVersion: "1.6" });
+  expect(bom.components.map((c: { "bom-ref": string }) => c["bom-ref"])).toContain("agent");
   await page.getByTestId("confirm-candidate-link").click();
 
   // Confirm: purpose and jurisdiction start empty and must be entered by the reviewer.
