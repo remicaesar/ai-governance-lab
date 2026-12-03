@@ -1,6 +1,6 @@
 /**
  * npm run eval:review -- [--model <id>] [--case <id>]... [--dry-run] [--out <dir>] [--resume <dir>]
- *                        [--markdown <file>] [--results <file>] [--update-baseline] [--poll-seconds <n>] [--max-wait-minutes <n>]
+ *                        [--markdown <file>] [--update-baseline] [--poll-seconds <n>] [--max-wait-minutes <n>]
  *
  * The reviewer eval (M9; docs/BENCHMARK.md "Reviewer eval"). For every PR
  * case of the benchmark that has reviewer gold (`review:` in its gold.yaml):
@@ -63,13 +63,13 @@ import { redact } from "@/lib/repo-scan/redact";
 import { apiKeyStore, redactKey } from "@/lib/model-assist/key";
 import type { TokenStore } from "@/lib/repo-fetch/token";
 import { changesOf } from "@/lib/tide/action";
-import { finishReview, prepareReview, replyJsonSchema, REVIEW_SYSTEM_PROMPT, resolveModel, type PreparedReview } from "@/lib/tide/model-review";
+import { finishReview, prepareReview, resolveModel, type PreparedReview } from "@/lib/tide/model-review";
 import { DEFAULT_TIDE_MODEL, TIDE_MODELS, type ChangeInput, type GroundedReviewInput } from "@/lib/tide/schema";
 import { MAX_SYSTEM_FACTS_BYTES, SYSTEM_FACTS_PATH } from "@/lib/tide/system-facts";
 import { promptLineChecker, readFileAt, readPullRequestDiff } from "@/scripts/tide-check";
 
 export const USAGE =
-  "Usage: npm run eval:review -- [--model <id>] [--case <id>]... [--dry-run] [--out <dir>] [--resume <dir>] [--markdown <file>] [--results <file>] [--update-baseline] [--poll-seconds <n>] [--max-wait-minutes <n>]";
+  "Usage: npm run eval:review -- [--model <id>] [--case <id>]... [--dry-run] [--out <dir>] [--resume <dir>] [--markdown <file>] [--update-baseline] [--poll-seconds <n>] [--max-wait-minutes <n>]";
 export const DEFAULT_REVIEW_BASELINE = path.join(BENCHMARK_ROOT, "review-baseline.json");
 export const STATE_SCHEMA_ID = "aigl-review-eval-state/1";
 /**
@@ -88,7 +88,6 @@ export type Args = {
   out?: string;
   resume?: string;
   markdown?: string;
-  results?: string;
   updateBaseline: boolean;
   pollSeconds: number;
   maxWaitMinutes: number;
@@ -107,7 +106,7 @@ export type Deps = {
 
 export function parseArgs(argv: string[]): Args | string {
   const a: Args = { model: DEFAULT_TIDE_MODEL, cases: [], dryRun: false, updateBaseline: false, pollSeconds: 60, maxWaitMinutes: 330 };
-  const valued = ["--model", "--case", "--out", "--resume", "--markdown", "--results", "--poll-seconds", "--max-wait-minutes"];
+  const valued = ["--model", "--case", "--out", "--resume", "--markdown", "--poll-seconds", "--max-wait-minutes"];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--dry-run") a.dryRun = true;
@@ -123,7 +122,6 @@ export function parseArgs(argv: string[]): Args | string {
       else if (arg === "--out") a.out = v;
       else if (arg === "--resume") a.resume = v;
       else if (arg === "--markdown") a.markdown = v;
-      else if (arg === "--results") a.results = v;
       else {
         const n = Number(v);
         if (!Number.isInteger(n) || n < 1) return `${arg} must be a positive whole number.`;
@@ -269,7 +267,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
       return 2;
     }
     const cases = wanted.length ? withGold.filter((c) => wanted.includes(c.gold.id)) : withGold;
-    const hash = promptHash(REVIEW_SYSTEM_PROMPT, replyJsonSchema([]));
+    const hash = promptHash();
     if (state && (state.promptHash !== hash || state.casesDigest !== loaded.casesDigest))
       throw new Error(`The ${state.promptHash !== hash ? "review prompt" : "benchmark cases"} changed since run ${state.runId} was submitted, so its replies cannot be scored against this checkout. Check out the commit it ran on, or start a new run.`);
 
@@ -288,12 +286,18 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     for (const c of cases) prepared.push(await prepareCase(c, path.join(tmp, c.gold.id), model, nonces.get(c.gold.id) ?? randomBytes(12).toString("hex")));
     const requests: BatchRequest[] = prepared.filter((p) => p.prepared).map((p) => batchRequest(p.c.gold.id, p.prepared!.body));
     const chunks = new Set(prepared.flatMap((p) => p.prepared?.replyContext.selection.chunks.map((x) => x.chunkId) ?? []));
+    const requestsText = requests.map((r) => JSON.stringify(r)).join("\n") + (requests.length ? "\n" : "");
+    if (state) {
+      const storedFile = path.join(runDir, "requests.jsonl");
+      if (!fs.existsSync(storedFile) || fs.readFileSync(storedFile, "utf8") !== requestsText)
+        throw new Error(`The requests rebuilt for run ${state.runId} differ from its stored requests.jsonl (the signal map, the corpus or the request changed since it was submitted), so its replies cannot be scored against this checkout. Check out the commit it ran on, or start a new run.`);
+    }
     const chars = requests.reduce((n, r) => n + JSON.stringify(r.params).length, 0);
     io.out(`${requests.length} request(s) to send (${prepared.length - requests.length} case(s) with nothing to review), ${chunks.size} distinct corpus chunk(s), about ${Math.ceil(chars / 4)} input tokens in all (an estimate: four characters a token).`);
 
     if (args.dryRun) {
       fs.mkdirSync(runDir, { recursive: true });
-      fs.writeFileSync(path.join(runDir, "requests.jsonl"), requests.map((r) => JSON.stringify(r)).join("\n") + (requests.length ? "\n" : ""));
+      fs.writeFileSync(path.join(runDir, "requests.jsonl"), requestsText);
       io.out(`Dry run: nothing was sent. The requests are in ${path.join(runDir, "requests.jsonl")}.`);
       return 0;
     }
@@ -303,7 +307,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     if (!batchId) {
       if (!requests.length) throw new Error("No case has anything to review; nothing was sent.");
       fs.mkdirSync(runDir, { recursive: true });
-      fs.writeFileSync(path.join(runDir, "requests.jsonl"), requests.map((r) => JSON.stringify(r)).join("\n") + "\n");
+      fs.writeFileSync(path.join(runDir, "requests.jsonl"), requestsText);
       const created = await client.create(requests);
       batchId = created.id;
       const s: RunState = { schema: STATE_SCHEMA_ID, runId, model, batchId, promptHash: hash, casesDigest: loaded.casesDigest, cases: prepared.map((p) => ({ id: p.c.gold.id, nonce: p.nonce })), createdAt: now().toISOString() };
@@ -349,7 +353,6 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     const md = formatReviewReport(results, cmp, { markdown: true });
     fs.writeFileSync(path.join(runDir, "report.md"), md);
     if (args.markdown) fs.writeFileSync(resolve(args.markdown), md);
-    if (args.results) writeJson(resolve(args.results), results);
     io.out(formatReviewReport(results, cmp));
     if (args.updateBaseline) {
       if (!full) throw new Error("--update-baseline needs a run of every case.");

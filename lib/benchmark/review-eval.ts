@@ -29,8 +29,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { corpusChunk } from "@/lib/corpus";
 import { verifyProvisionQuote } from "@/lib/tide/quotes";
-import type { ReplyContext, ReviewReply, ReviewRequestBody } from "@/lib/tide/model-review";
-import { DROP_REASONS, TIDE_MODELS, type AbstainCode, type ChangeInput, type DropReason, type GroundedReviewInput } from "@/lib/tide/schema";
+import { buildReviewRequest, type ReplyContext, type ReviewReply, type ReviewRequestBody } from "@/lib/tide/model-review";
+import { DEFAULT_TIDE_MODEL, DROP_REASONS, TIDE_MODELS, type AbstainCode, type ChangeInput, type DropReason, type GroundedReviewInput } from "@/lib/tide/schema";
 import type { PrGold, ReviewAbstain } from "./gold";
 import { matchExpectedChanges, ratio } from "./metrics";
 
@@ -188,8 +188,11 @@ export const isHallucinated = (c: RawCitation) => !c.inCorpus || !c.quoteFound;
 
 // ---------------------------------------------------------------- scoring one case
 
-/** How the review treated one labelled change. `not-reported`: the scanner did not report it (a scanner miss, not scored); `not-sent`: beyond the review's change limit; `missing`: Claude left it out (or every claim about it was dropped). */
-export type LabelOutcome = "cited" | "abstained" | "missing" | "not-sent" | "not-reported" | "no-review";
+/** How the review treated one labelled change. `not-reported`: the scanner did not report it (a scanner miss, not scored); `not-sent`: beyond the review's change limit; `missing`: Claude left it out (or every claim about it was dropped); `no-citation`: Claude reviewed it without abstaining but no provision it cited survived verification (counts for recall, not for abstention). */
+export type LabelOutcome = "cited" | "abstained" | "no-citation" | "missing" | "not-sent" | "not-reported" | "no-review";
+
+/** The outcomes scored for citations (a left-out or uncited change cites nothing). */
+const isScored = (l: LabelResult) => l.outcome === "cited" || l.outcome === "abstained" || l.outcome === "no-citation" || l.outcome === "missing";
 
 export type LabelResult = {
   change: string;
@@ -205,7 +208,7 @@ export type LabelResult = {
   /** Kept citations gold lists as must-cite or acceptable. */
   precise: number;
   mustNotCited: string[];
-  /** Whether the review was right to abstain or to cite: null when gold says either, or the change was not reviewed. */
+  /** Whether the review was right to abstain or to cite: null when gold says either, the change was not reviewed, or the review neither abstained nor kept a citation. */
   abstainCorrect: boolean | null;
 };
 
@@ -272,14 +275,14 @@ export function scoreReviewCase(input: CaseInput): CaseResult {
     const code = item.abstain?.code ?? null;
     return {
       ...base,
-      outcome: abstained ? "abstained" : "cited",
+      outcome: abstained ? "abstained" : cited.length ? "cited" : "no-citation",
       abstainCode: code,
       abstainCodeAccepted: code && l.abstainCodes.length ? l.abstainCodes.includes(code) : null,
       cited,
       mustCiteFound: cited.filter((c) => must.has(c)).length,
       precise: cited.filter((c) => fine.has(c)).length,
       mustNotCited: cited.filter((c) => banned.has(c)),
-      abstainCorrect: l.abstain === "either" ? null : (l.abstain === "expected") === abstained,
+      abstainCorrect: l.abstain === "either" || (!abstained && !cited.length) ? null : (l.abstain === "expected") === abstained,
     };
   });
 
@@ -324,6 +327,8 @@ export type ReviewSummary = {
   labelsScored: number;
   labelsNotReported: number;
   labelsMissing: number;
+  /** Labels the review answered without abstaining and without a kept citation: scored for citations, not for abstention. */
+  labelsNoCitation: number;
   citationsKept: number;
   citationPrecision: number | null;
   citationRecall: number | null;
@@ -350,15 +355,15 @@ export type ReviewSummary = {
 export function summariseReview(cases: CaseResult[]): ReviewSummary {
   const ok = cases.filter((c) => c.status === "ok");
   const labels = cases.flatMap((c) => c.labels);
-  const scored = labels.filter((l) => l.outcome === "cited" || l.outcome === "abstained" || l.outcome === "missing");
+  const scored = labels.filter(isScored);
   const answered = scored.filter((l) => l.outcome !== "missing");
   const citationsKept = answered.reduce((n, l) => n + l.cited.length, 0);
   const precise = answered.reduce((n, l) => n + l.precise, 0);
   const mustTotal = scored.reduce((n, l) => n + l.mustCite, 0);
   const mustFound = scored.reduce((n, l) => n + l.mustCiteFound, 0);
   const mustNot = answered.reduce((n, l) => n + l.mustNotCited.length, 0);
-  // Abstention: only labels gold scores (expected or wrong) and the review answered. A missing review is neither.
-  const judged = answered.filter((l) => l.abstainGold !== "either");
+  // Abstention: only labels gold scores (expected or wrong) and the review answered by abstaining or citing. A missing review, or one that kept no citation, is neither.
+  const judged = answered.filter((l) => l.abstainGold !== "either" && l.outcome !== "no-citation");
   const tp = judged.filter((l) => l.abstainGold === "expected" && l.outcome === "abstained").length;
   const fp = judged.filter((l) => l.abstainGold === "wrong" && l.outcome === "abstained").length;
   const fn = judged.filter((l) => l.abstainGold === "expected" && l.outcome === "cited").length;
@@ -382,6 +387,7 @@ export function summariseReview(cases: CaseResult[]): ReviewSummary {
     labelsScored: scored.length,
     labelsNotReported: labels.filter((l) => l.outcome === "not-reported").length,
     labelsMissing: scored.length - answered.length,
+    labelsNoCitation: answered.filter((l) => l.outcome === "no-citation").length,
     citationsKept,
     citationPrecision: ratio(precise, citationsKept),
     citationRecall: ratio(mustFound, mustTotal),
@@ -412,7 +418,7 @@ export type ReviewRun = {
   runId: string;
   model: string;
   effort: string;
-  /** SHA-256 of the system prompt and the reply schema's shape (the parts of the request no case changes). */
+  /** SHA-256 of the request template: the request built from fixed synthetic inputs (promptHash). */
   promptHash: string;
   /** The benchmark cases' digest (fixtures and gold), as eval:detect computes it. */
   casesDigest: string;
@@ -428,8 +434,28 @@ export type ReviewResults = ReviewRun & {
   cases: CaseResult[];
 };
 
-export function promptHash(system: string, schema: Record<string, unknown>): string {
-  return createHash("sha256").update(system).update("\u0000").update(JSON.stringify(schema)).digest("hex").slice(0, 32);
+/**
+ * The hash of the request template: the system prompt, the user-message
+ * instructions, the reply schema and the request's settings, taken from
+ * requests built by buildReviewRequest from fixed synthetic inputs (one per
+ * branch of its wording) with a constant nonce, so any change to what every
+ * case is sent changes it.
+ */
+export function promptHash(): string {
+  const change: ChangeInput = { kind: "removed", significance: "high", rule: "r", reason: "r", category: "oversight", subject: "s", filePath: "f", lineStart: 1, lineEnd: 2, evidence: "e", detectorId: "d", changes: [] };
+  const target = { id: "C1", index: 0, change };
+  const chunk = { chunkId: "k", sourceId: "s", instrument: "i", reference: "r", heading: ["h"], text: "t", status: "VERIFIED" as const };
+  const withChunk = { chunks: [chunk], perTarget: new Map([["C1", { entries: [{ id: "e", title: "t", notYetInCorpus: ["n"] }], chunks: [{ chunkId: "k", appliesIf: ["always" as const], entries: [] }], chunksNotSent: 1 }]]), chunksNotSent: 1, tokens: 1 };
+  const empty = { chunks: [], perTarget: new Map(), chunksNotSent: 0, tokens: 0 };
+  const facts = { schema: "aigl-system/1" as const, intendedPurpose: "p", role: "unknown" as const, riskTier: "unknown" as const, deploymentContext: "" };
+  const build = (selection: typeof empty | typeof withChunk, truncated: boolean, notReviewed: number, f: Parameters<typeof buildReviewRequest>[0]["facts"]) =>
+    buildReviewRequest({ model: DEFAULT_TIDE_MODEL, diff: { text: "d", truncated, totalChars: truncated ? 2 : 1 }, targets: [target], notReviewed, secrets: [], selection, facts: f, nonce: "n" });
+  const bodies = [
+    build(withChunk, true, 1, { state: "sent", facts, note: "" }),
+    build(empty, false, 0, { state: "none", facts: null, note: "" }),
+    build(empty, false, 0, { state: "invalid", facts: null, note: "" }),
+  ];
+  return createHash("sha256").update(JSON.stringify(bodies)).digest("hex").slice(0, 32);
 }
 
 export function reviewResults(run: ReviewRun, cases: CaseResult[], labels: { proposed: number; adjudicated: number }): ReviewResults {
@@ -483,14 +509,14 @@ const mean = (xs: (number | null)[]): number | null => {
 };
 
 /**
- * Compares a run with the stored runs of the same model and prompt (research
+ * Compares a run with the stored runs of the same model, effort and prompt (research
  * plan §7.4: no worse on grounding failures, the must-not-cite rate and
  * recall). Always advisory here: it reports, and the command never fails on
  * it; decision D1(a) keeps the reviewer's thresholds advisory until
  * BASELINE_RUNS_NEEDED runs exist, and the owner sets them after that.
  */
 export function compareWithBaseline(r: ReviewResults, b: ReviewBaseline): BaselineComparison {
-  const same = b.runs.filter((x) => x.model === r.model && x.promptHash === r.promptHash);
+  const same = b.runs.filter((x) => x.model === r.model && x.effort === r.effort && x.promptHash === r.promptHash);
   const s = r.summary.all;
   const avg = (k: keyof ReviewSummary) => mean(same.map((x) => num(x.summary[k])));
   const lower = (metric: keyof ReviewSummary): BaselineCheck => {
@@ -506,9 +532,9 @@ export function compareWithBaseline(r: ReviewResults, b: ReviewBaseline): Baseli
   const checks = same.length ? [lower("hallucinatedRate"), lower("mustNotCiteRate"), lower("droppedRate"), higher("citationRecall"), higher("citationPrecision")] : [];
   const note = !same.length
     ? b.runs.length
-      ? `No stored run used ${r.model} with this prompt (hash ${r.promptHash}); nothing to compare with.`
+      ? `No stored run used ${r.model} at effort ${r.effort} with this prompt (hash ${r.promptHash}); nothing to compare with.`
       : "No baseline run is stored yet; nothing to compare with."
-    : `Compared with the mean of ${same.length} stored run(s) of ${r.model} with this prompt. Advisory only: ${same.length < BASELINE_RUNS_NEEDED ? `${same.length} of the ${BASELINE_RUNS_NEEDED} runs decision D1(a) asks for before the owner sets thresholds exist` : "the owner has not set reviewer thresholds"}.`;
+    : `Compared with the mean of ${same.length} stored run(s) of ${r.model} at effort ${r.effort} with this prompt. Advisory only: ${same.length < BASELINE_RUNS_NEEDED ? `${same.length} of the ${BASELINE_RUNS_NEEDED} runs decision D1(a) asks for before the owner sets thresholds exist` : "the owner has not set reviewer thresholds"}.`;
   return { comparable: same.length, runsNeeded: BASELINE_RUNS_NEEDED, advisory: true, checks, note };
 }
 
@@ -520,7 +546,7 @@ const usd = (x: number | null) => (x === null ? "n/a" : `$${x.toFixed(4)}`);
 function summaryLines(s: ReviewSummary): string[] {
   const a = s.abstention;
   return [
-    `Cases: ${s.cases} (${s.casesOk} reviewed, ${s.casesNotOk} without a review). Gold labels: ${s.labels}; scored ${s.labelsScored}, not reported by the scanner ${s.labelsNotReported}, left out by the review ${s.labelsMissing}.`,
+    `Cases: ${s.cases} (${s.casesOk} reviewed, ${s.casesNotOk} without a review). Gold labels: ${s.labels}; scored ${s.labelsScored}, not reported by the scanner ${s.labelsNotReported}, left out by the review ${s.labelsMissing}, reviewed without an abstention or a kept citation ${s.labelsNoCitation} (not scored for abstention).`,
     `Citation precision ${pct(s.citationPrecision)}, recall ${pct(s.citationRecall)} (${s.citationsKept} provision(s) kept after verification). Must-not-cite rate ${pct(s.mustNotCiteRate)} (${s.mustNotCiteCount}).`,
     `Hallucinated citations before the drop: ${pct(s.hallucinatedRate)} (${s.hallucinated} of ${s.rawCitations}: ${s.outsideCorpus} outside the corpus, ${s.quoteNotFound} quote not in the chunk). Citations of a chunk not sent for that change: ${s.notSelected}.`,
     `Abstention: precision ${pct(a.precision)}, recall ${pct(a.recall)}, correctness ${pct(a.correctness)} (abstained correctly ${a.tp}, wrongly ${a.fp}; cited where gold abstains ${a.fn}; cited correctly ${a.tn}). Abstention code accepted ${a.codeAccepted}/${a.codeChecked}.`,
@@ -552,7 +578,7 @@ export function formatReviewReport(r: ReviewResults, cmp: BaselineComparison | n
   }
   out.push(h("Per case"));
   const rows = r.cases.map((c) => {
-    const scored = c.labels.filter((l) => l.outcome === "cited" || l.outcome === "abstained" || l.outcome === "missing");
+    const scored = c.labels.filter(isScored);
     const must = scored.reduce((n, l) => n + l.mustCite, 0);
     const found = scored.reduce((n, l) => n + l.mustCiteFound, 0);
     const kept = scored.reduce((n, l) => n + l.cited.length, 0);

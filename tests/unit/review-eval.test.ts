@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { corpusChunk } from "@/lib/corpus";
 import { GOLD_SCHEMA_ID, PROPOSED_NOTE, prGoldSchema, type PrGold } from "@/lib/benchmark/gold";
 import { diffPrCase, loadCases } from "@/lib/benchmark/run";
@@ -228,6 +228,28 @@ describe("scoring one case (hand-computed)", () => {
     expect(s.citationPrecision).toBe(0);
   });
 
+  it("scores a reply that neither abstains nor keeps a citation as no-citation: counted for recall, not for abstention, in both gold directions", () => {
+    const gold = prGoldSchema.parse(prGold({ provenance, changes: [LABELS[1], { change: "c", abstain: "expected" }] })) as PrGold;
+    const review: GroundedReviewInput = {
+      ...REVIEW,
+      items: [
+        { change: 1, evidence: [ev("src/b.ts", 5)], obligations: [], abstain: null, explanation: "e", confidence: "low" },
+        { change: 2, evidence: [ev("src/c.py", 2)], obligations: [], abstain: null, explanation: "e", confidence: "low" },
+      ],
+    };
+    const r = scoreReviewCase({ gold, changes: CHANGES.slice(0, 3), targets: TARGETS.slice(0, 3), review, rawText: null, replyContext: null, usage: zeroUsage(), model: "claude-sonnet-5-5" });
+    expect(r.labels.map((l) => [l.change, l.abstainGold, l.outcome, l.abstainCorrect])).toEqual([["b", "wrong", "no-citation", null], ["c", "expected", "no-citation", null]]);
+    const s = summariseReview([r]);
+    // Neither label is a correct citation (tn) nor a citation where gold abstains (fn).
+    expect(s.abstention).toMatchObject({ tp: 0, fp: 0, fn: 0, tn: 0, precision: null, recall: null, correctness: null });
+    expect(s).toMatchObject({ labelsScored: 2, labelsMissing: 0, labelsNoCitation: 2, citationsKept: 0 });
+    // b's two must-cites were not cited.
+    expect(s.citationRecall).toBe(0);
+    const report = formatReviewReport(reviewResults({ runId: "r", model: "claude-sonnet-5-5", effort: "medium", promptHash: "h", casesDigest: "d", batchId: null, generatedAt: "t" }, [r], { proposed: 2, adjudicated: 0 }), null);
+    expect(report).toMatch(/reviewed without an abstention or a kept citation 2/);
+    expect(report).toMatch(/p-x\s+dev\s+ok\s+0\/2\s+0\/0\s+0\s+0\/0/);
+  });
+
   it("scores nothing for a case whose batch request failed", () => {
     const gold = prGoldSchema.parse(prGold({ provenance, changes: LABELS })) as PrGold;
     const r = scoreReviewCase({ gold, changes: CHANGES, targets: TARGETS, review: null, rawText: null, replyContext: { selection: SELECTION }, usage: zeroUsage(), model: "claude-sonnet-5-5", failure: "the request expired before the batch processed it" });
@@ -311,6 +333,7 @@ describe("the advisory baseline", () => {
     expect(cmp.checks.filter((c) => c.worse).map((c) => c.metric).sort()).toEqual(["citationRecall", "hallucinatedRate"]);
     expect(compareWithBaseline({ ...results(), model: "claude-opus-5-5" }, b).comparable).toBe(0);
     expect(compareWithBaseline({ ...results(), promptHash: "other" }, b).note).toMatch(/No stored run used/);
+    expect(compareWithBaseline({ ...results(), effort: "high" }, b)).toMatchObject({ comparable: 0, note: expect.stringMatching(/at effort high/) });
   });
 
   it("writes a report that labels the numbers advisory and the gold proposed", () => {
@@ -319,6 +342,34 @@ describe("the advisory baseline", () => {
     expect(text).toMatch(/4 proposed by agent, pending owner adjudication/);
     expect(text).toMatch(/Citation precision 66\.7%, recall 66\.7%/);
     expect(formatReviewReport(results(), null, { markdown: true })).toMatch(/^# Reviewer eval/);
+  });
+});
+
+// ---------------------------------------------------------------- the prompt hash
+
+describe("the prompt hash", () => {
+  afterEach(() => {
+    vi.doUnmock("@/lib/tide/model-review");
+    vi.resetModules();
+  });
+
+  async function hashWith(alter: ((b: ReviewRequestBody) => unknown) | null): Promise<string> {
+    vi.resetModules();
+    if (alter)
+      vi.doMock("@/lib/tide/model-review", async (orig) => {
+        const actual = await orig<typeof import("@/lib/tide/model-review")>();
+        return { ...actual, buildReviewRequest: (o: Parameters<typeof actual.buildReviewRequest>[0]) => alter(actual.buildReviewRequest(o)) as ReviewRequestBody };
+      });
+    return (await import("@/lib/benchmark/review-eval")).promptHash();
+  }
+
+  it("is stable, and changes with the user-message instructions or the request's effort, not only the system prompt", async () => {
+    const base = await hashWith(null);
+    expect(await hashWith(null)).toBe(base);
+    const userText = await hashWith((b) => ({ ...b, messages: b.messages.map((m) => ({ ...m, content: m.content.map((c, i) => (i === 1 ? { ...c, text: c.text.replace("condition every obligation with applies_if", "cite freely") } : c)) })) }));
+    expect(userText).not.toBe(base);
+    const effort = await hashWith((b) => ({ ...b, output_config: { ...b.output_config, effort: "high" } }));
+    expect(effort).not.toBe(base);
   });
 });
 
@@ -345,6 +396,7 @@ describe("eval:review", () => {
     expect(parseArgs(["--update-baseline", "--dry-run"])).toMatch(/real run/);
     expect(parseArgs(["--resume", "d", "--case", "a"])).toMatch(/--resume/);
     expect(parseArgs(["--poll-seconds", "0"])).toMatch(/positive whole number/);
+    expect(parseArgs(["--results", "r.json"])).toMatch(/Unknown argument --results/);
   });
 
   it("without a key, says so and sends nothing (exit 0)", async () => {
@@ -462,5 +514,27 @@ describe("eval:review", () => {
     expect(created).toBe(1);
     const results = JSON.parse(fs.readFileSync(path.join(tmp, "results.json"), "utf8"));
     expect(results.cases[0]).toMatchObject({ status: "failed", reason: "the request expired before the batch processed it" });
+  });
+
+  it("refuses to resume when the requests it rebuilds differ from the stored requests", async () => {
+    let fetched = 0;
+    const client: BatchClient = {
+      create: async () => ({ id: "msgbatch_slow", processingStatus: "in_progress", counts: { processing: 1, succeeded: 0, errored: 0, canceled: 0, expired: 0 } }),
+      retrieve: async () => ({ id: "msgbatch_slow", processingStatus: "in_progress", counts: { processing: 1, succeeded: 0, errored: 0, canceled: 0, expired: 0 } }),
+      results: async function* () {
+        fetched++;
+        yield { custom_id: "p08-refund-gate-call-dropped", result: { type: "expired" } };
+      },
+    };
+    let clock = 0;
+    const deps = { env: { ANTHROPIC_API_KEY: "sk-ant-api03-testkeytestkeytestkey" }, batchClient: () => client, sleep: async (ms: number) => void (clock += ms), now: () => new Date(Date.UTC(2026, 11, 4) + clock) };
+    expect(await main(["--case", "p08-refund-gate-call-dropped", "--out", tmp, "--max-wait-minutes", "1"], io(), deps)).toBe(3);
+    const stored = path.join(tmp, "requests.jsonl");
+    // As if the signal map had sent a different chunk when the batch was submitted.
+    fs.writeFileSync(stored, fs.readFileSync(stored, "utf8").replace("Art. 14(1)", "Art. 14(2)"));
+    expect(await main(["--resume", tmp], io(), deps)).toBe(1);
+    expect(err.join("\n")).toMatch(/differ from its stored requests\.jsonl/);
+    expect(fetched).toBe(0);
+    expect(fs.existsSync(path.join(tmp, "results.json"))).toBe(false);
   });
 });

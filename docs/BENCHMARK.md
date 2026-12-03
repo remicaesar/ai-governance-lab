@@ -208,7 +208,7 @@ What remains: a dev-only provider SDK in `devDependencies` is still production, 
 4. It waits for the batch, then finishes each reply exactly as the checker does (`finishReview`: every quote verified, failing claims dropped). It scores the result against the gold (`lib/benchmark/review-eval.ts`).
 5. It writes the run to `<data>/reports/evals/review-<run>/`: `state.json`, `requests.jsonl`, `results.jsonl` (the raw batch results), `results.json` (the scored run) and `report.md`. It prints the report.
 
-Because the eval prepares and verifies through the checker's own functions, a change to the prompt, the reply schema, the signal map or the corpus shows up in the next run. The run records the prompt's hash (system prompt plus reply schema) and the cases' digest.
+Because the eval prepares and verifies through the checker's own functions, a change to the prompt, the reply schema, the signal map or the corpus shows up in the next run. The run records the prompt's hash and the cases' digest. The hash covers the whole request template: requests are built from fixed synthetic inputs with a constant nonce, so it changes with the system prompt, the user-message instructions, the reply schema or the request settings (`promptHash`, `lib/benchmark/review-eval.ts`).
 
 ### Running it
 
@@ -221,7 +221,7 @@ npm run eval:review -- --resume <run directory>      # finish a run whose batch 
 npm run eval:review -- --update-baseline             # also append this run to tests/benchmarks/review-baseline.json (all cases only)
 ```
 
-Other options: `--out <dir>` (run directory), `--markdown <file>`, `--results <file>`, `--poll-seconds <n>` (default 60) and `--max-wait-minutes <n>` (default 330).
+Other options: `--out <dir>` (run directory), `--markdown <file>`, `--poll-seconds <n>` (default 60) and `--max-wait-minutes <n>` (default 330).
 
 **The key.** The command uses `ANTHROPIC_API_KEY`. If that is not set, and it is not running in CI, on macOS it uses the model assist's key from the keychain (`npm run assist:key -- set`). Without a key it says so and exits 0 having sent nothing. The key is never put in a request body or a stored file: requests are prepared with a stand-in, so a dry run and a real run build the same bodies.
 
@@ -268,7 +268,7 @@ Definitions are in `lib/benchmark/review-eval.ts`. The unit tests compute each o
 | Citation recall | Of the must-cite provisions of labelled changes: the share the review keeps. A change the review leaves out counts as citing nothing |
 | Must-not-cite rate | Of the kept provisions: the share gold lists as must-not-cite |
 | Hallucinated-citation rate | Of every provision citation in the **raw** reply, counted before the deterministic drop: the share whose chunk is not in the corpus, or whose quote is not in the chunk's text. Citations of a corpus chunk not sent for that change are counted separately (`notSelected`), since the verification drops them too but they are not invented |
-| Abstention | Over labels gold scores (`expected` or `wrong`) that the review answered. **Precision** = correct abstentions ÷ abstentions; **recall** = correct abstentions ÷ changes gold says to abstain on; **correctness** = right choices ÷ judged labels. Whether the abstention code is one gold lists is reported too |
+| Abstention | Over labels gold scores (`expected` or `wrong`) that the review answered by abstaining or by keeping at least one citation. A change reviewed without an abstention and with no citation kept after verification (`no-citation`) is neither: it is left out of abstention and counted separately, and its must-cite provisions count against recall. **Precision** = correct abstentions ÷ abstentions; **recall** = correct abstentions ÷ changes gold says to abstain on; **correctness** = right choices ÷ judged labels. Whether the abstention code is one gold lists is reported too |
 | Dropped-claim rate | Of the claims in the raw replies (diff quotes plus provision citations; a change review that is not even an object counts as one), the share verification removed, with the counts by drop reason |
 | Cost | Input, cache-write, cache-read and output tokens from each reply's `usage`, at the Batches price, in total and per reviewed case |
 
@@ -289,9 +289,9 @@ Every metric is given for all cases, the dev split and the held-out test split, 
 
 `tests/benchmarks/review-baseline.json` stores accepted runs: each run's model, effort, prompt hash, cases digest, batch id and overall summary. **It is empty**: no run has been made, because no API key was available when M9 was built.
 
-`eval:review` compares a full run with the mean of the stored runs of the same model and prompt. It flags a higher hallucinated-citation, must-not-cite or dropped-claim rate, or a lower citation recall or precision. Per D1(a) these checks are advisory until three baseline runs exist; after that, the owner sets the thresholds. Nothing in this command, and no CI job, fails on them.
+`eval:review` compares a full run with the mean of the stored runs of the same model, effort and prompt hash. It flags a higher hallucinated-citation, must-not-cite or dropped-claim rate, or a lower citation recall or precision. Per D1(a) these checks are advisory until three baseline runs exist; after that, the owner sets the thresholds. Nothing in this command, and no CI job, fails on them.
 
-**Storing the first baseline (owner).** Run `npm run eval:review -- --update-baseline` locally, with `ANTHROPIC_API_KEY` set or the assist key stored. Read the report, then commit `tests/benchmarks/review-baseline.json` in its own pull request. Repeat until three runs of the same model and prompt are stored. Alternatively, run the manual `eval-review` workflow, download its artifact, and run `npm run eval:review -- --resume <the artifact's eval-review directory> --update-baseline` on the same commit. That fetches the batch's results again (the API keeps them for 29 days), scores them, and appends the run.
+**Storing the first baseline (owner).** Run `npm run eval:review -- --update-baseline` locally, with `ANTHROPIC_API_KEY` set or the assist key stored. Read the report, then commit `tests/benchmarks/review-baseline.json` in its own pull request. Repeat until three runs of the same model, effort and prompt are stored. Alternatively, run the manual `eval-review` workflow, download its artifact, and run `npm run eval:review -- --resume <the artifact's eval-review directory> --update-baseline` on the same commit. That fetches the batch's results again (the API keeps them for 29 days), scores them, and appends the run. `--resume` refuses when the prompt hash or the cases digest has changed, or when the requests it rebuilds differ from the run's stored `requests.jsonl` (for example after a signal-map or corpus change).
 
 A pull request that changes the review prompt, the reply schema, the signal map or the corpus should link a run that is no worse than the stored baseline (research plan §7.4).
 
