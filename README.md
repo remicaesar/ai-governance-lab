@@ -56,7 +56,7 @@ npm run eval:detect    # detection benchmark: the scanner and significance table
 npm run eval:review    # reviewer eval: the grounded Claude review on the benchmark's PR cases via Message Batches (needs an API key; --dry-run sends nothing)
 ```
 
-The e2e suite starts its own server on port 3100; set `AIGL_E2E_PORT` to use another port (for example when two checkouts run e2e at once). CI (`.github/workflows/ci.yml`) runs all of the above on every pull request; the benchmark runs in its own job, which reports and never blocks (`docs/BENCHMARK.md`).
+The e2e suite starts its own server on port 3100; set `AIGL_E2E_PORT` to use another port (for example when two checkouts run e2e at once). CI (`.github/workflows/ci.yml`) runs all of the above except `eval:review` on every pull request; the benchmark runs in its own job, which fails on a blocking regression against the stored baseline (`docs/BENCHMARK.md`). `eval:review` runs only by hand (`.github/workflows/eval-review.yml`).
 
 ## Directory architecture
 

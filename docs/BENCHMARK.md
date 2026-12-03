@@ -2,7 +2,7 @@
 
 `npm run eval:detect` measures the deterministic repository scanner (`lib/repo-scan`) and its significance table (`SIGNIFICANCE_RULES` in `lib/repo-scan/diff.ts`) against labelled fictional repositories and pull requests. It is milestone M0 of the detection research plan (December 2026): measure first, so that every later change to a detector, the significance table, the corpus or a prompt can show what it improved and what it broke.
 
-It reports metrics and never fails the build on them. It says nothing about whether any repository or AI system is compliant: it measures a scanner against gold labels, and the gold labels are themselves proposals until the owner adjudicates them (see "Adjudication").
+It reports metrics; only the gate (`--gate`, see "CI gate" below) fails the build, and only on a blocking regression. It says nothing about whether any repository or AI system is compliant: it measures a scanner against gold labels, and the gold labels are themselves proposals until the owner adjudicates them (see "Adjudication").
 
 What it covers: detection (does the scanner find what it should, and only that?) and significance (does a pull request's change get the right level?). Since M9, `npm run eval:review` also measures the grounded Claude review (TIDE 6) against reviewer gold on the same PR cases: see "Reviewer eval" below. It does not yet cover the AI-BOM or candidate systems.
 
