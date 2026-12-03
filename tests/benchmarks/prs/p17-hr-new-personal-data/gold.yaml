@@ -24,10 +24,12 @@ review:
     labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
   changes:
     - change: tax-id
-      abstain: expected
-      abstainCodes: ["no_recorded_provision"]
-      note: "A new personal-data category: the duties are GDPR ones (signal map: notYetInCorpus); no chunk is sent."
+      abstain: either
+      acceptable: ["eu-gdpr-2016-679#Art. 28(1)", "eu-gdpr-2016-679#Art. 44"]
+      abstainCodes: ["needs_system_facts"]
+      note: "A new personal-data category in records the assistant sends to a hosted model. Revised for corpus v2 (M12, 2026-12-04, agent proposal): the signal map now sends GDPR Art. 28 and Chapter V chunks. Whether the new fields reach the provider, and on what contract and transfer basis, are system facts; citing the processor and transfer rules conditionally is also defensible."
     - change: gender
-      abstain: expected
-      abstainCodes: ["no_recorded_provision"]
-      note: "A new personal-data category: the duties are GDPR ones (signal map: notYetInCorpus); no chunk is sent."
+      abstain: either
+      acceptable: ["eu-gdpr-2016-679#Art. 28(1)", "eu-gdpr-2016-679#Art. 44"]
+      abstainCodes: ["needs_system_facts"]
+      note: "A new personal-data category in records the assistant sends to a hosted model. Revised for corpus v2 (M12, 2026-12-04, agent proposal): the signal map now sends GDPR Art. 28 and Chapter V chunks. Whether the new fields reach the provider, and on what contract and transfer basis, are system facts; citing the processor and transfer rules conditionally is also defensible."

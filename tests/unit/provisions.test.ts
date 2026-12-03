@@ -20,6 +20,15 @@ describe("provision references", () => {
     expect(refs("Art. 5(1)(i)-(iii)")).toEqual(["Art. 5(1)(i)", "Art. 5(1)(ii)", "Art. 5(1)(iii)"]);
   });
 
+  it("reads an annex's Part as part of the annex reference (Cyber Resilience Act Annex I)", () => {
+    expect(refs("Annex I Part II(1)")).toEqual(["Annex I Part II(1)"]);
+    expect(refs("Annex I Part I(2)(a)-(c)")).toEqual(["Annex I Part I(2)(a)", "Annex I Part I(2)(b)", "Annex I Part I(2)(c)"]);
+    expect(refs("Annex I Part I; Annex IV point 2")).toEqual(["Annex I Part I", "Annex IV point 2"]);
+    expect(covers("Annex I", "Annex I Part II(1)")).toBe(true);
+    expect(covers("Annex I Part II", "Annex I Part II(1)")).toBe(true);
+    expect(covers("Annex I Part I", "Annex I Part II(1)")).toBe(false);
+  });
+
   it("does not read a gloss on the cited provision as a provision of its own", () => {
     expect(refs("Art. 1(6) (new AI Act Art. 4a)")).toEqual(["Art. 1(6)"]);
     expect(refs("Art. 1(5) (new Art. 4 AI Act)")).toEqual(["Art. 1(5)"]);

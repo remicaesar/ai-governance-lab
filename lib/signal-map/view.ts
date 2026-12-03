@@ -8,6 +8,7 @@
 import { VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import { CATEGORY_LABELS } from "@/lib/repo-scan/types";
 import { CORPORA } from "@/lib/corpus";
+import { frameworkEntry } from "./frameworks";
 import { crosswalkWithStatus, signalMapWithStatus } from "./index";
 import { signalKey } from "./schema";
 
@@ -75,8 +76,12 @@ export function renderSignalMapView(): string {
       for (const s of e.signals) p(`- \`${signalKey(s)}\` (${CATEGORY_LABELS[s.category]}): ${s.reads}`);
       p("");
     }
-    const frameworks = ([["OWASP", e.owasp], ["MITRE ATLAS", e.atlas], ["NIST AI RMF", e.nist]] as const).filter(([, ids]) => ids.length).map(([name, ids]) => `${name} ${ids.join(", ")}`);
-    if (frameworks.length) p(`**Security framework references** (ids only, not in the Library, never cited): ${frameworks.join("; ")}.`, "");
+    const withTitle = (id: string) => {
+      const t = frameworkEntry(id)?.title;
+      return t ? `${id} ${t}` : id;
+    };
+    const frameworks = ([["OWASP", e.owasp], ["MITRE ATLAS", e.atlas], ["NIST AI RMF 1.0", e.nist]] as const).filter(([, ids]) => ids.length).map(([name, ids]) => `${name} ${ids.map(withTitle).join(", ")}`);
+    if (frameworks.length) p(`**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): ${frameworks.join("; ")}.`, "");
     if (e.noCodeSignal) p(`**No code signal.** ${e.noCodeSignal}`, "");
     if (e.detectorGaps.length) p(`**Not detected yet:** ${e.detectorGaps.join(" ")}`, "");
     p(`**Presence means.** ${e.presenceMeans}`, "", `**Absence does not prove.** ${e.absenceDoesNotProve}`, "", "**Evidence to ask for:**", "");

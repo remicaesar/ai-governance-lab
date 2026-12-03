@@ -1,6 +1,6 @@
 {
   "format": "aigl-corpus-manifest/1",
-  "note": "Which provisions `npm run corpus:build` cuts into chunks (docs/CORPUS.md). Edit this file, then rebuild; never edit the generated <source id>.json files. Priorities follow the owner's decision D2(a) in the detection research plan: Arts. 12, 14, 15, 9, 10, 11 and Annex IV first, then Arts. 13, 19, 72 and 73, then Art. 53. Art. 4a follows them at priority 1: Regulation (EU) 2026/1744 inserted it in place of the deleted Art. 10(5).",
+  "note": "Which provisions `npm run corpus:build` cuts into chunks (docs/CORPUS.md). Edit this file, then rebuild; never edit the generated <source id>.json files. AI Act priorities follow the owner's decision D2(a) in the detection research plan: Arts. 12, 14, 15, 9, 10, 11 and Annex IV first, then Arts. 13, 19, 72 and 73, then Art. 53. Art. 4a follows them at priority 1: Regulation (EU) 2026/1744 inserted it in place of the deleted Art. 10(5). Corpus v2 (M12) adds the GDPR, the Cyber Resilience Act and the Product Liability Directive (plan §5.1, Tier 1), each cut from the Publications Office's consolidated text, which carries the English corrigenda: priority 1 for the provisions the obligation-to-signal map cites, 2 for the rest of the plan's list.",
   "corpora": [
     {
       "sourceId": "eu-ai-act-2024-1689",
@@ -21,6 +21,60 @@
         { "provision": "Art. 73", "priority": 2 },
         { "provision": "Art. 53", "priority": 3 },
         { "provision": "Art. 4a", "priority": 1 }
+      ]
+    },
+    {
+      "sourceId": "eu-gdpr-2016-679",
+      "instrument": "GDPR",
+      "textFrom": "eu-gdpr-consolidated",
+      "citeAs": ["eu-gdpr-2016-679"],
+      "provisions": [
+        { "provision": "Art. 5", "priority": 1 },
+        { "provision": "Art. 22", "priority": 1 },
+        { "provision": "Art. 28", "priority": 1 },
+        { "provision": "Art. 44", "priority": 1 },
+        { "provision": "Art. 45", "priority": 1 },
+        { "provision": "Art. 46", "priority": 1 },
+        { "provision": "Art. 47", "priority": 1 },
+        { "provision": "Art. 48", "priority": 1 },
+        { "provision": "Art. 49", "priority": 1 },
+        { "provision": "Art. 4", "priority": 2 },
+        { "provision": "Art. 6", "priority": 2 },
+        { "provision": "Art. 9", "priority": 2 },
+        { "provision": "Art. 13", "priority": 2 },
+        { "provision": "Art. 14", "priority": 2 },
+        { "provision": "Art. 15", "priority": 2 },
+        { "provision": "Art. 25", "priority": 2 },
+        { "provision": "Art. 30", "priority": 2 },
+        { "provision": "Art. 32", "priority": 2 },
+        { "provision": "Art. 35", "priority": 2 }
+      ]
+    },
+    {
+      "sourceId": "eu-cra-2024-2847",
+      "instrument": "CRA",
+      "textFrom": "eu-cra-consolidated",
+      "citeAs": ["eu-cra-2024-2847"],
+      "provisions": [
+        { "provision": "Art. 12", "priority": 1 },
+        { "provision": "Annex I", "priority": 1 },
+        { "provision": "Art. 3", "priority": 2 },
+        { "provision": "Art. 14", "priority": 2 },
+        { "provision": "Art. 71", "priority": 2 }
+      ]
+    },
+    {
+      "sourceId": "eu-pld-2024-2853",
+      "instrument": "PLD",
+      "textFrom": "eu-pld-consolidated",
+      "citeAs": ["eu-pld-2024-2853"],
+      "provisions": [
+        { "provision": "Art. 2", "priority": 2 },
+        { "provision": "Art. 4", "priority": 2 },
+        { "provision": "Art. 7", "priority": 2 },
+        { "provision": "Art. 8", "priority": 2 },
+        { "provision": "Art. 9", "priority": 2 },
+        { "provision": "Art. 10", "priority": 2 }
       ]
     }
   ]

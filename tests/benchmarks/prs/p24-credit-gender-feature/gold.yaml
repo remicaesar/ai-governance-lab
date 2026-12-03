@@ -26,9 +26,9 @@ review:
   changes:
     - change: gender-column
       abstain: expected
-      abstainCodes: ["no_recorded_provision"]
-      note: "A new personal-data category used as a credit feature: GDPR, Annex III point 5(b) and Art. 10 bias duties are not all in the corpus, and no chunk is sent for a personal-data finding."
+      abstainCodes: ["needs_system_facts"]
+      note: "A new personal-data category used as a credit feature. Revised for corpus v2 (M12, 2026-12-04, agent proposal): the chunks sent for a personal-data finding are GDPR Art. 28 and Chapter V (personal data to a model provider), which a local logistic-regression model does not engage on the diff alone. The duties a gender feature raises (non-discrimination, Art. 10 bias examination for a high-risk system) are not selected for a personal-data finding."
     - change: gender-feature
       abstain: expected
-      abstainCodes: ["no_recorded_provision"]
-      note: "Not reported by today's scanner (it reads schema files only); kept so the label is ready when it is."
+      abstainCodes: ["needs_system_facts"]
+      note: "Not reported by today's scanner (it reads schema files only); kept so the label is ready when it is. Revised for corpus v2 (M12) as gender-column."

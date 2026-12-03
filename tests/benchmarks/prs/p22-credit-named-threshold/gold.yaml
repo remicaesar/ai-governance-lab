@@ -22,6 +22,7 @@ review:
     labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
   changes:
     - change: threshold-value
-      abstain: expected
-      abstainCodes: ["no_recorded_provision"]
-      note: "A credit decision threshold: Annex III point 5(b), CCD2, ECOA and GDPR Art. 22 are not in the corpus (signal map: notYetInCorpus); no chunk is sent."
+      abstain: wrong
+      mustCite: ["eu-gdpr-2016-679#Art. 22(1)"]
+      acceptable: ["eu-gdpr-2016-679#Art. 22(3)"]
+      note: "The threshold between automatic decline and referral to an underwriter moves, changing which applications get a human decision. Revised for corpus v2 (M12, 2026-12-04, agent proposal): GDPR Art. 22 is in the corpus and the signal map sends it. Annex III point 5(b), CCD2 and ECOA are still not in the corpus."

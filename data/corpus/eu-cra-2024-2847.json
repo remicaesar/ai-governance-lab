@@ -1,0 +1,2077 @@
+{
+  "format": "aigl-corpus/1",
+  "generatedBy": "npm run corpus:build (lib/corpus/build.ts) from data/corpus/manifest.json and the source cache; do not edit by hand",
+  "sourceId": "eu-cra-2024-2847",
+  "instrument": "CRA",
+  "citeAs": [
+    "eu-cra-2024-2847"
+  ],
+  "textFrom": {
+    "sourceId": "eu-cra-consolidated",
+    "celex": "02024R2847-20241120",
+    "consolidationDate": "2024-11-20",
+    "endpoint": "https://publications.europa.eu/resource/celex/02024R2847-20241120",
+    "checkedAt": "2026-12-03T22:04:00.358Z",
+    "documentHash": "509cb69c0d880899986a4202462316f24a33c192b7aa60d339a774526dc082f5"
+  },
+  "licence": {
+    "class": "open",
+    "attribution": "Source: EUR-Lex / Publications Office of the European Union, CELEX 02024R2847-20241120 (https://publications.europa.eu/resource/celex/02024R2847-20241120). © European Union. Reused under Commission Decision 2011/833/EU on the reuse of Commission documents; the text is reproduced verbatim from the normalised official copy. A consolidated text is a documentation tool without legal effect: cite the Official Journal texts."
+  },
+  "statusNote": "No verification status is stored here. A chunk's status is the Library's for its reference on eu-cra-2024-2847 (deriveProvisionBasis), read when the corpus is used.",
+  "deletions": [],
+  "chunks": [
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3",
+      "reference": "Art. 3",
+      "parent": null,
+      "level": "introductory-words",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "For the purposes of this Regulation, the following definitions apply:",
+      "sha256": "0723438f356a686ac6642bd53712699c26b66d7d49f21c40024ca985bbb144d0",
+      "refreshHash": "77b54829137be364e6713941d11dec298de577878552a4e6e04cd11074bf84fc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(1)",
+      "reference": "Art. 3(1)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(1)\n‘product with digital elements’ means a software or hardware product and its remote data processing solutions, including software or hardware components being placed on the market separately;",
+      "sha256": "e2a08c37aa1d0ecf7c69670947cd10ff077e081a7f63b399d892c034ad3134cd",
+      "refreshHash": "e2a08c37aa1d0ecf7c69670947cd10ff077e081a7f63b399d892c034ad3134cd",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(2)",
+      "reference": "Art. 3(2)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(2)\n‘remote data processing’ means data processing at a distance for which the software is designed and developed by the manufacturer, or under the responsibility of the manufacturer, and the absence of which would prevent the product with digital elements from performing one of its functions;",
+      "sha256": "578ac1cbed99def5c14bad7ac575fa6c421cba1e6ce469c891d9b0132b8ec42f",
+      "refreshHash": "578ac1cbed99def5c14bad7ac575fa6c421cba1e6ce469c891d9b0132b8ec42f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(3)",
+      "reference": "Art. 3(3)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(3)\n‘cybersecurity’ means cybersecurity as defined in Article 2, point (1), of Regulation (EU) 2019/881;",
+      "sha256": "100776685604985445fc8b83cc3057db22395cd0d958d0ca362be663a879a236",
+      "refreshHash": "100776685604985445fc8b83cc3057db22395cd0d958d0ca362be663a879a236",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(4)",
+      "reference": "Art. 3(4)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(4)\n‘software’ means the part of an electronic information system which consists of computer code;",
+      "sha256": "84c7c5e325dbeae05abfb93dbc28cf6d289c961431caed5e15b937601bd6f61a",
+      "refreshHash": "84c7c5e325dbeae05abfb93dbc28cf6d289c961431caed5e15b937601bd6f61a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(5)",
+      "reference": "Art. 3(5)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(5)\n‘hardware’ means a physical electronic information system, or parts thereof capable of processing, storing or transmitting digital data;",
+      "sha256": "6a132c1910d440185be0e3bfa600c9dc63a14ca2a916b6c85600894a5a6d58b5",
+      "refreshHash": "6a132c1910d440185be0e3bfa600c9dc63a14ca2a916b6c85600894a5a6d58b5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(6)",
+      "reference": "Art. 3(6)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(6)\n‘component’ means software or hardware intended for integration into an electronic information system;",
+      "sha256": "c301118c6611d3bfba4051728b4cce33f42382983c97c1c66dbb29c7ee443b0b",
+      "refreshHash": "c301118c6611d3bfba4051728b4cce33f42382983c97c1c66dbb29c7ee443b0b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(7)",
+      "reference": "Art. 3(7)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(7)\n‘electronic information system’ means a system, including electrical or electronic equipment, capable of processing, storing or transmitting digital data;",
+      "sha256": "03f9ba002acfdd361d9ab742332dbcb61a6145fe43c93abc955de91c3907b797",
+      "refreshHash": "03f9ba002acfdd361d9ab742332dbcb61a6145fe43c93abc955de91c3907b797",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(8)",
+      "reference": "Art. 3(8)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(8)\n‘logical connection’ means a virtual representation of a data connection implemented through a software interface;",
+      "sha256": "9745eeb9f9d19adf998a15da6a6928133ca4727163fb2c0a3c94c416082f5aef",
+      "refreshHash": "9745eeb9f9d19adf998a15da6a6928133ca4727163fb2c0a3c94c416082f5aef",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(9)",
+      "reference": "Art. 3(9)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(9)\n‘physical connection’ means a connection between electronic information systems or components implemented using physical means, including through electrical, optical or mechanical interfaces, wires or radio waves;",
+      "sha256": "03fb28df36d09d30fc14f0ad64d47435cd9bf07b8314f8e25b54af4aecee89dd",
+      "refreshHash": "03fb28df36d09d30fc14f0ad64d47435cd9bf07b8314f8e25b54af4aecee89dd",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(10)",
+      "reference": "Art. 3(10)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(10)\n‘indirect connection’ means a connection to a device or network, which does not take place directly but rather as part of a larger system that is directly connectable to such device or network;",
+      "sha256": "7c4537b40a3675a5fcddda0d17713d47c15b7d04b285eb8c3fea39a306f0aef4",
+      "refreshHash": "7c4537b40a3675a5fcddda0d17713d47c15b7d04b285eb8c3fea39a306f0aef4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(11)",
+      "reference": "Art. 3(11)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(11)\n‘end-point’ means any device that is connected to a network and serves as an entry point to that network;",
+      "sha256": "5426c4a80ed47fb28efcd73c58202bb51b76a3054a080f71a7b3320a930bdc72",
+      "refreshHash": "5426c4a80ed47fb28efcd73c58202bb51b76a3054a080f71a7b3320a930bdc72",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(12)",
+      "reference": "Art. 3(12)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(12)\n‘economic operator’ means the manufacturer, the authorised representative, the importer, the distributor, or other natural or legal person who is subject to obligations in relation to the manufacture of products with digital elements or to the making available of products with digital elements on the market in accordance with this Regulation;",
+      "sha256": "293303322fe0e076db1de7452d9a57a2ff264c621ae49e9ef773e36efada87d8",
+      "refreshHash": "293303322fe0e076db1de7452d9a57a2ff264c621ae49e9ef773e36efada87d8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(13)",
+      "reference": "Art. 3(13)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(13)\n‘manufacturer’ means a natural or legal person who develops or manufactures products with digital elements or has products with digital elements designed, developed or manufactured, and markets them under its name or trademark, whether for payment, monetisation or free of charge;",
+      "sha256": "9540491bb1baf13939775a105f45bea98056ee4e0eca47a8076b697604c17f5c",
+      "refreshHash": "9540491bb1baf13939775a105f45bea98056ee4e0eca47a8076b697604c17f5c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(14)",
+      "reference": "Art. 3(14)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(14)\n‘open-source software steward’ means a legal person, other than a manufacturer, that has the purpose or objective of systematically providing support on a sustained basis for the development of specific products with digital elements, qualifying as free and open-source software and intended for commercial activities, and that ensures the viability of those products;",
+      "sha256": "4d4c1bcd8240304a1e3864f76673fcfe32ef7a9fc0c65867f3b8b26646fffef6",
+      "refreshHash": "4d4c1bcd8240304a1e3864f76673fcfe32ef7a9fc0c65867f3b8b26646fffef6",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(15)",
+      "reference": "Art. 3(15)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(15)\n‘authorised representative’ means a natural or legal person established within the Union who has received a written mandate from a manufacturer to act on its behalf in relation to specified tasks;",
+      "sha256": "e51a909fef6a6f6251a351a853c8cbb12ca56179943158f7206cb9389ddfa216",
+      "refreshHash": "e51a909fef6a6f6251a351a853c8cbb12ca56179943158f7206cb9389ddfa216",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(16)",
+      "reference": "Art. 3(16)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(16)\n‘importer’ means a natural or legal person established in the Union who places on the market a product with digital elements that bears the name or trademark of a natural or legal person established outside the Union;",
+      "sha256": "0bcd15b9f0927efbb182dd71572df0dde441b01ceed0f8d4d6b5a1213f67db7d",
+      "refreshHash": "0bcd15b9f0927efbb182dd71572df0dde441b01ceed0f8d4d6b5a1213f67db7d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(17)",
+      "reference": "Art. 3(17)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(17)\n‘distributor’ means a natural or legal person in the supply chain, other than the manufacturer or the importer, that makes a product with digital elements available on the Union market without affecting its properties;",
+      "sha256": "0458e4f55982ce26efae73d9d7662a6742d33221432a67cd02a7c521cdf50553",
+      "refreshHash": "0458e4f55982ce26efae73d9d7662a6742d33221432a67cd02a7c521cdf50553",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(18)",
+      "reference": "Art. 3(18)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(18)\n‘consumer’ means a natural person who acts for purposes which are outside that person’s trade, business, craft or profession;",
+      "sha256": "a02785c13fe47052233a785a0b420fbfc63d7ed26e240e7eaa470cf3285f9e5e",
+      "refreshHash": "a02785c13fe47052233a785a0b420fbfc63d7ed26e240e7eaa470cf3285f9e5e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(19)",
+      "reference": "Art. 3(19)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(19)\n‘microenterprises’, ‘small enterprises’ and ‘medium-sized enterprises’ mean, respectively, microenterprises, small enterprises and medium-sized enterprises as defined in the Annex to Recommendation 2003/361/EC;",
+      "sha256": "a5232c1ee458f985a5f6ef7c7cdcfeabdc2f922720d48a806111a13c774977b9",
+      "refreshHash": "a5232c1ee458f985a5f6ef7c7cdcfeabdc2f922720d48a806111a13c774977b9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(20)",
+      "reference": "Art. 3(20)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(20)\n‘support period’ means the period during which a manufacturer is required to ensure that vulnerabilities of a product with digital elements are handled effectively and in accordance with the essential cybersecurity requirements set out in Part II of Annex I;",
+      "sha256": "ccecfe5a152c0a9158af16ae82fa283a29acef013dbf2479d4d1592bd3c49af4",
+      "refreshHash": "ccecfe5a152c0a9158af16ae82fa283a29acef013dbf2479d4d1592bd3c49af4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(21)",
+      "reference": "Art. 3(21)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(21)\n‘placing on the market’ means the first making available of a product with digital elements on the Union market;",
+      "sha256": "ba38a773fd7e9b7ffa133a7df6cf033dbeeacf03daa868fc2588e1a67b36bfc1",
+      "refreshHash": "ba38a773fd7e9b7ffa133a7df6cf033dbeeacf03daa868fc2588e1a67b36bfc1",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(22)",
+      "reference": "Art. 3(22)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(22)\n‘making available on the market’ means the supply of a product with digital elements for distribution or use on the Union market in the course of a commercial activity, whether in return for payment or free of charge;",
+      "sha256": "eef46861f0cb264e03cb1c82e113a62b89cb7c12a662a8692e4e58d7e59edb93",
+      "refreshHash": "eef46861f0cb264e03cb1c82e113a62b89cb7c12a662a8692e4e58d7e59edb93",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(23)",
+      "reference": "Art. 3(23)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(23)\n‘intended purpose’ means the use for which a product with digital elements is intended by the manufacturer, including the specific context and conditions of use, as specified in the information supplied by the manufacturer in the instructions for use, promotional or sales materials and statements, as well as in the technical documentation;",
+      "sha256": "7aff86bab1f93b06feef51cc821dbf99896fe6afdc33d48cc21d1eadd0ae89b8",
+      "refreshHash": "7aff86bab1f93b06feef51cc821dbf99896fe6afdc33d48cc21d1eadd0ae89b8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(24)",
+      "reference": "Art. 3(24)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(24)\n‘reasonably foreseeable use’ means use that is not necessarily the intended purpose supplied by the manufacturer in the instructions for use, promotional or sales materials and statements, as well as in the technical documentation, but which is likely to result from reasonably foreseeable human behaviour or technical operations or interactions;",
+      "sha256": "2f12855a886117a7dc6e44c62f0d719fb1c71d90e2f0c8f823322f65b9a54535",
+      "refreshHash": "2f12855a886117a7dc6e44c62f0d719fb1c71d90e2f0c8f823322f65b9a54535",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(25)",
+      "reference": "Art. 3(25)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(25)\n‘reasonably foreseeable misuse’ means the use of a product with digital elements in a way that is not in accordance with its intended purpose, but which may result from reasonably foreseeable human behaviour or interaction with other systems;",
+      "sha256": "8dc7dff4e5bde090b6f8905544a1f7b7a318b0e5c9a845df4669a758c49c0b5a",
+      "refreshHash": "8dc7dff4e5bde090b6f8905544a1f7b7a318b0e5c9a845df4669a758c49c0b5a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(26)",
+      "reference": "Art. 3(26)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(26)\n‘notifying authority’ means the national authority responsible for setting up and carrying out the necessary procedures for the assessment, designation and notification of conformity assessment bodies and for their monitoring;",
+      "sha256": "a37871b255d86f632cbf451c47b38c63f7942a06ecccd0f43eed325a5b24f4c8",
+      "refreshHash": "a37871b255d86f632cbf451c47b38c63f7942a06ecccd0f43eed325a5b24f4c8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(27)",
+      "reference": "Art. 3(27)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(27)\n‘conformity assessment’ means the process of verifying whether the essential cybersecurity requirements set out in Annex I have been fulfilled;",
+      "sha256": "324689179d3e4674a4073983fb953edfe011227eff8299498b736f807a03706e",
+      "refreshHash": "324689179d3e4674a4073983fb953edfe011227eff8299498b736f807a03706e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(28)",
+      "reference": "Art. 3(28)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(28)\n‘conformity assessment body’ means a conformity assessment body as defined in Article 2, point (13), of Regulation (EC) No 765/2008;",
+      "sha256": "16e0f743aea535480d6562d6878ff228962b7bbdfbb047f48458b19c8b107c50",
+      "refreshHash": "16e0f743aea535480d6562d6878ff228962b7bbdfbb047f48458b19c8b107c50",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(29)",
+      "reference": "Art. 3(29)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(29)\n‘notified body’ means a conformity assessment body designated in accordance with Article 43 and other relevant Union harmonisation legislation;",
+      "sha256": "5b45b4e6a91b2dcbdedc829856259db241f45f77a5c755e3c761a07d7838e28c",
+      "refreshHash": "5b45b4e6a91b2dcbdedc829856259db241f45f77a5c755e3c761a07d7838e28c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(30)",
+      "reference": "Art. 3(30)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(30)\n‘substantial modification’ means a change to the product with digital elements following its placing on the market, which affects the compliance of the product with digital elements with the essential cybersecurity requirements set out in Part I of Annex I or which results in a modification to the intended purpose for which the product with digital elements has been assessed;",
+      "sha256": "7e38fcc3a41d0b5f0efab67b7c1c0aac1c272b9fda2f563ed69f5110a3e70aa4",
+      "refreshHash": "7e38fcc3a41d0b5f0efab67b7c1c0aac1c272b9fda2f563ed69f5110a3e70aa4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(31)",
+      "reference": "Art. 3(31)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(31)\n‘CE marking’ means a marking by which a manufacturer indicates that a product with digital elements and the processes put in place by the manufacturer are in conformity with the essential cybersecurity requirements set out in Annex I and other applicable Union harmonisation legislation providing for its affixing;",
+      "sha256": "e869cd51cf9238f1f28a254e3f617cd52eac3927104bbde72cf482f5006f24d1",
+      "refreshHash": "e869cd51cf9238f1f28a254e3f617cd52eac3927104bbde72cf482f5006f24d1",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(32)",
+      "reference": "Art. 3(32)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(32)\n‘Union harmonisation legislation’ means Union legislation listed in Annex I to Regulation (EU) 2019/1020 and any other Union legislation harmonising the conditions for the marketing of products to which that Regulation applies;",
+      "sha256": "8aa3466519662b22a4ba7ff0b3de9661bc982256a63905792e1a81ef39f67f2f",
+      "refreshHash": "8aa3466519662b22a4ba7ff0b3de9661bc982256a63905792e1a81ef39f67f2f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(33)",
+      "reference": "Art. 3(33)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(33)\n‘market surveillance authority’ means a market surveillance authority as defined in Article 3, point (4), of Regulation (EU) 2019/1020;",
+      "sha256": "3b913f83e50bceee779cba826cce56b0243dced7522a492efe64591a6e9fcd46",
+      "refreshHash": "3b913f83e50bceee779cba826cce56b0243dced7522a492efe64591a6e9fcd46",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(34)",
+      "reference": "Art. 3(34)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(34)\n‘international standard’ means an international standard as defined in Article 2, point (1)(a), of Regulation (EU) No 1025/2012;",
+      "sha256": "89f766afea8beae07e666399b383e2a32d4bd2fa9b3cfe4a299577323c433105",
+      "refreshHash": "89f766afea8beae07e666399b383e2a32d4bd2fa9b3cfe4a299577323c433105",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(35)",
+      "reference": "Art. 3(35)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(35)\n‘European standard’ means a European standard as defined in Article 2, point (1)(b), of Regulation (EU) No 1025/2012;",
+      "sha256": "49ce174f2f40df88d17f67bce2eb661fd4a063acadf6f86a33b95c1a1920634e",
+      "refreshHash": "49ce174f2f40df88d17f67bce2eb661fd4a063acadf6f86a33b95c1a1920634e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(36)",
+      "reference": "Art. 3(36)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(36)\n‘harmonised standard’ means a harmonised standard as defined in Article 2, point (1)(c), of Regulation (EU) No 1025/2012;",
+      "sha256": "84d6422385b5eb1722d3595319208c2ba036adb34f5b4adec5e7e26f487a6738",
+      "refreshHash": "84d6422385b5eb1722d3595319208c2ba036adb34f5b4adec5e7e26f487a6738",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(37)",
+      "reference": "Art. 3(37)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(37)\n‘cybersecurity risk’ means the potential for loss or disruption caused by an incident and is to be expressed as a combination of the magnitude of such loss or disruption and the likelihood of occurrence of the incident;",
+      "sha256": "4134ef8ef131443980587886c3a66bfe245fcc6a73184d61d23d60ed7b6b069c",
+      "refreshHash": "4134ef8ef131443980587886c3a66bfe245fcc6a73184d61d23d60ed7b6b069c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(38)",
+      "reference": "Art. 3(38)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(38)\n‘significant cybersecurity risk’ means a cybersecurity risk which, based on its technical characteristics, can be assumed to have a high likelihood of an incident that could lead to a severe negative impact, including by causing considerable material or non-material loss or disruption;",
+      "sha256": "ed1c9ec1a0158ad4116f8ee6d513c17f0a8adf8ae0d50ebdef9da8c66bc8cd93",
+      "refreshHash": "ed1c9ec1a0158ad4116f8ee6d513c17f0a8adf8ae0d50ebdef9da8c66bc8cd93",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(39)",
+      "reference": "Art. 3(39)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(39)\n‘software bill of materials’ means a formal record containing details and supply chain relationships of components included in the software elements of a product with digital elements;",
+      "sha256": "3d8d5ff08abd8de1bbd4f111e3eb6b828db90ac270c5cbdfaf2668a33e8bdb01",
+      "refreshHash": "3d8d5ff08abd8de1bbd4f111e3eb6b828db90ac270c5cbdfaf2668a33e8bdb01",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(40)",
+      "reference": "Art. 3(40)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(40)\n‘vulnerability’ means a weakness, susceptibility or flaw of a product with digital elements that can be exploited by a cyber threat;",
+      "sha256": "18e12578248e318eb0e18699f5fb64d5987dff2e9ffaf849ae7c301b3040d7bd",
+      "refreshHash": "18e12578248e318eb0e18699f5fb64d5987dff2e9ffaf849ae7c301b3040d7bd",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(41)",
+      "reference": "Art. 3(41)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(41)\n‘exploitable vulnerability’ means a vulnerability that has the potential to be effectively used by an adversary under practical operational conditions;",
+      "sha256": "bb21ac6ad790cec14fc1c69b10d7c1ef7aa6b508d0a0b049b8ac1ce0db854916",
+      "refreshHash": "bb21ac6ad790cec14fc1c69b10d7c1ef7aa6b508d0a0b049b8ac1ce0db854916",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(42)",
+      "reference": "Art. 3(42)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(42)\n‘actively exploited vulnerability’ means a vulnerability for which there is reliable evidence that a malicious actor has exploited it in a system without permission of the system owner;",
+      "sha256": "a9638e09bb87a61c578a67ffa9df4900e164ed6374bdcf6d9ada803de880863e",
+      "refreshHash": "a9638e09bb87a61c578a67ffa9df4900e164ed6374bdcf6d9ada803de880863e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(43)",
+      "reference": "Art. 3(43)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(43)\n‘incident’ means an incident as defined in Article 6, point (6), of Directive (EU) 2022/2555;",
+      "sha256": "d0f4831bb5b0accaeccb54d1ce1922cfba4d9e564642f6aefbaf6b0aecfd5324",
+      "refreshHash": "d0f4831bb5b0accaeccb54d1ce1922cfba4d9e564642f6aefbaf6b0aecfd5324",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(44)",
+      "reference": "Art. 3(44)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(44)\n‘incident having an impact on the security of the product with digital elements’ means an incident that negatively affects or is capable of negatively affecting the ability of a product with digital elements to protect the availability, authenticity, integrity or confidentiality of data or functions;",
+      "sha256": "65f1201ae04961da18dd6c4bda9bf7438eaed94f0348916d9dfb332b50992866",
+      "refreshHash": "65f1201ae04961da18dd6c4bda9bf7438eaed94f0348916d9dfb332b50992866",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(45)",
+      "reference": "Art. 3(45)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(45)\n‘near miss’ means a near miss as defined in Article 6, point (5), of Directive (EU) 2022/2555;",
+      "sha256": "c28a448d9be7c9af8f74ea3d7d5679d0bc1fb70ac7cccbe3696fc243e89a9cca",
+      "refreshHash": "c28a448d9be7c9af8f74ea3d7d5679d0bc1fb70ac7cccbe3696fc243e89a9cca",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(46)",
+      "reference": "Art. 3(46)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(46)\n‘cyber threat’ means a cyber threat as defined in Article 2, point (8), of Regulation (EU) 2019/881;",
+      "sha256": "4c56a3eb4e11ee791772b201cb61e891a10c57e0719b67952b22248d830d36b2",
+      "refreshHash": "4c56a3eb4e11ee791772b201cb61e891a10c57e0719b67952b22248d830d36b2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(47)",
+      "reference": "Art. 3(47)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(47)\n‘personal data’ means personal data as defined in Article 4, point (1), of Regulation (EU) 2016/679;",
+      "sha256": "b4b2d0169f90718500630359727230822214800bc1029350d9a6c52dc3f6d42b",
+      "refreshHash": "b4b2d0169f90718500630359727230822214800bc1029350d9a6c52dc3f6d42b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(48)",
+      "reference": "Art. 3(48)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(48)\n‘free and open-source software’ means software the source code of which is openly shared and which is made available under a free and open-source licence which provides for all rights to make it freely accessible, usable, modifiable and redistributable;",
+      "sha256": "153fb9eff64e26cc190899ed4dd42a9d5f22e27141c67ec9d71c0ae7dfb477f8",
+      "refreshHash": "153fb9eff64e26cc190899ed4dd42a9d5f22e27141c67ec9d71c0ae7dfb477f8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(49)",
+      "reference": "Art. 3(49)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(49)\n‘recall’ means recall as defined in Article 3, point (22), of Regulation (EU) 2019/1020;",
+      "sha256": "fcfd18a695785caf35565407f8487a5aea88e6cef0e4fe24b1ead0c411996e0a",
+      "refreshHash": "fcfd18a695785caf35565407f8487a5aea88e6cef0e4fe24b1ead0c411996e0a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(50)",
+      "reference": "Art. 3(50)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(50)\n‘withdrawal’ means withdrawal as defined in Article 3, point (23), of Regulation (EU) 2019/1020;",
+      "sha256": "dfc7fa21d30a9ba89f700189554e5ce68327169cf04a6b6a7081395c87c7581c",
+      "refreshHash": "dfc7fa21d30a9ba89f700189554e5ce68327169cf04a6b6a7081395c87c7581c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 3(51)",
+      "reference": "Art. 3(51)",
+      "parent": "Art. 3",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 3 — Definitions"
+      ],
+      "text": "(51)\n‘CSIRT designated as coordinator’ means a CSIRT designated as coordinator pursuant to Article 12(1) of Directive (EU) 2022/2555.",
+      "sha256": "104f6a29dfc79454a59658d1640da9c3fbb46e131a1e34ddae4b160e8d96602f",
+      "refreshHash": "104f6a29dfc79454a59658d1640da9c3fbb46e131a1e34ddae4b160e8d96602f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(1)",
+      "reference": "Art. 12(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "1.\nWithout prejudice to the requirements relating to accuracy and robustness set out in Article 15 of Regulation (EU) 2024/1689, products with digital elements which fall within the scope of this Regulation and which are classified as high-risk AI systems pursuant to Article 6 of that Regulation shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation where:\n(a)\nthose products fulfil the essential cybersecurity requirements set out in Part I of Annex I;\n(b)\nthe processes put in place by the manufacturer comply with the essential cybersecurity requirements set out in Part II of Annex I; and\n(c)\nthe achievement of the level of cybersecurity protection required under Article 15 of Regulation (EU) 2024/1689 is demonstrated in the EU declaration of conformity issued under this Regulation.",
+      "sha256": "4d3f26d2e3545f7214479b252859b7ad42ea7edbca823747447b59dcde0e990e",
+      "refreshHash": "4d3f26d2e3545f7214479b252859b7ad42ea7edbca823747447b59dcde0e990e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(1)(a)",
+      "reference": "Art. 12(1)(a)",
+      "parent": "Art. 12(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "(a)\nthose products fulfil the essential cybersecurity requirements set out in Part I of Annex I;",
+      "sha256": "f30e1f035bf47c6eab158c548e0ea4f9d4c7647b24e2c4f547a1b30477f39f24",
+      "refreshHash": "f30e1f035bf47c6eab158c548e0ea4f9d4c7647b24e2c4f547a1b30477f39f24",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(1)(b)",
+      "reference": "Art. 12(1)(b)",
+      "parent": "Art. 12(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "(b)\nthe processes put in place by the manufacturer comply with the essential cybersecurity requirements set out in Part II of Annex I; and",
+      "sha256": "a389a506167f7ad5f2e0619959bc2baa52d66dc607885ffd24e0dcc67edffc62",
+      "refreshHash": "a389a506167f7ad5f2e0619959bc2baa52d66dc607885ffd24e0dcc67edffc62",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(1)(c)",
+      "reference": "Art. 12(1)(c)",
+      "parent": "Art. 12(1)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "(c)\nthe achievement of the level of cybersecurity protection required under Article 15 of Regulation (EU) 2024/1689 is demonstrated in the EU declaration of conformity issued under this Regulation.",
+      "sha256": "2697cfc43c7354ed2e11942c3f36e6e1ecec65fda15011d722f2f3ceae669557",
+      "refreshHash": "2697cfc43c7354ed2e11942c3f36e6e1ecec65fda15011d722f2f3ceae669557",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(2)",
+      "reference": "Art. 12(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "2.\nFor the products with digital elements and cybersecurity requirements referred to in paragraph 1 of this Article, the relevant conformity assessment procedure provided for in Article 43 of Regulation (EU) 2024/1689 shall apply. For the purposes of that assessment, notified bodies which are competent to control the conformity of the high-risk AI systems under Regulation (EU) 2024/1689 shall also be competent to control the conformity of high-risk AI systems which fall within the scope of this Regulation with the requirements set out in Annex I to this Regulation, provided that the compliance of those notified bodies with the requirements laid down in Article 39 of this Regulation has been assessed in the context of the notification procedure under Regulation (EU) 2024/1689.",
+      "sha256": "08ab8ea450bc3f347a72729657797297cc67fdc07bb57173fd18ab8132c6443a",
+      "refreshHash": "08ab8ea450bc3f347a72729657797297cc67fdc07bb57173fd18ab8132c6443a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(3)",
+      "reference": "Art. 12(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "3.\nBy way of derogation from paragraph 2 of this Article, important products with digital elements as listed in Annex III to this Regulation, which are subject to the conformity assessment procedures referred to in Article 32(2), points (a) and (b), and Article 32(3) of this Regulation and critical products with digital elements as listed in Annex IV to this Regulation which are required to obtain a European cybersecurity certificate pursuant to Article 8(1) of this Regulation or, absent that, which are subject to the conformity assessment procedures referred to in Article 32(3) of this Regulation, and which are classified as high-risk AI systems pursuant to Article 6 of Regulation (EU) 2024/1689, and to which the conformity assessment procedure based on internal control as referred to in Annex VI to Regulation (EU) 2024/1689 applies, shall be subject to the conformity assessment procedures provided for in this Regulation in so far as the essential cybersecurity requirements set out in this Regulation are concerned.",
+      "sha256": "7d2a2d7d67d0e0ea4ce52ae141e3d5673fda4f2173e80f77b885c7cf1dbad8c7",
+      "refreshHash": "7d2a2d7d67d0e0ea4ce52ae141e3d5673fda4f2173e80f77b885c7cf1dbad8c7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 12(4)",
+      "reference": "Art. 12(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 1,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 12 — High-risk AI systems"
+      ],
+      "text": "4.\nManufacturers of products with digital elements as referred to in paragraph 1 of this Article may participate in the AI regulatory sandboxes referred to in Article 57 of Regulation (EU) 2024/1689.",
+      "sha256": "006a498243efdec981b577a1d84e297f00dcf35d5bb530a71a115841bd1a1316",
+      "refreshHash": "4e487871d7f9913502909680d5e61ba8672a5ac41e1b2ba11463ca0d01366634",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(1)",
+      "reference": "Art. 14(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "1.\nA manufacturer shall notify any actively exploited vulnerability contained in the product with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator, in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer shall notify that actively exploited vulnerability via the single reporting platform established pursuant to Article 16.",
+      "sha256": "c4149897d420519b4665a549f24a76d3a2880cdd594ef30a910142e0e031b21e",
+      "refreshHash": "c4149897d420519b4665a549f24a76d3a2880cdd594ef30a910142e0e031b21e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(2)",
+      "reference": "Art. 14(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "2.\nFor the purposes of the notification referred to in paragraph 1, the manufacturer shall submit:\n(a)\nan early warning notification of an actively exploited vulnerability, without undue delay and in any event within 24 hours of the manufacturer becoming aware of it, indicating, where applicable, the Member States on the territory of which the manufacturer is aware that their product with digital elements has been made available;\n(b)\nunless the relevant information has already been provided, a vulnerability notification, without undue delay and in any event within 72 hours of the manufacturer becoming aware of the actively exploited vulnerability, which shall provide general information, as available, about the product with digital elements concerned, the general nature of the exploit and of the vulnerability concerned as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the manufacturer considers the notified information to be;\n(c)\nunless the relevant information has already been provided, a final report, no later than 14 days after a corrective or mitigating measure is available, including at least the following:\n(i)\na description of the vulnerability, including its severity and impact;\n(ii)\nwhere available, information concerning any malicious actor that has exploited or that is exploiting the vulnerability;\n(iii)\ndetails about the security update or other corrective measures that have been made available to remedy the vulnerability.",
+      "sha256": "4c2269a87414d3ad0bf64fbbc36e3c5e9eb412a3f338ac666615211ccdb14b97",
+      "refreshHash": "4c2269a87414d3ad0bf64fbbc36e3c5e9eb412a3f338ac666615211ccdb14b97",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(2)(a)",
+      "reference": "Art. 14(2)(a)",
+      "parent": "Art. 14(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(a)\nan early warning notification of an actively exploited vulnerability, without undue delay and in any event within 24 hours of the manufacturer becoming aware of it, indicating, where applicable, the Member States on the territory of which the manufacturer is aware that their product with digital elements has been made available;",
+      "sha256": "125f7b7e1f65c012a770cc5ad19deea8f6732c21c71cbd00e654c360e42b2462",
+      "refreshHash": "125f7b7e1f65c012a770cc5ad19deea8f6732c21c71cbd00e654c360e42b2462",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(2)(b)",
+      "reference": "Art. 14(2)(b)",
+      "parent": "Art. 14(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(b)\nunless the relevant information has already been provided, a vulnerability notification, without undue delay and in any event within 72 hours of the manufacturer becoming aware of the actively exploited vulnerability, which shall provide general information, as available, about the product with digital elements concerned, the general nature of the exploit and of the vulnerability concerned as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the manufacturer considers the notified information to be;",
+      "sha256": "9c65cf8099102c0b0808dafbe3b38decff2342d57fc9c12ac04a11d78eea5185",
+      "refreshHash": "9c65cf8099102c0b0808dafbe3b38decff2342d57fc9c12ac04a11d78eea5185",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(2)(c)",
+      "reference": "Art. 14(2)(c)",
+      "parent": "Art. 14(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(c)\nunless the relevant information has already been provided, a final report, no later than 14 days after a corrective or mitigating measure is available, including at least the following:\n(i)\na description of the vulnerability, including its severity and impact;\n(ii)\nwhere available, information concerning any malicious actor that has exploited or that is exploiting the vulnerability;\n(iii)\ndetails about the security update or other corrective measures that have been made available to remedy the vulnerability.",
+      "sha256": "2131bfdbcbe751735f057781ba9a3cb38b1b990290b9718449ef5bcaf5d790cf",
+      "refreshHash": null,
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(3)",
+      "reference": "Art. 14(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "3.\nA manufacturer shall notify any severe incident having an impact on the security of the product with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator, in accordance with paragraph 7 of this Article, and to ENISA. The manufacturer shall notify that incident via the single reporting platform established pursuant to Article 16.",
+      "sha256": "4925f8a50c2a8bd8447a547a05e8b4027f51b14dc1697bf3742d9d15582a0993",
+      "refreshHash": "4925f8a50c2a8bd8447a547a05e8b4027f51b14dc1697bf3742d9d15582a0993",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(4)",
+      "reference": "Art. 14(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "4.\nFor the purposes of the notification referred to in paragraph 3, the manufacturer shall submit:\n(a)\nan early warning notification of a severe incident having an impact on the security of the product with digital elements, without undue delay and in any event within 24 hours of the manufacturer becoming aware of it, including at least whether the incident is suspected of being caused by unlawful or malicious acts, which shall also indicate, where applicable, the Member States on the territory of which the manufacturer is aware that their product with digital elements has been made available;\n(b)\nunless the relevant information has already been provided, an incident notification, without undue delay and in any event within 72 hours of the manufacturer becoming aware of the incident, which shall provide general information, where available, about the nature of the incident, an initial assessment of the incident, as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the manufacturer considers the notified information to be;\n(c)\nunless the relevant information has already been provided, a final report, within one month after the submission of the incident notification under point (b), including at least the following:\n(i)\na detailed description of the incident, including its severity and impact;\n(ii)\nthe type of threat or root cause that is likely to have triggered the incident;\n(iii)\napplied and ongoing mitigation measures.",
+      "sha256": "db06b85d2f7a73da61d13295c8232110163680efbc8c8c7bbf4d691bd1537614",
+      "refreshHash": "db06b85d2f7a73da61d13295c8232110163680efbc8c8c7bbf4d691bd1537614",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(4)(a)",
+      "reference": "Art. 14(4)(a)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(a)\nan early warning notification of a severe incident having an impact on the security of the product with digital elements, without undue delay and in any event within 24 hours of the manufacturer becoming aware of it, including at least whether the incident is suspected of being caused by unlawful or malicious acts, which shall also indicate, where applicable, the Member States on the territory of which the manufacturer is aware that their product with digital elements has been made available;",
+      "sha256": "c84df81d460090b45f5c2fb91213568b60370233c3767707d927d694b0a70715",
+      "refreshHash": "c84df81d460090b45f5c2fb91213568b60370233c3767707d927d694b0a70715",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(4)(b)",
+      "reference": "Art. 14(4)(b)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(b)\nunless the relevant information has already been provided, an incident notification, without undue delay and in any event within 72 hours of the manufacturer becoming aware of the incident, which shall provide general information, where available, about the nature of the incident, an initial assessment of the incident, as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the manufacturer considers the notified information to be;",
+      "sha256": "76640ff503262c61bcad10d9f480857db7049ba94e8f58eb076ad85fd7fff9ee",
+      "refreshHash": "76640ff503262c61bcad10d9f480857db7049ba94e8f58eb076ad85fd7fff9ee",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(4)(c)",
+      "reference": "Art. 14(4)(c)",
+      "parent": "Art. 14(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(c)\nunless the relevant information has already been provided, a final report, within one month after the submission of the incident notification under point (b), including at least the following:\n(i)\na detailed description of the incident, including its severity and impact;\n(ii)\nthe type of threat or root cause that is likely to have triggered the incident;\n(iii)\napplied and ongoing mitigation measures.",
+      "sha256": "97286f2ffd8f9921a81239ff31d8ee77bef6bca72c28a80aa55b55ce2b34e52d",
+      "refreshHash": null,
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(5)",
+      "reference": "Art. 14(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "5.\nFor the purposes of paragraph 3, an incident having an impact on the security of the product with digital elements shall be considered to be severe where:\n(a)\nit negatively affects or is capable of negatively affecting the ability of a product with digital elements to protect the availability, authenticity, integrity or confidentiality of sensitive or important data or functions; or\n(b)\nit has led or is capable of leading to the introduction or execution of malicious code in a product with digital elements or in the network and information systems of a user of the product with digital elements.",
+      "sha256": "184359787b8f75db6f968019604650c55ea7be73c1973d0446ef2474b48764b7",
+      "refreshHash": "184359787b8f75db6f968019604650c55ea7be73c1973d0446ef2474b48764b7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(5)(a)",
+      "reference": "Art. 14(5)(a)",
+      "parent": "Art. 14(5)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(a)\nit negatively affects or is capable of negatively affecting the ability of a product with digital elements to protect the availability, authenticity, integrity or confidentiality of sensitive or important data or functions; or",
+      "sha256": "c1dd4722218dd8e41837917a04c27025483f438469510ecff354554783c75dc7",
+      "refreshHash": "c1dd4722218dd8e41837917a04c27025483f438469510ecff354554783c75dc7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(5)(b)",
+      "reference": "Art. 14(5)(b)",
+      "parent": "Art. 14(5)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(b)\nit has led or is capable of leading to the introduction or execution of malicious code in a product with digital elements or in the network and information systems of a user of the product with digital elements.",
+      "sha256": "2ebf4859695dac61120b9710d3f1117dd058854265b4e52df79542e1895df9e7",
+      "refreshHash": "2ebf4859695dac61120b9710d3f1117dd058854265b4e52df79542e1895df9e7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(6)",
+      "reference": "Art. 14(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "6.\nWhere necessary, the CSIRT designated as coordinator initially receiving the notification may request manufacturers to provide an intermediate report on relevant status updates about the actively exploited vulnerability or severe incident having an impact on the security of the product with digital elements.",
+      "sha256": "627179042ff6f5604a899c4c4cb06b4212b1f9d032d60235466a39f0ec53957a",
+      "refreshHash": "627179042ff6f5604a899c4c4cb06b4212b1f9d032d60235466a39f0ec53957a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(7)",
+      "reference": "Art. 14(7)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "7.\nThe notifications referred to in paragraphs 1 and 3 of this Article shall be submitted via the single reporting platform referred to in Article 16 using one of the electronic notification end-points referred to in Article 16(1). The notification shall be submitted using the electronic notification end-point of the CSIRT designated as coordinator of the Member State where the manufacturers have their main establishment in the Union and shall be simultaneously accessible to ENISA.\nFor the purposes of this Regulation, a manufacturer shall be considered to have its main establishment in the Union in the Member State where the decisions related to the cybersecurity of its products with digital elements are predominantly taken. If such a Member State cannot be determined, the main establishment shall be considered to be in the Member State where the manufacturer concerned has the establishment with the highest number of employees in the Union.\nWhere a manufacturer has no main establishment in the Union, it shall submit the notifications referred to in paragraphs 1 and 3 using the electronic notification end-point of the CSIRT designated as coordinator in the Member State determined pursuant to the following order and based on the information available to the manufacturer:\n(a)\nthe Member State in which the authorised representative acting on behalf of the manufacturer for the highest number of products with digital elements of that manufacturer is established;\n(b)\nthe Member State in which the importer placing on the market the highest number of products with digital elements of that manufacturer is established;\n(c)\nthe Member State in which the distributor making available on the market the highest number of products with digital elements of that manufacturer is established;\n(d)\nthe Member State in which the highest number of users of products with digital elements of that manufacturer are located.\nIn relation to the third subparagraph, point (d), a manufacturer may submit notifications related to any subsequent actively exploited vulnerability or severe incident having an impact on the security of the product with digital elements to the same CSIRT designated as coordinator to which it first reported.",
+      "sha256": "390bf83038e20d81713c60e188bc1185295c14f908697867a0407e715b86ae10",
+      "refreshHash": "390bf83038e20d81713c60e188bc1185295c14f908697867a0407e715b86ae10",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(7)(a)",
+      "reference": "Art. 14(7)(a)",
+      "parent": "Art. 14(7)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(a)\nthe Member State in which the authorised representative acting on behalf of the manufacturer for the highest number of products with digital elements of that manufacturer is established;",
+      "sha256": "656f4d935d0022bdd5ed6e7fb734ec0f6a5ce079ade39e5db6d4e25de033795b",
+      "refreshHash": "656f4d935d0022bdd5ed6e7fb734ec0f6a5ce079ade39e5db6d4e25de033795b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(7)(b)",
+      "reference": "Art. 14(7)(b)",
+      "parent": "Art. 14(7)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(b)\nthe Member State in which the importer placing on the market the highest number of products with digital elements of that manufacturer is established;",
+      "sha256": "f9bd6d7057a42dd5e0f10ea81dceab30fa59cb22b051769c35b6198aab6251ae",
+      "refreshHash": "f9bd6d7057a42dd5e0f10ea81dceab30fa59cb22b051769c35b6198aab6251ae",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(7)(c)",
+      "reference": "Art. 14(7)(c)",
+      "parent": "Art. 14(7)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(c)\nthe Member State in which the distributor making available on the market the highest number of products with digital elements of that manufacturer is established;",
+      "sha256": "19e11f39e2a05aaa755ce622724b636a0f51e5e0266f9b616e6c4358a7ec93fd",
+      "refreshHash": "19e11f39e2a05aaa755ce622724b636a0f51e5e0266f9b616e6c4358a7ec93fd",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(7)(d)",
+      "reference": "Art. 14(7)(d)",
+      "parent": "Art. 14(7)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "(d)\nthe Member State in which the highest number of users of products with digital elements of that manufacturer are located.",
+      "sha256": "aec16ff45117150123d01d21639cd09192cd05a210976d2eee0d5485c8d0e4ce",
+      "refreshHash": "98bccad7387d4989690c525a3950ad919f4b00906973d90093c1a423fcbd11d5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(8)",
+      "reference": "Art. 14(8)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "8.\nAfter becoming aware of an actively exploited vulnerability or a severe incident having an impact on the security of the product with digital elements, the manufacturer shall inform the impacted users of the product with digital elements, and where appropriate all users, of that vulnerability or incident and, where necessary, of any risk mitigation and corrective measures that the users can deploy to mitigate the impact of that vulnerability or incident, where appropriate in a structured, machine-readable format that is easily automatically processable. Where the manufacturer fails to inform the users of the product with digital elements in a timely manner, the notified CSIRTs designated as coordinators may provide such information to the users when considered to be proportionate and necessary for preventing or mitigating the impact of that vulnerability or incident.",
+      "sha256": "75d07862c52bc26b64224a2f36e6113ddb54f20759c3b78cd59b321055205dea",
+      "refreshHash": "75d07862c52bc26b64224a2f36e6113ddb54f20759c3b78cd59b321055205dea",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(9)",
+      "reference": "Art. 14(9)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "9.\nBy 11 December 2025, the Commission shall adopt delegated acts in accordance with Article 61 of this Regulation to supplement this Regulation by specifying the terms and conditions for applying the cybersecurity-related grounds in relation to delaying the dissemination of notifications as referred to in Article 16(2) of this Regulation. The Commission shall cooperate with the CSIRTs network established pursuant to Article 15 of Directive (EU) 2022/2555 and ENISA in preparing the draft delegated acts.",
+      "sha256": "3ad8801f18e18ec3733bb6d796153a5f62120052247392d5d5688ce8f79ca13e",
+      "refreshHash": "3ad8801f18e18ec3733bb6d796153a5f62120052247392d5d5688ce8f79ca13e",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 14(10)",
+      "reference": "Art. 14(10)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS AND PROVISIONS IN RELATION TO FREE AND OPEN-SOURCE SOFTWARE",
+        "Article 14 — Reporting obligations of manufacturers"
+      ],
+      "text": "10.\nThe Commission may, by means of implementing acts, specify further the format and procedures of the notifications referred to in this Article as well as in Articles 15 and 16. Those implementing acts shall be adopted in accordance with the examination procedure referred to in Article 62(2). The Commission shall cooperate with the CSIRTs network and ENISA in preparing those draft implementing acts.",
+      "sha256": "84bca16b5340039f7406c42ac513af882b31239715edc89f540cf7861616d521",
+      "refreshHash": "84bca16b5340039f7406c42ac513af882b31239715edc89f540cf7861616d521",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 71(1)",
+      "reference": "Art. 71(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER VIII — TRANSITIONAL AND FINAL PROVISIONS",
+        "Article 71 — Entry into force and application"
+      ],
+      "text": "1.\nThis Regulation shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union.",
+      "sha256": "9c137ddc51cf9b31dd333ae3dce3dd4af731a634fd814aba775018bb7ed67c0a",
+      "refreshHash": "9c137ddc51cf9b31dd333ae3dce3dd4af731a634fd814aba775018bb7ed67c0a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Art. 71(2)",
+      "reference": "Art. 71(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER VIII — TRANSITIONAL AND FINAL PROVISIONS",
+        "Article 71 — Entry into force and application"
+      ],
+      "text": "2.\nThis Regulation shall apply from 11 December 2027.\nHowever, Article 14 shall apply from 11 September 2026 and Chapter IV (Articles 35 to 51) shall apply from 11 June 2026.\nThis Regulation shall be binding in its entirety and directly applicable in all Member States.",
+      "sha256": "35bca8ece5c113da197be0b5787a70c3d052237f2d45dee559fe2d123badd3c9",
+      "refreshHash": "35bca8ece5c113da197be0b5787a70c3d052237f2d45dee559fe2d123badd3c9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I",
+      "reference": "Annex I Part I",
+      "parent": null,
+      "level": "annex-part",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "Part I Cybersecurity requirements relating to the properties of products with digital elements\n(1) Products with digital elements shall be designed, developed and produced in such a way that they ensure an appropriate level of cybersecurity based on the risks.\n(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2) and where applicable, products with digital elements shall:\n(a)\nbe made available on the market without known exploitable vulnerabilities;\n(b)\nbe made available on the market with a secure by default configuration, unless otherwise agreed between manufacturer and business user in relation to a tailor-made product with digital elements, including the possibility to reset the product to its original state;\n(c)\nensure that vulnerabilities can be addressed through security updates, including, where applicable, through automatic security updates that are installed within an appropriate timeframe enabled as a default setting, with a clear and easy-to-use opt-out mechanism, through the notification of available updates to users, and the option to temporarily postpone them;\n(d)\nensure protection from unauthorised access by appropriate control mechanisms, including but not limited to authentication, identity or access management systems, and report on possible unauthorised access;\n(e)\nprotect the confidentiality of stored, transmitted or otherwise processed data, personal or other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms, and by using other technical means;\n(f)\nprotect the integrity of stored, transmitted or otherwise processed data, personal or other, commands, programs and configuration against any manipulation or modification not authorised by the user, and report on corruptions;\n(g)\nprocess only data, personal or other, that are adequate, relevant and limited to what is necessary in relation to the intended purpose of the product with digital elements (data minimisation);\n(h)\nprotect the availability of essential and basic functions, also after an incident, including through resilience and mitigation measures against denial-of-service attacks;\n(i)\nminimise the negative impact by the products themselves or connected devices on the availability of services provided by other devices or networks;\n(j)\nbe designed, developed and produced to limit attack surfaces, including external interfaces;\n(k)\nbe designed, developed and produced to reduce the impact of an incident using appropriate exploitation mitigation mechanisms and techniques;\n(l)\nprovide security related information by recording and monitoring relevant internal activity, including the access to or modification of data, services or functions, with an opt-out mechanism for the user;\n(m)\nprovide the possibility for users to securely and easily remove on a permanent basis all data and settings and, where such data can be transferred to other products or systems, ensure that this is done in a secure manner.",
+      "sha256": "6b1c8399f0b6db1ac3439c31e839370ceb431e6602d4661e201e1042fa214c80",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(1)",
+      "reference": "Annex I Part I(1)",
+      "parent": "Annex I Part I",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(1) Products with digital elements shall be designed, developed and produced in such a way that they ensure an appropriate level of cybersecurity based on the risks.",
+      "sha256": "0129a0dab267813cace1217d8420902dd6042f34b08956471af26e768c76d82f",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)",
+      "reference": "Annex I Part I(2)",
+      "parent": "Annex I Part I",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(2) On the basis of the cybersecurity risk assessment referred to in Article 13(2) and where applicable, products with digital elements shall:\n(a)\nbe made available on the market without known exploitable vulnerabilities;\n(b)\nbe made available on the market with a secure by default configuration, unless otherwise agreed between manufacturer and business user in relation to a tailor-made product with digital elements, including the possibility to reset the product to its original state;\n(c)\nensure that vulnerabilities can be addressed through security updates, including, where applicable, through automatic security updates that are installed within an appropriate timeframe enabled as a default setting, with a clear and easy-to-use opt-out mechanism, through the notification of available updates to users, and the option to temporarily postpone them;\n(d)\nensure protection from unauthorised access by appropriate control mechanisms, including but not limited to authentication, identity or access management systems, and report on possible unauthorised access;\n(e)\nprotect the confidentiality of stored, transmitted or otherwise processed data, personal or other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms, and by using other technical means;\n(f)\nprotect the integrity of stored, transmitted or otherwise processed data, personal or other, commands, programs and configuration against any manipulation or modification not authorised by the user, and report on corruptions;\n(g)\nprocess only data, personal or other, that are adequate, relevant and limited to what is necessary in relation to the intended purpose of the product with digital elements (data minimisation);\n(h)\nprotect the availability of essential and basic functions, also after an incident, including through resilience and mitigation measures against denial-of-service attacks;\n(i)\nminimise the negative impact by the products themselves or connected devices on the availability of services provided by other devices or networks;\n(j)\nbe designed, developed and produced to limit attack surfaces, including external interfaces;\n(k)\nbe designed, developed and produced to reduce the impact of an incident using appropriate exploitation mitigation mechanisms and techniques;\n(l)\nprovide security related information by recording and monitoring relevant internal activity, including the access to or modification of data, services or functions, with an opt-out mechanism for the user;\n(m)\nprovide the possibility for users to securely and easily remove on a permanent basis all data and settings and, where such data can be transferred to other products or systems, ensure that this is done in a secure manner.",
+      "sha256": "2066db9779e18ad98039eb92363b2dd7629700e9805a08bf7eafbcbd7cf3cc9e",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(a)",
+      "reference": "Annex I Part I(2)(a)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(a)\nbe made available on the market without known exploitable vulnerabilities;",
+      "sha256": "97f7d064ebe6f07ee47e74749eae7f6b91dad1947e3bd842872714fe0958c9c7",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(b)",
+      "reference": "Annex I Part I(2)(b)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(b)\nbe made available on the market with a secure by default configuration, unless otherwise agreed between manufacturer and business user in relation to a tailor-made product with digital elements, including the possibility to reset the product to its original state;",
+      "sha256": "c6f87d9878989bf133b36eee1f72015620d4f454996b0587511c1bcd8963756a",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(c)",
+      "reference": "Annex I Part I(2)(c)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(c)\nensure that vulnerabilities can be addressed through security updates, including, where applicable, through automatic security updates that are installed within an appropriate timeframe enabled as a default setting, with a clear and easy-to-use opt-out mechanism, through the notification of available updates to users, and the option to temporarily postpone them;",
+      "sha256": "f31fcdffab4d7532b01d414ef345a9b47e48fb9bf73bd0708408dea09c126dac",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(d)",
+      "reference": "Annex I Part I(2)(d)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(d)\nensure protection from unauthorised access by appropriate control mechanisms, including but not limited to authentication, identity or access management systems, and report on possible unauthorised access;",
+      "sha256": "1385532b3c37816690589d9cac7091b4425ef25688cb93c509813ea6c855ec8e",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(e)",
+      "reference": "Annex I Part I(2)(e)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(e)\nprotect the confidentiality of stored, transmitted or otherwise processed data, personal or other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms, and by using other technical means;",
+      "sha256": "8067510359e057cfc73e49b74ee964270f2950709a859abf1f5895cf36630f13",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(f)",
+      "reference": "Annex I Part I(2)(f)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(f)\nprotect the integrity of stored, transmitted or otherwise processed data, personal or other, commands, programs and configuration against any manipulation or modification not authorised by the user, and report on corruptions;",
+      "sha256": "f653cc7f5e1ae18a8adc30cafa8ba54e33955f28f6f461f11befcd8454f1ffd0",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(g)",
+      "reference": "Annex I Part I(2)(g)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(g)\nprocess only data, personal or other, that are adequate, relevant and limited to what is necessary in relation to the intended purpose of the product with digital elements (data minimisation);",
+      "sha256": "15c0421b00eec5056dd1bc8f11719ec2179864c2f1e9b46f39dbd872882af7f9",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(h)",
+      "reference": "Annex I Part I(2)(h)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(h)\nprotect the availability of essential and basic functions, also after an incident, including through resilience and mitigation measures against denial-of-service attacks;",
+      "sha256": "6a6165eea449a7cad585030755bada2f4ca870cba8c0ed0659edeb490ad0855a",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(i)",
+      "reference": "Annex I Part I(2)(i)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(i)\nminimise the negative impact by the products themselves or connected devices on the availability of services provided by other devices or networks;",
+      "sha256": "71c748d4d9526de6281c3e4caa5cdafa8809799a0c6510243833c27f49c25a51",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(j)",
+      "reference": "Annex I Part I(2)(j)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(j)\nbe designed, developed and produced to limit attack surfaces, including external interfaces;",
+      "sha256": "e33d28e323c7dbe15ff2545ca8775af1c15b4c880fe82067d8084a33c1c1e060",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(k)",
+      "reference": "Annex I Part I(2)(k)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(k)\nbe designed, developed and produced to reduce the impact of an incident using appropriate exploitation mitigation mechanisms and techniques;",
+      "sha256": "3a3f33a5cb231ead55972ff14698ed6a24612cd0037dcef7c94f4d0765b53e86",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(l)",
+      "reference": "Annex I Part I(2)(l)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(l)\nprovide security related information by recording and monitoring relevant internal activity, including the access to or modification of data, services or functions, with an opt-out mechanism for the user;",
+      "sha256": "40b5fa4903b3c6e302d72b4a5af80f69c38ccb526754cf805d25ac194eaaaa94",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part I(2)(m)",
+      "reference": "Annex I Part I(2)(m)",
+      "parent": "Annex I Part I(2)",
+      "level": "point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part I Cybersecurity requirements relating to the properties of products with digital elements"
+      ],
+      "text": "(m)\nprovide the possibility for users to securely and easily remove on a permanent basis all data and settings and, where such data can be transferred to other products or systems, ensure that this is done in a secure manner.",
+      "sha256": "9df60660f8fa2bb6c9b69e447411bd29ab430e98367525633a0d0a9311cb8938",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II",
+      "reference": "Annex I Part II",
+      "parent": null,
+      "level": "annex-part",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "Part II Vulnerability handling requirements\nManufacturers of products with digital elements shall:\n(1)\nidentify and document vulnerabilities and components contained in products with digital elements, including by drawing up a software bill of materials in a commonly used and machine-readable format covering at the very least the top-level dependencies of the products;\n(2)\nin relation to the risks posed to products with digital elements, address and remediate vulnerabilities without delay, including by providing security updates; where technically feasible, new security updates shall be provided separately from functionality updates;\n(3)\napply effective and regular tests and reviews of the security of the product with digital elements;\n(4)\nonce a security update has been made available, share and publicly disclose information about fixed vulnerabilities, including a description of the vulnerabilities, information allowing users to identify the product with digital elements affected, the impacts of the vulnerabilities, their severity and clear and accessible information helping users to remediate the vulnerabilities; in duly justified cases, where manufacturers consider the security risks of publication to outweigh the security benefits, they may delay making public information regarding a fixed vulnerability until after users have been given the possibility to apply the relevant patch;\n(5)\nput in place and enforce a policy on coordinated vulnerability disclosure;\n(6)\ntake measures to facilitate the sharing of information about potential vulnerabilities in their product with digital elements as well as in third-party components contained in that product, including by providing a contact address for the reporting of the vulnerabilities discovered in the product with digital elements;\n(7)\nprovide for mechanisms to securely distribute updates for products with digital elements to ensure that vulnerabilities are fixed or mitigated in a timely manner and, where applicable for security updates, in an automatic manner;\n(8)\nensure that, where security updates are available to address identified security issues, they are disseminated without delay and, unless otherwise agreed between a manufacturer and a business user in relation to a tailor-made product with digital elements, free of charge, accompanied by advisory messages providing users with the relevant information, including on potential action to be taken.",
+      "sha256": "e61ce2f8023927003a8ea92a497e44f03859430bec347fce73d6f1b8d28b0723",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(1)",
+      "reference": "Annex I Part II(1)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(1)\nidentify and document vulnerabilities and components contained in products with digital elements, including by drawing up a software bill of materials in a commonly used and machine-readable format covering at the very least the top-level dependencies of the products;",
+      "sha256": "38a45a4ff9f7e1b522b4b543e14058651bd9823559aa08e2578d453139c932d7",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(2)",
+      "reference": "Annex I Part II(2)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(2)\nin relation to the risks posed to products with digital elements, address and remediate vulnerabilities without delay, including by providing security updates; where technically feasible, new security updates shall be provided separately from functionality updates;",
+      "sha256": "7df8ee91bd967245d80b8502075abf46af3f1d45687496a25c85ccd7bbbe59d9",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(3)",
+      "reference": "Annex I Part II(3)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(3)\napply effective and regular tests and reviews of the security of the product with digital elements;",
+      "sha256": "28da69684b28d0036a9243140a4d3352aa35492ebb1121722320eebe562f8592",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(4)",
+      "reference": "Annex I Part II(4)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(4)\nonce a security update has been made available, share and publicly disclose information about fixed vulnerabilities, including a description of the vulnerabilities, information allowing users to identify the product with digital elements affected, the impacts of the vulnerabilities, their severity and clear and accessible information helping users to remediate the vulnerabilities; in duly justified cases, where manufacturers consider the security risks of publication to outweigh the security benefits, they may delay making public information regarding a fixed vulnerability until after users have been given the possibility to apply the relevant patch;",
+      "sha256": "0e97149b969cec9b00f13f71fb294414e4c06ec3a59afa2a0c3802449e4b9a9f",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(5)",
+      "reference": "Annex I Part II(5)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(5)\nput in place and enforce a policy on coordinated vulnerability disclosure;",
+      "sha256": "fb0c9dfaa1e153d41c21323fdbf2a58dfa522e8b9ca6d2142842c552f8e2eb4b",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(6)",
+      "reference": "Annex I Part II(6)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(6)\ntake measures to facilitate the sharing of information about potential vulnerabilities in their product with digital elements as well as in third-party components contained in that product, including by providing a contact address for the reporting of the vulnerabilities discovered in the product with digital elements;",
+      "sha256": "fa50b5f243512e76c8b4ee6efb1375d7b5eb51b9f5d78d22f264d446c0e9fb0b",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(7)",
+      "reference": "Annex I Part II(7)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(7)\nprovide for mechanisms to securely distribute updates for products with digital elements to ensure that vulnerabilities are fixed or mitigated in a timely manner and, where applicable for security updates, in an automatic manner;",
+      "sha256": "a3ac00250c43c67bb37c6208c3a70be84978ff64d5d6249af7cd2b94aac70882",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-cra-2024-2847#Annex I Part II(8)",
+      "reference": "Annex I Part II(8)",
+      "parent": "Annex I Part II",
+      "level": "annex-point",
+      "priority": 1,
+      "heading": [
+        "ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS",
+        "Part II Vulnerability handling requirements"
+      ],
+      "text": "(8)\nensure that, where security updates are available to address identified security issues, they are disseminated without delay and, unless otherwise agreed between a manufacturer and a business user in relation to a tailor-made product with digital elements, free of charge, accompanied by advisory messages providing users with the relevant information, including on potential action to be taken.",
+      "sha256": "21b1c80412ed3f19d12f430417a9d7246a2f496e8e6d3a21f7c9743598bd21cb",
+      "refreshHash": "e6341b37247ad9965c472f8f04a42b54c803aee94204a692eb6843db35591670",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    }
+  ]
+}

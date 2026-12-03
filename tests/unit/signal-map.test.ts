@@ -11,6 +11,7 @@ import { detectApprovalCalls, detectFile } from "@/lib/repo-scan/scan";
 import { FINDING_CATEGORIES, type RawFinding } from "@/lib/repo-scan/types";
 import { CROSSWALK, SIGNAL_MAP, crosswalkWithStatus, entryApplies, registryCategories, signalMapWithStatus, signalMatches } from "@/lib/signal-map";
 import { crosswalkFileSchema, signalMapFileSchema } from "@/lib/signal-map/schema";
+import { FRAMEWORK_IDS, frameworkEntry, frameworkList } from "@/lib/signal-map/frameworks";
 import { renderSignalMapView, SIGNAL_MAP_VIEW_PATH } from "@/lib/signal-map/view";
 import { signalMapWithStatusFromDb } from "@/lib/services/signal-map";
 import { upsertProvisionChecks } from "@/lib/services/provisions";
@@ -118,6 +119,9 @@ describe("signal map v1: format and content", () => {
     expect(bad({ ...e, changesToRate: [{ change: "removed", signals: ["logging|nonexistent-subject"], note: "x" }] })).toBe(false);
     expect(bad({ ...e, appliesIf: { ...e.appliesIf, tier: "screening-answers", answers: [{ question: "d_personal_data", oneOf: ["yes"] }] } })).toBe(false);
     expect(bad({ ...e, owasp: ["LLM01: Prompt Injection"] })).toBe(false);
+    // An OWASP LLM id carries its edition: the 2026 list renumbered the 2025 items, so a bare "LLM01" is ambiguous.
+    expect(bad({ ...e, owasp: ["LLM01"] })).toBe(false);
+    expect(bad({ ...e, owasp: ["LLM01:2025", "ASI01"] })).toBe(true);
     expect(bad({ ...e, draftView: false })).toBe(false);
     const edge = CROSSWALK.edges[0];
     expect(crosswalkFileSchema.safeParse({ ...crosswalkJson, edges: [{ ...edge, relation: "equivalent" }] }).success).toBe(false);
@@ -167,9 +171,15 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     // The same record checks "Art. 50(1)-(2)" and "Art. 26(1),(2),(4),(5),(6)" as verified.
     expect(named("aia-50-1-interaction-disclosure", "eu-ai-act-2024-1689", "Art. 50(1)")).toBe("VERIFIED");
     expect(named("aia-26-1-deployer-instructions", "eu-ai-act-2024-1689", "Art. 26(1)")).toBe("VERIFIED");
-    // cjeu-c-634-21 checks "GDPR Art. 22(1)"; eu-cra-2024-2847 checks Art. 71 only; us-nyc-ll144-aedt names no provision.
+    // cjeu-c-634-21 checks "GDPR Art. 22(1)"; us-nyc-ll144-aedt names no provision.
     expect(named("gdpr-22-automated-decisions", "cjeu-c-634-21", "GDPR Art. 22(1)")).toBe("VERIFIED");
-    expect(named("aia-15-robustness-cybersecurity", "eu-cra-2024-2847", "Art. 12")).toBe("UNVERIFIED");
+    // Corpus v2 (M12): GDPR and CRA provisions are cited. The GDPR record's Art. 22(1)-(4) check (2026-11-01) is VERIFIED;
+    // the corpus v2 checks (GDPR Art. 5, 28; CRA Art. 12) are agent proposals, so UNVERIFIED.
+    expect(cited("gdpr-22-automated-decisions", "Art. 22(1)")).toBe("VERIFIED");
+    expect(cited("retention-and-deletion", "Art. 5(1)(e)")).toBe("UNVERIFIED");
+    expect(cited("gdpr-personal-data-to-providers", "Art. 28(1)")).toBe("UNVERIFIED");
+    expect(cited("aia-15-robustness-cybersecurity", "Art. 12(1)")).toBe("UNVERIFIED");
+    expect(cited("aia-annex-iv-third-party-components", "Annex I Part II(1)")).toBe("UNVERIFIED");
     expect(named("annex-iii-4-employment", "us-nyc-ll144-aedt", "")).toBe("UNVERIFIED");
     for (const e of withStatus) expect(e.citable, e.id).toBe(e.provisions.length > 0);
   });
@@ -192,7 +202,7 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     2: { provisions: [[AIA, "Art. 14(4)(d)-(e)"]] },
     3: { provisions: [[AIA, "Art. 14(4)(b)-(c)"], [AIA, "Art. 13(3)(b)(iv)"]] },
     4: { provisions: [[AIA, "Art. 15(1), (3)"], [AIA, "Art. 13(3)(b)(ii)"], [AIA, "Annex IV point 2(g)"]] },
-    5: { provisions: [[AIA, "Art. 15(4)-(5)"], ["eu-cra-2024-2847", "Art. 12"]], owasp: ["LLM01", "LLM05", "LLM06", "ASI01", "ASI02", "ASI03", "ASI04", "ASI05"] },
+    5: { provisions: [[AIA, "Art. 15(4)-(5)"], ["eu-cra-2024-2847", "Art. 12"]], owasp: ["LLM01:2025", "LLM05:2025", "LLM06:2025", "ASI01", "ASI02", "ASI03", "ASI04", "ASI05"] },
     6: { provisions: [[AIA, "Art. 10(2)-(4)"], [AIA, "Art. 4a"]] },
     7: { provisions: [[AIA, "Art. 11"], [AIA, "Annex IV point 1"], [AIA, "Annex IV point 2"], [AIA, "Annex IV point 3"], [AIA, "Annex IV point 4"], [AIA, "Annex IV point 5"], [AIA, "Annex IV point 6"]] },
     8: { provisions: [[AIA, "Annex IV point 2(a)"], ["eu-cra-2024-2847", "Annex I Part II(1)"]] },
@@ -209,9 +219,9 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     19: { provisions: [[GDPR, "Art. 28"], [GDPR, "Arts. 44-49"]] },
     20: { provisions: [[GDPR, "Art. 22"], ["cjeu-c-634-21", "GDPR Art. 22(1)"], [CO, "Sec. 1"]] },
     21: { provisions: [[GDPR, "Art. 5(1)(e)"], [CO, "Sec. 1"]] },
-    22: { provisions: [], owasp: ["LLM01", "LLM07"] },
-    23: { provisions: [], owasp: ["LLM06", "ASI02", "ASI03"] },
-    24: { provisions: [], owasp: ["LLM03", "ASI04"] },
+    22: { provisions: [], owasp: ["LLM01:2025", "LLM07:2025"] },
+    23: { provisions: [], owasp: ["LLM06:2025", "ASI02", "ASI03"] },
+    24: { provisions: [], owasp: ["LLM03:2025", "ASI04"] },
     25: { provisions: [["eu-ai-omnibus-2026-1744", "Art. 1(5)"]] },
   };
 
@@ -431,13 +441,27 @@ describe("crosswalk scaffold (plan §5.4)", () => {
     }
   });
 
-  it("covers AI Act, NIST AI RMF and ISO/IEC 42001, each node on its Library record (AI Act nodes are corpus chunks)", () => {
+  it("covers the AI Act, the CRA, NIST AI RMF, ISO/IEC 42001, OWASP and MITRE ATLAS, each node on its Library record (AI Act and CRA nodes are corpus chunks)", () => {
     const fw = new Set(CROSSWALK.nodes.map((n) => n.framework));
-    expect([...fw].sort()).toEqual(["ai-act", "iso-iec-42001", "nist-ai-rmf"]);
+    expect([...fw].sort()).toEqual(["ai-act", "cra", "iso-iec-42001", "mitre-atlas", "nist-ai-rmf", "owasp-agentic", "owasp-llm"]);
+    const record: Record<string, string> = { "ai-act": "eu-ai-act-2024-1689", cra: "eu-cra-2024-2847", "nist-ai-rmf": "nist-ai-rmf-1-0", "iso-iec-42001": "iso-iec-42001-2023", "owasp-agentic": "owasp-agentic-top10-2026", "mitre-atlas": "mitre-atlas-2026-11" };
     for (const n of CROSSWALK.nodes) {
       expect(seedIds.has(n.sourceId), n.id).toBe(true);
-      if (n.framework === "ai-act") expect(chunkIds.has(`${n.sourceId}#${n.ref}`), n.id).toBe(true);
+      if (n.framework === "owasp-llm") expect(n.sourceId, n.id).toBe(`owasp-llm-top10-${n.ref.slice(-4)}`);
+      else expect(n.sourceId, n.id).toBe(record[n.framework]);
+      if (n.framework === "ai-act" || n.framework === "cra") expect(chunkIds.has(`${n.sourceId}#${n.ref}`), n.id).toBe(true);
+      // OWASP, ATLAS and NIST nodes are ids the publisher's list holds, with the title it gives.
+      if (["owasp-llm", "owasp-agentic", "mitre-atlas", "nist-ai-rmf"].includes(n.framework)) {
+        const f = frameworkEntry(n.ref);
+        expect(f, n.id).not.toBeNull();
+        expect(f!.list.sourceId, n.id).toBe(n.sourceId);
+        if (n.framework !== "nist-ai-rmf") expect(n.title, n.id).toBe(f!.title);
+      }
     }
+    // The one statutory link is the CRA's "deemed to comply", and it is drawn as a partial link, never an equivalence.
+    const cra = CROSSWALK.edges.find((e) => e.from === "cra:Art. 12(1)")!;
+    expect(cra).toMatchObject({ to: "ai-act:Art. 15(5)", relation: "partially addresses" });
+    expect(cra.note).toMatch(/deemed to comply/);
   });
 
   it("respects licences (D9(a)): ISO nodes carry an id and a short title and never a quote; NIST quotes are short and attributed", () => {
@@ -491,5 +515,41 @@ describe("the readable view (docs/SIGNAL_MAP_VIEW.md)", () => {
     expect(view).toMatch(/draft view/i);
     expect(view).toMatch(/interpretation/i);
     expect(view).toMatch(/absence/i);
+  });
+});
+
+describe("framework ids (M12, data/frameworks/framework-ids.json)", () => {
+  it("holds each list as read from its publisher, on a Library record, with its licence and attribution", () => {
+    const counts = (key: string, kind?: string) => frameworkList(key).ids.filter((i) => !kind || i.kind === kind || (kind === "technique" && i.kind === "sub-technique")).length;
+    expect(counts("owasp-llm-2025")).toBe(10);
+    expect(counts("owasp-llm-2026")).toBe(10);
+    expect(counts("owasp-agentic-2026")).toBe(10);
+    expect(counts("mitre-atlas-2026.11", "tactic")).toBe(16);
+    expect(counts("mitre-atlas-2026.11", "technique")).toBe(235);
+    expect(counts("mitre-atlas-2026.11", "mitigation")).toBe(44);
+    expect(counts("nist-ai-rmf-1.0")).toBe(72);
+    const ids = new Set(sourcesFile.sources.map((x) => x.id));
+    for (const f of FRAMEWORK_IDS.frameworks) {
+      expect(ids.has(f.sourceId), f.key).toBe(true);
+      expect(new Set(f.ids.map((i) => i.id)).size, f.key).toBe(f.ids.length);
+      expect(f.licence.attribution.length, f.key).toBeGreaterThan(20);
+      expect(f.read.by).toMatch(/counsel to re-check/);
+    }
+    // OWASP is CC BY-SA 4.0: ids and short titles only (D9(a)).
+    for (const key of ["owasp-llm-2025", "owasp-llm-2026", "owasp-agentic-2026"]) for (const i of frameworkList(key).ids) expect(i.title!.length, i.id).toBeLessThan(60);
+    // The 2026 list renumbers the 2025 items: the same id names a different risk.
+    expect(frameworkEntry("LLM06:2025")!.title).toBe("Excessive Agency");
+    expect(frameworkEntry("LLM06:2026")!.title).toBe("Unbounded Consumption");
+  });
+
+  it("knows every OWASP, ATLAS and NIST id the signal map uses", () => {
+    const used = SIGNAL_MAP.entries.flatMap((e) => [...e.owasp, ...e.atlas, ...e.nist].map((id) => [e.id, id] as const));
+    expect(used.length).toBeGreaterThan(30);
+    for (const [entry, id] of used) expect(frameworkEntry(id), `${entry}: ${id}`).not.toBeNull();
+    // The map keeps the 2025 LLM list the plan used.
+    for (const e of SIGNAL_MAP.entries) for (const id of e.owasp) if (id.startsWith("LLM")) expect(id, e.id).toMatch(/:2025$/);
+    // M12 fills the NIST arrays (empty in v1) and the ATLAS ones.
+    expect(SIGNAL_MAP.entries.filter((e) => e.nist.length).length).toBeGreaterThanOrEqual(8);
+    expect(SIGNAL_MAP.entries.filter((e) => e.atlas.length).length).toBeGreaterThanOrEqual(8);
   });
 });

@@ -42,7 +42,7 @@ export const corpusManifestSchema = z
 
 export type CorpusManifestEntry = z.infer<typeof corpusManifestEntrySchema>;
 
-export const CHUNK_LEVELS = ["introductory-words", "paragraph", "point", "annex-point"] as const;
+export const CHUNK_LEVELS = ["introductory-words", "paragraph", "point", "annex-point", "annex-part"] as const;
 
 export const corpusChunkSchema = z
   .object({
@@ -63,10 +63,12 @@ export const corpusChunkSchema = z
     sha256: sha,
     /** The provision hash `npm run sources:refresh` records for this reference on the same text (SHA-256 of extractProvision's excerpt, which keeps marker lines); null when it cannot locate the reference. */
     refreshHash: sha.nullable(),
-    /** Consolidation markers covering the chunk ("B" original text, "M1" first amending act, ...). */
-    markers: z.array(z.string().regex(/^(?:B|M\d+)$/)).min(1),
-    /** The amending acts the markers stand for, from the consolidated text's "Amended by" table. */
+    /** Consolidation markers covering the chunk ("B" original text, "M1" first amending act, ..., "C1" first corrigendum, ...). */
+    markers: z.array(z.string().regex(/^(?:B|M\d+|C\d+)$/)).min(1),
+    /** The amending acts the M markers stand for, from the consolidated text's "Amended by" table. */
     amendedBy: z.array(z.string().min(1)),
+    /** The corrigenda the C markers stand for, from the consolidated text's "Corrected by" table. */
+    correctedBy: z.array(z.string().min(1)),
   })
   .strict();
 

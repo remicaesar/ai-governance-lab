@@ -25,6 +25,7 @@ import type { ShippedCheck } from "@/lib/corpus/manifest";
 import { corpusFileSchema, corpusManifestSchema } from "@/lib/corpus/schema";
 import { CORPORA, corpusReading, corpusWithStatus, TIER1_AI_ACT } from "@/lib/corpus";
 import { replyJsonSchema } from "@/lib/tide/model-review";
+import { seedChecks, seedRecord } from "@/lib/sources/seed-basis";
 import { selectProvisions } from "@/lib/tide/grounding";
 import { SIGNAL_MAP } from "@/lib/signal-map";
 import { corpusChunksWithStatus } from "@/lib/services/corpus";
@@ -34,6 +35,7 @@ import { catalogueStatus, PROVISION_CATALOGUE } from "@/lib/tide/provision-catal
 import { memoryDb } from "./helpers";
 
 const TASK_VERIFIER = "Claude (agent, aigl-m6-corpus-v1), counsel to re-check";
+const V2_VERIFIER = "Claude (agent, aigl-m12-corpus-v2), counsel to re-check";
 
 // A small document in the consolidated text's normalised form: one block per line, consolidation markers on their own lines.
 const FIXTURE = [
@@ -198,6 +200,131 @@ describe("corpus segmentation (fixture)", () => {
     expect(reversed.chunks.map((c) => c.reference)).toEqual(corpus.chunks.map((c) => c.reference));
     expect(corpusJson(reversed)).toBe(corpusJson(corpus));
     expect(segmentDocument(FIXTURE).amendingActs).toEqual({ M1: "Regulation (EU) 2026/1744" });
+  });
+});
+
+// Corpus v2 (M12): a consolidated text that corrigenda corrected ("Corrected by:", ▼C1, an inline ►C2 … ◄), with
+// GDPR-style "Section 1" headings, a definitions article numbered "(1)", "(2)" and an annex divided into Parts (CRA Annex I).
+const FIXTURE_V2 = [
+  "02024R2847 — EN — 20.11.2024 — 000.003",
+  "►B",
+  "►C1",
+  "REGULATION (EU) 2024/2847 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL",
+  "on horizontal cybersecurity requirements (Cyber Resilience Act) ◄",
+  "Corrected by:",
+  "►C1",
+  "Corrigendum, OJ L 90780, 5.12.2024, p. 1 (2024/2847)",
+  "►C2",
+  "Corrigendum, OJ L 90555, 2.7.2025, p. 1 (2024/2847)",
+  "▼B",
+  "CHAPTER I",
+  "GENERAL PROVISIONS",
+  "Article 3",
+  "Definitions",
+  "For the purposes of this Regulation, the following definitions apply:",
+  "(1)",
+  "‘product with digital elements’ means a software or hardware product;",
+  "(2)",
+  "‘remote data processing’ means data processing at a distance:",
+  "(a)",
+  "point a;",
+  "(b)",
+  "point b;",
+  "(3)",
+  "‘software bill of materials’ means a formal record;",
+  "CHAPTER II",
+  "OBLIGATIONS OF ECONOMIC OPERATORS",
+  "Section 1",
+  "General obligations",
+  "Article 12",
+  "High-risk AI systems",
+  "▼C2",
+  "1.",
+  "Corrected paragraph one.",
+  "▼B",
+  "2.",
+  "Paragraph two reads:",
+  "►C2",
+  "corrected words ◄ and original words.",
+  "Section 2",
+  "Other obligations",
+  "Article 13",
+  "Obligations of manufacturers",
+  "1.",
+  "Not cut.",
+  "ANNEX I",
+  "ESSENTIAL CYBERSECURITY REQUIREMENTS",
+  "Part I Cybersecurity requirements relating to the properties of products",
+  "(1)",
+  "Products shall be designed to ensure cybersecurity;",
+  "(2)",
+  "Products shall:",
+  "(a)",
+  "have no known vulnerabilities;",
+  "(b)",
+  "be secure by default;",
+  "Part II Vulnerability handling requirements",
+  "Manufacturers shall:",
+  "(1)",
+  "identify and document vulnerabilities, including by drawing up a software bill of materials;",
+  "(2)",
+  "remediate vulnerabilities without delay;",
+  "ANNEX II",
+  "INFORMATION AND INSTRUCTIONS",
+].join("\n");
+
+describe("corpus segmentation of a corrected consolidated text (fixture, corpus v2)", () => {
+  const input: CorpusTextInput = {
+    text: FIXTURE_V2,
+    reading: { sourceId: "fixture-cra-consolidated", endpoint: "https://example.invalid/celex/02024R2847-20241120", checkedAt: "2026-12-04T00:00:00.000Z", documentHash: sha256(FIXTURE_V2) },
+    textRecord: { id: "fixture-cra-consolidated", fetch: { recipe: "celex", target: "02024R2847-20241120", licence: "open" } },
+  };
+  const entry = { sourceId: "eu-cra-2024-2847", instrument: "CRA", textFrom: "fixture-cra-consolidated", citeAs: ["eu-cra-2024-2847"], provisions: [{ provision: "Art. 3", priority: 1 }, { provision: "Art. 12", priority: 1 }, { provision: "Annex I", priority: 1 }] };
+  const corpus = buildCorpus(entry, input);
+  const byRef = new Map(corpus.chunks.map((c) => [c.reference, c]));
+
+  it("cuts definitions numbered (1), (2) into points, and an annex into its Parts and their points", () => {
+    expect(corpus.chunks.map((c) => c.reference)).toEqual([
+      "Art. 3",
+      "Art. 3(1)",
+      "Art. 3(2)",
+      "Art. 3(2)(a)",
+      "Art. 3(2)(b)",
+      "Art. 3(3)",
+      "Art. 12(1)",
+      "Art. 12(2)",
+      "Annex I Part I",
+      "Annex I Part I(1)",
+      "Annex I Part I(2)",
+      "Annex I Part I(2)(a)",
+      "Annex I Part I(2)(b)",
+      "Annex I Part II",
+      "Annex I Part II(1)",
+      "Annex I Part II(2)",
+    ]);
+    expect(byRef.get("Art. 3(2)")).toMatchObject({ level: "point", parent: "Art. 3", text: "(2)\n‘remote data processing’ means data processing at a distance:\n(a)\npoint a;\n(b)\npoint b;" });
+    expect(byRef.get("Art. 3(2)(b)")).toMatchObject({ level: "point", parent: "Art. 3(2)" });
+    expect(byRef.get("Annex I Part II")).toMatchObject({ level: "annex-part", parent: null });
+    expect(byRef.get("Annex I Part II")!.text).toMatch(/^Part II Vulnerability handling requirements\nManufacturers shall:\n\(1\)/);
+    expect(byRef.get("Annex I Part II(1)")).toMatchObject({ level: "annex-point", parent: "Annex I Part II", text: "(1)\nidentify and document vulnerabilities, including by drawing up a software bill of materials;" });
+    expect(byRef.get("Annex I Part I(2)(a)")).toMatchObject({ level: "point", parent: "Annex I Part I(2)" });
+    expect(byRef.get("Annex I Part I(2)")!.heading).toEqual(["ANNEX I — ESSENTIAL CYBERSECURITY REQUIREMENTS", "Part I Cybersecurity requirements relating to the properties of products"]);
+    for (const c of corpus.chunks) expect(parseProvisions(c.reference), c.reference).toEqual({ refs: [c.reference], structured: true });
+  });
+
+  it("reads a 'Section 1' heading as a section: it ends the article before it and enters the heading path", () => {
+    expect(byRef.get("Art. 12(2)")!.text).not.toMatch(/Section 2|Article 13/);
+    expect(byRef.get("Art. 12(1)")!.heading).toEqual(["CHAPTER II — OBLIGATIONS OF ECONOMIC OPERATORS", "Section 1 — General obligations", "Article 12 — High-risk AI systems"]);
+    expect(byRef.get("Art. 3(1)")!.heading).toEqual(["CHAPTER I — GENERAL PROVISIONS", "Article 3 — Definitions"]);
+  });
+
+  it("records the corrigenda that corrected a chunk, from a ▼C block or an inline ►C … ◄ passage, and removes the markers from the text", () => {
+    expect(segmentDocument(FIXTURE_V2).corrigenda).toEqual({ C1: "Corrigendum, OJ L 90780, 5.12.2024, p. 1", C2: "Corrigendum, OJ L 90555, 2.7.2025, p. 1" });
+    expect(segmentDocument(FIXTURE_V2).amendingActs).toEqual({});
+    expect(byRef.get("Art. 12(1)")).toMatchObject({ markers: ["C2"], amendedBy: [], correctedBy: ["Corrigendum, OJ L 90555, 2.7.2025, p. 1"], text: "1.\nCorrected paragraph one." });
+    expect(byRef.get("Art. 12(2)")).toMatchObject({ markers: ["B", "C2"], correctedBy: ["Corrigendum, OJ L 90555, 2.7.2025, p. 1"], text: "2.\nParagraph two reads:\ncorrected words and original words." });
+    expect(byRef.get("Art. 3(1)")).toMatchObject({ markers: ["B"], amendedBy: [], correctedBy: [] });
+    for (const c of corpus.chunks) expect(c.text, c.reference).not.toMatch(/[▼►◄]/);
   });
 });
 
@@ -375,10 +502,12 @@ describe("TIDE review catalogue", () => {
   it("never offers a provision an amending act deleted, although the Library keeps its check", () => {
     const deleted = CORPORA.flatMap((c) => c.deletions.map((d) => d.reference));
     expect(deleted).toContain("Art. 10(5)");
+    // Corpus v2 records no deletion: no act amends the corpus provisions of the GDPR, the CRA or the PLD.
+    expect(CORPORA.filter((c) => c.sourceId !== "eu-ai-act-2024-1689").flatMap((c) => c.deletions)).toEqual([]);
     // M8: the grounded review offers only the chunks it sends; send every chunk the signal map can select.
     const everything = selectProvisions(SIGNAL_MAP.entries.flatMap((e, i) => e.signals.map((sig, j) => ({ id: `C${i}-${j}`, change: { category: sig.category, subject: sig.subject.replace(/\*$/, "x") } }))), { budgetTokens: Number.MAX_SAFE_INTEGER });
     const schema = replyJsonSchema(everything.chunks.map((c) => c.chunkId)) as { properties: { changes: { items: { properties: { obligations: { items: { properties: { chunk_id: { enum: string[] } } } } } } } } };
-    const offered = schema.properties.changes.items.properties.obligations.items.properties.chunk_id.enum.map((id) => id.slice(id.indexOf("#") + 1));
+    const offered = schema.properties.changes.items.properties.obligations.items.properties.chunk_id.enum.filter((id) => id.startsWith("eu-ai-act-2024-1689#")).map((id) => id.slice(id.indexOf("#") + 1));
     expect(offered.length).toBeGreaterThan(50);
     for (const r of deleted) {
       expect(catalogueStatus(r), r).toBeNull();
@@ -386,5 +515,94 @@ describe("TIDE review catalogue", () => {
     }
     const rec = sourcesFile.sources.find((s) => s.id === "eu-ai-act-2024-1689") as { verifiedProvisions: (string | { provision: string; deleted?: boolean })[] };
     expect(rec.verifiedProvisions).toContainEqual(expect.objectContaining({ provision: "Art. 10(5)", deleted: true }));
+  });
+});
+
+/** Corpus v2 (M12): the GDPR, the Cyber Resilience Act and the Product Liability Directive (plan §5.1, Tier 1). */
+const V2 = [
+  { sourceId: "eu-gdpr-2016-679", textFrom: "eu-gdpr-consolidated", celex: "02016R0679-20160504", provisions: ["Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 13", "Art. 14", "Art. 15", "Art. 22", "Art. 25", "Art. 28", "Art. 30", "Art. 32", "Art. 35", "Art. 44", "Art. 45", "Art. 46", "Art. 47", "Art. 48", "Art. 49"] },
+  { sourceId: "eu-cra-2024-2847", textFrom: "eu-cra-consolidated", celex: "02024R2847-20241120", provisions: ["Art. 3", "Art. 12", "Art. 14", "Art. 71", "Annex I"] },
+  { sourceId: "eu-pld-2024-2853", textFrom: "eu-pld-consolidated", celex: "02024L2853-20241118", provisions: ["Art. 2", "Art. 4", "Art. 7", "Art. 8", "Art. 9", "Art. 10"] },
+] as const;
+const v2 = (sourceId: string) => CORPORA.find((c) => c.sourceId === sourceId)!;
+const v2chunk = (sourceId: string, ref: string) => v2(sourceId).chunks.find((c) => c.reference === ref)!;
+
+describe("corpus v2 (committed files)", () => {
+  it("cuts each instrument from the Publications Office's consolidated text, which carries the English corrigenda, and cites the OJ text", () => {
+    for (const x of V2) {
+      const c = v2(x.sourceId);
+      expect(c.textFrom, x.sourceId).toMatchObject({ sourceId: x.textFrom, celex: x.celex });
+      expect(c.citeAs).toEqual([x.sourceId]);
+      const refs = c.chunks.map((ch) => ch.reference);
+      for (const p of x.provisions) expect(refs.some((r) => r === p || r.startsWith(`${p}(`) || r.startsWith(`${p} Part`)), `${x.sourceId} ${p}`).toBe(true);
+      const entry = corpusManifestSchema.parse(manifest).corpora.find((m) => m.sourceId === x.sourceId)!;
+      expect(entry.provisions.map((p) => p.provision).sort()).toEqual([...x.provisions].sort());
+    }
+  });
+
+  it("holds the units the signal map cites, with their verbatim text", () => {
+    expect(v2chunk("eu-gdpr-2016-679", "Art. 5(1)(e)").text).toContain("for no longer than is necessary for the purposes for which the personal data are processed");
+    expect(v2chunk("eu-gdpr-2016-679", "Art. 22(1)").text).toContain("based solely on automated processing, including profiling");
+    expect(v2chunk("eu-gdpr-2016-679", "Art. 28(3)").level).toBe("paragraph");
+    expect(v2chunk("eu-gdpr-2016-679", "Art. 44").level).toBe("introductory-words");
+    expect(v2chunk("eu-gdpr-2016-679", "Art. 4(4)").text).toContain("‘profiling’ means");
+    expect(v2chunk("eu-cra-2024-2847", "Art. 3(39)").text).toContain("‘software bill of materials’");
+    expect(v2chunk("eu-cra-2024-2847", "Art. 12(1)").text).toContain("shall be deemed to comply with the cybersecurity requirements set out in Article 15");
+    expect(v2chunk("eu-cra-2024-2847", "Annex I Part II(1)")).toMatchObject({ level: "annex-point", parent: "Annex I Part II" });
+    expect(v2chunk("eu-cra-2024-2847", "Annex I Part II(1)").text).toContain("covering at the very least the top-level dependencies");
+    expect(v2chunk("eu-pld-2024-2853", "Art. 4(1)").text).toContain("software");
+  });
+
+  it("takes the corrected wording: PLD Art. 2(1) as the corrigendum of 7 May 2026 reads, the rest as the OJ text", () => {
+    expect(v2chunk("eu-pld-2024-2853", "Art. 2(1)")).toMatchObject({ markers: ["C1"], amendedBy: [], correctedBy: ["Corrigendum, OJ L 90364, 7.5.2026, p. 1"] });
+    expect(v2chunk("eu-pld-2024-2853", "Art. 2(1)").text).toContain("after 8 December 2026");
+    expect(v2chunk("eu-pld-2024-2853", "Art. 2(1)").text).not.toContain("after 9 December 2026");
+    // No other v2 chunk is corrected or amended (the GDPR and CRA corrigenda touch other articles).
+    for (const x of V2) for (const c of v2(x.sourceId).chunks) if (c.chunkId !== "eu-pld-2024-2853#Art. 2(1)") expect(c, c.chunkId).toMatchObject({ markers: ["B"], amendedBy: [], correctedBy: [] });
+  });
+
+  it("shows VERIFIED only where a check recorded before M12 says so; every corpus v2 check is an agent proposal", () => {
+    for (const x of V2) {
+      const rec = seedRecord(x.sourceId);
+      const before = seedChecks({ ...rec, verifiedProvisions: (rec.verifiedProvisions ?? []).filter((e) => typeof e === "string" || (e as { verifiedBy?: string }).verifiedBy !== V2_VERIFIER) });
+      for (const c of corpusWithStatus(v2(x.sourceId)).chunks) {
+        if (c.status !== "VERIFIED") continue;
+        expect(before.some((k) => k.status === "VERIFIED" && (c.reference === k.provision || c.reference.startsWith(`${k.provision}(`) || c.reference.startsWith(`${k.provision} `))), `${c.chunkId} is VERIFIED without an earlier check`).toBe(true);
+      }
+    }
+    const s = (id: string, ref: string) => corpusWithStatus(v2(id)).chunks.find((c) => c.reference === ref)!.status;
+    expect(s("eu-gdpr-2016-679", "Art. 22(1)")).toBe("VERIFIED"); // the 2026-11-01 check of Art. 22(1)-(4)
+    expect(s("eu-gdpr-2016-679", "Art. 5(1)(e)")).toBe("UNVERIFIED");
+    expect(s("eu-gdpr-2016-679", "Art. 35(2)")).toBe("UNVERIFIED");
+    expect(s("eu-cra-2024-2847", "Art. 12(1)")).toBe("UNVERIFIED");
+    expect(s("eu-cra-2024-2847", "Art. 71(2)")).toBe("VERIFIED");
+    expect(s("eu-pld-2024-2853", "Art. 2(1)")).toBe("VERIFIED"); // checked "as corrected" on 2026-11-24
+    expect(s("eu-pld-2024-2853", "Art. 10(5)")).toBe("UNVERIFIED");
+  });
+
+  it("records the corpus v2 Library work as agent proposals: never VERIFIED, dated, on the expected records", () => {
+    type Entry = string | { provision: string; status?: string; note?: string; verifiedBy?: string; date?: string };
+    const mine: { id: string; e: Exclude<Entry, string> }[] = [];
+    const recs = sourcesFile.sources as { id: string; verificationStatus: string; verification?: { verifier: string }; verifiedProvisions?: Entry[] }[];
+    for (const rec of recs) for (const e of rec.verifiedProvisions ?? []) if (typeof e !== "string" && e.verifiedBy === V2_VERIFIER) mine.push({ id: rec.id, e });
+    expect(mine.length).toBeGreaterThan(20);
+    for (const { id, e } of mine) {
+      expect(e.status, `${id} ${e.provision}`).toBe("UNVERIFIED");
+      expect(e.date, `${id} ${e.provision}`).toBe("2026-12-04");
+      expect(e.note, `${id} ${e.provision}`).toMatch(/^Agent proposal, owner to sign off/);
+    }
+    expect(new Set(mine.map((m) => m.id))).toEqual(new Set(["eu-gdpr-2016-679", "eu-cra-2024-2847", "eu-pld-2024-2853", "eu-gdpr-consolidated", "eu-cra-consolidated", "eu-pld-consolidated", "kr-ai-basic-act", "us-ca-cppa-admt-regulations"]));
+    // Every record M12 created is UNVERIFIED: an agent read it; the owner has not signed it off.
+    const created = recs.filter((r) => r.verification?.verifier === V2_VERIFIER).map((r) => r.id).sort();
+    expect(created).toEqual(["cn-ai-generated-content-labelling-measures", "eu-cra-consolidated", "eu-gdpr-consolidated", "eu-pld-consolidated", "kr-ai-basic-act", "kr-ai-basic-act-enforcement-decree", "mitre-atlas-2026-11", "owasp-agentic-top10-2026", "owasp-llm-top10-2025", "owasp-llm-top10-2026", "us-ca-sb53-tfaia", "us-ny-raise-act"]);
+    for (const id of created) expect(recs.find((r) => r.id === id)!.verificationStatus, id).toBe("UNVERIFIED");
+  });
+
+  it("keeps non-EU statutes out of the corpus: their records are metadata-only, whatever their licence", () => {
+    for (const id of ["us-colorado-sb26-189", "us-ca-sb53-tfaia", "us-ny-raise-act", "kr-ai-basic-act", "kr-ai-basic-act-enforcement-decree", "cn-ai-generated-content-labelling-measures"]) {
+      const rec = sourcesFile.sources.find((r) => r.id === id) as { fetch?: { licence?: string } };
+      expect(rec.fetch?.licence, id).toBe("metadata-only");
+      expect(CORPORA.some((c) => c.sourceId === id || c.textFrom.sourceId === id), id).toBe(false);
+    }
   });
 });

@@ -42,7 +42,8 @@ describe("versioned reference data", () => {
   it("seeds a fresh database at the current revision, with provision checks and a first verification entry, and no history noise", () => {
     const db = memoryDb();
     expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: REV });
-    expect(listProvisionChecks(db, GDPR).map((c) => `${c.provision}:${c.status}:${c.verifiedDate}`)).toEqual([
+    // The VERIFIED checks are those of the 2026-11 runs; corpus v2 (M12) added agent proposals, all UNVERIFIED.
+    expect(listProvisionChecks(db, GDPR).filter((c) => c.status === "VERIFIED").map((c) => `${c.provision}:${c.status}:${c.verifiedDate}`)).toEqual([
       "Art. 14(1):VERIFIED:2026-11-17",
       "Art. 14(2):VERIFIED:2026-11-17",
       "Art. 14(3):VERIFIED:2026-11-17",
@@ -57,6 +58,9 @@ describe("versioned reference data", () => {
       "Art. 35(7):VERIFIED:2026-11-17",
       "Art. 99(2):VERIFIED:2026-11-01",
     ]);
+    const proposals = listProvisionChecks(db, GDPR).filter((c) => c.status !== "VERIFIED");
+    expect(proposals.length).toBe(28);
+    for (const c of proposals) expect(`${c.provision}:${c.status}:${c.verifiedDate}`).toMatch(/:UNVERIFIED:2026-12-04$/);
     // Provisions checked in the first run keep that run's verifier; the record's own (agent) verifier covers the rest.
     expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 22(1)")!.verifiedBy).toMatch(/^claude-code build session 2026-11-01/);
     expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 3")!.verifiedBy).toBe(gdprSeed.verification!.verifier);
@@ -185,7 +189,7 @@ describe("versioned reference data", () => {
 
     seedReferenceData(db, loadReferenceSeed());
 
-    expect(listProvisionChecks(db, GDPR).length).toBe(13);
+    expect(listProvisionChecks(db, GDPR).length).toBe(41); // 13 VERIFIED, 28 corpus v2 agent proposals
     expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(REV);
     expect(lib.getSource(db, "us-colorado-sb24-205")?.subJurisdiction).toBe("US-CO");
     expect(changes(db, "us-colorado-sb24-205")[0]).toMatchObject({ action: "reference_update" });

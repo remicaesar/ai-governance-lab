@@ -4,8 +4,8 @@
 
 **Draft view.** Lab interpretation for review by the owner, not legal advice and not a classification. Each entry links provisions to code and configuration signals the scanner reports. A signal is evidence to look at; it never sets an obligation's status and never shows that a system complies or does not comply.
 
-- Version 1.0.0, drafted 2026-12-03 by Claude (agent, aigl-m7-signal-map), counsel to re-check.
-- Legal position assumed: EU law as of 2026-12-03: Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744, read in the corpus (consolidated text 02024R1689-20260727); other instruments as their Library records state.
+- Version 1.1.0, drafted 2026-12-03 by Claude (agent, aigl-m7-signal-map); corpus v2 citations and framework ids added by Claude (agent, aigl-m12-corpus-v2); counsel to re-check.
+- Legal position assumed: EU law as of 2026-12-04: Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744, read in the corpus (consolidated text 02024R1689-20260727); the GDPR, the Cyber Resilience Act and the Product Liability Directive as corrected by their English corrigenda, read in the corpus (consolidated texts 02016R0679-20160504, 02024R2847-20241120, 02024L2853-20241118); other instruments as their Library records state.
 - **Absence proves nothing.** A scan that reports no matching finding does not show that an obligation is unmet, unnecessary or met elsewhere. The scanner reads names and literal text in the files it can read; controls can live in infrastructure, other repositories, vendor services or procedures it never sees.
 - **Statuses** are the Library's reference data at generation (no status is stored here). The app reads them from its database. A test fails when this file falls behind the data.
 - What the map is and how it is checked: `docs/SIGNAL_MAP.md`.
@@ -18,10 +18,10 @@
 | 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | Art. 14(1) (Unverified); Art. 14(3) (Unverified); Art. 14(4)(d) (Unverified); Art. 14(4)(e) (Unverified); Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|kill-switch` |
 | 3 | `aia-14-interpretability-automation-bias` Interpretability and automation bias | provider; high-risk | Art. 13(1) (Unverified); Art. 13(3)(b) (Unverified); Art. 13(3)(d) (Unverified); Art. 14(4)(b) (Unverified); Art. 14(4)(c) (Unverified) | — | none yet |
 | 4 | `aia-15-accuracy-testing` Accuracy declared, measured and tested | provider; high-risk | Art. 15(1) (Unverified); Art. 15(3) (Unverified); Art. 9(6) (Unverified); Art. 9(8) (Unverified); Art. 13(3)(b) (Unverified); Annex IV point 2(g) (Unverified); Annex IV point 4 (Unverified) | — | `evaluation\|eval:*`, `model\|model-card`, `provider\|model:*` |
-| 5 | `aia-15-robustness-cybersecurity` Robustness and cybersecurity | provider; high-risk | Art. 15(1) (Unverified); Art. 15(4) (Unverified); Art. 15(5) (Unverified); Annex IV point 2(h) (Unverified) | eu-cra-2024-2847 Art. 12 | `guardrail\|guardrail:*`, `mcp\|mcp-server:*` |
+| 5 | `aia-15-robustness-cybersecurity` Robustness and cybersecurity | provider; high-risk | Art. 15(1) (Unverified); Art. 15(4) (Unverified); Art. 15(5) (Unverified); Annex IV point 2(h) (Unverified); Art. 12(1) (Unverified) | — | `guardrail\|guardrail:*`, `mcp\|mcp-server:*` |
 | 6 | `aia-10-data-governance` Data and data governance | provider; high-risk | Art. 10(1) (Requires update); Art. 10(2) (Unverified); Art. 10(2)(f) (Unverified); Art. 10(2)(g) (Unverified); Art. 10(3) (Unverified); Art. 10(4) (Unverified); Art. 10(6) (Requires update); Art. 4a(1) (Unverified); Art. 4a(2) (Unverified); Annex IV point 2(d) (Unverified) | — | `model\|ml-training`, `model\|datasheet`, `data\|personal-data:special_category` |
 | 7 | `aia-11-technical-documentation` Technical documentation | provider; high-risk | Art. 11(1) (Requires update); Annex IV (Unverified); Annex IV point 1 (Unverified); Annex IV point 2(b) (Unverified); Annex IV point 2(c) (Unverified) | — | `model\|model-card`, `model\|datasheet` |
-| 8 | `aia-annex-iv-third-party-components` Third-party components and pre-trained systems | provider; high-risk | Annex IV point 2(a) (Unverified); Annex IV point 1(b) (Unverified); Annex IV point 1(c) (Unverified) | eu-cra-2024-2847 Annex I Part II(1) | `provider\|*`, `model\|model:*`, `framework\|*`, `mcp\|mcp-server:*`, `mcp\|mcp-sdk`, `vector_store\|*`, `infrastructure\|iac:*` |
+| 8 | `aia-annex-iv-third-party-components` Third-party components and pre-trained systems | provider; high-risk | Annex IV point 2(a) (Unverified); Annex IV point 1(b) (Unverified); Annex IV point 1(c) (Unverified); Annex I Part II(1) (Unverified) | — | `provider\|*`, `model\|model:*`, `framework\|*`, `mcp\|mcp-server:*`, `mcp\|mcp-sdk`, `vector_store\|*`, `infrastructure\|iac:*` |
 | 9 | `aia-50-1-interaction-disclosure` Telling people they are interacting with an AI system | provider; any-ai-system; t_interacts = yes | none: not citable | eu-ai-act-2024-1689 Art. 50(1) | `disclosure\|ai-disclosure` |
 | 10 | `aia-50-2-synthetic-content-marking` Marking AI-generated content | provider; any-ai-system; t_synthetic = yes | none: not citable | eu-ai-act-2024-1689 Art. 50(2) | `provenance\|content-provenance:*`, `disclosure\|ai-content-label` |
 | 11 | `aia-biometric-emotion` Emotion recognition and biometric categorisation | provider or deployer; any-ai-system; p_emotion_work_edu = yes or p_biometric_categorisation = yes or t_emotion_biometric = yes or hr_annex_iii_area = 1 | none: not citable | eu-ai-act-2024-1689 Art. 5(1)(f); eu-ai-act-2024-1689 Art. 5(1)(g); eu-ai-act-2024-1689 Art. 50(3); eu-ai-act-2024-1689 Annex III point 1 | `biometric\|biometric:*` |
@@ -32,10 +32,10 @@
 | 16 | `aia-substantial-modification` Changes and substantial modification | provider or deployer; high-risk | Annex IV point 6 (Unverified); Annex IV point 2(f) (Unverified); Art. 12(2)(a) (Unverified) | eu-ai-act-2024-1689 Art. 3(23); eu-ai-act-2024-1689 Art. 25(1); eu-ai-act-2024-1689 Art. 43(4) | `model\|ml-training`, `model\|ml:*`, `prompt\|system-prompt`, `provider\|model:*` |
 | 17 | `aia-53-gpai-provider` Duties of providers of general-purpose AI models | provider; gpai-model | Art. 53(1) (Unverified); Art. 53(1)(a) (Unverified); Art. 53(1)(b) (Unverified); Art. 53(1)(c) (Unverified); Art. 53(1)(d) (Unverified) | — | `model\|ml-training`, `model\|model-card` |
 | 18 | `aia-26-1-deployer-instructions` Deployers using the system as instructed | deployer; high-risk | none: not citable | eu-ai-act-2024-1689 Art. 26(1) | `provider\|model:*` |
-| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | none: not citable | eu-gdpr-2016-679 Art. 28; eu-gdpr-2016-679 Arts. 44-49 | `data\|personal-data:*`, `provider\|*` |
-| 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | none: not citable | eu-gdpr-2016-679 Art. 22; cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
+| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | Art. 28(1) (Unverified); Art. 28(3) (Unverified); Art. 44 (Unverified); Art. 45(1) (Unverified); Art. 46(1) (Unverified); Art. 47(1) (Unverified); Art. 48 (Unverified); Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*` |
+| 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | Art. 22(1) (Verified); Art. 22(2) (Verified); Art. 22(3) (Verified); Art. 22(4) (Verified) | cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
 | 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | Art. 19(1) (Unverified); Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
-| 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | none: not citable | eu-gdpr-2016-679 Art. 5(1)(e); us-colorado-sb26-189 Sec. 1 | `data\|retention` |
+| 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | Art. 5(1)(e) (Unverified); Art. 5(2) (Unverified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
 | 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | Art. 15(5) (Unverified); Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
 | 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | Art. 14(4)(d) (Unverified); Art. 14(4)(e) (Unverified); Art. 15(4) (Unverified); Art. 9(5)(a) (Unverified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*` |
 | 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | Art. 15(5) (Unverified); Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
@@ -64,6 +64,8 @@
 - `logging|logging:*` (Logging and tracing): a logging library
 - `logging|audit-log` (Logging and tracing): a name that suggests an audit log or decision log (inferred)
 - `data|retention` (Personal data and retention): a retention rule or key (inferred)
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0024 AI Telemetry Logging and Monitoring; NIST AI RMF 1.0 MEASURE 2.4.
 
 **Not detected yet:** Whether logging wraps the model calls and tool actions themselves (needs call-graph reachability, M11). Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository.
 
@@ -109,6 +111,8 @@
 - `oversight|approval-call:*` (Human oversight markers): a production call site of such a gate (inferred)
 - `oversight|kill-switch` (Human oversight markers): a checked AI on/off flag, an emergency stop or a circuit breaker (inferred)
 
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0029 Human In-the-Loop for AI Agent Actions; NIST AI RMF 1.0 MAP 3.5, MANAGE 2.4.
+
 **Not detected yet:** Whether a gate is on every path to the action it guards (needs call-graph reachability, M11). Auto-approve thresholds raised in configuration.
 
 **Presence means.** The code names an approval gate, calls it, or checks a stop flag. That is consistent with an override or stop mechanism; it does not show that the gate is enforced on every path, that the stop reaches a safe state, or that people are assigned and able to use it.
@@ -142,6 +146,8 @@
 - AI Act Art. 13(3)(d): Unverified. Recorded check: Art. 13(3)(d) (unverified).
 - AI Act Art. 14(4)(b): Unverified. Recorded check: Art. 14(4)(b) (unverified).
 - AI Act Art. 14(4)(c): Unverified. Recorded check: Art. 14(4)(c) (unverified).
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): NIST AI RMF 1.0 MEASURE 2.9.
 
 **Not detected yet:** Explanation or reason-code generation, SHAP or LIME use, and interfaces that show confidence or uncertainty: no detector reports them yet.
 
@@ -179,6 +185,8 @@
 - `model|model-card` (Models built or run in the code, and model cards): a model card
 - `provider|model:*` (Model providers and models): a model id named in code or configuration
 
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0008 Validate AI Model; NIST AI RMF 1.0 MEASURE 2.3.
+
 **Not detected yet:** Metric thresholds and test reports outside the eval tools' configs. Whether an evaluation covers the model actually deployed.
 
 **Presence means.** The repository has an evaluation harness, config or CI run, or a model card. That is consistent with testing against metrics; it does not show which metrics, which thresholds, whether they are appropriate to the intended purpose, or whether the results are declared to deployers.
@@ -210,17 +218,14 @@
 - AI Act Art. 15(4): Unverified. Recorded check: Art. 15(4) (unverified).
 - AI Act Art. 15(5): Unverified. Recorded check: Art. 15(5) (unverified).
 - AI Act Annex IV point 2(h): Unverified. Recorded check: Annex IV point 2(h) (unverified).
-
-**Not yet in the corpus** (named on their Library record, never cited):
-
-- `eu-cra-2024-2847` Art. 12 (Library: Unverified). Cyber Resilience Act, high-risk AI systems: the plan reads it as the one statutory 'deemed to comply' link between the CRA's essential requirements and the AI Act's cybersecurity requirement. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus.
+- CRA Art. 12(1): Unverified. Recorded check: Art. 12(1) (unverified).
 
 **Signals:**
 
 - `guardrail|guardrail:*` (Guardrails and content safety): a guardrail or content-safety library, call or model (guardrails-ai, NeMo Guardrails, Llama Guard, moderation APIs, Bedrock guardrails)
 - `mcp|mcp-server:*` (MCP servers and clients): an MCP server the configuration connects to
 
-**Security framework references** (ids only, not in the Library, never cited): OWASP LLM01, LLM05, LLM06, ASI01, ASI02, ASI03, ASI04, ASI05.
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM01:2025 Prompt Injection, LLM05:2025 Improper Output Handling, LLM06:2025 Excessive Agency, ASI01 Agent Goal Hijack, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution (RCE); MITRE ATLAS AML.T0043 Craft Adversarial Data, AML.T0020 Training Data Poisoning, AML.T0051 LLM Prompt Injection, AML.M0020 Generative AI Guardrails; NIST AI RMF 1.0 MEASURE 2.7.
 
 **Not detected yet:** Input sanitisation before prompts and output handling before eval or SQL. Whether an MCP server is pinned to a version and source.
 
@@ -239,7 +244,7 @@
 - removed: `guardrail|guardrail:*`. A guardrail removed.
 - added: `mcp|mcp-server:*`. A new MCP server connected: check its source and pinning.
 
-**Interpretation.** Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient.
+**Interpretation.** Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient. CRA Art. 12(1) is the one statutory link the plan names: a product with digital elements classified as a high-risk AI system is 'deemed to comply' with the AI Act's Art. 15 cybersecurity requirements where it meets the CRA's essential requirements (Annex I Parts I and II) and that is demonstrated in the EU declaration of conformity. It is a presumption for those products, not an equivalence of the two regimes, and it leaves accuracy and robustness to the AI Act.
 
 ## 6. Data and data governance (`aia-10-data-governance`)
 
@@ -265,6 +270,8 @@
 - `model|ml-training` (Models built or run in the code, and model cards): a training call (fit, trainer.train; inferred)
 - `model|datasheet` (Models built or run in the code, and model cards): a datasheet or dataset card
 - `data|personal-data:special_category` (Personal data and retention): a schema field that suggests special-category data (inferred)
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0025 Maintain AI Dataset Provenance; NIST AI RMF 1.0 MEASURE 2.11.
 
 **Not detected yet:** Fairness and bias libraries (fairlearn, aif360) and dataset manifests. Which features feed training (needs data flow, M11).
 
@@ -332,10 +339,7 @@
 - AI Act Annex IV point 2(a): Unverified. Recorded check: Annex IV point 2(a) (unverified).
 - AI Act Annex IV point 1(b): Unverified. Recorded check: Annex IV point 1(b) (unverified).
 - AI Act Annex IV point 1(c): Unverified. Recorded check: Annex IV point 1(c) (unverified).
-
-**Not yet in the corpus** (named on their Library record, never cited):
-
-- `eu-cra-2024-2847` Annex I Part II(1) (Library: Unverified). Cyber Resilience Act vulnerability handling requirement the plan names for third-party components. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus.
+- CRA Annex I Part II(1): Unverified. Recorded check: Annex I Part II(1) (unverified).
 
 **Signals:**
 
@@ -346,6 +350,8 @@
 - `mcp|mcp-sdk` (MCP servers and clients): an MCP SDK
 - `vector_store|*` (Vector stores (retrieval)): a vector store
 - `infrastructure|iac:*` (Infrastructure as code for managed model services): infrastructure that deploys a managed model service or serves models
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM03:2025 Supply Chain; MITRE ATLAS AML.M0023 Maintain an AI Bill of Materials; NIST AI RMF 1.0 GOVERN 6.1, MANAGE 3.2.
 
 **Presence means.** The repository uses third-party models, frameworks, servers or services. Each is a component the documentation should account for under Annex IV point 2(a); the scan gives a list to compare against it, not the description of how each was used, integrated or modified.
 
@@ -360,7 +366,7 @@
 
 - added: `provider|*`, `model|model:*`. A new provider or model: check the documentation lists it.
 
-**Interpretation.** Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used.
+**Interpretation.** Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used. For a product with digital elements, CRA Annex I Part II(1) asks the manufacturer to 'identify and document vulnerabilities and components', including by a software bill of materials 'covering at the very least the top-level dependencies'; the scanner's AI bill of materials is a partial view of AI components, not that SBOM.
 
 ## 9. Telling people they are interacting with an AI system (`aia-50-1-interaction-disclosure`)
 
@@ -473,7 +479,7 @@
 
 - `eu-ai-act-2024-1689` Annex III point 5(b) (Library: Verified). The high-risk use case; not in the corpus.
 - `eu-ccd2-2023-2225` Art. 18 (Library: Unverified). Consumer Credit Directive (EU) 2023/2225, creditworthiness assessment (applies through national transposition); not in the corpus.
-- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map.
+- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado).
 - `us-ecoa-15-usc-1691` Sec. 1691(a) (Library: Verified). ECOA prohibition on discrimination in any aspect of a credit transaction (a provision on the Library record); not in the corpus.
 - `us-ecoa-15-usc-1691` Sec. 1691(d)(2) (Library: Verified). ECOA statement of reasons for adverse action (a provision on the Library record); not in the corpus.
 - `us-reg-b-12-cfr-1002` Sec. 1002.9 (Library: Unverified). Regulation B notifications, including adverse action notices (the provision the Library record names); not in the corpus.
@@ -555,6 +561,8 @@
 - `monitoring|monitoring:*` (Post-deployment monitoring): drift or performance monitoring (evidently, whylogs, Arize, SageMaker Model Monitor)
 - `logging|tracing:*` (Logging and tracing): a tracing library or service
 
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0024 AI Telemetry Logging and Monitoring; NIST AI RMF 1.0 MEASURE 2.4, MANAGE 4.1.
+
 **Not detected yet:** Feedback capture from users and deployers.
 
 **Presence means.** The code monitors model performance or traces production calls. That can feed a post-market monitoring system; it is not the system, which is a documented, planned process of collecting and analysing performance data.
@@ -583,6 +591,8 @@
 - AI Act Art. 73(1): Unverified. Recorded check: Art. 73(1) (unverified).
 - AI Act Art. 73(2): Unverified. Recorded check: Art. 73(2) (unverified).
 - AI Act Art. 73(6): Unverified. Recorded check: Art. 73(6) (unverified).
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): NIST AI RMF 1.0 MANAGE 4.3.
 
 **Not detected yet:** Incident hooks, alerting on model errors and incident runbooks: no detector reports them yet.
 
@@ -712,17 +722,23 @@
 
 **Applies if.** Screening answers only (no AI Act tier or role). Screening answers: `d_personal_data` = yes. Relevant when the system processes personal data, whether or not the AI Act applies. The controller and processor roles are not the AI Act roles; the screening does not record them.
 
-**Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.
+**Cited provisions** (corpus chunks, with the Library's status):
 
-**Not yet in the corpus** (named on their Library record, never cited):
-
-- `eu-gdpr-2016-679` Art. 28 (Library: Unverified). Processors; the GDPR is not in the corpus.
-- `eu-gdpr-2016-679` Arts. 44-49 (Library: Unverified). Transfers of personal data to third countries (Chapter V); the GDPR is not in the corpus.
+- GDPR Art. 28(1): Unverified. Recorded check: Art. 28(1) (unverified).
+- GDPR Art. 28(3): Unverified. Recorded check: Art. 28(3) (unverified).
+- GDPR Art. 44: Unverified. Recorded check: Art. 44 (unverified).
+- GDPR Art. 45(1): Unverified. Recorded check: Art. 45(1) (unverified).
+- GDPR Art. 46(1): Unverified. Recorded check: Art. 46(1) (unverified).
+- GDPR Art. 47(1): Unverified. Recorded check: Art. 47(1) (unverified).
+- GDPR Art. 48: Unverified. Recorded check: Art. 48 (unverified).
+- GDPR Art. 49(1): Unverified. Recorded check: Art. 49(1) (unverified).
 
 **Signals:**
 
 - `data|personal-data:*` (Personal data and retention): a schema field that suggests personal data (inferred)
 - `provider|*` (Model providers and models): a model provider
+
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM02:2025 Sensitive Information Disclosure.
 
 **Not detected yet:** The data flow from personal-data fields to provider calls (needs data flow, M11).
 
@@ -739,7 +755,7 @@
 
 - added: `provider|*`. A new provider where personal data are processed.
 
-**Interpretation.** a pointer to data-protection review. The GDPR is not in the corpus; the entry cites nothing.
+**Interpretation.** a pointer to data-protection review. Art. 28(1) requires a controller to use 'only processors providing sufficient guarantees' and Art. 28(3) a contract with the listed terms; Chapter V allows a transfer to a third country only on its conditions: an adequacy decision (Art. 45(1)), appropriate safeguards (Art. 46(1)), including binding corporate rules (Art. 47(1)), or a derogation (Art. 49(1)); Art. 48 deals with third-country orders to transfer. Whether a model provider is a processor, and whether a call is a transfer, depends on the contract and the provider's location, which no scan shows.
 
 ## 20. Solely automated decisions (`gdpr-22-automated-decisions`)
 
@@ -747,13 +763,17 @@
 
 **Applies if.** Screening answers only (no AI Act tier or role). Screening answers: `d_solely_automated` = yes. Relevant when the screening records decisions with legal or similarly significant effects taken solely by automated processing, whether or not the system is an AI system under the AI Act (a rule-based engine counts).
 
-**Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.
+**Cited provisions** (corpus chunks, with the Library's status):
+
+- GDPR Art. 22(1): Verified. Every cited provision (Art. 22(1)) is recorded as verified.
+- GDPR Art. 22(2): Verified. Every cited provision (Art. 22(2)) is recorded as verified.
+- GDPR Art. 22(3): Verified. Every cited provision (Art. 22(3)) is recorded as verified.
+- GDPR Art. 22(4): Verified. Every cited provision (Art. 22(4)) is recorded as verified.
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
-- `eu-gdpr-2016-679` Art. 22 (Library: Unverified). Automated individual decision-making; the GDPR is not in the corpus.
 - `cjeu-c-634-21` GDPR Art. 22(1) (Library: Verified). Case C-634/21 (SCHUFA): the judgment's operative part interprets GDPR Art. 22(1), including where a third party draws strongly on a score; the judgment is not in the corpus.
-- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map.
+- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado).
 
 **Signals:**
 
@@ -775,7 +795,7 @@
 
 - removed: `oversight|approval-call:*`. A human-review step removed from a decision path.
 
-**Interpretation.** a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing.
+**Interpretation.** a pointer to data-protection and state-law review. GDPR Art. 22(1) gives a right not to be subject to a decision 'based solely on automated processing, including profiling', with legal or similarly significant effects; Art. 22(2) lists the exceptions and Art. 22(3) the safeguards, including 'the right to obtain human intervention'. Whether a decision is based solely on automated processing turns on how far a human actually weighs it (read with CJEU C-634/21, not in the corpus). Colorado's act is not in the corpus.
 
 ## 21. Retention of logs and deletion of bias-detection data (AI Act) (`aia-retention-logs-and-bias-data`)
 
@@ -814,12 +834,14 @@
 
 **Applies if.** Screening answers only (no AI Act tier or role). Screening answers: `d_personal_data` = yes. Relevant when the system processes personal data, whether or not the AI Act applies. The AI Act's retention duties are the separate entry aia-retention-logs-and-bias-data.
 
-**Cited provisions:** none. The corpus does not hold this entry's provisions yet, so nothing here can be cited.
+**Cited provisions** (corpus chunks, with the Library's status):
+
+- GDPR Art. 5(1)(e): Unverified. Recorded check: Art. 5(1)(e) (unverified).
+- GDPR Art. 5(2): Unverified. Recorded check: Art. 5(2) (unverified).
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
-- `eu-gdpr-2016-679` Art. 5(1)(e) (Library: Unverified). Storage limitation; the GDPR is not in the corpus.
-- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map.
+- `us-colorado-sb26-189` Sec. 1 (Library: Verified). Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado).
 
 **Signals:**
 
@@ -839,7 +861,7 @@
 
 - changed: `data|retention`. A retention period changed.
 
-**Interpretation.** a retention setting is where storage limitation becomes concrete in code, but whether a period is necessary depends on the purposes of the processing, which no scan can read. GDPR Art. 5(1)(e) and the Colorado records are not in the corpus, so nothing in this entry can be cited yet.
+**Interpretation.** a retention setting is where storage limitation becomes concrete in code. GDPR Art. 5(1)(e) keeps personal data identifiable 'for no longer than is necessary for the purposes for which the personal data are processed', and Art. 5(2) makes the controller able to demonstrate compliance. Whether a period is necessary depends on the purposes, which no scan can read. Colorado's record-keeping periods are not in the corpus.
 
 ## 22. Prompt injection and prompt leakage (`prompt-injection-and-leakage`)
 
@@ -859,7 +881,7 @@
 - `vector_store|*` (Vector stores (retrieval)): a vector store (retrieved content enters prompts)
 - `guardrail|guardrail:*` (Guardrails and content safety): a guardrail or prompt-injection classifier
 
-**Security framework references** (ids only, not in the Library, never cited): OWASP LLM01, LLM07; MITRE ATLAS AML.T0051.
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM01:2025 Prompt Injection, LLM07:2025 System Prompt Leakage; MITRE ATLAS AML.T0051 LLM Prompt Injection, AML.M0020 Generative AI Guardrails.
 
 **Not detected yet:** Secrets inside system prompts (redacted, not reported as such). Untrusted content concatenated into prompts without delimiters.
 
@@ -902,7 +924,7 @@
 - `mcp|mcp-server:*` (MCP servers and clients): an MCP server
 - `oversight|approval-gate:*` (Human oversight markers): an approval gate (inferred)
 
-**Security framework references** (ids only, not in the Library, never cited): OWASP LLM06, ASI02, ASI03.
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM06:2025 Excessive Agency, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse; MITRE ATLAS AML.T0053 AI Agent Tool Invocation, AML.M0028 Enforce Access Controls for AI Agent Tools, AML.M0029 Human In-the-Loop for AI Agent Actions.
 
 **Not detected yet:** The capability of each tool (write, delete, execute) and the credentials it holds.
 
@@ -939,7 +961,7 @@
 - `provider|model-artifact` (Model providers and models): a model artefact file in the repository
 - `model|model:*` (Models built or run in the code, and model cards): a Hugging Face Hub model id
 
-**Security framework references** (ids only, not in the Library, never cited): OWASP LLM03, ASI04.
+**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM03:2025 Supply Chain, ASI04 Agentic Supply Chain Vulnerabilities; MITRE ATLAS AML.T0010 Supply Chain Compromise, AML.T0011.000 Unsafe AI Artifacts, AML.M0014 Verify AI Artifacts; NIST AI RMF 1.0 MANAGE 3.2.
 
 **Not detected yet:** Whether loaded weights are pinned to a revision and checked against a hash.
 
@@ -981,15 +1003,19 @@
 
 **Interpretation.** listed so the map is complete against the plan's §5.3 table and says plainly that this obligation has no technical signal.
 
-## Crosswalk scaffold: AI Act, NIST AI RMF 1.0, ISO/IEC 42001
+## Crosswalk: AI Act, CRA, NIST AI RMF 1.0, ISO/IEC 42001, OWASP Top 10 (LLM, agentic), MITRE ATLAS
 
-**Draft view.** A scaffold with a few worked examples, not a complete crosswalk. Edges never assert equivalence: 'addresses' and 'partially addresses' say that doing the first goes towards the second; 'related' says only that they concern the same subject. Edges between a framework and the AI Act are lab interpretation. NIST-to-ISO edges repeat a published crosswalk and say nothing about the AI Act. There are no direct AI Act-to-ISO edges: the ISO/IEC text has not been read. No status is stored: each node's status is its Library record's, read when the crosswalk is used.
+**Draft view.** A scaffold with worked examples, not a complete crosswalk. M7 (2026-12-03) drew the AI Act, NIST and ISO edges; M12 (2026-12-04) added the CRA (corpus chunks) and the OWASP and MITRE ATLAS ids (data/frameworks/framework-ids.json). Edges never assert equivalence: 'addresses' and 'partially addresses' say that doing the first goes towards the second; 'related' says only that they concern the same subject. Edges between a framework and the AI Act or the CRA are lab interpretation; the one statutory link, CRA Art. 12(1) ('deemed to comply' with AI Act Art. 15 cybersecurity), is a presumption for products within both, not an equivalence. NIST-to-ISO edges repeat a published crosswalk and say nothing about the AI Act. There are no direct AI Act-to-ISO edges: the ISO/IEC text has not been read. No status is stored: each node's status is its Library record's, read when the crosswalk is used.
 
 Licences:
 
 - ai-act: Open (Commission Decision 2011/833/EU, the lab's reading). Nodes are corpus chunks; their text is in the corpus, not repeated here.
 - nist-ai-rmf: US government work (open, inferred; NIST's terms page not re-checked). Short attributed quotes of subcategory statements.
 - iso-iec-42001: Copyrighted and paid: identifiers and short clause titles only, as the cited NIST crosswalk gives them (decision D9(a); source policy rule 5). Never text.
+- cra: Open (Commission Decision 2011/833/EU, the lab's reading). Nodes are corpus chunks of Regulation (EU) 2024/2847; their text is in the corpus, not repeated here.
+- owasp-llm: CC BY-SA 4.0 (site footer, read 2026-12-04): ids and titles only, with attribution (D9(a)); no text is adapted. Ids carry their edition (LLM01:2025): the 2026 list renumbers them.
+- owasp-agentic: CC BY-SA 4.0 (the document's licence page, read 2026-12-04): ids and titles only, with attribution (D9(a)).
+- mitre-atlas: Apache-2.0 (Copyright 2021-2026 MITRE): ids and names from release 2026.11; descriptions are not copied.
 
 Published crosswalks relied on:
 
@@ -1010,6 +1036,17 @@ Published crosswalks relied on:
 | nist-ai-rmf MANAGE 2.4 (Unverified) | related | iso-iec-42001 FDIS B.9.4 "Intended use of the AI system" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Manage 2.4 | Listed against MANAGE 2.4 in NIST's crosswalk. |
 | nist-ai-rmf MAP 3.5 (Unverified) | related | iso-iec-42001 FDIS B.6.1.3 "Processes for responsible design and development of AI systems" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Map 3.5 | Listed against MAP 3.5 in NIST's crosswalk. |
 | nist-ai-rmf MANAGE 4.3 (Unverified) | related | iso-iec-42001 FDIS B.8.5 "Information for interested parties" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Manage 4.3 | Listed against MANAGE 4.3 in NIST's crosswalk. |
+| cra Art. 12(1) (Unverified) | partially addresses | ai-act Art. 15(5) (Unverified) | lab interpretation | Statutory presumption, quoted rather than inferred: a product with digital elements within the CRA that is classified as a high-risk AI system 'shall be deemed to comply with the cybersecurity requirements set out in Article 15' of the AI Act where it meets the CRA's essential requirements (Annex I Parts I and II) and that is shown in the EU declaration of conformity. It covers cybersecurity only, not accuracy or robustness ('Without prejudice'), and only products within both regimes; read with AI Act Art. 42(3) as inserted by Regulation (EU) 2026/1744. |
+| owasp-llm LLM01:2025 "Prompt Injection" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Prompt injection is one way unauthorised third parties may 'alter their use, outputs or performance by exploiting system vulnerabilities'; whether measures against it are required depends on Art. 15(5)'s 'appropriate to the relevant circumstances and the risks'. |
+| mitre-atlas AML.T0051 "LLM Prompt Injection" (Unverified) | related | owasp-llm LLM01:2025 "Prompt Injection" (Unverified) | lab interpretation | Both name prompt injection: ATLAS as an adversary technique, OWASP as an application risk. |
+| mitre-atlas AML.T0043 "Craft Adversarial Data" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Crafting adversarial data is the technique behind the 'adversarial examples or model evasion' Art. 15(5) names. |
+| mitre-atlas AML.T0020 "Training Data Poisoning" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Training data poisoning is the attack behind the 'data poisoning' Art. 15(5) names. |
+| mitre-atlas AML.M0029 "Human In-the-Loop for AI Agent Actions" (Unverified) | partially addresses | ai-act Art. 14(4)(d) (Unverified) | lab interpretation | A human approving an agent's actions goes towards enabling persons to decide 'not to use the high-risk AI system or to otherwise disregard, override or reverse the output'; it does not show the oversight measures were built in or assigned to competent persons. |
+| owasp-llm LLM06:2025 "Excessive Agency" (Unverified) | related | ai-act Art. 14(4)(d) (Unverified) | lab interpretation | Excessive agency is the risk an override, approval or limit on an agent's actions is meant to contain. |
+| mitre-atlas AML.M0024 "AI Telemetry Logging and Monitoring" (Unverified) | partially addresses | ai-act Art. 12(1) (Unverified) | lab interpretation | Telemetry logging around AI components goes towards the capability to record events automatically; Art. 12 also sets what the logs must enable (Art. 12(2)). |
+| mitre-atlas AML.M0023 "Maintain an AI Bill of Materials" (Unverified) | partially addresses | cra Annex I Part II(1) (Unverified) | lab interpretation | An AI bill of materials goes towards identifying and documenting components 'including by drawing up a software bill of materials'; for a product with digital elements the SBOM covers its software components generally, not only AI ones. |
+| owasp-llm LLM03:2025 "Supply Chain" (Unverified) | related | cra Annex I Part II(1) (Unverified) | lab interpretation | LLM supply-chain risks concern the components the CRA's vulnerability handling requirement asks the manufacturer to identify and document. |
+| owasp-agentic ASI04 "Agentic Supply Chain Vulnerabilities" (Unverified) | related | cra Annex I Part II(1) (Unverified) | lab interpretation | Agentic supply-chain vulnerabilities (tools and servers loaded at run time, among others) concern components the manufacturer must identify and document. |
 
 NIST quotes:
 

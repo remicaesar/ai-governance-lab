@@ -70,8 +70,12 @@ export const appliesIfSchema = z
 
 export const CHANGE_KINDS = ["added", "removed", "changed"] as const;
 
-/** Framework references, ids only (decision D9(a): no text). OWASP Top 10 for LLM applications (`LLM01`) and for agentic applications (`ASI01`). */
-const owaspId = z.string().regex(/^(?:LLM|ASI)\d{2}$/);
+/**
+ * Framework references, ids only (decision D9(a): no text), each held to data/frameworks/framework-ids.json by a test.
+ * OWASP Top 10 for LLM applications with its edition, as OWASP writes it (`LLM01:2025`: the 2026 list renumbers the
+ * items, so a bare `LLM01` would be ambiguous), and for agentic applications (`ASI01`, one edition so far).
+ */
+const owaspId = z.string().regex(/^(?:LLM\d{2}:20\d{2}|ASI\d{2})$/);
 /** A MITRE ATLAS technique or mitigation id (`AML.T0051`). */
 const atlasId = z.string().regex(/^AML\.[TM]\d{4}(?:\.\d{3})?$/);
 /** A NIST AI RMF 1.0 subcategory id (`MEASURE 2.4`). */
@@ -146,7 +150,8 @@ export type SignalMapFile = z.infer<typeof signalMapFileSchema>;
 
 // ---------------------------------------------------------------- crosswalk
 
-export const CROSSWALK_FRAMEWORKS = ["ai-act", "nist-ai-rmf", "iso-iec-42001"] as const;
+/** The AI Act and the CRA (nodes are corpus chunks), NIST AI RMF 1.0, ISO/IEC 42001, and (M12) the OWASP Top 10 lists and MITRE ATLAS, whose ids data/frameworks/framework-ids.json holds. */
+export const CROSSWALK_FRAMEWORKS = ["ai-act", "cra", "nist-ai-rmf", "iso-iec-42001", "owasp-llm", "owasp-agentic", "mitre-atlas"] as const;
 /** How `from` relates to `to`. Never equivalence (plan §5.4). */
 export const CROSSWALK_RELATIONS = ["addresses", "partially addresses", "related"] as const;
 
@@ -157,9 +162,9 @@ export const crosswalkNodeSchema = z
     framework: z.enum(CROSSWALK_FRAMEWORKS),
     /** The Library record the node belongs to; its status is read there. */
     sourceId,
-    /** The provision or identifier on that record ("Art. 12(1)", "MEASURE 2.4", "FDIS B.6.2.8"). For the AI Act, a corpus chunk's reference. */
+    /** The provision or identifier on that record ("Art. 12(1)", "MEASURE 2.4", "FDIS B.6.2.8", "LLM01:2025", "AML.T0051"). For the AI Act and the CRA, a corpus chunk's reference. */
     ref: z.string().min(1),
-    /** A short title (ISO/IEC: the clause title as the cited crosswalk gives it; never text). */
+    /** A short title (ISO/IEC: the clause title as the cited crosswalk gives it; OWASP and ATLAS: the item's title as the list gives it; never text). */
     title: z.string().min(1).max(120).optional(),
     /** A short attributed quote, only from an open-licence text (NIST). */
     quote: z.object({ text: z.string().min(1).max(300), attribution: z.string().min(1) }).strict().optional(),
@@ -167,7 +172,7 @@ export const crosswalkNodeSchema = z
   .strict()
   .superRefine((n, ctx) => {
     if (n.id !== `${n.framework}:${n.ref}`) ctx.addIssue({ code: "custom", path: ["id"], message: "A node id is <framework>:<ref>." });
-    if (n.framework !== "nist-ai-rmf" && n.quote) ctx.addIssue({ code: "custom", path: ["quote"], message: "Only open-licence NIST text is quoted; the AI Act text is in the corpus and ISO/IEC text is never reproduced." });
+    if (n.framework !== "nist-ai-rmf" && n.quote) ctx.addIssue({ code: "custom", path: ["quote"], message: "Only open-licence NIST text is quoted; AI Act and CRA text is in the corpus, ISO/IEC text is never reproduced, and OWASP (CC BY-SA) and ATLAS items are ids and titles only." });
   });
 
 export const crosswalkFileSchema = z

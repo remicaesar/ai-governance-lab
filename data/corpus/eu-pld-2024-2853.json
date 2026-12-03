@@ -1,0 +1,1395 @@
+{
+  "format": "aigl-corpus/1",
+  "generatedBy": "npm run corpus:build (lib/corpus/build.ts) from data/corpus/manifest.json and the source cache; do not edit by hand",
+  "sourceId": "eu-pld-2024-2853",
+  "instrument": "PLD",
+  "citeAs": [
+    "eu-pld-2024-2853"
+  ],
+  "textFrom": {
+    "sourceId": "eu-pld-consolidated",
+    "celex": "02024L2853-20241118",
+    "consolidationDate": "2024-11-18",
+    "endpoint": "https://publications.europa.eu/resource/celex/02024L2853-20241118",
+    "checkedAt": "2026-12-03T22:04:03.768Z",
+    "documentHash": "22cefa85cc6352ba88a084c186fb8295796f14af5f795ec93c199cf583b6a8ad"
+  },
+  "licence": {
+    "class": "open",
+    "attribution": "Source: EUR-Lex / Publications Office of the European Union, CELEX 02024L2853-20241118 (https://publications.europa.eu/resource/celex/02024L2853-20241118). © European Union. Reused under Commission Decision 2011/833/EU on the reuse of Commission documents; the text is reproduced verbatim from the normalised official copy. A consolidated text is a documentation tool without legal effect: cite the Official Journal texts."
+  },
+  "statusNote": "No verification status is stored here. A chunk's status is the Library's for its reference on eu-pld-2024-2853 (deriveProvisionBasis), read when the corpus is used.",
+  "deletions": [],
+  "chunks": [
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(1)",
+      "reference": "Art. 2(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "1.\nThis Directive shall apply to products placed on the market or put into service after 8 December 2026.",
+      "sha256": "1a45be89c206d57cefafc9ae69204e4b9f6143920f75914360abcde06d5f3994",
+      "refreshHash": "9dedef9ebbfb4e1afc6e78b70572b0c166c6374f03feada9f35e21567ce70fa5",
+      "markers": [
+        "C1"
+      ],
+      "amendedBy": [],
+      "correctedBy": [
+        "Corrigendum, OJ L 90364, 7.5.2026, p. 1"
+      ]
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(2)",
+      "reference": "Art. 2(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "2.\nThis Directive does not apply to free and open-source software that is developed or supplied outside the course of a commercial activity.",
+      "sha256": "51a4cf0a445a69cacaf4ca52387e3e460144a5feca684acec212765b98bd0467",
+      "refreshHash": "51a4cf0a445a69cacaf4ca52387e3e460144a5feca684acec212765b98bd0467",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(3)",
+      "reference": "Art. 2(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "3.\nThis Directive does not apply to damage arising from nuclear accidents in so far as liability for such damage is covered by international conventions ratified by Member States.",
+      "sha256": "0c27b08956d66f4d8aad27b0f2ab10fdef772042cc5adace6e621b5740f42bfe",
+      "refreshHash": "0c27b08956d66f4d8aad27b0f2ab10fdef772042cc5adace6e621b5740f42bfe",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(4)",
+      "reference": "Art. 2(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "4.\nThis Directive does not affect:\n(a)\nthe applicability of Union law on the protection of personal data, in particular Regulation (EU) 2016/679 and Directives 2002/58/EC and (EU) 2016/680;\n(b)\nany right which an injured person has under national rules concerning contractual liability or concerning non-contractual liability on grounds other than the defectiveness of a product as provided for in this Directive, including national rules implementing Union law;\n(c)\nany right which an injured person has under any special liability system that existed in national law on 30 July 1985.",
+      "sha256": "3c2bf5a7ab380caf4bd79f9a4a48d70a65dcdb1a5c6e663c3c23f663b924fc45",
+      "refreshHash": "3c2bf5a7ab380caf4bd79f9a4a48d70a65dcdb1a5c6e663c3c23f663b924fc45",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(4)(a)",
+      "reference": "Art. 2(4)(a)",
+      "parent": "Art. 2(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "(a)\nthe applicability of Union law on the protection of personal data, in particular Regulation (EU) 2016/679 and Directives 2002/58/EC and (EU) 2016/680;",
+      "sha256": "f4b72c287f4d4185df4d60e153aa0860fe61b5b36d62bef2775c2731ee0450de",
+      "refreshHash": "f4b72c287f4d4185df4d60e153aa0860fe61b5b36d62bef2775c2731ee0450de",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(4)(b)",
+      "reference": "Art. 2(4)(b)",
+      "parent": "Art. 2(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "(b)\nany right which an injured person has under national rules concerning contractual liability or concerning non-contractual liability on grounds other than the defectiveness of a product as provided for in this Directive, including national rules implementing Union law;",
+      "sha256": "2ccbe7d8ce8ab6138e4b1f17626bdde66bfdaab7e4b13ddb2a632f8773e1573f",
+      "refreshHash": "2ccbe7d8ce8ab6138e4b1f17626bdde66bfdaab7e4b13ddb2a632f8773e1573f",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 2(4)(c)",
+      "reference": "Art. 2(4)(c)",
+      "parent": "Art. 2(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 2 — Scope"
+      ],
+      "text": "(c)\nany right which an injured person has under any special liability system that existed in national law on 30 July 1985.",
+      "sha256": "b1e7b52190de7ee5341cef198925d3fa86cae4fc2176669bf1202e3879899911",
+      "refreshHash": "b1e7b52190de7ee5341cef198925d3fa86cae4fc2176669bf1202e3879899911",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4",
+      "reference": "Art. 4",
+      "parent": null,
+      "level": "introductory-words",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "For the purposes of this Directive, the following definitions apply:",
+      "sha256": "cb1651407b54707f5e3a28f58e70755fe40818d6fbae9e59452631aa16ae401e",
+      "refreshHash": "5849e047d29a79cca99f7ab3bba63795c62b3e127ef0221864f13fff25564560",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(1)",
+      "reference": "Art. 4(1)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(1)\n‘product’ means all movables, even if integrated into, or inter-connected with, another movable or an immovable; it includes electricity, digital manufacturing files, raw materials and software;",
+      "sha256": "42f2a05491e7c5523627ee34374b8d49d71ea4de8120c995881d005cf9863aa5",
+      "refreshHash": "42f2a05491e7c5523627ee34374b8d49d71ea4de8120c995881d005cf9863aa5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(2)",
+      "reference": "Art. 4(2)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(2)\n‘digital manufacturing file’ means a digital version of, or digital template for, a movable which contains the functional information necessary to produce a tangible item by enabling the automated control of machinery or tools;",
+      "sha256": "da476920dd16eefb0492f3b93da8acc863321167f5dd960e20a1bbc6529ecfb5",
+      "refreshHash": "da476920dd16eefb0492f3b93da8acc863321167f5dd960e20a1bbc6529ecfb5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(3)",
+      "reference": "Art. 4(3)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(3)\n‘related service’ means a digital service that is integrated into, or inter-connected with, a product in such a way that its absence would prevent the product from performing one or more of its functions;",
+      "sha256": "c7056555dae74445569d90ad078a796959f06ec8be3498186d6bb168a0b3c6ee",
+      "refreshHash": "c7056555dae74445569d90ad078a796959f06ec8be3498186d6bb168a0b3c6ee",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(4)",
+      "reference": "Art. 4(4)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(4)\n‘component’ means any item, whether tangible or intangible, raw material or related service, that is integrated into, or inter-connected with, a product;",
+      "sha256": "328ef8d5ec0317e4716cb266cb60b0ad45bbac8ef05db3467ad5e9dc7b88e719",
+      "refreshHash": "328ef8d5ec0317e4716cb266cb60b0ad45bbac8ef05db3467ad5e9dc7b88e719",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(5)",
+      "reference": "Art. 4(5)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(5)\n‘manufacturer’s control’ means that:\n(a)\nthe manufacturer of a product performs or, with regard to actions of a third party, authorises or consents to:\n(i)\nthe integration, inter-connection or supply of a component, including software updates or upgrades; or\n(ii)\nthe modification of the product, including substantial modifications;\n(b)\nthe manufacturer of a product has the ability to supply software updates or upgrades, themselves or via a third party;",
+      "sha256": "85351f812f22288ed46fda5b557a88b459b76b46c28ce526efdf566751701cab",
+      "refreshHash": "85351f812f22288ed46fda5b557a88b459b76b46c28ce526efdf566751701cab",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(5)(a)",
+      "reference": "Art. 4(5)(a)",
+      "parent": "Art. 4(5)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(a)\nthe manufacturer of a product performs or, with regard to actions of a third party, authorises or consents to:\n(i)\nthe integration, inter-connection or supply of a component, including software updates or upgrades; or\n(ii)\nthe modification of the product, including substantial modifications;",
+      "sha256": "247c2aeaf1fc6d6a9dcf5d7a813796fc2f1c940db437acc81e455cf7bd4ce06c",
+      "refreshHash": null,
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(5)(b)",
+      "reference": "Art. 4(5)(b)",
+      "parent": "Art. 4(5)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(b)\nthe manufacturer of a product has the ability to supply software updates or upgrades, themselves or via a third party;",
+      "sha256": "662e988693ea91d60682c5d3b3fecbd276d6e2d1adfc2e83304258402f1e9dee",
+      "refreshHash": "662e988693ea91d60682c5d3b3fecbd276d6e2d1adfc2e83304258402f1e9dee",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(6)",
+      "reference": "Art. 4(6)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(6)\n‘data’ means data as defined in Article 2, point (1), of Regulation (EU) 2022/868 of the European Parliament and of the Council (\n1\n);",
+      "sha256": "91ab17742c8b182a3e29e23affd5593fc78f1ba12c29813927d81d5fca3d7ba9",
+      "refreshHash": "91ab17742c8b182a3e29e23affd5593fc78f1ba12c29813927d81d5fca3d7ba9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(7)",
+      "reference": "Art. 4(7)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(7)\n‘making available on the market’ means any supply of a product for distribution, consumption or use on the Union market in the course of a commercial activity, whether in return for payment or free of charge;",
+      "sha256": "0c6fe10a9ca0710affef47de087418263a973a303c704105f199c2803e2169bc",
+      "refreshHash": "0c6fe10a9ca0710affef47de087418263a973a303c704105f199c2803e2169bc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(8)",
+      "reference": "Art. 4(8)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(8)\n‘placing on the market’ means the first making available of a product on the Union market;",
+      "sha256": "b2663b451f30b395f19bd4505fa20dab30bbe09ae6c8163b1fb0f2fd533aaaca",
+      "refreshHash": "b2663b451f30b395f19bd4505fa20dab30bbe09ae6c8163b1fb0f2fd533aaaca",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(9)",
+      "reference": "Art. 4(9)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(9)\n‘putting into service’ means the first use of a product in the Union in the course of a commercial activity, whether in return for payment or free of charge, in circumstances in which that product has not been placed on the market prior to its first use;",
+      "sha256": "a0389063c5090af60a16d7dca176ad2f4af3cb5587f1dc457cdbe3d372f91631",
+      "refreshHash": "a0389063c5090af60a16d7dca176ad2f4af3cb5587f1dc457cdbe3d372f91631",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(10)",
+      "reference": "Art. 4(10)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(10)\n‘manufacturer’ means any natural or legal person who:\n(a)\ndevelops, manufactures or produces a product;\n(b)\nhas a product designed or manufactured, or who, by putting their name, trademark or other distinguishing features on that product, presents themselves as its manufacturer; or\n(c)\ndevelops, manufactures or produces a product for their own use;",
+      "sha256": "591f803b7dc27c20bcbd864d41113d01b9793d07f1b20f2591f189fd9fd29ccf",
+      "refreshHash": "591f803b7dc27c20bcbd864d41113d01b9793d07f1b20f2591f189fd9fd29ccf",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(10)(a)",
+      "reference": "Art. 4(10)(a)",
+      "parent": "Art. 4(10)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(a)\ndevelops, manufactures or produces a product;",
+      "sha256": "1b05edfccb0b98bde230942707f7e5c212717d4051f61e0e45ab675ce744b79d",
+      "refreshHash": "1b05edfccb0b98bde230942707f7e5c212717d4051f61e0e45ab675ce744b79d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(10)(b)",
+      "reference": "Art. 4(10)(b)",
+      "parent": "Art. 4(10)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(b)\nhas a product designed or manufactured, or who, by putting their name, trademark or other distinguishing features on that product, presents themselves as its manufacturer; or",
+      "sha256": "60b707d15f892c10fa7cc1876a8eb5018e7f0cf8557ecfa0f52958b342ed91b9",
+      "refreshHash": "60b707d15f892c10fa7cc1876a8eb5018e7f0cf8557ecfa0f52958b342ed91b9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(10)(c)",
+      "reference": "Art. 4(10)(c)",
+      "parent": "Art. 4(10)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(c)\ndevelops, manufactures or produces a product for their own use;",
+      "sha256": "68c71d01aa86d1f536b181348b89a3653de6b5d7251d88736f23cb3070a094e7",
+      "refreshHash": "68c71d01aa86d1f536b181348b89a3653de6b5d7251d88736f23cb3070a094e7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(11)",
+      "reference": "Art. 4(11)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(11)\n‘authorised representative’ means any natural or legal person established within the Union who has received a written mandate from a manufacturer to act on that manufacturer’s behalf in relation to specified tasks;",
+      "sha256": "fb788b374a8e3b04ac792e27e075dbb08d99d185d1c56b2ca847a494e2e8a862",
+      "refreshHash": "fb788b374a8e3b04ac792e27e075dbb08d99d185d1c56b2ca847a494e2e8a862",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(12)",
+      "reference": "Art. 4(12)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(12)\n‘importer’ means any natural or legal person who places a product from a third country on the Union market;",
+      "sha256": "0f0a3fc96d7006459e2e0706775c239b7926c71985e9166dfc86e8161639879b",
+      "refreshHash": "0f0a3fc96d7006459e2e0706775c239b7926c71985e9166dfc86e8161639879b",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(13)",
+      "reference": "Art. 4(13)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(13)\n‘fulfilment service provider’ means any natural or legal person offering, in the course of a commercial activity, at least two of the following services: warehousing, packaging, addressing and dispatching of a product, without having ownership of that product, excluding postal services as defined in Article 2, point (1), of Directive 97/67/EC of the European Parliament and of the Council (\n2\n), parcel delivery services as defined in Article 2, point (2), of Regulation (EU) 2018/644 of the European Parliament and of the Council (\n3\n), and any other postal services or freight transport services;",
+      "sha256": "236e21437c679d5d5bb487f8c4addeba16a8417b9ab2dbabc9dfc0a459b98027",
+      "refreshHash": "236e21437c679d5d5bb487f8c4addeba16a8417b9ab2dbabc9dfc0a459b98027",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(14)",
+      "reference": "Art. 4(14)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(14)\n‘distributor’ means any natural or legal person in the supply chain who makes a product available on the market, other than the manufacturer or importer of that product;",
+      "sha256": "f357405928c1ba3fd23fb7c6d2a6e0e2c14758e5482ce214947e58ce65c93227",
+      "refreshHash": "f357405928c1ba3fd23fb7c6d2a6e0e2c14758e5482ce214947e58ce65c93227",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(15)",
+      "reference": "Art. 4(15)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(15)\n‘economic operator’ means a manufacturer of a product or component, a provider of a related service, an authorised representative, an importer, a fulfilment service provider or a distributor;",
+      "sha256": "4976da13620a73c6132f1fc3d228239d3a408e74aa27a990cc940b382009b3d4",
+      "refreshHash": "4976da13620a73c6132f1fc3d228239d3a408e74aa27a990cc940b382009b3d4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(16)",
+      "reference": "Art. 4(16)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(16)\n‘online platform’ means online platform as defined in Article 3, point (i), of Regulation (EU) 2022/2065;",
+      "sha256": "b66aca2104a6b241e1e8df9a550e84c99156aa068322ce9262811dcd03c46d13",
+      "refreshHash": "b66aca2104a6b241e1e8df9a550e84c99156aa068322ce9262811dcd03c46d13",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(17)",
+      "reference": "Art. 4(17)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(17)\n‘trade secret’ means trade secret as defined in Article 2, point (1), of Directive (EU) 2016/943;",
+      "sha256": "33d81735d73d7df9ff7e68a67825dcca86f0aab239217acb67e01a053594f441",
+      "refreshHash": "33d81735d73d7df9ff7e68a67825dcca86f0aab239217acb67e01a053594f441",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(18)",
+      "reference": "Art. 4(18)",
+      "parent": "Art. 4",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(18)\n‘substantial modification’ means a modification of a product after it has been placed on the market or put into service:\n(a)\nthat is considered substantial under relevant Union or national rules on product safety; or\n(b)\nwhere relevant Union or national rules on product safety lay down no threshold on what is to be considered a substantial modification, that:\n(i)\nchanges the product’s original performance, purpose or type, without that change having been foreseen in the manufacturer’s initial risk assessment; and\n(ii)\nchanges the nature of the hazard, creates a new hazard or increases the level of risk.",
+      "sha256": "994d6a953ed608cccf3bdb35faf65e4c63f2115ebdc540ca7fc5ca3f8cd3e600",
+      "refreshHash": "3334040229e2a7a4b1e133228bc06497b635ca7e956fb28419b4e7ee97893564",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(18)(a)",
+      "reference": "Art. 4(18)(a)",
+      "parent": "Art. 4(18)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(a)\nthat is considered substantial under relevant Union or national rules on product safety; or",
+      "sha256": "293c95e78aeed3edc1d9751ba7bfa32bed7e05b434f44d7b34a6b65488f755bc",
+      "refreshHash": "293c95e78aeed3edc1d9751ba7bfa32bed7e05b434f44d7b34a6b65488f755bc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 4(18)(b)",
+      "reference": "Art. 4(18)(b)",
+      "parent": "Art. 4(18)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER I — GENERAL PROVISIONS",
+        "Article 4 — Definitions"
+      ],
+      "text": "(b)\nwhere relevant Union or national rules on product safety lay down no threshold on what is to be considered a substantial modification, that:\n(i)\nchanges the product’s original performance, purpose or type, without that change having been foreseen in the manufacturer’s initial risk assessment; and\n(ii)\nchanges the nature of the hazard, creates a new hazard or increases the level of risk.",
+      "sha256": "985f33ab917aba752538419a40e5f25eacd7473fbcc64996d9ed77eb011d05f0",
+      "refreshHash": null,
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(1)",
+      "reference": "Art. 7(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "1.\nA product shall be considered defective where it does not provide the safety that a person is entitled to expect or that is required under Union or national law.",
+      "sha256": "68a2c9ffa4f0d8ee80a32bdec95691a674e03578d82b1387f045fd680dcb8055",
+      "refreshHash": "68a2c9ffa4f0d8ee80a32bdec95691a674e03578d82b1387f045fd680dcb8055",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)",
+      "reference": "Art. 7(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "2.\nIn assessing the defectiveness of a product, all circumstances shall be taken into account, including:\n(a)\nthe presentation and the characteristics of the product, including its labelling, design, technical features, composition and packaging and the instructions for its assembly, installation, use and maintenance;\n(b)\nreasonably foreseeable use of the product;\n(c)\nthe effect on the product of any ability to continue to learn or acquire new features after it is placed on the market or put into service;\n(d)\nthe reasonably foreseeable effect on the product of other products that can be expected to be used together with the product, including by means of inter-connection;\n(e)\nthe moment in time when the product was placed on the market or put into service or, where the manufacturer retains control over the product after that moment, the moment in time when the product left the control of the manufacturer;\n(f)\nrelevant product safety requirements, including safety-relevant cybersecurity requirements;\n(g)\nany recall of the product or any other relevant intervention relating to product safety by a competent authority or by an economic operator as referred to in Article 8;\n(h)\nthe specific needs of the group of users for whose use the product is intended;\n(i)\nin the case of a product whose very purpose is to prevent damage, any failure of the product to fulfil that purpose.",
+      "sha256": "b2be564508b7e2b1e0a4e5e548a85788e31477c49873f06f00db295e415d555c",
+      "refreshHash": "b2be564508b7e2b1e0a4e5e548a85788e31477c49873f06f00db295e415d555c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(a)",
+      "reference": "Art. 7(2)(a)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(a)\nthe presentation and the characteristics of the product, including its labelling, design, technical features, composition and packaging and the instructions for its assembly, installation, use and maintenance;",
+      "sha256": "661b57a1831f563383dcb742c0ebaef224591b6af4c135a4c43d09c2c9d1eef1",
+      "refreshHash": "661b57a1831f563383dcb742c0ebaef224591b6af4c135a4c43d09c2c9d1eef1",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(b)",
+      "reference": "Art. 7(2)(b)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(b)\nreasonably foreseeable use of the product;",
+      "sha256": "406fd7fbcabca266a87f0a9d6dd1438137e132c42cd4bfd3fdc16f9e2151dee1",
+      "refreshHash": "406fd7fbcabca266a87f0a9d6dd1438137e132c42cd4bfd3fdc16f9e2151dee1",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(c)",
+      "reference": "Art. 7(2)(c)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(c)\nthe effect on the product of any ability to continue to learn or acquire new features after it is placed on the market or put into service;",
+      "sha256": "a61c49bb1dd493f0d64e76346c9ffd1bac1cb60545212312e62668359a7dc71d",
+      "refreshHash": "a61c49bb1dd493f0d64e76346c9ffd1bac1cb60545212312e62668359a7dc71d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(d)",
+      "reference": "Art. 7(2)(d)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(d)\nthe reasonably foreseeable effect on the product of other products that can be expected to be used together with the product, including by means of inter-connection;",
+      "sha256": "af40199a077fe17e73493f84aabbb84738ec7613a121ad27b063d84b313d2535",
+      "refreshHash": "af40199a077fe17e73493f84aabbb84738ec7613a121ad27b063d84b313d2535",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(e)",
+      "reference": "Art. 7(2)(e)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(e)\nthe moment in time when the product was placed on the market or put into service or, where the manufacturer retains control over the product after that moment, the moment in time when the product left the control of the manufacturer;",
+      "sha256": "0764afb4278a8263b8fa9ced63dcee700d20d4d9cf283d1fa5e768dd8be05f05",
+      "refreshHash": "0764afb4278a8263b8fa9ced63dcee700d20d4d9cf283d1fa5e768dd8be05f05",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(f)",
+      "reference": "Art. 7(2)(f)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(f)\nrelevant product safety requirements, including safety-relevant cybersecurity requirements;",
+      "sha256": "082144eb1c6b29ec1a41d93f690dad7aeff4234d8db2d220ee4631449a50f4b2",
+      "refreshHash": "082144eb1c6b29ec1a41d93f690dad7aeff4234d8db2d220ee4631449a50f4b2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(g)",
+      "reference": "Art. 7(2)(g)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(g)\nany recall of the product or any other relevant intervention relating to product safety by a competent authority or by an economic operator as referred to in Article 8;",
+      "sha256": "cbeb0ce507c2c5e35dbbd0acdc209db451461e7e2739a01dcd20622f0b43cbdd",
+      "refreshHash": "cbeb0ce507c2c5e35dbbd0acdc209db451461e7e2739a01dcd20622f0b43cbdd",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(h)",
+      "reference": "Art. 7(2)(h)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(h)\nthe specific needs of the group of users for whose use the product is intended;",
+      "sha256": "eb33d34462e19eccb4d6bf602359887595946dff7328e79c7ccd7ff6ec04efd2",
+      "refreshHash": "eb33d34462e19eccb4d6bf602359887595946dff7328e79c7ccd7ff6ec04efd2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(2)(i)",
+      "reference": "Art. 7(2)(i)",
+      "parent": "Art. 7(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "(i)\nin the case of a product whose very purpose is to prevent damage, any failure of the product to fulfil that purpose.",
+      "sha256": "0f0dadb59e28f1e2bdd4e50dfd23f245f2d15638a3edfc87830196134f0d3905",
+      "refreshHash": "0f0dadb59e28f1e2bdd4e50dfd23f245f2d15638a3edfc87830196134f0d3905",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 7(3)",
+      "reference": "Art. 7(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 7 — Defectiveness"
+      ],
+      "text": "3.\nA product shall not be considered to be defective for the sole reason that a better product, including updates or upgrades for a product, has already been or is subsequently placed on the market or put into service.",
+      "sha256": "839cab9f1b62686d7cd987b48d7b3a5d55a90125ed7cdb407189fd7a75fbcbf9",
+      "refreshHash": "839cab9f1b62686d7cd987b48d7b3a5d55a90125ed7cdb407189fd7a75fbcbf9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(1)",
+      "reference": "Art. 8(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "1.\nMember States shall ensure that the following economic operators are liable for damage in accordance with this Directive:\n(a)\nthe manufacturer of a defective product;\n(b)\nthe manufacturer of a defective component, where that component was integrated into, or inter-connected with, a product within the manufacturer’s control and caused that product to be defective, and without prejudice to the liability of the manufacturer referred to in point (a); and\n(c)\nin the case of a manufacturer of a product or a component established outside the Union, and without prejudice to the liability of that manufacturer:\n(i)\nthe importer of the defective product or component;\n(ii)\nthe authorised representative of the manufacturer; and\n(iii)\nwhere there is no importer established within the Union or authorised representative, the fulfilment service provider.\nThe liability of the manufacturer referred to in the first subparagraph, point (a), shall also cover any damage caused by a defective component where it was integrated into, or inter-connected with, a product within that manufacturer’s control.",
+      "sha256": "39535ae446213807a26d85cadc5402300e144b599258537a6cbf1a0fd6e0e8c2",
+      "refreshHash": "39535ae446213807a26d85cadc5402300e144b599258537a6cbf1a0fd6e0e8c2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(1)(a)",
+      "reference": "Art. 8(1)(a)",
+      "parent": "Art. 8(1)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "(a)\nthe manufacturer of a defective product;",
+      "sha256": "a8420fba3ee1dc7a0a708f7f8e2b3c3e0bd0d55c36f53762a0cc9ee6a7982c93",
+      "refreshHash": "a8420fba3ee1dc7a0a708f7f8e2b3c3e0bd0d55c36f53762a0cc9ee6a7982c93",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(1)(b)",
+      "reference": "Art. 8(1)(b)",
+      "parent": "Art. 8(1)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "(b)\nthe manufacturer of a defective component, where that component was integrated into, or inter-connected with, a product within the manufacturer’s control and caused that product to be defective, and without prejudice to the liability of the manufacturer referred to in point (a); and",
+      "sha256": "15b118a4128fe635a71d5bfc9809aa53b2af3561fb1086bfc65be619b3cafe75",
+      "refreshHash": "15b118a4128fe635a71d5bfc9809aa53b2af3561fb1086bfc65be619b3cafe75",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(1)(c)",
+      "reference": "Art. 8(1)(c)",
+      "parent": "Art. 8(1)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "(c)\nin the case of a manufacturer of a product or a component established outside the Union, and without prejudice to the liability of that manufacturer:\n(i)\nthe importer of the defective product or component;\n(ii)\nthe authorised representative of the manufacturer; and\n(iii)\nwhere there is no importer established within the Union or authorised representative, the fulfilment service provider.",
+      "sha256": "22ee7d17b989525a16ebeff756365c352d383f44ffb8bf4808db1c972912ba0b",
+      "refreshHash": null,
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(2)",
+      "reference": "Art. 8(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "2.\nAny natural or legal person that substantially modifies a product outside the manufacturer’s control and thereafter makes it available on the market or puts it into service shall be considered to be a manufacturer of that product for the purposes of paragraph 1.",
+      "sha256": "dadc7357225bbf25539c753940236601f3e3056c5dbbae97bf33fc902f91db59",
+      "refreshHash": "dadc7357225bbf25539c753940236601f3e3056c5dbbae97bf33fc902f91db59",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(3)",
+      "reference": "Art. 8(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "3.\nMember States shall ensure that, where an economic operator from among those referred to in paragraph 1 and established in the Union cannot be identified, each distributor of the defective product is liable where:\n(a)\nthe injured person requests that distributor to identify an economic operator from among those referred to in paragraph 1 and established in the Union, or its own distributor that supplied it with that product; and\n(b)\nthat distributor fails to identify an economic operator or its own distributor, as referred to in point (a), within one month of receiving the request referred to in point (a).",
+      "sha256": "683c76594c60eb474cc3b9ead1a80fd92a2c8d72927c8297dc370445c19d52f1",
+      "refreshHash": "683c76594c60eb474cc3b9ead1a80fd92a2c8d72927c8297dc370445c19d52f1",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(3)(a)",
+      "reference": "Art. 8(3)(a)",
+      "parent": "Art. 8(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "(a)\nthe injured person requests that distributor to identify an economic operator from among those referred to in paragraph 1 and established in the Union, or its own distributor that supplied it with that product; and",
+      "sha256": "b6c1b2f1ccdd8c859aea25ddac7b89994d6112ab6f82b8f5362b6b96e0f59674",
+      "refreshHash": "b6c1b2f1ccdd8c859aea25ddac7b89994d6112ab6f82b8f5362b6b96e0f59674",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(3)(b)",
+      "reference": "Art. 8(3)(b)",
+      "parent": "Art. 8(3)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "(b)\nthat distributor fails to identify an economic operator or its own distributor, as referred to in point (a), within one month of receiving the request referred to in point (a).",
+      "sha256": "3554b8d28e6cb5559f097663f84c5cabb7b7be7242654ce9c0e49d3a76dd8656",
+      "refreshHash": "3554b8d28e6cb5559f097663f84c5cabb7b7be7242654ce9c0e49d3a76dd8656",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(4)",
+      "reference": "Art. 8(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "4.\nParagraph 3 of this Article shall also apply to any provider of an online platform that allows consumers to conclude distance contracts with traders and that is not an economic operator, provided that the conditions set out in Article 6(3) of Regulation (EU) 2022/2065 are fulfilled.",
+      "sha256": "17e51b96f0ed01da7cbd743f2b5a31109f33f40146abdfdefaa47c195a317cf8",
+      "refreshHash": "17e51b96f0ed01da7cbd743f2b5a31109f33f40146abdfdefaa47c195a317cf8",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 8(5)",
+      "reference": "Art. 8(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 8 — Economic operators liable for defective products"
+      ],
+      "text": "5.\nWhere victims fail to obtain compensation because none of the persons referred to in paragraphs 1 to 4 can be held liable under this Directive, or because the liable persons are insolvent or have ceased to exist, Member States may use existing national sectoral compensation schemes or establish new ones under national law, preferably not funded by public revenue, to appropriately compensate injured persons who have suffered damage caused by defective products.",
+      "sha256": "7e1429b9a006b77ecd4f2c125dee018862c8d2ecab64c57dcea08744315b21ab",
+      "refreshHash": "7e1429b9a006b77ecd4f2c125dee018862c8d2ecab64c57dcea08744315b21ab",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(1)",
+      "reference": "Art. 9(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "1.\nMember States shall ensure that, at the request of a person who is claiming compensation in proceedings before a national court for damage caused by a defective product (the ‘claimant’) and who has presented facts and evidence sufficient to support the plausibility of the claim for compensation, the defendant is required to disclose relevant evidence that is at the defendant’s disposal, subject to the conditions set out in this Article.",
+      "sha256": "4199125841e410a4ca404c95be50f09c015c673565688aa56116df6fc7a7cec2",
+      "refreshHash": "4199125841e410a4ca404c95be50f09c015c673565688aa56116df6fc7a7cec2",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(2)",
+      "reference": "Art. 9(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "2.\nMember States shall ensure that, at the request of a defendant that has presented facts and evidence sufficient to demonstrate the defendant’s need for evidence for the purposes of countering a claim for compensation, the claimant is required, in accordance with national law, to disclose relevant evidence that is at the claimant’s disposal.",
+      "sha256": "15953d3b5cc0f7e992611dcd6fc87e64f516f514f4b53aee2eec0a4e91c2a852",
+      "refreshHash": "15953d3b5cc0f7e992611dcd6fc87e64f516f514f4b53aee2eec0a4e91c2a852",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(3)",
+      "reference": "Art. 9(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "3.\nMember States shall ensure that the disclosure of evidence pursuant to paragraphs 1 and 2, and in accordance with national law, is limited to what is necessary and proportionate.",
+      "sha256": "32f95a617bdecca00169e1edcd994c88a76389b4df3faadc17ab27b4c1896a14",
+      "refreshHash": "32f95a617bdecca00169e1edcd994c88a76389b4df3faadc17ab27b4c1896a14",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(4)",
+      "reference": "Art. 9(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "4.\nMember States shall ensure that, when determining whether the disclosure of evidence requested by a party is necessary and proportionate, national courts consider the legitimate interests of all parties concerned, including third parties, in particular in relation to the protection of confidential information and trade secrets.",
+      "sha256": "f3d47ba1e4ee2c3ae62897b3ee8c0ec75a5adb49685b02fa114218cbe80c2ae0",
+      "refreshHash": "f3d47ba1e4ee2c3ae62897b3ee8c0ec75a5adb49685b02fa114218cbe80c2ae0",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(5)",
+      "reference": "Art. 9(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "5.\nMember States shall ensure that, where a defendant is required to disclose information that is a trade secret or an alleged trade secret, national courts are empowered, upon a duly reasoned request of a party or on their own initiative, to take the specific measures necessary to preserve the confidentiality of that information when it is used or referred to in the course of or after the legal proceedings.",
+      "sha256": "5783dd0d5e03d4dd6e454484e9666a0f3f40d634ae5233cd4cf040e1736969c9",
+      "refreshHash": "5783dd0d5e03d4dd6e454484e9666a0f3f40d634ae5233cd4cf040e1736969c9",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(6)",
+      "reference": "Art. 9(6)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "6.\nMember States shall ensure that, where a party is required to disclose evidence, national courts are empowered, upon a duly reasoned request of the opposing party or where the national court concerned deems it appropriate and in accordance with national law, to require such evidence to be presented in an easily accessible and easily understandable manner, if such presentation is deemed proportionate by the national court in terms of costs and effort for the required party.",
+      "sha256": "57e2a834f853e2617b75c76fc86b395755efaf0945894984a1383539fcf47db4",
+      "refreshHash": "57e2a834f853e2617b75c76fc86b395755efaf0945894984a1383539fcf47db4",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 9(7)",
+      "reference": "Art. 9(7)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 9 — Disclosure of evidence"
+      ],
+      "text": "7.\nThis Article does not affect national rules relating to the pre-trial disclosure of evidence, where such rules exist.",
+      "sha256": "bc30b4e568b32786d73dc787c4c279db1f845dfd56026a4b77513a58d5fb7cd5",
+      "refreshHash": "bc30b4e568b32786d73dc787c4c279db1f845dfd56026a4b77513a58d5fb7cd5",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(1)",
+      "reference": "Art. 10(1)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "1.\nMember States shall ensure that a claimant is required to prove the defectiveness of the product, the damage suffered and the causal link between that defectiveness and that damage.",
+      "sha256": "ce0bf014a3d47009fb0e3df7aecc78492e5b1cf2a614ceac53143fc9f7c4f80d",
+      "refreshHash": "ce0bf014a3d47009fb0e3df7aecc78492e5b1cf2a614ceac53143fc9f7c4f80d",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(2)",
+      "reference": "Art. 10(2)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "2.\nThe defectiveness of the product shall be presumed where any of the following conditions are met:\n(a)\nthe defendant fails to disclose relevant evidence pursuant to Article 9(1);\n(b)\nthe claimant demonstrates that the product does not comply with mandatory product safety requirements laid down in Union or national law that are intended to protect against the risk of the damage suffered by the injured person; or\n(c)\nthe claimant demonstrates that the damage was caused by an obvious malfunction of the product during reasonably foreseeable use or under ordinary circumstances.",
+      "sha256": "1a681e37d869eebdcfbef529441018e7a0f72b68bf67e07cf77f81466a45c5d7",
+      "refreshHash": "1a681e37d869eebdcfbef529441018e7a0f72b68bf67e07cf77f81466a45c5d7",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(2)(a)",
+      "reference": "Art. 10(2)(a)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "(a)\nthe defendant fails to disclose relevant evidence pursuant to Article 9(1);",
+      "sha256": "7fbe3d2d57ef931a166f8e1acbff47600cd6d976354b6ead5cc051fd7736fddc",
+      "refreshHash": "7fbe3d2d57ef931a166f8e1acbff47600cd6d976354b6ead5cc051fd7736fddc",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(2)(b)",
+      "reference": "Art. 10(2)(b)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "(b)\nthe claimant demonstrates that the product does not comply with mandatory product safety requirements laid down in Union or national law that are intended to protect against the risk of the damage suffered by the injured person; or",
+      "sha256": "8e3320630eb64b418f312e6ecb7804e4062a9a37c3917eef256953230f1bc46a",
+      "refreshHash": "8e3320630eb64b418f312e6ecb7804e4062a9a37c3917eef256953230f1bc46a",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(2)(c)",
+      "reference": "Art. 10(2)(c)",
+      "parent": "Art. 10(2)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "(c)\nthe claimant demonstrates that the damage was caused by an obvious malfunction of the product during reasonably foreseeable use or under ordinary circumstances.",
+      "sha256": "4f288e063d8408eb7c72da99ed6d6a853655b335470eb472c3c42c81fff9c817",
+      "refreshHash": "4f288e063d8408eb7c72da99ed6d6a853655b335470eb472c3c42c81fff9c817",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(3)",
+      "reference": "Art. 10(3)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "3.\nThe causal link between the defectiveness of the product and the damage shall be presumed where it has been established that the product is defective and that the damage caused is of a kind typically consistent with the defect in question.",
+      "sha256": "e2ff0b21264749203a0eaa9f991f9070b8339ebec0fc0281207ce8d522aebf44",
+      "refreshHash": "e2ff0b21264749203a0eaa9f991f9070b8339ebec0fc0281207ce8d522aebf44",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(4)",
+      "reference": "Art. 10(4)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "4.\nA national court shall presume the defectiveness of the product or the causal link between its defectiveness and the damage, or both, where, despite the disclosure of evidence in accordance with Article 9 and taking into account all the relevant circumstances of the case:\n(a)\nthe claimant faces excessive difficulties, in particular due to technical or scientific complexity, in proving the defectiveness of the product or the causal link between its defectiveness and the damage, or both; and\n(b)\nthe claimant demonstrates that it is likely that the product is defective or that there is a causal link between the defectiveness of the product and the damage, or both.",
+      "sha256": "da843e7d7cf8be0225ea2bb62dc2db866c663445ecd0a737a829b9599faee1f3",
+      "refreshHash": "da843e7d7cf8be0225ea2bb62dc2db866c663445ecd0a737a829b9599faee1f3",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(4)(a)",
+      "reference": "Art. 10(4)(a)",
+      "parent": "Art. 10(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "(a)\nthe claimant faces excessive difficulties, in particular due to technical or scientific complexity, in proving the defectiveness of the product or the causal link between its defectiveness and the damage, or both; and",
+      "sha256": "20a3183e1d9ba32236310e0dceb9cf2b189346eb5369484344963af6d2a46921",
+      "refreshHash": "20a3183e1d9ba32236310e0dceb9cf2b189346eb5369484344963af6d2a46921",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(4)(b)",
+      "reference": "Art. 10(4)(b)",
+      "parent": "Art. 10(4)",
+      "level": "point",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "(b)\nthe claimant demonstrates that it is likely that the product is defective or that there is a causal link between the defectiveness of the product and the damage, or both.",
+      "sha256": "a299aede616f3b574d7f4ded5d2e0c35eb0cde6ef8b420258a944282d4ad021c",
+      "refreshHash": "a299aede616f3b574d7f4ded5d2e0c35eb0cde6ef8b420258a944282d4ad021c",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    },
+    {
+      "chunkId": "eu-pld-2024-2853#Art. 10(5)",
+      "reference": "Art. 10(5)",
+      "parent": null,
+      "level": "paragraph",
+      "priority": 2,
+      "heading": [
+        "CHAPTER II — SPECIFIC PROVISIONS ON LIABILITY FOR DEFECTIVE PRODUCTS",
+        "Article 10 — Burden of proof"
+      ],
+      "text": "5.\nThe defendant shall have the right to rebut any of the presumptions referred to in paragraphs 2, 3 and 4.",
+      "sha256": "75e6ae7bff6249a317260c0e132efb22a7f9130e344e7a1ff16969c4ba514785",
+      "refreshHash": "75e6ae7bff6249a317260c0e132efb22a7f9130e344e7a1ff16969c4ba514785",
+      "markers": [
+        "B"
+      ],
+      "amendedBy": [],
+      "correctedBy": []
+    }
+  ]
+}

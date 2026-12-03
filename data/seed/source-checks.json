@@ -346,6 +346,18 @@
       "detail": ""
     },
     {
+      "sourceId": "eu-cra-consolidated",
+      "checkedAt": "2026-12-03T22:04:00.358Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/02024R2847-20241120",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "509cb69c0d880899986a4202462316f24a33c192b7aa60d339a774526dc082f5",
+      "provisionHashes": {},
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
       "sourceId": "eu-gdpr-2016-679",
       "checkedAt": "2026-11-29T22:16:26.258Z",
       "recipe": "celex",
@@ -368,6 +380,18 @@
         "Art. 35(7)": "2c8a0c3b9d8968c1f84d1f21e261d090e091096c5f7bed7782660feb0185ff7b",
         "Art. 99(2)": "223f3353c0a32f978b1a8942265ad963dc18a476ef5d915d8158b720a72d070c"
       },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "eu-gdpr-consolidated",
+      "checkedAt": "2026-12-03T22:04:01.816Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/02016R0679-20160504",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "90238718299fd52ead5a55401494acab2239f320bf285d94b23ec31ffef73f30",
+      "provisionHashes": {},
       "diffSummary": "",
       "detail": ""
     },
@@ -398,6 +422,18 @@
         "Art. 22(1)": "768389f92f72659e0eaf935b399c2b4221128eee1fd40bd4b6f52aa7631f6c75",
         "Art. 4(1)": "42f2a05491e7c5523627ee34374b8d49d71ea4de8120c995881d005cf9863aa5"
       },
+      "diffSummary": "",
+      "detail": ""
+    },
+    {
+      "sourceId": "eu-pld-consolidated",
+      "checkedAt": "2026-12-03T22:04:03.768Z",
+      "recipe": "celex",
+      "endpoint": "https://publications.europa.eu/resource/celex/02024L2853-20241118",
+      "httpStatus": 200,
+      "outcome": "ok",
+      "documentHash": "22cefa85cc6352ba88a084c186fb8295796f14af5f795ec93c199cf583b6a8ad",
+      "provisionHashes": {},
       "diffSummary": "",
       "detail": ""
     },

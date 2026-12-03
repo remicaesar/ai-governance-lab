@@ -244,7 +244,9 @@ describe("what is sent to Claude", () => {
     const findings = JSON.parse(block(rest.text, "findings").replace(/^<findings_n0nce>\n/, "")) as { id: string; provisions: { chunk_id: string; applies_if_allowed: string[] }[]; mapEntries: { id: string; notYetInCorpus: string[] }[] }[];
     expect(findings[0].provisions.find((p) => p.chunk_id === ART_14_4_E)!.applies_if_allowed).toEqual(expect.arrayContaining(["high_risk", "provider", "deployer", "unknown_needs_facts"]));
     expect(findings[1].mapEntries.map((e) => e.id)).toContain("gdpr-personal-data-to-providers");
-    expect(findings[1].mapEntries.find((e) => e.id === "gdpr-personal-data-to-providers")!.notYetInCorpus.length).toBeGreaterThan(0);
+    // Since corpus v2 (M12) the GDPR entry's provisions are in the corpus; the gate entry still names a deployer duty the corpus lacks.
+    expect(findings[1].mapEntries.find((e) => e.id === "gdpr-personal-data-to-providers")!.notYetInCorpus).toEqual([]);
+    expect(findings[0].mapEntries.find((e) => e.id === "aia-14-override-stop")!.notYetInCorpus).toContain("AI Act Art. 26(2)");
     // The reply may cite only the chunks sent.
     const schema = replyJsonSchema(selectProvisions(reviewTargets([change(), providerChange()])).chunks.map((c) => c.chunkId)) as { properties: { changes: { items: { properties: { obligations: { items: { properties: { chunk_id: { enum: string[] }; applies_if: { enum: string[] } } } }; abstain: { anyOf: unknown[] } } } } } };
     const props = schema.properties.changes.items.properties;

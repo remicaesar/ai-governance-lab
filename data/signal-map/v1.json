@@ -1,10 +1,10 @@
 {
   "format": "aigl-signal-map/1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Obligation-to-signal map v1",
   "asOf": "2026-12-03",
-  "lawAsOf": "EU law as of 2026-12-03: Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744, read in the corpus (consolidated text 02024R1689-20260727); other instruments as their Library records state.",
-  "draftedBy": "Claude (agent, aigl-m7-signal-map), counsel to re-check",
+  "lawAsOf": "EU law as of 2026-12-04: Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744, read in the corpus (consolidated text 02024R1689-20260727); the GDPR, the Cyber Resilience Act and the Product Liability Directive as corrected by their English corrigenda, read in the corpus (consolidated texts 02016R0679-20160504, 02024R2847-20241120, 02024L2853-20241118); other instruments as their Library records state.",
+  "draftedBy": "Claude (agent, aigl-m7-signal-map); corpus v2 citations and framework ids added by Claude (agent, aigl-m12-corpus-v2); counsel to re-check",
   "draftView": true,
   "interpretation": "Draft view: lab interpretation for review by the owner, not legal advice and not a classification. Each entry links provisions to code and configuration signals the scanner reports. A signal is evidence to look at; it never sets an obligation's status and never shows that a system complies or does not comply.",
   "absenceRule": "Absence proves nothing: a scan that reports no matching finding does not show that an obligation is unmet, unnecessary or met elsewhere. The scanner reads names and literal text in the files it can read; controls can live in infrastructure, other repositories, vendor services or procedures it never sees.",
@@ -90,8 +90,12 @@
       ],
       "interpretation": "Interpretation: Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read.",
       "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.M0024"
+      ],
+      "nist": [
+        "MEASURE 2.4"
+      ],
       "draftView": true
     },
     {
@@ -169,8 +173,13 @@
       ],
       "interpretation": "Interpretation: Art. 14(4)(d) and (e) are the two oversight capabilities with the clearest code counterpart: a branch where a person's decision prevails over the output, and a way to halt the system. The obligation is on the system 'as appropriate and proportionate' (Art. 14(4)) and 'commensurate with the risks, level of autonomy and context of use' (Art. 14(3)), so the expected strength of a gate depends on what the system does. A name-based gate finding is an inferred lead, not proof of enforcement.",
       "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.M0029"
+      ],
+      "nist": [
+        "MAP 3.5",
+        "MANAGE 2.4"
+      ],
       "draftView": true
     },
     {
@@ -209,7 +218,9 @@
       "interpretation": "Interpretation: Art. 14(4)(b) is about the overseers' awareness of the 'tendency of automatically relying or over-relying on the output', particularly where the system gives 'information or recommendations for decisions to be taken by natural persons'; Art. 14(4)(c) is about correct interpretation 'taking into account, for example, the interpretation tools and methods available'. Their code counterparts are explanation tooling and how output is shown; the duty itself is met largely through design and instructions, which a scanner does not read.",
       "owasp": [],
       "atlas": [],
-      "nist": [],
+      "nist": [
+        "MEASURE 2.9"
+      ],
       "draftView": true
     },
     {
@@ -281,8 +292,12 @@
       ],
       "interpretation": "Interpretation: Art. 9(8) requires testing 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose', and Annex IV point 2(g) asks for the metrics used and 'test logs and all test reports dated and signed by the responsible persons'. Evaluation configs are the code-side trace of that testing. A model change without a matching evaluation change is a reason to ask whether the declared accuracy (Art. 15(3)) still holds.",
       "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.M0008"
+      ],
+      "nist": [
+        "MEASURE 2.3"
+      ],
       "draftView": true
     },
     {
@@ -294,15 +309,10 @@
         "eu-ai-act-2024-1689#Art. 15(1)",
         "eu-ai-act-2024-1689#Art. 15(4)",
         "eu-ai-act-2024-1689#Art. 15(5)",
-        "eu-ai-act-2024-1689#Annex IV point 2(h)"
+        "eu-ai-act-2024-1689#Annex IV point 2(h)",
+        "eu-cra-2024-2847#Art. 12(1)"
       ],
-      "notYetInCorpus": [
-        {
-          "sourceId": "eu-cra-2024-2847",
-          "reference": "Art. 12",
-          "note": "Cyber Resilience Act, high-risk AI systems: the plan reads it as the one statutory 'deemed to comply' link between the CRA's essential requirements and the AI Act's cybersecurity requirement. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus."
-        }
-      ],
+      "notYetInCorpus": [],
       "appliesIf": {
         "roles": [
           "provider"
@@ -350,19 +360,26 @@
           "note": "A new MCP server connected: check its source and pinning."
         }
       ],
-      "interpretation": "Interpretation: Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient.",
+      "interpretation": "Interpretation: Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient. CRA Art. 12(1) is the one statutory link the plan names: a product with digital elements classified as a high-risk AI system is 'deemed to comply' with the AI Act's Art. 15 cybersecurity requirements where it meets the CRA's essential requirements (Annex I Parts I and II) and that is demonstrated in the EU declaration of conformity. It is a presumption for those products, not an equivalence of the two regimes, and it leaves accuracy and robustness to the AI Act.",
       "owasp": [
-        "LLM01",
-        "LLM05",
-        "LLM06",
+        "LLM01:2025",
+        "LLM05:2025",
+        "LLM06:2025",
         "ASI01",
         "ASI02",
         "ASI03",
         "ASI04",
         "ASI05"
       ],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.T0043",
+        "AML.T0020",
+        "AML.T0051",
+        "AML.M0020"
+      ],
+      "nist": [
+        "MEASURE 2.7"
+      ],
       "draftView": true
     },
     {
@@ -437,8 +454,12 @@
       ],
       "interpretation": "Interpretation: as amended by Regulation (EU) 2026/1744, Art. 10(1) refers to the quality criteria in paragraphs 2-4 'and in Article 4a(1)', and Art. 10(6) limits them to the testing data sets for systems not trained with data; Art. 10(5) was deleted and replaced by Art. 4a. A training call is therefore the code fact that decides how much of Art. 10 bites. Special-category fields are relevant both to the bias examination (Art. 10(2)(f)) and to the conditions of Art. 4a.",
       "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.M0025"
+      ],
+      "nist": [
+        "MEASURE 2.11"
+      ],
       "draftView": true
     },
     {
@@ -506,15 +527,10 @@
       "provisions": [
         "eu-ai-act-2024-1689#Annex IV point 2(a)",
         "eu-ai-act-2024-1689#Annex IV point 1(b)",
-        "eu-ai-act-2024-1689#Annex IV point 1(c)"
+        "eu-ai-act-2024-1689#Annex IV point 1(c)",
+        "eu-cra-2024-2847#Annex I Part II(1)"
       ],
-      "notYetInCorpus": [
-        {
-          "sourceId": "eu-cra-2024-2847",
-          "reference": "Annex I Part II(1)",
-          "note": "Cyber Resilience Act vulnerability handling requirement the plan names for third-party components. Its text was not read for this map (the Library record's checks cover Art. 71 only); not in the corpus."
-        }
-      ],
+      "notYetInCorpus": [],
       "appliesIf": {
         "roles": [
           "provider"
@@ -577,10 +593,17 @@
           "note": "A new provider or model: check the documentation lists it."
         }
       ],
-      "interpretation": "Interpretation: Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used.",
-      "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "interpretation": "Interpretation: Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used. For a product with digital elements, CRA Annex I Part II(1) asks the manufacturer to 'identify and document vulnerabilities and components', including by a software bill of materials 'covering at the very least the top-level dependencies'; the scanner's AI bill of materials is a partial view of AI components, not that SBOM.",
+      "owasp": [
+        "LLM03:2025"
+      ],
+      "atlas": [
+        "AML.M0023"
+      ],
+      "nist": [
+        "GOVERN 6.1",
+        "MANAGE 3.2"
+      ],
       "draftView": true
     },
     {
@@ -817,7 +840,7 @@
         {
           "sourceId": "us-colorado-sb26-189",
           "reference": "Sec. 1",
-          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map."
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado)."
         },
         {
           "sourceId": "us-ecoa-15-usc-1691",
@@ -1021,8 +1044,13 @@
       ],
       "interpretation": "Interpretation: Art. 72(2) requires the system to 'actively and systematically collect, document and analyse relevant data ... on the performance of high-risk AI systems throughout their lifetime'. Drift and performance monitoring is the code-side part of that; Art. 12(2)(b) links logging to it. As amended, Art. 72(3) provides for Commission guidance including a template for the plan by 2 September 2027.",
       "owasp": [],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.M0024"
+      ],
+      "nist": [
+        "MEASURE 2.4",
+        "MANAGE 4.1"
+      ],
       "draftView": true
     },
     {
@@ -1058,7 +1086,9 @@
       "interpretation": "Interpretation: Art. 73(2) requires reporting 'immediately after the provider has established a causal link ... or the reasonable likelihood of such a link, and, in any event, not later than 15 days' after awareness. Alerting code would help meet that, but the duty is procedural; the map records the gap rather than a weak signal.",
       "owasp": [],
       "atlas": [],
-      "nist": [],
+      "nist": [
+        "MANAGE 4.3"
+      ],
       "draftView": true
     },
     {
@@ -1264,19 +1294,17 @@
       "title": "Personal data sent to model providers",
       "planRow": 19,
       "obligation": "Sending personal data to a model provider engages the GDPR rules on processors and, where the provider is outside the EEA, on transfers.",
-      "provisions": [],
-      "notYetInCorpus": [
-        {
-          "sourceId": "eu-gdpr-2016-679",
-          "reference": "Art. 28",
-          "note": "Processors; the GDPR is not in the corpus."
-        },
-        {
-          "sourceId": "eu-gdpr-2016-679",
-          "reference": "Arts. 44-49",
-          "note": "Transfers of personal data to third countries (Chapter V); the GDPR is not in the corpus."
-        }
+      "provisions": [
+        "eu-gdpr-2016-679#Art. 28(1)",
+        "eu-gdpr-2016-679#Art. 28(3)",
+        "eu-gdpr-2016-679#Art. 44",
+        "eu-gdpr-2016-679#Art. 45(1)",
+        "eu-gdpr-2016-679#Art. 46(1)",
+        "eu-gdpr-2016-679#Art. 47(1)",
+        "eu-gdpr-2016-679#Art. 48",
+        "eu-gdpr-2016-679#Art. 49(1)"
       ],
+      "notYetInCorpus": [],
       "appliesIf": {
         "tier": "screening-answers",
         "answers": [
@@ -1319,8 +1347,10 @@
           "note": "A new provider where personal data are processed."
         }
       ],
-      "interpretation": "Interpretation: a pointer to data-protection review. The GDPR is not in the corpus; the entry cites nothing.",
-      "owasp": [],
+      "interpretation": "Interpretation: a pointer to data-protection review. Art. 28(1) requires a controller to use 'only processors providing sufficient guarantees' and Art. 28(3) a contract with the listed terms; Chapter V allows a transfer to a third country only on its conditions: an adequacy decision (Art. 45(1)), appropriate safeguards (Art. 46(1)), including binding corporate rules (Art. 47(1)), or a derogation (Art. 49(1)); Art. 48 deals with third-country orders to transfer. Whether a model provider is a processor, and whether a call is a transfer, depends on the contract and the provider's location, which no scan shows.",
+      "owasp": [
+        "LLM02:2025"
+      ],
       "atlas": [],
       "nist": [],
       "draftView": true
@@ -1330,13 +1360,13 @@
       "title": "Solely automated decisions",
       "planRow": 20,
       "obligation": "Decisions based solely on automated processing that produce legal or similarly significant effects are restricted under GDPR Art. 22; Colorado's automated decision-making law adds its own duties.",
-      "provisions": [],
+      "provisions": [
+        "eu-gdpr-2016-679#Art. 22(1)",
+        "eu-gdpr-2016-679#Art. 22(2)",
+        "eu-gdpr-2016-679#Art. 22(3)",
+        "eu-gdpr-2016-679#Art. 22(4)"
+      ],
       "notYetInCorpus": [
-        {
-          "sourceId": "eu-gdpr-2016-679",
-          "reference": "Art. 22",
-          "note": "Automated individual decision-making; the GDPR is not in the corpus."
-        },
         {
           "sourceId": "cjeu-c-634-21",
           "reference": "GDPR Art. 22(1)",
@@ -1345,7 +1375,7 @@
         {
           "sourceId": "us-colorado-sb26-189",
           "reference": "Sec. 1",
-          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map."
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado)."
         }
       ],
       "appliesIf": {
@@ -1394,7 +1424,7 @@
           "note": "A human-review step removed from a decision path."
         }
       ],
-      "interpretation": "Interpretation: a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing.",
+      "interpretation": "Interpretation: a pointer to data-protection and state-law review. GDPR Art. 22(1) gives a right not to be subject to a decision 'based solely on automated processing, including profiling', with legal or similarly significant effects; Art. 22(2) lists the exceptions and Art. 22(3) the safeguards, including 'the right to obtain human intervention'. Whether a decision is based solely on automated processing turns on how far a human actually weighs it (read with CJEU C-634/21, not in the corpus). Colorado's act is not in the corpus.",
       "owasp": [],
       "atlas": [],
       "nist": [],
@@ -1453,17 +1483,15 @@
       "title": "Retention and deletion of personal data (GDPR, Colorado)",
       "planRow": 21,
       "obligation": "Personal data must not be kept in a form that permits identification for longer than necessary for the purposes of the processing, and Colorado's record-keeping rules set their own periods.",
-      "provisions": [],
+      "provisions": [
+        "eu-gdpr-2016-679#Art. 5(1)(e)",
+        "eu-gdpr-2016-679#Art. 5(2)"
+      ],
       "notYetInCorpus": [
-        {
-          "sourceId": "eu-gdpr-2016-679",
-          "reference": "Art. 5(1)(e)",
-          "note": "Storage limitation; the GDPR is not in the corpus."
-        },
         {
           "sourceId": "us-colorado-sb26-189",
           "reference": "Sec. 1",
-          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map."
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map. Not in the corpus: the official PDFs' text layers split words, so no verbatim machine reading exists (docs/CORPUS.md, Colorado)."
         }
       ],
       "appliesIf": {
@@ -1502,7 +1530,7 @@
           "note": "A retention period changed."
         }
       ],
-      "interpretation": "Interpretation: a retention setting is where storage limitation becomes concrete in code, but whether a period is necessary depends on the purposes of the processing, which no scan can read. GDPR Art. 5(1)(e) and the Colorado records are not in the corpus, so nothing in this entry can be cited yet.",
+      "interpretation": "Interpretation: a retention setting is where storage limitation becomes concrete in code. GDPR Art. 5(1)(e) keeps personal data identifiable 'for no longer than is necessary for the purposes for which the personal data are processed', and Art. 5(2) makes the controller able to demonstrate compliance. Whether a period is necessary depends on the purposes, which no scan can read. Colorado's record-keeping periods are not in the corpus.",
       "owasp": [],
       "atlas": [],
       "nist": [],
@@ -1583,11 +1611,12 @@
       ],
       "interpretation": "Interpretation: prompt injection is a case of 'inputs designed to cause the AI model to make a mistake' and prompt leakage a case of 'confidentiality attacks' in Art. 15(5), third subparagraph, read for systems built on language models. That reading is the lab's, not a statement of the provision's scope.",
       "owasp": [
-        "LLM01",
-        "LLM07"
+        "LLM01:2025",
+        "LLM07:2025"
       ],
       "atlas": [
-        "AML.T0051"
+        "AML.T0051",
+        "AML.M0020"
       ],
       "nist": [],
       "draftView": true
@@ -1671,11 +1700,15 @@
       ],
       "interpretation": "Interpretation: for an agent, Art. 14(4)(d)-(e) become concrete as the ability to reject a proposed action and to halt the loop; Art. 9(5)(a) asks for risks to be eliminated or reduced 'through adequate design and development', which for tools means limiting what they can do.",
       "owasp": [
-        "LLM06",
+        "LLM06:2025",
         "ASI02",
         "ASI03"
       ],
-      "atlas": [],
+      "atlas": [
+        "AML.T0053",
+        "AML.M0028",
+        "AML.M0029"
+      ],
       "nist": [],
       "draftView": true
     },
@@ -1739,11 +1772,17 @@
       ],
       "interpretation": "Interpretation: Art. 15(5) names attacks on 'pre-trained components used in training (model poisoning)'; loading third-party weights with code execution enabled is the code pattern closest to that exposure. Annex IV point 2(a) makes the same components a documentation item.",
       "owasp": [
-        "LLM03",
+        "LLM03:2025",
         "ASI04"
       ],
-      "atlas": [],
-      "nist": [],
+      "atlas": [
+        "AML.T0010",
+        "AML.T0011.000",
+        "AML.M0014"
+      ],
+      "nist": [
+        "MANAGE 3.2"
+      ],
       "draftView": true
     },
     {

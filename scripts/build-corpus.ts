@@ -52,7 +52,8 @@ export function buildAll(opts: { cacheDir: string; outDir: string; fixturesDir: 
   const files: string[] = [];
   for (const entry of CORPUS_MANIFEST.corpora) {
     const out = path.join(opts.outDir, `${entry.sourceId}.json`);
-    const committed = fs.existsSync(out) ? corpusFileSchema.parse(JSON.parse(fs.readFileSync(out, "utf8"))).textFrom : null;
+    // Only the reading the committed file records is read back, so a file written before the chunk schema grew still names its reading.
+    const committed = fs.existsSync(out) ? corpusFileSchema.shape.textFrom.parse((JSON.parse(fs.readFileSync(out, "utf8")) as { textFrom?: unknown }).textFrom) : null;
     const recorded = committed?.sourceId === entry.textFrom ? { sourceId: committed.sourceId, endpoint: committed.endpoint, checkedAt: committed.checkedAt, documentHash: committed.documentHash } : null;
     const reading = corpusReading(entry.textFrom, recorded);
     if (!reading) throw new Error(`No committed corpus records a reading of ${entry.textFrom}, and data/seed/source-checks.json ships no successful one: run \`npm run sources:refresh -- --ids ${entry.textFrom}\`, then \`npm run sources:export-checks\`.`);

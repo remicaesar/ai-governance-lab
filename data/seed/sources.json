@@ -162,8 +162,8 @@
       "effectiveDate": "2018-05-25",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
       "subjects": ["data-protection", "automated-decision-making", "profiling", "dpia"],
-      "provisions": ["Art. 3", "Art. 14", "Art. 15(1)(h)", "Art. 22", "Art. 35", "Art. 99"],
-      "notes": "Art. 22 governs decisions based solely on automated processing; read with CJEU C-634/21 and C-203/22.",
+      "provisions": ["Art. 3", "Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 13", "Art. 14", "Art. 15", "Art. 15(1)(h)", "Art. 22", "Art. 25", "Art. 28", "Art. 30", "Art. 32", "Art. 35", "Art. 44", "Art. 45", "Art. 46", "Art. 47", "Art. 48", "Art. 49", "Art. 99"],
+      "notes": "Art. 22 governs decisions based solely on automated processing; read with CJEU C-634/21 and C-203/22. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 4, 5, 6, 9, 13, 14, 15, 22, 25, 28, 30, 32 and 35 and Chapter V (Arts. 44-49) in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-gdpr-2016-679.json (docs/CORPUS.md). Cellar (queried 2026-12-04) lists no act amending this Regulation; the English corrigendum of 23 May 2018 (CELEX 32016R0679R(02)) corrects Arts. 37, 41, 42, 43, 57, 64, 65, 69 and 70 only, none of them in the corpus.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32016R0679) from the Publications Office. 2026-11-01 (build session): OJ L 119, 4.5.2016; Art. 22(1)-(4) wording; Art. 99(2) 'It shall apply from 25 May 2018'. 2026-11-17 (agent, counsel to re-check): Art. 3(1)-(3) territorial scope; Art. 14(1)-(3), including 14(2)(g) (automated decision-making: meaningful information about the logic involved) and the 14(3) one-month limit; Art. 15(1), including 15(1)(h); Art. 35(1), (3) and (7). The Cellar SPARQL endpoint listed no act amending the GDPR dated on or after 2024-01-01 (queried 2026-11-17).",
       "verifiedProvisions": [
@@ -174,7 +174,20 @@
         { "provision": "Art. 15(1)", "status": "VERIFIED", "note": "Points (a)-(h), including 15(1)(h); read 2026-11-17." },
         { "provision": "Art. 35(1)", "status": "VERIFIED", "note": "Read 2026-11-17." },
         { "provision": "Art. 35(3)", "status": "VERIFIED", "note": "Points (a)-(c); read 2026-11-17." },
-        { "provision": "Art. 35(7)", "status": "VERIFIED", "note": "Points (a)-(d); read 2026-11-17." }
+        { "provision": "Art. 35(7)", "status": "VERIFIED", "note": "Points (a)-(d); read 2026-11-17." },
+        { "provision": "Art. 4", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): the introductory words and points (1)-(26) are identical in both texts, except that the consolidated text numbers the footnote call in point (25) '( 1 )' where the OJ text has '(19)' (a footnote reference, not wording). Point (4): ‘‘profiling’ means any form of automated processing of personal data’. The corrigendum of 23 May 2018 (C1) does not touch Art. 4. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 5", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-2 are identical in both texts. Art. 5(1)(e): personal data are ‘kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed’ (‘‘storage limitation’’); Art. 5(2): ‘‘accountability’’. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 6", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 9", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 13", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 14(4)-(5)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts (paragraphs 1-3 carry the record's earlier VERIFIED checks and were also found identical; this proposal does not cover them). Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 15(2)-(4)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts (paragraph 1 carries the record's earlier VERIFIED check and was also found identical). Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 25", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-3 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 28", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-10 are identical in both texts. Art. 28(1): the controller ‘shall use only processors providing sufficient guarantees to implement appropriate technical and organisational measures’. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 30", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-5 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 32", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 35(2), (4)-(6), (8)-(11)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts (paragraphs 1, 3 and 7 carry the record's earlier VERIFIED checks and were also found identical). Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Arts. 44-49", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): Chapter V, Arts. 44-49, identical in both texts; Arts. 44 and 48 have no numbered paragraphs and are chunked whole. Art. 44: any transfer ‘shall take place only if, subject to the other provisions of this Regulation, the conditions laid down in this Chapter are complied with by the controller and processor’. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
       ],
       "reviewIntervalMonths": 12,
       "fetch": {"recipe": "celex", "target": "32016R0679", "licence": "open"},
@@ -183,7 +196,33 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 2
+      "rev": 3
+    },
+    {
+      "id": "eu-gdpr-consolidated",
+      "title": "Regulation (EU) 2016/679 (GDPR) — consolidated text incorporating the corrigendum of 23 May 2018 (version of 4 May 2016)",
+      "authority": "Publications Office of the European Union (consolidation; no legal effect)",
+      "jurisdiction": "EU",
+      "sourceType": "consolidated_text",
+      "legalStatus": "Documentation tool without legal effect; reflects C1 = corrigendum, OJ L 127, 23.5.2018, p. 2",
+      "publicationDate": "2016-05-04",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0679-20160504",
+      "subjects": ["data-protection", "consolidated-text"],
+      "provisions": ["Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 13", "Art. 14", "Art. 15", "Art. 22", "Art. 25", "Art. 28", "Art. 30", "Art. 32", "Art. 35", "Art. 44", "Art. 45", "Art. 46", "Art. 47", "Art. 48", "Art. 49"],
+      "notes": "The consolidated text states: 'This text is meant purely as a documentation tool and has no legal effect.' Cite the OJ text (eu-gdpr-2016-679); use this for the corrected wording. Cellar lists one consolidated version (this one) and no amending act (queried 2026-12-04). Of the three corrigenda, only R(02) (OJ L 127, 23.5.2018) has an English version; it is C1 here and corrects Arts. 37, 41, 42, 43, 57, 64, 65, 69 and 70. The provision-level corpus (data/corpus/eu-gdpr-2016-679.json, docs/CORPUS.md) is cut from this text: Arts. 4, 5, 6, 9, 13, 14, 15, 22, 25, 28, 30, 32, 35 and 44-49. A newer consolidated version will appear as a discovery candidate (eu-cellar adapter).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-04 of the consolidated XHTML (CELEX 02016R0679-20160504) from the Publications Office: header '02016R0679 — EN — 04.05.2016 — 000.002'; 'Corrected by: ►C1 Corrigendum, OJ L 127, 23.5.2018, p. 2'; ▼C1 blocks in Arts. 37, 41, 42, 43, 57, 64, 65, 69 and 70 only. Not verified: recorded as UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [
+        { "provision": "Art. 4; Art. 5; Art. 6; Art. 9; Art. 13; Art. 14; Art. 15; Art. 22; Art. 25; Art. 28; Art. 30; Art. 32; Art. 35; Art. 44; Art. 45; Art. 46; Art. 47; Art. 48; Art. 49", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read in full on 2026-12-04 and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679): identical, with no C1 marker, except the footnote call in Art. 4(25) ('( 1 )' here, '(19)' in the OJ text).", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "celex", "target": "02016R0679-20160504", "licence": "open"},
+      "rev": 1
     },
     {
       "id": "eu-ccd2-2023-2225",
@@ -220,11 +259,23 @@
       "publicationDate": "2024-11-18",
       "url": "https://eur-lex.europa.eu/eli/dir/2024/2853/oj",
       "subjects": ["product-liability", "software", "ai-liability"],
-      "provisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
-      "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market or put into service before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). Art. 2(1) was corrected in all language versions by the corrigendum in OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01); ELI http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj): 'after 9 December 2026' now reads 'after 8 December 2026'. The original OJ text, which the refresh fetches, still shows the uncorrected wording. Later corrigenda R(02) (Dutch only) and R(03) (Swedish only) do not change the English text. National transposing measures are not tracked here.",
+      "provisions": ["Art. 1", "Art. 2", "Art. 2(1)", "Art. 4", "Art. 4(1)", "Art. 7", "Art. 8", "Art. 9", "Art. 10", "Art. 21", "Art. 22(1)"],
+      "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market or put into service before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). Art. 2(1) was corrected in all language versions by the corrigendum in OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01); ELI http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj): 'after 9 December 2026' now reads 'after 8 December 2026'. The original OJ text, which the refresh fetches, still shows the uncorrected wording. Later corrigenda R(02) (Dutch only) and R(03) (Swedish only) do not change the English text. National transposing measures are not tracked here. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 2, 4 and 7-10 in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-pld-2024-2853.json (docs/CORPUS.md). The corpus takes Art. 2(1) as corrected (the consolidated text carries the corrigendum as C1). Cellar (queried 2026-12-04) lists no act amending this Directive.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, against the OJ text from the Publications Office fetched that day: Art. 21 (repeal 'with effect from 9 December 2026') and Art. 22(1) ('by 9 December 2026') are unchanged; Cellar (queried 2026-11-30) lists no corrigendum after R(03) and no amending act.",
-      "verifiedProvisions": ["Art. 1", "Art. 2(1)", "Art. 4(1)", "Art. 21", "Art. 22(1)"],
+      "verifiedProvisions": [
+        "Art. 1",
+        "Art. 2(1)",
+        "Art. 4(1)",
+        "Art. 21",
+        "Art. 22(1)",
+        { "provision": "Art. 2(2)-(4)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts. Paragraph 1 is the one the corrigendum of 7 May 2026 (C1) corrected; it carries the record's earlier VERIFIED check 'as corrected', and the consolidated text reads ‘after 8 December 2026’ where the uncorrected OJ text reads 'after 9 December 2026'. Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 4(2)-(18)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts, except that the consolidated text numbers the footnote calls in points (6) and (13) '( 1 )' and '( 2 )' where the OJ text has '(18)' and '(19)' (footnote references, not wording). Point (1), 'product' (including ‘software’), carries the record's earlier VERIFIED check. Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 7", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-3 are identical in both texts. Art. 7(1): ‘A product shall be considered defective where it does not provide the safety that a person is entitled to expect or that is required under Union or national law.’ Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 8", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-5 are identical in both texts. Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 9", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-7 (disclosure of evidence) are identical in both texts. Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 10", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024L2853-20241118 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 22cefa85cc63…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-5 (burden of proof, presumptions) are identical in both texts. Art. 10(5): ‘The defendant shall have the right to rebut any of the presumptions referred to in paragraphs 2, 3 and 4.’ Verbatim text: data/corpus/eu-pld-2024-2853.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
       "verification": {
         "verifier": "Claude (agent, aigl-r1-20261124), counsel to re-check",
         "date": "2026-11-24",
@@ -232,7 +283,33 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "celex", "target": "32024L2853", "licence": "open"},
-      "rev": 3
+      "rev": 4
+    },
+    {
+      "id": "eu-pld-consolidated",
+      "title": "Directive (EU) 2024/2853 (Product Liability Directive) — consolidated text incorporating the corrigendum of 7 May 2026 (version of 18 November 2024)",
+      "authority": "Publications Office of the European Union (consolidation; no legal effect)",
+      "jurisdiction": "EU",
+      "sourceType": "consolidated_text",
+      "legalStatus": "Documentation tool without legal effect; reflects C1 = corrigendum, OJ L 90364, 7.5.2026, p. 1",
+      "publicationDate": "2024-11-18",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024L2853-20241118",
+      "subjects": ["product-liability", "consolidated-text"],
+      "provisions": ["Art. 2", "Art. 4", "Art. 7", "Art. 8", "Art. 9", "Art. 10"],
+      "notes": "The consolidated text states: 'This text is meant purely as a documentation tool and has no legal effect.' Cite the OJ text (eu-pld-2024-2853); use this for the corrected wording. Cellar lists one consolidated version (this one) and no amending act (queried 2026-12-04). Of the three corrigenda, only R(01) (OJ L 90364, 7.5.2026) has an English version; it is C1 here and corrects Art. 2(1). The provision-level corpus (data/corpus/eu-pld-2024-2853.json, docs/CORPUS.md) is cut from this text: Arts. 2, 4 and 7-10. A newer consolidated version will appear as a discovery candidate (eu-cellar adapter).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-04 of the consolidated XHTML (CELEX 02024L2853-20241118) from the Publications Office: header '02024L2853 — EN — 18.11.2024 — 000.001'; 'Corrected by: ►C1 Corrigendum, OJ L 90364, 7.5.2026, p. 1'; one ▼C1 block, Art. 2(1): 'This Directive shall apply to products placed on the market or put into service after 8 December 2026.' Not verified: recorded as UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [
+        { "provision": "Art. 2; Art. 4; Art. 7; Art. 8; Art. 9; Art. 10", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read in full on 2026-12-04 and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024L2853): identical, except Art. 2(1) (C1, the corrigendum: 'after 8 December 2026' for 'after 9 December 2026') and the footnote calls in Art. 4(6) and 4(13).", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "celex", "target": "02024L2853-20241118", "licence": "open"},
+      "rev": 1
     },
     {
       "id": "eu-cra-2024-2847",
@@ -244,11 +321,17 @@
       "publicationDate": "2024-11-20",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
       "subjects": ["cybersecurity", "products-with-digital-elements", "implementation-timeline"],
-      "provisions": ["Art. 71"],
-      "notes": "Relevant where an AI system is a product with digital elements; read with AI Act Art. 15 (accuracy, robustness and cybersecurity). Cellar records Regulation (EU) 2025/327 (European Health Data Space) as amending this Regulation (its title: '… and amending Directive 2011/24/EU and Regulation (EU) 2024/2847'; found by the eu-cellar discovery adapter on 2026-11-17); the amendment was not read.",
+      "provisions": ["Art. 3", "Art. 12", "Art. 14", "Art. 71", "Annex I"],
+      "notes": "Relevant where an AI system is a product with digital elements; read with AI Act Art. 15 (accuracy, robustness and cybersecurity). Cellar records Regulation (EU) 2025/327 (European Health Data Space) as amending this Regulation (its title: '… and amending Directive 2011/24/EU and Regulation (EU) 2024/2847'; found by the eu-cellar discovery adapter on 2026-11-17). Read on 2026-12-04 (agent, corpus v2): Regulation (EU) 2025/327 Art. 104 replaces Art. 13(4) and Art. 31(3) and inserts Art. 32(5a) (EHR systems); 2025/327 applies from 26 March 2027 (its Art. 105, second paragraph; Art. 104 is not among its exceptions, an inference). It does not amend Arts. 3, 12, 14 or 71 or Annex I. The consolidated text 02024R2847-20241120 does not yet show it. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 3, 12, 14 and 71 and Annex I in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-cra-2024-2847.json (docs/CORPUS.md). Cellar (queried 2026-12-04) lists 2025/327 as the only amending act and eight corrigenda, of which R(01), R(02) and R(04) have an English version (C1-C3 in the consolidated text: the title, Art. 64 and Art. 67); none touches the corpus provisions.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked on 2026-11-17 against the OJ text (CELEX 32024R2847) from the Publications Office: title and date (23 October 2024; OJ L, 2024/2847, 20.11.2024); Art. 71(1)-(2) (entry into force; application from 11 December 2027, Art. 14 from 11 September 2026, Chapter IV (Arts. 35-51) from 11 June 2026).",
-      "verifiedProvisions": ["Art. 71"],
+      "verifiedProvisions": [
+        "Art. 71",
+        { "provision": "Art. 3", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024R2847-20241120 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 509cb69c0d88…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024R2847, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): the introductory words and points (1)-(51) are identical in both texts. Art. 3(39) defines the software bill of materials: ‘‘software bill of materials’ means a formal record containing details and supply chain relationships of components included in the software elements of a product with digital elements’. Verbatim text: data/corpus/eu-cra-2024-2847.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 12", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024R2847-20241120 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 509cb69c0d88…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024R2847, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Art. 12(1): products with digital elements classified as high-risk AI systems under the AI Act ‘shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation’ where they and the manufacturer's processes meet Annex I Parts I and II and the protection is demonstrated in the EU declaration of conformity (paraphrase of points (a)-(c)). Read with AI Act Art. 42(3) as inserted by Regulation (EU) 2026/1744 Art. 1(18). Verbatim text: data/corpus/eu-cra-2024-2847.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 14", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024R2847-20241120 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 509cb69c0d88…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024R2847, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-10 are identical in both texts. Art. 14(1): a manufacturer ‘shall notify any actively exploited vulnerability contained in the product with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator’. Art. 14 applies from 11 September 2026 (Art. 71(2), recorded VERIFIED on this record). Verbatim text: data/corpus/eu-cra-2024-2847.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Annex I", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02024R2847-20241120 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 509cb69c0d88…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024R2847, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): Part I (points (1)-(2), with (2)(a)-(m)) and Part II (points (1)-(8)) are identical in both texts. Part II(1): manufacturers shall ‘identify and document vulnerabilities and components contained in products with digital elements, including by drawing up a software bill of materials in a commonly used and machine-readable format covering at the very least the top-level dependencies of the products’. Verbatim text: data/corpus/eu-cra-2024-2847.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
       "verification": {
         "verifier": "Claude (agent, aigl-m6-coverage), counsel to re-check",
         "date": "2026-11-17",
@@ -256,6 +339,32 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "celex", "target": "32024R2847", "licence": "open"},
+      "rev": 2
+    },
+    {
+      "id": "eu-cra-consolidated",
+      "title": "Regulation (EU) 2024/2847 (Cyber Resilience Act) — consolidated text incorporating the corrigenda of 5 December 2024, 2 July 2025 and 17 October 2025 (version of 20 November 2024)",
+      "authority": "Publications Office of the European Union (consolidation; no legal effect)",
+      "jurisdiction": "EU",
+      "sourceType": "consolidated_text",
+      "legalStatus": "Documentation tool without legal effect; reflects C1-C3 = corrigenda of 5.12.2024, 2.7.2025 and 17.10.2025; does not reflect the amendment by Regulation (EU) 2025/327 Art. 104",
+      "publicationDate": "2024-11-20",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R2847-20241120",
+      "subjects": ["cybersecurity", "consolidated-text"],
+      "provisions": ["Art. 3", "Art. 12", "Art. 14", "Art. 71", "Annex I"],
+      "notes": "The consolidated text states: 'This text is meant purely as a documentation tool and has no legal effect.' Cite the OJ text (eu-cra-2024-2847); use this for the corrected wording. Cellar lists one consolidated version (this one) (queried 2026-12-04). It does not show the amendment made by Regulation (EU) 2025/327 Art. 104 (Arts. 13(4), 31(3), new 32(5a)), which applies from 26 March 2027 and does not touch the corpus provisions. Of the eight corrigenda, R(01), R(02) and R(04) have an English version (C1-C3 here: the title, Art. 64 and Art. 67). The provision-level corpus (data/corpus/eu-cra-2024-2847.json, docs/CORPUS.md) is cut from this text: Arts. 3, 12, 14 and 71 and Annex I. A newer consolidated version will appear as a discovery candidate (eu-cellar adapter).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-04 of the consolidated XHTML (CELEX 02024R2847-20241120) from the Publications Office: header '02024R2847 — EN — 20.11.2024 — 000.003'; 'Corrected by: ►C1 Corrigendum, OJ L 90780, 5.12.2024 … ►C2 Corrigendum, OJ L 90555, 2.7.2025 … ►C3 Corrigendum, OJ L 90828, 17.10.2025'; corrected passages in the title, Art. 64 and Art. 67 only. Not verified: recorded as UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [
+        { "provision": "Art. 3; Art. 12; Art. 14; Art. 71; Annex I", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read in full on 2026-12-04 and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32024R2847): identical, with no C marker.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "celex", "target": "02024R2847-20241120", "licence": "open"},
       "rev": 1
     },
     {
@@ -742,6 +851,101 @@
       "rev": 1
     },
     {
+      "id": "owasp-llm-top10-2025",
+      "title": "OWASP Top 10 for LLM Applications 2025 (OWASP Gen AI Security Project)",
+      "authority": "OWASP Foundation (Gen AI Security Project)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Published industry framework (version 2025); superseded as the current list by the 2026 edition (record owasp-llm-top10-2026)",
+      "publicationDate": "2024-11",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "subjects": ["security", "llm-security", "crosswalk"],
+      "provisions": [],
+      "notes": "Identifiers and titles only (decision D9(a)): the list is licensed CC BY-SA 4.0, so the lab stores ids, titles and short attributed quotes, never adapted text. The obligation-to-signal map and the crosswalk cite its items as LLM01:2025 … LLM10:2025 (data/frameworks/owasp-top10.json); the 2026 edition renumbers them, so a bare LLM id is never used.",
+      "verificationNotes": "Agent reading on 2026-12-04 of genai.owasp.org/llm-top-10/ (fetched by script): LLM01:2025 Prompt Injection, LLM02:2025 Sensitive Information Disclosure, LLM03:2025 Supply Chain, LLM04:2025 Data and Model Poisoning, LLM05:2025 Improper Output Handling, LLM06:2025 Excessive Agency, LLM07:2025 System Prompt Leakage, LLM08:2025 Vector and Embedding Weaknesses, LLM09:2025 Misinformation, LLM10:2025 Unbounded Consumption. Licence from the site footer: 'Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0'. Publication month from the lab's knowledge, not checked. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "owasp-llm-top10-2026",
+      "title": "OWASP Top 10 for LLM Applications 2026 (OWASP Gen AI Security Project)",
+      "authority": "OWASP Foundation (Gen AI Security Project)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Published industry framework (version 2026); replaces the 2025 list and renumbers its items",
+      "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+      "subjects": ["security", "llm-security", "crosswalk"],
+      "provisions": [],
+      "notes": "Recorded so that the renumbering is visible: LLM03:2026 is Excessive Agency (LLM06:2025), LLM04:2026 Supply Chain (LLM03:2025), LLM06:2026 Unbounded Consumption (LLM10:2025), LLM10:2026 Improper Output Handling (LLM05:2025); LLM08:2026 Hidden Context Exposure has no item of the same title in 2025, and System Prompt Leakage (LLM07:2025) has none in 2026 (correspondence by identical title only; whether Hidden Context Exposure replaces System Prompt Leakage was not read). The signal map keeps the 2025 ids the detection research plan used. Licence CC BY-SA 4.0 (site footer): ids and titles only (D9(a)).",
+      "verificationNotes": "Agent reading on 2026-12-04 of genai.owasp.org/top-10-for-llm-applications-2026/ (fetched by script): LLM01:2026 Prompt Injection, LLM02:2026 Sensitive Information Disclosure, LLM03:2026 Excessive Agency, LLM04:2026 Supply Chain, LLM05:2026 Data and Model Poisoning, LLM06:2026 Unbounded Consumption, LLM07:2026 Misinformation, LLM08:2026 Hidden Context Exposure, LLM09:2026 Vector and Embedding Weaknesses, LLM10:2026 Improper Output Handling. Publication date not stated on the page as read. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "owasp-agentic-top10-2026",
+      "title": "OWASP Top 10 for Agentic Applications 2026 (OWASP Gen AI Security Project, Agentic Security Initiative), Version 2026, December 2025",
+      "authority": "OWASP Foundation (Gen AI Security Project)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Published industry framework (Version 2026, December 2025)",
+      "publicationDate": "2025-12",
+      "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+      "subjects": ["security", "agentic-ai", "crosswalk"],
+      "provisions": [],
+      "notes": "Identifiers and titles only (decision D9(a); CC BY-SA 4.0). Cited as ASI01 … ASI10, as the document itself writes them (data/frameworks/owasp-top10.json).",
+      "verificationNotes": "Agent reading on 2026-12-04 of the PDF downloaded from the resource page (SHA-256 a2db94cd00b08e0b3a5e5b619afe024bdbcd74503111085705e4f3dd886fcb5c): cover 'Version 2026 December 2025'; 'This document is licensed under Creative Commons, CC BY-SA 4.0'; table of contents: ASI01 Agent Goal Hijack, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution (RCE), ASI06 Memory & Context Poisoning, ASI07 Insecure Inter-Agent Communication, ASI08 Cascading Failures, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue Agents. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "mitre-atlas-2026-11",
+      "title": "MITRE ATLAS (Adversarial Threat Landscape for AI Systems), release 2026.11 (dist/v6/ATLAS-2026.11.yaml)",
+      "authority": "The MITRE Corporation",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Published knowledge base, release 2026.11 (modified 27 November 2026)",
+      "publicationDate": "2026-11-27",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/main/dist/v6/ATLAS-2026.11.yaml",
+      "subjects": ["security", "adversarial-ml", "crosswalk"],
+      "provisions": [],
+      "notes": "Apache License 2.0 ('Copyright 2021-2026 MITRE'). The lab keeps the ids and names of the release's tactics, techniques and mitigations in data/frameworks/mitre-atlas.json, with the attribution; the descriptions are not copied. dist/ATLAS-latest.yaml points to v6/ATLAS-latest.yaml, which names ATLAS-2026.11.yaml.",
+      "verificationNotes": "Agent reading on 2026-12-04 of the release file from raw.githubusercontent.com (SHA-256 e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce): format-version 6.2.0, collection version '2026.11', modified-date '2026-11-27'; 16 tactics, 235 techniques, 44 mitigations; LICENSE: Apache License, Version 2.0. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
       "id": "us-eo-14179",
       "title": "Executive Order 14179 of January 23, 2025 — Removing Barriers to American Leadership in Artificial Intelligence (90 FR 8741)",
       "authority": "Executive Office of the President (United States)",
@@ -852,7 +1056,7 @@
       "url": "https://leg.colorado.gov/bills/sb26-189",
       "subjects": ["us-state-legislation", "automated-decision-making", "algorithmic-discrimination"],
       "provisions": ["Sec. 1", "Sec. 5"],
-      "notes": "Replaces the SB24-205 high-risk AI regime with rules on automated decision-making technology (ADMT) used to materially influence consequential decisions (education, employment, housing, financial or lending services, insurance, health care, essential government services): developer documentation from 1 January 2027 (C.R.S. 6-1-1702(1)), deployer record-keeping and point-of-interaction notice, consumer rights to correction and human review, Attorney General enforcement as a deceptive trade practice with a notice-and-cure period before 1 January 2030 (per the General Assembly's bill summary; only the sections named in the verification note were read in the act). The US module's Colorado question and the obligation catalogue entry us-colorado-sb26-189-deployer rely on Sec. 1 (C.R.S. 6-1-1701 to 6-1-1705 as reenacted) and Sec. 5.",
+      "notes": "Replaces the SB24-205 high-risk AI regime with rules on automated decision-making technology (ADMT) used to materially influence consequential decisions (education, employment, housing, financial or lending services, insurance, health care, essential government services): developer documentation from 1 January 2027 (C.R.S. 6-1-1702(1)), deployer record-keeping and point-of-interaction notice, consumer rights to correction and human review, Attorney General enforcement as a deceptive trade practice with a notice-and-cure period before 1 January 2030 (per the General Assembly's bill summary; only the sections named in the verification note were read in the act). The US module's Colorado question and the obligation catalogue entry us-colorado-sb26-189-deployer rely on Sec. 1 (C.R.S. 6-1-1701 to 6-1-1705 as reenacted) and Sec. 5. Corpus v2 (M12, 2026-12-04): the Act's text is not in the provision-level corpus. Licence check: the General Assembly's site (leg.colorado.gov) shows no reuse terms (footer: privacy policy, accessibility, open records), and the lab did not find a Colorado statement on the session laws; the record stays metadata-only. Text: the Signed Act and the session-law PDF (Ch. 131, Session Laws 2026) have text layers that split words ('FA VO RAB LE', 'OTHER WISE'; the session law joins others), so no machine reading gives the verbatim text the corpus requires, and the corpus never holds hand-corrected text. The obligation-to-signal map keeps naming Colorado under notYetInCorpus.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked on 2026-11-24 in a browser against the General Assembly's bill page (status 'Became Law'; history 'Governor Signed' 05/14/2026; bill summary as enacted) and the text of the Signed Act PDF from that page: Section 1 ('In Colorado Revised Statutes, repeal and reenact, with amendments, part 17 of article 1 of title 6'); C.R.S. 6-1-1702(1) as enacted ('On and after January 1, 2027, a developer shall make …'); Section 5 (effective 1 January 2027 except the provisions listed in subsection (2), which take effect upon passage; subsection (3): the act applies to consequential decisions made on or after 1 January 2027). Re-checked on 2026-11-25 (agent, aigl-colorado-sb26-189) in the same Signed Act PDF (text extracted from the PDF): Section 1 as reenacted, C.R.S. 6-1-1701 (definitions, including (2) automated decision-making technology, (3) consequential decision, (4) consumer, (5) covered ADMT, (6) covered domain, (7) deployer, (8) developer, (13) materially influence, (15) meaningful human review), 6-1-1702 (developer documentation, notice of material updates, three-year records), 6-1-1703 (deployer records, three years), 6-1-1704 (point-of-interaction notice; adverse-outcome disclosure within thirty days; Attorney General rules by 1 January 2027; creditor, FERPA and accessibility provisions), 6-1-1705 (correction and meaningful human review), 6-1-1706(1)-(3) (Attorney General enforcement as a deceptive trade practice; notice and sixty-day cure, repealed 1 January 2030) and 6-1-1708(1) (insurers); Section 5(1)-(3) again. Not read: the rest of 6-1-1706, 6-1-1707 (liability allocation) and 6-1-1709, Sections 2-4 and 6 beyond their headings, and the Attorney General's rules.",
       "verifiedProvisions": ["Sec. 1", "Sec. 5"],
@@ -863,7 +1067,59 @@
       },
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "manual", "licence": "metadata-only"},
-      "rev": 2
+      "rev": 3
+    },
+    {
+      "id": "us-ca-sb53-tfaia",
+      "title": "California SB 53 (2025), Transparency in Frontier Artificial Intelligence Act — Stats. 2025, Ch. 138 (Bus. & Prof. Code §§ 22757.10-22757.16; Gov. Code § 11546.8; Lab. Code §§ 1107-1107.2)",
+      "authority": "California Legislature",
+      "jurisdiction": "US",
+      "subJurisdiction": "US-CA",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Chaptered (Ch. 138, Statutes of 2025; approved by the Governor 29 September 2025); effective 1 January 2026; Gov. Code § 11546.8 (CalCompute) operative only upon an appropriation",
+      "publicationDate": "2025-09-29",
+      "effectiveDate": "2026-01-01",
+      "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB53",
+      "subjects": ["us-state-law", "frontier-models", "incident-reporting", "whistleblowers"],
+      "provisions": ["Sec. 22757.10", "Sec. 22757.11", "Sec. 22757.12", "Sec. 22757.13", "Sec. 22757.14", "Sec. 22757.15", "Sec. 22757.16"],
+      "notes": "Large frontier developers must publish a frontier AI framework and transparency reports and report critical safety incidents to the Office of Emergency Services; whistleblower protections in the Labor Code (Governor's release of 29 September 2025, read by the detection research plan). leginfo.legislature.ca.gov answers scripted and automated-browser requests with a bot challenge, so the record cites the Legislature's official bulk data (downloads.leginfo.legislature.ca.gov). Licence not checked: metadata only. The detection research plan's open question (effective date) is answered in the verification note.",
+      "verificationNotes": "Agent reading on 2026-12-04 of the California Legislature's official bulk data (pubinfo_2025.zip from downloads.leginfo.legislature.ca.gov, dated 29 November 2026; tables read by HTTP range requests): BILL_TBL '202520260SB53' status 'Chaptered', chapter 138; BILL_HISTORY_TBL 2025-09-29 'Approved by the Governor.' and 'Chaptered by Secretary of State.  Chapter 138, Statutes of 2025.'; BILL_VERSION_TBL chaptered version urgency 'No'; LAW_SECTION_TBL (sections updated to 3 October 2026): Bus. & Prof. Code §§ 22757.10-22757.16 and Lab. Code §§ 1107-1107.2 'Added by Stats. 2025, Ch. 138, Sec. 2.   (SB 53)   Effective January 1, 2026.' (Labor Code: Sec. 4), Gov. Code § 11546.8 'Conditionally operative as prescribed by its own provisions'; none shows a later amending statute. The chaptered text says Gov. Code § 11546.8 becomes operative 'only upon an appropriation in a budget act'. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "us-ny-raise-act",
+      "title": "New York RAISE Act (Responsible AI Safety and Education Act) — L. 2025, ch. 699 (S6953-B/A6453-B), as amended by L. 2026, ch. 96 (S8828/A9449): General Business Law Article 44-B",
+      "authority": "New York State Legislature",
+      "jurisdiction": "US",
+      "subJurisdiction": "US-NY",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Enacted (chapter 699 signed 19 December 2025, Approval Memo 76); chapter amendment (chapter 96, signed 27 March 2026) repeals and re-adds GBL Art. 44-B §§ 1420-1429 and moves the effective date to 1 January 2027",
+      "publicationDate": "2025-12-19",
+      "effectiveDate": "2027-01-01",
+      "url": "https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A09449&term=2025&Summary=Y&Actions=Y&Text=Y",
+      "subjects": ["us-state-law", "frontier-models", "transparency"],
+      "provisions": [],
+      "notes": "Transparency and safety requirements for developers of frontier AI models, with an oversight office (A9449 summary). Only the bill history, titles and effective-date sections were read; the substantive sections 1420-1429 as re-added by chapter 96 were not read, so no provision is named. nysenate.gov answers scripted and automated-browser requests with a bot challenge; the Assembly's bill pages were read instead. Licence not checked: metadata only. Secondary sources found by web search (law-firm alerts) were used only to find the chapter-amendment bill number, not relied on.",
+      "verificationNotes": "Agent reading on 2026-12-04 of the New York State Assembly bill pages (nyassembly.gov, fetched by script). S06953 (2025): 'SIGNED CHAP.699' on 12/19/2025, 'APPROVAL MEMO.76'; § 3 of the bill as passed: it 'shall take effect on the ninetieth day after it shall have become a law'. A09449 (2026; same as S08828): summary 'Rpld & add Art 44-B ??1420 - 1429, Gen Bus L; amd ?3, Chap of 2025 (as proposed in S.6953-B & A.6453-B)'; history 'SIGNED CHAP.96' on 03/27/2026; § 3 of the bill amends § 3 of the 2025 chapter to read that the act shall take effect 'January 1, 2027'. The A09449 text shown is the Assembly print; S08828 passed without a lettered amendment shown on that page (not compared word for word). Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
     },
     {
       "id": "us-ca-cppa-admt-regulations",
@@ -871,13 +1127,13 @@
       "authority": "California Privacy Protection Agency",
       "subJurisdiction": "US-CA",
       "sourceType": "implementing_delegated_measure",
-      "legalStatus": "Adopted by the Agency Board 24 July 2025; approved by the Office of Administrative Law 22 September 2025; effective 1 January 2026 (later compliance dates for some duties are in the regulations — not checked)",
+      "legalStatus": "Approved by the Office of Administrative Law 22 September 2025; effective 1 January 2026; ADMT used for a significant decision before 1 January 2027 must comply with Article 11 no later than 1 January 2027 (11 CCR § 7200(b))",
       "publicationDate": "2025-09-22",
       "effectiveDate": "2026-01-01",
       "url": "https://cppa.ca.gov/regulations/ccpa_updates.html",
       "subjects": ["us-state-law", "automated-decision-making", "data-protection"],
-      "provisions": [],
-      "notes": "Implements consumers' rights to access and opt out of businesses' use of ADMT. The CCPA itself (Cal. Civ. Code 1798.100 et seq.) is on leginfo.legislature.ca.gov, which refuses scripted requests.",
+      "provisions": ["Sec. 7200"],
+      "notes": "Implements consumers' rights to access and opt out of businesses' use of ADMT. The CCPA itself (Cal. Civ. Code 1798.100 et seq.) is on leginfo.legislature.ca.gov, which refuses scripted requests. On 2026-12-04 an agent (M12) read § 7200 in the approved regulation text (cppa.ca.gov, ccpa_updates_cyber_risk_admt_appr_text.pdf, SHA-256 7a34306cebf12ae9050490568b1d7ed532cfd38dc6ed8c7c3dc40afb23328650): 'A business that uses ADMT for a significant decision prior to January 1, 2027, must be in compliance with the requirements of this Article no later than January 1, 2027.' Recorded as an agent proposal (UNVERIFIED) on § 7200; the record's other checks are unchanged.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked on 2026-11-17 against the Agency's rulemaking page: 'On July 24, 2025, the California Privacy Protection Agency (Agency) Board adopted regulations that … (3) implemented consumers' rights to access and opt–out of businesses' use of ADMT'; 'Effective Date: January 1, 2026'; 'On September 22, 2025, the regulations were approved by the Office of Administrative Law and filed with the Secretary of State.' Relied on for these dates only; the regulation text was not read.",
       "fetch": {"recipe": "html", "licence": "metadata-only"},
@@ -888,7 +1144,10 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 1
+      "rev": 2,
+      "verifiedProvisions": [
+        { "provision": "Sec. 7200", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off. Read on 2026-12-04 in the approved text: § 7200(a) (a business that uses ADMT to make a significant decision must comply with Article 11) and § 7200(b) (compliance no later than 1 January 2027 for ADMT used before that date; at all times for ADMT used on or after it). Answers the detection research plan's open question on the ADMT compliance date.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ]
     },
     {
       "id": "us-tx-hb149-traiga",
@@ -1461,6 +1720,84 @@
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "manual", "licence": "metadata-only"},
       "rev": 2
+    },
+    {
+      "id": "kr-ai-basic-act",
+      "title": "Republic of Korea, Framework Act on the Development of Artificial Intelligence and the Establishment of a Foundation for Trust (인공지능 발전과 신뢰 기반 조성 등에 관한 기본법), Act No. 20676, as amended",
+      "authority": "National Assembly of the Republic of Korea (Ministry of Science and ICT)",
+      "jurisdiction": "OTHER",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force from 22 January 2026 (Act No. 20676 of 21 January 2025, Addenda Art. 1); current version Act No. 21311 of 20 January 2026, some of whose amendments apply from 21 July 2026",
+      "publicationDate": "2025-01-21",
+      "effectiveDate": "2026-01-22",
+      "url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법",
+      "subjects": ["international-instruments", "transparency", "synthetic-content", "high-impact-ai"],
+      "provisions": ["Art. 31", "Art. 35", "Art. 43", "Addenda"],
+      "notes": "Korea's AI framework act. Art. 31 (transparency): prior notice that a product or service runs on high-impact or generative AI, labelling of generative AI output, and notice or labelling of realistic synthetic sound, images or video; details by Presidential Decree (Art. 31(4)). Art. 43 sets administrative fines of up to KRW 30 million, among others for failing to give the Art. 31(1) notice. The Enforcement Decree is a separate record (kr-ai-basic-act-enforcement-decree). Licence: the Korean Copyright Act (Act No. 21595, in force 29 October 2026), Art. 7(1), denies protection to '헌법ㆍ법률ㆍ조약ㆍ명령ㆍ조례 및 규칙' (the constitution, statutes, treaties, orders, ordinances and rules) — see verification note — so statute text is open; the record stays metadata-only because law.go.kr loads the text by JavaScript and no recipe fetches it (manual). The reported one-year grace period on fines is a government statement, not in the Act, and was not checked.",
+      "verificationNotes": "Agent reading on 2026-12-04 in a browser of the National Law Information Center (law.go.kr), current version: header '[시행 2026. 7. 21.] [법률 제21311호, 2026. 1. 20., 일부개정]'; Addenda to Act No. 20676: '이 법은 공포 후 1년이 경과한 날부터 시행한다' (in force one year after promulgation on 21 January 2025, that is 22 January 2026), with the digital medical device part of Art. 2(4)(d) from 24 January 2026; Act No. 21065 (1 October 2025) amended Art. 38(1) only; Addenda to Act No. 21311: in force 22 January 2026, with Arts. 3(5), 6(2)(7)-(8), 16(3)-(5) in part, 17-2, 18, 22-3 and the second sentence of 35(1) six months after promulgation. Art. 31(1)-(4) and Art. 43(1)-(2) read in full. Korean Copyright Act Art. 7 read on law.go.kr the same day. Not verified: recorded as UNVERIFIED until the owner signs off; the English title is the lab's translation.",
+      "verifiedProvisions": [
+        { "provision": "Art. 31(1)-(4)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off. Read on 2026-12-04 on law.go.kr (Act No. 21311 version). Art. 31(2): an AI business operator providing generative AI or a product or service using it '그 결과물이 생성형 인공지능에 의하여 생성되었다는 사실을 표시하여야 한다' (must indicate that the output was generated by generative AI). Art. 31(3): realistic virtual sound, images or video must be notified or labelled so that users can clearly recognise them (paraphrase). Art. 31 was not amended by Act No. 21311 (no amendment tag on the article).", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 43(1)-(2)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off. Read on 2026-12-04 on law.go.kr: fines '3천만원 이하의 과태료' (up to KRW 30 million), including for '제31조제1항을 위반하여 고지를 이행하지 아니한 자' (failing to give the Art. 31(1) notice).", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+      ],
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "kr-ai-basic-act-enforcement-decree",
+      "title": "Republic of Korea, Enforcement Decree of the Framework Act on the Development of Artificial Intelligence and the Establishment of a Foundation for Trust (인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 시행령), Presidential Decree No. 36053, as amended",
+      "authority": "Government of the Republic of Korea (Ministry of Science and ICT)",
+      "jurisdiction": "OTHER",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "In force from 22 January 2026 (Presidential Decree No. 36053 of 21 January 2026); amended by Presidential Decrees No. 36506 (in force 21 July 2026) and No. 36580 (in force 20 August 2026)",
+      "publicationDate": "2026-01-21",
+      "effectiveDate": "2026-01-22",
+      "url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법시행령",
+      "subjects": ["international-instruments", "transparency", "high-impact-ai"],
+      "provisions": [],
+      "notes": "Implements the Act (record kr-ai-basic-act), including the methods of Art. 31 notice and labelling. Only the header and the addenda were read; no article of the Decree was read. Licence as for the Act (Korean Copyright Act Art. 7(1): orders are not protected); metadata-only because the text loads by JavaScript.",
+      "verificationNotes": "Agent reading on 2026-12-04 in a browser of law.go.kr, current version: header '[시행 2026. 8. 20.] [대통령령 제36580호, 2026. 8. 18., 타법개정]'; addenda: Presidential Decree No. 36053 of 21 January 2026, 'Art. 1 (Enforcement date): this Decree enters into force on 22 January 2026' (the digital medical device part of Annex 1 from 24 January 2026); No. 36506 of 20 July 2026, in force 21 July 2026; No. 36580 of 18 August 2026 (an amendment made by the Enforcement Decree of the National R&D Innovation Act), in force 20 August 2026. Confirms the decree number the detection research plan reported as unverified. Not verified: UNVERIFIED until the owner signs off.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "cn-ai-generated-content-labelling-measures",
+      "title": "People's Republic of China, Measures for Labelling AI-Generated Synthetic Content (人工智能生成合成内容标识办法), Guoxinban Tongzi [2025] No. 2",
+      "authority": "Cyberspace Administration of China, Ministry of Industry and Information Technology, Ministry of Public Security, National Radio and Television Administration",
+      "jurisdiction": "OTHER",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "In force from 1 September 2025 (Art. 14); issued 7 March 2025, published 14 March 2025",
+      "publicationDate": "2025-03-14",
+      "effectiveDate": "2025-09-01",
+      "url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+      "subjects": ["international-instruments", "synthetic-content", "transparency"],
+      "provisions": ["Art. 3", "Art. 4", "Art. 11", "Art. 14"],
+      "notes": "Service providers must add explicit labels (perceivable by users) and implicit labels (technical measures in the content's file data) to AI-generated or synthesised text, images, audio, video and virtual scenes (Art. 3), and comply with mandatory national standards (Art. 11). A direct code signal, like AI Act Art. 50(2) (the detection research plan, §5.3, row 10). The mandatory national standard on labelling methods was not read and is not named here. Licence: the CAC page footer states '© 版权所有' (all rights reserved); whether the PRC Copyright Law's exclusion of official documents covers these measures was not checked, so the record is metadata-only and no text is kept beyond the short quotes below.",
+      "verificationNotes": "Agent reading on 2026-12-04 of the CAC notice page (cac.gov.cn, fetched by script): '国信办通字〔2025〕2号'; issued by the four agencies on '2025年3月7日'; Art. 3 defines explicit labels and implicit labels ('隐式标识是指采取技术措施在生成合成内容文件数据中添加的'); Art. 4 lists where explicit labels go for text, audio, images, video and virtual scenes; Art. 11 (also the requirements of 强制性国家标准, mandatory national standards); Art. 14: '本办法自2025年9月1日起施行'. No later amendment or repeal was searched for beyond the CAC page. Not verified: UNVERIFIED until the owner signs off; the English title is the lab's translation.",
+      "verifiedProvisions": [],
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "html", "licence": "metadata-only"},
+      "verificationStatus": "UNVERIFIED",
+      "verification": {
+        "verifier": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check",
+        "date": "2026-12-04",
+        "method": "agent"
+      },
+      "rev": 1
     },
     {
       "id": "unesco-ai-ethics-recommendation",
