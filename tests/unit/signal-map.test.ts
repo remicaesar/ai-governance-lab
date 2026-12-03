@@ -400,9 +400,20 @@ describe("signal map v1: applies-if conditions are screening facts", () => {
     expect(entryApplies(biometric, screen(notAi), notAi)).toBe("not_indicated_on_answers");
   });
 
-  it("applies the GPAI provider duties only on a yes to the GPAI-model question", () => {
-    expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "yes" })).toBe("indicated");
-    expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "no" })).toBe("not_indicated_on_answers");
+  it("applies the GPAI provider duties on a yes to the GPAI-model question within the AI Act's reach, on the screening's own result", () => {
+    // Oracle: AI Act Art. 2(1)(a) (placing a GPAI model on the EU market) and Art. 2(3) exclusions; a GPAI model is not an
+    // AI system (Art. 3(63) vs 3(1)), so is_ai_system does not gate it.
+    const gpai = entry("aia-53-gpai-provider");
+    const model: ScreeningAnswers = { nx_placed_in_eu: "yes", nx_deployer_in_eu: "no", nx_output_in_eu: "no", is_ai_system: "unknown", excluded_scope: "no", role_provider: "yes", role_deployer: "no", g_is_gpai_model: "yes" };
+    expect(screen(model).applicability).not.toBe("indicated");
+    expect(entryApplies(gpai, screen(model), model)).toBe("indicated");
+    const no = (over: ScreeningAnswers) => {
+      const answers: ScreeningAnswers = { ...model, ...over };
+      return entryApplies(gpai, screen(answers), answers);
+    };
+    expect(no({ g_is_gpai_model: "no" })).toBe("not_indicated_on_answers");
+    expect(no({ nx_placed_in_eu: "no", nx_deployer_in_eu: "no", nx_output_in_eu: "no" })).toBe("not_indicated_on_answers");
+    expect(no({ excluded_scope: "yes" })).toBe("not_indicated_on_answers");
   });
 });
 

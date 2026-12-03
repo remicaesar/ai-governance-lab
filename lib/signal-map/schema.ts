@@ -27,7 +27,7 @@ export const SIGNAL_MAP_ROLES = ["provider", "deployer"] as const;
 /**
  * The screening fact an entry's tier is read from:
  * - `high-risk`: ScreeningResult.highRisk.status, and the AI Act applicability (the screening rates the high-risk route on its own facts);
- * - `gpai-model`: the answer to `g_is_gpai_model` (the organisation places a general-purpose AI model on the market);
+ * - `gpai-model`: the answer to `g_is_gpai_model` (the organisation places a general-purpose AI model on the market), together with the AI Act's reach: ScreeningResult.euNexus and no Art. 2 exclusion (`excluded_scope`). Not applicability, which also needs an AI system (Art. 3(1)), which a model need not be;
  * - `any-ai-system`: ScreeningResult.applicability (the AI Act applies at all);
  * - `screening-answers`: the screening answers alone, for obligations outside the AI Act (GDPR, Colorado, CCD2, ECOA, NYC LL144): neither AI Act applicability nor AI Act roles are read.
  */

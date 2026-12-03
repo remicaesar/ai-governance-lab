@@ -66,7 +66,9 @@ export function entryApplies(entry: SignalMapEntry, result: ScreeningResult, ans
   if (c.tier === "screening-answers") return answered;
   const role = any(c.roles.map((r) => result.roles[r]));
   // The screening rates the high-risk route on its own facts, so a high-risk duty also needs the AI Act to apply.
-  const tier = c.tier === "high-risk" ? all([result.applicability, result.highRisk.status]) : c.tier === "gpai-model" ? fromAnswer(answers["g_is_gpai_model"], ["yes"]) : result.applicability;
+  // A general-purpose AI model is not an AI system, so the GPAI tier needs the AI Act's reach (EU nexus, no Art. 2 exclusion), not applicability.
+  const gpaiReach = () => all([result.euNexus?.status ?? "undetermined", fromAnswer(answers["excluded_scope"], ["no"]), fromAnswer(answers["g_is_gpai_model"], ["yes"])]);
+  const tier = c.tier === "high-risk" ? all([result.applicability, result.highRisk.status]) : c.tier === "gpai-model" ? gpaiReach() : result.applicability;
   return all([role, tier, answered]);
 }
 
