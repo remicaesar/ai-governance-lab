@@ -46,7 +46,7 @@ import {
 import { parseSystemFacts } from "@/lib/tide/system-facts";
 import { MAX_COMMENT_CHARS } from "@/lib/tide/action";
 import { renderWorkflow } from "@/lib/tide/workflow";
-import { main } from "@/scripts/tide-check";
+import { main, promptLineChecker } from "@/scripts/tide-check";
 
 /**
  * TIDE 5 and M8 (TIDE 6): the optional Claude review the checker makes inside
@@ -889,6 +889,16 @@ describe("the checker with a grounded Claude review (scripts/tide-check.ts)", ()
     const removed = review.dropped!.reduce((n, d) => n + d.count, 0);
     expect(removed).toBeGreaterThan(0);
     expect(r.markdown).toMatch(/claim\(s\) removed because they failed verification/);
+  });
+
+  it("tells prompt lines by the scanner's prompt detectors at each side's commit, and fails closed when the file is not at that commit", () => {
+    const isPrompt = promptLineChecker(root, mainSha, headSha);
+    expect(isPrompt("new", "prompts/system.txt", 1)).toBe(true);
+    expect(isPrompt("new", "src/fallback.ts", 2)).toBe(false);
+    expect(isPrompt("old", "src/oversight/approval.ts", 2)).toBe(false);
+    // A path that is not at that side's commit (a deleted file's new side, a renamed file's old path on the new side) is withheld.
+    expect(isPrompt("new", "src/oversight/approval.ts", 2)).toBe(true);
+    expect(isPrompt("old", "prompts/system.txt", 1)).toBe(true);
   });
 
   it("makes no request when the pull request is closed", async () => {

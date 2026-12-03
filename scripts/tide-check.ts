@@ -102,16 +102,22 @@ export function readFileAt(repo: string, commit: string, file: string, maxBytes:
   return execFileSync("git", ["-C", repo, "show", `${commit}:${file}`], { encoding: "utf8", maxBuffer: maxBytes + 1024, stdio: ["ignore", "pipe", "pipe"], env: gitEnv() });
 }
 
-/** Whether a line of a file at the base (old) or head (new) commit is prompt text, by the scanner's own prompt detectors; cached per file. */
+/**
+ * Whether a line of a file at the base (old) or head (new) commit is prompt
+ * text, by the scanner's own prompt detectors; cached per file. Fails closed:
+ * a path that is not at that side's commit (a deleted file's new side, a
+ * renamed file's other path) counts as prompt text, so its quote is withheld.
+ */
 export function promptLineChecker(repo: string, base: string, head: string): (side: "old" | "new", file: string, line: number) => boolean {
-  const cache = new Map<string, Int32Array | null>();
+  const cache = new Map<string, Int32Array | "absent" | null>();
   return (side, file, line) => {
     const key = `${side}:${file}`;
     if (!cache.has(key)) {
       const text = readFileAt(repo, side === "old" ? base : head, file, 8 * 1024 * 1024);
-      cache.set(key, text === null ? null : detectFileAndPrompts(file, text, promptDetectors).prompt);
+      cache.set(key, text === null ? "absent" : detectFileAndPrompts(file, text, promptDetectors).prompt);
     }
     const p = cache.get(key) ?? null;
+    if (p === "absent") return true;
     return !!p && line >= 1 && line < p.length && p[line] - p[line - 1] > 0;
   };
 }
