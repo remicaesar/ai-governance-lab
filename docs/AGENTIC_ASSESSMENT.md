@@ -91,8 +91,10 @@ The stop is enforced before each request:
 - The request's worst case is every input token billed as a cache write plus the full `max_tokens`. The input bound is the previous reply's exact input and output count plus the new text at two characters a token.
 - `max_tokens` is cut to fit what is left. When not even 2,048 output tokens fit, nothing more is sent.
 - When only a final turn's worth is left, or at the second-to-last turn, the model is told to submit now and further reads are refused.
-- One turn's tool results are held to 80,000 characters, room for the refusals of its remaining calls included. A call that cannot fit is refused before it runs; one whose result turns out too large is withheld, and whatever it read does not count as read.
+- One turn's tool results are held to 80,000 characters, room for the refusals of its remaining calls included. A call is refused unrun when either call cap below is reached, or when not even its refusal fits in what is left of the turn's allowance. Otherwise it runs, and a result too large for what is left is withheld: whatever it read (a chunk, a signal-map entry) does not count as read, and the call still counts against the caps.
 - At most 12 tools run in one turn and 200 in one run. Every call that runs counts, even when its result is withheld; a call over either cap is refused unrun. The report's `budget.toolCalls` counts only the results delivered to the model.
+
+- The SDK never retries on its own (`maxRetries: 0` in `client.ts`): a request it re-sent would be billed without the meter seeing it. After a timeout, a connection error, a 408, a 429 or a 5xx, the loop re-sends the turn at most twice. Before each retry, the failed attempt is counted as spent at its worst case (its usage is unknown and it may have been billed), and the retry is planned like any request: when it could pass the limit it is not sent, and the run ends as `budget_exhausted`. Any other API error ends the run as `failed`.
 
 So the spend cannot pass the limit, provided the API bills what its usage reports. No server-side refusal fallback is requested, so every reply is priced at the requested model's rate; a refusal ends the run.
 
@@ -139,12 +141,12 @@ Each suggestion records its candidate system. The scanner's own evidence rows ar
 
 ## Tests
 
-`tests/unit/agentic-assessment.test.ts` has 35 tests, all without a key or a network. They cover:
+`tests/unit/agentic-assessment.test.ts` has 37 tests, all without a key or a network. They cover:
 
 - the tools: nonce wrapping, redaction, refusals, rejected findings left out, glob matching in linear time, the 200-line cap, literal search, corpus and signal-map retrieval;
 - the seed plan;
 - the verify pass, with every drop reason, and a quote withheld when any line it spans is prompt text;
-- the loop against a mocked Messages API: tool results in one message, the 12-a-turn and 200-a-run caps on tools run (withheld calls included), thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, the turn limit;
+- the loop against a mocked Messages API: tool results in one message, the 12-a-turn and 200-a-run caps on tools run (withheld calls included), thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, retries charged at their worst case and never sent past the budget, the client's lack of hidden SDK retries, the turn limit;
 - the budget: pricing, the `max_tokens` cut, a run that never passes its limit, a turn of large reads held to the per-turn read budget so the submission still fits, a budget too small to start;
 - injection, on the hostile fixture;
 - the command end to end: dry run, confirmation, key handling, HEAD drift, the report always in the workspace's assessments folder (no `--out`);

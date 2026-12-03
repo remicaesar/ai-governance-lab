@@ -9,7 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BudgetMeter, FINAL_OUTPUT_TOKENS, MIN_TURN_OUTPUT, replyCostUsd } from "@/lib/agentic-assessment/budget";
-import { NUDGE_TEXT, prepareAssessment, runAssessment, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
+import { makeAssessClient } from "@/lib/agentic-assessment/client";
+import { AssessTransportError, MAX_TURN_RETRIES, NUDGE_TEXT, prepareAssessment, runAssessment, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
 import { seedPlan } from "@/lib/agentic-assessment/plan";
 import { buildReport, reportJson } from "@/lib/agentic-assessment/report";
 import { reportSchema, statesLegalConclusion, type AssessmentReport, type SubmitInput } from "@/lib/agentic-assessment/schema";
@@ -542,6 +543,79 @@ describe("the budget", () => {
     expect(ran).toBe(200);
     const last = toolResults(api.calls[20].body);
     expect(last.every((r) => r.content === TOO_MANY_CALLS_TEXT)).toBe(true);
+  });
+
+  it("retries a turn after a timeout only within the budget, counting the failed attempt at its worst case", async () => {
+    // Sonnet 5.5 list prices (the Claude API reference): $2 per million input tokens, x1.25 for a cache write, $10 per million output tokens.
+    const worst = (body: AssessRequestBody) => (Math.ceil(JSON.stringify({ system: body.system, tools: body.tools, messages: body.messages }).length / 2) * 2 * 1.25 + body.max_tokens * 10) / 1_000_000;
+    const s = await setup();
+    const sent: AssessRequestBody[] = [];
+    const flaky: AssessClient = async (body) => {
+      sent.push(JSON.parse(JSON.stringify(body)));
+      if (sent.length === 1) throw new AssessTransportError("Request timed out.", true);
+      return { model: body.model, stopReason: "tool_use", content: [submit(empty)], usage: { inputTokens: 1_000, outputTokens: 500, cacheReadTokens: 0, cacheWriteTokens: 0 }, requestId: "req_stub" };
+    };
+    const run = await runAssessment(s.prepared, s.toolbox, flaky, FAKE_KEY);
+    expect(run.status).toBe("submitted");
+    expect(sent).toHaveLength(2);
+    const expected = worst(sent[0]) + replyCostUsd("claude-sonnet-5-5", { inputTokens: 1_000, outputTokens: 500, cacheReadTokens: 0, cacheWriteTokens: 0 });
+    expect(s.prepared.meter.spentUsd).toBeCloseTo(expected, 9);
+    expect(s.prepared.meter.spentUsd).toBeLessThanOrEqual(5);
+
+    // A budget that pays for the first attempt's worst case and little more: the retry could pass it, so it is not sent.
+    const probe = await setup();
+    const inputUsd = probe.prepared.meter.worstCaseUsd(probe.prepared.meter.inputBound(), 0);
+    const tight = await setup(ACME, inputUsd + 4_096 * 10 / 1_000_000);
+    expect(tight.prepared.cannotStart).toBeNull();
+    let attempts = 0;
+    const timesOut: AssessClient = async () => {
+      attempts++;
+      throw new AssessTransportError("Request timed out.", true);
+    };
+    const stopped = await runAssessment(tight.prepared, tight.toolbox, timesOut, FAKE_KEY);
+    expect(stopped.status).toBe("budget_exhausted");
+    expect(attempts).toBe(1);
+    expect(tight.prepared.meter.spentUsd).toBeLessThanOrEqual(tight.prepared.meter.limitUsd + 1e-12);
+
+    // Retries are bounded, and an error that is not retryable ends the run at once.
+    let tries = 0;
+    const always: AssessClient = async () => {
+      tries++;
+      throw new AssessTransportError("Overloaded.", true);
+    };
+    expect((await runAssessment((await setup()).prepared, s.toolbox, always, FAKE_KEY)).status).toBe("failed");
+    expect(tries).toBe(1 + MAX_TURN_RETRIES);
+    let hard = 0;
+    const badRequest: AssessClient = async () => {
+      hard++;
+      throw new AssessTransportError("invalid_request_error", false);
+    };
+    expect((await runAssessment((await setup()).prepared, s.toolbox, badRequest, FAKE_KEY)).status).toBe("failed");
+    expect(hard).toBe(1);
+  });
+
+  it("builds an SDK client that never re-sends a request on its own, and types its errors", async () => {
+    const s = await setup();
+    const statuses = [500, 429, 400];
+    for (const status of statuses) {
+      let requests = 0;
+      const fakeFetch = (async () => {
+        requests++;
+        return new Response(JSON.stringify({ type: "error", error: { type: "api_error", message: `status ${status}` } }), { status, headers: { "content-type": "application/json" } });
+      }) as unknown as typeof globalThis.fetch;
+      const err = await makeAssessClient(fakeFetch)(s.prepared.firstBody, FAKE_KEY).catch((e: unknown) => e);
+      expect(requests).toBe(1);
+      expect(err).toBeInstanceOf(AssessTransportError);
+      expect((err as AssessTransportError).retryable).toBe(status !== 400);
+    }
+    let requests = 0;
+    const down = (async () => {
+      requests++;
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof globalThis.fetch;
+    const err = await makeAssessClient(down)(s.prepared.firstBody, FAKE_KEY).catch((e: unknown) => e);
+    expect(requests).toBe(1);
+    expect(err).toMatchObject({ retryable: true });
   });
 
   it("sends nothing when the budget cannot pay for the first request", async () => {

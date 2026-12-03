@@ -49,6 +49,16 @@ export type AssessRequestBody = {
 export type AssessReply = { model: string; stopReason: string; content: ContentBlock[]; usage: Usage; requestId: string };
 /** Sends one request; throws on any transport or API error. */
 export type AssessClient = (body: AssessRequestBody, apiKey: string) => Promise<AssessReply>;
+/** An error from the client; `retryable` for a timeout, a connection error, a 408, a 429 or a 5xx. */
+export class AssessTransportError extends Error {
+  readonly retryable: boolean;
+  constructor(message: string, retryable: boolean) {
+    super(message);
+    this.retryable = retryable;
+  }
+}
+/** The most times one turn is re-sent after a retryable error; each attempt must fit the budget. */
+export const MAX_TURN_RETRIES = 2;
 
 export const SUBMIT_TOOL: ToolDefinition = {
   name: "submit_assessment",
@@ -160,6 +170,7 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
   let turns = 0;
   let toolCalls = 0;
   let executed = 0;
+  let retries = 0;
   let wrapUp = false;
   let nudged = false;
   const done = (status: RunStatus, detail: string, submission: SubmitInput | null = null): RunResult => ({ status, detail, submission, turns, toolCalls, toolLog, respondedModels: responded });
@@ -178,18 +189,24 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
     }
     if (turns >= prep.maxTurns) return done("turn_limit", `Stopped at the turn limit (${prep.maxTurns}) without a submission.`);
     let req: AssessRequestBody;
-    if (turns === 0) req = prep.firstBody;
+    if (turns === 0 && retries === 0) req = prep.firstBody;
     else {
       const plan = meter.plan(wrapUp ? FINAL_OUTPUT_TOKENS : TURN_OUTPUT_TOKENS);
-      if (!plan.send) return done("budget_exhausted", `Stopped before sending turn ${turns + 1}: ${plan.reason}. Spent $${meter.spentUsd.toFixed(4)}.`);
+      if (!plan.send) return done("budget_exhausted", `Stopped before sending turn ${turns + 1}${retries ? ` (retry ${retries})` : ""}: ${plan.reason}. Spent $${meter.spentUsd.toFixed(4)}.`);
       req = body(prep.model, plan.maxTokens, messages);
     }
     let reply: AssessReply;
     try {
       reply = await client(req, apiKey);
     } catch (e) {
+      if (e instanceof AssessTransportError && e.retryable && retries < MAX_TURN_RETRIES) {
+        retries++;
+        meter.chargeUnreported(req.max_tokens);
+        continue;
+      }
       return done("failed", `Turn ${turns + 1} failed: ${e instanceof Error ? e.message : String(e)}`);
     }
+    retries = 0;
     turns++;
     meter.record(reply.model, reply.usage);
     if (!responded.includes(reply.model)) responded.push(reply.model);

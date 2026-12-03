@@ -113,6 +113,13 @@ export class BudgetMeter {
     return { send: true, maxTokens, worstCaseUsd: inputCost + this.worstCaseUsd(0, maxTokens) };
   }
 
+  /** Counts a request that failed without reporting usage as spent at its worst case: it may have been billed. */
+  chargeUnreported(maxTokens: number): number {
+    const cost = this.worstCaseUsd(this.inputBound(), maxTokens);
+    this.spentUsd += cost;
+    return cost;
+  }
+
   /** Records a reply's usage. */
   record(model: string, u: Usage): number {
     const cost = replyCostUsd(model, u);
