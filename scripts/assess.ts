@@ -35,7 +35,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
-import { resolveDataLocation } from "@/lib/db/data-dir";
+import { resolveDataLocation, type DataLocation } from "@/lib/db/data-dir";
 import { openDatabase, type DB } from "@/lib/db/open";
 import { anthropicAssessClient } from "@/lib/agentic-assessment/client";
 import { prepareAssessment, runAssessment, type AssessClient } from "@/lib/agentic-assessment/loop";
@@ -92,6 +92,9 @@ export function parseArgs(argv: string[]): Args | string {
   if (!Number.isInteger(scanId) || scanId <= 0) return "The scan id must be a positive whole number.";
   return { scanId, ...a };
 }
+
+/** The study workspace's assessments folder: <data>/reports/assessments/, beside the database (data/local/ while the data is still in the repository, which git ignores). */
+export const studyAssessmentsDir = (loc: Pick<DataLocation, "dbPath">) => path.join(path.dirname(loc.dbPath), "reports", "assessments");
 
 async function askAtTerminal(question: string): Promise<string> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
@@ -153,7 +156,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     db = openDatabase(loc.dbPath);
     close = () => db.$client.close();
     where = "the study database";
-    reportsDir = path.join(loc.reportsDir, "assessments");
+    reportsDir = studyAssessmentsDir(loc);
   }
   let key: string | null = null;
   try {

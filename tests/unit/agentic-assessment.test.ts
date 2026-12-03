@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BudgetMeter, FINAL_OUTPUT_TOKENS, MIN_TURN_OUTPUT, replyCostUsd } from "@/lib/agentic-assessment/budget";
-import { NUDGE_TEXT, prepareAssessment, runAssessment, TURN_READS_SPENT_TEXT, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
+import { NUDGE_TEXT, prepareAssessment, runAssessment, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
 import { seedPlan } from "@/lib/agentic-assessment/plan";
 import { buildReport, reportJson } from "@/lib/agentic-assessment/report";
 import { reportSchema, statesLegalConclusion, type AssessmentReport, type SubmitInput } from "@/lib/agentic-assessment/schema";
@@ -24,7 +24,8 @@ import * as ai from "@/lib/services/assessment-import";
 import * as c from "@/lib/services/compliance";
 import * as ma from "@/lib/services/model-assist";
 import * as ra from "@/lib/services/repo-assessment";
-import { main as assessMain } from "@/scripts/assess";
+import { main as assessMain, studyAssessmentsDir } from "@/scripts/assess";
+import { resolveDataLocation } from "@/lib/db/data-dir";
 import { fakeSecrets } from "./repo-scan-fixtures";
 import { memoryDb } from "./helpers";
 
@@ -308,6 +309,27 @@ describe("the verify pass", () => {
     }
   });
 
+  it("keeps an overlay of a seed candidate that repeats its directory-built name, even when the directory reads like a legal word", async () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assess-seedname-"));
+    const root = path.join(base, "repo", "apps", "illegal-content-filter");
+    fs.mkdirSync(path.dirname(root), { recursive: true });
+    fs.cpSync(ACME, root, { recursive: true });
+    try {
+      const s = await setup(fs.realpathSync(path.join(base, "repo")));
+      const k1 = s.seed.candidates[0];
+      expect(k1.name).toBe("AI use in apps/illegal-content-filter");
+      const field = { field: "modelType" as const, value: "Claude through the Anthropic SDK.", basis: "observed" as const, evidence: [{ path: "apps/illegal-content-filter/src/agent.ts", line: 11, quote: 'const MODEL = "claude-sonnet-4-5";', finding_id: 0 }] };
+      const v = await verify(s, { ...empty, candidates: [{ candidate_id: "K1", name: k1.name, summary: "Answers support tickets.", finding_ids: [], fields: [field], tools: [] }] });
+      expect(v.candidates.find((x) => x.id === "K1")).toMatchObject({ name: k1.name, summary: "Answers support tickets.", fields: [{ field: "modelType", origin: "agent-observed" }] });
+      expect(v.dropped.map((d) => d.reason)).not.toContain("legal_conclusion");
+      const renamed = await verify(s, { ...empty, candidates: [{ candidate_id: "K1", name: "An illegal scraper", summary: "", finding_ids: [], fields: [field], tools: [] }] });
+      expect(renamed.candidates.find((x) => x.id === "K1")!.fields).toEqual([]);
+      expect(renamed.dropped.map((d) => d.reason)).toContain("legal_conclusion");
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
+
   it("flags legal conclusions conservatively", () => {
     for (const t of ["The system is not high-risk.", "It is fully compliant.", "Acme acts as the provider.", "This is a prohibited practice.", "Processing is lawful."]) expect(statesLegalConclusion(t)).toBe(true);
     for (const t of ["Refunds above 50 need approval.", "Who acts on the output?", "Logs go to pino."]) expect(statesLegalConclusion(t)).toBe(false);
@@ -449,6 +471,35 @@ describe("the budget", () => {
     } finally {
       fs.rmSync(base, { recursive: true, force: true });
     }
+  });
+
+  it("never counts a withheld result as read, and keeps a turn of many calls, refusals included, within the per-turn read budget", async () => {
+    const s = await setup();
+    const entry = SIGNAL_MAP.entries.find((e) => e.id === "aia-12-logging")!;
+    const chunkId = entry.provisions[0];
+    const quote = corpusChunk(chunkId)!.chunk.text.replace(/\s+/g, " ").slice(20, 80);
+    // Sizes of the blocks the turn would hold, measured on a second toolbox so the run's own records stay untouched.
+    const size = (id: string, content: string, error: boolean) => JSON.stringify({ type: "tool_result", tool_use_id: id, content, ...(error ? { is_error: true } : {}) }).length;
+    const chunkText = (await new Toolbox({ root: fs.realpathSync(ACME), nonce: NONCE, findings: s.tf }).run("get_chunk", { chunk_id: chunkId })).text;
+    const refusal = Math.max(...[WRAP_UP_TEXT, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT].map((t) => size("tu-list-000", t, true)));
+    // Enough calls after get_chunk that the refusals they may need fit in 80,000 characters, but not beside the chunk.
+    const n = Math.floor(80_000 / refusal);
+    expect(size("tu-chunk", chunkText, false) + n * refusal).toBeGreaterThan(80_000);
+    const api = stubApi([
+      () => ({ content: [toolUse("tu-chunk", "get_chunk", { chunk_id: chunkId }), ...Array.from({ length: n }, (_, k) => toolUse(`tu-list-${String(k).padStart(3, "0")}`, "list_findings", {}))] }),
+      () => ({ content: [submit({ ...empty, evidence_map: [{ candidate_id: "K1", entry_id: entry.id, state: "not_found", note: "Searched src/ for a logger.", evidence: [], citations: [{ chunk_id: chunkId, provision_quote: quote, applies_if: "high_risk" }] }] })] }),
+    ]);
+    const run = await runAssessment(s.prepared, s.toolbox, api.client, FAKE_KEY);
+    expect(run.status).toBe("submitted");
+    const answered = toolResults(api.calls[1].body);
+    expect(answered).toHaveLength(n + 1);
+    expect(answered.find((r) => r.tool_use_id === "tu-chunk")!.content).toBe(TURN_READS_SPENT_TEXT);
+    expect(answered.reduce((t, r) => t + JSON.stringify({ ...r, cache_control: undefined }).length, 0)).toBeLessThanOrEqual(80_000);
+    expect(run.toolCalls).toBe(answered.filter((r) => !r.is_error).length);
+    expect(s.toolbox.retrievedChunks.has(chunkId)).toBe(false);
+    const v = await verify(s, run.submission);
+    expect(v.evidenceMap.find((x) => x.origin !== "finding" && x.entryId === entry.id)!.citations).toEqual([]);
+    expect(v.dropped.map((d) => d.reason)).toContain("chunk_not_retrieved");
   });
 
   it("sends nothing when the budget cannot pay for the first request", async () => {
@@ -751,6 +802,24 @@ describe("npm run assess and the import", () => {
     } finally {
       db.$client.close();
     }
+  });
+
+  it("writes the study workspace's reports beside the database, which git ignores while the data is in the repository", () => {
+    const cwd = process.cwd();
+    const probe = resolveDataLocation({ env: {}, cwd });
+    const loc = resolveDataLocation({ env: {}, cwd, exists: (f) => f === probe.legacyDbPath });
+    expect(loc.source).toBe("repository");
+    const ignored = (dirPath: string) => {
+      try {
+        execFileSync("git", ["check-ignore", "-q", path.relative(cwd, path.join(dirPath, "scan-1-20261204-abcdef01.json"))], { cwd, stdio: "ignore" });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    expect(ignored(studyAssessmentsDir(loc))).toBe(true);
+    expect(ignored(path.join(loc.reportsDir, "assessments"))).toBe(false); // the journal export's folder, which git tracks
+    expect(studyAssessmentsDir({ dbPath: path.join(dir, "aigl.sqlite") })).toBe(path.join(dir, "reports", "assessments"));
   });
 
   it("refuses to assess a git repository whose HEAD moved since the scan", async () => {

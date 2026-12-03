@@ -74,6 +74,7 @@ const SYSTEM_RULES = [
 export const ASSESS_SYSTEM_PROMPT = SYSTEM_RULES.join("\n");
 
 export const WRAP_UP_TEXT = "The budget for this run is nearly spent. Do not call any more read tools: call submit_assessment now with what you have verified so far.";
+export const TOO_MANY_CALLS_TEXT = `Not run: at most ${MAX_TOOL_CALLS_PER_TURN} tool calls a turn and ${MAX_TOOL_CALLS} a run.`;
 export const TURN_READS_SPENT_TEXT = `Not answered: this turn's tool results reached ${TURN_RESULT_CHARS} characters, the per-turn read budget. Ask again next turn, for less.`;
 export const NUDGE_TEXT = "You have not called submit_assessment. Call it now, once, with what you have verified so far; it is the only way the run's results are kept.";
 
@@ -217,20 +218,28 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
     let answered = 0;
     let turnChars = 0;
     const block = (id: string, text: string, error: boolean): ContentBlock => ({ type: "tool_result", tool_use_id: id, content: text, ...(error ? { is_error: true } : {}) });
-    for (const u of uses) {
+    const refusal = [WRAP_UP_TEXT, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT].reduce((a, b) => (b.length > a.length ? b : a));
+    const owed = uses.map((u) => textOf([block(u.id, u.name === SUBMIT_TOOL.name ? submitError : refusal, true)]));
+    for (const [k, u] of uses.entries()) {
       let text: string;
       let error = true;
       if (u.name === SUBMIT_TOOL.name) text = submitError;
       else if (wrapUp) text = WRAP_UP_TEXT;
-      else if (answered >= MAX_TOOL_CALLS_PER_TURN || toolCalls >= MAX_TOOL_CALLS) text = `Not run: at most ${MAX_TOOL_CALLS_PER_TURN} tool calls a turn and ${MAX_TOOL_CALLS} a run.`;
+      else if (answered >= MAX_TOOL_CALLS_PER_TURN || toolCalls >= MAX_TOOL_CALLS) text = TOO_MANY_CALLS_TEXT;
       else {
+        const had = [toolbox.retrievedChunks, toolbox.retrievedEntries].map((set) => new Set(set));
         const r = await toolbox.run(u.name, u.input);
-        answered++;
-        toolCalls++;
-        if (turnChars + textOf([block(u.id, r.text, r.error)]) > TURN_RESULT_CHARS) text = TURN_READS_SPENT_TEXT;
-        else {
+        const later = owed.slice(k + 1).reduce((n, x) => n + x, 0);
+        if (turnChars + textOf([block(u.id, r.text, r.error)]) + later > TURN_RESULT_CHARS) {
+          text = TURN_READS_SPENT_TEXT;
+          [toolbox.retrievedChunks, toolbox.retrievedEntries].forEach((set, j) => {
+            for (const id of [...set]) if (!had[j].has(id)) set.delete(id);
+          });
+        } else {
           text = r.text;
           error = r.error;
+          answered++;
+          toolCalls++;
         }
       }
       const b = block(u.id, text, error);

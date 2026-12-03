@@ -131,7 +131,7 @@ export async function verifySubmission(sub: SubmitInput | null, ctx: VerifyConte
       drop("duplicate", where);
       continue;
     }
-    if (!freeText([sc.name, sc.summary], where)) continue;
+    if (!freeText([...(existing && sc.name === existing.name ? [] : [sc.name]), sc.summary], where)) continue;
     const fields: Verified["candidates"][number]["fields"] = [];
     for (const fd of sc.fields) {
       const w = `${where} field ${fd.field}`;

@@ -23,7 +23,7 @@ npm run assess -- <scan-id> --matter <slug>            # a scan in a client matt
 | `--dry-run` | | print and stop |
 | `--yes-send` | | send without asking, for scripts |
 
-**The report** always goes to the workspace's assessments folder, `<data>/reports/assessments/scan-<id>-<run>.json`, or for a matter `<data>/matters/<slug>/assessments/`. There is no option to write it anywhere else: a matter's report holds the client repository's quotes and stays in the matter's folder, never in the lab's repository.
+**The report** always goes to the workspace's assessments folder, `<data>/reports/assessments/scan-<id>-<run>.json` (`<data>` is the directory holding the study database: `data/local/`, which git ignores, while the data is still in the repository; never the journal export's `progress/learning-journal/`), or for a matter `<data>/matters/<slug>/assessments/`. There is no option to write it anywhere else: a matter's report holds the client repository's quotes and stays in the matter's folder, never in the lab's repository.
 
 **Key.** The command reads `ANTHROPIC_API_KEY`. Otherwise, on macOS and outside CI, it uses the model assist's key from the keychain (`npm run assist:key -- set`). This is the same order as `npm run eval:review`. The key is never taken from the command line, never printed and never written to the report. It is also removed from any tool result that might contain it.
 
@@ -137,7 +137,7 @@ Each suggestion records its candidate system. The scanner's own evidence rows ar
 
 ## Tests
 
-`tests/unit/agentic-assessment.test.ts` has 30 tests, all without a key or a network. They cover:
+`tests/unit/agentic-assessment.test.ts` has 33 tests, all without a key or a network. They cover:
 
 - the tools: nonce wrapping, redaction, refusals, rejected findings left out, glob matching in linear time, the 200-line cap, literal search, corpus and signal-map retrieval;
 - the seed plan;
