@@ -26,7 +26,7 @@ The obligation-to-signal map links legal provisions to the code and configuratio
 
 | Field | Meaning |
 |---|---|
-| `id`, `title`, `planRow` | A stable id (M4's labels will cite it) and the §5.3 row it comes from. |
+| `id`, `title`, `planRow` | A stable id (M4's significance labels cite it) and the §5.3 row it comes from. |
 | `obligation` | The obligation in one sentence (interpretation). |
 | `provisions` | The provisions the entry **cites**: corpus chunk ids only (`eu-ai-act-2024-1689#Art. 12(1)`). |
 | `notYetInCorpus` | Provisions the obligation rests on that the corpus does not hold yet, named on their Library record (`eu-ai-act-2024-1689`, `Art. 26(6)`). **Never cited.** An empty reference names the whole record, for a record that names no provision (NYC LL144's guidance page). An entry with no `provisions` is shown as "not citable" until the corpus adds them (M12 and later). |
