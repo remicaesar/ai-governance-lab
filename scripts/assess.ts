@@ -1,5 +1,5 @@
 /**
- * npm run assess -- <scan-id> [--matter <slug>] [--model sonnet|opus] [--budget-usd <n>] [--max-turns <n>] [--out <file>] [--dry-run] [--yes-send]
+ * npm run assess -- <scan-id> [--matter <slug>] [--model sonnet|opus] [--budget-usd <n>] [--max-turns <n>] [--dry-run] [--yes-send]
  *
  * The agentic repository assessment (M10, detection research plan §6.3;
  * docs/AGENTIC_ASSESSMENT.md). Decision D5(a): a local command on the
@@ -18,9 +18,11 @@
  * 4. Loops plan, inspect, cite with read-only tools until the model submits
  *    or the budget or turn limit stops it; nothing in the repository is run.
  * 5. Verifies every quote and citation by code, drops what fails, and writes
- *    the report (aigl-assessment/1) to the workspace's reports folder (or
- *    --out). Import it on the scan's page to review the suggestions; the
- *    command itself writes nothing to the database.
+ *    the report (aigl-assessment/1) to the workspace's assessments folder,
+ *    never anywhere else: <data>/reports/assessments/ for the study
+ *    workspace, <data>/matters/<slug>/assessments/ for a matter. Import it on
+ *    the scan's page to review the suggestions; the command itself writes
+ *    nothing to the database.
  *
  * The key: ANTHROPIC_API_KEY, or else (on macOS, outside CI) the model
  * assist's key from the keychain (npm run assist:key -- set), the order the
@@ -50,23 +52,22 @@ import { resolveRoot } from "@/lib/repo-scan/walk";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
 import * as ra from "@/lib/services/repo-assessment";
 
-export const USAGE = "Usage: npm run assess -- <scan-id> [--matter <slug>] [--model sonnet|opus] [--budget-usd <n>] [--max-turns <n>] [--out <file>] [--dry-run] [--yes-send]";
+export const USAGE = "Usage: npm run assess -- <scan-id> [--matter <slug>] [--model sonnet|opus] [--budget-usd <n>] [--max-turns <n>] [--dry-run] [--yes-send]";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-export type Args = { scanId: number; matter: string | null; model: AssessModel; budgetUsd: number; maxTurns: number; out: string | null; dryRun: boolean; yesSend: boolean };
+export type Args = { scanId: number; matter: string | null; model: AssessModel; budgetUsd: number; maxTurns: number; dryRun: boolean; yesSend: boolean };
 /** Test seams, none reachable from the command line. */
 export type Deps = { env?: Record<string, string | undefined>; platform?: NodeJS.Platform; client?: AssessClient; keyStore?: TokenStore; isTTY?: boolean; confirm?: (question: string) => Promise<string>; now?: () => Date; nonce?: string };
 
 export function parseArgs(argv: string[]): Args | string {
   let scan: string | undefined;
-  const a: Omit<Args, "scanId"> = { matter: null, model: DEFAULT_ASSESS_MODEL, budgetUsd: DEFAULT_BUDGET_USD, maxTurns: DEFAULT_MAX_TURNS, out: null, dryRun: false, yesSend: false };
+  const a: Omit<Args, "scanId"> = { matter: null, model: DEFAULT_ASSESS_MODEL, budgetUsd: DEFAULT_BUDGET_USD, maxTurns: DEFAULT_MAX_TURNS, dryRun: false, yesSend: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (["--matter", "--model", "--budget-usd", "--max-turns", "--out"].includes(arg)) {
+    if (["--matter", "--model", "--budget-usd", "--max-turns"].includes(arg)) {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--matter") a.matter = v;
-      else if (arg === "--out") a.out = v;
       else if (arg === "--model") {
         const m = MODEL_ALIASES[v] ?? (ASSESS_MODELS as readonly string[]).find((x) => x === v);
         if (!m) return `--model must be sonnet, opus, ${ASSESS_MODELS.join(" or ")}.`;
@@ -210,7 +211,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     const verified = await verifySubmission(run.submission, { findings, seed, map: toolbox.map, retrievedChunks: toolbox.retrievedChunks, readView: (p) => toolbox.readView(p) });
     const at = now();
     const report = buildReport({ runId: newRunId(at), now: at, scan: { id: scan.id, commitSha: scan.commitSha, scannerVersion: scan.scannerVersion }, repository: { headSha, worktreeDirty: dirty, notes }, prepared, run, verified });
-    const file = args.out ? path.resolve(env.INIT_CWD ?? process.cwd(), args.out) : path.join(reportsDir, `scan-${scan.id}-${report.runId}.json`);
+    const file = path.join(reportsDir, `scan-${scan.id}-${report.runId}.json`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, redactKey(reportJson(report), key));
     io.out(summarise(report));

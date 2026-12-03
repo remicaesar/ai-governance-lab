@@ -44,6 +44,8 @@ export const TURN_OUTPUT_TOKENS = 16_000;
 export const MIN_TURN_OUTPUT = 2_048;
 /** Kept back for the final turn that submits the report. */
 export const FINAL_OUTPUT_TOKENS = 12_000;
+/** The most tool-result characters one turn may add to the conversation: the final turn's reserve assumes no more. */
+export const TURN_RESULT_CHARS = 80_000;
 
 export type TurnPlan = { send: true; maxTokens: number; worstCaseUsd: number } | { send: false; reason: string };
 
@@ -94,7 +96,7 @@ export class BudgetMeter {
     const input = this.inputBound();
     const normal = this.worstCaseUsd(input, TURN_OUTPUT_TOKENS);
     // The final turn's input will hold this turn's output and its tool results too: reserve for both.
-    const reserve = this.worstCaseUsd(input + TURN_OUTPUT_TOKENS + upperTokens(40_000), FINAL_OUTPUT_TOKENS);
+    const reserve = this.worstCaseUsd(input + TURN_OUTPUT_TOKENS + upperTokens(TURN_RESULT_CHARS), FINAL_OUTPUT_TOKENS);
     return this.spentUsd + normal + reserve <= this.limitUsd;
   }
 

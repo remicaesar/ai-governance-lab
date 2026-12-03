@@ -11,16 +11,18 @@
  *   and its commit, with an intact first-request hash, not imported before;
  * - every finding id it names belongs to the scan;
  * - every provision citation names a corpus chunk and quotes its text
- *   (M8's quote check), and no text states a legal conclusion: a report
- *   edited after the command verified it is refused.
+ *   (M8's quote check), and no text the agent wrote states a legal
+ *   conclusion (the verify pass's rule, on the same text): a report edited
+ *   after the command verified it is refused.
  *
  * What it stores: one run (task "assess": the first request exactly as sent,
  * and its SHA-256) and, from the agent's content only, suggestions: one group
  * per candidate system, a draft for each descriptive inventory field the
  * assist may fill (model type, tools and actions, documentation), one
  * evidence-map suggestion per agent row and one question per open question.
- * Each names the findings it rests on (an item with none is anchored on its
- * candidate's first finding, and says so). Rows the scanner's findings
+ * Each names the findings it rests on; an item that names none is kept at
+ * the level of its candidate system, and accepting it records the decision
+ * on the suggestion without touching any finding. Rows the scanner's findings
  * already give are not imported: the scan's page shows those findings.
  * Nothing here sets a review status, a legal status, a screening answer, an
  * obligation or a control.
@@ -30,7 +32,7 @@ import { and, eq } from "drizzle-orm";
 import type { DB } from "@/lib/db/open";
 import * as s from "@/lib/db/schema";
 import { corpusChunk } from "@/lib/corpus";
-import { CANDIDATE_FIELD_LABELS, reportSchema, statesLegalConclusion, type AssessmentReport, type ReportEvidence } from "@/lib/agentic-assessment/schema";
+import { CANDIDATE_FIELD_LABELS, reportSchema, seedName, statesLegalConclusion, type AssessmentReport, type ReportEvidence } from "@/lib/agentic-assessment/schema";
 import { verifyProvisionQuote } from "@/lib/tide/quotes";
 import { APPLIES_IF_LABELS } from "@/lib/tide/schema";
 import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
@@ -77,43 +79,29 @@ function idsIn(r: AssessmentReport): number[] {
   ];
 }
 
-/** Every free text a report carries from the model. */
+/** Every free text a report carries from the model: what the verify pass checked. A seed candidate's name is built from its directory, not written by the model. */
 function textsIn(r: AssessmentReport): string[] {
   return [
-    ...r.candidates.flatMap((c) => [c.name, c.summary, ...c.fields.map((f) => f.value), ...c.tools.flatMap((t) => [t.name, t.action])]),
+    ...r.candidates.flatMap((c) => [...(c.origin === "finding" && c.name === seedName(c.unit) ? [] : [c.name]), c.summary, ...c.fields.map((f) => f.value), ...c.tools.flatMap((t) => [t.name, t.action])]),
     ...r.evidenceMap.filter((x) => x.origin !== "finding").map((x) => x.note),
     ...r.openQuestions.flatMap((q) => [q.question, q.why]),
   ];
 }
 
-type NewSuggestion = { kind: "group" | "description" | "evidence" | "question"; field: DescribeField | null; title: string; text: string; findingIds: number[] };
+type NewSuggestion = { kind: "group" | "description" | "evidence" | "question"; field: DescribeField | null; title: string; text: string; findingIds: number[]; candidateId: string };
 
-/** The suggestions a report yields, before storing. Pure. */
-export function suggestionsFrom(r: AssessmentReport): { items: NewSuggestion[]; notes: string[] } {
+/** The suggestions a report yields, before storing. Pure. An item that names no finding has none: it belongs to its candidate. */
+export function suggestionsFrom(r: AssessmentReport): NewSuggestion[] {
   const items: NewSuggestion[] = [];
-  const notes: string[] = [];
-  const cand = new Map(r.candidates.map((c) => [c.id, c]));
-  const anchor = (candidateId: string, ids: number[], what: string): number[] | null => {
-    if (ids.length) return [...new Set(ids)];
-    const first = cand.get(candidateId)?.findingIds[0];
-    if (first === undefined) {
-      notes.push(`${what} was not imported: neither it nor its candidate names a finding to attach it to (it stays in the report).`);
-      return null;
-    }
-    return [first];
-  };
   for (const c of r.candidates) {
     const agentMade = c.origin !== "finding" || c.summary || c.fields.length || c.tools.length;
     if (!agentMade) continue;
-    const ids = anchor(c.id, c.findingIds, `Candidate ${c.id}`);
-    if (ids) {
-      const lines = [
-        c.summary,
-        ...c.fields.map((f) => `${CANDIDATE_FIELD_LABELS[f.field]} (${f.origin}): ${f.value} [${f.evidence.map(at).join(", ")}]`),
-        ...c.tools.map((t) => `Tool ${t.name} (${t.origin}): ${t.action} [${t.evidence.map(at).join(", ")}]`),
-      ].filter(Boolean);
-      items.push({ kind: "group", field: null, title: cut(`${c.id} ${c.name}`, OUTPUT_LIMITS.groupTitle), text: cut(`Candidate AI system (unit ${c.unit || "not given"}). ${lines.join("\n")}`, NOTE_TEXT_MAX), findingIds: ids });
-    }
+    const lines = [
+      c.summary,
+      ...c.fields.map((f) => `${CANDIDATE_FIELD_LABELS[f.field]} (${f.origin}): ${f.value} [${f.evidence.map(at).join(", ")}]`),
+      ...c.tools.map((t) => `Tool ${t.name} (${t.origin}): ${t.action} [${t.evidence.map(at).join(", ")}]`),
+    ].filter(Boolean);
+    items.push({ kind: "group", field: null, title: cut(`${c.id} ${c.name}`, OUTPUT_LIMITS.groupTitle), text: cut(`Candidate AI system (unit ${c.unit || "not given"}). ${lines.join("\n")}`, NOTE_TEXT_MAX), findingIds: [...new Set(c.findingIds)], candidateId: c.id });
     for (const field of DESCRIBE_FIELDS) {
       const f = c.fields.find((x) => x.field === field);
       const fromTools = field === "toolsAndActions" && !f && c.tools.length ? c.tools.map((t) => `${t.name}: ${t.action}`).join("\n") : "";
@@ -122,24 +110,19 @@ export function suggestionsFrom(r: AssessmentReport): { items: NewSuggestion[]; 
       const evidence = f ? f.evidence : c.tools.flatMap((t) => t.evidence);
       const fids = [...new Set(evidence.flatMap((e) => (e.findingId ? [e.findingId] : [])))];
       const text = cut(`${value}\n[${c.id}, ${f?.origin ?? "agent tools"}; evidence: ${evidence.map(at).join(", ")}]`, DESCRIBE_LIMITS[field]);
-      items.push({ kind: "description", field, title: c.id, text, findingIds: fids.length ? fids : c.findingIds.slice(0, 1) });
+      items.push({ kind: "description", field, title: c.id, text, findingIds: fids, candidateId: c.id });
     }
   }
   for (const x of r.evidenceMap) {
     if (x.origin === "finding") continue;
-    const ids = anchor(x.candidateId, x.findingIds, `The evidence-map row ${x.candidateId} ${x.entryId}`);
-    if (!ids) continue;
-    const anchored = !x.findingIds.length ? ` (anchored on F${ids[0]}, ${x.candidateId}'s first finding)` : "";
     const cites = x.citations.map((c) => `${c.chunkId} [${APPLIES_IF_LABELS[c.appliesIf]}]: "${c.provisionQuote}"`);
-    const text = [`${x.candidateId}, ${x.state.replace("_", " ")} (${x.origin})${anchored}. ${x.note}`, x.evidence.length ? `Evidence: ${x.evidence.map(at).join(", ")}` : "", ...cites].filter(Boolean).join("\n");
-    items.push({ kind: "evidence", field: null, title: cut(`${x.entryTitle} (${x.entryId})`, OUTPUT_LIMITS.groupTitle), text: cut(text, NOTE_TEXT_MAX), findingIds: ids });
+    const text = [`${x.candidateId}, ${x.state.replace("_", " ")} (${x.origin}). ${x.note}`, x.evidence.length ? `Evidence: ${x.evidence.map(at).join(", ")}` : "", ...cites].filter(Boolean).join("\n");
+    items.push({ kind: "evidence", field: null, title: cut(`${x.entryTitle} (${x.entryId})`, OUTPUT_LIMITS.groupTitle), text: cut(text, NOTE_TEXT_MAX), findingIds: [...new Set(x.findingIds)], candidateId: x.candidateId });
   }
   for (const q of r.openQuestions) {
-    const ids = anchor(q.candidateId, q.findingIds, `An open question for ${q.candidateId}`);
-    if (!ids) continue;
-    items.push({ kind: "question", field: null, title: q.candidateId, text: cut(q.why ? `${q.question}\nWhy: ${q.why}` : q.question, NOTE_TEXT_MAX), findingIds: ids });
+    items.push({ kind: "question", field: null, title: q.candidateId, text: cut(q.why ? `${q.question}\nWhy: ${q.why}` : q.question, NOTE_TEXT_MAX), findingIds: [...new Set(q.findingIds)], candidateId: q.candidateId });
   }
-  return { items, notes };
+  return items;
 }
 
 /** Imports a report's agent content as pending suggestions on its scan. Throws, storing nothing, on any check that fails. */
@@ -168,7 +151,8 @@ export function importAssessment(db: DB, scanId: number, text: string): ImportRe
     .where(and(eq(s.modelAssistRuns.scanId, scanId), eq(s.modelAssistRuns.task, ASSESS_TASK), eq(s.modelAssistRuns.requestSha256, r.request.sha256)))
     .get();
   if (dup) throw new Error(`This report was already imported as run #${dup.id}.`);
-  const { items, notes } = suggestionsFrom(r);
+  const items = suggestionsFrom(r);
+  const notes: string[] = [];
   if (!items.length) throw new Error(`This report holds no agent suggestions to review (run status: ${r.status}). ${r.statusDetail}`);
   const allIds = [...new Set(items.flatMap((i) => i.findingIds))].sort((a, b) => a - b);
   const run = inTransaction(db, (tx) => {
@@ -189,7 +173,7 @@ export function importAssessment(db: DB, scanId: number, text: string): ImportRe
       verification: { kept: r.verification.kept, dropped: r.verification.dropped.length },
       suggestions: items.length,
     });
-    for (const it of items) tx.insert(s.modelSuggestions).values({ runId: row.id, scanId, origin: "model", kind: it.kind, field: it.field, title: it.title, text: it.text, findingIds: it.findingIds, status: "pending" }).run();
+    for (const it of items) tx.insert(s.modelSuggestions).values({ runId: row.id, scanId, origin: "model", kind: it.kind, field: it.field, title: it.title, text: it.text, findingIds: it.findingIds, candidateId: it.candidateId, status: "pending" }).run();
     return row;
   });
   if (r.status !== "submitted") notes.unshift(`The run ended with status ${r.status}: ${r.statusDetail}`);

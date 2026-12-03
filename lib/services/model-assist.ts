@@ -270,7 +270,9 @@ const MAX_NOTE = 2000;
  * decision. Groups, questions and evidence-map rows (M10's agentic
  * assessment, imported by lib/services/assessment-import.ts) go into the
  * review note of each finding they name, behind a label naming the
- * suggestion, without changing its review status. A description goes into its field of the system the scan was
+ * suggestion, without changing its review status; an assessment item that
+ * names no finding stays on the suggestion, recorded against its candidate
+ * system, and touches no finding. A description goes into its field of the system the scan was
  * confirmed into, and the field's origin records the suggestion, who accepted
  * it and when; a field that already holds other text is replaced only when
  * `replace` is set.
@@ -296,6 +298,9 @@ export function acceptSuggestion(db: DB, id: number, opts: { replace?: boolean }
       const after = tx.update(s.repoSystemLinks).set({ fieldOrigins: origins }).where(eq(s.repoSystemLinks.id, link.id)).returning().get();
       recordAudit(tx, "repo_system_link", link.id, "update", link, after);
       appliedTo = `system #${sys.id} ${field}`;
+    } else if (!sug.findingIds.length) {
+      if (!sug.candidateId) throw new Error(`S${sug.id} names no finding and no candidate system to record it on.`);
+      appliedTo = `candidate ${sug.candidateId} (the text stays on S${sug.id})`;
     } else {
       const text = sug.kind === "group" ? `Group "${sug.title}": ${sug.text}` : sug.kind === "evidence" ? `Evidence map, ${sug.title}: ${sug.text}` : `Open question: ${sug.text}`;
       const targets: string[] = [];

@@ -20,9 +20,10 @@ npm run assess -- <scan-id> --matter <slug>            # a scan in a client matt
 | `--model sonnet\|opus` | `sonnet` (`claude-sonnet-5-5`) | `opus` is `claude-opus-5-5` (twice the price) |
 | `--budget-usd <n>` | 5 | hard limit for the run, at most 50 |
 | `--max-turns <n>` | 40 | requests to the API, at most 200 |
-| `--out <file>` | `<data>/reports/assessments/scan-<id>-<run>.json` (a matter: `<data>/matters/<slug>/assessments/`) | where the report goes |
 | `--dry-run` | | print and stop |
 | `--yes-send` | | send without asking, for scripts |
+
+**The report** always goes to the workspace's assessments folder, `<data>/reports/assessments/scan-<id>-<run>.json`, or for a matter `<data>/matters/<slug>/assessments/`. There is no option to write it anywhere else: a matter's report holds the client repository's quotes and stays in the matter's folder, never in the lab's repository.
 
 **Key.** The command reads `ANTHROPIC_API_KEY`. Otherwise, on macOS and outside CI, it uses the model assist's key from the keychain (`npm run assist:key -- set`). This is the same order as `npm run eval:review`. The key is never taken from the command line, never printed and never written to the report. It is also removed from any tool result that might contain it.
 
@@ -66,7 +67,7 @@ The code is in `lib/agentic-assessment/`. `loop.ts` drives the loop and `client.
 3. **Cite.** The model submits once, through the strict `submit_assessment` tool. Every field, tool and evidence row needs evidence: a quote copied from a tool result with its path and line, or a scanner finding id. A provision citation must name a chunk the run read with `get_chunk` and that the row's signal-map entry rests on. It must carry a verbatim `provision_quote` and an `applies_if` value the entry allows.
 4. **Verify** (`verify.ts`). This step is deterministic. Each failing item is removed and counted, and the rest stands (D10(a), as in M8). The checks:
    - a file quote must occur, after whitespace normalisation, within the named line ±2 of the file as the tools showed it (redacted);
-   - a quote on prompt text keeps its path and line but its text is withheld (the M3/M8 rule);
+   - a quote that covers any line of prompt text keeps its path and line but its text is withheld (the M3/M8 rule, checked on every line the quote spans);
    - a finding id must belong to the scan, and must be in the quoted file near the quoted line;
    - a provision quote must occur in its chunk (`lib/tide/quotes.ts`, from M8);
    - free text that states a legal conclusion is removed. This covers compliance, lawfulness, certification, a risk tier ("is not high-risk") and a role ("acts as the provider"). The check is conservative: it also removes a sentence that only reports such a claim from the repository;
@@ -132,20 +133,20 @@ It then stores one run (task `assess`) and the agent's content as pending sugges
 - an **evidence map** suggestion per agent row;
 - a **question** per open question.
 
-An item that names no finding is anchored on its candidate's first finding, and says so. The scanner's own evidence rows are not imported: the page already shows those findings. Accepting a suggestion uses the model assist's flow. A group, evidence row or question is copied into the review notes of the findings it names, and a description into the inventory field. Each copy is labelled and audited, and no review status changes.
+Each suggestion records its candidate system. The scanner's own evidence rows are not imported: the page already shows those findings. Accepting a suggestion uses the model assist's flow. A group, evidence row or question is copied into the review notes of the findings it names, and a description into the inventory field. An item that names no finding (every "not found" row, and any row or question the agent tied to no finding) is not attached to a finding: accepting it records the decision against its candidate, and its text stays on the suggestion on the scan's page. Each acceptance is audited, and no review status changes.
 
 ## Tests
 
-`tests/unit/agentic-assessment.test.ts` has 26 tests, all without a key or a network. They cover:
+`tests/unit/agentic-assessment.test.ts` has 30 tests, all without a key or a network. They cover:
 
 - the tools: nonce wrapping, redaction, refusals, rejected findings left out, glob matching in linear time, the 200-line cap, literal search, corpus and signal-map retrieval;
 - the seed plan;
-- the verify pass, with every drop reason;
+- the verify pass, with every drop reason, and a quote withheld when any line it spans is prompt text;
 - the loop against a mocked Messages API: tool results in one message, thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, the turn limit;
-- the budget: pricing, the `max_tokens` cut, a run that never passes its limit, a budget too small to start;
+- the budget: pricing, the `max_tokens` cut, a run that never passes its limit, a turn of large reads held to the per-turn read budget so the submission still fits, a budget too small to start;
 - injection, on the hostile fixture;
-- the command end to end: dry run, confirmation, key handling, HEAD drift;
-- the import: suggestions, acceptance, duplicates, a report for another scan, edited and seed-only reports.
+- the command end to end: dry run, confirmation, key handling, HEAD drift, the report always in the workspace's assessments folder (no `--out`);
+- the import: suggestions, acceptance (items naming no finding recorded on their candidate, never in a review note), duplicates, a report for another scan, edited and seed-only reports, and a seed candidate named after a directory such as `apps/illegal-content-filter`.
 
 Also: `tests/unit/actions/model-assist-actions.test.ts` tests the upload action, and `tests/unit/source-freshness.test.ts` the import graph. The e2e `repo-assessment` journey uploads a report and dismisses its suggestion.
 

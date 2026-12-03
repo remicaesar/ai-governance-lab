@@ -209,6 +209,9 @@ const LEGAL_CONCLUSION = [
 ];
 export const statesLegalConclusion = (text: string) => LEGAL_CONCLUSION.some((re) => re.test(text));
 
+/** A seed candidate's name, built from its deployment unit ("." for the root), never written by the model. */
+export const seedName = (unit: string) => `AI use in ${unit === "." ? "the repository root" : unit}`;
+
 // ---------------------------------------------------------------- the report (what the CLI writes and the app imports)
 
 /** A verified quote as the report keeps it. `quote` is empty when the line is prompt text (withheld, as M3 and M8 do). */

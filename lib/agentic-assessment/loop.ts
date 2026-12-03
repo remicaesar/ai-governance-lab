@@ -22,7 +22,7 @@
  */
 import { createHash } from "node:crypto";
 import { SIGNAL_MAP } from "@/lib/signal-map";
-import { BudgetMeter, FINAL_OUTPUT_TOKENS, TURN_OUTPUT_TOKENS } from "./budget";
+import { BudgetMeter, FINAL_OUTPUT_TOKENS, TURN_OUTPUT_TOKENS, TURN_RESULT_CHARS } from "./budget";
 import type { SeedPlan } from "./plan";
 import { ASSESSMENT_FORMAT, SUBMIT_INPUT_SCHEMA, submitInputSchema, type AssessModel, type RunStatus, type SubmitInput, type Usage } from "./schema";
 import { READ_TOOLS, viewLine, type Toolbox, type ToolDefinition } from "./tools";
@@ -74,6 +74,7 @@ const SYSTEM_RULES = [
 export const ASSESS_SYSTEM_PROMPT = SYSTEM_RULES.join("\n");
 
 export const WRAP_UP_TEXT = "The budget for this run is nearly spent. Do not call any more read tools: call submit_assessment now with what you have verified so far.";
+export const TURN_READS_SPENT_TEXT = `Not answered: this turn's tool results reached ${TURN_RESULT_CHARS} characters, the per-turn read budget. Ask again next turn, for less.`;
 export const NUDGE_TEXT = "You have not called submit_assessment. Call it now, once, with what you have verified so far; it is the only way the run's results are kept.";
 
 export type PrepareInput = {
@@ -214,6 +215,8 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
     }
     const results: ContentBlock[] = [];
     let answered = 0;
+    let turnChars = 0;
+    const block = (id: string, text: string, error: boolean): ContentBlock => ({ type: "tool_result", tool_use_id: id, content: text, ...(error ? { is_error: true } : {}) });
     for (const u of uses) {
       let text: string;
       let error = true;
@@ -222,13 +225,18 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
       else if (answered >= MAX_TOOL_CALLS_PER_TURN || toolCalls >= MAX_TOOL_CALLS) text = `Not run: at most ${MAX_TOOL_CALLS_PER_TURN} tool calls a turn and ${MAX_TOOL_CALLS} a run.`;
       else {
         const r = await toolbox.run(u.name, u.input);
-        text = r.text;
-        error = r.error;
         answered++;
         toolCalls++;
+        if (turnChars + textOf([block(u.id, r.text, r.error)]) > TURN_RESULT_CHARS) text = TURN_READS_SPENT_TEXT;
+        else {
+          text = r.text;
+          error = r.error;
+        }
       }
+      const b = block(u.id, text, error);
+      turnChars += textOf([b]);
       toolLog.push({ turn: turns, tool: viewLine(String(u.name)).slice(0, 60), input: viewLine(JSON.stringify(u.input ?? {})).slice(0, 300), resultChars: text.length, error });
-      results.push({ type: "tool_result", tool_use_id: u.id, content: text, ...(error ? { is_error: true } : {}) });
+      results.push(b);
     }
     messages.push({ role: "user", content: results });
     meter.append(textOf(results));

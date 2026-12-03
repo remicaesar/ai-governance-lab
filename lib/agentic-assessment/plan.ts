@@ -15,7 +15,7 @@
  */
 import { SIGNAL_MAP, signalMatches } from "@/lib/signal-map";
 import type { SignalMapFile } from "@/lib/signal-map/schema";
-import { LIMITS, type ReportEvidence } from "./schema";
+import { LIMITS, seedName, type ReportEvidence } from "./schema";
 import { viewLine, type ToolFinding } from "./tools";
 
 export const MANIFESTS = new Set(["package.json", "requirements.txt", "pyproject.toml", "setup.py", "Pipfile", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml", "Gemfile", "composer.json", "Dockerfile"]);
@@ -85,7 +85,7 @@ export function seedPlan(findings: ToolFinding[], files: string[], map: SignalMa
     return {
       id: ids.get(u)!,
       unit: u || ".",
-      name: `AI use in ${u || "the repository root"}`,
+      name: seedName(u || "."),
       findingIds: fs.map((f) => f.id),
       providers: [...new Set(fs.filter((f) => f.category === "provider").map((f) => viewLine(f.subject)))],
       entryIds,

@@ -980,11 +980,13 @@ export const modelSuggestions = sqliteTable(
     title: text("title").notNull().default(""),
     text: text("text").notNull(),
     findingIds: text("finding_ids", { mode: "json" }).$type<number[]>().notNull(),
+    /** M10: the candidate system (K1, N1, …) an assessment suggestion belongs to; "" for the model assist's. A suggestion naming no finding is kept at this level. */
+    candidateId: text("candidate_id").notNull().default(""),
     /** pending | accepted | dismissed */
     status: text("status").notNull().default("pending"),
     decidedBy: text("decided_by").notNull().default(""),
     decidedAt: text("decided_at"),
-    /** Where an accepted suggestion's text was copied ("finding F12 review note", "system #3 modelType"). */
+    /** Where an accepted suggestion's text was copied ("finding F12 review note", "system #3 modelType"), or the candidate it was recorded on. */
     appliedTo: text("applied_to").notNull().default(""),
     createdAt: createdAt(),
   },

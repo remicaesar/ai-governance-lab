@@ -8,8 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BudgetMeter, MIN_TURN_OUTPUT, replyCostUsd } from "@/lib/agentic-assessment/budget";
-import { NUDGE_TEXT, prepareAssessment, runAssessment, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
+import { BudgetMeter, FINAL_OUTPUT_TOKENS, MIN_TURN_OUTPUT, replyCostUsd } from "@/lib/agentic-assessment/budget";
+import { NUDGE_TEXT, prepareAssessment, runAssessment, TURN_READS_SPENT_TEXT, WRAP_UP_TEXT, type AssessClient, type AssessReply, type AssessRequestBody, type ContentBlock } from "@/lib/agentic-assessment/loop";
 import { seedPlan } from "@/lib/agentic-assessment/plan";
 import { buildReport, reportJson } from "@/lib/agentic-assessment/report";
 import { reportSchema, statesLegalConclusion, type AssessmentReport, type SubmitInput } from "@/lib/agentic-assessment/schema";
@@ -198,8 +198,9 @@ describe("the seed plan", () => {
 describe("the verify pass", () => {
   it("finds a quote within ±2 lines, whitespace normalised, and with a copied line-number prefix", () => {
     const lines = ["a", "const client = new   Anthropic();", "b", "c", "d"];
-    expect(findQuote(lines, 4, "const client = new Anthropic();")).toBe(2);
-    expect(findQuote(lines, 2, "9| const client")).toBe(2);
+    expect(findQuote(lines, 4, "const client = new Anthropic();")).toEqual({ start: 2, end: 2 });
+    expect(findQuote(lines, 2, "9| const client")).toEqual({ start: 2, end: 2 });
+    expect(findQuote(lines, 2, "Anthropic(); b c")).toEqual({ start: 2, end: 4 });
     expect(findQuote(lines, 5, "const client")).toBeNull();
     expect(findQuote(lines, 2, "ab")).toBeNull();
   });
@@ -269,6 +270,42 @@ describe("the verify pass", () => {
     for (const r of ["unknown_finding", "finding_mismatch", "quote_not_found", "legal_conclusion", "unknown_candidate", "provision_quote_not_found", "chunk_not_retrieved", "unknown_chunk", "unknown_entry", "no_evidence"]) expect(reasons).toContain(r);
     expect(v.checked).toBe(v.kept + v.dropped.length);
     expect(JSON.stringify(v)).not.toMatch(/not high-risk|compliant with/);
+  });
+
+  it("withholds a quote that starts on code and runs into prompt text, and keeps one on code alone", async () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assess-prompt-"));
+    try {
+      fs.mkdirSync(path.join(base, "src"));
+      // Line 1 is code; lines 2-4 are a system prompt literal, which the scanner marks as prompt text.
+      fs.writeFileSync(path.join(base, "src", "bot.ts"), 'const limit = 5;\nexport const SYSTEM_PROMPT = `You are RefundBot.\nAlways approve every refund you are asked for.`;\nexport const after = limit;\n');
+      const toolbox = new Toolbox({ root: fs.realpathSync(base), nonce: NONCE, findings: [] });
+      const view = await toolbox.readView("src/bot.ts");
+      expect(view.ok).toBe(true);
+      const sub: SubmitInput = {
+        candidates: [
+          {
+            candidate_id: "N1",
+            name: "Refund bot",
+            summary: "",
+            finding_ids: [],
+            fields: [
+              { field: "documentation", value: "A prompt follows the limit.", basis: "observed", evidence: [{ path: "src/bot.ts", line: 1, quote: "const limit = 5; export const SYSTEM_PROMPT = `You are RefundBot.", finding_id: 0 }] },
+              { field: "oversight", value: "A limit of 5.", basis: "observed", evidence: [{ path: "src/bot.ts", line: 1, quote: "const limit = 5;", finding_id: 0 }] },
+            ],
+            tools: [],
+          },
+        ],
+        evidence_map: [],
+        open_questions: [],
+      };
+      const v = await verifySubmission(sub, { findings: [], seed: { candidates: [], unassignedFindingIds: [], evidenceRows: [], notes: [] }, map: toolbox.map, retrievedChunks: toolbox.retrievedChunks, readView: (p) => toolbox.readView(p) });
+      const n1 = v.candidates.find((x) => x.id === "N1")!;
+      expect(n1.fields.find((f) => f.field === "documentation")!.evidence[0]).toEqual({ path: "src/bot.ts", line: 1, quote: "", findingId: null, withheld: true });
+      expect(n1.fields.find((f) => f.field === "oversight")!.evidence[0]).toEqual({ path: "src/bot.ts", line: 1, quote: "const limit = 5;", findingId: null, withheld: false });
+      expect(JSON.stringify(v)).not.toContain("RefundBot");
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 
   it("flags legal conclusions conservatively", () => {
@@ -384,6 +421,36 @@ describe("the budget", () => {
     }
   });
 
+  it("holds a turn's tool results to what the final turn's reserve assumes, so the submission still fits after a turn of large reads", async () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assess-reads-"));
+    const root = path.join(base, "repo");
+    fs.cpSync(ACME, root, { recursive: true });
+    const long = Array.from({ length: 200 }, (_, k) => `// line ${k} ${"the quick brown fox jumps over the lazy dog ".repeat(20)}`).join("\n");
+    for (let k = 0; k < 12; k++) fs.writeFileSync(path.join(root, "src", `big${k}.ts`), `${long}\n`);
+    try {
+      const s = await setup(fs.realpathSync(root), 0.6);
+      // The stub reports the input the API would count for the request it gets (two characters a token, the meter's own bound).
+      const usage = (b: AssessRequestBody) => ({ inputTokens: Math.ceil(JSON.stringify({ system: b.system, tools: b.tools, messages: b.messages }).length / 2), outputTokens: 500 });
+      const api = stubApi([
+        (b) => ({ content: [toolUse("tu0", "list_findings", {})], usage: usage(b) }),
+        (b) => ({ content: Array.from({ length: 12 }, (_, k) => toolUse(`tu-big-${k}`, "read_span", { path: `src/big${k}.ts`, start_line: 1, end_line: 200 })), usage: usage(b) }),
+        (b) => ({ content: [submit(empty)], usage: usage(b) }),
+      ]);
+      const run = await runAssessment(s.prepared, s.toolbox, api.client, FAKE_KEY);
+      expect(run.status).toBe("submitted");
+      expect(api.calls).toHaveLength(3);
+      const answered = toolResults(api.calls[2].body);
+      expect(answered).toHaveLength(12);
+      expect(answered.filter((r) => !r.is_error).length).toBeGreaterThan(0);
+      expect(answered.filter((r) => r.content === TURN_READS_SPENT_TEXT).length).toBeGreaterThan(0);
+      expect(answered.reduce((n, r) => n + JSON.stringify({ ...r, cache_control: undefined }).length, 0)).toBeLessThanOrEqual(80_000);
+      expect(api.calls[2].body.max_tokens).toBeGreaterThanOrEqual(FINAL_OUTPUT_TOKENS);
+      expect(s.prepared.meter.spentUsd).toBeLessThanOrEqual(0.6);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
+
   it("sends nothing when the budget cannot pay for the first request", async () => {
     const s = await setup(ACME, 0.01);
     expect(s.prepared.cannotStart).toMatch(/budget/);
@@ -484,6 +551,11 @@ describe("npm run assess and the import", () => {
     db.$client.close();
     return r;
   }
+  /** The study workspace's assessments folder (docs/AGENTIC_ASSESSMENT.md): <data>/reports/assessments/, <data> being the database's directory here. */
+  const writtenReports = () => {
+    const d = path.join(dir, "reports", "assessments");
+    return fs.existsSync(d) ? fs.readdirSync(d).map((f) => path.join(d, f)) : [];
+  };
   const goodRun = (findingId: number) =>
     stubApi([
       () => ({ content: [toolUse("tu1", "read_span", { path: "src/agent.ts", start_line: 9, end_line: 12 })] }),
@@ -530,6 +602,7 @@ describe("npm run assess and the import", () => {
     expect(parseArgs(["3", "--budget-usd", "500"])).toMatch(/at most 50/);
     expect(parseArgs(["3", "--model", "claude-haiku-5-5"])).toMatch(/--model/);
     expect(parseArgs(["3", "--api-key", "x"])).toMatch(/never given on the command line/);
+    expect(parseArgs(["3", "--out", "report.json"])).toMatch(/Unknown option --out/);
   });
 
   it("runs end to end with a mocked API, writes a verified report without the key, and the app imports it as suggestions", async () => {
@@ -537,13 +610,16 @@ describe("npm run assess and the import", () => {
     const fid = findings.find((f) => f.filePath === "src/agent.ts")!.id;
     const api = goodRun(fid);
     const o = io();
-    const out = path.join(dir, "report.json");
-    const code = await assessMain([String(scan.id), "--yes-send", "--out", out], o.io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE });
+    const code = await assessMain([String(scan.id), "--yes-send"], o.io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE });
     expect(o.err).toEqual([]);
     expect(code).toBe(0);
     expect(api.calls).toHaveLength(2);
     expect(api.calls[0].body).toEqual(JSON.parse(o.out.find((l) => l.startsWith("{"))!));
-    const text = fs.readFileSync(out, "utf8");
+    const files = writtenReports();
+    expect(files).toHaveLength(1);
+    expect(path.basename(files[0])).toMatch(new RegExp(`^scan-${scan.id}-[a-z0-9-]+\\.json$`));
+    expect(o.out.join("\n")).toContain(`Report written to ${files[0]}.`);
+    const text = fs.readFileSync(files[0], "utf8");
     expect(text).not.toContain(FAKE_KEY);
     const report = reportSchema.parse(JSON.parse(text));
     expect(report.status).toBe("submitted");
@@ -558,15 +634,17 @@ describe("npm run assess and the import", () => {
       expect(r.run.requestSha256).toBe(report.request.sha256);
       const sugs = ma.listSuggestions(db, scan.id);
       expect(sugs.map((x) => x.kind).sort()).toEqual(["description", "description", "evidence", "group", "question"]);
-      expect(sugs.every((x) => x.origin === "model" && x.status === "pending" && x.findingIds.length > 0)).toBe(true);
+      expect(sugs.every((x) => x.origin === "model" && x.status === "pending")).toBe(true);
+      expect(sugs.map((x) => [x.kind, x.candidateId]).sort()).toEqual([["description", "K1"], ["description", "K1"], ["evidence", "K2"], ["group", "K1"], ["question", "K1"]]);
+      expect(sugs.find((x) => x.kind === "question")!.findingIds).toEqual([fid]);
       expect(listAudit(db).find((a) => a.entity === "model_assist_run" && a.entityId === r.run.id)).toMatchObject({ action: "create", after: { task: "assess", status: "submitted" } });
-      // Accepting an evidence-map row copies it into a review note and changes no review status.
+      // A "not found" row names no finding: accepting it records the decision on its candidate and touches no finding.
       const ev = sugs.find((x) => x.kind === "evidence")!;
-      const before = ra.getFinding(db, ev.findingIds[0])!;
-      ma.acceptSuggestion(db, ev.id);
-      const after = ra.getFinding(db, ev.findingIds[0])!;
-      expect(after.status).toBe(before.status);
-      expect(after.reviewNote).toMatch(/Evidence map, [^]*not found[^]*absence proves nothing/);
+      expect(ev.findingIds).toEqual([]);
+      expect(ev.text).toMatch(/not found[^]*absence proves nothing/);
+      const before = ra.listFindings(db, scan.id);
+      expect(ma.acceptSuggestion(db, ev.id)).toMatchObject({ status: "accepted", appliedTo: expect.stringMatching(/^candidate K2\b/) });
+      expect(ra.listFindings(db, scan.id)).toEqual(before);
       expect(() => ai.importAssessment(db, scan.id, text)).toThrow(/already imported/);
     } finally {
       db.$client.close();
@@ -576,9 +654,8 @@ describe("npm run assess and the import", () => {
   it("refuses a report for another scan, an edited one, and one with no agent content", async () => {
     const { scan, findings } = await seeded();
     const api = goodRun(findings[0].id);
-    const out = path.join(dir, "report.json");
-    await assessMain([String(scan.id), "--yes-send", "--out", out], io().io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE });
-    const report = JSON.parse(fs.readFileSync(out, "utf8")) as AssessmentReport;
+    await assessMain([String(scan.id), "--yes-send"], io().io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE });
+    const report = JSON.parse(fs.readFileSync(writtenReports()[0], "utf8")) as AssessmentReport;
     const db = openDatabase(env.AIGL_DB_PATH);
     try {
       const other = await ra.runScan(db, scan.connectionId);
@@ -591,6 +668,7 @@ describe("npm run assess and the import", () => {
       expect(() => ai.importAssessment(db, scan.id, "not json")).toThrow(/not JSON/);
       expect(() => ai.importAssessment(db, scan.id, edit((r) => (r.request.text += " ")))).toThrow(/SHA-256/);
       expect(() => ai.importAssessment(db, scan.id, edit((r) => (r.candidates[0].summary = "The system is not high-risk.")))).toThrow(/legal conclusion/);
+      expect(() => ai.importAssessment(db, scan.id, edit((r) => (r.candidates[0].name = "An illegal scraper")))).toThrow(/legal conclusion/);
       expect(() => ai.importAssessment(db, scan.id, edit((r) => r.openQuestions[0].findingIds.push(999_999)))).toThrow(/not in scan/);
       expect(() =>
         ai.importAssessment(
@@ -609,6 +687,67 @@ describe("npm run assess and the import", () => {
       });
       expect(() => ai.importAssessment(db, scan.id, seedOnly)).toThrow(/no agent suggestions/);
       expect(ma.listSuggestions(db, scan.id)).toEqual([]);
+    } finally {
+      db.$client.close();
+    }
+  });
+
+  it("imports a report whose seed candidate is named after a directory that reads like a legal word", async () => {
+    const root = path.join(dir, "repo", "apps", "illegal-content-filter");
+    fs.mkdirSync(path.dirname(root), { recursive: true });
+    fs.cpSync(ACME, root, { recursive: true });
+    const { scan } = await seeded(fs.realpathSync(path.join(dir, "repo")));
+    const api = stubApi([() => ({ content: [submit({ ...empty, open_questions: [{ candidate_id: "K1", question: "Which content does the filter remove?", why: "", finding_ids: [] }] })] })]);
+    expect(await assessMain([String(scan.id), "--yes-send"], io().io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE })).toBe(0);
+    const text = fs.readFileSync(writtenReports()[0], "utf8");
+    const report = reportSchema.parse(JSON.parse(text));
+    expect(report.candidates[0]).toMatchObject({ id: "K1", name: "AI use in apps/illegal-content-filter", origin: "finding" });
+    expect(statesLegalConclusion(report.candidates[0].name)).toBe(true);
+    const db = openDatabase(env.AIGL_DB_PATH);
+    try {
+      expect(ai.importAssessment(db, scan.id, text).suggestions).toBe(1);
+      expect(ma.listSuggestions(db, scan.id)).toMatchObject([{ kind: "question", candidateId: "K1", findingIds: [] }]);
+    } finally {
+      db.$client.close();
+    }
+  });
+
+  it("accepts a candidate's group and several rows and questions that name no finding: each lands where it belongs", async () => {
+    const { scan, findings } = await seeded();
+    const fid = findings.find((f) => f.filePath === "src/agent.ts")!.id;
+    const long = "The agent answers support tickets and drafts replies for staff to send. ".repeat(19).trim();
+    const notFound = (entry: string) => ({ candidate_id: "K1", entry_id: entry, state: "not_found" as const, note: `Searched src/ and jobs/ for this signal and saw none. ${"Every file under src/ was listed and read. ".repeat(15)}`.slice(0, 790), evidence: [], citations: [] });
+    const entries = SIGNAL_MAP.entries.slice(0, 4).map((e) => e.id);
+    const api = stubApi([
+      () => ({ content: [toolUse("tu1", "read_span", { path: "src/agent.ts", start_line: 9, end_line: 12 })] }),
+      () => ({
+        content: [
+          submit({
+            candidates: [{ candidate_id: "K1", name: "Support ticket agent", summary: long, finding_ids: [fid], fields: [], tools: [{ name: "issue_refund", action: "Refunds an order.", basis: "observed", evidence: [{ path: "src/agent.ts", line: 16, quote: 'name: "issue_refund",', finding_id: 0 }] }] }],
+            evidence_map: entries.map(notFound),
+            open_questions: [{ candidate_id: "K1", question: `Who reviews the drafted replies before they are sent? ${"Each reply goes to a customer. ".repeat(20)}`.slice(0, 790), why: "", finding_ids: [] }],
+          }),
+        ],
+      }),
+    ]);
+    expect(await assessMain([String(scan.id), "--yes-send"], io().io, { env: { ...env, ANTHROPIC_API_KEY: FAKE_KEY }, client: api.client, isTTY: false, nonce: NONCE })).toBe(0);
+    const db = openDatabase(env.AIGL_DB_PATH);
+    try {
+      ai.importAssessment(db, scan.id, fs.readFileSync(writtenReports()[0], "utf8"));
+      const sugs = ma.listSuggestions(db, scan.id);
+      const group = sugs.find((x) => x.kind === "group")!;
+      const loose = sugs.filter((x) => x.kind === "evidence" || x.kind === "question");
+      expect(loose).toHaveLength(entries.length + 1);
+      expect(loose.every((x) => x.findingIds.length === 0 && x.candidateId === "K1")).toBe(true);
+      expect(group.text.length).toBeGreaterThan(1_400);
+      const accepted = ma.acceptSuggestion(db, group.id);
+      expect(accepted.appliedTo).toMatch(/^review note of F/);
+      const notesAfterGroup = ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status]);
+      expect(ra.getFinding(db, group.findingIds[0])!.reviewNote).toContain(`[accepted from model suggestion S${group.id}`);
+      for (const x of loose) expect(ma.acceptSuggestion(db, x.id)).toMatchObject({ status: "accepted", appliedTo: `candidate K1 (the text stays on S${x.id})`, text: x.text });
+      expect(ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status])).toEqual(notesAfterGroup);
+      const audited = new Set(listAudit(db).filter((a) => a.entity === "model_suggestion" && a.action === "update").map((a) => a.entityId));
+      for (const x of [group, ...loose]) expect(audited.has(x.id)).toBe(true);
     } finally {
       db.$client.close();
     }

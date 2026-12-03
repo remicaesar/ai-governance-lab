@@ -5,8 +5,8 @@
  * in the grounded reviewer):
  *
  * - a file quote must occur, whitespace normalised, within the named line ±2
- *   of the file as the tools showed it (redacted); a quote on prompt text is
- *   kept as a pointer with its text withheld;
+ *   of the file as the tools showed it (redacted); a quote that covers any
+ *   line of prompt text is kept as a pointer with its text withheld;
  * - a finding id must be one of the scan's findings, and when it backs a file
  *   quote, in the same file and near the quoted line;
  * - a provision citation must name a corpus chunk the run read with
@@ -48,8 +48,8 @@ export type Verified = Pick<AssessmentReport, "candidates" | "evidenceMap" | "op
 
 const stripLinePrefix = (q: string) => q.replace(/^\s*\d+\|\s?/, "");
 
-/** Whether `quote` occurs within `line` ±LINE_SLACK of the file's lines (joined with single spaces). Returns the first line it starts on. */
-export function findQuote(lines: string[], line: number, quote: string): number | null {
+/** Whether `quote` occurs within `line` ±LINE_SLACK of the file's lines (joined with single spaces). Returns the first and last line the match covers. */
+export function findQuote(lines: string[], line: number, quote: string): { start: number; end: number } | null {
   const q = normaliseQuote(stripLinePrefix(quote));
   if (q.length < MIN_FILE_QUOTE || !Number.isInteger(line) || line < 1) return null;
   const window: [number, string][] = [];
@@ -63,9 +63,12 @@ export function findQuote(lines: string[], line: number, quote: string): number 
   }
   const at = joined.indexOf(q);
   if (at < 0) return null;
-  let k = 0;
-  while (k + 1 < starts.length && starts[k + 1] <= at) k++;
-  return window[k][0];
+  const lineAt = (pos: number) => {
+    let k = 0;
+    while (k + 1 < starts.length && starts[k + 1] <= pos) k++;
+    return window[k][0];
+  };
+  return { start: lineAt(at), end: lineAt(at + q.length - 1) };
 }
 
 export async function verifySubmission(sub: SubmitInput | null, ctx: VerifyContext): Promise<Verified> {
@@ -86,11 +89,12 @@ export async function verifySubmission(sub: SubmitInput | null, ctx: VerifyConte
     }
     const view = await ctx.readView(e.path);
     if (!view.ok) return drop("file_not_readable", where, `${e.path}: ${view.reason}`), null;
-    const at = findQuote(view.view.lines, e.line, e.quote);
-    if (at === null) return drop("quote_not_found", where, `${e.path}:${e.line}`), null;
+    const span = findQuote(view.view.lines, e.line, e.quote);
+    if (span === null) return drop("quote_not_found", where, `${e.path}:${e.line}`), null;
     kept++;
-    const withheld = isPromptLine(view.view.prompt, at);
-    return { path: e.path.replace(/^\.\//, ""), line: at, quote: withheld ? "" : quote.slice(0, LIMITS.quote), findingId: f?.id ?? null, withheld };
+    let withheld = false;
+    for (let n = span.start; n <= span.end && !withheld; n++) withheld = isPromptLine(view.view.prompt, n);
+    return { path: e.path.replace(/^\.\//, ""), line: span.start, quote: withheld ? "" : quote.slice(0, LIMITS.quote), findingId: f?.id ?? null, withheld };
   };
 
   const evidenceOf = async (list: SubmittedEvidence[], where: string) => (await Promise.all(list.map((e, k) => checkEvidence(e, `${where} evidence ${k + 1}`)))).filter((x): x is ReportEvidence => x !== null);

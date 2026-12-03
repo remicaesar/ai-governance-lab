@@ -162,6 +162,13 @@
       "when": 1796373497757,
       "tag": "0022_development_effect",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796375685003,
+      "tag": "0023_model_suggestion_candidate",
+      "breakpoints": true
     }
   ]
 }

@@ -27,7 +27,7 @@ export async function acceptModelSuggestionAction(_prev: ActionResult | null, fd
     const ws = workspaceFromForm(fd);
     const s = ma.acceptSuggestion(ws.db, suggestionId(fd), { replace: str(fd, "mode") === "replace" });
     revalidatePath(`/compliance/repositories/scans/${s.scanId}`);
-    return { ok: true, message: `S${s.id} accepted: copied into the ${s.appliedTo}, marked as model-generated. Review it there.` };
+    return { ok: true, message: `S${s.id} accepted (${s.appliedTo}), marked as model-generated. Review it there.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }
