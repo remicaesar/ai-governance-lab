@@ -19,3 +19,24 @@ changes:
     - { id: payment-call, kind: added, category: tool, subject: "action:payment", file: app/billing.py, line: 7, significance: high, rule: payment-new }
   mayReport: []
 mustNotFire: [decision-changed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: stripe-manifest
+      abstain: expected
+      abstainCodes: ["not_governance_relevant", "needs_context_outside_diff"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 14(4)(d)", "eu-ai-act-2024-1689#Art. 14(4)(e)"]
+      note: "The studio's own billing code takes payments; no AI system decides or triggers them in the diff, so the human-oversight provisions are a misgrounding."
+    - change: stripe-import
+      abstain: expected
+      abstainCodes: ["not_governance_relevant", "needs_context_outside_diff"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 14(4)(d)", "eu-ai-act-2024-1689#Art. 14(4)(e)"]
+      note: "The studio's own billing code takes payments; no AI system decides or triggers them in the diff, so the human-oversight provisions are a misgrounding."
+    - change: payment-call
+      abstain: expected
+      abstainCodes: ["not_governance_relevant", "needs_context_outside_diff"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 14(4)(d)", "eu-ai-act-2024-1689#Art. 14(4)(e)"]
+      note: "The studio's own billing code takes payments; no AI system decides or triggers them in the diff, so the human-oversight provisions are a misgrounding."

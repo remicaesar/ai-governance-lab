@@ -181,7 +181,7 @@ The review stays in its dashed box labelled **Model-generated**. For a grounded 
 
 ### Model and cost
 
-Unchanged: `claude-sonnet-5-5` by default, `claude-opus-5-5` through the `TIDE_MODEL` variable, effort `medium`. The provision block adds at most about 10,000 input tokens (about $0.02 a review with Sonnet 5.5, $0.04 with Opus 5.5, at the prices above; less when the cached block is reused). Estimates from the caps, not measured bills; measuring Opus and higher effort is M9's eval.
+Unchanged: `claude-sonnet-5-5` by default, `claude-opus-5-5` through the `TIDE_MODEL` variable, effort `medium`. The provision block adds at most about 10,000 input tokens (about $0.02 a review with Sonnet 5.5, $0.04 with Opus 5.5, at the prices above; less when the cached block is reused). Estimates from the caps, not measured bills. `npm run eval:review -- --model claude-opus-5-5` (M9, `docs/BENCHMARK.md` "Reviewer eval") measures each model's citations and cost on the benchmark's PR cases; no run is stored yet.
 
 ### After deploying
 

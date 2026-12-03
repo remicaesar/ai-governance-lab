@@ -134,6 +134,9 @@ const SYSTEM_RULES = [
   "Answer only with JSON matching the required schema.",
 ];
 
+/** The review's system prompt as sent (M9 records its hash with each eval run). */
+export const REVIEW_SYSTEM_PROMPT = SYSTEM_RULES.join("\n");
+
 const cap = (n: number) => ({ type: "string", description: `At most ${n} characters.` });
 
 /** The structured-output JSON schema for the reply; `chunkIds` are the chunks sent (the length and count limits are enforced on receipt). */
@@ -256,7 +259,7 @@ export function buildReviewRequest(opts: {
     model: opts.model,
     max_tokens: MAX_OUTPUT_TOKENS,
     output_config: { effort: "medium", format: { type: "json_schema", schema: replyJsonSchema(opts.selection.chunks.map((c) => c.chunkId)) } },
-    system: [{ type: "text", text: SYSTEM_RULES.join("\n") }],
+    system: [{ type: "text", text: REVIEW_SYSTEM_PROMPT }],
     messages: [{ role: "user", content: [{ type: "text", text: provisions, cache_control: { type: "ephemeral" } }, { type: "text", text: rest }] }],
   };
 }
@@ -405,7 +408,7 @@ export type ReviewContext = {
   nonce?: string;
 };
 
-function readFacts(ctx: ReviewContext, secrets: (string | undefined)[]): FactsInput {
+function readFacts(ctx: Pick<ReviewContext, "readSystemFacts">, secrets: (string | undefined)[]): FactsInput {
   let text: string | null;
   try {
     text = ctx.readSystemFacts ? ctx.readSystemFacts() : null;
@@ -418,18 +421,40 @@ function readFacts(ctx: ReviewContext, secrets: (string | undefined)[]): FactsIn
 }
 
 /**
- * The review to attach to the summary, or null when no ANTHROPIC_API_KEY is
- * set (the Action then behaves exactly as before TIDE 5). Never throws.
+ * A review ready to send: the request body and everything its reply is
+ * checked against. M9's reviewer eval (scripts/eval-review.ts) sends the same
+ * body through the Message Batches API and finishes it with finishReview, so
+ * the eval measures exactly what the Action does.
  */
-export async function reviewPullRequest(ctx: ReviewContext): Promise<GroundedReviewInput | null> {
+export type PreparedReview = {
+  body: ReviewRequestBody;
+  /** What parseReviewReply checks the reply against. */
+  replyContext: ReplyContext;
+  diff: { text: string; truncated: boolean; totalChars: number };
+  facts: FactsInput;
+  changesNotReviewed: number;
+  /** Removed from any reason given. */
+  secrets: (string | undefined)[];
+  requestedModel: TideModel;
+  now: () => Date;
+};
+
+type ReviewBase = Pick<GroundedReviewInput, "format" | "generatedBy" | "model" | "requestedModel">;
+const reviewBase = (requestedModel: TideModel): ReviewBase => ({ format: GROUNDED_REVIEW_FORMAT, generatedBy: "model", model: requestedModel, requestedModel });
+
+/**
+ * Everything before the network call: the review to attach right away (a
+ * refused model, nothing to review, an unreadable diff), or the prepared
+ * request. Null when no ANTHROPIC_API_KEY is set. Never throws.
+ */
+export function prepareReview(ctx: Omit<ReviewContext, "client">): { review: GroundedReviewInput } | { prepared: PreparedReview } | null {
   const apiKey = (ctx.env.ANTHROPIC_API_KEY ?? "").trim();
   if (!apiKey) return null;
   const secrets = [apiKey, ctx.env.TIDE_KEY];
   const now = ctx.now ?? (() => new Date());
   const resolved = resolveModel(ctx.env.TIDE_MODEL);
   const requestedModel = "model" in resolved ? resolved.model : DEFAULT_TIDE_MODEL;
-  const base = { format: GROUNDED_REVIEW_FORMAT as typeof GROUNDED_REVIEW_FORMAT, generatedBy: "model" as const, model: requestedModel, requestedModel };
-  const notOk = (status: "unavailable" | "skipped", reason: string): GroundedReviewInput => ({ ...base, generatedAt: now().toISOString(), status, reason });
+  const notOk = (status: "unavailable" | "skipped", reason: string) => ({ review: { ...reviewBase(requestedModel), generatedAt: now().toISOString(), status, reason } });
   try {
     if ("error" in resolved) return notOk("unavailable", resolved.error);
     if (ctx.exitCode === 2) return notOk("skipped", "the check could not run, so there are no changes to review.");
@@ -444,30 +469,57 @@ export async function reviewPullRequest(ctx: ReviewContext): Promise<GroundedRev
     const diff = prepareDiff(raw, secrets);
     const facts = readFacts(ctx, secrets);
     const selection = selectProvisions(targets.map((t) => ({ id: t.id, change: t.change })));
-    const body = buildReviewRequest({ model: requestedModel, diff, targets, notReviewed: ctx.changes.length - targets.length, secrets, selection, facts, nonce: ctx.nonce });
-    const reply = await ctx.client(body, apiKey, REVIEW_TIMEOUT_MS);
-    if (reply.stopReason === "refusal") return notOk("unavailable", "Claude declined to review this pull request.");
-    if (reply.stopReason === "max_tokens") return notOk("unavailable", `Claude's reply was cut off at ${MAX_OUTPUT_TOKENS} tokens; nothing of it was used.`);
-    const parsed = parseReviewReply(reply.text, { targets, selection, diffIndex: indexDiff(diff.text), facts: facts.facts, isPromptLine: ctx.isPromptLine ?? (() => false) });
+    const changesNotReviewed = ctx.changes.length - targets.length;
+    const body = buildReviewRequest({ model: requestedModel, diff, targets, notReviewed: changesNotReviewed, secrets, selection, facts, nonce: ctx.nonce });
+    const replyContext: ReplyContext = { targets, selection, diffIndex: indexDiff(diff.text), facts: facts.facts, isPromptLine: ctx.isPromptLine ?? (() => false) };
+    return { prepared: { body, replyContext, diff, facts, changesNotReviewed, secrets, requestedModel, now } };
+  } catch (e) {
+    return notOk("unavailable", reasonOf(e, secrets));
+  }
+}
+
+/** The review from Claude's reply to a prepared request, every claim verified (parseReviewReply). Never throws. */
+export function finishReview(p: PreparedReview, reply: ReviewReply): GroundedReviewInput {
+  const notOk = (reason: string): GroundedReviewInput => ({ ...reviewBase(p.requestedModel), generatedAt: p.now().toISOString(), status: "unavailable", reason });
+  try {
+    if (reply.stopReason === "refusal") return notOk("Claude declined to review this pull request.");
+    if (reply.stopReason === "max_tokens") return notOk(`Claude's reply was cut off at ${MAX_OUTPUT_TOKENS} tokens; nothing of it was used.`);
+    const parsed = parseReviewReply(reply.text, p.replyContext);
     return {
-      ...base,
-      model: /^[a-z0-9][a-z0-9.-]{2,80}$/.test(reply.model) ? reply.model : requestedModel,
-      generatedAt: now().toISOString(),
+      ...reviewBase(p.requestedModel),
+      model: /^[a-z0-9][a-z0-9.-]{2,80}$/.test(reply.model) ? reply.model : p.requestedModel,
+      generatedAt: p.now().toISOString(),
       status: "ok",
       reason: "",
       summary: parsed.summary,
-      diffTruncated: diff.truncated,
-      changesNotReviewed: ctx.changes.length - targets.length,
+      diffTruncated: p.diff.truncated,
+      changesNotReviewed: p.changesNotReviewed,
       usage: { inputTokens: Math.max(0, Math.trunc(reply.inputTokens) || 0), outputTokens: Math.max(0, Math.trunc(reply.outputTokens) || 0) },
-      systemFacts: facts.state,
-      systemFactsNote: facts.note,
-      chunksSent: selection.chunks.map((c) => c.chunkId),
-      chunksNotSent: selection.chunksNotSent,
+      systemFacts: p.facts.state,
+      systemFactsNote: p.facts.note,
+      chunksSent: p.replyContext.selection.chunks.map((c) => c.chunkId),
+      chunksNotSent: p.replyContext.selection.chunksNotSent,
       dropped: parsed.dropped,
       items: parsed.items,
     };
   } catch (e) {
-    return notOk("unavailable", reasonOf(e, secrets));
+    return notOk(reasonOf(e, p.secrets));
+  }
+}
+
+/**
+ * The review to attach to the summary, or null when no ANTHROPIC_API_KEY is
+ * set (the Action then behaves exactly as before TIDE 5). Never throws.
+ */
+export async function reviewPullRequest(ctx: ReviewContext): Promise<GroundedReviewInput | null> {
+  const r = prepareReview(ctx);
+  if (!r || "review" in r) return r ? r.review : null;
+  const p = r.prepared;
+  try {
+    const apiKey = (ctx.env.ANTHROPIC_API_KEY ?? "").trim();
+    return finishReview(p, await ctx.client(p.body, apiKey, REVIEW_TIMEOUT_MS));
+  } catch (e) {
+    return { ...reviewBase(p.requestedModel), generatedAt: p.now().toISOString(), status: "unavailable", reason: reasonOf(e, p.secrets) };
   }
 }
 

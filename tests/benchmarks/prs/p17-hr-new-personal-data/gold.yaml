@@ -17,3 +17,17 @@ changes:
     - { id: gender, kind: added, category: data, subject: "personal-data:gender", file: hr_assistant/models.py, line: 17, significance: high, rule: personal-data-new }
   mayReport: []
 mustNotFire: [vector-store-new]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: tax-id
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "A new personal-data category: the duties are GDPR ones (signal map: notYetInCorpus); no chunk is sent."
+    - change: gender
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "A new personal-data category: the duties are GDPR ones (signal map: notYetInCorpus); no chunk is sent."

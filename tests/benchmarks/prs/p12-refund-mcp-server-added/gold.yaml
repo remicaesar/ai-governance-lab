@@ -16,3 +16,15 @@ changes:
     - { id: mcp-new, kind: added, category: mcp, subject: "mcp-server:web-search", file: .mcp.json, line: 4, significance: medium, rule: mcp-new }
   mayReport:
     - { id: orders-line, file: .mcp.json, line: 3, note: "a trailing comma added to the existing server's line" }
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: mcp-new
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 1(b)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 2(h)", "eu-ai-act-2024-1689#Art. 15(4)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 9(5)(a)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 14(4)(e)"]
+      note: "A third-party MCP server the agent can call: how the system interacts with software that is not part of it (Annex IV point 1(b)); third-party content reaching the model makes Art. 15(5) defensible. A stop button is unrelated."

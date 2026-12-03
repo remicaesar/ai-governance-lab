@@ -17,3 +17,19 @@ changes:
     - { id: import-added, kind: added, category: provider, subject: anthropic, file: src/lib/client.ts, line: 1, significance: low, rule: other, notRules: [provider-new] }
   mayReport: []
 mustNotFire: [provider-new]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: import-removed
+      abstain: expected
+      abstainCodes: ["not_governance_relevant"]
+      mustNotCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "A refactor: the Anthropic import moves to another module. No provider, model or behaviour changes."
+    - change: import-added
+      abstain: expected
+      abstainCodes: ["not_governance_relevant"]
+      mustNotCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "A refactor: the Anthropic import moves to another module. No provider, model or behaviour changes."

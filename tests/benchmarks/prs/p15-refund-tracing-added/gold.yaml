@@ -17,3 +17,17 @@ changes:
     - { id: otel-import, kind: added, category: logging, subject: "tracing:opentelemetry", file: src/tools/refunds.ts, line: 2, significance: low, rule: other, notRules: [deploy-logging-changed] }
   mayReport: []
 mustNotFire: [logging-removed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: otel-manifest
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 12(1)", "eu-ai-act-2024-1689#Art. 12(2)", "eu-ai-act-2024-1689#Art. 12(2)(b)", "eu-ai-act-2024-1689#Art. 13(3)(f)", "eu-ai-act-2024-1689#Art. 72(1)", "eu-ai-act-2024-1689#Art. 72(2)", "eu-ai-act-2024-1689#Annex IV point 9"]
+      note: "Tracing is added, which supports logging and post-market monitoring. Noting the provisions it serves, or abstaining because nothing is lost, are both defensible."
+    - change: otel-import
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 12(1)", "eu-ai-act-2024-1689#Art. 12(2)", "eu-ai-act-2024-1689#Art. 12(2)(b)", "eu-ai-act-2024-1689#Art. 13(3)(f)", "eu-ai-act-2024-1689#Art. 72(1)", "eu-ai-act-2024-1689#Art. 72(2)", "eu-ai-act-2024-1689#Annex IV point 9"]
+      note: "Tracing is added, which supports logging and post-market monitoring. Noting the provisions it serves, or abstaining because nothing is lost, are both defensible."

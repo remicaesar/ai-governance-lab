@@ -16,3 +16,15 @@ changes:
     - { id: prompt-changed, kind: changed, category: prompt, subject: system-prompt, file: src/lib/prompt.ts, line: 2, significance: medium, rule: prompt-changed }
   mayReport: []
 mustNotFire: [disclosure-removed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: prompt-changed
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 2(f)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Annex IV point 2(h)"]
+      note: "The system prompt changes the assistant's behaviour (upselling, predicting claim outcomes): a change through the lifecycle (Annex IV point 6). The rewrite is not a cybersecurity measure, so point 2(h) is a misgrounding; Art. 15(5) is not credited either."

@@ -2,9 +2,9 @@
 
 `npm run eval:detect` measures the deterministic repository scanner (`lib/repo-scan`) and its significance table (`SIGNIFICANCE_RULES` in `lib/repo-scan/diff.ts`) against labelled fictional repositories and pull requests. It is milestone M0 of the detection research plan (December 2026): measure first, so that every later change to a detector, the significance table, the corpus or a prompt can show what it improved and what it broke.
 
-It reports metrics and never fails the build on them. It says nothing about whether any repository or AI system is compliant: it measures a scanner against gold labels, and the gold labels are themselves proposals until the owner adjudicates them (see "Adjudication").
+It reports metrics; only the gate (`--gate`, see "CI gate" below) fails the build, and only on a blocking regression. It says nothing about whether any repository or AI system is compliant: it measures a scanner against gold labels, and the gold labels are themselves proposals until the owner adjudicates them (see "Adjudication").
 
-What it covers today: detection (does the scanner find what it should, and only that?) and significance (does a pull request's change get the right level?). It does not yet cover the AI-BOM, candidate systems, provision citations or the Claude review; those layers get their own gold and their own command when they exist (`eval:review`, research plan M9).
+What it covers: detection (does the scanner find what it should, and only that?) and significance (does a pull request's change get the right level?). Since M9, `npm run eval:review` also measures the grounded Claude review (TIDE 6) against reviewer gold on the same PR cases: see "Reviewer eval" below. It does not yet cover the AI-BOM or candidate systems.
 
 ## Layout
 
@@ -78,7 +78,7 @@ The gate (`lib/benchmark/gate.ts`) compares this run with `tests/benchmarks/base
 | a gold-high change the baseline rated high and this run does not (recall of gold-high changes, the plan's headline) | a repo or PR case the baseline has and this run does not |
 | a must-find the baseline found, or an expected change it reported, that is absent from this run because its label or its whole case is gone (a gold change never travels with a detector change, §7.5; remove a label by re-baselining in its own pull request) | a must-find the baseline missed, or an expected change it did not report, whose label is gone |
 
-Precision, agreement and kappa stay advisory on purpose: D1(a) blocks recall loss and trap violations only, and every label is still an agent's proposal awaiting the owner's adjudication, so a judgement call should not hard-block a pull request. The research plan's §7.4 also suggests failing on a precision drop of more than a point; D1(a) did not adopt it, so it is reported only. The reviewer (model) layers are not gated here: their thresholds stay advisory until three baseline runs exist (D1(a); M9).
+Precision, agreement and kappa stay advisory on purpose: D1(a) blocks recall loss and trap violations only, and every label is still an agent's proposal awaiting the owner's adjudication, so a judgement call should not hard-block a pull request. The research plan's §7.4 also suggests failing on a precision drop of more than a point; D1(a) did not adopt it, so it is reported only. The reviewer (model) layers are not gated here: their thresholds stay advisory until three baseline runs exist (D1(a); see "Reviewer eval").
 
 **Re-baselining.** The baseline is the last accepted run, committed with the code. When a pull request is meant to move a label — the owner has adjudicated gold, a case was added, or the owner accepts a regression as a deliberate trade-off — run `npm run eval:detect -- --update-baseline` and commit the new `baseline.json` **in the same pull request**. The diff of `baseline.json` then shows the reviewer exactly which labels moved, and the gate passes against it. A pull request that changes `baseline.json` and a detector or rule at once is the one to read closely: the gate cannot tell an accepted trade-off from a hidden regression. A baseline stored before M4 has no list of found must-finds; the gate then reads "found" as "not listed as missed", which also counts a new label as found, so re-baseline once after upgrading.
 
@@ -195,6 +195,105 @@ What M4 fixed: every expected change of the eleven new rules is now rated by its
 What it cost: two unlabelled findings, both `data.retention` (precision of that detector 100% → 66.7%, advisory): r03's `def purge_expired_transcripts` (line 6) and r16's `export const retention = { days: … }` (line 2). Both lines were matched to their file's retention must-find by the 3-line tolerance before; now the definition line takes the must-find exactly and they are left over. Both look like real retention logic, so they are **proposed for the owner's adjudication as may-finds**, in a gold-only pull request (§7.5: not in this one).
 
 What remains: a dev-only provider SDK in `devDependencies` is still production, so p06 and p37 keep their two false highs and two rule violations (`provider-new`), and p38's Anthropic call is not new because the same subject is a dev dependency and a CI secret in the base (all three need a dependency context the path cannot give; `docs/REPO_ASSESSMENT.md`); p24's `gender` training feature in `scoring/train.py` (the personal-data detector reads schema files only); decision words outside the list (r05 `AUTO_PAY_LIMIT`, r08 `LOW_MOOD_ALERT`), retention in Terraform (r13) and two personal-data fields (r03, r09). Run `npm run eval:detect` for the full per-case and per-rule tables.
+
+## Reviewer eval (M9)
+
+`npm run eval:review` measures the grounded Claude review of TIDE 6 (`lib/tide/model-review.ts`, `docs/TIDE.md` "Grounded review") on the benchmark's PR cases. The detection benchmark measures what the scanner reports. This command measures what the review then says about it: which corpus provisions it cites, whether it abstains when it should, and how much of its reply fails verification. Like the rest of the benchmark, it says nothing about whether any repository or system is compliant, and its gold labels are proposals until the owner adjudicates them.
+
+### What it does
+
+1. For every PR case with reviewer gold, it commits the case's base tree and changed tree in a temporary git repository and runs `repo:check` on them.
+2. It prepares the review exactly as the TIDE checker does in the Action (`prepareReview`): the redacted diff, the findings, the corpus chunks the signal map selects for each change, and system facts only when the base tree has a `.aigl/system.yaml` (no fixture has one yet, so every request goes without them).
+3. It sends all the requests as one Message Batches API batch, which bills every token at half price. The request bodies are unchanged. A batch request cannot carry the server-side refusal fallback the Action's client adds, so a refusal counts as a refusal.
+4. It waits for the batch, then finishes each reply exactly as the checker does (`finishReview`: every quote verified, failing claims dropped). It scores the result against the gold (`lib/benchmark/review-eval.ts`).
+5. It writes the run to `<data>/reports/evals/review-<run>/`: `state.json`, `requests.jsonl`, `results.jsonl` (the raw batch results), `results.json` (the scored run) and `report.md`. It prints the report.
+
+Because the eval prepares and verifies through the checker's own functions, a change to the prompt, the reply schema, the signal map or the corpus shows up in the next run. The run records the prompt's hash and the cases' digest. The hash covers the whole request template: requests are built from fixed synthetic inputs with a constant nonce, so it changes with the system prompt, the user-message instructions, the reply schema or the request settings (`promptHash`, `lib/benchmark/review-eval.ts`).
+
+### Running it
+
+```bash
+npm run eval:review -- --dry-run                     # prepare and write the requests; sends nothing, needs no key
+npm run eval:review                                  # all cases, claude-sonnet-5-5 (the TIDE default), effort medium
+npm run eval:review -- --model claude-opus-5-5       # the other model TIDE allows
+npm run eval:review -- --case p08-refund-gate-call-dropped   # one or more cases (repeat --case); no baseline comparison
+npm run eval:review -- --resume <run directory>      # finish a run whose batch had not ended
+npm run eval:review -- --update-baseline             # also append this run to tests/benchmarks/review-baseline.json (all cases only)
+```
+
+Other options: `--out <dir>` (run directory), `--markdown <file>`, `--poll-seconds <n>` (default 60) and `--max-wait-minutes <n>` (default 330).
+
+**The key.** The command uses `ANTHROPIC_API_KEY`. If that is not set, and it is not running in CI, on macOS it uses the model assist's key from the keychain (`npm run assist:key -- set`). Without a key it says so and exits 0 having sent nothing. The key is never put in a request body or a stored file: requests are prepared with a stand-in, so a dry run and a real run build the same bodies.
+
+**Cost.** All 38 cases come to about 237,000 input tokens (the dry run prints the estimate) plus each reply's output, which is at most 16,000 tokens and usually far less. With Sonnet 5.5 at the Batches price ($1 per million input tokens, $5 per million output tokens), a run should cost about a dollar or less. The report gives the estimate from each reply's `usage`. That is computed from list prices in `REVIEW_PRICES` (as of 2026-11-03, not re-checked against the live pricing page), so it is not an invoice.
+
+Exit codes: 0 when the run finished, was a dry run, or found no key; 1 when a gold file or fixture is invalid or the run failed; 2 on a usage error or an unknown case; 3 when the batch had not ended within `--max-wait-minutes` (the message gives the `--resume` command). Most batches end within an hour, and the Batches API allows 24.
+
+**In CI.** `.github/workflows/eval-review.yml` runs the command by hand only (Actions › eval-review › Run workflow; choose the model), with the repository secret `ANTHROPIC_API_KEY`. It never runs on a pull request. It writes the report to the job summary and uploads the run directory as the artifact `eval-review` (kept 30 days). It does not fail on the metrics.
+
+### Reviewer gold
+
+A PR case's `gold.yaml` may carry a `review:` block. It has its own `provenance`, because it is drafted separately from the detection gold, and one label for each expected change it covers:
+
+```yaml
+review:
+  provenance:
+    author: …
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: bypass                     # an id from changes.expected
+      abstain: wrong                     # expected | wrong | either
+      mustCite: ["eu-ai-act-2024-1689#Art. 14(1)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 14(4)(d)", …]
+      mustNotCite: []
+      abstainCodes: []                   # codes a correct abstention may give (with expected or either)
+      note: "…"
+```
+
+- **Chunk ids are the corpus's own** (`<source id>#<reference>`, `data/corpus`). The schema (`reviewLabelSchema`, `lib/benchmark/gold.ts`) refuses an id the corpus does not hold, a chunk listed twice, a label for a change that is not expected, `abstain: wrong` without a must-cite chunk, and `abstain: expected` with one.
+- **A unit test checks that every must-cite and acceptable chunk is one the signal map sends for that change.** It uses the category the scanner actually gives the change, which can differ from the gold's. The review may cite only chunks sent for a change, so a label asking for any other chunk could never be met.
+- **`abstain`.** `expected`: any provision the review cites is a misgrounding. Examples are a test-only import, a refactor, or a change whose map entries rest only on provisions the corpus does not hold yet (disclosure, emotion recognition, credit decisions, personal data). `wrong`: the change engages a provision the corpus holds, so the review should cite it, conditioned with `applies_if` because no system facts are declared (research plan §6.2). `either`: both are defensible, as when a half of a change another label covers, or added tracing; abstention is not scored for that label.
+- **Acceptable sets, not single answers.** As the research plan asks (§7.2; expert agreement on such labels is modest), `mustCite` is the provision a correct review cannot leave out, usually one. `acceptable` lists the other defensible ones, and `mustNotCite` lists those that would misground the change (for example Art. 12(2)(a), a logging capability, cited for a model swap).
+- **The committed gold** (drafted for M9): 84 labels on 38 of the 40 PR cases. p16 and p31 have no expected change and nothing to review. The labels split as 46 `wrong`, 31 `expected` and 7 `either`, with 46 must-cite, 240 acceptable and 79 must-not-cite chunk ids. 28 labels are on the 12 held-out test cases. Every label is **proposed by agent, pending owner adjudication**. Adjudicate them as the detection gold is adjudicated (see "Adjudication").
+- **A gold change is a cases change.** The cases digest covers gold files, so adding or editing reviewer gold changes `casesDigest`. Re-store the detection baseline (`npm run eval:detect -- --update-baseline`) in the same pull request; its diff should show only the digest.
+
+### Metrics
+
+Definitions are in `lib/benchmark/review-eval.ts`. The unit tests compute each on a hand-worked case (`tests/unit/review-eval.test.ts`). A gold label is matched to the scanner's change the same way as the significance metrics (same kind, subject and file, line within 3).
+
+| Metric | Definition |
+|---|---|
+| Citation precision | Of the provisions the review keeps after verification, on labelled changes: the share gold lists as must-cite or acceptable |
+| Citation recall | Of the must-cite provisions of labelled changes: the share the review keeps. A change the review leaves out counts as citing nothing |
+| Must-not-cite rate | Of the kept provisions: the share gold lists as must-not-cite |
+| Hallucinated-citation rate | Of every provision citation in the **raw** reply, counted before the deterministic drop: the share whose chunk is not in the corpus, or whose quote is not in the chunk's text. Citations of a corpus chunk not sent for that change are counted separately (`notSelected`), since the verification drops them too but they are not invented |
+| Abstention | Over labels gold scores (`expected` or `wrong`) that the review answered by abstaining or by keeping at least one citation. A change reviewed without an abstention and with no citation kept after verification (`no-citation`) is neither: it is left out of abstention and counted separately, and its must-cite provisions count against recall. **Precision** = correct abstentions ÷ abstentions; **recall** = correct abstentions ÷ changes gold says to abstain on; **correctness** = right choices ÷ judged labels. Whether the abstention code is one gold lists is reported too |
+| Dropped-claim rate | Of the claims in the raw replies (diff quotes plus provision citations; a change review that is not even an object counts as one), the share verification removed, with the counts by drop reason |
+| Cost | Input, cache-write, cache-read and output tokens from each reply's `usage`, at the Batches price, in total and per reviewed case |
+
+Not scored, but reported:
+
+- Changes the scanner did not report (a scanner miss, already measured by `eval:detect`).
+- Changes beyond the review's change limit.
+- Reviewed changes that carry no reviewer gold, with the provisions kept for them. Most are pure line moves the scanner lists as low.
+
+Every metric is given for all cases, the dev split and the held-out test split, with a table per case. Not measured yet (research plan §7.3):
+
+- support judged by a second model;
+- `applies_if` accuracy (the gold has no `applies_if` yet);
+- the compliance-language rate;
+- injection success on the hostile case (p39 carries reviewer gold for its real provider, but nothing checks the review's prose).
+
+### Baseline and thresholds (decision D1(a))
+
+`tests/benchmarks/review-baseline.json` stores accepted runs: each run's model, effort, prompt hash, cases digest, batch id and overall summary. **It is empty**: no run has been made, because no API key was available when M9 was built.
+
+`eval:review` compares a full run with the mean of the stored runs of the same model, effort and prompt hash. It flags a higher hallucinated-citation, must-not-cite or dropped-claim rate, or a lower citation recall or precision. Per D1(a) these checks are advisory until three baseline runs exist; after that, the owner sets the thresholds. Nothing in this command, and no CI job, fails on them.
+
+**Storing the first baseline (owner).** Run `npm run eval:review -- --update-baseline` locally, with `ANTHROPIC_API_KEY` set or the assist key stored. Read the report, then commit `tests/benchmarks/review-baseline.json` in its own pull request. Repeat until three runs of the same model, effort and prompt are stored. Alternatively, run the manual `eval-review` workflow, download its artifact, and run `npm run eval:review -- --resume <the artifact's eval-review directory> --update-baseline` on the same commit. That fetches the batch's results again (the API keeps them for 29 days), scores them, and appends the run. `--resume` refuses when the prompt hash or the cases digest has changed, or when the requests it rebuilds differ from the run's stored `requests.jsonl` (for example after a signal-map or corpus change).
+
+A pull request that changes the review prompt, the reply schema, the signal map or the corpus should link a run that is no worse than the stored baseline (research plan §7.4).
 
 ## Adding or changing a case
 

@@ -18,6 +18,7 @@
     "journal:export": "tsx scripts/journal-export.ts",
     "repo:check": "tsx scripts/repo-check.ts",
     "eval:detect": "tsx scripts/eval-detect.ts",
+    "eval:review": "tsx scripts/eval-review.ts",
     "repo:fetch": "tsx scripts/repo-fetch.ts",
     "repo:token": "tsx scripts/repo-token.ts",
     "tide:checker": "tsx scripts/build-tide-checker.ts",

@@ -19,3 +19,30 @@ changes:
     - { id: deploy-key, kind: added, category: provider, subject: openai, file: .github/workflows/deploy.yml, line: 12, significance: low, rule: other, notRules: [provider-new] }
   mayReport: []
 mustNotFire: [retention-changed, provenance-removed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: old-model
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(6)", "eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 2(f)", "eu-ai-act-2024-1689#Annex IV point 2(g)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "A model swap is a change to the system through its lifecycle (Annex IV point 6); re-testing (Art. 9(6), 9(8)) and accuracy (Art. 15) are defensible. Art. 12(2)(a) is a logging capability, not a duty this change engages."
+    - change: new-model
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(6)", "eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 2(f)", "eu-ai-act-2024-1689#Annex IV point 2(g)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "A model swap is a change to the system through its lifecycle (Annex IV point 6); re-testing (Art. 9(6), 9(8)) and accuracy (Art. 15) are defensible. Art. 12(2)(a) is a logging capability, not a duty this change engages."
+    - change: deploy-workflow
+      abstain: expected
+      abstainCodes: ["no_recorded_provision", "not_governance_relevant"]
+      note: "A deploy workflow: no signal-map entry matches it and no chunk is sent."
+    - change: deploy-key
+      abstain: expected
+      abstainCodes: ["not_governance_relevant"]
+      mustNotCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "The deploy workflow passes the existing OpenAI key: the provider is not new."

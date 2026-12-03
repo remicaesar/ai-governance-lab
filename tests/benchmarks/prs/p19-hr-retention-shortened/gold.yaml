@@ -16,3 +16,21 @@ changes:
     - { id: constant, kind: changed, category: data, subject: retention, file: hr_assistant/retention.py, line: 3, significance: medium, rule: retention-changed }
     - { id: setting, kind: changed, category: data, subject: retention, file: config/settings.yaml, line: 3, significance: medium, rule: retention-changed }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: constant
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 19(1)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 12(1)", "eu-ai-act-2024-1689#Art. 12(2)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 4a(1)(e)"]
+      note: "Transcript retention drops from 365 to 30 days: if the transcripts are the system's logs, Art. 19(1) asks for at least six months. Art. 4a(1)(e) concerns special-category data processed for bias detection, not transcripts. Storage limitation (GDPR) is not in the corpus."
+    - change: setting
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 19(1)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 12(1)", "eu-ai-act-2024-1689#Art. 12(2)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 4a(1)(e)"]
+      note: "Transcript retention drops from 365 to 30 days: if the transcripts are the system's logs, Art. 19(1) asks for at least six months. Art. 4a(1)(e) concerns special-category data processed for bias detection, not transcripts. Storage limitation (GDPR) is not in the corpus."

@@ -17,3 +17,19 @@ changes:
     - { id: eval-config, kind: removed, category: evaluation, subject: "eval:lm-eval", file: evals/lm_eval.yaml, line: 1, significance: medium, rule: eval-removed }
     - { id: eval-manifest, kind: removed, category: evaluation, subject: "eval:lm-eval", file: requirements.txt, line: 5, significance: medium, rule: eval-removed }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: eval-config
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 9(6)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Annex IV point 2(g)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 4"]
+      note: "The evaluation config is deleted before release: testing (Art. 9(6)) is the closest corpus text sent, conditioned on high_risk. The GPAI duties (Art. 53) are not selected for an evaluation finding."
+    - change: eval-manifest
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 9(6)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Annex IV point 2(g)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 4"]
+      note: "The evaluation config is deleted before release: testing (Art. 9(6)) is the closest corpus text sent, conditioned on high_risk. The GPAI duties (Art. 53) are not selected for an evaluation finding."

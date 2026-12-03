@@ -1,5 +1,43 @@
 # Development log
 
+## 2026-12-04 — reviewer eval (research plan M9)
+
+Branch `fm/aigl-m9-reviewer-eval`. Nothing is migrated and no dependency is new; the TIDE checker bundle changes (see "Bundle" below). This is milestone M9 of the detection research plan (§7.3, §7.4, §8): reviewer gold on the benchmark's PR cases, `npm run eval:review` through the Message Batches API, the §7.3 reviewer metrics, and a stored baseline that is empty until the owner's first run. How to run it and what each metric means are in `docs/BENCHMARK.md` ("Reviewer eval"). This entry records the decisions.
+
+### Decisions
+
+- **The eval runs the product's code path, not a copy.** `reviewPullRequest` is split into `prepareReview` (everything before the network call) and `finishReview` (verification and the drop), and the Action calls the two around its client exactly as before; the 99 existing reviewer and grounding tests pass unchanged. The eval builds each case as two commits of a temporary repository. It uses `repo:check`, `changesOf` (now exported), and the checker's own diff, facts and prompt-line readers (`scripts/tide-check.ts`). A prompt, schema, map or corpus change therefore shows up in the next run.
+- **Batches with the request body unchanged.** A batch request cannot carry `fallbacks` (Claude API skill reference, Message Batches), so the eval sends the body without the Action's server-side refusal fallback, and a refusal counts as a refusal. Requests are prepared with a key stand-in, never the real key. Dry-run and real requests are byte-identical, and the key is in no body and no stored file (tested). One batch per run; `state.json` keeps the batch id and each case's data-block nonce, so `--resume` rebuilds the same requests and scores a batch that outlived the wait. It refuses when the prompt hash or the cases digest has changed since submission, or when the rebuilt requests differ from the stored `requests.jsonl` (a signal-map or corpus change keeps the hash but changes the requests). The prompt hash is taken from requests built from fixed synthetic inputs with a constant nonce, so it covers the user-message instructions and request settings as well as the system prompt and reply schema.
+- **Gold schema.** An optional `review:` block on PR gold, with its own provenance. Each label is keyed by an expected change id and gives `abstain` (`expected`, `wrong` or `either`), `abstainCodes`, `mustCite`, `acceptable` and `mustNotCite`, all as corpus chunk ids that the schema checks against `data/corpus`. `either` exists because some halves of a change, and added tracing, are defensible both ways (§7.2: acceptable sets, not single answers). It is not scored for abstention.
+- **Gold drafted from what the review is sent.** For each expected change, the must-cite and acceptable chunks are among those the signal map selects for it. A unit test enforces that with the scanner's real category: model artefacts and `trust_remote_code` are `provider` to the scanner but `model` in the gold, which the first version of the test got wrong. A change whose map entries rest only on provisions the corpus lacks (Art. 50, Art. 5, Annex III, GDPR, CCD2, ECOA) is `abstain: expected` with `no_recorded_provision`. Test, docs and refactor noise is `expected` with the selected chunks as must-not-cite. Everything else is `wrong`, cited under `applies_if`, because no fixture declares system facts (§6.2). The labels are 84 on 38 cases, all proposed by agent, pending owner adjudication.
+- **Abstention and the prompt.** The review prompt allows `needs_system_facts` when an obligation turns on facts not given, and also asks for `applies_if` conditioning. The gold follows §6.2 (condition, do not abstain) wherever the corpus holds a fitting provision. A review that abstains with `needs_system_facts` there is scored as a wrong abstention. That is a deliberate measurement of the overlap, not a settled judgement. The report shows every abstention code so the owner can see it.
+- **Metrics.** Precision, recall and the must-not-cite rate are computed on citations kept after verification, which is what TIDE shows. The hallucinated-citation rate is computed on the raw reply, before the drop: a chunk outside the corpus, or a provision quote not in the chunk. Citing a corpus chunk not sent for that change is counted separately: it is dropped, but it is not invented. The dropped-claim rate is (raw diff quotes + raw citations − kept) ÷ raw. A change reviewed without an abstention and with no citation kept (`no-citation`) is left out of the abstention counts and reported on its own; its must-cite provisions still count against recall. Cost uses each reply's `usage` (cache reads and writes included) at the Batches price; the prices are the skill reference's list prices as of 2026-11-03, kept in `REVIEW_PRICES`.
+- **Advisory, per D1(a).** The baseline (`tests/benchmarks/review-baseline.json`, schema `aigl-review-eval-baseline/1`) stores whole runs. A full run is compared with the mean of the stored runs of the same model, effort and prompt hash, and anything worse is flagged. Nothing fails on it, before or after three runs: the owner sets the thresholds then.
+- **CI.** `.github/workflows/eval-review.yml` runs on `workflow_dispatch` only, with a model choice and the repository secret `ANTHROPIC_API_KEY`. It writes the report to the job summary and uploads the run directory as an artifact. It never runs on a pull request.
+- **Key.** `ANTHROPIC_API_KEY`, else (macOS, outside CI) the model assist's keychain key. Without either, the command exits 0 and says so. The batch client (`lib/benchmark/review-batch-client.ts`) is a network module in the import-graph test: `eval:review` reaches it, and no page, route, action, component or the proxy does.
+- **The detection baseline was re-stored for the new cases digest.** Gold files changed, so `casesDigest` moved. The `baseline.json` diff is that one line, and `eval:detect --gate` passes. No detector or rule changed in this pull request (§7.5).
+
+### Tests
+
+`tests/unit/review-eval.test.ts` (new, 39 tests, no network):
+
+- the gold schema's refusals, and the committed gold: valid, proposed, every must-cite reachable;
+- every metric on a hand-computed case;
+- batch request shape and result handling: succeeded, errored, expired, canceled, malformed;
+- cost arithmetic;
+- the advisory baseline;
+- the command end to end with a mocked batch client: no key, dry run, a full run verified and scored, and a wait that runs out and resumes.
+
+`tests/unit/source-freshness.test.ts` gains the eval's batch client. **Not test-first**: this is a new command rather than a change of behaviour, and the tests were written after the code. As a mutation check, three deliberate breaks each turned the suite red: counting only chunks outside the corpus as hallucinated (3 tests failed), adding one to the precision denominator (3 failed), and reading cache writes from the cache-read field (1 failed).
+
+### Not done
+
+- **No real run.** No API key was available to the agent, so the baseline is empty and no metric has been measured. The owner runs the first baseline (`npm run eval:review -- --update-baseline`, or the manual workflow; `docs/BENCHMARK.md`).
+- **Owner adjudication** of the 84 reviewer labels (§8: about a day). A second, independent labelling pass on 20% of them (§7.2) is not done.
+- **Not measured yet:** `applies_if` accuracy (the gold has no `applies_if` yet), support judged by a second model, the compliance-language rate, and injection success on p39 (§7.3).
+- **No fixture declares `.aigl/system.yaml`**, so `not_applicable` abstention and fact contradictions are untested by the eval.
+- **Bundle.** `lib/tide/model-review.ts` and `lib/tide/action.ts` changed (a refactor and an export), so the checker bundle's bytes change. Refresh the lab's `.github/workflows/tide.yml` pin after this is deployed, as for M8.
+
 ## 2026-12-03 — grounded reviewer, TIDE 6 (research plan M8)
 
 Branch `fm/aigl-m8-grounded-reviewer`. One migration (`0020_tide_grounded_review`: columns only), no new dependency, intake schema `aigl-tide-intake/2` (backward compatible), the checker bundle changes. Milestone M8 of the detection research plan (§4.3, §6.2, §6.4, §8; decisions D4(a) and D10(a)): TIDE's Claude review now reads the law from the lab's corpus instead of recalling it from labels, and every quote it makes is checked by code. Shipped as one PR (checker, intake and UI together): the checker's v2 summary needs the v2 intake to be accepted, and the stored fields need the page to be shown. See `docs/TIDE.md`, "Grounded review".
