@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import mapJson from "@/data/signal-map/v1.json";
 import crosswalkJson from "@/data/frameworks/crosswalk.json";
-import { ANNEX_III_AREAS, QUESTIONS, type ScreeningAnswers, type ScreeningResult } from "@/lib/assessment/classification";
+import { ANNEX_III_AREAS, QUESTIONS, screen, type ScreeningAnswers, type ScreeningResult } from "@/lib/assessment/classification";
 import { CORPORA } from "@/lib/corpus";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
@@ -353,6 +353,22 @@ describe("signal map v1: applies-if conditions are screening facts", () => {
     expect(entryApplies(credit, notAi, { s_consumer_credit: "yes", us_nexus: "no" })).toBe("indicated");
     expect(entryApplies(credit, notAi, { s_consumer_credit: "no", us_nexus: "yes", us_credit_decisions: "no" })).toBe("not_indicated_on_answers");
     expect(entryApplies(credit, notAi, { us_nexus: "no" })).toBe("undetermined");
+  });
+
+  it("does not apply an AI Act high-risk duty to a system outside the AI Act, on the screening's own result", () => {
+    // screen() rates the Annex III route on its own (a rule-based Annex III point 5(b) engine is still
+    // screened high-risk), so the high-risk tier must also need the AI Act to apply (Art. 2(1), Art. 3(1)).
+    // Oracle: AI Act Art. 2(1) and 3(1) — no EU nexus, no AI system or an Art. 2 exclusion means no AI Act duty.
+    const inScope: ScreeningAnswers = { nx_placed_in_eu: "yes", nx_deployer_in_eu: "yes", nx_output_in_eu: "yes", is_ai_system: "yes", excluded_scope: "no", role_provider: "yes", role_deployer: "no", hr_annex_i: "no", hr_annex_iii_area: "5", hr_annex_iii_listed: "yes", hr_profiling: "yes", d_personal_data: "yes", d_solely_automated: "yes", s_consumer_credit: "yes", us_nexus: "no" };
+    expect(entryApplies(entry("aia-12-logging"), screen(inScope), inScope)).toBe("indicated");
+    for (const over of [{ is_ai_system: "no" }, { nx_placed_in_eu: "no", nx_deployer_in_eu: "no", nx_output_in_eu: "no" }, { excluded_scope: "yes" }]) {
+      const answers = { ...inScope, ...over } as ScreeningAnswers;
+      const result = screen(answers);
+      expect(result.highRisk.status, JSON.stringify(over)).toBe("indicated");
+      for (const e of SIGNAL_MAP.entries.filter((x) => x.appliesIf.tier === "high-risk")) expect(entryApplies(e, result, answers), `${e.id} ${JSON.stringify(over)}`).toBe("not_indicated_on_answers");
+      // GDPR Art. 22 does not depend on the AI Act.
+      expect(entryApplies(entry("gdpr-22-automated-decisions"), result, answers)).toBe("indicated");
+    }
   });
 
   it("does not apply the credit entry to other Annex III point 5 systems: insurance pricing and public benefits make no credit decision", () => {

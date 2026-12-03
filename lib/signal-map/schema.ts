@@ -26,7 +26,7 @@ export const subjectPattern = z.string().regex(/^(?:\*|[a-z0-9][a-z0-9_.:/@-]*\*
 export const SIGNAL_MAP_ROLES = ["provider", "deployer"] as const;
 /**
  * The screening fact an entry's tier is read from:
- * - `high-risk`: ScreeningResult.highRisk.status;
+ * - `high-risk`: ScreeningResult.highRisk.status, and the AI Act applicability (the screening rates the high-risk route on its own facts);
  * - `gpai-model`: the answer to `g_is_gpai_model` (the organisation places a general-purpose AI model on the market);
  * - `any-ai-system`: ScreeningResult.applicability (the AI Act applies at all);
  * - `screening-answers`: the screening answers alone, for obligations outside the AI Act (GDPR, Colorado, CCD2, ECOA, NYC LL144): neither AI Act applicability nor AI Act roles are read.

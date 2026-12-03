@@ -65,7 +65,8 @@ export function entryApplies(entry: SignalMapEntry, result: ScreeningResult, ans
   const answered = c.answersMatch === "any" ? any(parts) : all(parts);
   if (c.tier === "screening-answers") return answered;
   const role = any(c.roles.map((r) => result.roles[r]));
-  const tier = c.tier === "high-risk" ? result.highRisk.status : c.tier === "gpai-model" ? fromAnswer(answers["g_is_gpai_model"], ["yes"]) : result.applicability;
+  // The screening rates the high-risk route on its own facts, so a high-risk duty also needs the AI Act to apply.
+  const tier = c.tier === "high-risk" ? all([result.applicability, result.highRisk.status]) : c.tier === "gpai-model" ? fromAnswer(answers["g_is_gpai_model"], ["yes"]) : result.applicability;
   return all([role, tier, answered]);
 }
 
