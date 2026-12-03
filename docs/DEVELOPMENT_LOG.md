@@ -1,5 +1,32 @@
 # Development log
 
+## 2026-12-03 — grounded reviewer, TIDE 6 (research plan M8)
+
+Branch `fm/aigl-m8-grounded-reviewer`. One migration (`0020_tide_grounded_review`: columns only), no new dependency, intake schema `aigl-tide-intake/2` (backward compatible), the checker bundle changes. Milestone M8 of the detection research plan (§4.3, §6.2, §6.4, §8; decisions D4(a) and D10(a)): TIDE's Claude review now reads the law from the lab's corpus instead of recalling it from labels, and every quote it makes is checked by code. Shipped as one PR (checker, intake and UI together): the checker's v2 summary needs the v2 intake to be accepted, and the stored fields need the page to be shown. See `docs/TIDE.md`, "Grounded review".
+
+### Decisions
+
+- **Selection through the signal map, deterministic** (`lib/tide/grounding.ts`, `selectProvisions`). A change matches a map entry when one of the entry's signals matches its category and subject (`signalMatches`, M7); the entry's corpus chunks are sent verbatim with the reference data's status and the conditions they allow. Stable order (changes high first, then map order, then provision order), each chunk once, about 10,000 tokens at most (four characters a token; an oversized chunk is skipped and counted). No parent chunk is added for a point; headings carry the article title. Entries out of corpus (Art. 50, GDPR, Annex III…) are named per change so the model can abstain `no_recorded_provision`.
+- **Cite per change.** The reply schema's `chunk_id` enum is every chunk sent, but verification keeps a provision only for a change it was selected for: the map is the bridge, and a provision reached through another change is removed (`provision_not_selected`).
+- **`applies_if` from the map.** A chunk allows the conditions of the entries that selected it (`high-risk` tier → `high_risk` plus the roles; `gpai-model` → `gpai_provider`; `any-ai-system` → `always`), plus `unknown_needs_facts`. The plan's other conditions (`interacts_with_persons`, `processes_personal_data`, …) are in the enum for entries whose provisions are not in corpus v1, so no current chunk allows them.
+- **Facts read from the merge base** (`readFileAt`, `scripts/tide-check.ts`), so a pull request cannot declare its own system not high-risk. Schema `aigl-system/1`: `intendedPurpose`, `role`, `riskTier`, `deploymentContext`, strict, redacted, 8 KiB cap; an invalid or unreadable file runs the review without facts (`systemFacts: "invalid"` with the reason). A condition the facts contradict is removed (`contradicts_system_facts`): the model should have abstained `not_applicable`.
+- **Per-claim drop (D10(a)).** Evidence quotes, provisions and whole change reviews are removed individually and counted by reason (`DROP_REASONS`); a change review that neither abstains nor keeps a verified diff quote is removed. Only a top-level mismatch drops the whole review, as before. Matching is substring after whitespace normalisation only; diff quotes within ±2 lines on either side of the redacted diff; minimum lengths 4 (diff) and 12 (provision).
+- **Prompt quotes withheld.** The M3 rule (evidence on prompt lines is never stored) extended to the review: the scanner's prompt detectors run on the quoted file at that side's commit; a quote on prompt text keeps file, line and side with empty text. Unreadable → withheld.
+- **The intake re-checks provision quotes** against the corpus and replaces any status with the reference data's, as TIDE 5 did for labels. `/1` stays accepted unchanged; `/1` and `/2` bodies each accept only their own review shape (`z.discriminatedUnion` on `schema`).
+- **Caching**: the provision block is the first user content block with `cache_control: ephemeral`; the system prompt stays a fixed text block.
+- **Bundle**: the `yaml` parser is CommonJS and calls `require("process")`, which an ESM bundle cannot; the build adds a `createRequire` banner. Caught by the existing bundle test (the bundle copied away from the repository and run with plain `node`).
+
+### Tests
+
+Written first and seen failing for the right reason (`@/lib/tide/grounding` did not exist; then 20 of the rewritten review tests failing against the TIDE 5 reviewer). `tests/unit/tide-grounding.test.ts` (new, 29) and `tests/unit/tide-model-review.test.ts` (rewritten, 62): see `docs/TIDE.md`, "Tests". `tests/unit/corpus.test.ts` now checks deleted provisions against the grounded schema's chunk enum. `tests/e2e/tide.spec.ts` adds the grounded review's page; the TIDE 5 journey still posts `/1`.
+
+### Not done
+
+- M9 (the reviewer eval): nothing here measures explanation or provision quality; the per-claim drop count is the only signal so far.
+- `appliesFrom` dates on chunks (corpus v1 has none): the model is told not to state application dates.
+- Free text (explanation, why, controls) is not verified and could repeat diff or prompt text.
+- The lab's own `.github/workflows/tide.yml` pin must be refreshed after this is deployed (separate change, as for M1–M3).
+
 ## 2026-12-03 — significance v2 and the benchmark CI gate (research plan M4)
 
 Branch `fm/aigl-m4-significance-v2`. No migration, no new dependency, no seed change; the TIDE checker bundle changes (scanner `repo-scan-0.6.0`), so the workflow pin must be refreshed after deployment. Milestone M4 of the detection research plan (§4.2, §6.1.4, §7.4; decisions D1–D10 option (a)): eleven new significance rules, context-aware and labelled with the obligation-to-signal map entries they serve, and the benchmark CI job switched to blocking per D1(a). Written test-first and measured on the M0 benchmark; no gold label or fixture changed. See `docs/REPO_ASSESSMENT.md` ("Governance significance"), `docs/BENCHMARK.md` ("CI gate", "The baseline") and `docs/TIDE.md`.

@@ -10,7 +10,7 @@ import * as tide from "@/lib/services/tide";
 import { MAX_LOW_LISTED, fitToLimit } from "@/lib/tide/action";
 import { buildChecker } from "@/scripts/build-tide-checker";
 import { main } from "@/scripts/tide-check";
-import { intakeBodySchema, INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, type IntakeBody } from "@/lib/tide/schema";
+import { intakeBodySchema, INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, type IntakeBodyV2 as IntakeBody } from "@/lib/tide/schema";
 import { renderWorkflow, WORKFLOW_PATH } from "@/lib/tide/workflow";
 
 /**

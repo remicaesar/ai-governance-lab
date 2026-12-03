@@ -26,7 +26,7 @@ import type { DB } from "@/lib/db/open";
 import { authenticateRepositoryKey, receiveCheckRun } from "@/lib/services/tide";
 import { bearerToken, parseRepositoryKey } from "./key";
 import type { TideRateLimiter } from "./rate-limit";
-import { INTAKE_SCHEMA_ID, intakeBodySchema, MAX_INTAKE_BYTES, PR_URL_RE, RUN_URL_RE } from "./schema";
+import { INTAKE_SCHEMA_IDS, intakeBodySchema, MAX_INTAKE_BYTES, PR_URL_RE, RUN_URL_RE } from "./schema";
 
 export type IntakeRequest = { client: string; authorization: string | null; contentType: string | null; contentLength: string | null; body: ReadableStream<Uint8Array> | null };
 export type IntakeResponse = { status: number; body: Record<string, unknown>; headers?: Record<string, string> };
@@ -88,7 +88,7 @@ export async function handleIntake(db: DB, req: IntakeRequest, limiter: TideRate
   const parsed = intakeBodySchema.safeParse(json);
   if (!parsed.success) {
     const issues = parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".") || "body"}: ${i.message}`);
-    return refuse(400, `The summary does not match ${INTAKE_SCHEMA_ID}: ${issues.join("; ")}`);
+    return refuse(400, `The summary does not match ${INTAKE_SCHEMA_IDS.join(" or ")}: ${issues.join("; ")}`);
   }
   const v = parsed.data;
   const linked = [PR_URL_RE.exec(v.checkRun.pullRequest?.url ?? "")?.[1], RUN_URL_RE.exec(v.checkRun.runUrl)?.[1]].filter((x): x is string => !!x);

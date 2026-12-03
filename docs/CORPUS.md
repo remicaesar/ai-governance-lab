@@ -84,7 +84,7 @@ TIDE's catalogue (`lib/tide/provision-catalogue.ts`) is every provision the AI A
 - a deleted provision (Art. 10(5)) is never offered, so the review cannot cite repealed law; it can cite its replacement, Art. 4a (Unverified). A paragraph that was replaced but still exists (Art. 10(1), 25(2), 43(3)) stays citable as Requires update;
 - statuses are still the lab's, and still read live on the pull-request page.
 
-The reviewer prompt and the request shape are unchanged. The review still receives labels only. Giving it the chunk text is milestone M8.
+In M6 the reviewer prompt and the request shape were unchanged and the review received labels only. Since M8 (TIDE 6, `docs/TIDE.md`, "Grounded review") the review receives the verbatim text of the chunks the obligation-to-signal map selects for each change, may cite only those chunks, and every provision quote it returns is checked against the chunk's text; the label catalogue now serves only summaries from older checkers (`aigl-tide-intake/1`).
 
 **Re-copy the workflow after deploying.** The catalogue is bundled into the checker, so the checker's SHA-256 changes. After deploying this version, copy the workflow again from the TIDE dashboard into each tracked repository, including this repository's `.github/workflows/tide.yml` (`docs/TIDE.md`, "Setting it up").
 
