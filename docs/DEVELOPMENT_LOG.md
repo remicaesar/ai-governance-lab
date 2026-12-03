@@ -28,7 +28,7 @@ Branch `fm/aigl-m10-agentic-assessment`. One migration (0023: a `candidate_id` c
 
 ### Tests
 
-`tests/unit/agentic-assessment.test.ts` (new, 33 tests, no network) covers:
+`tests/unit/agentic-assessment.test.ts` (new, 35 tests, no network) covers:
 
 - the tools;
 - the seed plan;

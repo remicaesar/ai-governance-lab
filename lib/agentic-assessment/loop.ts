@@ -27,7 +27,7 @@ import type { SeedPlan } from "./plan";
 import { ASSESSMENT_FORMAT, SUBMIT_INPUT_SCHEMA, submitInputSchema, type AssessModel, type RunStatus, type SubmitInput, type Usage } from "./schema";
 import { READ_TOOLS, viewLine, type Toolbox, type ToolDefinition } from "./tools";
 
-/** The most tool calls answered in one turn, and in one run. */
+/** The most tool calls run in one turn, and in one run (a run call counts even when its result is withheld). */
 export const MAX_TOOL_CALLS_PER_TURN = 12;
 export const MAX_TOOL_CALLS = 200;
 /** The most findings listed in the first message (the rest through list_findings). */
@@ -159,6 +159,7 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
   const responded: string[] = [];
   let turns = 0;
   let toolCalls = 0;
+  let executed = 0;
   let wrapUp = false;
   let nudged = false;
   const done = (status: RunStatus, detail: string, submission: SubmitInput | null = null): RunResult => ({ status, detail, submission, turns, toolCalls, toolLog, respondedModels: responded });
@@ -215,7 +216,7 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
       continue;
     }
     const results: ContentBlock[] = [];
-    let answered = 0;
+    let ranThisTurn = 0;
     let turnChars = 0;
     const block = (id: string, text: string, error: boolean): ContentBlock => ({ type: "tool_result", tool_use_id: id, content: text, ...(error ? { is_error: true } : {}) });
     const refusal = [WRAP_UP_TEXT, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT].reduce((a, b) => (b.length > a.length ? b : a));
@@ -225,9 +226,12 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
       let error = true;
       if (u.name === SUBMIT_TOOL.name) text = submitError;
       else if (wrapUp) text = WRAP_UP_TEXT;
-      else if (answered >= MAX_TOOL_CALLS_PER_TURN || toolCalls >= MAX_TOOL_CALLS) text = TOO_MANY_CALLS_TEXT;
+      else if (ranThisTurn >= MAX_TOOL_CALLS_PER_TURN || executed >= MAX_TOOL_CALLS) text = TOO_MANY_CALLS_TEXT;
+      else if (turnChars + owed.slice(k).reduce((n, x) => n + x, 0) > TURN_RESULT_CHARS) text = TURN_READS_SPENT_TEXT;
       else {
         const had = [toolbox.retrievedChunks, toolbox.retrievedEntries].map((set) => new Set(set));
+        ranThisTurn++;
+        executed++;
         const r = await toolbox.run(u.name, u.input);
         const later = owed.slice(k + 1).reduce((n, x) => n + x, 0);
         if (turnChars + textOf([block(u.id, r.text, r.error)]) + later > TURN_RESULT_CHARS) {
@@ -238,7 +242,6 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
         } else {
           text = r.text;
           error = r.error;
-          answered++;
           toolCalls++;
         }
       }

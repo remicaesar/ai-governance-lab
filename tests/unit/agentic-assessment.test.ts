@@ -483,7 +483,7 @@ describe("the budget", () => {
     const chunkText = (await new Toolbox({ root: fs.realpathSync(ACME), nonce: NONCE, findings: s.tf }).run("get_chunk", { chunk_id: chunkId })).text;
     const refusal = Math.max(...[WRAP_UP_TEXT, TOO_MANY_CALLS_TEXT, TURN_READS_SPENT_TEXT].map((t) => size("tu-list-000", t, true)));
     // Enough calls after get_chunk that the refusals they may need fit in 80,000 characters, but not beside the chunk.
-    const n = Math.floor(80_000 / refusal);
+    const n = Math.floor(80_000 / refusal) - 1;
     expect(size("tu-chunk", chunkText, false) + n * refusal).toBeGreaterThan(80_000);
     const api = stubApi([
       () => ({ content: [toolUse("tu-chunk", "get_chunk", { chunk_id: chunkId }), ...Array.from({ length: n }, (_, k) => toolUse(`tu-list-${String(k).padStart(3, "0")}`, "list_findings", {}))] }),
@@ -500,6 +500,48 @@ describe("the budget", () => {
     const v = await verify(s, run.submission);
     expect(v.evidenceMap.find((x) => x.origin !== "finding" && x.entryId === entry.id)!.citations).toEqual([]);
     expect(v.dropped.map((d) => d.reason)).toContain("chunk_not_retrieved");
+  });
+
+  it("runs at most 12 tools in a turn, counting calls whose result is withheld, and refuses calls that cannot fit before running them", async () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-assess-caps-"));
+    const root = path.join(base, "repo");
+    fs.cpSync(ACME, root, { recursive: true });
+    for (let k = 0; k < 3; k++) fs.writeFileSync(path.join(root, "src", `big${k}.ts`), `${Array.from({ length: 200 }, (_, j) => `// line ${j} ${"the quick brown fox jumps over the lazy dog ".repeat(10)}`).join("\n")}\n`);
+    try {
+      const s = await setup(fs.realpathSync(root));
+      const ran: string[] = [];
+      const run0 = s.toolbox.run.bind(s.toolbox);
+      s.toolbox.run = async (name, input) => (ran.push(name), run0(name, input));
+      const calls = [
+        ...Array.from({ length: 3 }, (_, k) => toolUse(`tu-big-${k}`, "read_span", { path: `src/big${k}.ts`, start_line: 1, end_line: 200 })),
+        ...Array.from({ length: 27 }, (_, k) => toolUse(`tu-search-${k}`, "search_files", { text: `refund${k}`, glob: "", case_sensitive: false })),
+      ];
+      const api = stubApi([() => ({ content: calls }), () => ({ content: [submit(empty)] })]);
+      const result = await runAssessment(s.prepared, s.toolbox, api.client, FAKE_KEY);
+      expect(result.status).toBe("submitted");
+      expect(ran.length).toBeLessThanOrEqual(12);
+      const answered = toolResults(api.calls[1].body);
+      expect(answered).toHaveLength(30);
+      expect(answered.filter((r) => r.content === TOO_MANY_CALLS_TEXT || r.content === TURN_READS_SPENT_TEXT).length).toBe(30 - answered.filter((r) => !r.is_error).length);
+      expect(result.toolCalls).toBe(answered.filter((r) => !r.is_error).length);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it("runs at most 200 tools in a run, then refuses every further call unrun", async () => {
+    const s = await setup(ACME, 5, 40);
+    let ran = 0;
+    const run0 = s.toolbox.run.bind(s.toolbox);
+    s.toolbox.run = async (name, input) => (ran++, run0(name, input));
+    const turn = (t: number) => () => ({ content: Array.from({ length: 12 }, (_, k) => toolUse(`tu-${t}-${k}`, "list_findings", { category: "", path_prefix: "", offset: 0 })) });
+    const api = stubApi([...Array.from({ length: 20 }, (_, t) => turn(t)), () => ({ content: [submit(empty)] })]);
+    const result = await runAssessment(s.prepared, s.toolbox, api.client, FAKE_KEY);
+    expect(result.status).toBe("submitted");
+    expect(api.calls).toHaveLength(21);
+    expect(ran).toBe(200);
+    const last = toolResults(api.calls[20].body);
+    expect(last.every((r) => r.content === TOO_MANY_CALLS_TEXT)).toBe(true);
   });
 
   it("sends nothing when the budget cannot pay for the first request", async () => {
