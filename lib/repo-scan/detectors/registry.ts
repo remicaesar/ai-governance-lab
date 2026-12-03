@@ -9,14 +9,16 @@ import { agentToolsDetectors } from "./agent-tools";
 import { dataDetectors } from "./data";
 import { deployDetectors } from "./deploy";
 import { envDetectors } from "./env";
+import { governanceDetectors } from "./governance";
 import { importsDetectors } from "./imports";
 import { manifestsDetectors } from "./manifests";
 import { endpointDetectors } from "./endpoints";
 import { mcpDetectors } from "./mcp";
 import { mlDetectors } from "./ml";
 import { oversightDetectors } from "./oversight";
+import { promptDetectors } from "./prompts";
 
-export const DETECTORS: Detector[] = [...manifestsDetectors, ...importsDetectors, ...mcpDetectors, ...agentToolsDetectors, ...oversightDetectors, ...dataDetectors, ...envDetectors, ...deployDetectors, ...mlDetectors, ...endpointDetectors];
+export const DETECTORS: Detector[] = [...manifestsDetectors, ...importsDetectors, ...mcpDetectors, ...agentToolsDetectors, ...oversightDetectors, ...dataDetectors, ...envDetectors, ...deployDetectors, ...mlDetectors, ...endpointDetectors, ...promptDetectors, ...governanceDetectors];
 
 export function detectorsFor(path: string, detectors: Detector[] = DETECTORS): Detector[] {
   return detectors.filter((d) => d.matches(path));

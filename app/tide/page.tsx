@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { SIGNIFICANCE_LABELS, SIGNIFICANCES, CHANGE_KIND_LABELS, type Significance } from "@/lib/repo-scan/diff";
+import { categoryLabel } from "@/lib/repo-scan/types";
 import * as ra from "@/lib/services/repo-assessment";
 import { CHECK_OUTCOME_LABELS, FULL_NAME_RE, FEED_COMPARISONS_PER_REPO, FEED_ITEMS_PER_GROUP, FEED_RUNS_PER_REPO, TIDE_KEY, tideDashboard, type AwaitingDecision, type DashboardRepo, type FeedItem } from "@/lib/services/tide";
 import { CHANGE_STATE_LABELS } from "@/lib/services/tide-tracking";
@@ -125,7 +126,7 @@ function FeedEntry({ i }: { i: FeedItem }) {
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <Pill tone={KIND_TONE[i.kind]}>{CHANGE_KIND_LABELS[i.kind]}</Pill>
         <span className="font-mono text-ink">{i.subject}</span>
-        <span className="text-xs text-muted">({i.category})</span>
+        <span className="text-xs text-muted" title={i.category}>({categoryLabel(i.category)})</span>
         <span className="text-xs text-muted">in {i.repoLabel}</span>
       </div>
       <div className="mt-0.5 text-xs text-muted">

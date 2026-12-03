@@ -10,14 +10,20 @@
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeView } from "./comments";
-import { goModule, jvmImport, npmPackage, pyModule, type PackageHit } from "./packages";
+import { ONCE_PER_FILE, PACKAGE_CATEGORIES, goModule, jvmImport, npmPackage, pyModule, type PackageHit } from "./packages";
 import { JS_CODE, PY_CODE, hit } from "./util";
 
-/** One hit per subject per line. */
+/**
+ * One hit per subject per line; for the M3 categories (provenance, biometric,
+ * evaluation, guardrail, monitoring) one per subject per file, at the first
+ * import: `from guardrails.hub import …` after `from guardrails import Guard`
+ * is the same library.
+ */
 function push(file: ScanFile, out: DetectorHit[], seen: Set<string>, hits: PackageHit[], line: number) {
   for (const p of hits) {
     if (seen.has(p.subject)) continue;
     seen.add(p.subject);
+    if (ONCE_PER_FILE.has(p.category) && out.some((h) => h.subject === p.subject)) continue;
     out.push(hit(file, { category: p.category, subject: p.subject, line }));
   }
 }
@@ -110,10 +116,10 @@ function jvm(file: ScanFile): DetectorHit[] {
   return out;
 }
 
-const CATS = ["provider", "framework", "mcp", "vector_store", "tool", "logging"] as const;
+const CATS = PACKAGE_CATEGORIES;
 export const importsDetectors: Detector[] = [
-  { id: "imports.js", version: "3", categories: CATS, matches: (p) => JS_CODE.test(p), detect: js },
-  { id: "imports.python", version: "3", categories: CATS, matches: (p) => PY_CODE.test(p), detect: py },
-  { id: "imports.go", version: "1", categories: CATS, matches: (p) => /\.go$/i.test(p), detect: go },
-  { id: "imports.java", version: "1", categories: CATS, matches: (p) => /\.(?:java|kt|kts)$/i.test(p) && !/(?:^|\/)build\.gradle\.kts$/i.test(p), detect: jvm },
+  { id: "imports.js", version: "4", categories: CATS, matches: (p) => JS_CODE.test(p), detect: js },
+  { id: "imports.python", version: "4", categories: CATS, matches: (p) => PY_CODE.test(p), detect: py },
+  { id: "imports.go", version: "2", categories: CATS, matches: (p) => /\.go$/i.test(p), detect: go },
+  { id: "imports.java", version: "2", categories: CATS, matches: (p) => /\.(?:java|kt|kts)$/i.test(p) && !/(?:^|\/)build\.gradle\.kts$/i.test(p), detect: jvm },
 ];

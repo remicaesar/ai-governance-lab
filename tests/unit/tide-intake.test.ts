@@ -205,6 +205,15 @@ describe("the intake endpoint (handleIntake)", () => {
     expect(d.feed.high.items[0]).toMatchObject({ subject: "mistral", source: { kind: "check" } });
   });
 
+  it("stores the M3 categories, the old ones and a category it does not know as sent (intake stays aigl-tide-intake/1)", async () => {
+    const { key } = tide.connectRepository(db, { fullName: "owner/acme" });
+    const cats = ["provider", "framework", "biometric", "prompt", "infrastructure", "documentation"];
+    const changes = cats.map((category, i) => change({ significance: "low", rule: "other", category, subject: `s${i}`, evidence: i === 3 ? 'prompt sha256:0123456789abcdef (120 chars) SYSTEM_PROMPT: "You are W…"' : "x" }));
+    const res = await handleIntake(db, request(key, body({ changes, exitCode: 0, counts: { added: cats.length, removed: 0, changed: 0, unchanged: 0, high: 0, medium: 0, low: cats.length } })), limiter());
+    expect(res.status).toBe(200);
+    expect(db.select().from(s.tideChanges).all().map((c) => c.category).sort()).toEqual([...cats].sort());
+  });
+
   it("answers a duplicate submission with the stored run and stores nothing new", async () => {
     const { repo, key } = tide.connectRepository(db, { fullName: "owner/acme" });
     const a = await handleIntake(db, request(key, body()), limiter());

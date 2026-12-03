@@ -4,6 +4,7 @@ import { studyWorkspace, tideWorkspace, wsHref } from "@/lib/db/workspace";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { CONTEXT_LABELS, FINDING_CONTEXTS, type FindingContext } from "@/lib/repo-scan/context";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS, SIGNIFICANCES, type ChangeField, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
+import { categoryLabel } from "@/lib/repo-scan/types";
 import * as tide from "@/lib/services/tide";
 import { CHANGE_STATE_LABELS, DECISION_LABELS, LINK_KIND_LABELS, PR_STATUS_LABELS, pullRequestDetail, todayUtc, type ChangeState, type Decision, type DecidedChange, type LinkKind, type PullRequestStatus } from "@/lib/services/tide-tracking";
 import { findLinked, linkWorkspaces } from "@/lib/tide/link-resolver";
@@ -69,7 +70,7 @@ function ChangeItem({ x, decide, links, today, review, library }: { x: DecidedCh
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <Pill tone={KIND_TONE[c.kind as keyof typeof KIND_TONE] ?? "neutral"}>{CHANGE_KIND_LABELS[c.kind as ChangeKind] ?? c.kind}</Pill>
         <span className="font-mono text-ink">{c.subject}</span>
-        <span className="text-xs text-muted">({c.category})</span>
+        <span className="text-xs text-muted" title={c.category}>({categoryLabel(c.category)})</span>
         {/* M1: a test, fixture or documentation change is never above low; say why. A change from a checker built before M1 has no context. */}
         {isContext(c.context) && c.context !== "production" ? (
           <span data-testid="tide-change-context">

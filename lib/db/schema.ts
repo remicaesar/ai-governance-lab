@@ -868,7 +868,7 @@ export const repoFindings = sqliteTable(
       .references(() => repoScans.id, { onDelete: "cascade" }),
     detectorId: text("detector_id").notNull(),
     detectorVersion: text("detector_version").notNull(),
-    /** provider | framework | agent | tool | mcp | vector_store | oversight | data | decision | logging | deployment */
+    /** FINDING_CATEGORIES in lib/repo-scan/types.ts: provider | model | framework | agent | tool | mcp | vector_store | prompt | guardrail | evaluation | monitoring | oversight | disclosure | provenance | biometric | data | decision | logging | deployment | infrastructure (the nine M3 categories since repo-scan-0.5.0). Plain text, not constrained, so older rows stay valid. */
     category: text("category").notNull(),
     subject: text("subject").notNull(),
     filePath: text("file_path").notNull(),

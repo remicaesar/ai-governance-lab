@@ -10,10 +10,12 @@
  * line of code that would deserialise a file if it ran, reported as a
  * supply-chain signal (OWASP LLM03).
  *
- * Categories (no new category until M3, decision D7): what concerns where a
- * model comes from (an artefact, a Hub id, remote code, a load) is a
- * `provider` finding, the category for model providers and models; the
- * libraries and their training and inference calls are `framework`.
+ * Categories. Since M3 (decision D7(a)) a Hub model id and the training and
+ * inference calls are `model` findings, like the ML libraries themselves
+ * (./packages.ts). What can run code while a model is loaded (an artefact
+ * file, a deserialising load, remote code) stays `provider`, as in M2: the
+ * significance table rates those through provider-new until M4 adds
+ * ml-model-new and remote-code-model-new (the table is unchanged in M3).
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeLines, codeView } from "./comments";
@@ -67,8 +69,8 @@ function usage(file: ScanFile): DetectorHit[] {
   if (!mlEvidence(code)) return [];
   const out: DetectorHit[] = [];
   code.forEach((line, i) => {
-    if (INFERENCE_CALL.test(line)) out.push(hit(file, { category: "framework", subject: "ml-inference", line: i + 1, basis: "inferred", confidence: "medium" }));
-    if (TRAINING_CALL.test(line)) out.push(hit(file, { category: "framework", subject: "ml-training", line: i + 1, basis: "inferred", confidence: "medium" }));
+    if (INFERENCE_CALL.test(line)) out.push(hit(file, { category: "model", subject: "ml-inference", line: i + 1, basis: "inferred", confidence: "medium" }));
+    if (TRAINING_CALL.test(line)) out.push(hit(file, { category: "model", subject: "ml-training", line: i + 1, basis: "inferred", confidence: "medium" }));
   });
   return out;
 }
@@ -117,7 +119,7 @@ const MAX_ARGS_CHARS = 1000;
 const lineAt = (text: string, offset: number, start: number) => start + (text.slice(0, offset).match(/\n/g)?.length ?? 0);
 
 /** The argument list of a call whose opening parenthesis ends just before `text`, up to its closing parenthesis (or the end of `text`), skipping string literals. */
-function argsOf(text: string): string {
+export function argsOf(text: string): string {
   let depth = 1;
   for (let k = 0; k < text.length; k++) {
     const c = text[k];
@@ -172,7 +174,7 @@ function hubModel(file: ScanFile): DetectorHit[] {
         const d = definition(name);
         if (d) [id, at] = [d.id, d.line];
       }
-      if (id !== undefined && isHubId(id)) out.push(hit(file, { category: "provider", subject: `model:${id.toLowerCase()}`, line: at + 1 }));
+      if (id !== undefined && isHubId(id)) out.push(hit(file, { category: "model", subject: `model:${id.toLowerCase()}`, line: at + 1 }));
     }
   });
   return out;
@@ -193,8 +195,8 @@ function remoteCode(file: ScanFile): DetectorHit[] {
 
 export const mlDetectors: Detector[] = [
   { id: "ml.artifact", version: "1", categories: ["provider"], pathOnly: true, matches: isModelArtifact, detect: artifact },
-  { id: "ml.hub-model", version: "1", categories: ["provider"], matches: (p) => PY_CODE.test(p) || JS_CODE.test(p), detect: hubModel },
+  { id: "ml.hub-model", version: "2", categories: ["model"], matches: (p) => PY_CODE.test(p) || JS_CODE.test(p), detect: hubModel },
   { id: "ml.remote-code", version: "1", categories: ["provider"], matches: (p) => PY_CODE.test(p) || isConfig(p), detect: remoteCode },
   { id: "ml.model-load", version: "1", categories: ["provider"], matches: (p) => PY_CODE.test(p), detect: modelLoad },
-  { id: "ml.usage", version: "1", categories: ["framework"], matches: (p) => PY_CODE.test(p), detect: usage },
+  { id: "ml.usage", version: "2", categories: ["model"], matches: (p) => PY_CODE.test(p), detect: usage },
 ];

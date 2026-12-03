@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageWorkspace, wsHref } from "@/lib/db/workspace";
 import { getSystem } from "@/lib/services/compliance";
 import * as ra from "@/lib/services/repo-assessment";
-import { CATEGORY_LABELS, FINDING_CATEGORIES, SKIP_REASON_LABELS, type SkipReason } from "@/lib/repo-scan/types";
+import { SKIP_REASON_LABELS, categoryLabel, listedCategories, type SkipReason } from "@/lib/repo-scan/types";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
 import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
@@ -167,12 +167,12 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
 
       <Section title={`Findings (${findings.length})`}>
         {findings.length === 0 ? <p className="text-sm text-muted">No findings.</p> : null}
-        {FINDING_CATEGORIES.map((cat) => {
+        {listedCategories(findings.map((f) => f.category)).map((cat) => {
           const fs = findings.filter((f) => f.category === cat);
           if (!fs.length) return null;
           return (
             <div key={cat} className="mb-6" data-testid={`category-${cat}`}>
-              <h3 className="h3 mb-2">{CATEGORY_LABELS[cat]} ({fs.length})</h3>
+              <h3 className="h3 mb-2">{categoryLabel(cat)} ({fs.length})</h3>
               <div className="space-y-2">
                 {fs.map((f) => (
                   <div key={f.id} className="card text-sm" data-testid={`finding-${f.id}`} data-subject={f.subject} data-file={f.filePath}>

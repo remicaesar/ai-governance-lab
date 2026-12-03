@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS, SIGNIFICANCES, type Significance } from "@/lib/repo-scan/diff";
+import { categoryLabel } from "@/lib/repo-scan/types";
 import type { FindingRow, Reassessment, ScanDiff, ScanRow } from "@/lib/services/repo-assessment";
 import { FINDING_STATUS_LABELS } from "@/lib/services/repo-assessment";
 import { Pill } from "@/components/ui/Badges";
@@ -21,7 +22,7 @@ function EntryCard({ e, href }: { e: ScanDiff["entries"][number]; href: (h: stri
     <div className="card text-sm" data-testid="diff-entry" data-kind={e.kind} data-subject={f.subject} data-significance={e.significance ?? ""}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <Pill tone={KIND_TONE[e.kind]}>{CHANGE_KIND_LABELS[e.kind]}</Pill> <span className="font-medium">{f.subject}</span> <span className="text-xs text-muted">({f.category})</span>
+          <Pill tone={KIND_TONE[e.kind]}>{CHANGE_KIND_LABELS[e.kind]}</Pill> <span className="font-medium">{f.subject}</span> <span className="text-xs text-muted" title={f.category}>({categoryLabel(f.category)})</span>
         </div>
         {e.significance ? <Pill tone={SIG_TONE[e.significance]}>{SIGNIFICANCE_LABELS[e.significance]}: {e.reason}</Pill> : null}
       </div>
