@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-04 — TIDE workflow pin refresh after M9
+
+Branch `fm/aigl-tide-pin-refresh-7`. M9 changed the checker bundle, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and every pull request's TIDE check stopped at the download step. The workflow is regenerated with `renderWorkflow` from a build of `main` at 17b8fb9: the only change is `CHECKER_SHA256` (`b0001fbe…` → `c38a8c52fccc58f6ac5bcb08fdf037925e0afe89921bc74423bd95909a76c37c`); two builds gave the same hash. `docs/TIDE.md` ("How the Action gets the checker") now lists the source paths that feed the bundle, so a pull request touching them knows a pin refresh will follow. Nothing else changes.
+
 ## 2026-12-04 — reviewer eval (research plan M9)
 
 Branch `fm/aigl-m9-reviewer-eval`. Nothing is migrated and no dependency is new; the TIDE checker bundle changes (see "Bundle" below). This is milestone M9 of the detection research plan (§7.3, §7.4, §8): reviewer gold on the benchmark's PR cases, `npm run eval:review` through the Message Batches API, the §7.3 reviewer metrics, and a stored baseline that is empty until the owner's first run. How to run it and what each metric means are in `docs/BENCHMARK.md` ("Reviewer eval"). This entry records the decisions.
