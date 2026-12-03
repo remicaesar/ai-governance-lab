@@ -103,6 +103,10 @@ Records with the `manual` recipe are never fetched. Open the source, look for a 
 
 `npm run sources:export-checks` writes `data/seed/source-checks.json`: the newest refresh or manual check of each reference record. Every study database imports an entry on start only if it has no check of that record at or after the entry's time, so a newer local check is never overwritten. Imported checks raise no review items. This is how an agent's refresh run (recurring task R1) reaches the owner's app as "last checked" dates.
 
+### The provision-level corpus
+
+`npm run corpus:build` cuts the verbatim text of selected provisions from the cached text of an open-licence record into `data/corpus/` (`docs/CORPUS.md`). It reads only the cache, from the reading the committed corpus records or a newer successful reading shipped in `data/seed/source-checks.json` whose text differs, refuses text whose hash is not that reading's, and stores no status: a chunk's status is always derived from the Library (`deriveProvisionBasis`) when it is used. The content-integrity tests fail only when a newer successful shipped reading has a different document hash; a newer reading of the same text, or a failed or blocked check, leaves the corpus current. They then fail until the corpus is rebuilt and the changed provisions are re-read.
+
 ## Discovery: new developments
 
 `npm run sources:discover` (`lib/monitoring/discover.ts`, adapters in `lib/monitoring/adapters/`) looks for documents that are not yet in the app. Like the refresh it is a command-line tool, uses the same user agent, spacing and block-page detection, and the app server never runs it.
