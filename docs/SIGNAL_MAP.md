@@ -79,10 +79,6 @@ Structure, plus 13 worked edges:
 
 **NIST's crosswalk is not a Library record yet.** Its provenance (URL, date read, SHA-256) is in `crosswalk.json`. Adding it to `data/seed/sources.json` would change the TIDE checker bundle (`lib/tide/provision-catalogue.ts` bundles the seed through `lib/sources/seed-basis.ts`), so every tracked repository's workflow pin would have to be refreshed; that is left for a change that touches the seed anyway (M12).
 
-## Known limits
-
-- **The biometric entry is indicated too widely.** `aia-biometric-emotion` (plan row 11) uses the `any-ai-system` tier with no screening answers, so `entryApplies` indicates it for any AI system where the AI Act applies and a role is indicated, even when the screening answers no to `p_emotion_work_edu`, `p_biometric_categorisation` and `t_emotion_biometric` and `hr_annex_iii_area` is not 1. The entry cites no provisions (all are under `notYetInCorpus`), so the reviewer cannot cite from it. Gating it on those answers (any of them yes, or `hr_annex_iii_area` = 1) is left for a later change after the owner's review.
-
 ## Tests
 
 `tests/unit/signal-map.test.ts`:
@@ -91,7 +87,7 @@ Structure, plus 13 worked edges:
 - **Corpus:** every cited provision is a corpus chunk; every `notYetInCorpus` provision is on an existing Library record, parses as a reference (or is empty, naming the whole record), and is not in the corpus (else it must be cited); the entries of each §5.3 row, together, name every provision and OWASP id the row gives (an explicit table of the plan's rows in the test, so dropping any one fails).
 - **Detector registry:** every category is declared by a registered detector; **every signal has a fictional fixture that the real detectors scan into a matching finding** (including the scan-level approval-call pass), and every fixture is used. A signal the scanner does not produce cannot enter the map.
 - **Statuses:** the schemas refuse a stored status; known provisions show the status the seed's recorded checks give (Art. 10(1), 11(1), 72(3) Requires update; Art. 12(1) Unverified; Art. 50(1), Art. 26(1) and CJEU C-634/21's GDPR Art. 22(1) Verified; CRA Art. 12 and NYC LL144 Unverified); a sign-off recorded in a study database shows at once; non-AI-Act crosswalk nodes are Unverified.
-- **Applies-if:** questions and answers exist in the screening; role, tier and answer evaluation (high-risk provider, deployer-only, interaction answer, GPAI answer); obligations outside the AI Act on their own answers (the rule-based credit engine meets GDPR Art. 22 and GDPR retention but not the AI Act retention entry; the credit entry on a credit decision only, not on an insurance-pricing or public-benefits system in Annex III area 5).
+- **Applies-if:** questions and answers exist in the screening; role, tier and answer evaluation (high-risk provider, deployer-only, interaction answer, GPAI answer); obligations outside the AI Act on their own answers (the rule-based credit engine meets GDPR Art. 22 and GDPR retention but not the AI Act retention entry; the credit entry on a credit decision only, not on an insurance-pricing or public-benefits system in Annex III area 5; the biometric entry only on a biometric answer or Annex III area 1, not on an in-scope AI credit scorer).
 - **Crosswalk:** declared nodes only; the plan's relations and a draft-view flag on every edge; the three frameworks on their Library records; licence limits; every edge either a published crosswalk with a recorded hash or lab interpretation, checked by an agent.
 - **View:** the committed `docs/SIGNAL_MAP_VIEW.md` equals a fresh render, and shows every entry, the draft-view label and the absence rule.
 

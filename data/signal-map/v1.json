@@ -739,8 +739,34 @@
           "deployer"
         ],
         "tier": "any-ai-system",
-        "answers": [],
-        "note": "Relevant whenever the signal is present: which provision applies depends on the use (workplace, education, sensitive traits), which only the screening's prohibited-practice and transparency questions can tell."
+        "answers": [
+          {
+            "question": "p_emotion_work_edu",
+            "oneOf": [
+              "yes"
+            ]
+          },
+          {
+            "question": "p_biometric_categorisation",
+            "oneOf": [
+              "yes"
+            ]
+          },
+          {
+            "question": "t_emotion_biometric",
+            "oneOf": [
+              "yes"
+            ]
+          },
+          {
+            "question": "hr_annex_iii_area",
+            "oneOf": [
+              "1"
+            ]
+          }
+        ],
+        "answersMatch": "any",
+        "note": "Relevant when the screening records emotion recognition at work or in education (Art. 5(1)(f)), biometric categorisation inferring sensitive traits (Art. 5(1)(g)), an emotion recognition or biometric categorisation system (Art. 50(3)), or an intended purpose in Annex III area 1 (biometrics). Which provision applies depends on that use."
       },
       "signals": [
         {

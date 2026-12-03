@@ -381,6 +381,25 @@ describe("signal map v1: applies-if conditions are screening facts", () => {
     expect(entryApplies(credit, area5, publicBenefits)).toBe("not_indicated_on_answers");
   });
 
+  it("applies the biometric entry only on a biometric fact the screening records, not to every AI system in scope", () => {
+    // Oracle: the provisions the entry names — Art. 5(1)(f) (emotion recognition at work or in education), Art. 5(1)(g)
+    // (biometric categorisation inferring sensitive traits), Art. 50(3) (emotion recognition or biometric categorisation)
+    // and Annex III point 1 (biometrics) — each have their own screening question; a system answering no to all of them
+    // engages none of them. Driven through the real screen() on an in-scope AI credit scorer.
+    const biometric = entry("aia-biometric-emotion");
+    const creditScorer: ScreeningAnswers = { nx_placed_in_eu: "yes", nx_deployer_in_eu: "yes", nx_output_in_eu: "yes", is_ai_system: "yes", excluded_scope: "no", role_provider: "yes", role_deployer: "no", p_emotion_work_edu: "no", p_biometric_categorisation: "no", t_emotion_biometric: "no", hr_annex_i: "no", hr_annex_iii_area: "5", hr_annex_iii_listed: "yes", hr_profiling: "yes", s_consumer_credit: "yes", us_nexus: "no" };
+    const result = screen(creditScorer);
+    expect(result.applicability).toBe("indicated");
+    expect(entryApplies(biometric, result, creditScorer)).toBe("not_indicated_on_answers");
+    for (const over of [{ p_emotion_work_edu: "yes" }, { p_biometric_categorisation: "yes" }, { t_emotion_biometric: "yes" }, { hr_annex_iii_area: "1" }]) {
+      const answers = { ...creditScorer, ...over } as ScreeningAnswers;
+      expect(entryApplies(biometric, screen(answers), answers), JSON.stringify(over)).toBe("indicated");
+    }
+    // Still an AI Act entry: no biometric fact makes it apply outside the AI Act.
+    const notAi = { ...creditScorer, is_ai_system: "no", t_emotion_biometric: "yes" } as ScreeningAnswers;
+    expect(entryApplies(biometric, screen(notAi), notAi)).toBe("not_indicated_on_answers");
+  });
+
   it("applies the GPAI provider duties only on a yes to the GPAI-model question", () => {
     expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "yes" })).toBe("indicated");
     expect(entryApplies(entry("aia-53-gpai-provider"), screening(), { g_is_gpai_model: "no" })).toBe("not_indicated_on_answers");
