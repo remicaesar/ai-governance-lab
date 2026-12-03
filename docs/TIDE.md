@@ -159,7 +159,7 @@ The reply schema (strict JSON through `output_config.format`) asks, per change a
 
 | Check | Removed when |
 |---|---|
-| Diff quote | not found, after whitespace normalisation only, within ±2 lines of the named line on the redacted diff's new side or old side (`verifyEvidenceQuote`); shorter than 4 characters |
+| Diff quote | not found, after whitespace normalisation only, within ±2 lines of the named line on the redacted diff's new side or old side (`verifyEvidenceQuote`); shorter than 4 characters; a named line below 1. A kept quote is stored and shown at the line where its match starts, not the line the model named |
 | Provision quote | not a substring of the cited chunk's verbatim text, after whitespace normalisation only (`verifyProvisionQuote`); shorter than 12 characters |
 | Provision | not among the chunks sent **for that change** |
 | `applies_if` | not a condition carried by the map entries that selected the chunk for that change (a chunk another change in the pull request selects through other entries gains nothing from them); or contradicted by the declared facts (`high_risk` on a declared not-high-risk system, `provider` or `gpai_provider` for a declared deployer, `deployer` for a declared provider); or the chunk's scope is: for every map entry that selected the chunk for that change, the facts rule out its tier (a high-risk entry on a declared not-high-risk system) or each of its roles (so Art. 12 stated as `provider` on a declared not-high-risk system, or `high_risk` for a declared deployer on a chunk only provider entries select, is removed) |
