@@ -13,7 +13,7 @@ import { NUDGE_TEXT, prepareAssessment, runAssessment, WRAP_UP_TEXT, type Assess
 import { seedPlan } from "@/lib/agentic-assessment/plan";
 import { buildReport, reportJson } from "@/lib/agentic-assessment/report";
 import { reportSchema, statesLegalConclusion, type AssessmentReport, type SubmitInput } from "@/lib/agentic-assessment/schema";
-import { entryAppliesIf, globToRegExp, Toolbox, type ToolFinding } from "@/lib/agentic-assessment/tools";
+import { entryAppliesIf, globMatches, Toolbox, type ToolFinding } from "@/lib/agentic-assessment/tools";
 import { findQuote, verifySubmission } from "@/lib/agentic-assessment/verify";
 import { corpusChunk } from "@/lib/corpus";
 import type { DB } from "@/lib/db/open";
@@ -132,8 +132,22 @@ describe("the read-only tools", () => {
     expect(re.text).toContain("0 match(es)");
     const hit = await tb.run("search_files", { text: "approveRefund", glob: "src/**/*.ts", case_sensitive: true });
     expect(hit.text).toContain("src/agent.ts:5:");
-    expect(globToRegExp("src/**/*.ts").test("src/agent.ts")).toBe(true);
-    expect(globToRegExp("src/*.ts").test("src/tools/email.ts")).toBe(false);
+    expect(globMatches("src/**/*.ts", "src/agent.ts")).toBe(true);
+    expect(globMatches("src/**/*.ts", "src/tools/email.ts")).toBe(true);
+    expect(globMatches("**/*.py", "jobs/summarise_tickets.py")).toBe(true);
+    expect(globMatches("src/*.ts", "src/tools/email.ts")).toBe(false);
+    expect(globMatches("src/?gent.ts", "src/agent.ts")).toBe(true);
+    expect(globMatches("*.json", "package.json")).toBe(true);
+    expect(globMatches("*.json", "db/package.json")).toBe(false);
+  });
+
+  it("match a model-written glob in linear time, never through a backtracking regular expression", () => {
+    const glob = `${"*a".repeat(40)}*b`;
+    const pathName = "a".repeat(400);
+    const t0 = performance.now();
+    expect(globMatches(glob, pathName)).toBe(false);
+    expect(globMatches(`${"**/".repeat(30)}x`, `${"d/".repeat(200)}y`)).toBe(false);
+    expect(performance.now() - t0).toBeLessThan(500);
   });
 
   it("serve the corpus and the signal map, and record which chunks the run read", async () => {

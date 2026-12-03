@@ -11,8 +11,8 @@
  *   are refused;
  * - every line is redacted with the scanner's redactor and stripped of
  *   control characters before it leaves this module;
- * - search is for literal text, never a model-written regular expression
- *   (no catastrophic backtracking on a planted file);
+ * - search is for literal text and globs are matched segment by segment,
+ *   never a model-written regular expression (no catastrophic backtracking);
  * - every result is wrapped in a block whose tag carries the run's random
  *   nonce, and the nonce is removed from the content first, so a file cannot
  *   close the block; the system prompt says the content is data.
@@ -48,6 +48,9 @@ export const TOOL_LIMITS = {
   resultChars: 60_000,
 } as const;
 
+/** The longest glob the tools accept. */
+export const MAX_GLOB_CHARS = 200;
+
 // ---------------------------------------------------------------- tool definitions (sent to the model)
 
 type JsonSchema = Record<string, unknown>;
@@ -69,7 +72,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     name: "list_files",
     description: `List the repository's readable files (root-relative paths, sorted), filtered by a glob such as "src/**/*.ts" (empty for all). Secret, credential, dependency and build files are never listed. At most ${TOOL_LIMITS.listFiles} per call; use offset to page.`,
     strict: true,
-    input_schema: obj({ glob: s("A glob: * within a path segment, ** across segments, ? one character. Empty for all."), offset: i("Skip this many paths.") }),
+    input_schema: obj({ glob: s(`A glob of at most ${MAX_GLOB_CHARS} characters: * within a path segment, a whole ** segment for any number of segments, ? one character. Empty for all.`), offset: i("Skip this many paths.") }),
   },
   {
     name: "read_span",
@@ -105,23 +108,54 @@ export const READ_TOOLS: ToolDefinition[] = [
 
 // ---------------------------------------------------------------- helpers
 
-/** A glob as a regular expression over root-relative POSIX paths. */
-export function globToRegExp(glob: string): RegExp {
-  let re = "";
-  for (let k = 0; k < glob.length; k++) {
-    const c = glob[k];
-    if (c === "*") {
-      if (glob[k + 1] === "*") {
-        k++;
-        if (glob[k + 1] === "/") {
-          k++;
-          re += "(?:.*/)?";
-        } else re += ".*";
-      } else re += "[^/]*";
-    } else if (c === "?") re += "[^/]";
-    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+/**
+ * One path segment against one glob segment: `*` any run of characters, `?`
+ * one character, everything else literal. The classic two-pointer wildcard
+ * match, which backtracks only to the last `*` seen, so it runs in
+ * O(segment × pattern) time whatever the pattern; never a RegExp.
+ */
+function segmentMatches(pattern: string, text: string): boolean {
+  let p = 0;
+  let t = 0;
+  let star = -1;
+  let mark = 0;
+  while (t < text.length) {
+    if (p < pattern.length && (pattern[p] === "?" || pattern[p] === text[t])) {
+      p++;
+      t++;
+    } else if (p < pattern.length && pattern[p] === "*") {
+      star = p++;
+      mark = t;
+    } else if (star >= 0) {
+      p = star + 1;
+      t = ++mark;
+    } else return false;
   }
-  return new RegExp(`^${re}$`);
+  while (p < pattern.length && pattern[p] === "*") p++;
+  return p === pattern.length;
+}
+
+/**
+ * Whether a root-relative POSIX path matches a glob: segments split on `/`,
+ * a whole `**` segment matching any number of segments (none included), `*`
+ * and `?` within a segment. The glob is written by the model, which may be
+ * steered by the repository, so it is never compiled into a regular
+ * expression (catastrophic backtracking): segments are matched by
+ * segmentMatches and `**` by a table over (glob segment, path segment),
+ * polynomial in the sizes. A glob longer than MAX_GLOB_CHARS matches nothing.
+ */
+export function globMatches(glob: string, filePath: string): boolean {
+  if (glob.length > MAX_GLOB_CHARS) return false;
+  // Collapse repeated ** segments: they mean the same as one.
+  const g = glob.split("/").filter((x, k, a) => !(x === "**" && a[k - 1] === "**"));
+  const f = filePath.split("/");
+  // ok[i][j]: glob segments i.. match path segments j..
+  const ok: boolean[][] = Array.from({ length: g.length + 1 }, () => new Array<boolean>(f.length + 1).fill(false));
+  ok[g.length][f.length] = true;
+  for (let i = g.length - 1; i >= 0; i--)
+    for (let j = f.length; j >= 0; j--)
+      ok[i][j] = g[i] === "**" ? ok[i + 1][j] || (j < f.length && ok[i][j + 1]) : j < f.length && segmentMatches(g[i], f[j]) && ok[i + 1][j + 1];
+  return ok[0][0];
 }
 
 /** One line as the tools show it and as quotes are checked: redacted, control characters removed, cut to TOOL_LIMITS.lineChars. */
@@ -276,8 +310,7 @@ export class Toolbox {
 
   private async listFilesText(glob: string, offset: number): Promise<string> {
     const all = await this.listFiles();
-    const re = glob ? globToRegExp(glob) : null;
-    const matched = re ? all.filter((p) => re.test(p)) : all;
+    const matched = glob ? all.filter((p) => globMatches(glob, p)) : all;
     const page = matched.slice(Math.max(0, offset), Math.max(0, offset) + TOOL_LIMITS.listFiles);
     return `${matched.length} file(s) match; showing ${page.length} from offset ${Math.max(0, offset)}.\n${page.map(viewLine).join("\n")}`;
   }
@@ -298,8 +331,7 @@ export class Toolbox {
   private async searchFiles(text: string, glob: string, caseSensitive: boolean): Promise<ToolResult> {
     if (text.trim().length < 3) return this.fail("search_files needs at least 3 characters of literal text.");
     const needle = caseSensitive ? text : text.toLowerCase();
-    const re = glob ? globToRegExp(glob) : null;
-    const files = (await this.listFiles()).filter((p) => !re || re.test(p));
+    const files = (await this.listFiles()).filter((p) => !glob || globMatches(glob, p));
     const hits: string[] = [];
     let bytes = 0;
     let stopped = "";

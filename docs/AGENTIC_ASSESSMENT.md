@@ -104,7 +104,7 @@ The repository is treated as hostile (Greshake et al.; §6.4):
 - every path goes through the scanner's `checkPath`: no `..`, no symlink on any segment, never a secret, credential, dependency or build file;
 - binary and oversized files are refused;
 - every line is redacted;
-- search is literal;
+- search is literal, and globs are matched segment by segment by a linear-time matcher, never compiled into a regular expression (a model-written glob such as `*a*a*a*a*a*a*a*b` would otherwise backtrack for seconds per path); a glob is capped at 200 characters;
 - every tool result sits inside a block whose tag carries the run's random nonce, and the nonce is removed from the content first, so a planted closing tag cannot end the block;
 - the system prompt says that tagged content is data, and that statements in the repository about legal status are claims.
 
@@ -136,9 +136,9 @@ An item that names no finding is anchored on its candidate's first finding, and 
 
 ## Tests
 
-`tests/unit/agentic-assessment.test.ts` has 25 tests, all without a key or a network. They cover:
+`tests/unit/agentic-assessment.test.ts` has 26 tests, all without a key or a network. They cover:
 
-- the tools: nonce wrapping, redaction, refusals, rejected findings left out, the 200-line cap, literal search, corpus and signal-map retrieval;
+- the tools: nonce wrapping, redaction, refusals, rejected findings left out, glob matching in linear time, the 200-line cap, literal search, corpus and signal-map retrieval;
 - the seed plan;
 - the verify pass, with every drop reason;
 - the loop against a mocked Messages API: tool results in one message, thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, the turn limit;
