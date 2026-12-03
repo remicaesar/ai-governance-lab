@@ -9,7 +9,7 @@ The obligation-to-signal map links legal provisions to the code and configuratio
 - **A draft view of lab interpretation.** Every entry is the lab's reading of the provisions for one purpose: which repository evidence is worth looking at. It is not legal advice, not a classification, and not a statement that any system complies or does not comply. It waits for the owner's review.
 - **Absence proves nothing.** This is written once for the map and again in every entry (`absenceDoesNotProve`). The scanner reads names and literal text; controls can live in infrastructure, other repositories, vendor services or procedures it never sees.
 - **A signal never sets a status.** A matching finding is evidence to look at. Nothing in the map changes an obligation's status, a screening answer or a finding's significance.
-- **No significance and no reviewer change.** The map is input for M4 (significance v2, whose labels will cite entry ids) and M8 (the grounded reviewer, which will select chunks through it). Neither is changed here. `changesToRate` records the pull-request changes the plan names as worth rating, without a level.
+- **No significance and no reviewer change.** The map is input for M4 (significance v2, whose rule labels cite entry ids: `SIGNIFICANCE_RULES` in `lib/repo-scan/diff.ts`, a test holding every cited id to this map) and M8 (the grounded reviewer, which will select chunks through it). The map itself sets no level. `changesToRate` records the pull-request changes the plan names as worth rating, without a level.
 
 ## Files
 
@@ -26,7 +26,7 @@ The obligation-to-signal map links legal provisions to the code and configuratio
 
 | Field | Meaning |
 |---|---|
-| `id`, `title`, `planRow` | A stable id (M4's labels will cite it) and the §5.3 row it comes from. |
+| `id`, `title`, `planRow` | A stable id (M4's significance labels cite it) and the §5.3 row it comes from. |
 | `obligation` | The obligation in one sentence (interpretation). |
 | `provisions` | The provisions the entry **cites**: corpus chunk ids only (`eu-ai-act-2024-1689#Art. 12(1)`). |
 | `notYetInCorpus` | Provisions the obligation rests on that the corpus does not hold yet, named on their Library record (`eu-ai-act-2024-1689`, `Art. 26(6)`). **Never cited.** An empty reference names the whole record, for a record that names no provision (NYC LL144's guidance page). An entry with no `provisions` is shown as "not citable" until the corpus adds them (M12 and later). |

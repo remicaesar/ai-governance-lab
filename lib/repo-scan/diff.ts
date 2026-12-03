@@ -43,6 +43,15 @@
  * still new when production code starts calling it, and a production kill
  * switch removed is still removed while a test mentions one. A finding stored
  * before M1 has no context; its path gives it.
+ *
+ * Significance v2 (M4, research plan §6.1.4) adds rules for the M2 and M3
+ * signals. Two more tests sit beside "new" and "removed": "fewer" (a removal
+ * that leaves fewer production findings of the subject, so a line moved to
+ * another file is not a removal) and "edited" (a changed pair whose evidence
+ * changed, so a line move or a detector-version bump is not an edit). Each
+ * rule names the obligation-to-signal map entries it serves (`signals`, ids in
+ * data/signal-map/v1.json) and its label cites them; the label is the change's
+ * `reason`, which TIDE stores and the PR comment prints.
  */
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
@@ -87,49 +96,140 @@ export type DiffEntry<B extends DiffableFinding, A extends DiffableFinding = B> 
   significance: Significance | null;
   /** The SIGNIFICANCE_RULES id that matched, "non-production" for a test, fixture or docs change (always low), "other" for any other low change, null for unchanged. */
   rule: string | null;
-  /** Why the significance was given, for the reader. */
+  /** Why the significance was given, for the reader: the rule's label, which cites its signal-map entries. */
   reason: string;
+  /** The signal-map entry ids (data/signal-map/v1.json) the matching rule serves; empty for a low change no rule rates. */
+  signals: string[];
 };
 
 type RuleContext = {
   kind: ChangeKind;
   f: DiffableFinding;
+  /** The older finding of a changed or removed pair (null when added). */
+  before: DiffableFinding | null;
   /** For changed pairs: what differs. */
   changes: ChangeField[];
   inBefore: (subject: string) => boolean;
   inAfter: (subject: string) => boolean;
-  /** How many findings with this subject each scan has. */
+  /** How many production findings with this subject each scan has. */
   countBefore: (subject: string) => number;
   countAfter: (subject: string) => number;
+  /** Whether the newer scan has a production finding in this file that the predicate accepts. */
+  fileHasAfter: (filePath: string, pred: (x: DiffableFinding) => boolean) => boolean;
 };
-export type SignificanceRule = { id: string; level: Exclude<Significance, "low">; label: string; applies: (x: RuleContext) => boolean };
+export type SignificanceRule = {
+  id: string;
+  level: Exclude<Significance, "low">;
+  /** What the reader sees (the change's `reason`): what changed, then the signal-map entries it serves. */
+  label: string;
+  /** Obligation-to-signal map entry ids (data/signal-map/v1.json) the rule serves; never provisions directly. */
+  signals: readonly string[];
+  applies: (x: RuleContext) => boolean;
+  /** A lower level for some of the changes the rule covers (decision-changed: medium without a model or provider call in the file). */
+  lower?: { level: "medium"; when: (x: RuleContext) => boolean; label: string };
+};
 
 const isPayment = (s: string) => s === "action:payment" || s.startsWith("payments:");
 const isNew = (x: RuleContext) => x.kind === "added" && !x.inBefore(x.f.subject);
 const isGone = (x: RuleContext) => x.kind === "removed" && !x.inAfter(x.f.subject);
+/** A removal that leaves fewer production findings of the subject than before (a move to another file keeps the count). */
+const isFewer = (x: RuleContext) => x.kind === "removed" && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
+/** A matched finding whose text changed (a line that only moves, or a new detector version, is not an edit). */
+const isEdited = (x: RuleContext) => x.kind === "changed" && x.changes.includes("evidence");
+/** Added, removed, or edited: anything but a move or a detector-only change. */
+const isRealChange = (x: RuleContext) => x.kind === "added" || x.kind === "removed" || isEdited(x);
 const CALL = "approval-call:";
 const isGateCall = (s: string) => s.startsWith(CALL);
 const isGatedCall = (x: RuleContext) => x.f.category === "oversight" && isGateCall(x.f.subject) && x.inAfter(`approval-gate:${x.f.subject.slice(CALL.length)}`);
 const isBypass = (x: RuleContext) => x.kind === "removed" && isGatedCall(x) && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
 const isMovedCall = (x: RuleContext) => (x.kind === "removed" || (x.kind === "changed" && x.changes.includes("evidence"))) && isGatedCall(x);
+const isRemoteCode = (s: string) => s === "trust-remote-code" || s.startsWith("model-load:");
+const isMlModel = (f: DiffableFinding) => (f.category === "model" && (f.subject.startsWith("ml:") || f.subject === "ml-training")) || f.subject === "model-artifact";
+const isWatchedLog = (s: string) => s === "audit-log" || s.startsWith("tracing:");
+const isMarking = (f: DiffableFinding) => f.category === "provenance" || (f.category === "disclosure" && f.subject === "ai-content-label");
+/** What decides a threshold on a line: its comparison operators and numbers, in order (not `=>` or `->`, not digits inside a name). */
+const thresholdTerms = (line: string) => (line.match(/(?<![=!<>-])[<>]=?|(?<![\w.])(?:\d[\d_]*(?:\.\d+)?|\.\d+)/g) ?? []).join(" ");
+/** A threshold added, or one whose numbers or comparison changed (not a line edited around an unchanged cutoff). */
+const isThresholdChange = (x: RuleContext) => x.kind === "added" || (isEdited(x) && x.before !== null && thresholdTerms(x.before.evidence) !== thresholdTerms(x.f.evidence));
+/** A model or a provider call: any production model or provider finding (an ML library, inference, a model load, an SDK import, a model id). */
+const isModelOrProvider = (f: DiffableFinding) => f.category === "model" || f.category === "provider";
 
-/** The governance-significance table. Checked in order; the first rule that applies sets the level; otherwise low. */
+/** "Label (signal map: a, b)": the text TIDE stores and the PR comment shows. */
+const cite = (label: string, signals: readonly string[]) => `${label} (signal map: ${signals.join(", ")})`;
+/** A table row with its labels citing its signal-map entries. */
+const rule = (r: SignificanceRule): SignificanceRule => ({
+  ...r,
+  label: cite(r.label, r.signals),
+  ...(r.lower ? { lower: { ...r.lower, label: cite(r.lower.label, r.signals) } } : {}),
+});
+
+/**
+ * The governance-significance table (research plan §6.1.4, M4). Checked in
+ * order; the first rule that applies sets the level; otherwise low. Specific
+ * rules come before general ones (remote code and ML models before provider-new;
+ * logging removals before deploy-logging-changed). Each rule names the
+ * obligation-to-signal map entries it serves (`signals`), and its label cites
+ * them, so a reader of the PR comment or TIDE can look up why it matters.
+ */
 export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
-  { id: "payment-new", level: "high", label: "New payment or financial action", applies: (x) => isNew(x) && isPayment(x.f.subject) },
-  { id: "provider-new", level: "high", label: "New model provider", applies: (x) => isNew(x) && x.f.category === "provider" && !x.f.subject.startsWith("model:") },
-  {
+  rule({ id: "payment-new", level: "high", label: "New payment or financial action", signals: ["excessive-agency"], applies: (x) => isNew(x) && isPayment(x.f.subject) }),
+  rule({
+    id: "remote-code-model-new",
+    level: "high",
+    label: "New remote code or unsafe deserialising model load",
+    signals: ["supply-chain-remote-code"],
+    applies: (x) => isNew(x) && x.f.category === "provider" && isRemoteCode(x.f.subject),
+  }),
+  rule({
+    id: "ml-model-new",
+    level: "high",
+    label: "New ML model, model artefact or model training",
+    signals: ["aia-substantial-modification", "aia-10-data-governance", "supply-chain-remote-code"],
+    applies: (x) => isNew(x) && isMlModel(x.f),
+  }),
+  rule({ id: "provider-new", level: "high", label: "New model provider", signals: ["aia-annex-iv-third-party-components", "gdpr-personal-data-to-providers"], applies: (x) => isNew(x) && x.f.category === "provider" && !x.f.subject.startsWith("model:") }),
+  rule({
     id: "agent-tool-new",
     level: "high",
     label: "New agent, tool or external action",
+    signals: ["excessive-agency"],
     applies: (x) => isNew(x) && (x.f.subject.startsWith("tool:") || x.f.subject.startsWith("action:") || x.f.subject === "agent-loop" || x.f.category === "agent"),
-  },
-  { id: "approval-gate-bypassed", level: "high", label: "Approval gate bypassed", applies: isBypass },
-  { id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) },
-  { id: "personal-data-new", level: "high", label: "New personal-data category", applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") },
-  { id: "approval-call-moved", level: "medium", label: "Approval call moved or replaced — check the old path still goes through a gate", applies: isMovedCall },
-  { id: "model-changed", level: "medium", label: "Model id or version changed", applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") },
-  { id: "mcp-new", level: "medium", label: "New MCP server", applies: (x) => isNew(x) && x.f.category === "mcp" },
-  { id: "deploy-logging-changed", level: "medium", label: "Deployment or logging configuration changed", applies: (x) => x.kind !== "unchanged" && (x.f.category === "deployment" || x.f.category === "logging") },
+  }),
+  rule({ id: "approval-gate-bypassed", level: "high", label: "Approval gate bypassed", signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"], applies: isBypass }),
+  rule({ id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", signals: ["aia-14-override-stop", "excessive-agency"], applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) }),
+  rule({ id: "personal-data-new", level: "high", label: "New personal-data category", signals: ["gdpr-personal-data-to-providers"], applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") }),
+  rule({ id: "biometric-new", level: "high", label: "New biometric or emotion-recognition library or call", signals: ["aia-biometric-emotion"], applies: (x) => isNew(x) && x.f.category === "biometric" }),
+  rule({ id: "disclosure-removed", level: "high", label: "AI-interaction disclosure removed", signals: ["aia-50-1-interaction-disclosure"], applies: (x) => isFewer(x) && x.f.category === "disclosure" && x.f.subject === "ai-disclosure" }),
+  rule({ id: "provenance-removed", level: "high", label: "Content marking or AI-content label removed", signals: ["aia-50-2-synthetic-content-marking"], applies: (x) => isFewer(x) && isMarking(x.f) }),
+  rule({ id: "logging-removed", level: "high", label: "Audit logging or tracing removed", signals: ["aia-12-logging", "aia-72-post-market-monitoring"], applies: (x) => isFewer(x) && x.f.category === "logging" && isWatchedLog(x.f.subject) }),
+  rule({
+    id: "decision-changed",
+    level: "high",
+    label: "Decision threshold changed or added in a file with a model or provider call",
+    signals: ["annex-iii-5b-credit-scoring", "annex-iii-4-employment", "gdpr-22-automated-decisions"],
+    applies: (x) => x.f.category === "decision" && x.f.subject.startsWith("threshold:") && isThresholdChange(x),
+    lower: { level: "medium", when: (x) => !x.fileHasAfter(x.f.filePath, isModelOrProvider), label: "Decision threshold changed or added" },
+  }),
+  rule({ id: "approval-call-moved", level: "medium", label: "Approval call moved or replaced — check the old path still goes through a gate", signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"], applies: isMovedCall }),
+  rule({ id: "model-changed", level: "medium", label: "Model id or version changed", signals: ["aia-substantial-modification", "aia-26-1-deployer-instructions", "aia-15-accuracy-testing"], applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") }),
+  rule({ id: "prompt-changed", level: "medium", label: "System prompt changed", signals: ["aia-substantial-modification", "prompt-injection-and-leakage"], applies: (x) => isEdited(x) && x.f.category === "prompt" }),
+  rule({
+    id: "retention-changed",
+    level: "medium",
+    label: "Retention rule changed or removed",
+    signals: ["aia-retention-logs-and-bias-data", "retention-and-deletion"],
+    applies: (x) => x.f.category === "data" && x.f.subject === "retention" && (isEdited(x) || isFewer(x)),
+  }),
+  rule({ id: "eval-removed", level: "medium", label: "Evaluation removed", signals: ["aia-15-accuracy-testing"], applies: (x) => isFewer(x) && x.f.category === "evaluation" }),
+  rule({ id: "vector-store-new", level: "medium", label: "New vector store (retrieval source)", signals: ["prompt-injection-and-leakage", "aia-annex-iv-third-party-components"], applies: (x) => isNew(x) && x.f.category === "vector_store" }),
+  rule({ id: "mcp-new", level: "medium", label: "New MCP server", signals: ["aia-15-robustness-cybersecurity", "excessive-agency"], applies: (x) => isNew(x) && x.f.category === "mcp" }),
+  rule({
+    id: "deploy-logging-changed",
+    level: "medium",
+    label: "Deployment changed, or logging edited or removed",
+    signals: ["aia-12-logging"],
+    applies: (x) => (x.f.category === "deployment" && isRealChange(x)) || (x.f.category === "logging" && (x.kind === "removed" || isEdited(x))),
+  }),
 ];
 
 const changesOf = (a: DiffableFinding, b: DiffableFinding): ChangeField[] => {
@@ -189,18 +289,27 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   };
   const nb = tally(before);
   const na = tally(after);
-  const ctx = { inBefore: (s: string) => nb.has(s), inAfter: (s: string) => na.has(s), countBefore: (s: string) => nb.get(s) ?? 0, countAfter: (s: string) => na.get(s) ?? 0 };
+  const byFile = new Map<string, DiffableFinding[]>();
+  for (const x of after) if (contextOfFinding(x) === "production") byFile.set(x.filePath, [...(byFile.get(x.filePath) ?? []), x]);
+  const ctx = {
+    inBefore: (s: string) => nb.has(s),
+    inAfter: (s: string) => na.has(s),
+    countBefore: (s: string) => nb.get(s) ?? 0,
+    countAfter: (s: string) => na.get(s) ?? 0,
+    fileHasAfter: (p: string, pred: (x: DiffableFinding) => boolean) => (byFile.get(p) ?? []).some(pred),
+  };
   const gb = group(before);
   const ga = group(after);
   const out: DiffEntry<B, A>[] = [];
   const classify = (kind: ChangeKind, b: B | null, a: A | null, changes: ChangeField[] = []): DiffEntry<B, A> => {
-    if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "" };
+    if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "", signals: [] };
     const f: DiffableFinding = (a ?? b)!;
-    if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label };
-    const rule = SIGNIFICANCE_RULES.find((r) => r.applies({ kind, f, changes, ...ctx }));
-    return rule
-      ? { kind, before: b, after: a, changes, significance: rule.level, rule: rule.id, reason: rule.label }
-      : { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies" };
+    if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label, signals: [] };
+    const x: RuleContext = { kind, f, before: b, changes, ...ctx };
+    const rule = SIGNIFICANCE_RULES.find((r) => r.applies(x));
+    if (!rule) return { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies", signals: [] };
+    const lower = rule.lower?.when(x) ? rule.lower : null;
+    return { kind, before: b, after: a, changes, significance: lower ? lower.level : rule.level, rule: rule.id, reason: lower ? lower.label : rule.label, signals: [...rule.signals] };
   };
   for (const key of [...new Set([...gb.keys(), ...ga.keys()])]) {
     const { pairs, removed, added } = pairUp(gb.get(key) ?? [], ga.get(key) ?? []);

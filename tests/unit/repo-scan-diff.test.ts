@@ -84,7 +84,8 @@ describe("governance significance (deterministic table)", () => {
     expect(entry(d, "model:claude-b")).toMatchObject({ kind: "added", significance: "medium", rule: "model-changed" });
     expect(entry(d, "mcp-server:billing")).toMatchObject({ significance: "medium", rule: "mcp-new" });
     expect(entry(d, "container")).toMatchObject({ kind: "changed", significance: "medium", rule: "deploy-logging-changed" });
-    expect(entry(d, "tracing:langfuse")).toMatchObject({ kind: "removed", significance: "medium", rule: "deploy-logging-changed" });
+    // Since M4 removing tracing is high (logging-removed; tests/unit/significance-v2.test.ts).
+    expect(entry(d, "tracing:langfuse")).toMatchObject({ kind: "removed", significance: "high", rule: "logging-removed" });
   });
 
   it("low: the same subject seen elsewhere, a moved line, anything else; unchanged findings carry no significance", () => {
@@ -109,7 +110,8 @@ describe("governance significance (deterministic table)", () => {
 
     it("high: a call to a gate that is still defined disappears", () => {
       const d = diffFindings([gate, call("src/agent.ts", 38)], [gate]);
-      expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "removed", significance: "high", rule: "approval-gate-bypassed", reason: "Approval gate bypassed", before: { filePath: "src/agent.ts", lineStart: 38 } });
+      expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "removed", significance: "high", rule: "approval-gate-bypassed", before: { filePath: "src/agent.ts", lineStart: 38 } });
+      expect(entry(d, "approval-call:approveRefund").reason).toBe("Approval gate bypassed (signal map: aia-14-override-stop, gdpr-22-automated-decisions)");
     });
 
     it("high: one of two call sites disappears while the gate stays defined", () => {
@@ -143,7 +145,29 @@ describe("governance significance (deterministic table)", () => {
   });
 
   it("documents every rule with a level and a description", () => {
-    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual(["payment-new", "provider-new", "agent-tool-new", "approval-gate-bypassed", "oversight-removed", "personal-data-new", "approval-call-moved", "model-changed", "mcp-new", "deploy-logging-changed"]);
+    expect(SIGNIFICANCE_RULES.map((r) => r.id)).toEqual([
+      "payment-new",
+      "remote-code-model-new",
+      "ml-model-new",
+      "provider-new",
+      "agent-tool-new",
+      "approval-gate-bypassed",
+      "oversight-removed",
+      "personal-data-new",
+      "biometric-new",
+      "disclosure-removed",
+      "provenance-removed",
+      "logging-removed",
+      "decision-changed",
+      "approval-call-moved",
+      "model-changed",
+      "prompt-changed",
+      "retention-changed",
+      "eval-removed",
+      "vector-store-new",
+      "mcp-new",
+      "deploy-logging-changed",
+    ]);
     for (const r of SIGNIFICANCE_RULES) {
       expect(["high", "medium"]).toContain(r.level);
       expect(r.label.length).toBeGreaterThan(5);

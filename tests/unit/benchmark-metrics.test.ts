@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { GOLD_SCHEMA_ID, type PrGold, type RepoGold } from "@/lib/benchmark/gold";
-import { LINE_TOLERANCE, ratio, f1, scorePrCase, scoreRepoCase, summarise, summariseByArchetype, weightedKappa, type ScannerChange, type ScannerFinding } from "@/lib/benchmark/metrics";
+import { LINE_TOLERANCE, ratio, ruleStats, f1, scorePrCase, scoreRepoCase, summarise, summariseByArchetype, weightedKappa, type ScannerChange, type ScannerFinding } from "@/lib/benchmark/metrics";
 
 const provenance = { author: "test", created: "2026-12-03", labels: { status: "proposed" as const, by: null, on: null } };
 
@@ -288,5 +288,27 @@ describe("summarise", () => {
     expect(s.significance.changes).toEqual({ found: 1, expected: 2 });
     // Agreement over expected changes: h1 agrees, h2 (none, read as low) does not.
     expect(s.significance.exactAgreement).toBe(0.5);
+  });
+});
+
+describe("ruleStats (per-rule precision and recall, M4)", () => {
+  const e = (goldRule: string, scannerRule: string | null) => ({ goldRule, scannerRule });
+  it("recall: the share of a gold rule's changes the scanner rated by that rule; precision: the share of the rule's firings on changes gold gives that rule", () => {
+    const stats = ruleStats([
+      // biometric-new: 2 expected, 1 rated by it (the other missed); it also fired once on an unexpected change and once on an expected change gold gives to "other".
+      { expected: [e("biometric-new", "biometric-new"), e("biometric-new", null), e("other", "biometric-new")], unexpected: [{ rule: "biometric-new" }] },
+      // eval-removed fired once, correctly.
+      { expected: [e("eval-removed", "eval-removed")], unexpected: [] },
+    ]);
+    // recall 1/2; precision 1 correct of 3 firings.
+    expect(stats["biometric-new"]).toEqual({ expected: 2, recalled: 1, fired: 3, firedCorrect: 1, recall: 0.5, precision: 1 / 3 });
+    expect(stats["eval-removed"]).toEqual({ expected: 1, recalled: 1, fired: 1, firedCorrect: 1, recall: 1, precision: 1 });
+    // A gold rule nothing fired has a recall and no precision; "other" and "non-production" are the table's fallbacks, not rules, and are left out.
+    expect(stats.other).toBeUndefined();
+    expect(Object.keys(stats).sort()).toEqual(["biometric-new", "eval-removed"]);
+  });
+
+  it("is part of the significance summary", () => {
+    expect(summarise([], []).significance.rules).toEqual({});
   });
 });

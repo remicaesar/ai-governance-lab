@@ -262,7 +262,7 @@ describe("classical ML and deep-learning libraries", () => {
     none(find("app/cache.py", "import pickle\n\ndef read(path):\n    with open(path, 'rb') as f:\n        return pickle.load(f)\n"), /^model-load:/);
   });
 
-  it("reports a literal cutoff on a model score and a compared named threshold as decision findings, not where the threshold is set", () => {
+  it("reports a literal cutoff on a model score and a compared named threshold as decision findings, and (since M4) where the compared threshold is set", () => {
     const text = [
       "import joblib",
       "",
@@ -282,7 +282,7 @@ describe("classical ML and deep-learning libraries", () => {
     const fs = find("scoring/decide.py", text);
     expect(pick(fs, "threshold:literal").map((f) => f.lineStart)).toEqual([8, 14]);
     expect(one(fs, "threshold:literal")).toMatchObject({ category: "decision", basis: "inferred", detectorId: "data.decision" });
-    expect(pick(fs, "threshold:DECLINE_THRESHOLD").map((f) => f.lineStart)).toEqual([10]);
+    expect(pick(fs, "threshold:DECLINE_THRESHOLD").map((f) => f.lineStart)).toEqual([3, 10]);
     // An arrow function returning a constant is not a comparison.
     none(find("src/vars.ts", "const vars = code.map((l) => SCORE_VAR.exec(l));\nconst f = () => RISK_LEVEL;\n"), /^threshold:/);
     // No model score in the file: a literal comparison is not a decision threshold.
@@ -494,7 +494,7 @@ describe("significance and the inventory candidate for the new findings", () => 
     const d = diffFindings(before, after).map((e) => `${e.kind} ${(e.after ?? e.before)!.subject} ${(e.after ?? e.before)!.filePath} ${e.significance} ${e.rule}`);
     expect(d).toEqual(
       expect.arrayContaining([
-        "added trust-remote-code ranker/encode.py high provider-new",
+        "added trust-remote-code ranker/encode.py high remote-code-model-new",
         "added model:quillon-ai/cv-ranker-xl ranker/encode.py medium model-changed",
         "removed model:oakhurst-labs/cv-encoder-base ranker/encode.py medium model-changed",
         "added trust-remote-code tests/encode_test.py low non-production",

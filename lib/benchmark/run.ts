@@ -213,7 +213,8 @@ export type BenchmarkResults = {
   labels: { proposed: number; adjudicated: number };
   summary: { all: Summary; dev: Summary; test: Summary };
   archetypes: Record<string, ArchetypeSummary>;
-  repos: { id: string; split: string; archetypes: string[]; counts: RepoCaseResult["counts"]; mustFind: { found: number; total: number }; missed: string[]; violations: RepoCaseResult["violations"]; unlabelled: RepoCaseResult["unlabelled"] }[];
+  /** `found` lists the must-finds found (since M4, for the CI gate); a baseline stored before M4 has only `missed`. */
+  repos: { id: string; split: string; archetypes: string[]; counts: RepoCaseResult["counts"]; mustFind: { found: number; total: number }; found?: string[]; missed: string[]; violations: RepoCaseResult["violations"]; unlabelled: RepoCaseResult["unlabelled"] }[];
   prs: { id: string; split: string; archetypes: string[]; expected: PrCaseResult["expected"]; unexpected: PrCaseResult["unexpected"]; notRuleViolations: PrCaseResult["notRuleViolations"]; mustNotFireViolations: PrCaseResult["mustNotFireViolations"] }[];
 };
 
@@ -240,6 +241,7 @@ export function toResults(loaded: LoadedCases, repos: RepoCaseResult[], prs: PrC
       archetypes: r.archetypes,
       counts: r.counts,
       mustFind: { found: r.mustFind.filter((m) => m.found).length, total: r.mustFind.length },
+      found: r.mustFind.filter((m) => m.found).map((m) => m.id),
       missed: r.mustFind.filter((m) => !m.found).map((m) => m.id),
       violations: r.violations,
       unlabelled: r.unlabelled,

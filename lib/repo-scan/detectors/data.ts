@@ -53,17 +53,25 @@ const isRetentionKey = (key: string) => {
   );
 };
 
+/** The name a code line assigns to first (`RETENTION_DAYS = 30`, `const draftRetentionDays: number = 14`, `self.retention = …`); not a comparison or an arrow. */
+const ASSIGNED = /\b([A-Za-z_]\w{0,80})\s*(?::\s*[^=\n]{1,40})?=(?![=>])/;
+
 /**
  * Retention rules: in code and SQL, a retention word on a line that is not a
- * comment; in configuration (JSON, YAML, TOML, INI), only in a key, so prose in
- * a data file's values ("discusses data retention") is not a rule (M1).
+ * comment, or (M4) a name assigned on the line that reads as a retention key
+ * (`RETENTION_DAYS = 30`, `draftRetentionDays = 14`: the period is defined
+ * there, so a change of it is a changed finding; a line that only uses the
+ * name is not reported); in configuration (JSON, YAML, TOML, INI), only in a
+ * key, so prose in a data file's values ("discusses data retention") is not a
+ * rule (M1).
  */
 function retention(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
   const config = isConfig(file.path);
   codeLines(file).forEach((line, i) => {
     const key = config ? CONFIG_KEY.exec(line)?.[1] : null;
-    if (config ? key && isRetentionKey(key) : RETENTION.test(line)) out.push(hit(file, { category: "data", subject: "retention", line: i + 1, basis: "inferred", confidence: "low" }));
+    const found = config ? !!key && isRetentionKey(key) : RETENTION.test(line) || isRetentionKey(ASSIGNED.exec(line)?.[1] ?? "");
+    if (found) out.push(hit(file, { category: "data", subject: "retention", line: i + 1, basis: "inferred", confidence: "low" }));
   });
   return out;
 }
@@ -100,26 +108,42 @@ const INLINE_CUTOFF = new RegExp(String.raw`\.(?:predict_proba|predict_log_proba
 /** A name compared with a number, in either order: [name before, name after]. */
 const NAME_CUTOFF = new RegExp(String.raw`\b([A-Za-z_]\w{0,80})(?:\s*\[[^\]\n]{0,20}\]){0,4}\s*${CMP}\s*${NUM}|${NUM}\s*${CMP}\s*([A-Za-z_]\w{0,80})\b`, "g");
 
+/** `NAME = 0.35`, `NAME: float = 0.35`, `const NAME: number = 0.62`, `NAME float64 = 0.8`, `final double NAME = 0.5`: an UPPER_CASE name given a number. */
+const CONST_DEFINITION = /\b([A-Z][A-Z0-9_]{0,80})\s*(?::\s*[\w.[\]| ]{1,40}|\s+[a-z][\w.]{0,30})?\s*=(?![=>])\s*[-+]?(?:\d[\d_]*(?:\.\d+)?|\.\d+)\b/;
+
 /**
  * Automated decision thresholds (inferred): an UPPER_CASE constant with a
  * decision word, or a snake-case score name, compared on a line; since M2
  * also a literal cutoff on a model's output
  * (`p_default > 0.7` where `p_default = model.predict_proba(…)`, subject
  * `threshold:literal`: the value stays out of the subject, so a new cutoff
- * value is a changed finding, not a new one).
+ * value is a changed finding, not a new one). Since M4 also the line that
+ * gives such a compared constant its number (`DECLINE_THRESHOLD = 0.35`), so
+ * a change of the value where it is defined is a changed finding even when
+ * the comparison does not change (the definition pass M2 deferred). A
+ * decision-word constant that nothing in the file compares is not reported.
  */
 function decision(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
   const code = codeLines(file);
+  const compared = new Set<string>();
   code.forEach((line, i) => {
     const name = decisionConstant(line);
     if (name) {
+      compared.add(name);
       out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
     } else {
       const s = DECISION_SNAKE.exec(line);
       if (s) out.push(hit(file, { category: "decision", subject: `threshold:${s[1]}`, line: i + 1, basis: "inferred", confidence: "low" }));
     }
   });
+  if (compared.size) {
+    code.forEach((line, i) => {
+      if (decisionConstant(line)) return;
+      const d = CONST_DEFINITION.exec(line);
+      if (d && compared.has(d[1])) out.push(hit(file, { category: "decision", subject: `threshold:${d[1]}`, line: i + 1, basis: "inferred", confidence: "low" }));
+    });
+  }
   if (code.some((l) => INFERENCE_CALL.test(l))) {
     const vars = new Set(code.map((l) => SCORE_VAR.exec(l)?.[1]).filter((v): v is string => !!v));
     const varCutoff = (line: string) => vars.size > 0 && [...line.matchAll(NAME_CUTOFF)].some((m) => vars.has(m[1] ?? m[2]));
@@ -132,7 +156,7 @@ function decision(file: ScanFile): DetectorHit[] {
 
 export const dataDetectors: Detector[] = [
   { id: "data.personal-fields", version: "2", categories: ["data"], matches: schemaLike, detect: personalFields },
-  { id: "data.retention", version: "2", categories: ["data"], matches: (p) => isCode(p) || isConfig(p) || /\.sql$/i.test(p), detect: retention },
+  { id: "data.retention", version: "3", categories: ["data"], matches: (p) => isCode(p) || isConfig(p) || /\.sql$/i.test(p), detect: retention },
   { id: "data.payment-action", version: "2", categories: ["tool"], matches: isCode, detect: paymentAction },
-  { id: "data.decision", version: "3", categories: ["decision"], matches: isCode, detect: decision },
+  { id: "data.decision", version: "4", categories: ["decision"], matches: isCode, detect: decision },
 ];
