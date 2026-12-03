@@ -47,12 +47,53 @@ export const MAX_LINE_CHARS = 4000;
 
 const splitLines = (text: string) => text.split(/\r?\n/).map((l) => (l.length > MAX_LINE_CHARS ? l.slice(0, MAX_LINE_CHARS) : l));
 
-/** Turns one detector's hits on one file into finished (redacted, validated, deduped, capped) findings, appended to `out`. */
-function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>, cap = PER_FILE_DETECTOR_CAP) {
+/**
+ * Prefix counts of the lines some hit reads as prompt text (`promptLines`):
+ * entry i is the number of such lines among lines 1..i. Null when there are none.
+ */
+export type PromptLines = Int32Array | null;
+function promptLinesOf(lineCount: number, hits: DetectorHit[]): PromptLines {
+  let diff: Int32Array | null = null;
+  for (const h of hits) {
+    if (!h.promptLines) continue;
+    const a = Math.max(1, h.promptLines[0]);
+    const b = Math.min(lineCount, h.promptLines[1]);
+    if (a > b) continue;
+    diff ??= new Int32Array(lineCount + 2);
+    diff[a]++;
+    diff[b + 1]--;
+  }
+  if (!diff) return null;
+  const count = new Int32Array(lineCount + 1);
+  for (let i = 1, open = 0; i <= lineCount; i++) {
+    open += diff[i];
+    count[i] = count[i - 1] + (open > 0 ? 1 : 0);
+  }
+  return count;
+}
+
+/** Whether lines first..last touch prompt text. */
+function inPrompt(prompt: PromptLines, first: number, last: number): boolean {
+  if (!prompt) return false;
+  const top = prompt.length - 1;
+  const a = Math.min(Math.max(1, first), top + 1);
+  const b = Math.min(last, top);
+  return b >= a && prompt[b] - prompt[a - 1] > 0;
+}
+
+/**
+ * Turns one detector's hits on one file into finished (redacted, validated,
+ * deduped, capped) findings, appended to `out`. A hit on a line of prompt
+ * text (other than the prompt's own hit, whose evidence is its hash) keeps
+ * no line: its evidence is `<subject> (line in a prompt)`.
+ */
+function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>, cap = PER_FILE_DETECTOR_CAP, prompt: PromptLines = null) {
   let n = 0;
   const context = contextOf(path);
   for (const h of hits) {
     if (n >= cap) break;
+    const lineEnd = Math.max(h.lineStart, h.lineEnd ?? h.lineStart);
+    const evidence = !h.promptLines && inPrompt(prompt, h.lineStart, lineEnd) ? `${h.subject} (line in a prompt)` : h.evidence;
     const f: RawFinding = {
       detectorId: d.id,
       detectorVersion: d.version,
@@ -60,8 +101,8 @@ function finish(d: { id: string; version: string }, path: string, hits: Detector
       subject: h.subject.slice(0, 200),
       filePath: path,
       lineStart: h.lineStart,
-      lineEnd: Math.max(h.lineStart, h.lineEnd ?? h.lineStart),
-      evidence: snippet(h.evidence),
+      lineEnd,
+      evidence: snippet(evidence),
       confidence: h.confidence,
       basis: h.basis,
       context,
@@ -74,22 +115,26 @@ function finish(d: { id: string; version: string }, path: string, hits: Detector
   }
 }
 
-/** Runs the matching detectors over one text file and returns finished (redacted, validated) findings. */
-export function detectFile(path: string, text: string, detectors: Detector[] = DETECTORS): RawFinding[] {
+/** Runs the matching detectors over one text file: finished (redacted, validated) findings, and its prompt lines for the approval-call pass. */
+export function detectFileAndPrompts(path: string, text: string, detectors: Detector[] = DETECTORS): { findings: RawFinding[]; prompt: PromptLines } {
   const file = { path, text, lines: splitLines(text) };
-  const out: RawFinding[] = [];
-  const seen = new Set<string>();
+  const runs: [Detector, DetectorHit[]][] = [];
   for (const d of detectorsFor(path, detectors)) {
-    let hits;
     try {
-      hits = d.detect(file);
+      runs.push([d, d.detect(file)]);
     } catch {
       continue; // a detector failing on odd input never fails the scan
     }
-    finish(d, path, hits, out, seen);
   }
-  return out.sort(order);
+  const prompt = promptLinesOf(file.lines.length, runs.flatMap(([, hits]) => hits));
+  const out: RawFinding[] = [];
+  const seen = new Set<string>();
+  for (const [d, hits] of runs) finish(d, path, hits, out, seen, PER_FILE_DETECTOR_CAP, prompt);
+  return { findings: out.sort(order), prompt };
 }
+
+/** Runs the matching detectors over one text file and returns finished (redacted, validated) findings. */
+export const detectFile = (path: string, text: string, detectors: Detector[] = DETECTORS): RawFinding[] => detectFileAndPrompts(path, text, detectors).findings;
 
 /** Runs the path-only detectors (model artefacts by name) on a file the scan does not read as text; nothing of the file is opened here. */
 export function detectPath(path: string, detectors: Detector[] = DETECTORS): RawFinding[] {
@@ -113,7 +158,7 @@ export function detectPath(path: string, detectors: Detector[] = DETECTORS): Raw
  * The whole-scan pass (EMI-99): call sites of the approval gates found in
  * this scan, in every code file read. `files` holds each code file's lines.
  */
-export function detectApprovalCalls(findings: { detectorId: string; subject: string; filePath?: string }[], files: { path: string; lines: string[] }[]): { calls: RawFinding[]; gatesDropped: number } {
+export function detectApprovalCalls(findings: { detectorId: string; subject: string; filePath?: string }[], files: { path: string; lines: string[]; prompt?: PromptLines }[]): { calls: RawFinding[]; gatesDropped: number } {
   const { names, dropped } = approvalGateNames(findings);
   const call = approvalCallPattern(names);
   if (!call) return { calls: [], gatesDropped: dropped };
@@ -125,7 +170,7 @@ export function detectApprovalCalls(findings: { detectorId: string; subject: str
     } catch {
       continue;
     }
-    finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set(), Infinity);
+    finish(APPROVAL_CALL_DETECTOR, f.path, hits, out, new Set(), Infinity, f.prompt ?? null);
   }
   return { calls: out.sort(order), gatesDropped: dropped };
 }
@@ -156,7 +201,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
   };
   const findings: RawFinding[] = [];
   /** Lines of the code files read, for the whole-scan approval-call pass (bounded by the total-bytes cap). */
-  const codeFiles: { path: string; lines: string[] }[] = [];
+  const codeFiles: { path: string; lines: string[]; prompt: PromptLines }[] = [];
   let filesScanned = 0;
   let mode: ScanResult["mode"] = "fs";
   let commitSha: string | null = null;
@@ -250,8 +295,8 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       }
       filesScanned++;
       const text = buf.toString("utf8");
-      const found = detectFile(rel, text, detectors);
-      if (isCode(rel)) codeFiles.push({ path: rel, lines: splitLines(text) });
+      const { findings: found, prompt } = detectFileAndPrompts(rel, text, detectors);
+      if (isCode(rel)) codeFiles.push({ path: rel, lines: splitLines(text), prompt });
       for (const f of found) {
         if (findings.length >= limits.maxFindings) break;
         findings.push(f);

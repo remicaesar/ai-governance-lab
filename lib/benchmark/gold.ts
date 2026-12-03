@@ -21,8 +21,15 @@ import { FINDING_CATEGORIES } from "@/lib/repo-scan/types";
 
 export const GOLD_SCHEMA_ID = "aigl-benchmark-gold/1";
 
-/** Categories the scanner does not report yet (planned for M2/M3); gold may use them. */
-export const PROPOSED_CATEGORIES = ["model", "prompt", "evaluation", "guardrail", "monitoring", "provenance", "biometric", "disclosure", "infrastructure", "documentation"] as const;
+/**
+ * Categories the scanner does not report; gold may use them. The M3 categories
+ * (model, prompt, evaluation, guardrail, monitoring, provenance, biometric,
+ * disclosure, infrastructure) are the scanner's own since repo-scan-0.5.0; the
+ * gold's `documentation` (model cards) has no scanner category: the scanner
+ * files a model card under `model` (decision D7(a) lists no documentation
+ * category), and a must-find is matched by subject, not category.
+ */
+export const PROPOSED_CATEGORIES = ["documentation"] as const;
 export const BENCHMARK_CATEGORIES = [...FINDING_CATEGORIES, ...PROPOSED_CATEGORIES] as const;
 export type BenchmarkCategory = (typeof BENCHMARK_CATEGORIES)[number];
 

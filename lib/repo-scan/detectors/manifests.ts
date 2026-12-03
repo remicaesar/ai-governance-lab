@@ -5,10 +5,13 @@
  * (*.versions.toml), Cargo.toml, Gemfile, composer.json, conda
  * environment.yml and setup.cfg. Each is read as text, by file name and
  * content only: nothing is executed or resolved. Lockfiles are not read.
+ * Since M3 a package can also be a model library (`ml:<library>`, category
+ * model), content provenance, a biometric library, an eval harness, a
+ * guardrail or a monitoring library (./packages.ts).
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeLines } from "./comments";
-import { composerPackage, goModule, jvmCoordinate, npmPackage, pyPackage, rubyGem, rustCrate, type PackageHit } from "./packages";
+import { PACKAGE_CATEGORIES, composerPackage, goModule, jvmCoordinate, npmPackage, pyPackage, rubyGem, rustCrate, type PackageHit } from "./packages";
 import { base, escapeRe, hit, lineOf } from "./util";
 
 /** One hit per subject per line (a package can stand for a framework and the provider it calls). */
@@ -244,23 +247,23 @@ function gemfile(file: ScanFile): DetectorHit[] {
 }
 
 export const manifestsDetectors: Detector[] = [
-  { id: "manifests.npm", version: "2", categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"], matches: (p) => base(p) === "package.json", detect: (file) => jsonDeps(file, NPM_KEYS, npmPackage) },
+  { id: "manifests.npm", version: "3", categories: PACKAGE_CATEGORIES, matches: (p) => base(p) === "package.json", detect: (file) => jsonDeps(file, NPM_KEYS, npmPackage) },
   {
     id: "manifests.python",
-    version: "3",
-    categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"],
+    version: "4",
+    categories: PACKAGE_CATEGORIES,
     matches: (p) => /^requirements[\w.-]*\.txt$/i.test(base(p)) || ["pyproject.toml", "Pipfile", "setup.cfg"].includes(base(p)) || /^environment\.ya?ml$/.test(base(p)),
     detect: (file) => (base(file.path) === "setup.cfg" ? setupCfg(file) : /^environment\.ya?ml$/.test(base(file.path)) ? conda(file) : python(file)),
   },
-  { id: "manifests.go", version: "1", categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"], matches: (p) => base(p) === "go.mod", detect: gomod },
+  { id: "manifests.go", version: "2", categories: PACKAGE_CATEGORIES, matches: (p) => base(p) === "go.mod", detect: gomod },
   {
     id: "manifests.java",
-    version: "1",
-    categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"],
+    version: "2",
+    categories: PACKAGE_CATEGORIES,
     matches: (p) => base(p) === "pom.xml" || /^build\.gradle(?:\.kts)?$/.test(base(p)) || /\.versions\.toml$/.test(base(p)),
     detect: (file) => (base(file.path) === "pom.xml" ? maven(file) : gradle(file)),
   },
-  { id: "manifests.rust", version: "1", categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"], matches: (p) => base(p) === "Cargo.toml", detect: cargo },
-  { id: "manifests.ruby", version: "1", categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"], matches: (p) => base(p) === "Gemfile", detect: gemfile },
-  { id: "manifests.php", version: "1", categories: ["provider", "framework", "mcp", "vector_store", "tool", "logging"], matches: (p) => base(p) === "composer.json", detect: (file) => jsonDeps(file, COMPOSER_KEYS, composerPackage) },
+  { id: "manifests.rust", version: "2", categories: PACKAGE_CATEGORIES, matches: (p) => base(p) === "Cargo.toml", detect: cargo },
+  { id: "manifests.ruby", version: "2", categories: PACKAGE_CATEGORIES, matches: (p) => base(p) === "Gemfile", detect: gemfile },
+  { id: "manifests.php", version: "2", categories: PACKAGE_CATEGORIES, matches: (p) => base(p) === "composer.json", detect: (file) => jsonDeps(file, COMPOSER_KEYS, composerPackage) },
 ];

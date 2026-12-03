@@ -109,7 +109,7 @@ describe("Java and Kotlin manifests and imports", () => {
     expect(one(fs, "anthropic")).toMatchObject({ category: "provider", detectorId: "manifests.java" });
     expect(one(fs, "langchain4j")).toMatchObject({ category: "framework", lineStart: 11 });
     expect(pick(fs, "openai").map((f) => f.lineStart)).toEqual([11]);
-    expect(one(fs, "ml:xgboost")).toMatchObject({ category: "framework", lineStart: 20 });
+    expect(one(fs, "ml:xgboost")).toMatchObject({ category: "model", lineStart: 20 });
   });
 
   it("reads Gradle (Groovy and Kotlin DSL) coordinates and a version catalogue", () => {
@@ -122,7 +122,7 @@ describe("Java and Kotlin manifests and imports", () => {
     expect(one(kts, "aws-bedrock")).toMatchObject({ lineStart: 3 });
     const catalogue = find("gradle/libs.versions.toml", '[libraries]\ngenai = { module = "com.google.genai:google-genai", version = "1.10.0" }\nonnx = { group = "com.microsoft.onnxruntime", name = "onnxruntime", version.ref = "onnx" }\n');
     expect(one(catalogue, "google")).toMatchObject({ lineStart: 2 });
-    expect(one(catalogue, "ml:onnxruntime")).toMatchObject({ category: "framework", lineStart: 3 });
+    expect(one(catalogue, "ml:onnxruntime")).toMatchObject({ category: "model", lineStart: 3 });
   });
 
   it("reads suffixed Spring AI and LangChain4j Google model artifacts as the google provider beside their framework", () => {
@@ -140,7 +140,7 @@ describe("Java and Kotlin manifests and imports", () => {
     expect(one(java, "anthropic")).toMatchObject({ category: "provider", detectorId: "imports.java" });
     expect(one(java, "langchain4j")).toMatchObject({ category: "framework", lineStart: 5 });
     expect(pick(java, "openai").map((f) => f.lineStart)).toEqual([5]);
-    expect(one(java, "ml:djl")).toMatchObject({ category: "framework", lineStart: 8 });
+    expect(one(java, "ml:djl")).toMatchObject({ category: "model", lineStart: 8 });
     const kt = find("src/main/kotlin/Bot.kt", "package bot\n\nimport com.openai.client.okhttp.OpenAIOkHttpClient\n");
     expect(one(kt, "openai")).toMatchObject({ lineStart: 3, detectorId: "imports.java" });
   });
@@ -193,10 +193,10 @@ describe("Cargo, Gemfile, composer.json, conda environment.yml and setup.cfg man
 });
 
 describe("classical ML and deep-learning libraries", () => {
-  it("reports ML libraries in Python manifests and imports as ml:<library> (framework), not joblib or pandas", () => {
+  it("reports ML libraries in Python manifests and imports as ml:<library> (model since M3), not joblib or pandas", () => {
     const req = find("requirements.txt", "scikit-learn==1.6.1\npandas==2.3.2\njoblib==1.5.1\nxgboost==3.0.5\nlightgbm==4.6.0\ntorch==2.8.0\ntensorflow-cpu==2.20.0\nsentence-transformers==5.1.1\ncatboost==1.2.8\nstatsmodels==0.14.5\nonnxruntime-gpu==1.23.0\n");
     expect(subjects(req)).toEqual(["ml:scikit-learn@1", "ml:xgboost@4", "ml:lightgbm@5", "ml:torch@6", "ml:tensorflow@7", "ml:sentence-transformers@8", "ml:catboost@9", "ml:statsmodels@10", "ml:onnxruntime@11"]);
-    expect(req.every((f) => f.category === "framework" && f.basis === "observed")).toBe(true);
+    expect(req.every((f) => f.category === "model" && f.basis === "observed")).toBe(true);
     const py = find("scoring/train.py", "import joblib\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nimport torch.nn as nn\nimport tensorflow as tf\nfrom xgboost import XGBClassifier\n");
     expect(subjects(py)).toEqual(["ml:scikit-learn@3", "ml:torch@4", "ml:tensorflow@5", "ml:xgboost@6"]);
     const js = find("src/infer.ts", 'import * as tf from "@tensorflow/tfjs-node";\nimport * as ort from "onnxruntime-node";\n');
@@ -238,9 +238,9 @@ describe("classical ML and deep-learning libraries", () => {
       ['import joblib', "", 'model = joblib.load("models/credit_lr.joblib")', "", "def decide(x):", "    p = model.predict_proba([x])[0][1]", "    label = model.predict([x])[0]", "    return p, label"].join("\n"),
     );
     expect(pick(decide, "ml-inference").map((f) => f.lineStart)).toEqual([6, 7]);
-    expect(one(decide, "ml-inference")).toMatchObject({ category: "framework", basis: "inferred", detectorId: "ml.usage" });
+    expect(one(decide, "ml-inference")).toMatchObject({ category: "model", basis: "inferred", detectorId: "ml.usage" });
     const train = find("scoring/train.py", "from sklearn.linear_model import LogisticRegression\n\ndef train(x, y):\n    return LogisticRegression().fit(x, y)\n");
-    expect(one(train, "ml-training")).toMatchObject({ category: "framework", lineStart: 4, basis: "inferred" });
+    expect(one(train, "ml-training")).toMatchObject({ category: "model", lineStart: 4, basis: "inferred" });
     const hf = find("train/finetune.py", "from transformers import Trainer\n\ntrainer = Trainer(model=m)\ntrainer.train()\n");
     expect(one(hf, "ml-training")).toMatchObject({ lineStart: 4 });
     // No ML evidence in the file: a predict() or fit() method is not an ML call.
@@ -309,7 +309,7 @@ describe("Hugging Face model ids and remote code", () => {
       ")",
     ].join("\n");
     const fs = find("ranker/encode.py", text);
-    expect(one(fs, "model:oakhurst-labs/cv-encoder-base")).toMatchObject({ category: "provider", lineStart: 4, basis: "observed", detectorId: "ml.hub-model" });
+    expect(one(fs, "model:oakhurst-labs/cv-encoder-base")).toMatchObject({ category: "model", lineStart: 4, basis: "observed", detectorId: "ml.hub-model" });
     expect(pick(fs, "model:oakhurst-labs/cv-encoder-base")).toHaveLength(1);
     expect(one(fs, "model:prosusai/finbert")).toMatchObject({ lineStart: 8 });
     expect(one(fs, "model:sentence-transformers/all-minilm-l6-v2")).toMatchObject({ lineStart: 9 });
@@ -392,7 +392,7 @@ describe("model-id grammar", () => {
     const tf = find("infra/main.tf", 'resource "aws_bedrockagent_agent" "a" {\n  foundation_model = "anthropic.claude-sonnet-4-5-v1:0"\n}\n');
     expect(one(tf, "model:anthropic.claude-sonnet-4-5-v1:0")).toMatchObject({ category: "provider", lineStart: 2 });
     const yaml = find("promptfooconfig.yaml", "providers:\n  - anthropic:messages:claude-haiku-4-5\n  - id: openai:gpt-4o-mini\ndefaultTest:\n  model: gemini-2.5-flash\n");
-    expect(subjects(yaml)).toEqual(["model:claude-haiku-4-5@2", "model:gpt-4o-mini@3", "model:gemini-2.5-flash@5"]);
+    expect(subjects(yaml)).toEqual(["eval:promptfoo@1", "model:claude-haiku-4-5@2", "model:gpt-4o-mini@3", "model:gemini-2.5-flash@5"]);
     const json = find("marketing/site-copy.json", '{\n  "hero": "AI-powered retail insights",\n  "model_badge": "gpt-4o",\n  "model": "gpt-4o-mini"\n}\n');
     expect(subjects(json)).toEqual(["model:gpt-4o-mini@4"]);
   });

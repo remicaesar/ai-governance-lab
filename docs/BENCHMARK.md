@@ -79,7 +79,7 @@ A `line` alone matches within 3 lines of it, as for a must-find; `line` with `li
 - `mayReport`: a change that may appear without counting either way.
 - `mustNotFire`: rules no change in the case may be rated by.
 
-**Categories and subjects.** Gold may use the scanner's eleven categories and ten more the research plan proposes for M2 and M3: `model`, `prompt`, `evaluation`, `guardrail`, `monitoring`, `provenance`, `biometric`, `disclosure`, `infrastructure`, `documentation`. Subjects follow the scanner's own (`anthropic`, `model:<id>`, `tool:<name>`, `personal-data:<category>`, `retention`, `approval-gate:<name>` and so on). New subjects the gold proposes, for the detectors of M2 and M3 to adopt:
+**Categories and subjects.** Gold may use the scanner's twenty categories (eleven, plus the nine M3 added under decision D7(a): `model`, `prompt`, `evaluation`, `guardrail`, `monitoring`, `provenance`, `biometric`, `disclosure`, `infrastructure`) and `documentation`, which the research plan proposed and the scanner does not have (it files a model card under `model`). Subjects follow the scanner's own (`anthropic`, `model:<id>`, `tool:<name>`, `personal-data:<category>`, `retention`, `approval-gate:<name>` and so on). New subjects the gold proposes, for the detectors of M2 and M3 to adopt:
 
 | Subject | Category | Meaning |
 |---|---|---|
@@ -111,7 +111,7 @@ Definitions are in `lib/benchmark/metrics.ts`, and each is tested on hand-comput
 
 - A must-find is **found** when a finding has the same subject and file and its first line is within 3 lines of the gold line. Pairs are one to one, closest first.
 - Every other finding is checked against the traps (a **violation**, and a false positive) and the may-finds (**acceptable**, not counted), with the same 3-line tolerance for a label with a single line; otherwise it is **unlabelled** and counts as a false positive. When a trap and a may-find both match, the closer label decides: a line beats a whole file, and a trap wins a tie. Gold for a case is meant to be exhaustive, so an unlabelled finding means either a scanner false positive or a gap in the gold. Both need a look.
-- **Precision** = true positives / (true positives + false positives); **recall** = must-finds found / must-finds; **F1**, their harmonic mean. Reported overall, per category and per detector (precision only, since gold does not name detectors). Recall per category uses the gold label's category; precision uses the category the scanner gave the finding. For example, a Hugging Face model id is `model` in the gold but `provider` in today's scanner.
+- **Precision** = true positives / (true positives + false positives); **recall** = must-finds found / must-finds; **F1**, their harmonic mean. Reported overall, per category and per detector (precision only, since gold does not name detectors). Recall per category uses the gold label's category; precision uses the category the scanner gave the finding. For example, a model card is `documentation` in the gold but `model` in the scanner, and a model artefact is `model` in the gold but `provider` in the scanner (until M4).
 
 **Significance** (PR cases):
 
@@ -121,41 +121,42 @@ Definitions are in `lib/benchmark/metrics.ts`, and each is tested on hand-comput
 - **Archetypes.** The headline numbers (precision, recall, must-finds, violations, gold-high recall, agreement, rule violations) are also reported per archetype, over the repo and PR cases that carry it; a case with several archetypes counts in each. The stored results keep each case's archetypes.
 - **Splits.** Every metric is also reported for `dev` and `test`. The `test` split (5 repo and 12 PR cases, about 30%) is held out: never look at it to tune a detector, a rule or a prompt.
 
-## The baseline (stored 3 December 2026, M2)
+## The baseline (stored 3 December 2026, M3)
 
-Scanner `repo-scan-0.4.0` (M2, coverage pack A). All 323 labels are proposed by agent, pending owner adjudication; no label changed since M0, so every move below comes from the scanner. The M1 baseline (`repo-scan-0.3.0` at commit `06a59ae`) is in the "Before" column; the M0 numbers are in the M1 entry of `docs/DEVELOPMENT_LOG.md`.
+Scanner `repo-scan-0.5.0` (M3, coverage pack B). All 323 labels are proposed by agent, pending owner adjudication; no label changed since M0, so every move below comes from the scanner. The M2 baseline (`repo-scan-0.4.0` at commit `2890e4a`) is in the "Before" column; the M0 and M1 numbers are in `docs/DEVELOPMENT_LOG.md`.
 
-| Detection | Before (M1) | Now (M2) |
+| Detection | Before (M2) | Now (M3) |
 |---|---|---|
-| Precision / recall / F1 | 98.3% / 67.6% / 80.1% | 100.0% / 81.8% / 90.0% |
-| Must-finds found | 115 of 170 | 139 of 170 |
-| Must-not-find violations | 2 | 0 |
+| Precision / recall / F1 | 100.0% / 81.8% / 90.0% | 100.0% / 94.1% / 97.0% |
+| Must-finds found | 139 of 170 | 160 of 170 |
+| Must-not-find violations | 0 | 0 |
 | Unlabelled findings | 0 | 0 |
 
-| Category | Recall before → now | Precision before → now |
+| Category | Recall before → now | Precision now |
 |---|---|---|
-| model | 0/13 → **13/13** | none reported (the scanner files these under provider and framework) |
-| provider | 27/37 → **37/37** | 27/28 → **41/41** |
-| decision | 2/9 → **3/9** | 2/2 → 3/3 |
-| framework | 13/13 → 13/13 | 13/13 → 22/22 |
-| tool | 16/16 → 16/16 | 16/17 → **16/16** |
-| agent, mcp, vector_store, deployment, logging, oversight, data | unchanged | unchanged |
-| biometric, evaluation, prompt, provenance, guardrail, infrastructure, disclosure, documentation | 0 of 21 → 0 of 21 | none reported |
+| biometric | 0/6 → **6/6** | 6/6 |
+| evaluation | 0/4 → **4/4** | 4/4 |
+| prompt | 0/3 → **3/3** | 3/3 |
+| guardrail, infrastructure, provenance | 0/2 → **2/2** each | 2/2 each |
+| disclosure, documentation (model card) | 0/1 → **1/1** each | 1/1 (the card is reported as `model`) |
+| model | 13/13 → 13/13 | 12/12 (before: reported as provider and framework) |
+| decision, data | 3/9, 25/29 (unchanged) | 100% |
+| every other category | unchanged | 100% |
 
-| Significance | Before (M1) | Now (M2) |
+| Significance | Before (M2) | Now (M3) |
 |---|---|---|
-| Recall of gold-high changes | 44.4% (16 of 36) | 52.8% (19 of 36) |
+| Recall of gold-high changes | 52.8% (19 of 36) | 52.8% (19 of 36) |
 | False highs | 2 | 2 |
-| Exact agreement on expected changes | 52.4% | 65.5% |
-| Weighted kappa | 0.261 | 0.395 |
-| Expected changes reported | 51 of 84 | 69 of 84 |
+| Exact agreement on expected changes | 65.5% | 65.5% |
+| Weighted kappa | 0.395 | 0.395 |
+| Expected changes reported | 69 of 84 | 81 of 84 |
 | Rule violations | 4 | 4 |
 
-Per split: dev recall 67.8% → 80.2%, test recall 67.3% → 85.7%. **The test split was not held out in M2**: while writing the detectors the agent read the fixtures and gold of five test cases (r03, r07, r12, p25, p38), so the test number is not a clean held-out measure for this change.
+Per split: dev recall 80.2% → 94.2% (114 of 121), test recall 85.7% → 93.9% (46 of 49); precision 100% in both. **In M3 the test split was held out**: the agent read the fixtures and gold of the dev cases only (r01, r02, r05, r06, r08, r10, r13 and p04, p05, p26, p27, p30); the four test must-finds now found (r09's face library, its import and its Rekognition client, r12's Go system prompt) came from detectors written without looking at them.
 
-What M2 fixed: the classical-ML credit-scoring case (r06, 10 of 11) and the CV ranker (r07, 12 of 13) are found except where a named threshold is set (ML libraries, inference, the model artefact, the literal cutoff, the Hub model id); Go (r12, p34), the raw `fetch` to api.openai.com (r14), provider integration packages (`langchain-openai`, `langchain-anthropic`: r03, r05), the Bedrock id in Terraform (r13, p36), the unquoted promptfoo id (r01, p03) and `gpt-image-1` (r02, p29) are found; the two violations are resolved (r11's MCP server name is not a tool; r16's marketing `model_badge` is display text, not configuration). In the PR cases a newly trusted remote-code model is high and a Hub model swap medium (p25), and a new Go provider is high (p34).
+What M3 fixed: every must-find in the M3 categories — the system prompts (r01, r12, and r13's Bedrock agent instruction in Terraform), the Art. 50(1) notice (r01), C2PA in the manifest and import (r02), Guardrails AI (r05), DeepFace and its emotion analysis (r08), face recognition and Rekognition (r09), promptfoo and lm-evaluation-harness configs and dependencies (r01, r10), the model card (r10) and the Bedrock and SageMaker resources (r13). In the PR cases the twelve M3 changes are now reported (p04's edited prompt as a changed finding, p05's removed disclosure, p26's and p27's new emotion recognition, p28's removed C2PA, p30's removed eval), all rated low: the significance table is unchanged until M4, which adds `prompt-changed`, `disclosure-removed`, `biometric-new`, `provenance-removed` and `eval-removed`, so the significance numbers do not move.
 
-What remains: the M3 categories (prompts, disclosure, provenance, biometrics, evals, guardrails, infrastructure as code, model cards: 21 must-finds); the line where a named threshold's value is set (r06, r07; the owner moved it to M4's `decision-changed`, so p22's new threshold value is not reported); retention in identifiers (`DRAFT_RETENTION_DAYS`) and Terraform, two personal-data fields, and thresholds named with words outside the decision list (`AUTO_PAY_LIMIT`, `LOW_MOOD_ALERT`). Significance: a new ML library, a changed cutoff or threshold value and a new model artefact are found but rated low until M4's `ml-model-new` and `decision-changed` rules (p21, p22, p23); p38's new Anthropic endpoint is low because the base already lists Anthropic as an npm `devDependency`, which counts as production by path (the M1 limit also behind p06 and p37). Run `npm run eval:detect` for the full per-case and per-rule tables.
+What remains: the line where a named threshold is set and thresholds named with words outside the decision list (r05 `AUTO_PAY_LIMIT`, r06, r07, r08 `LOW_MOOD_ALERT`: M4's `decision-changed`), retention in an identifier (r02 `DRAFT_RETENTION_DAYS`) and in Terraform (r13), two personal-data fields (r03, r09, test split); the significance rules of M4. Run `npm run eval:detect` for the full per-case and per-rule tables.
 
 ## Adding or changing a case
 

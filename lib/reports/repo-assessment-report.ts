@@ -8,7 +8,7 @@
  * (M11.2) with any reassessment proposal. Like every
  * product, it is a draft for review by counsel, never a certification.
  */
-import { CATEGORY_LABELS, FINDING_CATEGORIES } from "@/lib/repo-scan/types";
+import { categoryLabel, listedCategories } from "@/lib/repo-scan/types";
 import type { DB } from "@/lib/db/open";
 import { listAudit, type AuditRow } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
@@ -99,9 +99,9 @@ export function buildRepoAssessment(db: DB, systemId: number, preparedOn: string
   B.push({
     t: "table",
     head: ["Category", "Findings", "Confirmed", "Rejected", "Open"],
-    rows: FINDING_CATEGORIES.map((cat) => {
+    rows: listedCategories(findings.map((f) => f.category)).map((cat) => {
       const fs = findings.filter((f) => f.category === cat);
-      return [CATEGORY_LABELS[cat], String(fs.length), String(fs.filter((f) => f.status === "confirmed").length), String(fs.filter((f) => f.status === "rejected").length), String(fs.filter((f) => OPEN.has(f.status)).length)];
+      return [categoryLabel(cat), String(fs.length), String(fs.filter((f) => f.status === "confirmed").length), String(fs.filter((f) => f.status === "rejected").length), String(fs.filter((f) => OPEN.has(f.status)).length)];
     }),
   });
 

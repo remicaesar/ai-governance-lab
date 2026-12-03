@@ -15,7 +15,7 @@ import { countDiff, diffFindings, SIGNIFICANCES, type DiffCounts, type DiffEntry
 import { hasGitDir } from "./git";
 import { redact } from "./redact";
 import { scanRepository, type ScanOptions } from "./scan";
-import { CATEGORY_LABELS, FINDING_CATEGORIES, SCANNER_VERSION, type RawFinding, type ScanResult } from "./types";
+import { SCANNER_VERSION, categoryLabel, listedCategories, type RawFinding, type ScanResult } from "./types";
 import { resolveRoot } from "./walk";
 
 export const FAIL_ON = ["high", "medium", "low"] as const;
@@ -112,10 +112,10 @@ export function formatText(r: RepoCheckResult): string {
   const out: string[] = [`AI Governance Lab repo:check (${SCANNER_VERSION})`, scanLine("Head", r.head)];
   if (!r.base || !r.entries || !r.counts) {
     out.push("", "No --base given: the scan only, no comparison.", "");
-    for (const cat of FINDING_CATEGORIES) {
+    for (const cat of listedCategories(r.head.findings.map((f) => f.category))) {
       const fs = r.head.findings.filter((f) => f.category === cat);
       if (!fs.length) continue;
-      out.push(`${CATEGORY_LABELS[cat]} (${fs.length})`);
+      out.push(`${categoryLabel(cat)} (${fs.length})`);
       for (const f of fs) out.push(`  ${clean(f.subject)}  ${clean(loc(f))}  [${f.basis}, ${f.confidence}${f.context === "production" ? "" : `, ${f.context}`}]  ${clean(f.evidence)}`);
     }
   } else {
@@ -149,9 +149,9 @@ export function formatMarkdown(r: RepoCheckResult): string {
   out.push(scanMd("Head", r.head));
   if (!r.base || !r.entries || !r.counts) {
     out.push("", "No base commit given: findings by category, no comparison.", "");
-    for (const cat of FINDING_CATEGORIES) {
+    for (const cat of listedCategories(r.head.findings.map((f) => f.category))) {
       const n = r.head.findings.filter((f) => f.category === cat).length;
-      if (n) out.push(`- ${CATEGORY_LABELS[cat]}: ${n}`);
+      if (n) out.push(`- ${categoryLabel(cat)}: ${n}`);
     }
   } else {
     out.push(scanMd(`Base (${mdCode(r.baseRev ?? "")})`, r.base));

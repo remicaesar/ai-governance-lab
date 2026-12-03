@@ -12,23 +12,71 @@ import { FINDING_CONTEXTS } from "./context";
 
 export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.4.0";
+export const SCANNER_VERSION = "repo-scan-0.5.0";
 
-export const FINDING_CATEGORIES = ["provider", "framework", "agent", "tool", "mcp", "vector_store", "oversight", "data", "decision", "logging", "deployment"] as const;
+/**
+ * Finding categories. The first eleven are the original ones; M3 (detection
+ * research plan §6.1 item 3, decision D7(a)) added model, prompt, evaluation,
+ * guardrail, monitoring, provenance, biometric, disclosure and infrastructure.
+ * The order is the display order. The database stores the category as plain
+ * text and TIDE's intake accepts any short string, so findings and changes
+ * stored before M3 stay readable; use categoryLabel() for a stored value.
+ */
+export const FINDING_CATEGORIES = [
+  "provider",
+  "model",
+  "framework",
+  "agent",
+  "tool",
+  "mcp",
+  "vector_store",
+  "prompt",
+  "guardrail",
+  "evaluation",
+  "monitoring",
+  "oversight",
+  "disclosure",
+  "provenance",
+  "biometric",
+  "data",
+  "decision",
+  "logging",
+  "deployment",
+  "infrastructure",
+] as const;
 export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
 export const CATEGORY_LABELS: Record<FindingCategory, string> = {
   provider: "Model providers and models",
+  model: "Models built or run in the code, and model cards",
   framework: "AI frameworks",
   agent: "Agent loops",
   tool: "Tools and external actions",
   mcp: "MCP servers and clients",
   vector_store: "Vector stores (retrieval)",
+  prompt: "Prompts (hashed, never stored in full)",
+  guardrail: "Guardrails and content safety",
+  evaluation: "Evaluation configs and harnesses",
+  monitoring: "Post-deployment monitoring",
   oversight: "Human oversight markers",
+  disclosure: "AI-interaction disclosure and AI-content labels",
+  provenance: "Content provenance and watermarking",
+  biometric: "Biometric and emotion recognition",
   data: "Personal data and retention",
   decision: "Automated decision logic",
   logging: "Logging and tracing",
   deployment: "Deployment",
+  infrastructure: "Infrastructure as code for managed model services",
 };
+
+/** The label of a stored category; a value this scanner does not know (from another version) is shown as it is. */
+export const categoryLabel = (category: string): string => (Object.hasOwn(CATEGORY_LABELS, category) ? CATEGORY_LABELS[category as FindingCategory] : category);
+
+/** The categories to list for a set of findings: every known category in display order, then any other stored value, so no finding is left out of a listing. */
+export function listedCategories(categories: Iterable<string>): string[] {
+  const known = new Set<string>(FINDING_CATEGORIES);
+  const other = [...new Set([...categories].filter((c) => !known.has(c)))].sort();
+  return [...FINDING_CATEGORIES, ...other];
+}
 
 /** observed: a literal match (an import, a dependency, a declared tool). inferred: a heuristic (a function name that suggests an approval gate). */
 export const FINDING_BASES = ["observed", "inferred"] as const;
@@ -62,7 +110,12 @@ export const rawFindingSchema = z.object({
 export type RawFinding = z.infer<typeof rawFindingSchema>;
 
 /** What a detector returns before the scanner fills in its id and version and redacts the snippet. */
-export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence" | "context"> & { lineEnd?: number; evidence: string };
+export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence" | "context"> & {
+  lineEnd?: number;
+  evidence: string;
+  /** The 1-based lines (first, last) this hit reads as prompt text; any other hit touching them stores no line (scan.ts finish). */
+  promptLines?: [number, number];
+};
 
 export type Detector = {
   id: string;

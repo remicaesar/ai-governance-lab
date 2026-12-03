@@ -4,8 +4,8 @@ import { keyHit } from "./env";
 import { codeLines } from "./comments";
 import { base, hit, isCode, isConfig } from "./util";
 
-const CONTAINER = (p: string) => /^(?:Dockerfile|Containerfile)(?:\..+)?$/.test(base(p)) || /^(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/.test(base(p));
-const CI = (p: string) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p) || p === ".gitlab-ci.yml" || p === "azure-pipelines.yml" || p === ".circleci/config.yml" || p === "bitbucket-pipelines.yml";
+export const CONTAINER = (p: string) => /^(?:Dockerfile|Containerfile)(?:\..+)?$/.test(base(p)) || /^(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/.test(base(p));
+export const CI = (p: string) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p) || p === ".gitlab-ci.yml" || p === "azure-pipelines.yml" || p === ".circleci/config.yml" || p === "bitbucket-pipelines.yml";
 
 function container(file: ScanFile): DetectorHit[] {
   const i = file.lines.findIndex((l) => /^\s*(?:FROM\s|services\s*:)/i.test(l));

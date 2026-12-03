@@ -15,6 +15,15 @@
  * - Go modules (go.mod, imports), Java/Kotlin coordinates and packages
  *   (Maven, Gradle, imports), Rust crates (Cargo.toml), Ruby gems (Gemfile)
  *   and PHP Composer packages (composer.json) have their own tables.
+ *
+ * Since M3 (coverage pack B, §6.1 item 3, decision D7(a)), packages can map to
+ * the new categories: classical-ML and deep-learning libraries are filed under
+ * `model` (they were `framework` in M2), and there are tables for content
+ * provenance and watermarking (`content-provenance:<library>`), biometric and
+ * emotion recognition (`biometric:<library or service>`), evaluation
+ * harnesses (`eval:<tool>`), guardrails and content safety
+ * (`guardrail:<library or service>`) and post-deployment monitoring
+ * (`monitoring:<library>`).
  */
 import type { FindingCategory } from "../types";
 
@@ -23,8 +32,18 @@ export type PackageHit = { subject: string; category: FindingCategory };
 const P = (subject: string): PackageHit => ({ subject, category: "provider" });
 const F = (subject: string): PackageHit => ({ subject, category: "framework" });
 const V = (subject: string): PackageHit => ({ subject, category: "vector_store" });
-/** A classical-ML or deep-learning library: a framework the code builds or runs models with. */
-const ML = (library: string): PackageHit => ({ subject: `ml:${library}`, category: "framework" });
+/** A classical-ML or deep-learning library the code builds or runs models with (category `model` since M3). */
+const ML = (library: string): PackageHit => ({ subject: `ml:${library}`, category: "model" });
+const PROV = (library: string): PackageHit => ({ subject: `content-provenance:${library}`, category: "provenance" });
+const BIO = (library: string): PackageHit => ({ subject: `biometric:${library}`, category: "biometric" });
+const EVAL = (tool: string): PackageHit => ({ subject: `eval:${tool}`, category: "evaluation" });
+const GUARD = (library: string): PackageHit => ({ subject: `guardrail:${library}`, category: "guardrail" });
+const MON = (library: string): PackageHit => ({ subject: `monitoring:${library}`, category: "monitoring" });
+
+/** The categories a package can map to, for the detectors' declarations. */
+export const PACKAGE_CATEGORIES = ["provider", "model", "framework", "mcp", "vector_store", "tool", "logging", "provenance", "biometric", "evaluation", "guardrail", "monitoring"] as const;
+/** M3 categories: a manifest or import detector reports one of these once per file and subject (a second import of the same library in a file adds nothing). */
+export const ONCE_PER_FILE = new Set<string>(["provenance", "biometric", "evaluation", "guardrail", "monitoring"]);
 
 const NPM: Record<string, PackageHit> = {
   "@anthropic-ai/sdk": P("anthropic"),
@@ -66,6 +85,24 @@ const NPM: Record<string, PackageHit> = {
   "onnxruntime-node": ML("onnxruntime"),
   "onnxruntime-web": ML("onnxruntime"),
   "onnxruntime-common": ML("onnxruntime"),
+  // M3: content provenance, biometrics, evals, guardrails.
+  c2pa: PROV("c2pa"),
+  "c2pa-node": PROV("c2pa"),
+  "c2pa-wasm": PROV("c2pa"),
+  "@contentauth/c2pa-web": PROV("c2pa"),
+  "@contentauth/c2pa-node": PROV("c2pa"),
+  "@contentauth/c2pa-js": PROV("c2pa"),
+  "face-api.js": BIO("face-api.js"),
+  "@vladmandic/face-api": BIO("face-api.js"),
+  "@vladmandic/human": BIO("human"),
+  "@aws-sdk/client-rekognition": BIO("aws-rekognition"),
+  "@azure-rest/ai-vision-face": BIO("azure-face"),
+  hume: BIO("hume"),
+  promptfoo: EVAL("promptfoo"),
+  autoevals: EVAL("autoevals"),
+  evalite: EVAL("evalite"),
+  "@azure-rest/ai-content-safety": GUARD("azure-content-safety"),
+  "@openai/guardrails": GUARD("openai-guardrails"),
 };
 
 const PY: Record<string, PackageHit> = {
@@ -128,6 +165,58 @@ const PY: Record<string, PackageHit> = {
   peft: ML("peft"),
   trl: ML("trl"),
   diffusers: ML("diffusers"),
+  // M3: content provenance and watermarking.
+  c2pa: PROV("c2pa"),
+  "c2pa-python": PROV("c2pa"),
+  "synthid-text": PROV("synthid"),
+  "invisible-watermark": PROV("invisible-watermark"),
+  imwatermark: PROV("invisible-watermark"),
+  trustmark: PROV("trustmark"),
+  audioseal: PROV("audioseal"),
+  // M3: biometric and emotion recognition.
+  deepface: BIO("deepface"),
+  "face-recognition": BIO("face_recognition"),
+  insightface: BIO("insightface"),
+  "facenet-pytorch": BIO("facenet-pytorch"),
+  fer: BIO("fer"),
+  "py-feat": BIO("py-feat"),
+  "retina-face": BIO("retinaface"),
+  retinaface: BIO("retinaface"),
+  "azure-ai-vision-face": BIO("azure-face"),
+  "azure-cognitiveservices-vision-face": BIO("azure-face"),
+  hume: BIO("hume"),
+  // M3: evaluation harnesses and red-teaming tools.
+  "lm-eval": EVAL("lm-eval"),
+  deepeval: EVAL("deepeval"),
+  ragas: EVAL("ragas"),
+  "inspect-ai": EVAL("inspect-ai"),
+  "trulens-eval": EVAL("trulens"),
+  trulens: EVAL("trulens"),
+  lighteval: EVAL("lighteval"),
+  "crfm-helm": EVAL("helm"),
+  promptfoo: EVAL("promptfoo"),
+  autoevals: EVAL("autoevals"),
+  "giskard": EVAL("giskard"),
+  garak: EVAL("garak"),
+  pyrit: EVAL("pyrit"),
+  // M3: guardrails and content safety.
+  "guardrails-ai": GUARD("guardrails-ai"),
+  nemoguardrails: GUARD("nemo-guardrails"),
+  "llm-guard": GUARD("llm-guard"),
+  llamafirewall: GUARD("llamafirewall"),
+  "openai-guardrails": GUARD("openai-guardrails"),
+  "presidio-analyzer": GUARD("presidio"),
+  "presidio-anonymizer": GUARD("presidio"),
+  "azure-ai-contentsafety": GUARD("azure-content-safety"),
+  // M3: post-deployment monitoring and drift detection.
+  evidently: MON("evidently"),
+  whylogs: MON("whylogs"),
+  nannyml: MON("nannyml"),
+  "arize-phoenix": MON("arize-phoenix"),
+  arize: MON("arize"),
+  "alibi-detect": MON("alibi-detect"),
+  deepchecks: MON("deepchecks"),
+  "fiddler-client": MON("fiddler"),
 };
 
 /**
@@ -180,7 +269,8 @@ export function pyPackage(name: string): PackageHit[] {
 /** The packages a Python module from an import statement stands for. */
 export function pyModule(mod: string): PackageHit[] {
   const top = mod.split(".")[0].toLowerCase();
-  const map: Record<string, string> = { llama_index: "llama-index", google: "", huggingface_hub: "huggingface-hub", qdrant_client: "qdrant-client", pydantic_ai: "pydantic-ai", agents: "", sklearn: "scikit-learn", pytorch_lightning: "pytorch-lightning" };
+  const map: Record<string, string> = { llama_index: "llama-index", google: "", huggingface_hub: "huggingface-hub", qdrant_client: "qdrant-client", pydantic_ai: "pydantic-ai", agents: "", sklearn: "scikit-learn", pytorch_lightning: "pytorch-lightning", guardrails: "guardrails-ai", phoenix: "arize-phoenix", feat: "py-feat" };
+  if (top === "azure") return /^azure\.ai\.contentsafety\b/.test(mod) ? [GUARD("azure-content-safety")] : /^azure\.(?:ai\.vision\.face|cognitiveservices\.vision\.face)\b/.test(mod) ? [BIO("azure-face")] : [];
   if (top === "google") return /^google\.(genai|generativeai)/.test(mod) ? [P("google")] : [];
   if (top === "claude_agent_sdk") return [F("claude-agent-sdk")];
   if (top === "langchain") return [F("langchain")];
@@ -221,6 +311,7 @@ const GO: [string, PackageHit][] = [
   ["go.opentelemetry.io/otel", { subject: "tracing:opentelemetry", category: "logging" }],
   ["github.com/yalue/onnxruntime_go", ML("onnxruntime")],
   ["gorgonia.org/gorgonia", ML("gorgonia")],
+  ["github.com/aws/aws-sdk-go-v2/service/rekognition", BIO("aws-rekognition")],
 ];
 
 /** A Go module or import path (case-insensitive: module paths are lower-case in practice). */
@@ -350,6 +441,7 @@ const RUST: Record<string, PackageHit> = {
   linfa: ML("linfa"),
   smartcore: ML("smartcore"),
   burn: ML("burn"),
+  c2pa: PROV("c2pa"),
 };
 
 /** The packages a Rust crate stands for (`linfa-…` sub-crates are linfa). */

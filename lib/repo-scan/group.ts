@@ -13,6 +13,13 @@
  * AND was a literal match (basis "observed"); a field resting on a heuristic
  * (an approval gate inferred from a function name, the autonomy level) is
  * proposed with verified false.
+ *
+ * Since M3 the model type also names biometric and emotion recognition, and
+ * guardrails, evaluation, monitoring, content provenance and managed model
+ * services declared in infrastructure as code become components. Prompts,
+ * AI disclosures and model cards are not proposed as fields: they are
+ * evidence for the reviewer, and a prompt's text is never copied (a prompt
+ * finding carries only its hash and a short excerpt).
  */
 import type { RawFinding } from "./types";
 
@@ -96,6 +103,14 @@ export function proposeCandidate(all: ReviewedFinding[]): CandidateProposal {
   const libs = uniq(mlFs.map((f) => after(f.subject, "ml:")));
   if (libs.length) types.push({ text: `Machine-learning model built or run in the code with ${libs.join(", ")}${artifactFs.length ? ` (model files: ${uniq(artifactFs.map((f) => f.filePath)).join(", ")})` : ""}`, fs: [...mlFs, ...artifactFs] });
   else if (artifactFs.length) types.push({ text: `Serialised model file in the repository: ${uniq(artifactFs.map((f) => f.filePath)).join(", ")}`, fs: artifactFs });
+  // Biometric and emotion recognition (M3): the libraries or services, and which inferences the code was seen to make.
+  const bioFs = by((f) => f.category === "biometric" && f.subject.startsWith("biometric:"));
+  if (bioFs.length) {
+    const kinds = uniq(bioFs.map((f) => after(f.subject, "biometric:")));
+    const libs = kinds.filter((k) => k !== "emotion-recognition" && k !== "categorisation");
+    const uses = [kinds.includes("emotion-recognition") ? "emotion recognition" : "", kinds.includes("categorisation") ? "biometric categorisation (age, gender or similar)" : ""].filter(Boolean);
+    types.push({ text: `Biometric or emotion recognition in the code${libs.length ? ` with ${libs.join(", ")}` : ""}${uses.length ? ` (${uses.join("; ")})` : ""}`, fs: bioFs });
+  }
   if (types.length) set("modelType", types.map((t) => t.text).join("; "), types.flatMap((t) => t.fs));
 
   const toolFs = by((f) => f.subject.startsWith("tool:"));
@@ -146,6 +161,17 @@ export function proposeCandidate(all: ReviewedFinding[]): CandidateProposal {
   for (const f of toolFs) comp("tool", after(f.subject, "tool:"), "", `Tool declared to the model (${loc(f)}); from repository scan.`, f);
   for (const f of by((x) => x.category === "vector_store")) comp("service", `Vector store: ${f.subject}`, "", `Retrieval store used by the code (${loc(f)}); from repository scan.`, f);
   for (const f of by((x) => x.subject.startsWith("mcp-server:"))) comp("service", `MCP server: ${after(f.subject, "mcp-server:")}`, "", `MCP server configured for the repository (${loc(f)}); from repository scan.`, f);
+  // M3 categories. Prompts, disclosures and model cards are not components; a prompt's text is never copied here.
+  const M3_COMPONENTS: [string, string, ComponentKind, string, string][] = [
+    ["guardrail", "guardrail:", "other", "Guardrail", "Guardrail or content-safety component"],
+    ["evaluation", "eval:", "other", "Evaluation", "Evaluation config or harness"],
+    ["monitoring", "monitoring:", "service", "Monitoring", "Post-deployment monitoring or drift detection"],
+    ["provenance", "content-provenance:", "other", "Content provenance", "Content provenance or watermarking of generated output"],
+    ["infrastructure", "iac:", "service", "Model serving (infrastructure as code)", "Managed model service or model serving deployed by infrastructure as code"],
+  ];
+  for (const [category, prefix, kind, label, description] of M3_COMPONENTS) {
+    for (const f of by((x) => x.category === category && x.subject.startsWith(prefix))) comp(kind, `${label}: ${after(f.subject, prefix)}`, "", `${description} (${loc(f)}); from repository scan.`, f);
+  }
 
   return { fields, components: [...comps.values()], findingIds: ids(confirmed) };
 }
