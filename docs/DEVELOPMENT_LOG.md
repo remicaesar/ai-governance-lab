@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-12-04 — repo-scan linear-time tests measure scaling, not wall-clock time
+
+Branch `fm/aigl-flaky-perf-test`. Tests only: no scanner, schema, seed or dependency change. CI on PR #48 failed on a test that PR did not touch: `repo-scan-coverage-b.test.ts`, "hostile input: the M3 detectors read a 1 MB file in linear time", measured 1040.2 ms against a bound of 1000 ms on a shared GitHub runner, while 1164 other tests passed. The bound was a property of the machine, not of the detectors.
+
+### Decisions
+
+- **Scaling replaces the absolute bound** (`tests/unit/linear-time.ts`, `expectLinearTime`). Each hostile input is timed at full size and at a tenth of its size in the same process; the full-size run must not cost more per character than 4 times the small one, plus 50 ms for timer resolution and fixed per-call costs. Linear work keeps the per-character ratio near 1 on any machine (at most 1.2 measured locally); a quadratic regex pushes it towards 10 (measured 6–8 with the detectors' linear work around it), an exponential one far beyond.
+- **Two shrinks for line-shaped inputs.** Backtracking can be quadratic within a line or across lines, so an input of 250 lines of 4000 characters is shrunk both ways (shorter lines, fewer lines), each against the one full-size run. Inputs of many short lines shrink the line count; the 1 MB single-line test shrinks the line.
+- **Noise only loosens.** The small input takes the fastest of three runs after a warm-up. The full-size run is repeated (three runs at most, fastest kept) only when it misses the bound by less than a factor of three, so a regression still fails quickly.
+- **Same treatment for every wall-clock assert under `tests/unit/repo-scan*`:** the M3 block (`repo-scan-coverage-b`), the coverage pack A block (`repo-scan-coverage`), the comment-lexer block (`repo-scan-context`) and the 1 MB single-line hardening test (`repo-scan`, which had a 2000 ms bound). The hostile inputs at full size are the same as before.
+
+### Shown to fail when it should (regressions injected locally into `detectFileAndPrompts`, not committed)
+
+- **Quadratic within a line** (`/[^\x01]*\x01/` on every line): 7 of the 8 linear-time tests fail, e.g. 1723 ms against a bound of 1233 ms. The eighth, the 1 MB single-line test, passes as it should: the 4000-character line cap bounds the work.
+- **Quadratic across lines** (a regex over the rest of the file from every line): the 4 tests with many-line inputs fail, e.g. 547.6 ms against 399.9 ms on 20k docstrings. Inputs of only 250 lines are too short for this regression to cost anything measurable, under the old bound as well.
+
+### Limits
+
+- A quadratic term smaller than about five times the detectors' linear work at full size passes the 4× factor (the old 1000 ms bound let through more on a fast machine and less on a slow one). The factor trades that sensitivity for robustness on loaded runners: 4 concurrent runs beside 4 busy loops all passed.
+
 ## 2026-12-04 — TIDE workflow pin refresh after M9
 
 Branch `fm/aigl-tide-pin-refresh-7`. M9 changed the checker bundle, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and every pull request's TIDE check stopped at the download step. The workflow is regenerated with `renderWorkflow` from a build of `main` at 17b8fb9: the only change is `CHECKER_SHA256` (`b0001fbe…` → `c38a8c52fccc58f6ac5bcb08fdf037925e0afe89921bc74423bd95909a76c37c`); two builds gave the same hash. `docs/TIDE.md` ("How the Action gets the checker") now lists the source paths that feed the bundle, so a pull request touching them knows a pin refresh will follow. Nothing else changes.

@@ -7,6 +7,7 @@ import { SNIPPET_MAX, redact, snippet } from "@/lib/repo-scan/redact";
 import { detectApprovalCalls, scanRepository } from "@/lib/repo-scan/scan";
 import { resolveRoot, isSecretFile, isExcludedPath } from "@/lib/repo-scan/walk";
 import { scanResultSchema } from "@/lib/repo-scan/types";
+import { expectLinearTime } from "./linear-time";
 import { fakeSecrets, gitCommitAll } from "./repo-scan-fixtures";
 
 vi.mock("node:child_process", async (importOriginal) => {
@@ -159,9 +160,8 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
 describe("hardening (security review)", () => {
   it("bounds the regex work per line: a 1 MB single-line file with no keyword scans quickly", async () => {
     const { detectFile } = await import("@/lib/repo-scan/scan");
-    const t0 = Date.now();
-    detectFile("src/huge.ts", `if (x > ${"A".repeat(1_000_000)}) {}`);
-    expect(Date.now() - t0).toBeLessThan(2000);
+    // Scaling, not a wall-clock bound (see tests/unit/linear-time.ts): 1 MB against 100 KB of one line.
+    expectLinearTime((text) => detectFile("src/huge.ts", text), (f) => `if (x > ${"A".repeat(Math.round(1_000_000 * f))}) {}`);
   });
 
   it("resolves git to an absolute path from absolute PATH entries only", async () => {
