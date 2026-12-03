@@ -52,10 +52,14 @@ export function promptEvidence(content: string, name?: string): string {
 
 /** A name that says it holds a system prompt; not one that names where it is or what it is called (`SYSTEM_PROMPT_PATH`, `system_prompt_id`, `SYSTEM_MESSAGE_KEY`). */
 const SYSTEM_NAME = /system_?(?:prompt|message|instructions?)/i;
-const NOT_PROMPT_SUFFIX = /(?:path|file|filename|dir|id|key|name|env|var|ref|url|uri|version|type)s?$/i;
+/** The name's last segment, after `_`, `-` or `.` or as a capitalised camelCase word, is one of these. */
+const NOT_PROMPT_SEGMENT = /(?:^|[_.-])(?:path|file|filename|dir|id|key|name|env|var|ref|url|uri|version|type)s?$/i;
+const NOT_PROMPT_CAMEL = /(?<=[a-z0-9])(?:Path|File|Filename|Dir|Id|ID|Key|Name|Env|Var|Ref|Url|URL|Uri|URI|Version|Type)s?$/;
 const isSystemName = (name: string) => {
   const m = SYSTEM_NAME.exec(name);
-  return m !== null && !NOT_PROMPT_SUFFIX.test(name.slice(m.index + m[0].length));
+  if (m === null) return false;
+  const rest = name.slice(m.index + m[0].length);
+  return !NOT_PROMPT_SEGMENT.test(rest) && !NOT_PROMPT_CAMEL.test(name);
 };
 /** Three words or more: an inline literal under a generic key must read as prose. */
 const PROSE = /\S+\s+\S+\s+\S+/;

@@ -151,6 +151,14 @@ describe("system prompts and prompt files (hashed, never stored in full)", () =>
     expect(one(find("cfg.py", 'SYSTEM_PROMPT_TEMPLATE = "You are a careful assistant for {team}."\n'), "system-prompt")).toMatchObject({ lineStart: 1 });
   });
 
+  it("still reads a system prompt whose name only ends in letters that spell a suffix", () => {
+    const py = find("cfg.py", lines('SYSTEM_PROMPT_KIDS = "You explain swimming rules to children aged six to ten."', 'SYSTEM_PROMPT_HYBRID = "You answer by chat first and hand over to staff after two turns."', 'system_prompt_profile = "You write short member profiles from the sign-up form."'));
+    expect(pick(py, "system-prompt").map((f) => f.lineStart)).toEqual([1, 2, 3]);
+    const ts = find("svc.ts", lines('export const systemPromptAndroid = "You help members book classes in the Android app.";', 'export const systemPromptForKids = "You explain swimming rules to children aged six to ten.";'));
+    expect(pick(ts, "system-prompt").map((f) => f.lineStart)).toEqual([1, 2]);
+    none(find("svc.ts", 'export const systemPromptId = "sp-123 for the default flow";\n'), "system-prompt");
+  });
+
   it("reads a Go constant, a YAML block and a Bedrock agent's instruction in Terraform", () => {
     expect(one(find("main.go", "package main\n\nconst systemPrompt = `You route ferry delay questions to the right desk.`\n"), "system-prompt")).toMatchObject({ lineStart: 3 });
     const yaml = find("config/assistant.yaml", lines("name: wren", "system_prompt: |", "  You are Wren.", "  Be brief.", "temperature: 0.2"));
@@ -518,8 +526,10 @@ describe("a prompt's text never reaches a finding's evidence, in any output", ()
     'Run "llama guard over each answer and drop anything it marks unsafe" before sending.`;',
     "",
   );
+  const PF_JSON = '{"prompts":["You are the Acme returns desk and answer refund questions politely."],"tests":[{"vars":{"q":"Where is my refund?"}}]}\n';
+  const PF_YAML = lines("prompts: ['You are the Larkfield swim coach and reply with drills for {{level}} swimmers.']", "tests:", "  - vars: { level: beginner }", "");
   /** Text of the prompts beyond the matched phrases and the prompt finding's 40-character excerpt. */
-  const SECRET = [ONE_LINE, "before anything else", "Quote opening hours", "whenever they ask for staff by name", "checked before Larkfield staff", "drop anything it marks unsafe", "before sending"];
+  const SECRET = [ONE_LINE, "before anything else", "Quote opening hours", "whenever they ask for staff by name", "checked before Larkfield staff", "drop anything it marks unsafe", "before sending", "Acme returns desk", "refund questions politely", "swim coach", "drills for"];
   const leaks = (text: string) => SECRET.filter((x) => text.includes(x));
 
   it("keeps only the matched phrase for disclosures, content labels and guardrail model ids in a prompt", () => {
@@ -532,6 +542,16 @@ describe("a prompt's text never reaches a finding's evidence, in any output", ()
     expect(one(multi, "guardrail:llama-guard")).toMatchObject({ lineStart: 5, evidence: "llama guard" });
     for (const f of [...single, ...multi]) expect(leaks(f.evidence), `${f.subject}: ${f.evidence}`).toEqual([]);
     expect(one(find("judge.py", 'GUARD = "meta-llama/Llama-Guard-3-8B"\n'), "guardrail:llama-guard").evidence).toBe("meta-llama/Llama-Guard-3-8B");
+  });
+
+  it("names the file, not its first line, for a promptfoo config, a Colang file and a model card", () => {
+    expect(one(find("promptfooconfig.json", PF_JSON), "eval:promptfoo")).toMatchObject({ lineStart: 1, evidence: "promptfoo config promptfooconfig.json" });
+    expect(one(find("evals/promptfooconfig.yaml", PF_YAML), "eval:promptfoo")).toMatchObject({ lineStart: 1, evidence: "promptfoo config promptfooconfig.yaml" });
+    expect(one(find("evals/lm_eval.yaml", "tasks: [hellaswag]\nmodel_args: pretrained=x\n"), "eval:lm-eval").evidence).toBe("lm-eval config lm_eval.yaml");
+    expect(one(find("rails/flows.co", "define bot refuse\n  \"You are not allowed to ask that.\"\n"), "guardrail:nemo-guardrails").evidence).toBe("NeMo Guardrails Colang file flows.co");
+    expect(one(find("MODEL_CARD.md", "You are the scoring model for Larkfield memberships.\n"), "model-card").evidence).toBe("model card MODEL_CARD.md");
+    expect(one(find("DATASHEET.md", "Collected at the front desk.\n"), "datasheet").evidence).toBe("datasheet DATASHEET.md");
+    for (const f of [...find("promptfooconfig.json", PF_JSON), ...find("evals/promptfooconfig.yaml", PF_YAML)]) expect(leaks(f.evidence), `${f.subject}: ${f.evidence}`).toEqual([]);
   });
 
   it("stores none of it in repo_findings, the repo:check text and Markdown, or the TIDE intake body", async () => {
@@ -551,13 +571,16 @@ describe("a prompt's text never reaches a finding's evidence, in any output", ()
       fs.mkdirSync(path.join(tmp, "src"));
       fs.writeFileSync(path.join(tmp, "src", "prompt.ts"), PROMPT_TS);
       fs.writeFileSync(path.join(tmp, "src", "agent.ts"), AGENT_TS);
+      fs.writeFileSync(path.join(tmp, "promptfooconfig.json"), PF_JSON);
+      fs.mkdirSync(path.join(tmp, "evals"));
+      fs.writeFileSync(path.join(tmp, "evals", "promptfooconfig.yaml"), PF_YAML);
       git("add", "-A");
       git("commit", "-q", "-m", "head");
       const headSha = git("rev-parse", "HEAD");
 
       const r = await runRepoCheck({ path: tmp, base: baseSha, failOn: "low" });
       const added = (r.entries ?? []).filter((e) => e.kind === "added").map((e) => e.after!.subject);
-      expect(added).toEqual(expect.arrayContaining(["ai-disclosure", "ai-content-label", "guardrail:llama-guard", "system-prompt"]));
+      expect(added).toEqual(expect.arrayContaining(["ai-disclosure", "ai-content-label", "guardrail:llama-guard", "system-prompt", "eval:promptfoo"]));
       const text = formatText(r);
       const md = formatMarkdown(r);
       expect(text).toContain("tell the caller that you are an AI");

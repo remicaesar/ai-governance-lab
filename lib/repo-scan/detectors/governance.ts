@@ -54,6 +54,9 @@ function collector(file: ScanFile) {
   return { out, add };
 }
 
+/** A file-level hit at line 1: the evidence names the file, never its first line (which can be a prompt). */
+const fileHit = (file: ScanFile, category: FindingCategory, subject: string, kind: string): DetectorHit => hit(file, { category, subject, line: 1, evidence: `${kind} ${base(file.path)}` });
+
 /** The arguments of a call whose name ends at `end` on line `i` (its `(` included in the match), over at most the next five lines. */
 const callArgs = (code: string[], i: number, end: number) => argsOf([code[i].slice(end), ...code.slice(i + 1, i + 6)].join("\n").slice(0, 2000));
 
@@ -176,7 +179,7 @@ function guardrailCode(file: ScanFile): DetectorHit[] {
 
 /** A NeMo Guardrails Colang file: one finding at line 1 when it defines flows or messages. */
 function colang(file: ScanFile): DetectorHit[] {
-  return codeLines(file).some((l) => /^\s*(?:define\s+(?:user|bot|flow|subflow)\b|flow\s+\w|import\s+(?:core|guardrails|llm)\b)/.test(l)) ? [hit(file, { category: "guardrail", subject: "guardrail:nemo-guardrails", line: 1 })] : [];
+  return codeLines(file).some((l) => /^\s*(?:define\s+(?:user|bot|flow|subflow)\b|flow\s+\w|import\s+(?:core|guardrails|llm)\b)/.test(l)) ? [fileHit(file, "guardrail", "guardrail:nemo-guardrails", "NeMo Guardrails Colang file")] : [];
 }
 
 // ---------------------------------------------------------------- evaluation
@@ -186,11 +189,11 @@ const PROMPTFOO_CONFIG = /^promptfooconfig(?:\.[\w-]+)?\.(?:ya?ml|json|[cm]?[jt]
 /** promptfoo configs by name; lm-evaluation-harness configs by name or by their `model_args` and `tasks` keys. */
 function evalConfig(file: ScanFile): DetectorHit[] {
   const name = base(file.path);
-  if (PROMPTFOO_CONFIG.test(name)) return [hit(file, { category: "evaluation", subject: "eval:promptfoo", line: 1 })];
+  if (PROMPTFOO_CONFIG.test(name)) return [fileHit(file, "evaluation", "eval:promptfoo", "promptfoo config")];
   if (!/\.ya?ml$/i.test(name)) return [];
   const code = codeLines(file);
   const keys = new Set(code.map((l) => /^([A-Za-z_][\w-]*)\s*:/.exec(l)?.[1]).filter(Boolean));
-  if ((/lm[_-]?eval/i.test(name) && (keys.has("tasks") || keys.has("task"))) || (keys.has("model_args") && (keys.has("tasks") || keys.has("task")))) return [hit(file, { category: "evaluation", subject: "eval:lm-eval", line: 1 })];
+  if ((/lm[_-]?eval/i.test(name) && (keys.has("tasks") || keys.has("task"))) || (keys.has("model_args") && (keys.has("tasks") || keys.has("task")))) return [fileHit(file, "evaluation", "eval:lm-eval", "lm-eval config")];
   return [];
 }
 
@@ -346,16 +349,16 @@ export const isModelCardFile = (p: string) => README.test(base(p)) || MODEL_CARD
 /** Model cards and datasheets: by file name, or by a README's YAML front matter (Hugging Face card metadata). */
 function modelCard(file: ScanFile): DetectorHit[] {
   const name = base(file.path);
-  if (MODEL_CARD_FILE.test(name)) return [hit(file, { category: "model", subject: "model-card", line: 1 })];
-  if (DATASHEET_FILE.test(name)) return [hit(file, { category: "model", subject: "datasheet", line: 1 })];
+  if (MODEL_CARD_FILE.test(name)) return [fileHit(file, "model", "model-card", "model card")];
+  if (DATASHEET_FILE.test(name)) return [fileHit(file, "model", "datasheet", "datasheet")];
   if (file.lines[0]?.trim() !== "---") return [];
   const keys = new Set<string>();
   for (let k = 1; k < Math.min(file.lines.length, 300); k++) {
     if (file.lines[k].trim() === "---") {
       const model = [...keys].some((x) => MODEL_KEYS.has(x));
       const dataset = [...keys].filter((x) => DATASET_KEYS.has(x)).length;
-      if (dataset >= 2 && !model) return [hit(file, { category: "model", subject: "datasheet", line: 1 })];
-      if (model || (keys.has("license") && (keys.has("datasets") || keys.has("metrics")))) return [hit(file, { category: "model", subject: "model-card", line: 1 })];
+      if (dataset >= 2 && !model) return [fileHit(file, "model", "datasheet", "datasheet")];
+      if (model || (keys.has("license") && (keys.has("datasets") || keys.has("metrics")))) return [fileHit(file, "model", "model-card", "model card")];
       return [];
     }
     const m = /^([A-Za-z_][\w-]*)\s*:/.exec(file.lines[k]);
