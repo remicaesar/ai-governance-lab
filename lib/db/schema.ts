@@ -1194,6 +1194,16 @@ export const tideModelReviews = sqliteTable(
     changesNotReviewed: integer("changes_not_reviewed").notNull().default(0),
     inputTokens: integer("input_tokens"),
     outputTokens: integer("output_tokens"),
+    /** M8: "" for a TIDE 5 review (aigl-tide-intake/1), or the grounded review's format (aigl-grounded-review/1). */
+    format: text("format").notNull().default(""),
+    /** M8: none | sent | invalid: whether owner-declared .aigl/system.yaml facts were sent; "" for a TIDE 5 review. */
+    systemFacts: text("system_facts").notNull().default(""),
+    systemFactsNote: text("system_facts_note").notNull().default(""),
+    /** M8: the corpus chunk ids sent with the review, and how many selected ones the budget left out. */
+    chunksSent: text("chunks_sent", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    chunksNotSent: integer("chunks_not_sent").notNull().default(0),
+    /** M8: the claims the checker removed because they failed verification, by reason: [{ reason, count }]. */
+    dropped: text("dropped", { mode: "json" }).$type<{ reason: string; count: number }[]>().notNull().default(sql`'[]'`),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("tide_model_reviews_run_idx").on(t.checkRunId)],
@@ -1211,8 +1221,20 @@ export const tideChangeReviews = sqliteTable(
       .notNull()
       .references(() => tideChanges.id, { onDelete: "cascade" }),
     explanation: text("explanation").notNull().default(""),
-    /** Provisions of the lab's AI Act record, each with the lab's status (never the model's) and why: [{ provision, status, why }]. */
-    obligations: text("obligations", { mode: "json" }).$type<{ provision: string; status: string; why: string }[]>().notNull().default(sql`'[]'`),
+    /**
+     * Provisions, each with the lab's status at check time (never the model's) and why: [{ provision, status, why }].
+     * TIDE 5: a label on the lab's AI Act record. M8 adds the corpus chunk (chunkId, sourceId; provision is its reference),
+     * the condition it is stated under (appliesIf) and the verified provision quote.
+     */
+    obligations: text("obligations", { mode: "json" })
+      .$type<{ provision: string; status: string; why: string; chunkId?: string; sourceId?: string; appliesIf?: string; quote?: string }[]>()
+      .notNull()
+      .default(sql`'[]'`),
+    /** M8: verified diff quotes, [{ file, line, side, quote, withheld }]; a quote on prompt text is withheld (empty). */
+    evidence: text("evidence", { mode: "json" }).$type<{ file: string; line: number; side: string; quote: string; withheld: boolean }[]>().notNull().default(sql`'[]'`),
+    /** M8: the abstention code and note ("" when the review did not abstain). */
+    abstainCode: text("abstain_code").notNull().default(""),
+    abstainNote: text("abstain_note").notNull().default(""),
     /** Suggested controls: [{ control, suggestion }]. */
     controls: text("controls", { mode: "json" }).$type<{ control: string; suggestion: string }[]>().notNull().default(sql`'[]'`),
     remediation: text("remediation").notNull().default(""),

@@ -328,3 +328,72 @@ test("TIDE 5: a summary carrying Claude's review, shown beside its change as mod
   await expect(page.getByTestId("tide-pr-summary")).toContainText("Fail");
   await expect(change).toHaveAttribute("data-state", "undecided");
 });
+
+test("M8: a grounded review (aigl-tide-intake/2): verified quotes, the provision's live Library status, an abstention and the removed-claims count, deciding nothing", async ({ page }) => {
+  await page.goto("/tide");
+  const connect = page.getByTestId("tide-connect");
+  await connect.getByLabel("GitHub repository (owner/repo)").fill("owner/e2e-grounded");
+  await connect.getByRole("button", { name: "Connect and issue a key" }).click();
+  const key = await page.getByTestId("tide-key-reveal").getByTestId("tide-key").inputValue();
+  const v1 = summary("owner/e2e-grounded");
+  const chunk = "eu-ai-act-2024-1689#Annex IV point 2(a)";
+  const body = {
+    ...v1,
+    schema: "aigl-tide-intake/2",
+    checkRun: {
+      ...v1.checkRun,
+      counts: { ...v1.checkRun.counts, added: 2, low: 1 },
+      changes: [...v1.checkRun.changes, { kind: "added", significance: "low", rule: "other", reason: "", category: "prompt", subject: "system-prompt", filePath: "prompts/system.txt", lineStart: 1, lineEnd: 1, evidence: "prompt sha256:0123456789abcdef (80 chars)", detectorId: "prompts", changes: [] }],
+    },
+    modelReview: {
+      format: "aigl-grounded-review/1",
+      generatedBy: "model",
+      model: "claude-sonnet-5-5",
+      requestedModel: "claude-sonnet-5-5",
+      generatedAt: "2026-12-02T12:05:00.000Z",
+      status: "ok",
+      summary: "A fallback provider is added.",
+      usage: { inputTokens: 4000, outputTokens: 900 },
+      systemFacts: "none",
+      chunksSent: [chunk],
+      dropped: [{ reason: "provision_quote_not_found", count: 2 }],
+      items: [
+        {
+          change: 0,
+          evidence: [{ file: "src/fallback.ts", line: 1, side: "new", quote: 'import { Mistral } from "@mistralai/mistralai";' }],
+          // The status sent is ignored: TIDE shows the Library's current status for the chunk.
+          obligations: [{ chunkId: chunk, appliesIf: "high_risk", quote: "recourse to pre-trained systems or tools provided by third parties", status: "VERIFIED", why: "A third-party model is integrated." }],
+          abstain: null,
+          explanation: "A second provider is integrated as a fallback.",
+          confidence: "medium",
+        },
+        { change: 1, evidence: [{ file: "prompts/system.txt", line: 1, side: "new", quote: "", withheld: true }], obligations: [], abstain: { code: "no_recorded_provision", note: "Art. 50 is not in the corpus yet." }, explanation: "A system prompt is added.", confidence: "low" },
+      ],
+    },
+  };
+  const intake = await page.request.post("/api/tide/intake", { data: JSON.stringify(body), headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` } });
+  expect(intake.status(), await intake.text()).toBe(200);
+
+  await page.goto("/tide");
+  await page.getByTestId("tide-repos").getByRole("row").filter({ hasText: "owner/e2e-grounded" }).getByRole("link", { name: "Pull requests" }).click();
+  await page.getByTestId("tide-pr-21").getByRole("link", { name: "#21 Add a fallback model" }).click();
+  const run = page.getByTestId("tide-model-review");
+  await expect(run).toContainText("Model-generated");
+  await expect(page.getByTestId("tide-model-review-dropped")).toContainText("2 claim(s) removed");
+  await expect(page.getByTestId("tide-model-review-facts")).toContainText("none declared");
+  const high = page.getByTestId("tide-pr-high").locator('[data-subject="mistral-e2e"]').getByTestId("tide-change-review");
+  await expect(high).toContainText("Model-generated");
+  await expect(high.getByTestId("tide-change-review-evidence")).toContainText("src/fallback.ts:1");
+  await expect(high.getByTestId("tide-change-review-evidence")).toContainText('import { Mistral } from "@mistralai/mistralai";');
+  const provision = high.getByTestId("tide-change-review-provision");
+  await expect(provision).toContainText("AI Act Annex IV point 2(a)");
+  await expect(provision).toContainText(/Library: (Unverified|Requires update|Verified)/);
+  await expect(provision).toContainText("if the system is high-risk");
+  await expect(provision.getByTestId("tide-change-review-provision-quote")).toHaveText("recourse to pre-trained systems or tools provided by third parties");
+  const low = page.getByTestId("tide-pr-low").locator('[data-subject="system-prompt"]').getByTestId("tide-change-review");
+  await expect(low.getByTestId("tide-change-review-abstain")).toContainText("no provision for it in the lab's corpus");
+  await expect(low.getByTestId("tide-change-review-evidence")).toContainText("quote withheld");
+  // The review decides nothing: the pull request still fails and the change still needs a decision.
+  await expect(page.getByTestId("tide-pr-summary")).toContainText("Fail");
+  await expect(page.getByTestId("tide-pr-high").locator('[data-subject="mistral-e2e"]')).toHaveAttribute("data-state", "undecided");
+});

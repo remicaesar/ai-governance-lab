@@ -25,6 +25,8 @@ import type { ShippedCheck } from "@/lib/corpus/manifest";
 import { corpusFileSchema, corpusManifestSchema } from "@/lib/corpus/schema";
 import { CORPORA, corpusReading, corpusWithStatus, TIER1_AI_ACT } from "@/lib/corpus";
 import { replyJsonSchema } from "@/lib/tide/model-review";
+import { selectProvisions } from "@/lib/tide/grounding";
+import { SIGNAL_MAP } from "@/lib/signal-map";
 import { corpusChunksWithStatus } from "@/lib/services/corpus";
 import { sha256 } from "@/lib/sources/normalise";
 import { parseProvisions } from "@/lib/sources/provisions";
@@ -373,8 +375,11 @@ describe("TIDE review catalogue", () => {
   it("never offers a provision an amending act deleted, although the Library keeps its check", () => {
     const deleted = CORPORA.flatMap((c) => c.deletions.map((d) => d.reference));
     expect(deleted).toContain("Art. 10(5)");
-    const schema = replyJsonSchema() as { properties: { changes: { items: { properties: { obligations: { items: { properties: { provision: { enum: string[] } } } } } } } } };
-    const offered = schema.properties.changes.items.properties.obligations.items.properties.provision.enum;
+    // M8: the grounded review offers only the chunks it sends; send every chunk the signal map can select.
+    const everything = selectProvisions(SIGNAL_MAP.entries.flatMap((e, i) => e.signals.map((sig, j) => ({ id: `C${i}-${j}`, change: { category: sig.category, subject: sig.subject.replace(/\*$/, "x") } }))), { budgetTokens: Number.MAX_SAFE_INTEGER });
+    const schema = replyJsonSchema(everything.chunks.map((c) => c.chunkId)) as { properties: { changes: { items: { properties: { obligations: { items: { properties: { chunk_id: { enum: string[] } } } } } } } } };
+    const offered = schema.properties.changes.items.properties.obligations.items.properties.chunk_id.enum.map((id) => id.slice(id.indexOf("#") + 1));
+    expect(offered.length).toBeGreaterThan(50);
     for (const r of deleted) {
       expect(catalogueStatus(r), r).toBeNull();
       expect(offered, r).not.toContain(r);

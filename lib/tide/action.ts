@@ -15,7 +15,7 @@ import type { RepoCheckResult } from "@/lib/repo-scan/check";
 import { clean } from "@/lib/repo-scan/check";
 import { snippet } from "@/lib/repo-scan/redact";
 import { SCANNER_VERSION } from "@/lib/repo-scan/types";
-import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, MAX_INTAKE_CHANGES, PR_URL_RE, RUN_URL_RE, type ChangeInput, type CheckRunInput, type IntakeBody, type PullRequestInput } from "./schema";
+import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, MAX_INTAKE_CHANGES, PR_URL_RE, RUN_URL_RE, type ChangeInput, type CheckRunInput, type IntakeBodyV2 as IntakeBody, type PullRequestInput } from "./schema";
 
 /** Low-significance changes listed in the summary; the count always covers them all. */
 export const MAX_LOW_LISTED = 200;

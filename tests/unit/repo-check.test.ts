@@ -294,11 +294,22 @@ describe("repo:check outputs", () => {
   it("leaves no temporary directory and no worktree record, and the repository unchanged", async () => {
     commit(removeApprovalGate);
     const before = git(root, "worktree", "list", "--porcelain");
-    const tmpBefore = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("aigl-repo-check-base-"));
-    expect((await run(root, "--base", baseSha)).code).toBe(1);
+    // A private temporary directory (os.tmpdir() reads TMPDIR on each call), so other test files and other
+    // processes making their own aigl-repo-check-base-* directories at the same time cannot race the check.
+    const savedTmp = process.env.TMPDIR;
+    const privateTmp = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-repo-check-tmp-"));
+    process.env.TMPDIR = privateTmp;
+    try {
+      expect(os.tmpdir()).toBe(privateTmp);
+      expect((await run(root, "--base", baseSha)).code).toBe(1);
+      expect(fs.readdirSync(privateTmp)).toEqual([]);
+    } finally {
+      if (savedTmp === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = savedTmp;
+      fs.rmSync(privateTmp, { recursive: true, force: true });
+    }
     expect(git(root, "worktree", "list", "--porcelain")).toBe(before);
     expect(fs.existsSync(path.join(root, ".git", "worktrees"))).toBe(false);
-    expect(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("aigl-repo-check-base-"))).toEqual(tmpBefore);
     expect(git(root, "status", "--porcelain")).toBe("");
   });
 

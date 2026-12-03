@@ -31,3 +31,10 @@ export function corpusWithStatus(file: CorpusFile): Omit<CorpusFile, "chunks"> &
     }),
   };
 }
+
+const CHUNKS_BY_ID = new Map(CORPORA.flatMap((f) => f.chunks.map((c) => [c.chunkId, { chunk: c, instrument: f.instrument, sourceId: f.sourceId }] as const)));
+
+/** A committed chunk by its id (`<source id>#<reference>`), with its instrument and record; null when no corpus holds it. */
+export function corpusChunk(chunkId: string): { chunk: CorpusChunk; instrument: string; sourceId: string } | null {
+  return CHUNKS_BY_ID.get(chunkId) ?? null;
+}

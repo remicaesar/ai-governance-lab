@@ -36,7 +36,7 @@ import { SIGNIFICANCES, type ChangeKind, type Significance } from "@/lib/repo-sc
 import { inTransaction, recordAudit } from "@/lib/services/audit";
 import * as ra from "@/lib/services/repo-assessment";
 import { generateRepositoryKey, hashRepositoryKey, parseRepositoryKey, verifyRepositoryKey } from "@/lib/tide/key";
-import { checkRunInputSchema, modelReviewSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type CheckRunInput, type ModelReviewInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
+import { checkRunInputSchema, groundedReviewSchema, isGroundedReview, modelReviewSchema, PR_STATES, pullRequestInputSchema, trackInputSchema, type AnyModelReviewInput, type CheckRunInput, type PullRequestInput, type TrackInput } from "@/lib/tide/schema";
 import { recordModelReview } from "@/lib/services/tide-review";
 import { assessPullRequest, carryForwardDecisions, NEEDS_DECISION, todayUtc, type ChangeState } from "@/lib/services/tide-tracking";
 
@@ -181,12 +181,13 @@ const atOrAbove = (sig: Significance, failOn: Significance) => SIGNIFICANCES.ind
  * listed that do not match their counts, or more low changes listed than
  * counted. An errored run (exit code 2) carries no counts or changes. A run of
  * a pull request takes over the decisions of its previous check
- * (carryForwardDecisions, TIDE 3). TIDE 5: a model review sent with the run
- * is stored with it (lib/services/tide-review.ts); it never changes the run.
+ * (carryForwardDecisions, TIDE 3). TIDE 5 and M8: a model review sent with
+ * the run (TIDE 5's or the grounded one) is stored with it
+ * (lib/services/tide-review.ts); it never changes the run.
  */
-export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: ModelReviewInput): { run: CheckRunRow; changes: ChangeRow[] } {
+export function recordCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: AnyModelReviewInput): { run: CheckRunRow; changes: ChangeRow[] } {
   const v = checkRunInputSchema.parse(input);
-  const r = review === undefined ? undefined : modelReviewSchema.parse(review);
+  const r = review === undefined ? undefined : isGroundedReview(review) ? groundedReviewSchema.parse(review) : modelReviewSchema.parse(review);
   if (r && r.items.some((i) => i.change >= v.changes.length)) throw new Error(`The model review names a change the run does not list (it lists ${v.changes.length}).`);
   if (!getTrackedRepository(db, repoId)) throw new Error("Unknown tracked repository.");
   const n = v.counts;
@@ -267,7 +268,7 @@ function storedRunFor(db: DB, repoId: number, prNumber: number | null, headSha: 
  * model review is stored only with a newly stored run; a resubmission's
  * review is not stored, so the stored run keeps the review it had, or none.
  */
-export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: ModelReviewInput): { run: CheckRunRow; duplicate: boolean } {
+export function receiveCheckRun(db: DB, repoId: number, input: CheckRunInput, review?: AnyModelReviewInput): { run: CheckRunRow; duplicate: boolean } {
   const v = checkRunInputSchema.parse(input);
   return inTransaction(db, (tx) => {
     if (!getTrackedRepository(tx, repoId)) throw new Error("Unknown tracked repository.");
