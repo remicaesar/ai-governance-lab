@@ -110,7 +110,12 @@ export const rawFindingSchema = z.object({
 export type RawFinding = z.infer<typeof rawFindingSchema>;
 
 /** What a detector returns before the scanner fills in its id and version and redacts the snippet. */
-export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence" | "context"> & { lineEnd?: number; evidence: string };
+export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence" | "context"> & {
+  lineEnd?: number;
+  evidence: string;
+  /** The 1-based lines (first, last) this hit reads as prompt text; any other hit touching them stores no line (scan.ts finish). */
+  promptLines?: [number, number];
+};
 
 export type Detector = {
   id: string;

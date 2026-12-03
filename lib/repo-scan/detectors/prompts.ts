@@ -138,7 +138,7 @@ const TAGGED = /^(?:dedent|outdent|String\.raw|stripIndent)(?=`)/;
  * white space, newlines or `+`, optionally in a wrapper call or parentheses.
  * Null when the value is not a literal (a name, a call, a number).
  */
-function readValue(lines: string[], line: number, col: number, lang: Lang, budget: Budget): { content: string } | null {
+function readValue(lines: string[], line: number, col: number, lang: Lang, budget: Budget): { content: string; endLine: number } | null {
   let i = line;
   let j = col;
   const skipSpace = (allowNewline: boolean) => {
@@ -163,11 +163,13 @@ function readValue(lines: string[], line: number, col: number, lang: Lang, budge
   }
   let content = "";
   let found = false;
+  let endLine = line;
   for (let n = 0; n < 50; n++) {
     const lit = readLiteral(lines, i, j, lang, budget);
     if (!lit) break;
     content += lit.content;
     found = true;
+    endLine = lit.endLine;
     i = lit.endLine;
     j = lit.endCol;
     skipSpace(true);
@@ -177,7 +179,7 @@ function readValue(lines: string[], line: number, col: number, lang: Lang, budge
       skipSpace(true);
     }
   }
-  return found && content.trim() ? { content } : null;
+  return found && content.trim() ? { content, endLine } : null;
 }
 
 /**
@@ -204,22 +206,22 @@ function codePrompts(file: ScanFile): DetectorHit[] {
   const budget: Budget = { left: PROMPT_READ_BUDGET };
   const out: DetectorHit[] = [];
   const at = new Set<number>();
-  const report = (line: number, content: string, name?: string) => {
+  const report = (line: number, content: string, endLine: number, name?: string) => {
     if (at.has(line)) return;
     at.add(line);
-    out.push(hit(file, { category: "prompt", subject: "system-prompt", line: line + 1, evidence: promptEvidence(content, name) }));
+    out.push(hit(file, { category: "prompt", subject: "system-prompt", line: line + 1, evidence: promptEvidence(content, name), promptLines: [line + 1, endLine + 1] }));
   };
   code.forEach((cl, i) => {
     if (!/system|instructions/i.test(cl)) return;
     for (const m of cl.matchAll(ASSIGN)) {
       if (!isSystemName(m[2])) continue;
       const v = readValue(lines, i, (m.index ?? 0) + m[0].length, lang, budget);
-      if (v) report(i, v.content, m[2]);
+      if (v) report(i, v.content, v.endLine, m[2]);
     }
     const inline = (re: RegExp, prose: boolean) => {
       for (const m of cl.matchAll(re)) {
         const v = readValue(lines, i, (m.index ?? 0) + m[0].length, lang, budget);
-        if (v && (!prose || PROSE.test(v.content))) report(i, v.content);
+        if (v && (!prose || PROSE.test(v.content))) report(i, v.content, v.endLine);
       }
     };
     inline(INLINE_KEY, true);
@@ -233,7 +235,7 @@ function codePrompts(file: ScanFile): DetectorHit[] {
         const m = [...code[k].slice(from).matchAll(CONTENT_KEY)][0];
         if (!m) continue;
         const v = readValue(lines, k, from + (m.index ?? 0) + m[0].length, lang, budget);
-        if (v) report(k, v.content);
+        if (v) report(k, v.content, v.endLine);
         break;
       }
     }
@@ -241,29 +243,34 @@ function codePrompts(file: ScanFile): DetectorHit[] {
   return out;
 }
 
-/** A YAML block scalar (`key: |` / `key: >-`) starting after line `i`: the lines indented deeper than the key. */
-function yamlBlock(lines: string[], i: number, budget: Budget): string {
+/** A YAML block scalar (`key: |` / `key: >-`) starting after line `i`: the lines indented deeper than the key, and the last of them. */
+function yamlBlock(lines: string[], i: number, budget: Budget): { content: string; endLine: number } {
   const indent = /^\s*/.exec(lines[i])![0].length;
   const body: string[] = [];
+  let endLine = i;
   for (let k = i + 1; k < lines.length && k - i <= MAX_LITERAL_LINES; k++) {
     const l = lines[k];
     budget.left -= l.length + 1;
-    if (budget.left < 0) return "";
+    if (budget.left < 0) return { content: "", endLine: i };
     if (l.trim() && /^\s*/.exec(l)![0].length <= indent) break;
     body.push(l.trim());
+    endLine = k;
   }
-  return body.join("\n").trim();
+  return { content: body.join("\n").trim(), endLine };
 }
 
 const CONFIG_KEY = /^\s*(?:-\s+)?["']?([A-Za-z_][\w.-]*)["']?\s*[:=]\s*(.*)$/;
 
-/** The value of a configuration key: a block scalar, a quoted string or a bare scalar. */
-function configValue(lines: string[], i: number, valueText: string, col: number, budget: Budget): string | null {
+/** The value of a configuration key: a block scalar, a quoted string or a bare scalar, and the line it ends on. */
+function configValue(lines: string[], i: number, valueText: string, col: number, budget: Budget): { content: string; endLine: number } | null {
   const v = valueText.trim().replace(/,$/, "");
-  if (/^[|>][+-]?\d*\s*(?:#.*)?$/.test(v)) return yamlBlock(lines, i, budget) || null;
-  if (/^["'`]/.test(v)) return readValue(lines, i, col, "other", budget)?.content ?? null;
+  if (/^[|>][+-]?\d*\s*(?:#.*)?$/.test(v)) {
+    const block = yamlBlock(lines, i, budget);
+    return block.content ? block : null;
+  }
+  if (/^["'`]/.test(v)) return readValue(lines, i, col, "other", budget);
   if (!v || /^[[{&*!]/.test(v)) return null;
-  return v;
+  return { content: v, endLine: i };
 }
 
 /** System prompts in YAML, JSON and TOML. */
@@ -273,10 +280,10 @@ function configPrompts(file: ScanFile): DetectorHit[] {
   const budget: Budget = { left: PROMPT_READ_BUDGET };
   const out: DetectorHit[] = [];
   const at = new Set<number>();
-  const report = (line: number, content: string, name?: string) => {
+  const report = (line: number, content: string, endLine: number, name?: string) => {
     if (at.has(line) || !content.trim()) return;
     at.add(line);
-    out.push(hit(file, { category: "prompt", subject: "system-prompt", line: line + 1, evidence: promptEvidence(content, name) }));
+    out.push(hit(file, { category: "prompt", subject: "system-prompt", line: line + 1, evidence: promptEvidence(content, name), promptLines: [line + 1, endLine + 1] }));
   };
   code.forEach((cl, i) => {
     const m = CONFIG_KEY.exec(cl);
@@ -284,14 +291,14 @@ function configPrompts(file: ScanFile): DetectorHit[] {
     const col = cl.length - m[2].length;
     if (isSystemName(m[1])) {
       const v = configValue(lines, i, lines[i].slice(col), col, budget);
-      if (v) report(i, v, m[1]);
+      if (v) report(i, v.content, v.endLine, m[1]);
     } else if (m[1] === "role" && /^["']?system["']?\s*,?\s*$/.test(m[2].trim())) {
       for (let k = i + 1; k < Math.min(code.length, i + 4); k++) {
         const c = CONFIG_KEY.exec(code[k]);
         if (!c || c[1] !== "content") continue;
         const ccol = code[k].length - c[2].length;
         const v = configValue(lines, k, lines[k].slice(ccol), ccol, budget);
-        if (v) report(k, v);
+        if (v) report(k, v.content, v.endLine);
         break;
       }
     }
@@ -315,6 +322,7 @@ function terraformPrompts(file: ScanFile): DetectorHit[] {
     const isPrompt = isSystemName(m[1]) || (m[1] === "instruction" && /^aws_bedrockagent_agent/.test(resource));
     if (!isPrompt) return;
     let content: string | null = null;
+    let endLine = i;
     const here = /^<<-?\s*([A-Z_][A-Z0-9_]*)\s*$/.exec(lines[i].slice(m[0].length).trim());
     if (here) {
       const body: string[] = [];
@@ -323,12 +331,16 @@ function terraformPrompts(file: ScanFile): DetectorHit[] {
         if (budget.left < 0) break;
         if (lines[k].trim() === here[1]) {
           content = body.join("\n");
+          endLine = k;
           break;
         }
         body.push(lines[k]);
       }
-    } else content = readValue(lines, i, m[0].length, "other", budget)?.content ?? null;
-    if (content && content.trim()) out.push(hit(file, { category: "prompt", subject: "system-prompt", line: i + 1, evidence: promptEvidence(content, m[1]) }));
+    } else {
+      const v = readValue(lines, i, m[0].length, "other", budget);
+      if (v) ({ content, endLine } = v);
+    }
+    if (content && content.trim()) out.push(hit(file, { category: "prompt", subject: "system-prompt", line: i + 1, evidence: promptEvidence(content, m[1]), promptLines: [i + 1, endLine + 1] }));
   });
   return out;
 }
@@ -342,7 +354,7 @@ export const isPromptFile = (p: string) => (PROMPT_DIR.test(p) || PROMPT_EXT.tes
 function promptFile(file: ScanFile): DetectorHit[] {
   if (!file.text.trim()) return [];
   const subject = /system/i.test(base(file.path)) ? "system-prompt" : "prompt-template";
-  return [hit(file, { category: "prompt", subject, line: 1, evidence: promptEvidence(file.text) })];
+  return [hit(file, { category: "prompt", subject, line: 1, evidence: promptEvidence(file.text), promptLines: [1, Math.max(1, file.lines.length)] })];
 }
 
 const isIac = (p: string) => /\.(?:tf|hcl)$/i.test(p);

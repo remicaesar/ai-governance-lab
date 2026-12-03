@@ -163,10 +163,8 @@ const GUARD_MODELS: [RegExp, string][] = [
 function guardrailCode(file: ScanFile): DetectorHit[] {
   const { out, add } = collector(file);
   codeLines(file).forEach((line, i) => {
-    const moderation = /\.moderations\.create\s*\(/.exec(line);
-    if (moderation) add("guardrail", "guardrail:openai-moderation", i + 1, { evidence: moderation[0] });
-    const bedrock = /\bguardrail_?identifier\b|\.apply_guardrail\s*\(|\bApplyGuardrailCommand\b/i.exec(line);
-    if (bedrock) add("guardrail", "guardrail:aws-bedrock-guardrails", i + 1, { evidence: bedrock[0] });
+    if (/\.moderations\.create\s*\(/.test(line)) add("guardrail", "guardrail:openai-moderation", i + 1);
+    if (/\bguardrail_?identifier\b|\.apply_guardrail\s*\(|\bApplyGuardrailCommand\b/i.test(line)) add("guardrail", "guardrail:aws-bedrock-guardrails", i + 1);
     for (const m of line.matchAll(QUOTED)) {
       for (const [re, subject] of GUARD_MODELS) {
         const g = re.exec(m[2]);
@@ -189,7 +187,7 @@ const PROMPTFOO_CONFIG = /^promptfooconfig(?:\.[\w-]+)?\.(?:ya?ml|json|[cm]?[jt]
 /** promptfoo configs by name; lm-evaluation-harness configs by name or by their `model_args` and `tasks` keys. */
 function evalConfig(file: ScanFile): DetectorHit[] {
   const name = base(file.path);
-  if (PROMPTFOO_CONFIG.test(name)) return [fileHit(file, "evaluation", "eval:promptfoo", "promptfoo config")];
+  if (PROMPTFOO_CONFIG.test(name)) return [{ ...fileHit(file, "evaluation", "eval:promptfoo", "promptfoo config"), promptLines: [1, Math.max(1, file.lines.length)] }];
   if (!/\.ya?ml$/i.test(name)) return [];
   const code = codeLines(file);
   const keys = new Set(code.map((l) => /^([A-Za-z_][\w-]*)\s*:/.exec(l)?.[1]).filter(Boolean));

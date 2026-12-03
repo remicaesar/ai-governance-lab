@@ -7,9 +7,9 @@ export const PY_CODE = /\.py$/i;
 export const isCode = (p: string) => JS_CODE.test(p) || PY_CODE.test(p) || /\.(?:go|rb|java|kt|cs|rs|php)$/i.test(p);
 export const isConfig = (p: string) => /\.(?:json|ya?ml|toml|ini|cfg)$/i.test(p);
 
-export type HitInput = { category: FindingCategory; subject: string; line: number; confidence?: DetectorHit["confidence"]; basis?: DetectorHit["basis"]; evidence?: string };
+export type HitInput = { category: FindingCategory; subject: string; line: number; confidence?: DetectorHit["confidence"]; basis?: DetectorHit["basis"]; evidence?: string; promptLines?: [number, number] };
 
-/** A hit at a 1-based line; the evidence defaults to that line (the scanner redacts and cuts it). */
+/** A hit at a 1-based line; the evidence defaults to that line (the scanner redacts and cuts it, and replaces it when the line is prompt text). */
 export function hit(file: ScanFile, h: HitInput): DetectorHit {
   return {
     category: h.category,
@@ -18,6 +18,7 @@ export function hit(file: ScanFile, h: HitInput): DetectorHit {
     confidence: h.confidence ?? "high",
     basis: h.basis ?? "observed",
     evidence: h.evidence ?? file.lines[h.line - 1] ?? "",
+    ...(h.promptLines ? { promptLines: h.promptLines } : {}),
   };
 }
 
