@@ -17,10 +17,10 @@ Branch `fm/aigl-m13-freshness`. One migration (`0021_development_watch_list`: tw
 
 ### Tests
 
-Test-first: `tests/unit/corpus-freshness.test.ts` was written before the code and failed for the right reason (`Cannot find package '@/lib/corpus/freshness'`). With the code but before the watch-list data, 8 of its 16 tests failed: the seed-driven, database and TIDE cases. All pass now (21 tests, with the page's live-freshness lookup and the sole-basis checks added after):
+Test-first: `tests/unit/corpus-freshness.test.ts` was written before the code and failed for the right reason (`Cannot find package '@/lib/corpus/freshness'`). With the code but before the watch-list data, 8 of its 16 tests failed: the seed-driven, database and TIDE cases. All pass now (22 tests, with the page's live-freshness lookup and the sole-basis checks added after):
 
 - the overlap rule, both directions, and what is ignored;
-- the source-check rule, including an older, same-text, failed, blocked or other-record reading; with the committed snapshot as the oracle, a newer reading hashing every provision as the refresh would marks no chunk, and one word changed in Art. 12(1) marks that provision and only chunks whose excerpt contains it;
+- the source-check rule, including an older, same-text, failed, blocked or other-record reading; with the committed snapshot as the oracle, a newer reading hashing every provision as the refresh would marks no chunk, and one word changed in Art. 12(1) or in Art. 13(3)(b)(ii) marks every chunk whose text holds it and leaves unrelated chunks current (`refreshHash` is null where the refresh's excerpt does not hold the whole chunk, as for Art. 13(3)(b), so such a chunk falls back to the document comparison);
 - the Library's "changed since verified";
 - the committed watch list (official source, next date, UNVERIFIED, well-formed `affects`) and the loader's refusals;
 - the committed corpus marked from the seed and from a database, a resolved item clearing, a local reading marking one chunk and not another;

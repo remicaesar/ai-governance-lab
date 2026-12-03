@@ -1141,7 +1141,7 @@
       ],
       "text": "(b)\nthe characteristics, capabilities and limitations of performance of the high-risk AI system, including:\n(i)\nits intended purpose;\n(ii)\nthe level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated and which can be expected, and any known and foreseeable circumstances that may have an impact on that expected level of accuracy, robustness and cybersecurity;\n(iii)\nany known or foreseeable circumstance, related to the use of the high-risk AI system in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, which may lead to risks to the health and safety or fundamental rights referred to in Article 9(2);\n(iv)\nwhere applicable, the technical capabilities and characteristics of the high-risk AI system to provide information that is relevant to explain its output;\n(v)\nwhen appropriate, its performance regarding specific persons or groups of persons on which the system is intended to be used;\n(vi)\nwhen appropriate, specifications for the input data, or any other relevant information in terms of the training, validation and testing data sets used, taking into account the intended purpose of the high-risk AI system;\n(vii)\nwhere applicable, information to enable deployers to interpret the output of the high-risk AI system and use it appropriately;",
       "sha256": "a84e55a96a7ba6c1df17b64f4c1568ab63cc645a9340cbe7fe31e89c7b4e2b98",
-      "refreshHash": "39f8ac43e1183a2d28b439e2cdeec21cbe0a2b3d5dbdde2bc543ed9e90d8c966",
+      "refreshHash": null,
       "markers": [
         "B"
       ],
@@ -1635,7 +1635,7 @@
       ],
       "text": "(b)\ndraw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall:\n(i)\nenable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and\n(ii)\ncontain, at a minimum, the elements set out in Annex XII;",
       "sha256": "a5a630a6d6e52e32167e037b2f67abf0da7a7fbc5670d5618b34197db74fe87d",
-      "refreshHash": "2ff06736fe529864a2da3c696aeb54710fa6aa3cd1b288d79ac1152df2dac860",
+      "refreshHash": null,
       "markers": [
         "B"
       ],

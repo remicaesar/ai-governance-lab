@@ -136,16 +136,25 @@ describe("chunk freshness from source checks", () => {
 
   it("compares like with like: a newer reading hashing every provision as the refresh does on the corpus's own text marks none changed", () => {
     const all = corpusFreshness(FILE, { developments: [], checks: [read({ provisionHashes: refreshHashes(SNAPSHOT) })] });
-    expect([...all.values()].filter((f) => f.state !== "current")).toEqual([]);
+    expect([...all.values()].filter((f) => f.reasons.some((r) => r.kind === "provision_changed"))).toEqual([]);
+    // Only chunks the refresh's excerpt does not wholly hold (a lead-in without its points) fall back to the document comparison.
+    const stale = [...all].filter(([, f]) => f.state !== "current").map(([id]) => id.slice(AIA.length + 1));
+    expect(stale).toEqual(["Art. 13(3)(b)", "Art. 53(1)(b)"]);
+    expect(stale.map((r) => all.get(`${AIA}#${r}`)!.reasons.map((x) => x.kind))).toEqual([["document_changed"], ["document_changed"]]);
   });
 
-  it("marks the provision whose text a newer reading changed, and what contains it, and nothing else", () => {
-    const phrase = "automatic recording of events (logs) over the lifetime";
-    const edited = SNAPSHOT.replace(phrase, "automatic keeping of events (logs) over the lifetime");
+  it.each([
+    ["Art. 12(1)", "automatic recording of events (logs) over the lifetime", "automatic keeping of events (logs) over the lifetime"],
+    // A point under a point: the refresh's excerpt of Art. 13(3)(b) is its lead-in only, so its hash cannot vouch for (ii).
+    ["Art. 13(3)(b)(ii)", "against which the high-risk AI system has been tested and validated", "against which the high-risk AI system has been tested and checked"],
+  ])("a word changed in %s marks every chunk whose text holds it, and leaves unrelated ones current", (_ref, phrase, replacement) => {
+    const edited = SNAPSHOT.replace(phrase, replacement);
     expect(edited).not.toBe(SNAPSHOT);
     const all = corpusFreshness(FILE, { developments: [], checks: [read({ provisionHashes: refreshHashes(edited) })] });
+    const holding = FILE.chunks.filter((c) => c.text.includes(phrase));
+    expect(holding.length).toBeGreaterThan(0);
+    for (const c of holding) expect(all.get(c.chunkId)!.state, c.reference).toBe(BASIS_MAY_HAVE_CHANGED);
     const changed = [...all].filter(([, f]) => f.reasons.some((r) => r.kind === "provision_changed")).map(([id]) => id.slice(AIA.length + 1));
-    expect(changed).toContain("Art. 12(1)");
     for (const ref of changed) expect(extractProvision(SNAPSHOT, ref)!.text).toContain(phrase);
     expect(all.get(`${AIA}#Art. 14(1)`)!.state).toBe("current");
     expect(all.get(`${AIA}#Art. 12(2)`)!.state).toBe("current");

@@ -221,6 +221,9 @@ function attribution(input: CorpusTextInput): string {
 }
 
 /** Cuts the corpus for one manifest entry from its cached text. Throws when the text is not the reading's, is not open-licence, or lacks a provision. */
+/** Whether every non-empty line of `text` is in `excerpt`, so an unchanged excerpt hash means an unchanged chunk. */
+const excerptCovers = (excerpt: string, text: string) => text.split("\n").every((l) => !l.trim() || excerpt.includes(l.trim()));
+
 export function buildCorpus(entry: CorpusManifestEntry, input: CorpusTextInput): CorpusFile {
   if (input.textRecord.id !== entry.textFrom || input.reading.sourceId !== entry.textFrom) throw new Error(`The text and reading must be those of ${entry.textFrom}.`);
   if (input.textRecord.fetch?.licence !== "open") throw new Error(`${entry.textFrom} is not an open-licence record: the corpus holds text only from open-licence records.`);
@@ -249,7 +252,7 @@ export function buildCorpus(entry: CorpusManifestEntry, input: CorpusTextInput):
         return doc.amendingActs[m];
       });
       const excerpt = extractProvision(input.text, u.reference);
-      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), refreshHash: excerpt ? sha256(excerpt.text) : null, markers, amendedBy }, at: u.start, order: order++ });
+      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), refreshHash: excerpt && excerptCovers(excerpt.text, text) ? sha256(excerpt.text) : null, markers, amendedBy }, at: u.start, order: order++ });
     }
     for (const d of deletedReferences(doc, body, provision, c.kind)) {
       if (!doc.amendingActs[d.marker]) throw new Error(`${d.reference}: marker ${d.marker} is not in the text's "Amended by" table.`);
