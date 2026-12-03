@@ -1,0 +1,205 @@
+{
+  "format": "aigl-crosswalk/1",
+  "title": "Crosswalk scaffold: AI Act, NIST AI RMF 1.0, ISO/IEC 42001",
+  "asOf": "2026-12-03",
+  "draftView": true,
+  "note": "Draft view: a scaffold with a few worked examples, not a complete crosswalk. Edges never assert equivalence: 'addresses' and 'partially addresses' say that doing the first goes towards the second; 'related' says only that they concern the same subject. Edges between a framework and the AI Act are lab interpretation. NIST-to-ISO edges repeat a published crosswalk and say nothing about the AI Act. There are no direct AI Act-to-ISO edges: the ISO/IEC text has not been read. No status is stored: each node's status is its Library record's, read when the crosswalk is used.",
+  "licences": [
+    { "framework": "ai-act", "handling": "Open (Commission Decision 2011/833/EU, the lab's reading). Nodes are corpus chunks; their text is in the corpus, not repeated here." },
+    { "framework": "nist-ai-rmf", "handling": "US government work (open, inferred; NIST's terms page not re-checked). Short attributed quotes of subcategory statements." },
+    { "framework": "iso-iec-42001", "handling": "Copyrighted and paid: identifiers and short clause titles only, as the cited NIST crosswalk gives them (decision D9(a); source policy rule 5). Never text." }
+  ],
+  "publishedCrosswalks": [
+    {
+      "key": "nist-airc-ai-rmf-iso-42001",
+      "title": "NIST AI RMF to ISO/IEC FDIS 42001 AI Management system Crosswalk",
+      "publisher": "National Institute of Standards and Technology, AI Resource Center",
+      "url": "https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf",
+      "fetchedAt": "2026-12-03",
+      "sha256": "170efdf7be08a988213b54fb8293f3ea67f0627aff6f0541052dfbb0744afed3",
+      "note": "Maps AI RMF 1.0 subcategories to clauses of the ISO/IEC 42001 final draft (FDIS), not the published ISO/IEC 42001:2023: the clause numbers here are the FDIS's as NIST lists them, and whether the published standard numbers them the same way was not checked (its text is paid). The document's licence terms were not checked, so only identifiers and titles are used. It is not a Library record yet: adding it to data/seed/sources.json would change the TIDE checker bundle (docs/SIGNAL_MAP.md)."
+    }
+  ],
+  "nodes": [
+    { "id": "ai-act:Art. 9(8)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 9(8)" },
+    { "id": "ai-act:Art. 12(1)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 12(1)" },
+    { "id": "ai-act:Art. 14(1)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 14(1)" },
+    { "id": "ai-act:Art. 14(4)(e)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 14(4)(e)" },
+    { "id": "ai-act:Art. 15(5)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 15(5)" },
+    { "id": "ai-act:Art. 72(2)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 72(2)" },
+    { "id": "ai-act:Art. 73(1)", "framework": "ai-act", "sourceId": "eu-ai-act-2024-1689", "ref": "Art. 73(1)" },
+    {
+      "id": "nist-ai-rmf:MAP 3.5",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MAP 3.5",
+      "quote": { "text": "Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MAP 3.5" }
+    },
+    {
+      "id": "nist-ai-rmf:MEASURE 2.3",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MEASURE 2.3",
+      "quote": { "text": "AI system performance or assurance criteria are measured qualitatively or quantitatively and demonstrated for conditions similar to deployment setting(s). Measures are documented.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MEASURE 2.3" }
+    },
+    {
+      "id": "nist-ai-rmf:MEASURE 2.4",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MEASURE 2.4",
+      "quote": { "text": "The functionality and behavior of the AI system and its components – as identified in the MAP function – are monitored when in production.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MEASURE 2.4" }
+    },
+    {
+      "id": "nist-ai-rmf:MEASURE 2.7",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MEASURE 2.7",
+      "quote": { "text": "AI system security and resilience – as identified in the MAP function – are evaluated and documented.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MEASURE 2.7" }
+    },
+    {
+      "id": "nist-ai-rmf:MANAGE 2.4",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MANAGE 2.4",
+      "quote": { "text": "Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MANAGE 2.4" }
+    },
+    {
+      "id": "nist-ai-rmf:MANAGE 4.1",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MANAGE 4.1",
+      "quote": { "text": "Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MANAGE 4.1" }
+    },
+    {
+      "id": "nist-ai-rmf:MANAGE 4.3",
+      "framework": "nist-ai-rmf",
+      "sourceId": "nist-ai-rmf-1-0",
+      "ref": "MANAGE 4.3",
+      "quote": { "text": "Incidents and errors are communicated to relevant AI actors, including affected communities. Processes for tracking, responding to, and recovering from incidents and errors are followed and documented.", "attribution": "NIST AI 100-1 (AI RMF 1.0), January 2023, Core subcategory MANAGE 4.3" }
+    },
+    { "id": "iso-iec-42001:FDIS B.6.1.3", "framework": "iso-iec-42001", "sourceId": "iso-iec-42001-2023", "ref": "FDIS B.6.1.3", "title": "Processes for responsible design and development of AI systems" },
+    { "id": "iso-iec-42001:FDIS B.6.2.6", "framework": "iso-iec-42001", "sourceId": "iso-iec-42001-2023", "ref": "FDIS B.6.2.6", "title": "AI system operation and monitoring" },
+    { "id": "iso-iec-42001:FDIS B.6.2.8", "framework": "iso-iec-42001", "sourceId": "iso-iec-42001-2023", "ref": "FDIS B.6.2.8", "title": "AI system recording of event logs" },
+    { "id": "iso-iec-42001:FDIS B.8.5", "framework": "iso-iec-42001", "sourceId": "iso-iec-42001-2023", "ref": "FDIS B.8.5", "title": "Information for interested parties" },
+    { "id": "iso-iec-42001:FDIS B.9.4", "framework": "iso-iec-42001", "sourceId": "iso-iec-42001-2023", "ref": "FDIS B.9.4", "title": "Intended use of the AI system" }
+  ],
+  "edges": [
+    {
+      "from": "nist-ai-rmf:MEASURE 2.4",
+      "to": "ai-act:Art. 12(1)",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Monitoring a system in production depends on recorded events; Art. 12(1) requires the capability to record them. Monitoring does not by itself meet the logging requirement.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MEASURE 2.4 in the AI RMF 1.0 PDF (nvlpubs.nist.gov) and Art. 12(1) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 4.1",
+      "to": "ai-act:Art. 72(2)",
+      "relation": "partially addresses",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "An implemented post-deployment monitoring plan goes towards the post-market monitoring system of Art. 72, which must also be documented, based on a plan forming part of the technical documentation (Art. 72(3)), and evaluate continuous compliance with Chapter III, Section 2.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MANAGE 4.1 in the AI RMF 1.0 PDF and Art. 72(1)-(3) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 2.4",
+      "to": "ai-act:Art. 14(4)(e)",
+      "relation": "partially addresses",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Mechanisms to disengage or deactivate a system go towards the Art. 14(4)(e) stop procedure, which must also let the overseer interrupt the system so that it comes to a halt in a safe state.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MANAGE 2.4 in the AI RMF 1.0 PDF and Art. 14(4)(e) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MAP 3.5",
+      "to": "ai-act:Art. 14(1)",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Both concern human oversight: MAP 3.5 the organisation's oversight processes, Art. 14(1) the system's design for effective oversight by natural persons.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MAP 3.5 in the AI RMF 1.0 PDF and Art. 14(1) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MEASURE 2.7",
+      "to": "ai-act:Art. 15(5)",
+      "relation": "partially addresses",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Evaluating and documenting security and resilience goes towards Art. 15(5), which requires the system to be resilient, not only evaluated.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MEASURE 2.7 in the AI RMF 1.0 PDF and Art. 15(5) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 4.3",
+      "to": "ai-act:Art. 73(1)",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Internal incident processes can support reporting, but Art. 73(1) is a duty to report serious incidents to market surveillance authorities, which MANAGE 4.3 does not name.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MANAGE 4.3 in the AI RMF 1.0 PDF and Art. 73(1)-(2) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MEASURE 2.3",
+      "to": "ai-act:Art. 9(8)",
+      "relation": "partially addresses",
+      "draftView": true,
+      "basis": { "kind": "lab-interpretation" },
+      "note": "Measuring performance criteria for deployment-like conditions goes towards testing against prior defined metrics and probabilistic thresholds appropriate to the intended purpose (Art. 9(8)).",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read MEASURE 2.3 in the AI RMF 1.0 PDF and Art. 9(8) in the corpus." }
+    },
+    {
+      "from": "nist-ai-rmf:MEASURE 2.4",
+      "to": "iso-iec-42001:FDIS B.6.2.8",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Measure 2.4" },
+      "note": "Listed against MEASURE 2.4 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    },
+    {
+      "from": "nist-ai-rmf:MEASURE 2.4",
+      "to": "iso-iec-42001:FDIS B.6.2.6",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Measure 2.4" },
+      "note": "Listed against MEASURE 2.4 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 4.1",
+      "to": "iso-iec-42001:FDIS B.6.2.6",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Manage 4.1" },
+      "note": "Listed against MANAGE 4.1 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 2.4",
+      "to": "iso-iec-42001:FDIS B.9.4",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Manage 2.4" },
+      "note": "Listed against MANAGE 2.4 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    },
+    {
+      "from": "nist-ai-rmf:MAP 3.5",
+      "to": "iso-iec-42001:FDIS B.6.1.3",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Map 3.5" },
+      "note": "Listed against MAP 3.5 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    },
+    {
+      "from": "nist-ai-rmf:MANAGE 4.3",
+      "to": "iso-iec-42001:FDIS B.8.5",
+      "relation": "related",
+      "draftView": true,
+      "basis": { "kind": "published-crosswalk", "document": "nist-airc-ai-rmf-iso-42001", "locator": "row Manage 4.3" },
+      "note": "Listed against MANAGE 4.3 in NIST's crosswalk.",
+      "check": { "by": "Claude (agent, aigl-m7-signal-map), counsel to re-check", "date": "2026-12-03", "what": "Read the row in the crosswalk PDF (SHA-256 recorded above): the clause id and title as listed there." }
+    }
+  ]
+}
