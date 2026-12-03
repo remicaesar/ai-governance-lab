@@ -238,6 +238,15 @@ test("TIDE 3: a pull request's check through the intake, its page, accepting the
   const change = page.getByTestId("tide-pr-high").locator('[data-subject="mistral-e2e"]');
   await expect(change.getByTestId("tide-change-location")).toHaveText("src/fallback.ts:1");
   await expect(change).toHaveAttribute("data-state", "undecided");
+
+  // M5: the unreviewed AI-BOM of what the check adds or changes.
+  const aibomLink = page.getByTestId("tide-pr-aibom").getByRole("link");
+  await expect(aibomLink).toHaveText("Download the unreviewed AI-BOM of this check");
+  const aibom = await page.request.get((await aibomLink.getAttribute("href"))!);
+  expect(aibom.status()).toBe(200);
+  const prBom = await aibom.json();
+  expect(prBom.services.map((x: { "bom-ref": string }) => x["bom-ref"])).toContain("service:mistral-e2e");
+  expect(prBom.metadata.properties).toContainEqual(expect.objectContaining({ name: "aigl:review-scope", value: expect.stringMatching(/^unreviewed: TIDE check changes only/) }));
   await expect(page.getByTestId("tide-pr-history").getByTestId("tide-pr-run")).toHaveCount(1);
 
   // Accepting the risk needs a reason.
