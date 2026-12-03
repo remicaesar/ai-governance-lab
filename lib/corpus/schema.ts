@@ -61,6 +61,8 @@ export const corpusChunkSchema = z
     text: z.string().min(1),
     /** SHA-256 of `text`. */
     sha256: sha,
+    /** The provision hash `npm run sources:refresh` records for this reference on the same text (SHA-256 of extractProvision's excerpt, which keeps marker lines); null when it cannot locate the reference. */
+    refreshHash: sha.nullable(),
     /** Consolidation markers covering the chunk ("B" original text, "M1" first amending act, ...). */
     markers: z.array(z.string().regex(/^(?:B|M\d+)$/)).min(1),
     /** The amending acts the markers stand for, from the consolidated text's "Amended by" table. */

@@ -20,6 +20,7 @@
  * after "(a)" it is a nested Roman numeral). Text is never reworded: a chunk
  * is a run of the document's own lines.
  */
+import { extractProvision } from "@/lib/sources/excerpt";
 import { sha256 } from "@/lib/sources/normalise";
 import { CORPUS_FORMAT, corpusFileSchema, type CorpusChunk, type CorpusFile, type CorpusManifestEntry } from "./schema";
 
@@ -247,7 +248,8 @@ export function buildCorpus(entry: CorpusManifestEntry, input: CorpusTextInput):
         if (!doc.amendingActs[m]) throw new Error(`${u.reference}: marker ${m} is not in the text's "Amended by" table.`);
         return doc.amendingActs[m];
       });
-      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), markers, amendedBy }, at: u.start, order: order++ });
+      const excerpt = extractProvision(input.text, u.reference);
+      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), refreshHash: excerpt ? sha256(excerpt.text) : null, markers, amendedBy }, at: u.start, order: order++ });
     }
     for (const d of deletedReferences(doc, body, provision, c.kind)) {
       if (!doc.amendingActs[d.marker]) throw new Error(`${d.reference}: marker ${d.marker} is not in the text's "Amended by" table.`);

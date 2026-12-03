@@ -11,9 +11,9 @@
  *   record, or a provision that contains the chunk or that the chunk contains;
  * - the newest successful reading of the text it was cut from is newer than
  *   the reading it was cut from and has different text: then, when that
- *   reading hashes the chunk's provision, only if the hash differs from the
- *   chunk's (or the provision could no longer be located); otherwise the
- *   document as a whole;
+ *   reading hashes the chunk's provision and the build recorded the hash the
+ *   refresh gives it (`refreshHash`), only if the two differ (or the
+ *   provision could no longer be located); otherwise the document as a whole;
  * - the Library's own freshness (lib/sources/freshness.ts) found a provision
  *   covering it changed since verified (the app supplies this).
  *
@@ -123,8 +123,8 @@ function freshnessWith(file: CorpusFile, chunk: CorpusChunk, inputs: FreshnessIn
   }
   if (newer) {
     const h = newer.provisionHashes[chunk.reference];
-    if (h === undefined) reasons.push({ kind: "document_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
-    else if (h !== chunk.sha256) reasons.push({ kind: "provision_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
+    if (h === undefined || chunk.refreshHash === null) reasons.push({ kind: "document_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
+    else if (h !== chunk.refreshHash) reasons.push({ kind: "provision_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
   }
   for (const c of inputs.changedSinceVerified ?? []) {
     if (!records.has(c.sourceId)) continue;

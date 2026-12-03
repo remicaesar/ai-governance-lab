@@ -5,16 +5,19 @@
  *   watch-list item) names a provision that contains it or that it contains,
  *   or when a newer successful reading of the text it was cut from hashes its
  *   provision differently (or, when the provision is not hashed, the document
- *   differs). In the app it also is when its provision changed since verified
- *   or a newer version of its record awaits a decision. Nothing here changes
- *   a status.
+ *   differs). In the app it also is when its provision changed since
+ *   verified. Nothing here changes a status.
  * - The watch list is data under the developments mechanism
  *   (data/seed/developments.json): each pending item names its official
  *   source and next expected date, and none is verified.
- * - TIDE's grounded review sends each chunk's freshness, the system prompt
- *   tells Claude to caveat a claim resting on a stale chunk, and the pull
- *   request comment marks such a claim itself.
+ * - TIDE's grounded review sends each chunk's freshness; a stale chunk is
+ *   never the sole basis of a claim (the checker removes it, counted as
+ *   stale_basis_sole_basis) and, cited beside a current one, the pull
+ *   request comment marks the claim itself.
  */
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import developmentsFile from "@/data/seed/developments.json";
@@ -33,6 +36,8 @@ import type { BasisOf } from "@/lib/signal-map";
 import { indexDiff, selectProvisions } from "@/lib/tide/grounding";
 import { buildReviewRequest, parseReviewReply, prepareDiff, reviewMarkdown, reviewTargets } from "@/lib/tide/model-review";
 import { GROUNDED_REVIEW_FORMAT, type ChangeInput, type GroundedReviewInput } from "@/lib/tide/schema";
+import { extractProvision } from "@/lib/sources/excerpt";
+import { sha256 } from "@/lib/sources/normalise";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
 
@@ -63,6 +68,14 @@ const read = (over: Partial<FreshnessCheck> = {}): FreshnessCheck => ({
 });
 
 const none = { developments: [], checks: [] };
+
+// The exact text the corpus was cut from (written by corpus:build), and the provision hashes `sources:refresh` would record on a text (lib/sources/refresh.ts).
+const SNAPSHOT = zlib.gunzipSync(fs.readFileSync(path.join(process.cwd(), "tests", "fixtures", "corpus", `${FILE.textFrom.sourceId}.txt.gz`))).toString("utf8");
+const refreshHashes = (text: string): Record<string, string | null> =>
+  Object.fromEntries(FILE.chunks.map((c) => {
+    const ex = extractProvision(text, c.reference);
+    return [c.reference, ex ? sha256(ex.text) : null];
+  }));
 
 describe("chunk freshness from pending developments", () => {
   it("marks the affected provision, its points and the paragraph containing an affected point, and nothing else", () => {
@@ -112,11 +125,30 @@ describe("chunk freshness from source checks", () => {
     expect(st(read({ provisionHashes: { "Art. 12(1)": "0".repeat(64) } })).state).toBe(BASIS_MAY_HAVE_CHANGED);
     expect(st(read({ provisionHashes: { "Art. 12(1)": "0".repeat(64) } })).reasons).toEqual([expect.objectContaining({ kind: "provision_changed", sourceId: FILE.textFrom.sourceId, checkedAt: "2027-01-10T08:00:00.000Z" })]);
     expect(st(read({ provisionHashes: { "Art. 12(1)": null } })).state).toBe(BASIS_MAY_HAVE_CHANGED);
-    // The newer reading hashes this provision as the corpus has it: the document changed elsewhere.
-    expect(st(read({ provisionHashes: { "Art. 12(1)": c.sha256 } })).state).toBe("current");
+    // The newer reading hashes this provision as the build recorded the refresh would: the document changed elsewhere.
+    expect(st(read({ provisionHashes: { "Art. 12(1)": c.refreshHash } })).state).toBe("current");
+    // A chunk whose provision the refresh could not locate in the corpus's own text can only be compared as a document.
+    expect(st(read({ provisionHashes: { "Art. 12(1)": "0".repeat(64) } }), { ...c, refreshHash: null }).reasons).toEqual([expect.objectContaining({ kind: "document_changed" })]);
     // Not hashed: the document is what can be compared.
     expect(st(read()).reasons).toEqual([expect.objectContaining({ kind: "document_changed" })]);
     expect(st(read()).note).toMatch(/newer reading/);
+  });
+
+  it("compares like with like: a newer reading hashing every provision as the refresh does on the corpus's own text marks none changed", () => {
+    const all = corpusFreshness(FILE, { developments: [], checks: [read({ provisionHashes: refreshHashes(SNAPSHOT) })] });
+    expect([...all.values()].filter((f) => f.state !== "current")).toEqual([]);
+  });
+
+  it("marks the provision whose text a newer reading changed, and what contains it, and nothing else", () => {
+    const phrase = "automatic recording of events (logs) over the lifetime";
+    const edited = SNAPSHOT.replace(phrase, "automatic keeping of events (logs) over the lifetime");
+    expect(edited).not.toBe(SNAPSHOT);
+    const all = corpusFreshness(FILE, { developments: [], checks: [read({ provisionHashes: refreshHashes(edited) })] });
+    const changed = [...all].filter(([, f]) => f.reasons.some((r) => r.kind === "provision_changed")).map(([id]) => id.slice(AIA.length + 1));
+    expect(changed).toContain("Art. 12(1)");
+    for (const ref of changed) expect(extractProvision(SNAPSHOT, ref)!.text).toContain(phrase);
+    expect(all.get(`${AIA}#Art. 14(1)`)!.state).toBe("current");
+    expect(all.get(`${AIA}#Art. 12(2)`)!.state).toBe("current");
   });
 
   it("ignores a reading that is not newer than the corpus's, one of the same text, one that failed, and one of another record", () => {
@@ -214,7 +246,7 @@ describe("the watch list in a study database", () => {
       endpoint: FILE.textFrom.endpoint,
       outcome: "changed",
       documentHash: "f".repeat(64),
-      provisionHashes: { "Art. 14(1)": "0".repeat(64), "Art. 14(4)(e)": chunk("Art. 14(4)(e)").sha256 },
+      provisionHashes: { "Art. 14(1)": "0".repeat(64), "Art. 14(4)(e)": refreshHashes(SNAPSHOT)["Art. 14(4)(e)"] },
     });
     const after = corpusChunksWithStatus(db, AIA);
     expect(after.find((c) => c.reference === "Art. 14(1)")!.freshness.reasons.map((r) => r.kind)).toEqual(["provision_changed"]);
