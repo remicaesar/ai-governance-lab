@@ -1,0 +1,1557 @@
+{
+  "format": "aigl-signal-map/1",
+  "version": "1.0.0",
+  "title": "Obligation-to-signal map v1",
+  "asOf": "2026-12-03",
+  "lawAsOf": "EU law as of 2026-12-03: Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744, read in the corpus (consolidated text 02024R1689-20260727); other instruments as their Library records state.",
+  "draftedBy": "Claude (agent, aigl-m7-signal-map), counsel to re-check",
+  "draftView": true,
+  "interpretation": "Draft view: lab interpretation for review by the owner, not legal advice and not a classification. Each entry links provisions to code and configuration signals the scanner reports. A signal is evidence to look at; it never sets an obligation's status and never shows that a system complies or does not comply.",
+  "absenceRule": "Absence proves nothing: a scan that reports no matching finding does not show that an obligation is unmet, unnecessary or met elsewhere. The scanner reads names and literal text in the files it can read; controls can live in infrastructure, other repositories, vendor services or procedures it never sees.",
+  "statusNote": "No status is stored here. Each provision's status is the Library's, derived when the map is used (deriveProvisionBasis on the provision's record): from the reference data, or from a study database so that a sign-off recorded in the app shows at once.",
+  "entries": [
+    {
+      "id": "aia-12-logging",
+      "title": "Logging and record-keeping",
+      "planRow": 1,
+      "obligation": "A high-risk AI system must technically allow automatic recording of events over its lifetime, with logging that supports traceability, and its provider must keep the logs under its control for an appropriate period of at least six months.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 12(1)",
+        "eu-ai-act-2024-1689#Art. 12(2)",
+        "eu-ai-act-2024-1689#Art. 19(1)",
+        "eu-ai-act-2024-1689#Art. 13(3)(f)"
+      ],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 26(6)",
+          "note": "The deployer's duty to keep the logs under its control; not in the corpus yet, so not cited."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Arts. 12, 13 and 19 bind the provider of a high-risk AI system; the deployer's log-keeping duty (Art. 26(6)) is not in the corpus yet. Art. 12(3) adds minimum log contents for Annex III point 1(a) systems, which the screening does not distinguish."
+      },
+      "signals": [
+        {
+          "category": "logging",
+          "subject": "tracing:*",
+          "reads": "a tracing library or service (OpenTelemetry, Langfuse, LangSmith)"
+        },
+        {
+          "category": "logging",
+          "subject": "logging:*",
+          "reads": "a logging library"
+        },
+        {
+          "category": "logging",
+          "subject": "audit-log",
+          "reads": "a name that suggests an audit log or decision log (inferred)"
+        },
+        {
+          "category": "data",
+          "subject": "retention",
+          "reads": "a retention rule or key (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Whether logging wraps the model calls and tool actions themselves (needs call-graph reachability, M11).",
+        "Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository."
+      ],
+      "presenceMeans": "The code has a way to record events: a logging or tracing library, or something named as an audit log. That is consistent with a logging capability; it does not show which events are recorded, whether model calls and decisions are covered, how long logs are kept, or who can alter them.",
+      "absenceDoesNotProve": "No logging finding does not mean the system cannot log: logging is often configured in the platform, a sidecar, a managed service or another repository, under names the scanner does not read.",
+      "evidence": [
+        "The log schema or a sample log record, showing the events recorded for the purposes in Art. 12(2)(a)-(c).",
+        "The retention setting for those logs and the period it gives (Art. 19(1): appropriate to the intended purpose, at least six months unless other law provides otherwise).",
+        "Where logs are stored and who can read or change them.",
+        "The part of the instructions for use describing how deployers collect, store and interpret the logs (Art. 13(3)(f))."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "logging|tracing:*",
+            "logging|audit-log"
+          ],
+          "note": "Tracing or an audit log removed, especially around a model call or a tool action."
+        },
+        {
+          "change": "changed",
+          "signals": [
+            "data|retention"
+          ],
+          "note": "A retention rule changed: check the new period against Art. 19(1)."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read."
+    },
+    {
+      "id": "aia-14-override-stop",
+      "title": "Human oversight: override and stop",
+      "planRow": 2,
+      "obligation": "A high-risk AI system must be designed so that the persons overseeing it can decide not to use it, disregard, override or reverse its output, and intervene in or interrupt it through a stop procedure that brings it to a halt in a safe state.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 14(1)",
+        "eu-ai-act-2024-1689#Art. 14(3)",
+        "eu-ai-act-2024-1689#Art. 14(4)(d)",
+        "eu-ai-act-2024-1689#Art. 14(4)(e)",
+        "eu-ai-act-2024-1689#Annex IV point 2(e)"
+      ],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 26(2)",
+          "note": "The deployer's duty to assign human oversight to competent persons; not in the corpus yet, so not cited."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Art. 14 is a design requirement on high-risk systems, met by the provider (Art. 14(3)(a)) or by measures the provider identifies for the deployer to implement (Art. 14(3)(b))."
+      },
+      "signals": [
+        {
+          "category": "oversight",
+          "subject": "approval-gate:*",
+          "reads": "a function or marker that suggests an approval or human-review gate (inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "approval-call:*",
+          "reads": "a production call site of such a gate (inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "kill-switch",
+          "reads": "a checked AI on/off flag, an emergency stop or a circuit breaker (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Whether a gate is on every path to the action it guards (needs call-graph reachability, M11).",
+        "Auto-approve thresholds raised in configuration."
+      ],
+      "presenceMeans": "The code names an approval gate, calls it, or checks a stop flag. That is consistent with an override or stop mechanism; it does not show that the gate is enforced on every path, that the stop reaches a safe state, or that people are assigned and able to use it.",
+      "absenceDoesNotProve": "No oversight finding does not mean there is no human oversight: it may be organisational, in a workflow tool or a user interface, or under names the heuristics do not match.",
+      "evidence": [
+        "Where the override or reversal happens in the flow, and who can do it.",
+        "The stop procedure and what state the system is left in (Art. 14(4)(e)).",
+        "The assessment of oversight measures in the technical documentation (Annex IV point 2(e)).",
+        "For a deployer: who is assigned oversight and how they are trained."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "oversight|approval-call:*"
+          ],
+          "note": "A gate call removed while the gate stays defined: an approval bypassed (EMI-99)."
+        },
+        {
+          "change": "removed",
+          "signals": [
+            "oversight|kill-switch"
+          ],
+          "note": "A stop mechanism removed."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 14(4)(d) and (e) are the two oversight capabilities with the clearest code counterpart: a branch where a person's decision prevails over the output, and a way to halt the system. The obligation is on the system 'as appropriate and proportionate' (Art. 14(4)) and 'commensurate with the risks, level of autonomy and context of use' (Art. 14(3)), so the expected strength of a gate depends on what the system does. A name-based gate finding is an inferred lead, not proof of enforcement."
+    },
+    {
+      "id": "aia-14-interpretability-automation-bias",
+      "title": "Interpretability and automation bias",
+      "planRow": 3,
+      "obligation": "Persons overseeing a high-risk AI system must be enabled to remain aware of automation bias and to interpret its output correctly, and the provider's instructions must describe the system's capabilities to explain its output and the technical measures that help deployers interpret it.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 13(1)",
+        "eu-ai-act-2024-1689#Art. 13(3)(b)",
+        "eu-ai-act-2024-1689#Art. 13(3)(d)",
+        "eu-ai-act-2024-1689#Art. 14(4)(b)",
+        "eu-ai-act-2024-1689#Art. 14(4)(c)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Duties on the design of a high-risk system and on the provider's instructions for use."
+      },
+      "signals": [],
+      "detectorGaps": [
+        "Explanation or reason-code generation, SHAP or LIME use, and interfaces that show confidence or uncertainty: no detector reports them yet."
+      ],
+      "presenceMeans": "No detector reports a signal for this entry yet. When one does, explanation code would suggest the system can provide information relevant to explaining its output (Art. 13(3)(b), point (iv)); it would not show that deployers can interpret it correctly.",
+      "absenceDoesNotProve": "With no detector for it, a scan says nothing at all about interpretability or how automation bias is addressed.",
+      "evidence": [
+        "How the output is presented to the person who acts on it, including any confidence, reasons or caveats.",
+        "The part of the instructions for use on explaining and interpreting the output (Art. 13(3)(b), points (iv) and (vii); Art. 13(3)(d)).",
+        "How overseers are made aware of automation bias (Art. 14(4)(b))."
+      ],
+      "changesToRate": [],
+      "interpretation": "Interpretation: Art. 14(4)(b) is about the overseers' awareness of the 'tendency of automatically relying or over-relying on the output', particularly where the system gives 'information or recommendations for decisions to be taken by natural persons'; Art. 14(4)(c) is about correct interpretation 'taking into account, for example, the interpretation tools and methods available'. Their code counterparts are explanation tooling and how output is shown; the duty itself is met largely through design and instructions, which a scanner does not read."
+    },
+    {
+      "id": "aia-15-accuracy-testing",
+      "title": "Accuracy declared, measured and tested",
+      "planRow": 4,
+      "obligation": "A high-risk AI system must achieve an appropriate level of accuracy throughout its lifecycle, be tested against prior defined metrics and probabilistic thresholds, and have its accuracy levels and metrics declared in the instructions for use and its validation and testing described in the technical documentation.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 15(1)",
+        "eu-ai-act-2024-1689#Art. 15(3)",
+        "eu-ai-act-2024-1689#Art. 9(6)",
+        "eu-ai-act-2024-1689#Art. 9(8)",
+        "eu-ai-act-2024-1689#Art. 13(3)(b)",
+        "eu-ai-act-2024-1689#Annex IV point 2(g)",
+        "eu-ai-act-2024-1689#Annex IV point 4"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Duties on the provider of a high-risk system."
+      },
+      "signals": [
+        {
+          "category": "evaluation",
+          "subject": "eval:*",
+          "reads": "an evaluation tool, config or run (promptfoo, deepeval, ragas, inspect-ai, lm-eval and others)"
+        },
+        {
+          "category": "model",
+          "subject": "model-card",
+          "reads": "a model card"
+        },
+        {
+          "category": "provider",
+          "subject": "model:*",
+          "reads": "a model id named in code or configuration"
+        }
+      ],
+      "detectorGaps": [
+        "Metric thresholds and test reports outside the eval tools' configs.",
+        "Whether an evaluation covers the model actually deployed."
+      ],
+      "presenceMeans": "The repository has an evaluation harness, config or CI run, or a model card. That is consistent with testing against metrics; it does not show which metrics, which thresholds, whether they are appropriate to the intended purpose, or whether the results are declared to deployers.",
+      "absenceDoesNotProve": "No evaluation finding does not mean the system is untested: tests can run in another repository, a notebook, a vendor's platform or a manual procedure.",
+      "evidence": [
+        "The metrics and the prior defined thresholds the system is tested against (Art. 9(8)), and why they suit the intended purpose (Annex IV point 4).",
+        "Dated test logs and reports signed by the responsible persons (Annex IV point 2(g)).",
+        "The accuracy levels and metrics declared in the instructions for use (Art. 15(3); Art. 13(3)(b), point (ii))."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "evaluation|eval:*"
+          ],
+          "note": "An evaluation removed, or thresholds lowered."
+        },
+        {
+          "change": "changed",
+          "signals": [
+            "provider|model:*"
+          ],
+          "note": "A model swapped: check that the evaluation changed with it."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 9(8) requires testing 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose', and Annex IV point 2(g) asks for the metrics used and 'test logs and all test reports dated and signed by the responsible persons'. Evaluation configs are the code-side trace of that testing. A model change without a matching evaluation change is a reason to ask whether the declared accuracy (Art. 15(3)) still holds."
+    },
+    {
+      "id": "aia-15-robustness-cybersecurity",
+      "title": "Robustness and cybersecurity",
+      "planRow": 5,
+      "obligation": "A high-risk AI system must be as resilient as possible against errors, faults and inconsistencies and against attempts by unauthorised third parties to alter its use, outputs or performance, with measures against AI-specific attacks where appropriate.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 15(1)",
+        "eu-ai-act-2024-1689#Art. 15(4)",
+        "eu-ai-act-2024-1689#Art. 15(5)",
+        "eu-ai-act-2024-1689#Annex IV point 2(h)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Duties on the provider of a high-risk system. Regulation (EU) 2026/1744 Art. 1(18) inserted a new Art. 42(3) on cybersecurity under the Cyber Resilience Act and Art. 15 (an agent reading on that Library record, not yet signed off); it is not in the corpus and is not relied on here."
+      },
+      "signals": [
+        {
+          "category": "guardrail",
+          "subject": "guardrail:*",
+          "reads": "a guardrail or content-safety library, call or model (guardrails-ai, NeMo Guardrails, Llama Guard, moderation APIs, Bedrock guardrails)"
+        },
+        {
+          "category": "mcp",
+          "subject": "mcp-server:*",
+          "reads": "an MCP server the configuration connects to"
+        }
+      ],
+      "detectorGaps": [
+        "Input sanitisation before prompts and output handling before eval or SQL.",
+        "Whether an MCP server is pinned to a version and source."
+      ],
+      "presenceMeans": "The code uses guardrails or content-safety checks. That is consistent with measures against manipulated inputs or harmful outputs; it does not show what they cover, how they are configured, or whether they are appropriate to the risks.",
+      "absenceDoesNotProve": "No guardrail finding does not mean the system is unprotected: protections can sit in a gateway, a vendor service, network controls or code the heuristics do not recognise.",
+      "evidence": [
+        "The threat analysis for the system and the measures chosen against it (Art. 15(5)).",
+        "The cybersecurity measures described in the technical documentation (Annex IV point 2(h)).",
+        "Fail-safe or redundancy measures, where used (Art. 15(4))."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "guardrail|guardrail:*"
+          ],
+          "note": "A guardrail removed."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "mcp|mcp-server:*"
+          ],
+          "note": "A new MCP server connected: check its source and pinning."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 15(5), third subparagraph, lists measures against data poisoning, model poisoning, 'inputs designed to cause the AI model to make a mistake (adversarial examples or model evasion)', confidentiality attacks and model flaws 'where appropriate'. Guardrails are one family of such measures for systems built on language models. The duty is risk-based ('appropriate to the relevant circumstances and the risks'), so presence of a guardrail is neither necessary nor sufficient."
+    },
+    {
+      "id": "aia-10-data-governance",
+      "title": "Data and data governance",
+      "planRow": 6,
+      "obligation": "High-risk AI systems trained with data must be developed on training, validation and testing data sets subject to appropriate data governance, including examination for and mitigation of possible biases; special categories of personal data may be processed for bias detection only under the strict conditions of Art. 4a.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 10(1)",
+        "eu-ai-act-2024-1689#Art. 10(2)",
+        "eu-ai-act-2024-1689#Art. 10(2)(f)",
+        "eu-ai-act-2024-1689#Art. 10(2)(g)",
+        "eu-ai-act-2024-1689#Art. 10(3)",
+        "eu-ai-act-2024-1689#Art. 10(4)",
+        "eu-ai-act-2024-1689#Art. 10(6)",
+        "eu-ai-act-2024-1689#Art. 4a(1)",
+        "eu-ai-act-2024-1689#Art. 4a(2)",
+        "eu-ai-act-2024-1689#Annex IV point 2(d)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Art. 10 binds providers of high-risk systems; under Art. 10(6), a system not trained with data has paragraphs 2-4 and Art. 4a(1) apply to its testing data sets only, which the screening does not record. Art. 4a(2) is a permission for other providers and deployers, not an obligation."
+      },
+      "signals": [
+        {
+          "category": "model",
+          "subject": "ml-training",
+          "reads": "a training call (fit, trainer.train; inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "datasheet",
+          "reads": "a datasheet or dataset card"
+        },
+        {
+          "category": "data",
+          "subject": "personal-data:special_category",
+          "reads": "a schema field that suggests special-category data (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Fairness and bias libraries (fairlearn, aif360) and dataset manifests.",
+        "Which features feed training (needs data flow, M11)."
+      ],
+      "presenceMeans": "The repository trains a model, documents a data set, or holds fields that suggest special-category data. That makes Art. 10 relevant and is a reason to ask for the data governance record; it does not show what that governance is.",
+      "absenceDoesNotProve": "No training finding does not mean no training: training often happens in notebooks, pipelines or vendor platforms outside the repository. No special-category field does not mean none is processed or inferred.",
+      "evidence": [
+        "The data governance practices for the data sets (Art. 10(2)(a)-(h)), including the bias examination and mitigation in points (f) and (g).",
+        "The datasheets describing the data sets (Annex IV point 2(d)).",
+        "Where special-category data are processed for bias detection, the record of the Art. 4a(1) conditions, including deletion (point (e)) and the reasons in the records of processing (point (f))."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "data|personal-data:special_category"
+          ],
+          "note": "A special-category field added near training or scoring."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "model|ml-training"
+          ],
+          "note": "Training added: Art. 10 now applies to training data, not only testing data (Art. 10(6))."
+        }
+      ],
+      "interpretation": "Interpretation: as amended by Regulation (EU) 2026/1744, Art. 10(1) refers to the quality criteria in paragraphs 2-4 'and in Article 4a(1)', and Art. 10(6) limits them to the testing data sets for systems not trained with data; Art. 10(5) was deleted and replaced by Art. 4a. A training call is therefore the code fact that decides how much of Art. 10 bites. Special-category fields are relevant both to the bias examination (Art. 10(2)(f)) and to the conditions of Art. 4a."
+    },
+    {
+      "id": "aia-11-technical-documentation",
+      "title": "Technical documentation",
+      "planRow": 7,
+      "obligation": "The provider must draw up the technical documentation of a high-risk AI system before it is placed on the market or put into service, keep it up to date, and include at least the Annex IV elements.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 11(1)",
+        "eu-ai-act-2024-1689#Annex IV",
+        "eu-ai-act-2024-1689#Annex IV point 1",
+        "eu-ai-act-2024-1689#Annex IV point 2(b)",
+        "eu-ai-act-2024-1689#Annex IV point 2(c)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "A provider duty. Art. 11(1) as amended lets SMEs and SMCs use the Commission's simplified form, which the screening does not record."
+      },
+      "signals": [
+        {
+          "category": "model",
+          "subject": "model-card",
+          "reads": "a model card"
+        },
+        {
+          "category": "model",
+          "subject": "datasheet",
+          "reads": "a datasheet or dataset card"
+        }
+      ],
+      "detectorGaps": [
+        "Architecture documents, an AI bill of materials (M5) and a post-market monitoring plan document."
+      ],
+      "presenceMeans": "The repository holds a model card or datasheet. Those can feed parts of Annex IV (points 1 and 2); they are not the technical documentation, which must cover every Annex IV element and be kept up to date.",
+      "absenceDoesNotProve": "No documentation finding does not mean the documentation does not exist: it is usually kept outside the code repository.",
+      "evidence": [
+        "The technical documentation, mapped to each Annex IV point.",
+        "When it was last updated relative to the system's last change."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "model|model-card"
+          ],
+          "note": "A model card deleted, or a model changed without its card changing."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 11(1) requires documentation 'drawn up before that system is placed on the market or put into service' and 'kept up-to date', containing 'at a minimum, the elements set out in Annex IV'. A model card overlaps with Annex IV point 1 (general description) and point 2(b) (design specifications), but repository documents are inputs, not the documentation itself."
+    },
+    {
+      "id": "aia-annex-iv-third-party-components",
+      "title": "Third-party components and pre-trained systems",
+      "planRow": 8,
+      "obligation": "The technical documentation must describe the development methods, including recourse to pre-trained systems or tools provided by third parties and how they were used, integrated or modified, and how the system interacts with software and other AI systems outside it.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Annex IV point 2(a)",
+        "eu-ai-act-2024-1689#Annex IV point 1(b)",
+        "eu-ai-act-2024-1689#Annex IV point 1(c)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Part of the provider's technical documentation for a high-risk system."
+      },
+      "signals": [
+        {
+          "category": "provider",
+          "subject": "*",
+          "reads": "a model provider, model artefact or loader"
+        },
+        {
+          "category": "model",
+          "subject": "model:*",
+          "reads": "a Hugging Face Hub model id"
+        },
+        {
+          "category": "framework",
+          "subject": "*",
+          "reads": "an AI framework"
+        },
+        {
+          "category": "mcp",
+          "subject": "mcp-server:*",
+          "reads": "an MCP server"
+        },
+        {
+          "category": "mcp",
+          "subject": "mcp-sdk",
+          "reads": "an MCP SDK"
+        },
+        {
+          "category": "vector_store",
+          "subject": "*",
+          "reads": "a vector store"
+        },
+        {
+          "category": "infrastructure",
+          "subject": "iac:*",
+          "reads": "infrastructure that deploys a managed model service or serves models"
+        }
+      ],
+      "detectorGaps": [],
+      "presenceMeans": "The repository uses third-party models, frameworks, servers or services. Each is a component the documentation should account for under Annex IV point 2(a); the scan gives a list to compare against it, not the description of how each was used, integrated or modified.",
+      "absenceDoesNotProve": "A component the scanner does not know, or one reached through a gateway or another service, is not listed; the list is not an inventory.",
+      "evidence": [
+        "The documentation's list of pre-trained systems and third-party tools and how each is used (Annex IV point 2(a)).",
+        "The versions of relevant software (Annex IV point 1(c))."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "provider|*",
+            "model|model:*"
+          ],
+          "note": "A new provider or model: check the documentation lists it."
+        }
+      ],
+      "interpretation": "Interpretation: Annex IV point 2(a) asks for 'recourse to pre-trained systems or tools provided by third parties and how those were used, integrated or modified by the provider'. The scanner's component findings (the basis of the AI bill of materials, M5) are the closest repository evidence of what those are. The scan can show a component is present; only the documentation says how it was used."
+    },
+    {
+      "id": "aia-50-1-interaction-disclosure",
+      "title": "Telling people they are interacting with an AI system",
+      "planRow": 9,
+      "obligation": "Providers must design AI systems intended to interact directly with natural persons so that those persons are informed they are interacting with an AI system, subject to the exceptions in Art. 50(1).",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 50(1)",
+          "note": "Not in the corpus yet: the entry is not citable until the corpus adds Art. 50 (read the text on the Library record)."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "t_interacts",
+            "oneOf": [
+              "yes"
+            ]
+          }
+        ],
+        "note": "Applies to systems intended to interact directly with natural persons, whatever their risk tier."
+      },
+      "signals": [
+        {
+          "category": "disclosure",
+          "subject": "ai-disclosure",
+          "reads": "a notice, or a prompt instruction, telling a person they deal with an AI system"
+        }
+      ],
+      "detectorGaps": [],
+      "presenceMeans": "The code or a prompt contains a disclosure phrase. That is consistent with informing people; it does not show the notice is shown in every channel, at the right time, or in a form people notice.",
+      "absenceDoesNotProve": "No disclosure finding does not mean there is no notice: it may be an image, a translation key the scanner cannot resolve, a design-system component or vendor UI.",
+      "evidence": [
+        "Screenshots or recordings of the notice in each channel where people interact with the system.",
+        "Where an exception is relied on, why."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "disclosure|ai-disclosure"
+          ],
+          "note": "A disclosure removed."
+        }
+      ],
+      "interpretation": "Interpretation: the disclosure detector was built for this provision (M3). Because Art. 50 is not in the corpus, the entry is a pointer only: the reviewer may not cite it from this map until the corpus holds the text."
+    },
+    {
+      "id": "aia-50-2-synthetic-content-marking",
+      "title": "Marking AI-generated content",
+      "planRow": 10,
+      "obligation": "Providers of AI systems generating synthetic audio, image, video or text content must ensure the outputs are marked in a machine-readable format and detectable as artificially generated or manipulated, subject to the exceptions in Art. 50(2).",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 50(2)",
+          "note": "Not in the corpus yet: the entry is not citable until the corpus adds Art. 50 (read the text on the Library record)."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "t_synthetic",
+            "oneOf": [
+              "yes"
+            ]
+          }
+        ],
+        "note": "Applies to systems that generate synthetic content, whatever their risk tier. When the duty applies to systems already on the market is not stated here."
+      },
+      "signals": [
+        {
+          "category": "provenance",
+          "subject": "content-provenance:*",
+          "reads": "a provenance or watermarking library or call (C2PA, SynthID, invisible-watermark)"
+        },
+        {
+          "category": "disclosure",
+          "subject": "ai-content-label",
+          "reads": "a visible label saying content was generated by AI"
+        }
+      ],
+      "detectorGaps": [
+        "Metadata labelling written by hand rather than through a library."
+      ],
+      "presenceMeans": "The code marks or labels generated content. That is consistent with marking; it does not show that every generation path marks its output, or that the marking is machine-readable and robust.",
+      "absenceDoesNotProve": "No provenance finding does not mean output is unmarked: the model provider or a media pipeline may mark it outside the repository.",
+      "evidence": [
+        "Each output path that generates content, and how its output is marked.",
+        "A sample output with its marking read back."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "provenance|content-provenance:*",
+            "disclosure|ai-content-label"
+          ],
+          "note": "Marking or a label removed."
+        }
+      ],
+      "interpretation": "Interpretation: machine-readable marking is one of the few transparency duties with a direct code signal (a C2PA manifest, a watermark call). A visible label is a different measure. Because Art. 50 is not in the corpus, the entry is a pointer only."
+    },
+    {
+      "id": "aia-biometric-emotion",
+      "title": "Emotion recognition and biometric categorisation",
+      "planRow": 11,
+      "obligation": "Emotion recognition in the workplace and in education and biometric categorisation inferring sensitive traits are prohibited practices (with exceptions); other emotion recognition and biometric categorisation carry transparency duties, and biometric systems are an Annex III high-risk area.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 5(1)(f)",
+          "note": "Emotion recognition in the workplace and education; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 5(1)(g)",
+          "note": "Biometric categorisation inferring sensitive traits; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 50(3)",
+          "note": "Information duty of deployers of emotion recognition and biometric categorisation; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Annex III point 1",
+          "note": "Biometrics as a high-risk area; not in the corpus."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [],
+        "note": "Relevant whenever the signal is present: which provision applies depends on the use (workplace, education, sensitive traits), which only the screening's prohibited-practice and transparency questions can tell."
+      },
+      "signals": [
+        {
+          "category": "biometric",
+          "subject": "biometric:*",
+          "reads": "a face, emotion or biometric library, call or cloud API"
+        }
+      ],
+      "detectorGaps": [],
+      "presenceMeans": "The code uses face, emotion or biometric analysis. That is a strong reason to screen the use against the prohibitions and Annex III; it does not say which applies.",
+      "absenceDoesNotProve": "No biometric finding does not mean no biometric processing: a vendor API reached over HTTP, or a model the scanner does not know, is not reported.",
+      "evidence": [
+        "What the biometric analysis is used for, on whom, and where (workplace, education, public spaces).",
+        "The screening answers on prohibited practices and Art. 50(3)."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "biometric|biometric:*"
+          ],
+          "note": "A biometric or emotion library added."
+        }
+      ],
+      "interpretation": "Interpretation: the biometric detector distinguishes emotion recognition from categorisation (M3), which maps to Art. 5(1)(f) and (g) respectively. None of these provisions is in the corpus, so the entry is a pointer: it tells a reviewer to screen the use, not what the law requires."
+    },
+    {
+      "id": "annex-iii-5b-credit-scoring",
+      "title": "Creditworthiness and credit scoring",
+      "planRow": 12,
+      "obligation": "AI systems intended to evaluate the creditworthiness of natural persons or establish their credit score (other than for detecting financial fraud) are high-risk under Annex III point 5(b); credit law adds its own creditworthiness-assessment duties.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Annex III point 5(b)",
+          "note": "The high-risk use case; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ccd2-2023-2225",
+          "reference": "Art. 18",
+          "note": "Consumer Credit Directive (EU) 2023/2225, creditworthiness assessment (applies through national transposition); not in the corpus."
+        },
+        {
+          "sourceId": "us-colorado-sb26-189",
+          "reference": "Sec. 1",
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on credit decisions was not re-read for this map."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "hr_annex_iii_area",
+            "oneOf": [
+              "5"
+            ]
+          }
+        ],
+        "note": "Relevant when the screening places the intended purpose in Annex III area 5; point 5(b) itself is a further question (hr_annex_iii_listed)."
+      },
+      "signals": [
+        {
+          "category": "decision",
+          "subject": "threshold:*",
+          "reads": "a decision threshold or cutoff (inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "ml-inference",
+          "reads": "a model inference call (inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "ml:*",
+          "reads": "a classical-ML or deep-learning library"
+        }
+      ],
+      "detectorGaps": [
+        "Credit-specific features (income, defaults, bureau data) feeding the model."
+      ],
+      "presenceMeans": "The code scores with a model and applies a cutoff. In a credit context that is the decision logic Annex III point 5(b) is about; the scan cannot tell whether the score is about natural persons' creditworthiness or fraud detection.",
+      "absenceDoesNotProve": "No threshold finding does not mean there is no automated decision: the cutoff may be in configuration, a rules engine or a vendor's service.",
+      "evidence": [
+        "The intended purpose and who is scored.",
+        "Where the cutoff is set, who approved it and how changes are controlled."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "decision|threshold:*"
+          ],
+          "note": "A threshold or feature change in a system screened high-risk."
+        }
+      ],
+      "interpretation": "Interpretation: this entry is about classification, not a requirement: if the screening indicates Annex III point 5(b), the high-risk entries of this map (logging, oversight, accuracy, data) apply. None of its provisions is in the corpus."
+    },
+    {
+      "id": "annex-iii-4-employment",
+      "title": "Employment and workers' management",
+      "planRow": 13,
+      "obligation": "AI systems used in recruitment, selection and decisions about workers listed in Annex III point 4 are high-risk.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Annex III point 4",
+          "note": "The high-risk area; not in the corpus. NYC Local Law 144 (Library record us-nyc-ll144-aedt) is outside this map's v1."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "hr_annex_iii_area",
+            "oneOf": [
+              "4"
+            ]
+          }
+        ],
+        "note": "Relevant when the screening places the intended purpose in Annex III area 4."
+      },
+      "signals": [
+        {
+          "category": "decision",
+          "subject": "threshold:*",
+          "reads": "a decision threshold or cutoff (inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "ml-inference",
+          "reads": "a model inference call (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "CV parsing and candidate ranking or scoring code."
+      ],
+      "presenceMeans": "The code scores with a model or applies a cutoff. In an employment context that may be the ranking or filtering Annex III point 4 describes; the scan cannot tell the context.",
+      "absenceDoesNotProve": "No finding does not mean no ranking: candidate scoring is often done by a vendor platform.",
+      "evidence": [
+        "What the system ranks or filters, and at which stage of recruitment or work management."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "decision|threshold:*"
+          ],
+          "note": "A cutoff changed in a system screened high-risk."
+        }
+      ],
+      "interpretation": "Interpretation: a classification entry like the credit one. Its provisions are not in the corpus, so it is a pointer only."
+    },
+    {
+      "id": "aia-72-post-market-monitoring",
+      "title": "Post-market monitoring",
+      "planRow": 14,
+      "obligation": "Providers of high-risk AI systems must establish and document a post-market monitoring system, based on a plan that is part of the technical documentation, that actively and systematically collects and analyses data on the system's performance throughout its lifetime.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 72(1)",
+        "eu-ai-act-2024-1689#Art. 72(2)",
+        "eu-ai-act-2024-1689#Art. 72(3)",
+        "eu-ai-act-2024-1689#Annex IV point 9",
+        "eu-ai-act-2024-1689#Art. 12(2)(b)",
+        "eu-ai-act-2024-1689#Art. 9(2)(c)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "A provider duty for high-risk systems."
+      },
+      "signals": [
+        {
+          "category": "monitoring",
+          "subject": "monitoring:*",
+          "reads": "drift or performance monitoring (evidently, whylogs, Arize, SageMaker Model Monitor)"
+        },
+        {
+          "category": "logging",
+          "subject": "tracing:*",
+          "reads": "a tracing library or service"
+        }
+      ],
+      "detectorGaps": [
+        "Feedback capture from users and deployers."
+      ],
+      "presenceMeans": "The code monitors model performance or traces production calls. That can feed a post-market monitoring system; it is not the system, which is a documented, planned process of collecting and analysing performance data.",
+      "absenceDoesNotProve": "No monitoring finding does not mean there is no monitoring: it may be a platform feature or a manual review.",
+      "evidence": [
+        "The post-market monitoring plan (Art. 72(3); Annex IV point 9).",
+        "What performance data are collected, from whom, and how they are analysed (Art. 72(2))."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "monitoring|monitoring:*"
+          ],
+          "note": "Monitoring removed."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 72(2) requires the system to 'actively and systematically collect, document and analyse relevant data ... on the performance of high-risk AI systems throughout their lifetime'. Drift and performance monitoring is the code-side part of that; Art. 12(2)(b) links logging to it. As amended, Art. 72(3) provides for Commission guidance including a template for the plan by 2 September 2027."
+    },
+    {
+      "id": "aia-73-serious-incidents",
+      "title": "Reporting serious incidents",
+      "planRow": 15,
+      "obligation": "Providers of high-risk AI systems placed on the Union market must report serious incidents to the market surveillance authorities within the deadlines of Art. 73 and then investigate, without altering the system in a way that may affect the evaluation of the causes before informing the authorities.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 73(1)",
+        "eu-ai-act-2024-1689#Art. 73(2)",
+        "eu-ai-act-2024-1689#Art. 73(6)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "A provider duty for high-risk systems."
+      },
+      "signals": [],
+      "detectorGaps": [
+        "Incident hooks, alerting on model errors and incident runbooks: no detector reports them yet."
+      ],
+      "presenceMeans": "No detector reports a signal for this entry yet.",
+      "absenceDoesNotProve": "With no detector for it, a scan says nothing about incident reporting, which is a procedure more than code.",
+      "evidence": [
+        "The incident procedure: how a serious incident is recognised, who decides, and how the 15-day outer limit in Art. 73(2) is met.",
+        "How the system is preserved for investigation (Art. 73(6))."
+      ],
+      "changesToRate": [],
+      "interpretation": "Interpretation: Art. 73(2) requires reporting 'immediately after the provider has established a causal link ... or the reasonable likelihood of such a link, and, in any event, not later than 15 days' after awareness. Alerting code would help meet that, but the duty is procedural; the map records the gap rather than a weak signal."
+    },
+    {
+      "id": "aia-substantial-modification",
+      "title": "Changes and substantial modification",
+      "planRow": 16,
+      "obligation": "Changes to a high-risk AI system through its lifecycle must be documented, and a substantial modification can make the person who makes it a provider and require a new conformity assessment.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Annex IV point 6",
+        "eu-ai-act-2024-1689#Annex IV point 2(f)",
+        "eu-ai-act-2024-1689#Art. 12(2)(a)"
+      ],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 3(23)",
+          "note": "Definition of substantial modification; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 25(1)",
+          "note": "When a deployer or other third party becomes a provider; not in the corpus."
+        },
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 43(4)",
+          "note": "New conformity assessment after a substantial modification; not in the corpus."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "Documentation duties fall on the provider; a deployer that substantially modifies a high-risk system may become its provider (Art. 25(1), not in the corpus)."
+      },
+      "signals": [
+        {
+          "category": "model",
+          "subject": "ml-training",
+          "reads": "a training or fine-tuning call (inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "ml:*",
+          "reads": "a classical-ML or deep-learning library, including fine-tuning libraries (peft, trl)"
+        },
+        {
+          "category": "prompt",
+          "subject": "system-prompt",
+          "reads": "a system prompt (stored as a hash)"
+        },
+        {
+          "category": "provider",
+          "subject": "model:*",
+          "reads": "a model id named in code or configuration"
+        }
+      ],
+      "detectorGaps": [
+        "Whether a prompt rewrite changes the intended purpose."
+      ],
+      "presenceMeans": "A change to these signals is a change to the system that the documentation should record (Annex IV point 6). Whether it is a substantial modification is a legal assessment the scan cannot make.",
+      "absenceDoesNotProve": "No change reported does not mean the system did not change: models behind an unchanged id, vendor updates and configuration outside the repository change systems too.",
+      "evidence": [
+        "The change log in the technical documentation (Annex IV point 6) and any pre-determined changes (Annex IV point 2(f)).",
+        "The assessment of whether the change is a substantial modification."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "prompt|system-prompt"
+          ],
+          "note": "A system prompt rewritten."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "model|ml-training"
+          ],
+          "note": "Fine-tuning or training added."
+        },
+        {
+          "change": "changed",
+          "signals": [
+            "provider|model:*"
+          ],
+          "note": "A model replaced."
+        }
+      ],
+      "interpretation": "Interpretation: Annex IV point 6 requires 'a description of relevant changes made by the provider to the system through its lifecycle', and Art. 12(2)(a) names logging of situations that may result 'in a substantial modification'. Model replacement, fine-tuning and prompt rewrites are the code changes most likely to matter. The definition and its consequences (Arts. 3(23), 25(1), 43(4)) are not in the corpus."
+    },
+    {
+      "id": "aia-53-gpai-provider",
+      "title": "Duties of providers of general-purpose AI models",
+      "planRow": 17,
+      "obligation": "Providers of general-purpose AI models must keep technical documentation of the model, give information to downstream providers, put in place a copyright policy including honouring text-and-data-mining reservations, and publish a summary of the training content.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 53(1)",
+        "eu-ai-act-2024-1689#Art. 53(1)(a)",
+        "eu-ai-act-2024-1689#Art. 53(1)(b)",
+        "eu-ai-act-2024-1689#Art. 53(1)(c)",
+        "eu-ai-act-2024-1689#Art. 53(1)(d)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "gpai-model",
+        "answers": [],
+        "note": "Only for an organisation that places a general-purpose AI model on the market, not one that builds a system on another provider's model. Exceptions in Art. 53(2) are not screened."
+      },
+      "signals": [
+        {
+          "category": "model",
+          "subject": "ml-training",
+          "reads": "a training call (inferred)"
+        },
+        {
+          "category": "model",
+          "subject": "model-card",
+          "reads": "a model card"
+        }
+      ],
+      "detectorGaps": [
+        "Crawlers and whether they honour robots.txt and other text-and-data-mining opt-outs.",
+        "Model release workflows."
+      ],
+      "presenceMeans": "The repository trains a model or documents one. For a GPAI model provider that is where the Art. 53(1)(a) documentation and the training-content summary start; it does not show the model is general-purpose.",
+      "absenceDoesNotProve": "No training finding does not mean no model is trained: large training runs are rarely in an application repository.",
+      "evidence": [
+        "The model's technical documentation (Art. 53(1)(a)) and the downstream information (Art. 53(1)(b)).",
+        "The copyright policy and how reservations of rights are identified (Art. 53(1)(c)).",
+        "The published training-content summary (Art. 53(1)(d))."
+      ],
+      "changesToRate": [],
+      "interpretation": "Interpretation: Art. 53(1)(c) requires a policy that identifies and complies with a reservation of rights 'including through state-of-the-art technologies', which is where crawler code becomes evidence. No detector reads crawlers yet."
+    },
+    {
+      "id": "aia-26-1-deployer-instructions",
+      "title": "Deployers using the system as instructed",
+      "planRow": 18,
+      "obligation": "Deployers of high-risk AI systems must take appropriate technical and organisational measures to use them in accordance with the instructions for use.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-act-2024-1689",
+          "reference": "Art. 26(1)",
+          "note": "Not in the corpus yet: the entry is not citable until the corpus adds Art. 26."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "deployer"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "A deployer duty for high-risk systems."
+      },
+      "signals": [
+        {
+          "category": "provider",
+          "subject": "model:*",
+          "reads": "a model id named in code or configuration"
+        }
+      ],
+      "detectorGaps": [
+        "Whether a model id is a pinned version or a moving alias, and the parameters a call sets."
+      ],
+      "presenceMeans": "The code names the model it calls. That is the configuration the provider's instructions may constrain; whether it matches them needs the instructions.",
+      "absenceDoesNotProve": "No model id does not mean the model is uncontrolled: it may be set in deployment configuration or by the provider's service.",
+      "evidence": [
+        "The provider's instructions for use and the configuration that follows them."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "provider|model:*"
+          ],
+          "note": "A model id changed: check it against the instructions for use."
+        }
+      ],
+      "interpretation": "Interpretation: model and parameter configuration is the most direct code counterpart of using a system 'in accordance with the instructions for use'. Art. 26 is not in the corpus, so the entry is a pointer only."
+    },
+    {
+      "id": "gdpr-personal-data-to-providers",
+      "title": "Personal data sent to model providers",
+      "planRow": 19,
+      "obligation": "Sending personal data to a model provider engages the GDPR rules on processors and, where the provider is outside the EEA, on transfers.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-gdpr-2016-679",
+          "reference": "Art. 28",
+          "note": "Processors; the GDPR is not in the corpus."
+        },
+        {
+          "sourceId": "eu-gdpr-2016-679",
+          "reference": "Art. 44",
+          "note": "General principle for transfers (Chapter V); the GDPR is not in the corpus."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "d_personal_data",
+            "oneOf": [
+              "yes"
+            ]
+          }
+        ],
+        "note": "Relevant when the system processes personal data. The controller and processor roles are not the AI Act roles; the screening does not record them."
+      },
+      "signals": [
+        {
+          "category": "data",
+          "subject": "personal-data:*",
+          "reads": "a schema field that suggests personal data (inferred)"
+        },
+        {
+          "category": "provider",
+          "subject": "*",
+          "reads": "a model provider"
+        }
+      ],
+      "detectorGaps": [
+        "The data flow from personal-data fields to provider calls (needs data flow, M11)."
+      ],
+      "presenceMeans": "The repository holds personal-data fields and calls a model provider. Together they make the question worth asking; the scan does not show that personal data reach the provider.",
+      "absenceDoesNotProve": "No personal-data field does not mean no personal data: free text, documents and conversations carry personal data under names the scanner does not read.",
+      "evidence": [
+        "Which personal data reach which provider, and the processing agreement with it.",
+        "Where the provider processes the data, and the transfer mechanism if outside the EEA."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "provider|*"
+          ],
+          "note": "A new provider where personal data are processed."
+        }
+      ],
+      "interpretation": "Interpretation: a pointer to data-protection review. The GDPR is not in the corpus; the entry cites nothing."
+    },
+    {
+      "id": "gdpr-22-automated-decisions",
+      "title": "Solely automated decisions",
+      "planRow": 20,
+      "obligation": "Decisions based solely on automated processing that produce legal or similarly significant effects are restricted under GDPR Art. 22; Colorado's automated decision-making law adds its own duties.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-gdpr-2016-679",
+          "reference": "Art. 22",
+          "note": "Automated individual decision-making; the GDPR is not in the corpus."
+        },
+        {
+          "sourceId": "us-colorado-sb26-189",
+          "reference": "Sec. 1",
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); which section bears on human review was not re-read for this map."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [
+          {
+            "question": "d_solely_automated",
+            "oneOf": [
+              "yes"
+            ]
+          }
+        ],
+        "note": "Relevant when the screening records decisions with legal or similarly significant effects taken solely by automated processing."
+      },
+      "signals": [
+        {
+          "category": "decision",
+          "subject": "threshold:*",
+          "reads": "a decision threshold or cutoff (inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "approval-gate:*",
+          "reads": "a human-review or approval gate (inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "approval-call:*",
+          "reads": "a production call site of such a gate (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Whether every decision path passes through the human-review branch (M11)."
+      ],
+      "presenceMeans": "A threshold suggests automated decision logic; a review gate suggests a human step. Neither shows whether the human involvement is meaningful.",
+      "absenceDoesNotProve": "No review gate finding does not mean decisions are solely automated: review may happen in another system.",
+      "evidence": [
+        "Where a person reviews the decision, with what authority and information."
+      ],
+      "changesToRate": [
+        {
+          "change": "removed",
+          "signals": [
+            "oversight|approval-call:*"
+          ],
+          "note": "A human-review step removed from a decision path."
+        }
+      ],
+      "interpretation": "Interpretation: a pointer to data-protection and state-law review. Neither instrument is in the corpus; the entry cites nothing."
+    },
+    {
+      "id": "retention-and-deletion",
+      "title": "Retention and deletion",
+      "planRow": 21,
+      "obligation": "Logs of high-risk systems must be kept for an appropriate period of at least six months, special-category data processed for bias detection must be deleted once the bias is corrected or the retention period ends, and personal data generally must not be kept longer than necessary.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 19(1)",
+        "eu-ai-act-2024-1689#Art. 4a(1)(e)"
+      ],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-gdpr-2016-679",
+          "reference": "Art. 5(1)(e)",
+          "note": "Storage limitation; the GDPR is not in the corpus."
+        },
+        {
+          "sourceId": "us-colorado-sb26-189",
+          "reference": "Sec. 1",
+          "note": "Colorado SB26-189 (C.R.S. 6-1-1701 et seq. as reenacted); its record-keeping periods were not re-read for this map."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [],
+        "note": "Art. 19(1) binds providers of high-risk systems and Art. 4a(1)(e) providers processing special-category data for bias detection; storage limitation applies wherever personal data are processed."
+      },
+      "signals": [
+        {
+          "category": "data",
+          "subject": "retention",
+          "reads": "a retention rule or key (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "Retention in cloud storage lifecycle rules and in identifiers the heuristics do not match."
+      ],
+      "presenceMeans": "The code or configuration sets a retention period. Its value must be read: too short can breach a minimum (Art. 19(1)), too long can breach a maximum (deletion duties).",
+      "absenceDoesNotProve": "No retention finding does not mean data are kept forever: retention is often set in the storage service.",
+      "evidence": [
+        "Each retention period, what it applies to, and the rule that sets it."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "data|retention"
+          ],
+          "note": "A retention period changed."
+        }
+      ],
+      "interpretation": "Interpretation: the same signal points both ways. Art. 19(1) sets a floor for logs ('at least six months'), while Art. 4a(1)(e) requires deletion of special-category data 'once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first'."
+    },
+    {
+      "id": "prompt-injection-and-leakage",
+      "title": "Prompt injection and prompt leakage",
+      "planRow": 22,
+      "obligation": "A high-risk AI system must be resilient against attempts to alter its use, outputs or performance by exploiting vulnerabilities, including inputs designed to make the model err and confidentiality attacks.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 15(5)",
+        "eu-ai-act-2024-1689#Annex IV point 2(h)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "The AI Act duty binds providers of high-risk systems. The security practice the plan lists (OWASP's LLM risks) applies more widely but is not in the Library, so it is not cited."
+      },
+      "signals": [
+        {
+          "category": "prompt",
+          "subject": "system-prompt",
+          "reads": "a system prompt (stored as a hash)"
+        },
+        {
+          "category": "prompt",
+          "subject": "prompt-template",
+          "reads": "a prompt template file (stored as a hash)"
+        },
+        {
+          "category": "vector_store",
+          "subject": "*",
+          "reads": "a vector store (retrieved content enters prompts)"
+        },
+        {
+          "category": "guardrail",
+          "subject": "guardrail:*",
+          "reads": "a guardrail or prompt-injection classifier"
+        }
+      ],
+      "detectorGaps": [
+        "Secrets inside system prompts (redacted, not reported as such).",
+        "Untrusted content concatenated into prompts without delimiters."
+      ],
+      "presenceMeans": "The system has prompts, retrieval or guardrails: an attack surface for injected instructions and, with guardrails, a measure against it. The scan does not show whether untrusted content is separated from instructions.",
+      "absenceDoesNotProve": "No prompt finding does not mean there are no prompts: they can be loaded from a database or a vendor console.",
+      "evidence": [
+        "Which untrusted inputs reach the model, and how they are separated from instructions.",
+        "What a successful injection could do (tools, data) and the measures against it."
+      ],
+      "changesToRate": [
+        {
+          "change": "changed",
+          "signals": [
+            "prompt|system-prompt"
+          ],
+          "note": "A system prompt changed."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "vector_store|*"
+          ],
+          "note": "A new retrieval source."
+        },
+        {
+          "change": "removed",
+          "signals": [
+            "guardrail|guardrail:*"
+          ],
+          "note": "A guardrail removed."
+        }
+      ],
+      "interpretation": "Interpretation: prompt injection is a case of 'inputs designed to cause the AI model to make a mistake' and prompt leakage a case of 'confidentiality attacks' in Art. 15(5), third subparagraph, read for systems built on language models. That reading is the lab's, not a statement of the provision's scope."
+    },
+    {
+      "id": "excessive-agency",
+      "title": "Excessive agency: tools and actions",
+      "planRow": 23,
+      "obligation": "Where a high-risk AI system can act through tools, the persons overseeing it must be able to override or stop it, and its risks must be eliminated or reduced through design as far as technically feasible.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 14(4)(d)",
+        "eu-ai-act-2024-1689#Art. 14(4)(e)",
+        "eu-ai-act-2024-1689#Art. 15(4)",
+        "eu-ai-act-2024-1689#Art. 9(5)(a)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (OWASP's excessive-agency risks) is not in the Library, so it is not cited."
+      },
+      "signals": [
+        {
+          "category": "tool",
+          "subject": "tool:*",
+          "reads": "a tool an agent can call"
+        },
+        {
+          "category": "tool",
+          "subject": "action:payment",
+          "reads": "a payment action in code"
+        },
+        {
+          "category": "tool",
+          "subject": "payments:stripe",
+          "reads": "a payments SDK"
+        },
+        {
+          "category": "agent",
+          "subject": "agent-loop",
+          "reads": "an agent loop acting on tool calls"
+        },
+        {
+          "category": "mcp",
+          "subject": "mcp-server:*",
+          "reads": "an MCP server"
+        },
+        {
+          "category": "oversight",
+          "subject": "approval-gate:*",
+          "reads": "an approval gate (inferred)"
+        }
+      ],
+      "detectorGaps": [
+        "The capability of each tool (write, delete, execute) and the credentials it holds."
+      ],
+      "presenceMeans": "An agent can take actions. The more consequential the action, the more the oversight and risk-reduction duties matter; the scan lists actions and gates, not whether each action is gated.",
+      "absenceDoesNotProve": "No tool finding does not mean the system cannot act: actions can be taken through generic HTTP calls or a vendor's agent platform.",
+      "evidence": [
+        "Each tool, what it can change, and what stands between the model's decision and the action."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "tool|tool:*",
+            "tool|action:payment"
+          ],
+          "note": "A new tool or payment action, especially without a gate."
+        },
+        {
+          "change": "removed",
+          "signals": [
+            "oversight|approval-gate:*"
+          ],
+          "note": "A gate removed."
+        }
+      ],
+      "interpretation": "Interpretation: for an agent, Art. 14(4)(d)-(e) become concrete as the ability to reject a proposed action and to halt the loop; Art. 9(5)(a) asks for risks to be eliminated or reduced 'through adequate design and development', which for tools means limiting what they can do."
+    },
+    {
+      "id": "supply-chain-remote-code",
+      "title": "Model supply chain: remote code and unsafe loading",
+      "planRow": 24,
+      "obligation": "A high-risk AI system must be protected against attacks on pre-trained components (model poisoning) and other exploitation of vulnerabilities, and its documentation must account for the pre-trained systems it uses.",
+      "provisions": [
+        "eu-ai-act-2024-1689#Art. 15(5)",
+        "eu-ai-act-2024-1689#Annex IV point 2(a)"
+      ],
+      "notYetInCorpus": [],
+      "appliesIf": {
+        "roles": [
+          "provider"
+        ],
+        "tier": "high-risk",
+        "answers": [],
+        "note": "The AI Act duties bind providers of high-risk systems. The security practice the plan lists (OWASP's supply-chain risks, MITRE ATLAS) is not in the Library, so it is not cited."
+      },
+      "signals": [
+        {
+          "category": "provider",
+          "subject": "trust-remote-code",
+          "reads": "a model loaded with remote code enabled"
+        },
+        {
+          "category": "provider",
+          "subject": "model-load:*",
+          "reads": "a deserialising model load (torch.load, pickle, joblib)"
+        },
+        {
+          "category": "provider",
+          "subject": "model-artifact",
+          "reads": "a model artefact file in the repository"
+        },
+        {
+          "category": "model",
+          "subject": "model:*",
+          "reads": "a Hugging Face Hub model id"
+        }
+      ],
+      "detectorGaps": [
+        "Whether loaded weights are pinned to a revision and checked against a hash."
+      ],
+      "presenceMeans": "The code loads models in ways that can run code (remote code, pickle-based formats). That is a supply-chain exposure worth reviewing; it does not show the source is untrusted.",
+      "absenceDoesNotProve": "No finding does not mean models are loaded safely: loading may happen in a serving image or another repository.",
+      "evidence": [
+        "Where each model comes from, how it is pinned and verified, and whether remote code is needed."
+      ],
+      "changesToRate": [
+        {
+          "change": "added",
+          "signals": [
+            "provider|trust-remote-code",
+            "provider|model-load:*"
+          ],
+          "note": "A new remote model loaded with remote code, or a new unsafe load."
+        }
+      ],
+      "interpretation": "Interpretation: Art. 15(5) names attacks on 'pre-trained components used in training (model poisoning)'; loading third-party weights with code execution enabled is the code pattern closest to that exposure. Annex IV point 2(a) makes the same components a documentation item."
+    },
+    {
+      "id": "aia-4-ai-literacy",
+      "title": "AI literacy",
+      "planRow": 25,
+      "obligation": "The AI literacy provision of Art. 4, as replaced by Regulation (EU) 2026/1744, concerns the people who deal with AI systems, not the systems' code.",
+      "provisions": [],
+      "notYetInCorpus": [
+        {
+          "sourceId": "eu-ai-omnibus-2026-1744",
+          "reference": "Art. 1(5)",
+          "note": "The amending provision that replaced AI Act Art. 4; the original Art. 4 is marked REQUIRES UPDATE on the AI Act record. Not in the corpus."
+        }
+      ],
+      "appliesIf": {
+        "roles": [
+          "provider",
+          "deployer"
+        ],
+        "tier": "any-ai-system",
+        "answers": [],
+        "note": "Read the replaced Art. 4 on the Regulation (EU) 2026/1744 record for who it addresses."
+      },
+      "signals": [],
+      "detectorGaps": [],
+      "noCodeSignal": "AI literacy is about people and training, not code: no scan can show it, and the map does not pretend otherwise.",
+      "presenceMeans": "There is no code signal for this entry.",
+      "absenceDoesNotProve": "A scan says nothing about AI literacy.",
+      "evidence": [
+        "The organisation's AI literacy measures, as the replaced Art. 4 requires them."
+      ],
+      "changesToRate": [],
+      "interpretation": "Interpretation: listed so the map is complete against the plan's §5.3 table and says plainly that this obligation has no technical signal."
+    }
+  ]
+}

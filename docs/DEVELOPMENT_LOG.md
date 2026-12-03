@@ -1,5 +1,33 @@
 # Development log
 
+## 2026-12-03 — obligation-to-signal map v1 and crosswalk scaffold (research plan M7)
+
+Branch `fm/aigl-m7-signal-map`. No migration, no new dependency, no seed change (so the TIDE checker bundle is unchanged). Milestone M7 of the detection research plan (§5.3, §5.4; decisions D1–D10 option (a)): the map that links corpus provisions to the scanner's signals, and a crosswalk scaffold between the AI Act, NIST AI RMF 1.0 and ISO/IEC 42001. Both are lab interpretation, labelled as a draft view for the owner's review. See `docs/SIGNAL_MAP.md`; the entries are readable in the generated `docs/SIGNAL_MAP_VIEW.md`.
+
+### Decisions
+
+- **25 entries, one per row of the plan's §5.3 table**, in `data/signal-map/v1.json` (format `aigl-signal-map/1`, Zod schema in `lib/signal-map/schema.ts`). Each has the provisions it cites, `appliesIf` (roles, tier, screening answers), signals (finding category and subject pattern), what presence means and what absence does not prove, evidence to ask for, and the pull-request changes worth rating.
+- **Cite only corpus provisions.** `provisions` holds corpus chunk ids; anything the obligation rests on that corpus v1 lacks (Art. 26, Art. 50, Art. 5, Annex III, Arts. 3(23), 25(1), 43(4), the GDPR, CCD2, Colorado, the replaced Art. 4) is named under `notYetInCorpus` on its Library record and never cited. 16 entries cite provisions; 9 are pointers, shown as "not citable" until the corpus adds their provisions. The plan's OWASP and ATLAS anchors are not in the Library, so the security entries cite the AI Act provisions the lab reads them under and say so.
+- **`appliesIf` reads screening facts the app already records**: the role indications, the high-risk indication, applicability, and answers by question id (`t_interacts`, `t_synthetic`, `hr_annex_iii_area`, `d_personal_data`, `d_solely_automated`, `g_is_gpai_model`). `entryApplies` combines them (any role; tier and every answer) into a screening indication; a missing answer is undetermined, never a no.
+- **No status stored; statuses read live** with `deriveProvisionBasis`, from the reference data (`signalMapWithStatus`) or a study database (`signalMapWithStatusFromDb`), as the corpus does. The files may not contain a status field or the word VERIFIED (tested).
+- **Signals are proven against the real detectors.** Each `category|subject` pattern in the map has a fictional fixture in the test that the registered detectors (and the scan-level approval-call pass) scan into a matching finding. Where the plan names something no detector reports (explanation code, incident hooks, crawlers, data flow), the entry records it under `detectorGaps` instead of naming a signal that does not exist; AI literacy says it has no code signal.
+- **No significance or reviewer change.** `changesToRate` lists changes by signal without a level; M4 sets levels and cites entry ids, M8 selects chunks through the map.
+- **Crosswalk scaffold** in `data/frameworks/crosswalk.json` (format `aigl-crosswalk/1`): nodes on Library records (AI Act corpus chunks, `nist-ai-rmf-1-0`, `iso-iec-42001-2023`), relations `addresses`, `partially-addresses`, `related` (never equivalence), 13 worked edges. Seven NIST ↔ AI Act edges are lab interpretation; six NIST ↔ ISO edges repeat NIST's published crosswalk. No AI Act ↔ ISO edge (no ISO text read).
+- **Sources read for the crosswalk** (3 December 2026, copies kept outside the repository): the AI RMF 1.0 PDF from nvlpubs.nist.gov (seven subcategory statements, quoted verbatim, checked against the extracted text) and NIST's "AI RMF to ISO/IEC FDIS 42001" crosswalk from airc.nist.gov (SHA-256 recorded; five clause ids and titles checked against it). That crosswalk maps to the **FDIS**, so the ISO nodes say `FDIS B.6.2.8`: the published standard's numbering was not checked. Licences per D9(a): NIST quoted briefly with attribution, ISO ids and short titles only, never a quote (the schema refuses one).
+- **NIST's crosswalk is not added to the Library.** `lib/tide/provision-catalogue.ts` bundles `data/seed/sources.json` into the TIDE checker, so a seed edit would change the checker's SHA-256 and force a workflow pin refresh in every tracked repository. The document's provenance is in the crosswalk file; adding the record is left for a change that touches the seed anyway (M12).
+- **Readable view.** `npm run signal-map:view` writes `docs/SIGNAL_MAP_VIEW.md` (deterministic; statuses from the reference data at generation). A test fails when the committed view falls behind the data.
+
+### Tests
+
+`tests/unit/signal-map.test.ts` (new, 24 tests): schema and refusals (no provision, a change naming a foreign signal, an equivalence edge); every cited provision a corpus chunk and every other one on a Library record and absent from the corpus; every category declared by a detector and every signal produced by the real detectors on a fixture (and every fixture used); no stored status, statuses equal to the Library's derivation, a database sign-off picked up at once; applies-if questions and answers exist and evaluate as expected; crosswalk nodes, licence limits, edge bases and live statuses; the view up to date. Written first and seen failing for the right reason (the map did not exist); the registry test then caught one signal (`tool|payments:stripe`) added to the map without a fixture.
+
+### Not done
+
+- The owner's review of the draft entries and edges (M7's owner input). Nothing here is verified.
+- Corpus text for Art. 26, Art. 50, Art. 5, Annex III and the GDPR (M12), which would make the 9 pointer entries citable.
+- OWASP, ATLAS and more NIST data in the crosswalk (M12); a Library record for NIST's crosswalk.
+- Detectors for the gaps the entries record (explanation code, incident hooks, crawlers, fairness libraries, data flow).
+
 ## 2026-12-03 — AI-BOM export as CycloneDX 1.6 JSON (research plan M5)
 
 Branch `fm/aigl-m5-aibom`. No migration, intake schema unchanged, one new dev dependency (`ajv` 8.20.0, MIT, tests only). Milestone M5 of the detection research plan (§3.1, §6.1 item 5; decision D3(a): CycloneDX now, SPDX 3.0 later). The scanner's findings can now be exported as an AI bill of materials: from `npm run repo:check -- <path> --aibom <file>`, from a repository scan page, and from TIDE's repository and pull-request pages (read-only downloads). Validated against the official CycloneDX 1.6 JSON schema, vendored with its licence. See `docs/AIBOM.md`.
