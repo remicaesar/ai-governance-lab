@@ -28,13 +28,13 @@ describe("selecting provision chunks through the signal map", () => {
     const sel = selectProvisions([target("C1", "oversight", "approval-call:requireApproval", "removed")]);
     const g = sel.perTarget.get("C1")!;
     expect(g.entries.map((e) => e.id)).toContain("aia-14-override-stop");
-    expect(g.chunkIds).toContain("eu-ai-act-2024-1689#Art. 14(4)(e)");
+    const scope = g.chunks.find((x) => x.chunkId === "eu-ai-act-2024-1689#Art. 14(4)(e)")!;
     const c = sel.chunks.find((x) => x.chunkId === "eu-ai-act-2024-1689#Art. 14(4)(e)")!;
     expect(c).toMatchObject({ sourceId: "eu-ai-act-2024-1689", instrument: "AI Act", reference: "Art. 14(4)(e)", text: chunkText("Art. 14(4)(e)") });
     expect(["VERIFIED", "UNVERIFIED", "REQUIRES_UPDATE"]).toContain(c.status);
     expect(c.heading.join(" ")).toMatch(/Article 14/);
-    expect(c.appliesIf).toEqual(expect.arrayContaining(["high_risk", "provider", "deployer", "unknown_needs_facts"]));
-    expect(c.appliesIf).not.toContain("always");
+    expect(scope.appliesIf).toEqual(expect.arrayContaining(["high_risk", "provider", "deployer", "unknown_needs_facts"]));
+    expect(scope.appliesIf).not.toContain("always");
     expect(sel.chunksNotSent).toBe(0);
     expect(sel.tokens).toBe(sel.chunks.reduce((n, x) => n + estimateTokens(x.text), 0));
   });
@@ -44,13 +44,13 @@ describe("selecting provision chunks through the signal map", () => {
     const g = sel.perTarget.get("C1")!;
     expect(g.entries.map((e) => e.id)).toEqual(["aia-50-1-interaction-disclosure"]);
     expect(g.entries[0].notYetInCorpus.join(" ")).toMatch(/Art\. 50/);
-    expect(g.chunkIds).toEqual([]);
+    expect(g.chunks).toEqual([]);
     expect(sel.chunks).toEqual([]);
   });
 
   it("gives a change no signal-map entry matches no entries and no chunks", () => {
     const sel = selectProvisions([target("C1", "data", "unmapped-subject")]);
-    expect(sel.perTarget.get("C1")).toEqual({ entries: [], chunkIds: [], chunksNotSent: 0 });
+    expect(sel.perTarget.get("C1")).toEqual({ entries: [], chunks: [], chunksNotSent: 0 });
     expect(sel.chunks).toEqual([]);
   });
 
@@ -61,8 +61,9 @@ describe("selecting provision chunks through the signal map", () => {
     expect(selectProvisions(targets).chunks.map((c) => c.chunkId)).toEqual(full.chunks.map((c) => c.chunkId));
     expect(full.chunks[0].chunkId).toBe("eu-ai-act-2024-1689#Art. 14(1)");
     // C3 maps to an entry C1 also matches: it reuses C1's chunks and adds none.
-    expect(full.perTarget.get("C3")!.chunkIds.length).toBeGreaterThan(0);
-    for (const id of full.perTarget.get("C3")!.chunkIds) expect(full.perTarget.get("C1")!.chunkIds).toContain(id);
+    const ids = (t: string) => full.perTarget.get(t)!.chunks.map((c) => c.chunkId);
+    expect(ids("C3").length).toBeGreaterThan(0);
+    for (const id of ids("C3")) expect(ids("C1")).toContain(id);
     expect(full.tokens).toBeLessThanOrEqual(MAX_PROVISION_TOKENS);
 
     const budget = estimateTokens(chunkText("Art. 14(1)")) + 10;
@@ -70,7 +71,7 @@ describe("selecting provision chunks through the signal map", () => {
     expect(tight.tokens).toBeLessThanOrEqual(budget);
     expect(tight.chunks[0].chunkId).toBe("eu-ai-act-2024-1689#Art. 14(1)");
     expect(tight.chunksNotSent).toBeGreaterThan(0);
-    expect(tight.perTarget.get("C2")!.chunkIds).toEqual([]);
+    expect(tight.perTarget.get("C2")!.chunks).toEqual([]);
     expect(tight.perTarget.get("C2")!.chunksNotSent).toBeGreaterThan(0);
   });
 
@@ -82,7 +83,7 @@ describe("selecting provision chunks through the signal map", () => {
 
   it("allows only the conditions the selecting entries carry, plus unknown_needs_facts", () => {
     const sel = selectProvisions([target("C1", "model", "ml-training")]);
-    const gpai = sel.chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 53(1)(a)")!;
+    const gpai = sel.perTarget.get("C1")!.chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 53(1)(a)")!;
     expect(gpai.appliesIf).toEqual(expect.arrayContaining(["gpai_provider", "provider", "unknown_needs_facts"]));
     expect(allowedAppliesIf(gpai, "gpai_provider")).toBe(true);
     expect(allowedAppliesIf(gpai, "deployer")).toBe(false);
@@ -206,12 +207,12 @@ describe("owner-declared system facts (.aigl/system.yaml)", () => {
   it("finds a chunk whose scope the declared facts rule out, whatever condition it is stated under", () => {
     const facts = { schema: "aigl-system/1" as const, intendedPurpose: "x", role: "provider" as const, riskTier: "not-high-risk" as const, deploymentContext: "" };
     // Art. 12(1) is selected for an audit log only by the high-risk logging entry.
-    const logging = selectProvisions([target("C1", "logging", "audit-log", "removed")]).chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 12(1)")!;
+    const logging = selectProvisions([target("C1", "logging", "audit-log", "removed")]).perTarget.get("C1")!.chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 12(1)")!;
     expect(contradictsFacts("provider", logging, facts)).toBe(true);
     expect(contradictsFacts("unknown_needs_facts", logging, facts)).toBe(true);
     expect(contradictsFacts("provider", logging, { ...facts, riskTier: "unknown" })).toBe(false);
     // Art. 15(1) is selected for an eval only by a high-risk entry for providers.
-    const accuracy = selectProvisions([target("C1", "evaluation", "eval:bias")]).chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 15(1)")!;
+    const accuracy = selectProvisions([target("C1", "evaluation", "eval:bias")]).perTarget.get("C1")!.chunks.find((c) => c.chunkId === "eu-ai-act-2024-1689#Art. 15(1)")!;
     const deployer = { ...facts, role: "deployer" as const, riskTier: "high-risk" as const };
     expect(contradictsFacts("high_risk", accuracy, deployer)).toBe(true);
     expect(contradictsFacts("high_risk", accuracy, { ...deployer, role: "provider-and-deployer" })).toBe(false);

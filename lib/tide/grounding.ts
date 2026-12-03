@@ -6,15 +6,17 @@
  *   (data/signal-map/v1.json, M7) picks the entries whose signals match the
  *   change, and those entries' corpus chunks (data/corpus, M6) are sent
  *   verbatim with the Library's status, within a token budget. The review
- *   may cite only these chunks, each only for a change it was selected for.
+ *   may cite only these chunks, each only for a change it was selected for,
+ *   and under the conditions of the entries that selected it for that change.
  * - Verification: every quote Claude returns must occur in what it was sent:
  *   a diff quote on the named line (±2) of the redacted diff's old or new
  *   side, a provision quote in the cited chunk's text, both after whitespace
  *   normalisation only. A claim that fails is removed and counted; the rest
  *   of the review stands (decision D10(a)).
- * - Conditions: `applies_if` must be one the selecting map entries carry, and
- *   neither it nor the chunk's scope (every selecting entry's tier or roles)
- *   may be ruled out by the owner-declared system facts.
+ * - Conditions: `applies_if` must be one the map entries that selected the
+ *   chunk for that change carry, and neither it nor the chunk's scope for that
+ *   change (every such entry's tier or roles) may be ruled out by the
+ *   owner-declared system facts.
  */
 import { CORPORA } from "@/lib/corpus";
 import type { CorpusFile } from "@/lib/corpus/schema";
@@ -46,17 +48,22 @@ export type SentChunk = {
   text: string;
   /** The Library's status for the reference when the review was built (the checker bundle's reference data). */
   status: VerificationStatus;
-  /** The conditions the review may state this chunk under. */
+};
+
+/** A chunk sent for one change, with what the map entries that selected it for that change allow. */
+export type ChunkScope = {
+  chunkId: string;
+  /** The conditions the review may state this chunk under for this change. */
   appliesIf: AppliesIf[];
-  /** The signal-map entries that selected it, with the tier and roles each states it under. */
+  /** The signal-map entries that selected it for this change, with the tier and roles each states it under. */
   entries: { id: string; tier: SignalMapTier; roles: SignalMapRole[] }[];
 };
 
 export type ChangeGrounding = {
   /** The map entries the change matches, with the provisions they rest on that the corpus does not hold yet (named, never citable). */
   entries: { id: string; title: string; notYetInCorpus: string[] }[];
-  /** The chunks sent for this change, in the order sent. */
-  chunkIds: string[];
+  /** The chunks sent for this change, in the order sent, each with its scope for this change. */
+  chunks: ChunkScope[];
   /** Chunks the change's entries name that the budget left out. */
   chunksNotSent: number;
 };
@@ -102,7 +109,7 @@ export function selectProvisions(
   let tokens = 0;
   for (const t of targets) {
     const entries = map.entries.filter((e) => e.signals.some((s) => signalMatches(s, t.change)));
-    const g: ChangeGrounding = { entries: entries.map((e) => ({ id: e.id, title: e.title, notYetInCorpus: e.notYetInCorpus.map((n) => label(n.sourceId, n.reference, corpora)) })), chunkIds: [], chunksNotSent: 0 };
+    const g: ChangeGrounding = { entries: entries.map((e) => ({ id: e.id, title: e.title, notYetInCorpus: e.notYetInCorpus.map((n) => label(n.sourceId, n.reference, corpora)) })), chunks: [], chunksNotSent: 0 };
     for (const e of entries)
       for (const chunkId of e.provisions) {
         const found = byId.get(chunkId);
@@ -113,42 +120,44 @@ export function selectProvisions(
           if (tokens + cost > budget) refused.add(chunkId);
           else {
             const { sourceId, reference } = splitChunkId(chunkId);
-            s = { chunkId, sourceId, instrument: found.file.instrument, reference, heading: found.chunk.heading, text: found.chunk.text, status: statusOf(sourceId, reference).status, appliesIf: ["unknown_needs_facts"], entries: [] };
+            s = { chunkId, sourceId, instrument: found.file.instrument, reference, heading: found.chunk.heading, text: found.chunk.text, status: statusOf(sourceId, reference).status };
             sent.set(chunkId, s);
             tokens += cost;
           }
         }
         if (!s) {
-          if (!g.chunkIds.includes(chunkId)) g.chunksNotSent++;
+          g.chunksNotSent++;
           continue;
         }
-        if (!s.entries.some((x) => x.id === e.id)) s.entries.push({ id: e.id, tier: e.appliesIf.tier, roles: e.appliesIf.roles });
-        for (const a of entryConditions(e)) if (!s.appliesIf.includes(a)) s.appliesIf.push(a);
-        if (!g.chunkIds.includes(chunkId)) g.chunkIds.push(chunkId);
+        let scope = g.chunks.find((x) => x.chunkId === chunkId);
+        if (!scope) g.chunks.push((scope = { chunkId, appliesIf: ["unknown_needs_facts"], entries: [] }));
+        scope.entries.push({ id: e.id, tier: e.appliesIf.tier, roles: e.appliesIf.roles });
+        for (const a of entryConditions(e)) if (!scope.appliesIf.includes(a)) scope.appliesIf.push(a);
       }
     perTarget.set(t.id, g);
   }
   return { chunks: [...sent.values()], perTarget, chunksNotSent: refused.size, tokens };
 }
 
-export const allowedAppliesIf = (chunk: Pick<SentChunk, "appliesIf">, a: AppliesIf) => chunk.appliesIf.includes(a);
+export const allowedAppliesIf = (scope: Pick<ChunkScope, "appliesIf">, a: AppliesIf) => scope.appliesIf.includes(a);
 
 const roleContradicts = (role: SignalMapRole, facts: SystemFacts) => (role === "provider" ? facts.role === "deployer" : facts.role === "provider");
 
 /**
  * Whether the owner-declared facts make a claim false (the review should have
  * abstained as not applicable): the stated condition itself, or the chunk's
- * scope, when for every entry that selected it the facts rule out its tier
- * (a high-risk entry on a declared not-high-risk system) or each of its roles.
+ * scope, when for every entry that selected it for the change the facts rule
+ * out its tier (a high-risk entry on a declared not-high-risk system) or each
+ * of its roles.
  */
-export function contradictsFacts(a: AppliesIf, chunk: Pick<SentChunk, "entries">, facts: SystemFacts | null): boolean {
+export function contradictsFacts(a: AppliesIf, scope: Pick<ChunkScope, "entries">, facts: SystemFacts | null): boolean {
   if (!facts) return false;
   if (a === "high_risk" && facts.riskTier === "not-high-risk") return true;
   if ((a === "provider" || a === "gpai_provider") && facts.role === "deployer") return true;
   if (a === "deployer" && facts.role === "provider") return true;
   return (
-    chunk.entries.length > 0 &&
-    chunk.entries.every((e) => (e.tier === "high-risk" && facts.riskTier === "not-high-risk") || (e.roles.length > 0 && e.roles.every((r) => roleContradicts(r, facts))))
+    scope.entries.length > 0 &&
+    scope.entries.every((e) => (e.tier === "high-risk" && facts.riskTier === "not-high-risk") || (e.roles.length > 0 && e.roles.every((r) => roleContradicts(r, facts))))
   );
 }
 

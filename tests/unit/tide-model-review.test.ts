@@ -230,7 +230,7 @@ describe("what is sent to Claude", () => {
     expect(sentText(a)).toMatch(/<diff_[0-9a-f]{24}>/);
   });
 
-  it("sends the chunks the signal map selects, verbatim, with the Library's status and allowed conditions, first and behind a cache breakpoint", () => {
+  it("sends the chunks the signal map selects, verbatim, with the Library's status, first and behind a cache breakpoint", () => {
     const body = request();
     const [provisions, rest] = body.messages[0].content;
     expect(provisions.cache_control).toEqual({ type: "ephemeral" });
@@ -238,12 +238,11 @@ describe("what is sent to Claude", () => {
     expect(provisions.text).toContain(corpusChunk(ART_14_4_E)!.chunk.text.replace(/\s+/g, " ").slice(4, 60));
     expect(provisions.text).toContain(`"chunk_id": "${ART_14_4_E}"`);
     expect(provisions.text).toMatch(/"library_status": "(VERIFIED|UNVERIFIED|REQUIRES_UPDATE)"/);
-    expect(provisions.text).toMatch(/"applies_if_allowed": \[/);
     // Only the selected chunks: nothing from Art. 53 for an oversight change and a provider.
     expect(provisions.text).not.toContain("Art. 53");
     // Each change says which chunks are for it, and names map entries whose provisions are not in the corpus.
-    const findings = JSON.parse(block(rest.text, "findings").replace(/^<findings_n0nce>\n/, "")) as { id: string; provisions: string[]; mapEntries: { id: string; notYetInCorpus: string[] }[] }[];
-    expect(findings[0].provisions).toContain(ART_14_4_E);
+    const findings = JSON.parse(block(rest.text, "findings").replace(/^<findings_n0nce>\n/, "")) as { id: string; provisions: { chunk_id: string; applies_if_allowed: string[] }[]; mapEntries: { id: string; notYetInCorpus: string[] }[] }[];
+    expect(findings[0].provisions.find((p) => p.chunk_id === ART_14_4_E)!.applies_if_allowed).toEqual(expect.arrayContaining(["high_risk", "provider", "deployer", "unknown_needs_facts"]));
     expect(findings[1].mapEntries.map((e) => e.id)).toContain("gdpr-personal-data-to-providers");
     expect(findings[1].mapEntries.find((e) => e.id === "gdpr-personal-data-to-providers")!.notYetInCorpus.length).toBeGreaterThan(0);
     // The reply may cite only the chunks sent.
@@ -348,6 +347,32 @@ describe("Claude's reply: every quote verified, a failing claim removed and coun
     expect(mirror.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
     const provider = parseReviewReply(raw([asHighRisk]), replyCtx({ targets: evals, selection: selectProvisions(evals), facts: { ...deployer, role: "provider" } }));
     expect(provider.items[0].obligations).toHaveLength(1);
+  });
+
+  it("checks a condition and the facts against the map entries that selected the chunk for that change, not for another change in the pull request", () => {
+    // Art. 14(4)(e) is selected for an approval-call removal by aia-14-override-stop (high-risk, provider or deployer),
+    // and for a payment action only by excessive-agency (high-risk, provider only).
+    const targets = reviewTargets([change(), providerChange({ significance: "high", category: "tool", subject: "action:payment" })]);
+    const selection = selectProvisions(targets);
+    const payment = (applies_if: string) => providerItem({ obligations: [obligation({ applies_if })] });
+    const gate = (applies_if: string) => replyItem("C1", { obligations: [obligation({ applies_if })] });
+
+    const asDeployer = parseReviewReply(raw([gate("deployer"), payment("deployer")]), replyCtx({ targets, selection }));
+    expect(asDeployer.items.map((i) => i.obligations!.length)).toEqual([1, 0]);
+    expect(asDeployer.dropped).toEqual([{ reason: "applies_if_incompatible", count: 1 }]);
+
+    const deployer = { ...FACTS, role: "deployer" as const, riskTier: "high-risk" as const };
+    const highRisk = parseReviewReply(raw([gate("high_risk"), payment("high_risk")]), replyCtx({ targets, selection, facts: deployer }));
+    expect(highRisk.items.map((i) => i.obligations!.length)).toEqual([1, 0]);
+    expect(highRisk.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
+
+    // Each finding is sent the conditions its own map entries allow for each chunk.
+    const rest = buildReviewRequest({ model: "claude-sonnet-5-5", diff: prepareDiff(DIFF, []), targets, notReviewed: 0, secrets: [], nonce: "n0nce", selection, facts: { state: "none", facts: null, note: "" } }).messages[0].content[1].text;
+    const findings = JSON.parse(block(rest, "findings").replace(/^<findings_n0nce>\n/, "")) as { provisions: { chunk_id: string; applies_if_allowed: string[] }[] }[];
+    const allowed = (i: number) => findings[i].provisions.find((p) => p.chunk_id === ART_14_4_E)!.applies_if_allowed;
+    expect(allowed(0)).toEqual(expect.arrayContaining(["high_risk", "provider", "deployer", "unknown_needs_facts"]));
+    expect(allowed(1)).toEqual(expect.arrayContaining(["high_risk", "provider", "unknown_needs_facts"]));
+    expect(allowed(1)).not.toContain("deployer");
   });
 
   it("removes provisions that rest only on chunks marked Requires update, and keeps one cited beside a chunk with another status", () => {
@@ -850,7 +875,7 @@ describe("the checker with a grounded Claude review (scripts/tide-check.ts)", ()
   const groundedStub = () =>
     stub((body) => {
       const content = sentText(body);
-      const findings = JSON.parse(block(content, "findings").replace(/^<findings_n0nce>\n/, "")) as { id: string; path: string; lines: string; provisions: string[] }[];
+      const findings = JSON.parse(block(content, "findings").replace(/^<findings_n0nce>\n/, "")) as { id: string; path: string; lines: string; provisions: { chunk_id: string }[] }[];
       const files: Record<string, string> = {
         "src/fallback.ts": "export const fallback = new Mistral();",
         "prompts/system.txt": `Your codename is ${PROMPT_MARKER}.`,
@@ -859,7 +884,7 @@ describe("the checker with a grounded Claude review (scripts/tide-check.ts)", ()
         findings.map((f) => {
           const quote = files[f.path];
           if (!quote) return replyItem(f.id, { evidence: [], obligations: [], abstain: { code: "needs_context_outside_diff", note: "The change is in a file the diff does not show in full." } });
-          const chunk = f.provisions[0];
+          const chunk = f.provisions[0]?.chunk_id;
           const line = f.path === "src/fallback.ts" ? 2 : 1;
           return replyItem(f.id, {
             evidence: [{ file: f.path, line, quote }],
