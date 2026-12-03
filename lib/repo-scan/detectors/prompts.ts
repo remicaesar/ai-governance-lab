@@ -50,8 +50,13 @@ export function promptEvidence(content: string, name?: string): string {
   return `prompt sha256:${sha} (${content.length} chars)${name ? ` ${name}` : ""}: "${excerpt}…"`;
 }
 
-/** A name that says it holds a system prompt. */
+/** A name that says it holds a system prompt; not one that names where it is or what it is called (`SYSTEM_PROMPT_PATH`, `system_prompt_id`, `SYSTEM_MESSAGE_KEY`). */
 const SYSTEM_NAME = /system_?(?:prompt|message|instructions?)/i;
+const NOT_PROMPT_SUFFIX = /(?:path|file|filename|dir|id|key|name|env|var|ref|url|uri|version|type)s?$/i;
+const isSystemName = (name: string) => {
+  const m = SYSTEM_NAME.exec(name);
+  return m !== null && !NOT_PROMPT_SUFFIX.test(name.slice(m.index + m[0].length));
+};
 /** Three words or more: an inline literal under a generic key must read as prose. */
 const PROSE = /\S+\s+\S+\s+\S+/;
 
@@ -203,7 +208,7 @@ function codePrompts(file: ScanFile): DetectorHit[] {
   code.forEach((cl, i) => {
     if (!/system|instructions/i.test(cl)) return;
     for (const m of cl.matchAll(ASSIGN)) {
-      if (!SYSTEM_NAME.test(m[2])) continue;
+      if (!isSystemName(m[2])) continue;
       const v = readValue(lines, i, (m.index ?? 0) + m[0].length, lang, budget);
       if (v) report(i, v.content, m[2]);
     }
@@ -273,7 +278,7 @@ function configPrompts(file: ScanFile): DetectorHit[] {
     const m = CONFIG_KEY.exec(cl);
     if (!m) return;
     const col = cl.length - m[2].length;
-    if (SYSTEM_NAME.test(m[1])) {
+    if (isSystemName(m[1])) {
       const v = configValue(lines, i, lines[i].slice(col), col, budget);
       if (v) report(i, v, m[1]);
     } else if (m[1] === "role" && /^["']?system["']?\s*,?\s*$/.test(m[2].trim())) {
@@ -303,7 +308,7 @@ function terraformPrompts(file: ScanFile): DetectorHit[] {
     else if (/^}/.test(cl)) resource = "";
     const m = /^\s*([A-Za-z_][\w-]*)\s*=\s*/.exec(cl);
     if (!m) return;
-    const isPrompt = SYSTEM_NAME.test(m[1]) || (m[1] === "instruction" && /^aws_bedrockagent_agent/.test(resource));
+    const isPrompt = isSystemName(m[1]) || (m[1] === "instruction" && /^aws_bedrockagent_agent/.test(resource));
     if (!isPrompt) return;
     let content: string | null = null;
     const here = /^<<-?\s*([A-Z_][A-Z0-9_]*)\s*$/.exec(lines[i].slice(m[0].length).trim());
