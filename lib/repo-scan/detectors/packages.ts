@@ -2,6 +2,18 @@
  * The AI-relevant packages the manifest and import detectors recognise, with
  * the subject and category each maps to. A package being present is evidence
  * that code can call the service, never that an AI system is deployed.
+ *
+ * Since M2 (coverage pack A, detection research plan §6.1 item 2):
+ * - classical-ML and deep-learning libraries are `ml:<library>` in the
+ *   framework category (scikit-learn, XGBoost, LightGBM, CatBoost,
+ *   statsmodels, PyTorch, TensorFlow, Keras, JAX, ONNX Runtime,
+ *   sentence-transformers, PEFT, TRL, diffusers);
+ * - a provider integration package (`langchain-openai`, `@ai-sdk/anthropic`,
+ *   `llama-index-llms-mistralai`, `dev.langchain4j:langchain4j-open-ai`) is
+ *   also the provider it calls, beside its framework, so a lookup can return
+ *   several hits;
+ * - Go modules (go.mod, imports) and Java/Kotlin coordinates and packages
+ *   (Maven, Gradle, imports) have their own tables.
  */
 import type { FindingCategory } from "../types";
 
@@ -10,6 +22,8 @@ export type PackageHit = { subject: string; category: FindingCategory };
 const P = (subject: string): PackageHit => ({ subject, category: "provider" });
 const F = (subject: string): PackageHit => ({ subject, category: "framework" });
 const V = (subject: string): PackageHit => ({ subject, category: "vector_store" });
+/** A classical-ML or deep-learning library: a framework the code builds or runs models with. */
+const ML = (library: string): PackageHit => ({ subject: `ml:${library}`, category: "framework" });
 
 const NPM: Record<string, PackageHit> = {
   "@anthropic-ai/sdk": P("anthropic"),
@@ -47,6 +61,10 @@ const NPM: Record<string, PackageHit> = {
   langfuse: { subject: "tracing:langfuse", category: "logging" },
   langsmith: { subject: "tracing:langsmith", category: "logging" },
   "@opentelemetry/api": { subject: "tracing:opentelemetry", category: "logging" },
+  "@xenova/transformers": F("transformers"),
+  "onnxruntime-node": ML("onnxruntime"),
+  "onnxruntime-web": ML("onnxruntime"),
+  "onnxruntime-common": ML("onnxruntime"),
 };
 
 const PY: Record<string, PackageHit> = {
@@ -84,35 +102,223 @@ const PY: Record<string, PackageHit> = {
   structlog: { subject: "logging:structlog", category: "logging" },
   langfuse: { subject: "tracing:langfuse", category: "logging" },
   langsmith: { subject: "tracing:langsmith", category: "logging" },
+  "scikit-learn": ML("scikit-learn"),
+  sklearn: ML("scikit-learn"),
+  xgboost: ML("xgboost"),
+  lightgbm: ML("lightgbm"),
+  catboost: ML("catboost"),
+  statsmodels: ML("statsmodels"),
+  torch: ML("torch"),
+  torchvision: ML("torch"),
+  torchaudio: ML("torch"),
+  lightning: ML("lightning"),
+  "pytorch-lightning": ML("lightning"),
+  tensorflow: ML("tensorflow"),
+  "tensorflow-cpu": ML("tensorflow"),
+  "tensorflow-gpu": ML("tensorflow"),
+  "tensorflow-macos": ML("tensorflow"),
+  "tf-keras": ML("tensorflow"),
+  keras: ML("keras"),
+  jax: ML("jax"),
+  flax: ML("jax"),
+  onnxruntime: ML("onnxruntime"),
+  "onnxruntime-gpu": ML("onnxruntime"),
+  "sentence-transformers": ML("sentence-transformers"),
+  peft: ML("peft"),
+  trl: ML("trl"),
+  diffusers: ML("diffusers"),
 };
 
-/** An npm package name (or a module specifier such as "pgvector/pg" or "@langchain/openai"). */
-export function npmPackage(spec: string): PackageHit | null {
+/**
+ * The provider a framework's integration package calls, from the part of its
+ * name after the framework (`openai` in `langchain-openai`, `google-genai` in
+ * `@langchain/google-genai`, `bedrock-converse` in `llama-index-llms-bedrock-converse`).
+ */
+const INTEGRATION: [RegExp, string][] = [
+  [/^(?:azure-)?open-?ai\b/, "openai"],
+  [/^azure$/, "openai"],
+  [/^anthropic\b/, "anthropic"],
+  [/^(?:google|gemini|vertex)/, "google"],
+  [/^mistral/, "mistral"],
+  [/^cohere\b/, "cohere"],
+  [/^ollama\b/, "ollama"],
+  [/^(?:aws|amazon-bedrock|bedrock)\b/, "aws-bedrock"],
+  [/^hugging-?face\b/, "huggingface"],
+];
+function integration(rest: string): PackageHit[] {
+  const r = rest.toLowerCase().replace(/_/g, "-");
+  for (const [re, subject] of INTEGRATION) if (re.test(r)) return [P(subject)];
+  return [];
+}
+
+/** The packages an npm package name (or a module specifier such as "pgvector/pg" or "@langchain/openai") stands for: none, one, or a framework and the provider its integration calls. */
+export function npmPackage(spec: string): PackageHit[] {
   const name = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
-  if (NPM[name]) return NPM[name];
-  if (name.startsWith("@langchain/")) return F("langchain");
-  if (name.startsWith("@llamaindex/")) return F("llamaindex");
-  if (name.startsWith("@ai-sdk/")) return F("vercel-ai-sdk");
-  return null;
+  if (NPM[name]) return [NPM[name]];
+  const scoped = (scope: string, framework: PackageHit) => (name.startsWith(scope) ? [framework, ...integration(name.slice(scope.length))] : null);
+  const hits = scoped("@langchain/", F("langchain")) ?? scoped("@llamaindex/", F("llamaindex")) ?? scoped("@ai-sdk/", F("vercel-ai-sdk"));
+  if (hits) return hits;
+  if (name.startsWith("@tensorflow/tfjs")) return [ML("tensorflow")];
+  return [];
 }
 
-/** A Python distribution name from a requirements line or pyproject (case-insensitive, - and _ equivalent). */
-export function pyPackage(name: string): PackageHit | null {
+/** The packages a Python distribution name from a requirements line or pyproject stands for (case-insensitive, - and _ equivalent). */
+export function pyPackage(name: string): PackageHit[] {
   const n = name.toLowerCase().replace(/_/g, "-").replace(/\[.*$/, "");
-  if (PY[n]) return PY[n];
-  if (n.startsWith("langchain")) return F("langchain");
-  if (n.startsWith("llama-index")) return F("llamaindex");
-  if (n.startsWith("autogen")) return F("autogen");
-  return null;
+  if (PY[n]) return [PY[n]];
+  if (n.startsWith("langchain")) return [F("langchain"), ...(n.startsWith("langchain-") ? integration(n.slice("langchain-".length)) : [])];
+  if (n.startsWith("llama-index")) return [F("llamaindex"), ...(/^llama-index-(?:llms|embeddings)-/.test(n) ? integration(n.replace(/^llama-index-(?:llms|embeddings)-/, "")) : [])];
+  if (n.startsWith("autogen")) return [F("autogen")];
+  return [];
 }
 
-/** A Python top-level module from an import statement. */
-export function pyModule(mod: string): PackageHit | null {
+/** The packages a Python module from an import statement stands for. */
+export function pyModule(mod: string): PackageHit[] {
   const top = mod.split(".")[0].toLowerCase();
-  const map: Record<string, string> = { llama_index: "llama-index", google: "", huggingface_hub: "huggingface-hub", qdrant_client: "qdrant-client", pydantic_ai: "pydantic-ai", agents: "" };
-  if (top === "google") return /^google\.(genai|generativeai)/.test(mod) ? P("google") : null;
-  if (top === "claude_agent_sdk") return F("claude-agent-sdk");
-  if (top === "langchain" || top.startsWith("langchain_")) return F("langchain");
+  const map: Record<string, string> = { llama_index: "llama-index", google: "", huggingface_hub: "huggingface-hub", qdrant_client: "qdrant-client", pydantic_ai: "pydantic-ai", agents: "", sklearn: "scikit-learn", pytorch_lightning: "pytorch-lightning" };
+  if (top === "google") return /^google\.(genai|generativeai)/.test(mod) ? [P("google")] : [];
+  if (top === "claude_agent_sdk") return [F("claude-agent-sdk")];
+  if (top === "langchain") return [F("langchain")];
+  if (top.startsWith("langchain_")) return [F("langchain"), ...integration(top.slice("langchain_".length))];
+  if (top === "llama_index") {
+    const m = /^llama_index\.(?:llms|embeddings)\.(\w+)/i.exec(mod);
+    return [F("llamaindex"), ...(m ? integration(m[1]) : [])];
+  }
   const name = top in map ? map[top] : top.replace(/_/g, "-");
-  return name ? pyPackage(name) : null;
+  return name ? pyPackage(name) : [];
+}
+
+/** Go modules (go.mod and import paths), matched by module path or a path under it. */
+const GO: [string, PackageHit][] = [
+  ["github.com/anthropics/anthropic-sdk-go", P("anthropic")],
+  ["github.com/liushuangls/go-anthropic", P("anthropic")],
+  ["github.com/openai/openai-go", P("openai")],
+  ["github.com/sashabaranov/go-openai", P("openai")],
+  ["github.com/azure/azure-sdk-for-go/sdk/ai/azopenai", P("openai")],
+  ["google.golang.org/genai", P("google")],
+  ["github.com/google/generative-ai-go", P("google")],
+  ["cloud.google.com/go/vertexai", P("google")],
+  ["cloud.google.com/go/aiplatform", P("google")],
+  ["github.com/aws/aws-sdk-go-v2/service/bedrockruntime", P("aws-bedrock")],
+  ["github.com/aws/aws-sdk-go-v2/service/bedrockagentruntime", P("aws-bedrock")],
+  ["github.com/cohere-ai/cohere-go", P("cohere")],
+  ["github.com/ollama/ollama", P("ollama")],
+  ["github.com/tmc/langchaingo", F("langchaingo")],
+  ["github.com/firebase/genkit/go", F("genkit")],
+  ["github.com/mark3labs/mcp-go", { subject: "mcp-sdk", category: "mcp" }],
+  ["github.com/modelcontextprotocol/go-sdk", { subject: "mcp-sdk", category: "mcp" }],
+  ["github.com/pgvector/pgvector-go", V("pgvector")],
+  ["github.com/pinecone-io/go-pinecone", V("pinecone")],
+  ["github.com/qdrant/go-client", V("qdrant")],
+  ["github.com/weaviate/weaviate-go-client", V("weaviate")],
+  ["github.com/milvus-io/milvus-sdk-go", V("milvus")],
+  ["github.com/stripe/stripe-go", { subject: "payments:stripe", category: "tool" }],
+  ["go.opentelemetry.io/otel", { subject: "tracing:opentelemetry", category: "logging" }],
+  ["github.com/yalue/onnxruntime_go", ML("onnxruntime")],
+  ["gorgonia.org/gorgonia", ML("gorgonia")],
+];
+
+/** A Go module or import path (case-insensitive: module paths are lower-case in practice). */
+export function goModule(path: string): PackageHit[] {
+  const p = path.toLowerCase();
+  for (const [mod, h] of GO) if (p === mod || p.startsWith(`${mod}/`)) return [h];
+  return [];
+}
+
+/**
+ * Java and Kotlin (JVM): Maven/Gradle coordinates (`group:artifact`) and the
+ * package prefixes their imports use. An artifact pattern ending in `*` is a
+ * prefix. LangChain4j and Spring AI modules are also the provider they call.
+ */
+const JVM_COORDS: [string, string, PackageHit][] = [
+  ["com.anthropic", "anthropic-java*", P("anthropic")],
+  ["com.openai", "openai-java*", P("openai")],
+  ["com.theokanning.openai-gpt3-java", "*", P("openai")],
+  ["com.azure", "azure-ai-openai*", P("openai")],
+  ["com.google.genai", "google-genai*", P("google")],
+  ["com.google.cloud", "google-cloud-vertexai*", P("google")],
+  ["com.google.cloud", "google-cloud-aiplatform*", P("google")],
+  ["software.amazon.awssdk", "bedrockruntime", P("aws-bedrock")],
+  ["software.amazon.awssdk", "bedrockagentruntime", P("aws-bedrock")],
+  ["com.cohere", "cohere-java*", P("cohere")],
+  ["dev.langchain4j", "*", F("langchain4j")],
+  ["org.springframework.ai", "*", F("spring-ai")],
+  ["io.modelcontextprotocol.sdk", "*", { subject: "mcp-sdk", category: "mcp" }],
+  ["io.pinecone", "pinecone-client*", V("pinecone")],
+  ["io.qdrant", "client", V("qdrant")],
+  ["io.weaviate", "client*", V("weaviate")],
+  ["io.milvus", "milvus-sdk-java*", V("milvus")],
+  ["com.pgvector", "pgvector", V("pgvector")],
+  ["com.stripe", "stripe-java*", { subject: "payments:stripe", category: "tool" }],
+  ["io.opentelemetry", "opentelemetry-api", { subject: "tracing:opentelemetry", category: "logging" }],
+  ["ai.djl", "*", ML("djl")],
+  ["ai.djl.pytorch", "*", ML("djl")],
+  ["ai.djl.huggingface", "*", ML("djl")],
+  ["org.tensorflow", "*", ML("tensorflow")],
+  ["com.microsoft.onnxruntime", "*", ML("onnxruntime")],
+  ["ml.dmlc", "xgboost4j*", ML("xgboost")],
+  ["com.microsoft.ml.lightgbm", "*", ML("lightgbm")],
+  ["org.deeplearning4j", "*", ML("deeplearning4j")],
+  ["com.github.haifengl", "smile-*", ML("smile")],
+  ["nz.ac.waikato.cms.weka", "*", ML("weka")],
+  ["org.tribuo", "*", ML("tribuo")],
+];
+const jvmProvider = (framework: string, artifact: string): PackageHit[] =>
+  framework === "langchain4j" ? integration(artifact.replace(/^langchain4j-/, "").replace(/^(?:google-ai|vertex-ai)-gemini/, "google")) : framework === "spring-ai" ? integration(artifact.replace(/^spring-ai-(?:starter-model-|starter-)?/, "").replace(/-spring-boot-starter$/, "").replace(/^vertex-ai/, "vertex")) : [];
+
+/** The packages a Maven/Gradle coordinate stands for. */
+export function jvmCoordinate(group: string, artifact: string): PackageHit[] {
+  const g = group.toLowerCase();
+  const a = artifact.toLowerCase();
+  for (const [cg, ca, h] of JVM_COORDS) {
+    if (g !== cg) continue;
+    if (ca === "*" || ca === a || (ca.endsWith("*") && a.startsWith(ca.slice(0, -1)))) return [h, ...(h.category === "framework" ? jvmProvider(h.subject, a) : [])];
+  }
+  return [];
+}
+
+const JVM_PACKAGES: [string, PackageHit][] = [
+  ["com.anthropic", P("anthropic")],
+  ["com.openai", P("openai")],
+  ["com.theokanning.openai", P("openai")],
+  ["com.azure.ai.openai", P("openai")],
+  ["com.google.genai", P("google")],
+  ["com.google.cloud.vertexai", P("google")],
+  ["com.google.cloud.aiplatform", P("google")],
+  ["software.amazon.awssdk.services.bedrockruntime", P("aws-bedrock")],
+  ["software.amazon.awssdk.services.bedrockagentruntime", P("aws-bedrock")],
+  ["com.cohere", P("cohere")],
+  ["dev.langchain4j", F("langchain4j")],
+  ["org.springframework.ai", F("spring-ai")],
+  ["io.modelcontextprotocol", { subject: "mcp-sdk", category: "mcp" }],
+  ["io.pinecone", V("pinecone")],
+  ["io.qdrant.client", V("qdrant")],
+  ["io.weaviate.client", V("weaviate")],
+  ["io.milvus", V("milvus")],
+  ["com.pgvector", V("pgvector")],
+  ["com.stripe", { subject: "payments:stripe", category: "tool" }],
+  ["io.opentelemetry.api", { subject: "tracing:opentelemetry", category: "logging" }],
+  ["ai.djl", ML("djl")],
+  ["org.tensorflow", ML("tensorflow")],
+  ["ai.onnxruntime", ML("onnxruntime")],
+  ["ml.dmlc.xgboost4j", ML("xgboost")],
+  ["com.microsoft.ml.lightgbm", ML("lightgbm")],
+  ["org.deeplearning4j", ML("deeplearning4j")],
+  ["org.nd4j", ML("deeplearning4j")],
+  ["smile", ML("smile")],
+  ["weka", ML("weka")],
+  ["org.tribuo", ML("tribuo")],
+];
+
+/** The packages a Java or Kotlin import (a dotted package or class name) stands for. */
+export function jvmImport(name: string): PackageHit[] {
+  for (const [pkg, h] of JVM_PACKAGES) {
+    if (name !== pkg && !name.startsWith(`${pkg}.`)) continue;
+    if (h.category !== "framework") return [h];
+    // dev.langchain4j.model.openai.OpenAiChatModel, org.springframework.ai.anthropic.AnthropicChatModel
+    const rest = name.slice(pkg.length + 1).split(".");
+    const sub = h.subject === "langchain4j" ? (rest[0] === "model" ? rest[1] : "") : h.subject === "spring-ai" ? rest[0] : "";
+    return [h, ...(sub ? integration(sub.replace(/^googleai$/, "google").replace(/^vertexai$/, "vertex").replace(/^mistralai$/, "mistral")) : [])];
+  }
+  return [];
 }

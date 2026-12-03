@@ -1,5 +1,36 @@
 # Development log
 
+## 2026-12-03 — coverage pack A (research plan M2)
+
+Branch `fm/aigl-m2-coverage-a`. No migration, no new dependency, no new finding category. Milestone M2 of the detection research plan (§6.1 item 2; the owner approved decisions D1–D10 as option (a)): the scanner now sees Go and Java, classical ML, Hugging Face models, raw HTTP calls to model APIs, a wider model-id grammar, model artefacts and remote-code flags. Measured on the M0 benchmark before and after; no gold label changed. See `docs/REPO_ASSESSMENT.md` ("Detectors", "From findings to the inventory", "Threat model") and `docs/BENCHMARK.md`.
+
+### Decisions
+
+- **Existing categories only** (D7 adds categories in M3). Where a model comes from — a model artefact, a Hub id, `trust_remote_code=True`, a deserialising load — is a `provider` finding ("Model providers and models"); ML libraries (`ml:<library>`) and training and inference calls (`ml-training`, `ml-inference`) are `framework`, like `transformers` already was. Consequence in today's significance table: a new production `trust-remote-code`, `model-artifact` or `model-load:*` subject is high under `provider-new` (its label still says "New model provider"), a Hub model swap is medium under `model-changed`, and a new ML library or a changed cutoff is low until M4 adds `ml-model-new` and `decision-changed`. Non-production findings stay low (M1).
+- **Subjects follow the gold's proposals** (`docs/BENCHMARK.md`): `ml:<library>`, `ml-inference`, `ml-training`, `model-artifact`, `model:<org/name>` lower-cased, `trust-remote-code`, `threshold:literal`, plus `model-load:<loader>` for deserialising loads (the gold accepts any subject there).
+- **Artefacts by path only.** A new optional `pathOnly` flag on a detector: the scanner runs such a detector on a file it does not read as text (binary, or over the 1 MB cap), which stays listed as skipped. Nothing is unpickled, loaded or parsed; an oversized weight file is not read at all.
+- **ML calls need ML evidence in the file** (an ML library import, a model file named in a string, or `torch.load`), so another class's `fit()`, `predict()` or a pickle cache is not read as ML. `torch.load` counts anywhere.
+- **Hub ids** come only from model-loading calls; a constant passed in is resolved to the same file's `NAME = "org/name"` and reported there, so a model swap is a change on that line. Local paths and datasets are not ids.
+- **Model ids in configuration**: an unquoted YAML value or list item counts (promptfoo's `anthropic:messages:claude-haiku-4-5`), a gateway prefix is stripped, and a value under a display-text key (`model_badge`, `title`, `label`, …) does not count. An allow-list of model-like keys was tried first and dropped: it lost p20's `candidate: "gpt-5"` and would lose real keys such as `fallback:` or `judge:`.
+- **Provider integration packages** (`langchain-openai`, `@ai-sdk/anthropic`, `llama-index-llms-*`, LangChain4j and Spring AI modules) also report the provider they call. Not in the plan's M2 list, but the gold expects it and it is a table entry; vector-store integrations (`langchain-qdrant`) are left out, because the gold labels the store's own client.
+- **Two fixes outside the plan's list**, both in detectors this PR already bumps or that the benchmark attributed to M2: `agent-tools.declared` no longer takes an MCP server's own `name:` for a registered tool's name (r11), and `data.decision` no longer reads the `>` of an arrow (`=> RISK_LEVEL`) as a comparison (found by running the new checker on this repository).
+- **Versions**: `SCANNER_VERSION` `repo-scan-0.4.0`; changed detectors bumped (the manifests to 2; imports, model id, decision and declared tools to 3), new ones at 1. The first app rescan or TIDE run after the upgrade shows their findings once as changed, and a manifest or import `logging:*` finding once as medium.
+
+### Measured (`npm run eval:detect`, all labels proposed, pending owner adjudication)
+
+Precision 98.3% → 100.0%, recall 67.6% → 82.9% (141 of 170 must-finds, +26), must-not-find violations 2 → 0, unlabelled 0 → 0. Significance: gold-high recall 44.4% → 52.8%, false highs 2 → 2, agreement 52.4% → 65.5%, weighted kappa 0.261 → 0.395, expected changes reported 51 → 70 of 84, rule violations 4 → 4. r06 (Annex III 5(b) credit scoring) 5/11 → 11/11 and r07 (CV ranking) 7/13 → 13/13. The test split was read during development (r03, r07, r12, p25, p38), so its 67.3% → 87.8% recall is not a clean held-out number. `repo:check --base main` on this branch: no high change. New detectors on six of the owner's local repositories (read-only, counts kept outside the repository): one new finding, a correct `google/gemini-embedding-001` model id.
+
+### Tests
+
+`tests/unit/repo-scan-coverage.test.ts` (new): Go and Java/Kotlin manifests and imports, ML libraries, integration packages, training and inference only with ML evidence, deserialising loads, literal cutoffs and threshold definitions, Hub ids (constants resolved, local paths and datasets refused), remote code, raw endpoints (spoofed hosts refused), the model-id grammar and its look-alikes, display-text keys, artefacts from a binary and an oversized file without reading them, the MCP server-name fix, significance of the new subjects, the inventory candidate's model type, and 1 MB hostile files (configuration keys, Hub calls, inference cutoffs, score variables, threshold constants, URLs, Maven, Gradle, Go imports) each read in under a second. Written first and seen failing for the right reason (18 of 21 at first; the three that passed needed no new detection: two negative controls, and the significance case, which uses hand-built findings); the MCP, arrow and timing cases were added the same way later. A hostile JSON line full of keys took 2.1 s before the per-line key lookup was made linear.
+
+### Not done
+
+- The M3 categories, and M4's significance rules: a new ML library and a changed cutoff are found but low.
+- Classical ML outside Python (Go, Java, JS) is found by library, not by training or inference call.
+- Cargo, Gemfile, composer.json, environment.yml and setup.cfg manifests (the plan's wider M2 list; the brief named Go and Java).
+- The checker bundle changes, so the lab's own `.github/workflows/tide.yml` pin must be refreshed after deployment; until then this pull request's own TIDE run fails at the download step.
+
 ## 2026-12-03 — precision hygiene (research plan M1)
 
 Branch `fm/aigl-m1-precision`. Migration `0019_tide_change_context` (one column). No new dependency. Milestone M1 of the detection research plan: every finding carries a context, detectors skip comments and docstrings, the approval-gate and kill-switch heuristics are tighter, and a change in a test, fixture or docs file is never above low. Measured on the M0 benchmark before and after; no gold label changed. See `docs/REPO_ASSESSMENT.md` ("Detectors", "Rescan and diff", "Threat model"), `docs/TIDE.md` ("Context of a change") and `docs/BENCHMARK.md`.

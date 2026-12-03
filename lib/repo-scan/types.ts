@@ -12,7 +12,7 @@ import { FINDING_CONTEXTS } from "./context";
 
 export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.3.0";
+export const SCANNER_VERSION = "repo-scan-0.4.0";
 
 export const FINDING_CATEGORIES = ["provider", "framework", "agent", "tool", "mcp", "vector_store", "oversight", "data", "decision", "logging", "deployment"] as const;
 export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
@@ -71,6 +71,12 @@ export type Detector = {
   categories: readonly FindingCategory[];
   /** Whether the detector reads this file (root-relative POSIX path). */
   matches: (path: string) => boolean;
+  /**
+   * The detector needs the path only, never the contents (a model artefact
+   * found by name, M2). The scanner also runs it on a file it does not read as
+   * text (binary, or over the per-file cap), and the file stays listed as skipped.
+   */
+  pathOnly?: boolean;
   detect: (file: ScanFile) => DetectorHit[];
 };
 

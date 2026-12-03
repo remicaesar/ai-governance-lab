@@ -1,5 +1,7 @@
 /**
- * Import statements of AI SDKs and frameworks in TS/JS and Python source.
+ * Import statements of AI SDKs and frameworks in TS/JS and Python source, and
+ * since M2 in Go and in Java and Kotlin (import paths matched by module or
+ * package prefix, lib/repo-scan/detectors/packages.ts).
  * Comments and docstrings are not read (./comments.ts). Since M1 a JS module
  * specifier counts only as a string literal of its own, right after `from`,
  * `import`, `require(` or `import(`: an import statement written inside a
@@ -8,8 +10,17 @@
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
 import { codeView } from "./comments";
-import { npmPackage, pyModule } from "./packages";
+import { goModule, jvmImport, npmPackage, pyModule, type PackageHit } from "./packages";
 import { JS_CODE, PY_CODE, hit } from "./util";
+
+/** One hit per subject per line. */
+function push(file: ScanFile, out: DetectorHit[], seen: Set<string>, hits: PackageHit[], line: number) {
+  for (const p of hits) {
+    if (seen.has(p.subject)) continue;
+    seen.add(p.subject);
+    out.push(hit(file, { category: p.category, subject: p.subject, line }));
+  }
+}
 
 /** What may stand before a module specifier: `from`, a bare `import`, `require(` or `import(`. */
 const BEFORE_SPEC = /(?:\bfrom|^\s*import|^\s*export\s+\*|\brequire\s*\(|\bimport\s*\()\s*$/;
@@ -39,13 +50,7 @@ function js(file: ScanFile): DetectorHit[] {
   // Every line is read, even one the code view thinks is inside a template literal: a mis-read string must not hide an import (fail closed).
   codeView(file).code.forEach((line, i) => {
     const seen = new Set<string>();
-    for (const spec of specifiers(line)) {
-      if (spec.startsWith(".")) continue;
-      const p = npmPackage(spec);
-      if (!p || seen.has(p.subject)) continue;
-      seen.add(p.subject);
-      out.push(hit(file, { category: p.category, subject: p.subject, line: i + 1 }));
-    }
+    for (const spec of specifiers(line)) if (!spec.startsWith(".")) push(file, out, seen, npmPackage(spec), i + 1);
   });
   return out;
 }
@@ -60,18 +65,55 @@ function py(file: ScanFile): DetectorHit[] {
     if (!m) return;
     const mods = m[1] ? [m[1]] : m[2].split(",").map((s) => s.trim().split(/\s+/)[0]);
     const seen = new Set<string>();
-    for (const mod of mods) {
-      const p = pyModule(mod);
-      if (!p || seen.has(p.subject)) continue;
-      seen.add(p.subject);
-      out.push(hit(file, { category: p.category, subject: p.subject, line: i + 1 }));
+    for (const mod of mods) push(file, out, seen, pyModule(mod), i + 1);
+  });
+  return out;
+}
+
+/**
+ * Go: `import "path"`, `import alias "path"` and each line of an `import ( … )`
+ * block. Comments are blanked first, so a commented-out import is not read;
+ * a string that only contains an import statement is not one.
+ */
+const GO_SPEC = /^\s*(?:[A-Za-z_][\w]*\s+|[._]\s+)?"([^"\s]+)"\s*(?:;\s*)?$/;
+function go(file: ScanFile): DetectorHit[] {
+  const out: DetectorHit[] = [];
+  let block = false;
+  codeView(file).code.forEach((line, i) => {
+    let spec: string | undefined;
+    if (block) {
+      if (/^\s*\)/.test(line)) {
+        block = false;
+        return;
+      }
+      spec = GO_SPEC.exec(line)?.[1];
+    } else {
+      const open = /^\s*import\s*\(\s*(.*)$/.exec(line);
+      if (open) {
+        block = true;
+        spec = GO_SPEC.exec(open[1])?.[1];
+      } else spec = /^\s*import\s+((?:[A-Za-z_]\w*|[._])\s+)?"([^"\s]+)"/.exec(line)?.[2];
     }
+    if (spec) push(file, out, new Set(), goModule(spec), i + 1);
+  });
+  return out;
+}
+
+/** Java and Kotlin: `import a.b.C;`, `import static a.b.C.X;`, `import a.b.*` (Kotlin without the semicolon, or with `as`). */
+const JVM_IMPORT = /^\s*import\s+(?:static\s+)?([A-Za-z_][\w]*(?:\.[A-Za-z_*][\w]*)*)/;
+function jvm(file: ScanFile): DetectorHit[] {
+  const out: DetectorHit[] = [];
+  codeView(file).code.forEach((line, i) => {
+    const m = JVM_IMPORT.exec(line);
+    if (m) push(file, out, new Set(), jvmImport(m[1]), i + 1);
   });
   return out;
 }
 
 const CATS = ["provider", "framework", "mcp", "vector_store", "tool", "logging"] as const;
 export const importsDetectors: Detector[] = [
-  { id: "imports.js", version: "2", categories: CATS, matches: (p) => JS_CODE.test(p), detect: js },
-  { id: "imports.python", version: "2", categories: CATS, matches: (p) => PY_CODE.test(p), detect: py },
+  { id: "imports.js", version: "3", categories: CATS, matches: (p) => JS_CODE.test(p), detect: js },
+  { id: "imports.python", version: "3", categories: CATS, matches: (p) => PY_CODE.test(p), detect: py },
+  { id: "imports.go", version: "1", categories: CATS, matches: (p) => /\.go$/i.test(p), detect: go },
+  { id: "imports.java", version: "1", categories: CATS, matches: (p) => /\.(?:java|kt|kts)$/i.test(p) && !/(?:^|\/)build\.gradle\.kts$/i.test(p), detect: jvm },
 ];

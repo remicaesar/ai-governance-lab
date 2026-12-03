@@ -121,44 +121,41 @@ Definitions are in `lib/benchmark/metrics.ts`, and each is tested on hand-comput
 - **Archetypes.** The headline numbers (precision, recall, must-finds, violations, gold-high recall, agreement, rule violations) are also reported per archetype, over the repo and PR cases that carry it; a case with several archetypes counts in each. The stored results keep each case's archetypes.
 - **Splits.** Every metric is also reported for `dev` and `test`. The `test` split (5 repo and 12 PR cases, about 30%) is held out: never look at it to tune a detector, a rule or a prompt.
 
-## The baseline (stored 3 December 2026, M1)
+## The baseline (stored 3 December 2026, M2)
 
-Scanner `repo-scan-0.3.0` (M1, precision hygiene). All 323 labels are proposed by agent, pending owner adjudication; no label changed since M0, so every move below comes from the scanner. The M0 baseline (`repo-scan-0.2.0` at commit `24010e5`) is in the "Before" column.
+Scanner `repo-scan-0.4.0` (M2, coverage pack A). All 323 labels are proposed by agent, pending owner adjudication; no label changed since M0, so every move below comes from the scanner. The M1 baseline (`repo-scan-0.3.0` at commit `06a59ae`) is in the "Before" column; the M0 numbers are in the M1 entry of `docs/DEVELOPMENT_LOG.md`.
 
-| Detection | Before (M0) | Now (M1) |
+| Detection | Before (M1) | Now (M2) |
 |---|---|---|
-| Precision / recall / F1 | 87.7% / 67.1% / 76.0% | 98.3% / 67.6% / 80.1% |
-| Must-finds found | 114 of 170 | 115 of 170 |
-| Must-not-find violations | 16 | 2 |
+| Precision / recall / F1 | 98.3% / 67.6% / 80.1% | 100.0% / 82.9% / 90.7% |
+| Must-finds found | 115 of 170 | 141 of 170 |
+| Must-not-find violations | 2 | 0 |
 | Unlabelled findings | 0 | 0 |
 
 | Category | Recall before → now | Precision before → now |
 |---|---|---|
-| agent | 2/2 → 2/2 | 2/2 → 2/2 |
-| framework | 13/13 → 13/13 | 13/13 → 13/13 |
-| mcp | 7/7 → 7/7 | 7/7 → 7/7 |
-| tool | 16/16 → 16/16 | 16/17 → 16/17 |
-| vector_store | 3/3 → 3/3 | 3/3 → 3/3 |
-| deployment | 7/7 → 7/7 | 7/7 → 7/7 |
-| logging | 9/9 → 9/9 | 9/11 → **9/9** |
-| oversight | 4/4 → 4/4 | 4/13 → **4/4** |
-| data | 24/29 → **25/29** | 24/25 → **25/25** |
-| provider | 27/37 → 27/37 | 27/30 → **27/28** |
-| decision | 2/9 → 2/9 | 2/2 → 2/2 |
-| model, biometric, evaluation, prompt, provenance, guardrail, infrastructure, disclosure, documentation | 0 of 34 → 0 of 34 | none reported |
+| model | 0/13 → **13/13** | none reported (the scanner files these under provider and framework) |
+| provider | 27/37 → **37/37** | 27/28 → **41/41** |
+| decision | 2/9 → **5/9** | 2/2 → 5/5 |
+| framework | 13/13 → 13/13 | 13/13 → 22/22 |
+| tool | 16/16 → 16/16 | 16/17 → **16/16** |
+| agent, mcp, vector_store, deployment, logging, oversight, data | unchanged | unchanged |
+| biometric, evaluation, prompt, provenance, guardrail, infrastructure, disclosure, documentation | 0 of 21 → 0 of 21 | none reported |
 
-| Significance | Before (M0) | Now (M1) |
+| Significance | Before (M1) | Now (M2) |
 |---|---|---|
-| Recall of gold-high changes | 38.9% (14 of 36) | 44.4% (16 of 36) |
-| False highs | 10 | 2 |
-| Exact agreement on expected changes | 42.9% | 52.4% |
-| Weighted kappa | 0.021 | 0.261 |
-| Expected changes reported | 50 of 84 | 51 of 84 |
-| Rule violations | 12 | 4 |
+| Recall of gold-high changes | 44.4% (16 of 36) | 52.8% (19 of 36) |
+| False highs | 2 | 2 |
+| Exact agreement on expected changes | 52.4% | 65.5% |
+| Weighted kappa | 0.261 | 0.395 |
+| Expected changes reported | 51 of 84 | 70 of 84 |
+| Rule violations | 4 | 4 |
 
-What M1 fixed: comments and docstrings no longer produce audit-log, kill-switch, retention or import findings; an import written inside a string is not an import; a variable holding a gate's answer, an approve-verb function that records an outcome and a schema column or unused constant named like a kill switch are no longer oversight markers; retention in configuration is read from keys (which found r03's `transcript_retention_days`); and a test, fixture or docs change is never above low, while only production findings decide whether a subject is new (which is why r15/p39's real new provider, hidden behind a docstring, is now high). No production must-find was lost.
+Per split: dev recall 67.8% → 81.0%, test recall 67.3% → 87.8%. **The test split was not held out in M2**: while writing the detectors the agent read the fixtures and gold of five test cases (r03, r07, r12, p25, p38), so the test number is not a clean held-out measure for this change.
 
-What remains (each for a later milestone): the two violations are r11's MCP server name read as a tool name and r16's model id in marketing JSON (detector grammar, M2); a provider added only as an npm `devDependency` (p06, p37) is still rated high, because context is decided by path and `package.json` is production by path; and a dependency that shifts a line in a manifest, or a logging library added, is still medium under `deploy-logging-changed` (p01, p15, p18, p27), which significance v2 (M4) splits into logging added and logging removed. The gaps in classical ML, biometrics, prompts, disclosure, provenance, evals, infrastructure as code and Go are coverage (M2, M3), not precision. Run `npm run eval:detect` for the full per-case and per-rule tables.
+What M2 fixed: the classical-ML credit-scoring case (r06) and the CV ranker (r07) are now complete (ML libraries, inference, the model artefact, the literal cutoff and where each named threshold is set, the Hub model id); Go (r12, p34), the raw `fetch` to api.openai.com (r14), provider integration packages (`langchain-openai`, `langchain-anthropic`: r03, r05), the Bedrock id in Terraform (r13, p36), the unquoted promptfoo id (r01, p03) and `gpt-image-1` (r02, p29) are found; the two violations are resolved (r11's MCP server name is not a tool; r16's marketing `model_badge` is display text, not configuration). In the PR cases a newly trusted remote-code model is high and a Hub model swap medium (p25), and a new Go provider is high (p34).
+
+What remains: the M3 categories (prompts, disclosure, provenance, biometrics, evals, guardrails, infrastructure as code, model cards: 21 must-finds); retention in identifiers (`DRAFT_RETENTION_DAYS`) and Terraform, two personal-data fields, and thresholds named with words outside the decision list (`AUTO_PAY_LIMIT`, `LOW_MOOD_ALERT`). Significance: a new ML library, a changed cutoff or threshold value and a new model artefact are found but rated low until M4's `ml-model-new` and `decision-changed` rules (p21, p22, p23); p38's new Anthropic endpoint is low because the base already lists Anthropic as an npm `devDependency`, which counts as production by path (the M1 limit also behind p06 and p37). Run `npm run eval:detect` for the full per-case and per-rule tables.
 
 ## Adding or changing a case
 

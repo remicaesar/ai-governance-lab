@@ -91,6 +91,24 @@ export function detectFile(path: string, text: string, detectors: Detector[] = D
   return out.sort(order);
 }
 
+/** Runs the path-only detectors (model artefacts by name) on a file the scan does not read as text; nothing of the file is opened here. */
+export function detectPath(path: string, detectors: Detector[] = DETECTORS): RawFinding[] {
+  const file = { path, text: "", lines: [] as string[] };
+  const out: RawFinding[] = [];
+  const seen = new Set<string>();
+  for (const d of detectorsFor(path, detectors)) {
+    if (!d.pathOnly) continue;
+    let hits;
+    try {
+      hits = d.detect(file);
+    } catch {
+      continue;
+    }
+    finish(d, path, hits, out, seen);
+  }
+  return out.sort(order);
+}
+
 /**
  * The whole-scan pass (EMI-99): call sites of the approval gates found in
  * this scan, in every code file read. `files` holds each code file's lines.
@@ -196,8 +214,20 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         skip(rel, ok.reason);
         continue;
       }
+      /** Findings from the path alone, for a file not read as text; false when the findings cap is reached. */
+      const fromPath = () => {
+        for (const f of detectPath(rel, detectors)) {
+          if (findings.length >= limits.maxFindings) break;
+          findings.push(f);
+        }
+        if (findings.length < limits.maxFindings) return true;
+        limitsHit.push(`findings cap (${limits.maxFindings}) reached; later files were not read`);
+        stopped = "findings";
+        return false;
+      };
       if (ok.size > limits.maxFileBytes) {
         skip(rel, "too_large");
+        if (!fromPath()) break;
         continue;
       }
       if (totalBytes + ok.size > limits.maxTotalBytes) {
@@ -215,6 +245,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       totalBytes += buf.length;
       if (isBinary(buf)) {
         skip(rel, "binary");
+        if (!fromPath()) break;
         continue;
       }
       filesScanned++;
