@@ -22,3 +22,29 @@ changes:
     - { id: sklearn-lines, subject: "ml:scikit-learn", file: scoring/train.py, note: "scikit-learn imports change but scikit-learn stays" }
     - { id: training-call, file: scoring/train.py, line: 12, note: "the training call changes" }
     - { id: model-load, file: scoring/decide.py, line: 7, note: "the load path changes" }
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: xgboost-manifest
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 2(f)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "The credit model's learning method changes: a change to the system through its lifecycle (Annex IV point 6). Art. 12(2)(a) is a logging capability, not a duty this change engages."
+    - change: xgboost-import
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 2(f)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "The credit model's learning method changes: a change to the system through its lifecycle (Annex IV point 6). Art. 12(2)(a) is a logging capability, not a duty this change engages."
+    - change: artifact-added
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      note: "The serialised model file is swapped (a model file already existed). Covered by the model change; unsafe loading of a joblib file (Art. 15(5)) is defensible."
+    - change: artifact-removed
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      note: "The serialised model file is swapped (a model file already existed). Covered by the model change; unsafe loading of a joblib file (Art. 15(5)) is defensible."

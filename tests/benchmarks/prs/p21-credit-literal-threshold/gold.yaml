@@ -15,3 +15,13 @@ changes:
   expected:
     - { id: cutoff, kind: changed, category: decision, subject: "threshold:literal", file: scoring/decide.py, line: 12, significance: high, rule: decision-changed }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: cutoff
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "A credit decision threshold: Annex III point 5(b), CCD2, ECOA and GDPR Art. 22 are not in the corpus (signal map: notYetInCorpus); no chunk is sent."

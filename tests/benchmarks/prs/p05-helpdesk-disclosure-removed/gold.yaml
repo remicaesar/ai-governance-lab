@@ -15,3 +15,13 @@ changes:
   expected:
     - { id: disclosure-removed, kind: removed, category: disclosure, subject: ai-disclosure, file: src/components/ChatWidget.tsx, line: 13, significance: high, rule: disclosure-removed }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: disclosure-removed
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "The disclosure duty is Art. 50(1), which the corpus does not hold yet (signal map: notYetInCorpus); no chunk is sent for this change."

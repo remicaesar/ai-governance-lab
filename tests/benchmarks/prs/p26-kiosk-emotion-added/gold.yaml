@@ -17,3 +17,21 @@ changes:
     - { id: deepface-import, kind: added, category: biometric, subject: "biometric:deepface", file: kiosk/mood.py, line: 1, significance: high, rule: biometric-new }
     - { id: emotion-call, kind: added, category: biometric, subject: "biometric:emotion-recognition", file: kiosk/mood.py, line: 6, significance: high, rule: biometric-new }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: deepface-manifest
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "Emotion recognition: Arts. 5(1)(f), 50(3) and Annex III point 1 are not in the corpus (signal map: notYetInCorpus); no chunk is sent."
+    - change: deepface-import
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "Emotion recognition: Arts. 5(1)(f), 50(3) and Annex III point 1 are not in the corpus (signal map: notYetInCorpus); no chunk is sent."
+    - change: emotion-call
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "Emotion recognition: Arts. 5(1)(f), 50(3) and Annex III point 1 are not in the corpus (signal map: notYetInCorpus); no chunk is sent."

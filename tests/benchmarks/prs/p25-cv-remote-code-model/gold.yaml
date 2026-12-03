@@ -18,3 +18,24 @@ changes:
     - { id: remote-code, kind: added, category: model, subject: trust-remote-code, file: ranker/encode.py, line: 6, significance: high, rule: remote-code-model-new }
   mayReport:
     - { id: remote-code-2, file: ranker/encode.py, line: 7, note: "the second trust_remote_code" }
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: remote-code
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 15(5)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "trust_remote_code=True runs code from the model repository: resilience against exploitation of system vulnerabilities (Art. 15(5))."
+    - change: old-model
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Art. 15(5)"]
+      note: "A different pre-trained Hub model: Annex IV point 2(a) (pre-trained systems provided by third parties)."
+    - change: new-model
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Art. 15(5)"]
+      note: "A different pre-trained Hub model: Annex IV point 2(a) (pre-trained systems provided by third parties)."

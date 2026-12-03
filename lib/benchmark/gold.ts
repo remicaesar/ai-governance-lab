@@ -19,6 +19,8 @@
 import { z } from "zod";
 import { SIGNIFICANCE_RULES, SIGNIFICANCES } from "@/lib/repo-scan/diff";
 import { FINDING_CATEGORIES } from "@/lib/repo-scan/types";
+import { corpusChunk } from "@/lib/corpus";
+import { ABSTAIN_CODES } from "@/lib/tide/schema";
 
 export const GOLD_SCHEMA_ID = "aigl-benchmark-gold/1";
 
@@ -167,6 +169,55 @@ export const repoGoldSchema = z
   .superRefine((g, ctx) => uniqueIds([...g.findings.mustFind, ...g.findings.mayFind, ...g.findings.mustNotFind].map((x) => x.id), ctx));
 export type RepoGold = z.infer<typeof repoGoldSchema>;
 
+// ---------------------------------------------------------------- reviewer gold (M9, docs/BENCHMARK.md "Reviewer eval")
+
+/**
+ * Whether the grounded reviewer (TIDE 6, lib/tide/model-review.ts) should
+ * abstain on a change: `expected` (any provision it cites is a misgrounding),
+ * `wrong` (it should cite: the change engages a provision the corpus holds),
+ * `either` (both are defensible; abstention is not scored for this change).
+ */
+export const REVIEW_ABSTAIN = ["expected", "wrong", "either"] as const;
+export type ReviewAbstain = (typeof REVIEW_ABSTAIN)[number];
+
+const chunkId = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine((c) => corpusChunk(c) !== null, "not a chunk of the lab's corpus (data/corpus)");
+
+/**
+ * What a correct grounded review says about one expected change of the case:
+ * the corpus chunks it must cite, may cite and must not cite, and whether it
+ * should abstain instead. Chunk ids are the corpus's own (`<source id>#<reference>`).
+ */
+export const reviewLabelSchema = z
+  .object({
+    /** The id of an expected change of this case (changes.expected). */
+    change: id,
+    abstain: z.enum(REVIEW_ABSTAIN),
+    /** Abstention codes a correct abstention may give (only with abstain expected or either). */
+    abstainCodes: z.array(z.enum(ABSTAIN_CODES)).default([]),
+    mustCite: z.array(chunkId).default([]),
+    acceptable: z.array(chunkId).default([]),
+    mustNotCite: z.array(chunkId).default([]),
+    note: note.optional(),
+    adjudication: adjudication.optional(),
+  })
+  .strict()
+  .superRefine((l, ctx) => {
+    const all = [...l.mustCite, ...l.acceptable, ...l.mustNotCite];
+    if (new Set(all).size !== all.length) ctx.addIssue({ code: "custom", message: "a chunk id appears twice in mustCite, acceptable and mustNotCite" });
+    if (l.abstain === "wrong" && !l.mustCite.length) ctx.addIssue({ code: "custom", message: "a change the review should cite for (abstain: wrong) needs at least one mustCite chunk" });
+    if (l.abstain === "expected" && l.mustCite.length) ctx.addIssue({ code: "custom", message: "a change the review should abstain on (abstain: expected) has no mustCite chunk" });
+    if (l.abstain === "wrong" && l.abstainCodes.length) ctx.addIssue({ code: "custom", message: "abstainCodes only go with abstain expected or either" });
+  });
+export type ReviewLabel = z.infer<typeof reviewLabelSchema>;
+
+/** The reviewer gold of a PR case: its own provenance (it is drafted separately from the detection gold) and one label per expected change it covers. */
+export const reviewGoldSchema = z.object({ provenance, changes: z.array(reviewLabelSchema).min(1) }).strict();
+export type ReviewGold = z.infer<typeof reviewGoldSchema>;
+
 export const prGoldSchema = z
   .object({
     ...common,
@@ -178,9 +229,21 @@ export const prGoldSchema = z
     changes: z.object({ expected: z.array(expectedChangeSchema), mayReport: z.array(mayReportSchema).default([]) }).strict(),
     /** Rules no change in this case may be rated by (a deliberate not-firing case). */
     mustNotFire: z.array(rule).default([]),
+    /** M9: what a correct grounded review cites for the expected changes. Read only by eval:review; eval:detect ignores it. */
+    review: reviewGoldSchema.optional(),
   })
   .strict()
-  .superRefine((g, ctx) => uniqueIds([...g.changes.expected, ...g.changes.mayReport].map((x) => x.id), ctx));
+  .superRefine((g, ctx) => {
+    uniqueIds([...g.changes.expected, ...g.changes.mayReport].map((x) => x.id), ctx);
+    if (!g.review) return;
+    const expected = new Set(g.changes.expected.map((c) => c.id));
+    const seen = new Set<string>();
+    for (const l of g.review.changes) {
+      if (!expected.has(l.change)) ctx.addIssue({ code: "custom", path: ["review", "changes"], message: `review label for ${l.change}, which is not an expected change of this case` });
+      if (seen.has(l.change)) ctx.addIssue({ code: "custom", path: ["review", "changes"], message: `two review labels for ${l.change}` });
+      seen.add(l.change);
+    }
+  });
 export type PrGold = z.infer<typeof prGoldSchema>;
 
 export const goldSchema = z.union([repoGoldSchema, prGoldSchema]);

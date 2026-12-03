@@ -185,14 +185,24 @@ export type PrCaseResult = {
 
 export const emptyMatrix = (): Matrix => Object.fromEntries(LEVELS.map((g) => [g, Object.fromEntries(LEVELS.map((s) => [s, 0]))])) as Matrix;
 
-export function scorePrCase(gold: PrGold, changes: ScannerChange[]): PrCaseResult {
-  const { expected, mayReport } = gold.changes;
-  const pairs = pairClosest(expected, changes, (g, c) => {
+/**
+ * Pairs a PR case's expected changes with the scanner's changes, one to one,
+ * closest first: same kind, subject and file, and within LINE_TOLERANCE of the
+ * gold line when it names one. Index of the expected change → index of the
+ * change. Shared by the significance metrics and the reviewer eval (M9).
+ */
+export function matchExpectedChanges(expected: PrGold["changes"]["expected"], changes: Pick<ScannerChange, "kind" | "subject" | "filePath" | "lineStart">[]): Map<number, number> {
+  return pairClosest(expected, changes, (g, c) => {
     if (g.kind !== c.kind || g.subject !== c.subject || g.file !== c.filePath) return null;
     if (g.line === undefined) return 0;
     const d = Math.abs(g.line - c.lineStart);
     return d <= LINE_TOLERANCE ? d : null;
   });
+}
+
+export function scorePrCase(gold: PrGold, changes: ScannerChange[]): PrCaseResult {
+  const { expected, mayReport } = gold.changes;
+  const pairs = matchExpectedChanges(expected, changes);
   const matched = new Set(pairs.values());
   const matrix = emptyMatrix();
   const notRuleViolations: PrCaseResult["notRuleViolations"] = [];

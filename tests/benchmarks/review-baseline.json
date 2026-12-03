@@ -1,0 +1,5 @@
+{
+  "schema": "aigl-review-eval-baseline/1",
+  "note": "Stored eval:review runs (docs/BENCHMARK.md, \"Reviewer eval\"). Empty until the owner runs the first baseline with an API key. Reviewer thresholds are advisory until three runs exist (decision D1(a)).",
+  "runs": []
+}

@@ -18,3 +18,25 @@ changes:
     - { id: fallback-model, kind: added, category: provider, subject: "model:gpt-4o-mini", file: cmd/explainer/fallback.go, line: 9, significance: medium, rule: model-changed }
   mayReport:
     - { id: prompt-reuse, file: cmd/explainer/fallback.go, line: 15, note: "the existing system prompt passed to the new provider" }
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: openai-gomod
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "A third-party model provider enters the system: Annex IV point 2(a) (recourse to pre-trained systems or tools provided by third parties) is the closest corpus text; 1(b) and 1(c) are defensible. Conditioned on high_risk or provider: no system facts are declared."
+    - change: openai-import
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)"]
+      note: "A third-party model provider enters the system: Annex IV point 2(a) (recourse to pre-trained systems or tools provided by third parties) is the closest corpus text; 1(b) and 1(c) are defensible. Conditioned on high_risk or provider: no system facts are declared."
+    - change: fallback-model
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 6"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(6)", "eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 2(f)", "eu-ai-act-2024-1689#Annex IV point 2(g)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "A model swap is a change to the system through its lifecycle (Annex IV point 6); re-testing (Art. 9(6), 9(8)) and accuracy (Art. 15) are defensible. Art. 12(2)(a) is a logging capability, not a duty this change engages."

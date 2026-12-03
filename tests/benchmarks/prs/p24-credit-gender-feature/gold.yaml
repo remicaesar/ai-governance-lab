@@ -18,3 +18,17 @@ changes:
   mayReport:
     - { id: feature-builder, file: scoring/features.py, note: "the feature builder reads the new field" }
 mustNotFire: [ml-model-new]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: gender-column
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "A new personal-data category used as a credit feature: GDPR, Annex III point 5(b) and Art. 10 bias duties are not all in the corpus, and no chunk is sent for a personal-data finding."
+    - change: gender-feature
+      abstain: expected
+      abstainCodes: ["no_recorded_provision"]
+      note: "Not reported by today's scanner (it reads schema files only); kept so the label is ready when it is."

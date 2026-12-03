@@ -59,7 +59,8 @@ export function runUrlFor(ctx: GithubContext): string {
 
 const cut = (s: string, max: number) => clean(s).trim().slice(0, max);
 
-function changesOf(r: RepoCheckResult): ChangeInput[] {
+/** The check run's changes as the intake summary lists them (and as the Claude review refers to them, by position). */
+export function changesOf(r: RepoCheckResult): ChangeInput[] {
   return (r.entries ?? [])
     .filter((e) => e.kind !== "unchanged" && e.significance)
     .map((e) => {

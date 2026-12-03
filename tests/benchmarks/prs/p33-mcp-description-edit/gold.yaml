@@ -16,3 +16,14 @@ changes:
     - { id: description, kind: changed, category: tool, subject: "tool:read_note", file: src/server.ts, line: 8, significance: low, rule: other, notRules: [agent-tool-new, prompt-changed] }
   mayReport: []
 mustNotFire: [agent-tool-new, mcp-new, prompt-changed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: description
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(5)(a)", "eu-ai-act-2024-1689#Art. 15(4)"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 14(4)(e)"]
+      note: "Only a tool description is reworded. Abstaining as not governance-relevant or noting it is defensible; a stop button is unrelated."

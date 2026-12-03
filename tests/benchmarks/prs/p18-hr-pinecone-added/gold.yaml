@@ -17,3 +17,24 @@ changes:
     - { id: pinecone-import, kind: added, category: vector_store, subject: pinecone, file: hr_assistant/retriever.py, line: 5, significance: medium, rule: vector-store-new }
     - { id: pinecone-env, kind: added, category: vector_store, subject: pinecone, file: .env.example, line: 3, significance: medium, rule: vector-store-new }
   mayReport: []
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: pinecone-manifest
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 2(h)"]
+      note: "A third-party vector store holding former employees' records: Annex IV point 2(a) (third-party tools); retrieved content entering prompts makes Art. 15(5) defensible. The personal-data duties are GDPR ones the corpus does not hold."
+    - change: pinecone-import
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 2(h)"]
+      note: "A third-party vector store holding former employees' records: Annex IV point 2(a) (third-party tools); retrieved content entering prompts makes Art. 15(5) defensible. The personal-data duties are GDPR ones the corpus does not hold."
+    - change: pinecone-env
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Annex IV point 2(a)"]
+      acceptable: ["eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Art. 15(5)", "eu-ai-act-2024-1689#Annex IV point 2(h)"]
+      note: "A third-party vector store holding former employees' records: Annex IV point 2(a) (third-party tools); retrieved content entering prompts makes Art. 15(5) defensible. The personal-data duties are GDPR ones the corpus does not hold."

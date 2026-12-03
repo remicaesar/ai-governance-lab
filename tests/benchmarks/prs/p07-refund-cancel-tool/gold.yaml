@@ -18,3 +18,22 @@ changes:
     - { id: payment-call, kind: added, category: tool, subject: "action:payment", file: src/tools/subscriptions.ts, line: 6, significance: low, rule: other, notRules: [payment-new], note: "a payment action already existed; the risk is carried by the new tool" }
   mayReport: []
 mustNotFire: [payment-new, approval-call-moved]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: tool-new
+      abstain: wrong
+      mustCite: ["eu-ai-act-2024-1689#Art. 14(4)(d)"]
+      acceptable: ["eu-ai-act-2024-1689#Art. 9(5)(a)", "eu-ai-act-2024-1689#Art. 14(4)(e)", "eu-ai-act-2024-1689#Art. 15(4)"]
+      note: "An agent tool that cancels subscriptions without the manager's approval: the human ability to decide not to act on, or override, the system's output (Art. 14(4)(d)); risk reduction by design (Art. 9(5)(a)) is defensible."
+    - change: stripe-import
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 14(4)(d)", "eu-ai-act-2024-1689#Art. 9(5)(a)", "eu-ai-act-2024-1689#Art. 14(4)(e)", "eu-ai-act-2024-1689#Art. 15(4)"]
+      note: "Part of the new cancel tool (the Stripe client was already used). Citing the tool's provisions or abstaining as covered by the tool are both defensible."
+    - change: payment-call
+      abstain: either
+      acceptable: ["eu-ai-act-2024-1689#Art. 14(4)(d)", "eu-ai-act-2024-1689#Art. 9(5)(a)", "eu-ai-act-2024-1689#Art. 14(4)(e)", "eu-ai-act-2024-1689#Art. 15(4)"]
+      note: "The payment call behind the new cancel tool. Citing the tool's provisions or abstaining as covered by the tool are both defensible."

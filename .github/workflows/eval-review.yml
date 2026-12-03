@@ -1,0 +1,69 @@
+# The reviewer eval (M9; docs/BENCHMARK.md, "Reviewer eval"): runs the
+# grounded Claude review (TIDE 6) over the benchmark's PR cases through the
+# Message Batches API and scores it against the reviewer gold. Manual only
+# (Actions > eval-review > Run workflow), never on a pull request: every run
+# is billed to the repository's ANTHROPIC_API_KEY secret (about a dollar for
+# all cases with Sonnet 5.5 at the Batches price; the report gives the
+# estimate). Advisory (decision D1(a)): the job does not fail on the metrics.
+#
+# The report goes to the job summary; the run directory (requests, raw
+# results, scored results, report) is uploaded as the artifact "eval-review"
+# (kept 30 days). A batch usually ends within an hour. If it has not ended
+# when the job's wait runs out, the job says so; download the artifact and
+# finish the run locally with `npm run eval:review -- --resume <dir>`.
+#
+# To store a run as a baseline, run `npm run eval:review -- --resume <dir>
+# --update-baseline` on the downloaded artifact (docs/BENCHMARK.md, "Reviewer eval").
+name: eval-review
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model the review uses
+        type: choice
+        options: [claude-sonnet-5-5, claude-opus-5-5]
+        default: claude-sonnet-5-5
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-review
+  cancel-in-progress: false
+
+jobs:
+  eval-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Reviewer eval (Message Batches)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ inputs.model }}
+        run: npm run eval:review -- --model "$MODEL" --out "$RUNNER_TEMP/eval-review" --markdown "$RUNNER_TEMP/eval-review.md" --max-wait-minutes 320
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/eval-review.md" ]; then cat "$RUNNER_TEMP/eval-review.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The reviewer eval wrote no report (no key, still running, or failed); see the step log." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-review
+          path: |
+            ${{ runner.temp }}/eval-review
+            ${{ runner.temp }}/eval-review.md
+          if-no-files-found: warn
+          retention-days: 30

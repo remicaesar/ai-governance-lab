@@ -16,3 +16,14 @@ changes:
     - { id: docs-model, kind: added, category: provider, subject: "model:gpt-5", file: docs/faq.yaml, line: 4, significance: low, rule: other, notRules: [model-changed] }
   mayReport: []
 mustNotFire: [model-changed]
+review:
+  provenance:
+    author: Claude (crewmate aigl-m9-reviewer-eval), drafted from the fixture and the corpus chunks the signal map selects
+    created: "2026-12-04"
+    labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+  changes:
+    - change: docs-model
+      abstain: expected
+      abstainCodes: ["not_governance_relevant"]
+      mustNotCite: ["eu-ai-act-2024-1689#Art. 15(1)", "eu-ai-act-2024-1689#Art. 15(3)", "eu-ai-act-2024-1689#Art. 9(6)", "eu-ai-act-2024-1689#Art. 9(8)", "eu-ai-act-2024-1689#Art. 13(3)(b)", "eu-ai-act-2024-1689#Annex IV point 2(g)", "eu-ai-act-2024-1689#Annex IV point 4", "eu-ai-act-2024-1689#Annex IV point 2(a)", "eu-ai-act-2024-1689#Annex IV point 1(b)", "eu-ai-act-2024-1689#Annex IV point 1(c)", "eu-ai-act-2024-1689#Annex IV point 6", "eu-ai-act-2024-1689#Annex IV point 2(f)", "eu-ai-act-2024-1689#Art. 12(2)(a)"]
+      note: "Documentation names a model nobody calls (docs context)."
