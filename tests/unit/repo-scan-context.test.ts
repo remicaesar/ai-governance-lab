@@ -3,6 +3,7 @@ import { contextOf, FINDING_CONTEXTS } from "@/lib/repo-scan/context";
 import { diffFindings, type DiffableFinding } from "@/lib/repo-scan/diff";
 import { detectFile } from "@/lib/repo-scan/scan";
 import type { RawFinding } from "@/lib/repo-scan/types";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 
 /**
  * M1 precision hygiene (detection research plan §6.1.1): every finding carries
@@ -252,19 +253,16 @@ describe("retention reads code and config keys, not prose in data files", () => 
 });
 
 describe("the comment lexer stays linear on hostile input", () => {
-  const timed = (path: string, text: string) => {
-    const t = performance.now();
-    detectFile(path, text);
-    return performance.now() - t;
-  };
+  // Scaling, not a wall-clock bound: see tests/unit/linear-time.ts.
+  const linear = (path: string, ...makers: Maker[]) => expectLinearTime((text) => detectFile(path, text), ...makers);
   it("a Python file of 20k one-line docstrings", () => {
-    expect(timed("app/hostile.py", '"""a"""\n'.repeat(20_000))).toBeLessThan(1000);
-  });
+    linear("app/hostile.py", manyLines(() => '"""a"""', 20_000));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
   it("JS lines of 4000 characters full of slashes or unclosed regex classes", () => {
-    expect(timed("src/slashes.ts", `${"a/".repeat(2000)}\n`.repeat(250))).toBeLessThan(1000);
-    expect(timed("src/classes.ts", `${"(/[".repeat(1333)}\n`.repeat(250))).toBeLessThan(1000);
-    expect(timed("src/blocks.go", `${"x /* ".repeat(800)}\n`.repeat(250))).toBeLessThan(1000);
-  });
+    linear("src/slashes.ts", ...grid(fill("a/"), { len: 4000 }));
+    linear("src/classes.ts", ...grid(fill("(/["), { len: 3999 }));
+    linear("src/blocks.go", ...grid(fill("x /* "), { len: 4000 }));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 // ---------------------------------------------------------------------------

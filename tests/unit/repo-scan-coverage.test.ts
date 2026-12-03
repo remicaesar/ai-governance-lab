@@ -6,6 +6,7 @@ import { diffFindings } from "@/lib/repo-scan/diff";
 import { proposeCandidate, repoScanAnswers, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { detectFile, scanRepository } from "@/lib/repo-scan/scan";
 import type { RawFinding } from "@/lib/repo-scan/types";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 
 /**
  * Coverage pack A (detection research plan §6.1 item 2, milestone M2): Go and
@@ -429,42 +430,37 @@ describe("model artefacts", () => {
 });
 
 describe("hostile input: the new detectors read a 1 MB file in linear time", () => {
-  const timed = (p: string, text: string) => {
-    const t = performance.now();
-    detectFile(p, text);
-    return performance.now() - t;
-  };
+  // Scaling, not a wall-clock bound: see tests/unit/linear-time.ts.
+  const linear = (p: string, ...makers: Maker[]) => expectLinearTime((text) => detectFile(p, text), ...makers);
   /** 250 lines of about 4000 characters: the per-file and per-line caps (1 MB, 4000 characters). */
-  const lines = (unit: string) => `${unit.repeat(Math.floor(3990 / unit.length))}\n`.repeat(250);
+  const big = (unit: string, prefix = "") => grid(fill(unit), { prefix });
 
   it("JSON lines full of keys and model ids, and YAML lines full of keys", () => {
-    expect(timed("config/models.json", lines('"a": "gpt-4o", '))).toBeLessThan(1000);
-    expect(timed("config/models.yaml", lines("a: "))).toBeLessThan(1000);
-  });
+    linear("config/models.json", ...big('"a": "gpt-4o", '));
+    linear("config/models.yaml", ...big("a: "));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("Python lines full of Hub loading calls, inference calls compared with numbers, and score variables", () => {
-    expect(timed("ranker/hostile.py", lines("m.from_pretrained("))).toBeLessThan(1000);
-    expect(timed("scoring/hostile.py", `import torch\n${lines("0.5 > a.predict(")}`)).toBeLessThan(1000);
-    const vars = Array.from({ length: 20_000 }, (_, i) => `v${i} = m.predict(x)\nif v${i} > 0.5: pass`).join("\n");
-    expect(timed("scoring/vars.py", `import torch\n${vars}`)).toBeLessThan(1000);
-    const consts = Array.from({ length: 20_000 }, (_, i) => `RISK_${i} = 0.5\nif x > RISK_${i}: pass`).join("\n");
-    expect(timed("scoring/consts.py", consts)).toBeLessThan(1000);
-  });
+    linear("ranker/hostile.py", ...big("m.from_pretrained("));
+    linear("scoring/hostile.py", ...big("0.5 > a.predict(", "import torch\n"));
+    linear("scoring/vars.py", manyLines((i) => `v${i} = m.predict(x)\nif v${i} > 0.5: pass`, 20_000, "import torch\n"));
+    linear("scoring/consts.py", manyLines((i) => `RISK_${i} = 0.5\nif x > RISK_${i}: pass`, 20_000));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("URLs, Maven, Gradle and Go lines", () => {
-    expect(timed("src/urls.go", lines('"https://api.openai.com/" '))).toBeLessThan(1000);
-    expect(timed("pom.xml", lines("<dependency><groupId>com.openai</groupId><artifactId>openai-java</artifactId></dependency>"))).toBeLessThan(1000);
-    expect(timed("build.gradle", lines("'a:b:c' "))).toBeLessThan(1000);
-    expect(timed("cmd/main.go", `import (\n${`\t"github.com/openai/openai-go/${"a".repeat(3000)}"\n`.repeat(250)}`)).toBeLessThan(1000);
-  });
+    linear("src/urls.go", ...big('"https://api.openai.com/" '));
+    linear("pom.xml", ...big("<dependency><groupId>com.openai</groupId><artifactId>openai-java</artifactId></dependency>"));
+    linear("build.gradle", ...big("'a:b:c' "));
+    linear("cmd/main.go", ...grid((len) => `\t"github.com/openai/openai-go/${"a".repeat(len)}"`, { prefix: "import (\n", len: 3000 }));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("Cargo, Gemfile, conda and setup.cfg lines", () => {
-    expect(timed("Cargo.toml", lines("[a."))).toBeLessThan(1000);
-    expect(timed("Cargo.toml", `[dependencies]\n${lines("a")}`)).toBeLessThan(1000);
-    expect(timed("Gemfile", lines("gem ( "))).toBeLessThan(1000);
-    expect(timed("environment.yml", `dependencies:\n${lines(" - a::")}`)).toBeLessThan(1000);
-    expect(timed("setup.cfg", `[options]\ninstall_requires =\n${lines(" a[")}`)).toBeLessThan(1000);
-  });
+    linear("Cargo.toml", ...big("[a."));
+    linear("Cargo.toml", ...big("a", "[dependencies]\n"));
+    linear("Gemfile", ...big("gem ( "));
+    linear("environment.yml", ...big(" - a::", "dependencies:\n"));
+    linear("setup.cfg", ...big(" a[", "[options]\ninstall_requires =\n"));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 describe("MCP tools registered by name", () => {

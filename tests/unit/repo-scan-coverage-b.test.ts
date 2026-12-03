@@ -7,6 +7,7 @@ import { formatMarkdown, formatText, runRepoCheck } from "@/lib/repo-scan/check"
 import * as ra from "@/lib/services/repo-assessment";
 import { intakeBodyFromResult, readPullRequestEvent } from "@/lib/tide/action";
 import { memoryDb } from "./helpers";
+import { expectLinearTime, fill, LINEAR_TIME_TEST_TIMEOUT_MS, grid, manyLines, type Maker } from "./linear-time";
 import { SIGNIFICANCE_RULES, diffFindings } from "@/lib/repo-scan/diff";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { proposeCandidate, type ReviewedFinding } from "@/lib/repo-scan/group";
@@ -646,39 +647,37 @@ describe("a prompt's text never reaches a finding's evidence, in any output", ()
 });
 
 describe("hostile input: the M3 detectors read a 1 MB file in linear time", () => {
-  const timed = (p: string, text: string) => {
-    const t = performance.now();
-    detectFile(p, text);
-    return performance.now() - t;
-  };
+  // Scaling, not a wall-clock bound: see tests/unit/linear-time.ts.
+  const linear = (p: string, ...makers: Maker[]) => expectLinearTime((text) => detectFile(p, text), ...makers);
   /** 250 lines of about 4000 characters: the per-file and per-line caps (1 MB, 4000 characters). */
-  const big = (unit: string) => `${unit.repeat(Math.floor(3990 / unit.length))}\n`.repeat(250);
+  const big = (unit: string, prefix = "") => grid(fill(unit), { prefix });
 
   it("lines full of unclosed system-prompt literals, in code, configuration and Terraform", () => {
-    expect(timed("src/p.ts", big("system_prompt = `"))).toBeLessThan(1000);
-    expect(timed("src/p.py", big('SYSTEM_PROMPT = """'))).toBeLessThan(1000);
-    expect(timed("src/p.py", big('system="a b c '))).toBeLessThan(1000);
-    expect(timed("src/p.py", big('{"role": "system", "content": "'))).toBeLessThan(1000);
-    expect(timed("src/p.go", big("systemPrompt := `"))).toBeLessThan(1000);
+    linear("src/p.ts", ...big("system_prompt = `"));
+    linear("src/p.py", ...big('SYSTEM_PROMPT = """'));
+    linear("src/p.py", ...big('system="a b c '));
+    linear("src/p.py", ...big('{"role": "system", "content": "'));
+    linear("src/p.go", ...big("systemPrompt := `"));
     // One unclosed literal per line and nothing that closes it: each read would run to its line cap.
-    const open = (head: string) => `${head}${"a".repeat(3990 - head.length)}\n`.repeat(250);
-    expect(timed("src/open.ts", open("const systemPrompt = `"))).toBeLessThan(1000);
-    expect(timed("src/open.py", open('system_prompt = """'))).toBeLessThan(1000);
-    expect(timed("src/open.go", open("systemPrompt := `"))).toBeLessThan(1000);
-    const manyDefs = Array.from({ length: 20_000 }, (_, i) => `SYSTEM_PROMPT_${i} = """`).join("\n");
-    expect(timed("src/defs.py", manyDefs)).toBeLessThan(1000);
-    expect(timed("config/a.yaml", `${"system_prompt: |\n".repeat(5000)}${big("a ")}`)).toBeLessThan(1000);
-    expect(timed("infra/a.tf", `resource "aws_bedrockagent_agent" "a" {\n${'  instruction = <<EOT\n'.repeat(20_000)}`)).toBeLessThan(1000);
-  });
+    const open = (head: string) => grid((len) => `${head}${"a".repeat(len - head.length)}`);
+    linear("src/open.ts", ...open("const systemPrompt = `"));
+    linear("src/open.py", ...open('system_prompt = """'));
+    linear("src/open.go", ...open("systemPrompt := `"));
+    linear("src/defs.py", manyLines((i) => `SYSTEM_PROMPT_${i} = """`, 20_000));
+    // 5000 block-scalar keys, then 250 full lines: shrink the key and line counts, or the line length.
+    const block = (count: number, len: number) => `${"system_prompt: |\n".repeat(count * 20)}${`${fill("a ")(len)}\n`.repeat(count)}`;
+    linear("config/a.yaml", (f) => block(Math.round(250 * f), 3990), (f) => block(250, Math.round(3990 * f)));
+    linear("infra/a.tf", manyLines(() => "  instruction = <<EOT", 20_000, 'resource "aws_bedrockagent_agent" "a" {\n'));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("lines full of biometric calls, disclosure words, IaC keys and front matter", () => {
-    expect(timed("x.py", big("DeepFace.analyze("))).toBeLessThan(1000);
-    expect(timed("x.py", big("rek.detect_faces("))).toBeLessThan(1000);
-    expect(timed("x.tsx", big("you are chatting with an AI "))).toBeLessThan(1000);
-    expect(timed("x.tsx", big("tell the user you are "))).toBeLessThan(1000);
-    expect(timed("x.json", big('"Type": "AWS::Bedrock::Agent", '))).toBeLessThan(1000);
-    expect(timed("main.tf", `${'resource "azurerm_cognitive_account" "a" {\n'.repeat(20_000)}`)).toBeLessThan(1000);
-    expect(timed("README.md", `---\n${"license: x\n".repeat(50_000)}`)).toBeLessThan(1000);
-    expect(timed("k8s.yaml", `apiVersion: serving.kserve.io/v1\n${"- image: vllm/vllm-openai:1\n".repeat(30_000)}`)).toBeLessThan(1000);
-  });
+    linear("x.py", ...big("DeepFace.analyze("));
+    linear("x.py", ...big("rek.detect_faces("));
+    linear("x.tsx", ...big("you are chatting with an AI "));
+    linear("x.tsx", ...big("tell the user you are "));
+    linear("x.json", ...big('"Type": "AWS::Bedrock::Agent", '));
+    linear("main.tf", manyLines(() => 'resource "azurerm_cognitive_account" "a" {', 20_000));
+    linear("README.md", manyLines(() => "license: x", 50_000, "---\n"));
+    linear("k8s.yaml", manyLines(() => "- image: vllm/vllm-openai:1", 30_000, "apiVersion: serving.kserve.io/v1\n"));
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
