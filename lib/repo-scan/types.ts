@@ -8,8 +8,11 @@
  * (./git.ts).
  */
 import { z } from "zod";
+import { FINDING_CONTEXTS } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.2.0";
+export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
+
+export const SCANNER_VERSION = "repo-scan-0.3.0";
 
 export const FINDING_CATEGORIES = ["provider", "framework", "agent", "tool", "mcp", "vector_store", "oversight", "data", "decision", "logging", "deployment"] as const;
 export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
@@ -53,11 +56,13 @@ export const rawFindingSchema = z.object({
   evidence: z.string().max(200),
   confidence: z.enum(CONFIDENCES),
   basis: z.enum(FINDING_BASES),
+  /** production | test | fixture | docs, from the file's path (./context.ts; M1). */
+  context: z.enum(FINDING_CONTEXTS),
 });
 export type RawFinding = z.infer<typeof rawFindingSchema>;
 
 /** What a detector returns before the scanner fills in its id and version and redacts the snippet. */
-export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence"> & { lineEnd?: number; evidence: string };
+export type DetectorHit = Omit<RawFinding, "detectorId" | "detectorVersion" | "filePath" | "lineEnd" | "evidence" | "context"> & { lineEnd?: number; evidence: string };
 
 export type Detector = {
   id: string;

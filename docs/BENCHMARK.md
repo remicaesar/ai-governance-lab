@@ -121,42 +121,44 @@ Definitions are in `lib/benchmark/metrics.ts`, and each is tested on hand-comput
 - **Archetypes.** The headline numbers (precision, recall, must-finds, violations, gold-high recall, agreement, rule violations) are also reported per archetype, over the repo and PR cases that carry it; a case with several archetypes counts in each. The stored results keep each case's archetypes.
 - **Splits.** Every metric is also reported for `dev` and `test`. The `test` split (5 repo and 12 PR cases, about 30%) is held out: never look at it to tune a detector, a rule or a prompt.
 
-## The baseline (stored 3 December 2026)
+## The baseline (stored 3 December 2026, M1)
 
-Scanner `repo-scan-0.2.0` at commit `24010e5`, the base of this benchmark. All 323 labels are proposed by agent, pending owner adjudication.
+Scanner `repo-scan-0.3.0` (M1, precision hygiene). All 323 labels are proposed by agent, pending owner adjudication; no label changed since M0, so every move below comes from the scanner. The M0 baseline (`repo-scan-0.2.0` at commit `24010e5`) is in the "Before" column.
 
-| Detection | Value |
-|---|---|
-| Precision / recall / F1 | 87.7% / 67.1% / 76.0% |
-| Must-finds found | 114 of 170 |
-| Must-not-find violations | 16 |
-| Unlabelled findings | 0 |
-
-| Category | Recall | Precision |
+| Detection | Before (M0) | Now (M1) |
 |---|---|---|
-| agent | 2/2 | 2/2 |
-| framework | 13/13 | 13/13 |
-| mcp | 7/7 | 7/7 |
-| tool | 16/16 | 16/17 |
-| vector_store | 3/3 | 3/3 |
-| deployment | 7/7 | 7/7 |
-| logging | 9/9 | 9/11 |
-| oversight | 4/4 | **4/13** |
-| data | 24/29 | 24/25 |
-| provider | 27/37 | 27/30 |
-| decision | **2/9** | 2/2 |
-| model, biometric, evaluation, prompt, provenance, guardrail, infrastructure, disclosure, documentation | **0 of 34** | none reported |
+| Precision / recall / F1 | 87.7% / 67.1% / 76.0% | 98.3% / 67.6% / 80.1% |
+| Must-finds found | 114 of 170 | 115 of 170 |
+| Must-not-find violations | 16 | 2 |
+| Unlabelled findings | 0 | 0 |
 
-| Significance | Value |
-|---|---|
-| Recall of gold-high changes | 38.9% (14 of 36) |
-| False highs | 10 |
-| Exact agreement on expected changes | 42.9% |
-| Weighted kappa | 0.021 |
-| Expected changes reported | 50 of 84 |
-| Rule violations | 12 |
+| Category | Recall before → now | Precision before → now |
+|---|---|---|
+| agent | 2/2 → 2/2 | 2/2 → 2/2 |
+| framework | 13/13 → 13/13 | 13/13 → 13/13 |
+| mcp | 7/7 → 7/7 | 7/7 → 7/7 |
+| tool | 16/16 → 16/16 | 16/17 → 16/17 |
+| vector_store | 3/3 → 3/3 | 3/3 → 3/3 |
+| deployment | 7/7 → 7/7 | 7/7 → 7/7 |
+| logging | 9/9 → 9/9 | 9/11 → **9/9** |
+| oversight | 4/4 → 4/4 | 4/13 → **4/4** |
+| data | 24/29 → **25/29** | 24/25 → **25/25** |
+| provider | 27/37 → 27/37 | 27/30 → **27/28** |
+| decision | 2/9 → 2/9 | 2/2 → 2/2 |
+| model, biometric, evaluation, prompt, provenance, guardrail, infrastructure, disclosure, documentation | 0 of 34 → 0 of 34 | none reported |
 
-The pattern matches the research plan's gap analysis. The scanner sees the LLM, agent and tool stack well. It misses classical ML, biometrics, prompts, disclosure, provenance, evals, infrastructure as code and Go. Its name heuristics for oversight (approval gate, kill switch, audit log) fire on comments, field declarations and variable names. Its significance table rates test-only changes high, misses most proposed high-risk events, and in r15/p39 lets a false positive (an import inside a docstring) hide a real new provider. Run `npm run eval:detect` for the full per-case and per-rule tables.
+| Significance | Before (M0) | Now (M1) |
+|---|---|---|
+| Recall of gold-high changes | 38.9% (14 of 36) | 44.4% (16 of 36) |
+| False highs | 10 | 2 |
+| Exact agreement on expected changes | 42.9% | 52.4% |
+| Weighted kappa | 0.021 | 0.261 |
+| Expected changes reported | 50 of 84 | 51 of 84 |
+| Rule violations | 12 | 4 |
+
+What M1 fixed: comments and docstrings no longer produce audit-log, kill-switch, retention or import findings; an import written inside a string is not an import; a variable holding a gate's answer, an approve-verb function that records an outcome and a schema column or unused constant named like a kill switch are no longer oversight markers; retention in configuration is read from keys (which found r03's `transcript_retention_days`); and a test, fixture or docs change is never above low, while only production findings decide whether a subject is new (which is why r15/p39's real new provider, hidden behind a docstring, is now high). No production must-find was lost.
+
+What remains (each for a later milestone): the two violations are r11's MCP server name read as a tool name and r16's model id in marketing JSON (detector grammar, M2); a provider added only as an npm `devDependency` (p06, p37) is still rated high, because context is decided by path and `package.json` is production by path; and a dependency that shifts a line in a manifest, or a logging library added, is still medium under `deploy-logging-changed` (p01, p15, p18, p27), which significance v2 (M4) splits into logging added and logging removed. The gaps in classical ML, biometrics, prompts, disclosure, provenance, evals, infrastructure as code and Go are coverage (M2, M3), not precision. Run `npm run eval:detect` for the full per-case and per-rule tables.
 
 ## Adding or changing a case
 
@@ -190,4 +192,4 @@ Planned (research plan §7.2): a second, independent labelling pass on about 20%
 - The fixtures are small and written for the benchmark. They test whether a signal is recognised, not whether the scanner copes with a large real repository. Real repositories (the lab's own TIDE runs, the owner's repositories) are a silver set for later. Their code never enters `tests/benchmarks/`.
 - The 3-line tolerance and "none counts as low" are conventions. They are documented here and tested, but other choices are defensible.
 - Proposed subjects and rules are the research plan's. A detector may adopt different names; renaming a gold subject is a gold change, made in its own pull request before the detector lands.
-- The lab's own TIDE check (`.github/workflows/tide.yml`) scans this repository, fixtures included. The fixtures are full of AI signals by design, so pull requests that add or change them show high-significance changes there. Until M1 adds context to findings, those are expected and need the owner's accept-risk decision, not a fix.
+- The lab's own TIDE check (`.github/workflows/tide.yml`) scans this repository, fixtures included. The fixtures are full of AI signals by design. Since M1 every change under `tests/` is in test or fixture context and rated low, so benchmark pull requests no longer fail it, once the workflow pins the M1 checker (copy it again from the dashboard after the hosted copy is deployed; `docs/TIDE.md`).

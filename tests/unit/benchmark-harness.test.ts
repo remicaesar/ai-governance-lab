@@ -85,7 +85,7 @@ function scratch(root: string, opts: { repoGold?: string; prGold?: string } = {}
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, text);
   };
-  w("repos/r-a/tree/src/a.ts", 'import OpenAI from "openai";\n// TODO kill switch\nconst x = 1;\n');
+  w("repos/r-a/tree/src/a.ts", 'import OpenAI from "openai";\nconst breaker = new CircuitBreaker(call);\nconst x = 1;\n');
   w(
     "repos/r-a/gold.yaml",
     opts.repoGold ??
@@ -102,7 +102,7 @@ findings:
     - { id: openai, category: provider, subject: openai, file: src/a.ts, line: 1 }
     - { id: ml, category: model, subject: "ml:torch", file: src/a.ts, line: 3 }
   mustNotFind:
-    - { id: todo, subject: kill-switch, file: src/a.ts, line: 2, reason: comment }
+    - { id: todo, subject: kill-switch, file: src/a.ts, line: 2, reason: "a circuit breaker around a call, not a kill switch" }
 `,
   );
   w("prs/p-a/overlay/src/b.ts", 'import Anthropic from "@anthropic-ai/sdk";\n');
@@ -140,7 +140,7 @@ describe("loadCases and runBenchmark", () => {
     const r = await runBenchmark(loaded);
     expect(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("aigl-benchmark-")).length).toBe(before);
     expect(r.schema).toBe(RESULTS_SCHEMA_ID);
-    // The import is found, ml:torch is not (no such detector today), and the comment trips the kill-switch trap.
+    // The import is found, ml:torch is not (no such detector today), and the circuit breaker trips the kill-switch trap.
     expect(r.repos[0]).toMatchObject({ id: "r-a", counts: { tp: 1, fp: 1, fn: 1 }, missed: ["ml"] });
     expect(r.repos[0].violations.map((v) => v.labelId)).toEqual(["todo"]);
     expect(r.prs[0].expected).toEqual([expect.objectContaining({ id: "new", gold: "high", scanner: "high", scannerRule: "provider-new" })]);

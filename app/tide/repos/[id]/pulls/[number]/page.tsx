@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { studyWorkspace, tideWorkspace, wsHref } from "@/lib/db/workspace";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
+import { CONTEXT_LABELS, FINDING_CONTEXTS, type FindingContext } from "@/lib/repo-scan/context";
 import { CHANGE_FIELD_LABELS, CHANGE_KIND_LABELS, SIGNIFICANCE_LABELS, SIGNIFICANCES, type ChangeField, type ChangeKind, type Significance } from "@/lib/repo-scan/diff";
 import * as tide from "@/lib/services/tide";
 import { CHANGE_STATE_LABELS, DECISION_LABELS, LINK_KIND_LABELS, PR_STATUS_LABELS, pullRequestDetail, todayUtc, type ChangeState, type Decision, type DecidedChange, type LinkKind, type PullRequestStatus } from "@/lib/services/tide-tracking";
@@ -57,16 +58,24 @@ function LinkedRecord({ d }: { d: NonNullable<DecidedChange["decision"]> }) {
   );
 }
 
+const isContext = (x: string): x is FindingContext => (FINDING_CONTEXTS as readonly string[]).includes(x);
+
 function ChangeItem({ x, decide, links, today, review, library }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null; library: Map<string, VerificationStatus> }) {
   const c = x.change;
   const d = x.decision;
   const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt && d.expiresAt >= today ? d.expiresAt : null, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
   return (
-    <li className="py-3 text-[13px]" data-testid="tide-change" data-subject={c.subject} data-state={x.state}>
+    <li className="py-3 text-[13px]" data-testid="tide-change" data-subject={c.subject} data-state={x.state} data-context={c.context}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <Pill tone={KIND_TONE[c.kind as keyof typeof KIND_TONE] ?? "neutral"}>{CHANGE_KIND_LABELS[c.kind as ChangeKind] ?? c.kind}</Pill>
         <span className="font-mono text-ink">{c.subject}</span>
         <span className="text-xs text-muted">({c.category})</span>
+        {/* M1: a test, fixture or documentation change is never above low; say why. A change from a checker built before M1 has no context. */}
+        {isContext(c.context) && c.context !== "production" ? (
+          <span data-testid="tide-change-context">
+            <Pill tone="neutral">{CONTEXT_LABELS[c.context]} context</Pill>
+          </span>
+        ) : null}
         {/* Only high changes decide TIDE's status, so an undecided medium or low change is not shown as alarming. */}
         <Pill tone={x.state === "undecided" && c.significance !== "high" ? "neutral" : STATE_TONE[x.state]}>{CHANGE_STATE_LABELS[x.state]}</Pill>
       </div>

@@ -31,7 +31,7 @@ import * as c from "@/lib/services/compliance";
 import { countDiff, diffFindings, type DiffCounts, type DiffEntry } from "@/lib/repo-scan/diff";
 import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
-import { SCANNER_VERSION, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
+import { SCANNER_VERSION, contextOf, type FindingCategory, type RawFinding } from "@/lib/repo-scan/types";
 import { resolveRoot, within } from "@/lib/repo-scan/walk";
 import { isHostedMode } from "@/lib/hosted/config";
 import * as ev from "@/lib/services/evidence";
@@ -348,7 +348,8 @@ export function reviewFinding(db: DB, id: number, input: z.input<typeof reviewIn
 /** Review states a person sets; only these are carried forward to an unchanged finding. */
 const REVIEWED = new Set<string>(REVIEW_DECISIONS);
 
-const asReviewed = (f: FindingRow): ReviewedFinding => ({ ...f, category: f.category as FindingCategory, confidence: f.confidence as ReviewedFinding["confidence"], basis: f.basis as ReviewedFinding["basis"] });
+/** A stored finding as the scanner types it; its context is not stored, its path gives it (lib/repo-scan/context.ts). */
+const asReviewed = (f: FindingRow): ReviewedFinding => ({ ...f, category: f.category as FindingCategory, confidence: f.confidence as ReviewedFinding["confidence"], basis: f.basis as ReviewedFinding["basis"], context: contextOf(f.filePath) });
 
 /** The candidate inventory record proposed from a scan's confirmed findings. */
 export function candidateFor(db: DB, scanId: number): CandidateProposal {

@@ -116,7 +116,7 @@ export function formatText(r: RepoCheckResult): string {
       const fs = r.head.findings.filter((f) => f.category === cat);
       if (!fs.length) continue;
       out.push(`${CATEGORY_LABELS[cat]} (${fs.length})`);
-      for (const f of fs) out.push(`  ${clean(f.subject)}  ${clean(loc(f))}  [${f.basis}, ${f.confidence}]  ${clean(f.evidence)}`);
+      for (const f of fs) out.push(`  ${clean(f.subject)}  ${clean(loc(f))}  [${f.basis}, ${f.confidence}${f.context === "production" ? "" : `, ${f.context}`}]  ${clean(f.evidence)}`);
     }
   } else {
     out.push(scanLine(`Base ${clean(r.baseRev ?? "")}`, r.base));
@@ -187,7 +187,7 @@ export function toJson(r: RepoCheckResult) {
     limitsHit: s.limitsHit,
     notes: s.notes.map(clean),
   });
-  const finding = (f: RawFinding) => ({ detectorId: f.detectorId, detectorVersion: f.detectorVersion, category: f.category, subject: clean(f.subject), filePath: clean(f.filePath), lineStart: f.lineStart, lineEnd: f.lineEnd, evidence: clean(f.evidence), basis: f.basis, confidence: f.confidence });
+  const finding = (f: RawFinding) => ({ detectorId: f.detectorId, detectorVersion: f.detectorVersion, category: f.category, subject: clean(f.subject), filePath: clean(f.filePath), lineStart: f.lineStart, lineEnd: f.lineEnd, evidence: clean(f.evidence), basis: f.basis, confidence: f.confidence, context: f.context });
   return {
     tool: "aigl-repo-check",
     scannerVersion: SCANNER_VERSION,

@@ -11,6 +11,7 @@
  * (evidence to 200 characters) as it is parsed.
  */
 import { z } from "zod";
+import { FINDING_CONTEXTS } from "@/lib/repo-scan/context";
 import { CHANGE_FIELD_LABELS, SIGNIFICANCES } from "@/lib/repo-scan/diff";
 import { redact, snippet } from "@/lib/repo-scan/redact";
 import { VERIFICATION_STATUSES } from "@/lib/models/taxonomy";
@@ -71,6 +72,12 @@ export const changeInputSchema = z
     evidence: z.string().max(8000).default("").transform(snippet),
     detectorId: plain(80).default(""),
     changes: z.array(z.enum(Object.keys(CHANGE_FIELD_LABELS) as [keyof typeof CHANGE_FIELD_LABELS, ...(keyof typeof CHANGE_FIELD_LABELS)[]])).max(5).default([]),
+    /**
+     * M1: production | test | fixture | docs, from the changed file's path
+     * (lib/repo-scan/context.ts). Optional, so a summary from a checker built
+     * before M1 is still valid; TIDE then stores no context.
+     */
+    context: z.enum(FINDING_CONTEXTS).optional(),
   })
   .strict();
 export type ChangeInput = z.input<typeof changeInputSchema>;
@@ -189,7 +196,8 @@ export type ModelReview = z.output<typeof modelReviewSchema>;
  * source files, only the scanner's counts, the changes with their redacted
  * snippets, the commits and the links. TIDE 5 adds an optional modelReview
  * (backward compatible: a summary without one is unchanged and still valid,
- * so the schema id stays aigl-tide-intake/1).
+ * so the schema id stays aigl-tide-intake/1). M1 adds an optional context to
+ * each change, backward compatible in the same way.
  */
 export const intakeBodySchema = z
   .object({

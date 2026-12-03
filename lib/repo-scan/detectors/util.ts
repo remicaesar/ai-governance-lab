@@ -6,8 +6,6 @@ export const JS_CODE = /\.(?:[cm]?[jt]sx?)$/i;
 export const PY_CODE = /\.py$/i;
 export const isCode = (p: string) => JS_CODE.test(p) || PY_CODE.test(p) || /\.(?:go|rb|java|kt|cs|rs|php)$/i.test(p);
 export const isConfig = (p: string) => /\.(?:json|ya?ml|toml|ini|cfg)$/i.test(p);
-/** A line that is only a comment (JS/TS, Python, SQL, shell). */
-export const isCommentLine = (line: string) => /^\s*(?:\/\/|\/\*|\*|#(?!!)|--)/.test(line);
 
 export type HitInput = { category: FindingCategory; subject: string; line: number; confidence?: DetectorHit["confidence"]; basis?: DetectorHit["basis"]; evidence?: string };
 

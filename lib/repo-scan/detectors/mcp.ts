@@ -1,6 +1,7 @@
 /** Model Context Protocol: configured servers (.mcp.json and friends) and SDK server/client construction in code. */
 import type { Detector, DetectorHit, ScanFile } from "../types";
-import { base, escapeRe, hit, isCode, isCommentLine, lineOf } from "./util";
+import { codeLines } from "./comments";
+import { base, escapeRe, hit, isCode, lineOf } from "./util";
 
 const CONFIG_NAMES = new Set([".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json"]);
 
@@ -24,13 +25,13 @@ const MCP_CODE = /\bnew\s+(?:McpServer|Client)\s*\(\s*\{[^}]*\bname\b|\bnew\s+Mc
 
 function code(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (!isCommentLine(line) && MCP_CODE.test(line)) out.push(hit(file, { category: "mcp", subject: "mcp-sdk", line: i + 1 }));
+  codeLines(file).forEach((line, i) => {
+    if (MCP_CODE.test(line)) out.push(hit(file, { category: "mcp", subject: "mcp-sdk", line: i + 1 }));
   });
   return out;
 }
 
 export const mcpDetectors: Detector[] = [
   { id: "mcp.config", version: "1", categories: ["mcp"], matches: (p) => CONFIG_NAMES.has(base(p)), detect: config },
-  { id: "mcp.code", version: "1", categories: ["mcp"], matches: (p) => isCode(p), detect: code },
+  { id: "mcp.code", version: "2", categories: ["mcp"], matches: (p) => isCode(p), detect: code },
 ];

@@ -7,8 +7,9 @@
  * What is sent is only the summary: the repository's name, the pull request's
  * number, title, author, link, branches and state, the run's commits, counts,
  * threshold, outcome, warnings and link, and each governance-relevant change
- * with its significance, rule, subject, path, lines and the scanner's redacted
- * snippet of at most 200 characters. Never a file's contents.
+ * with its significance, rule, subject, path, lines, context (production, test,
+ * fixture or docs) and the scanner's redacted snippet of at most 200
+ * characters. Never a file's contents.
  */
 import type { RepoCheckResult } from "@/lib/repo-scan/check";
 import { clean } from "@/lib/repo-scan/check";
@@ -76,6 +77,7 @@ function changesOf(r: RepoCheckResult): ChangeInput[] {
         evidence: snippet(f.evidence),
         detectorId: f.detectorId.slice(0, 80),
         changes: e.changes,
+        context: f.context,
       };
     });
 }

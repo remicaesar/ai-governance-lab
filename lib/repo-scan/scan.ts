@@ -11,6 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
+import { contextOf } from "./context";
 import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
 import { isCode } from "./detectors/util";
@@ -49,6 +50,7 @@ const splitLines = (text: string) => text.split(/\r?\n/).map((l) => (l.length > 
 /** Turns one detector's hits on one file into finished (redacted, validated, deduped, capped) findings, appended to `out`. */
 function finish(d: { id: string; version: string }, path: string, hits: DetectorHit[], out: RawFinding[], seen: Set<string>, cap = PER_FILE_DETECTOR_CAP) {
   let n = 0;
+  const context = contextOf(path);
   for (const h of hits) {
     if (n >= cap) break;
     const f: RawFinding = {
@@ -62,6 +64,7 @@ function finish(d: { id: string; version: string }, path: string, hits: Detector
       evidence: snippet(h.evidence),
       confidence: h.confidence,
       basis: h.basis,
+      context,
     };
     const key = `${f.detectorId}|${f.subject}|${f.lineStart}`;
     if (seen.has(key) || !rawFindingSchema.safeParse(f).success) continue;
@@ -92,7 +95,7 @@ export function detectFile(path: string, text: string, detectors: Detector[] = D
  * The whole-scan pass (EMI-99): call sites of the approval gates found in
  * this scan, in every code file read. `files` holds each code file's lines.
  */
-export function detectApprovalCalls(findings: { detectorId: string; subject: string }[], files: { path: string; lines: string[] }[]): { calls: RawFinding[]; gatesDropped: number } {
+export function detectApprovalCalls(findings: { detectorId: string; subject: string; filePath?: string }[], files: { path: string; lines: string[] }[]): { calls: RawFinding[]; gatesDropped: number } {
   const { names, dropped } = approvalGateNames(findings);
   const call = approvalCallPattern(names);
   if (!call) return { calls: [], gatesDropped: dropped };

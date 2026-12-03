@@ -140,10 +140,12 @@ describe("oversight detector (heuristic, always inferred)", () => {
 
 describe("data detector", () => {
   it("finds personal-data fields in schemas and a retention rule", () => {
-    const fs = find("db/schema.sql", "CREATE TABLE customers (\n  id SERIAL,\n  email TEXT NOT NULL,\n  phone TEXT\n);\n-- retention: delete after 365 days\n");
+    const fs = find("db/schema.sql", "CREATE TABLE customers (\n  id SERIAL,\n  email TEXT NOT NULL,\n  phone TEXT,\n  data_retention INTERVAL DEFAULT '365 days'\n);\n-- retention: see the ops runbook\n");
     expect(one(fs, "personal-data:email")).toMatchObject({ category: "data", lineStart: 3, basis: "observed" });
     expect(one(fs, "personal-data:phone")).toMatchObject({ lineStart: 4 });
-    expect(one(fs, "retention")).toMatchObject({ category: "data", basis: "inferred", lineStart: 6 });
+    expect(one(fs, "retention")).toMatchObject({ category: "data", basis: "inferred", lineStart: 5 });
+    // M1: a comment that mentions retention is not a retention rule.
+    expect(pick(fs, "retention").map((f) => f.lineStart)).toEqual([5]);
   });
 
   it("does not treat a field name in ordinary code as a schema field", () => {

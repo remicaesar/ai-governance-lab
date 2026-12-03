@@ -4,7 +4,8 @@
  * threshold decisions.
  */
 import type { Detector, DetectorHit, ScanFile } from "../types";
-import { base, hit, isCode, isCommentLine, isConfig } from "./util";
+import { codeLines } from "./comments";
+import { base, hit, isCode, isConfig } from "./util";
 
 /** Field name (snake_case) → the personal-data category it indicates. */
 const PII: Record<string, string> = {
@@ -25,8 +26,7 @@ const FIELD = /^\s*["'`]?([A-Za-z][A-Za-z0-9_]*)["'`]?\s*(?::|=|\s+(?:TEXT|VARCH
 
 function personalFields(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (isCommentLine(line)) return;
+  codeLines(file).forEach((line, i) => {
     const m = FIELD.exec(line);
     if (!m) return;
     const cat = PII[snake(m[1])];
@@ -36,11 +36,33 @@ function personalFields(file: ScanFile): DetectorHit[] {
 }
 
 const RETENTION = /\b(retention|retain_for|retainFor|delete_after|deleteAfter|purge\w*|expire_after|expires_after|data_retention|ttl_days)\b/i;
+/** A configuration key (YAML, TOML, INI, JSON): the key, before its colon or equals sign. */
+const CONFIG_KEY = /^\s*(?:-\s*)?["']?([A-Za-z_][\w.-]{0,120})["']?\s*[:=]/;
+/** The words of a key: snake_case, kebab-case, dotted and camelCase split apart, lower-cased. */
+const keyWords = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/[_.-]+/);
+const RETENTION_KEY_PAIRS = [["retain", "for"], ["delete", "after"], ["expire", "after"], ["expires", "after"], ["keep", "for"]];
+/** A `ttl` or `purge…` key is about data retention only next to one of these words (data_ttl, purge_after_days; not cache_ttl). */
+const RETENTION_CONTEXT_WORDS = new Set(["retention", "days", "data"]);
+const isRetentionKey = (key: string) => {
+  const w = keyWords(key);
+  return (
+    w.includes("retention") ||
+    RETENTION_KEY_PAIRS.some(([a, b]) => w.some((x, k) => x === a && w[k + 1] === b)) ||
+    (w.some((x) => x === "ttl" || x.startsWith("purge")) && w.some((x) => RETENTION_CONTEXT_WORDS.has(x)))
+  );
+};
 
+/**
+ * Retention rules: in code and SQL, a retention word on a line that is not a
+ * comment; in configuration (JSON, YAML, TOML, INI), only in a key, so prose in
+ * a data file's values ("discusses data retention") is not a rule (M1).
+ */
 function retention(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (RETENTION.test(line)) out.push(hit(file, { category: "data", subject: "retention", line: i + 1, basis: "inferred", confidence: "low" }));
+  const config = isConfig(file.path);
+  codeLines(file).forEach((line, i) => {
+    const key = config ? CONFIG_KEY.exec(line)?.[1] : null;
+    if (config ? key && isRetentionKey(key) : RETENTION.test(line)) out.push(hit(file, { category: "data", subject: "retention", line: i + 1, basis: "inferred", confidence: "low" }));
   });
   return out;
 }
@@ -49,8 +71,8 @@ const PAYMENT = /\bstripe\.(?:refunds|charges|paymentIntents|payouts|transfers|s
 
 function paymentAction(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (!isCommentLine(line) && PAYMENT.test(line)) out.push(hit(file, { category: "tool", subject: "action:payment", line: i + 1 }));
+  codeLines(file).forEach((line, i) => {
+    if (PAYMENT.test(line)) out.push(hit(file, { category: "tool", subject: "action:payment", line: i + 1 }));
   });
   return out;
 }
@@ -69,8 +91,7 @@ const DECISION_SNAKE = /\b(credit_?score|risk_?score|creditScore|riskScore|auto_
 
 function decision(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];
-  file.lines.forEach((line, i) => {
-    if (isCommentLine(line)) return;
+  codeLines(file).forEach((line, i) => {
     const name = decisionConstant(line);
     if (name) out.push(hit(file, { category: "decision", subject: `threshold:${name}`, line: i + 1, basis: "inferred", confidence: "low" }));
     else {
@@ -82,8 +103,8 @@ function decision(file: ScanFile): DetectorHit[] {
 }
 
 export const dataDetectors: Detector[] = [
-  { id: "data.personal-fields", version: "1", categories: ["data"], matches: schemaLike, detect: personalFields },
-  { id: "data.retention", version: "1", categories: ["data"], matches: (p) => isCode(p) || isConfig(p) || /\.sql$/i.test(p), detect: retention },
-  { id: "data.payment-action", version: "1", categories: ["tool"], matches: isCode, detect: paymentAction },
-  { id: "data.decision", version: "1", categories: ["decision"], matches: isCode, detect: decision },
+  { id: "data.personal-fields", version: "2", categories: ["data"], matches: schemaLike, detect: personalFields },
+  { id: "data.retention", version: "2", categories: ["data"], matches: (p) => isCode(p) || isConfig(p) || /\.sql$/i.test(p), detect: retention },
+  { id: "data.payment-action", version: "2", categories: ["tool"], matches: isCode, detect: paymentAction },
+  { id: "data.decision", version: "2", categories: ["decision"], matches: isCode, detect: decision },
 ];
