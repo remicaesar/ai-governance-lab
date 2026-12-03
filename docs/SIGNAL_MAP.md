@@ -79,6 +79,10 @@ Structure, plus 13 worked edges:
 
 **NIST's crosswalk is not a Library record yet.** Its provenance (URL, date read, SHA-256) is in `crosswalk.json`. Adding it to `data/seed/sources.json` would change the TIDE checker bundle (`lib/tide/provision-catalogue.ts` bundles the seed through `lib/sources/seed-basis.ts`), so every tracked repository's workflow pin would have to be refreshed; that is left for a change that touches the seed anyway (M12).
 
+## Known limits
+
+- **The biometric entry is indicated too widely.** `aia-biometric-emotion` (plan row 11) uses the `any-ai-system` tier with no screening answers, so `entryApplies` indicates it for any AI system where the AI Act applies and a role is indicated, even when the screening answers no to `p_emotion_work_edu`, `p_biometric_categorisation` and `t_emotion_biometric` and `hr_annex_iii_area` is not 1. The entry cites no provisions (all are under `notYetInCorpus`), so the reviewer cannot cite from it. Gating it on those answers (any of them yes, or `hr_annex_iii_area` = 1) is left for a later change after the owner's review.
+
 ## Tests
 
 `tests/unit/signal-map.test.ts`:

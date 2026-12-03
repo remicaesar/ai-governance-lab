@@ -28,6 +28,7 @@ Branch `fm/aigl-m7-signal-map`. No migration, no new dependency, no seed change 
 - Corpus text for Art. 26, Art. 50, Art. 5, Annex III and the GDPR (M12), which would make the 10 pointer entries citable.
 - OWASP, ATLAS and more NIST data in the crosswalk (M12); a Library record for NIST's crosswalk.
 - Detectors for the gaps the entries record (explanation code, incident hooks, crawlers, fairness libraries, data flow).
+- Gating the biometric entry (`aia-biometric-emotion`) on its own screening answers: it is indicated for any AI system in scope today (known limit in `docs/SIGNAL_MAP.md`).
 
 ## 2026-12-03 — AI-BOM export as CycloneDX 1.6 JSON (research plan M5)
 
