@@ -14,6 +14,14 @@
  *   listed as "newer reference version available" with a field diff until the
  *   user accepts it.
  *
+ * A source revision whose `legalStatus` differs from the revision last applied
+ * (stored as seed_legal_status / seed_verification_status), while both are
+ * VERIFIED, is refused, automatically and on acceptance; local edits never
+ * count as the revision's change: a
+ * verification covers only what it checked, so a new legal-status statement
+ * passes only with a non-VERIFIED status (REQUIRES_UPDATE) in the same
+ * revision; a re-verification that keeps VERIFIED does not unblock it.
+ *
  * Records seeded before revisions were tracked (seed_rev null) are compared
  * with the current seed on the fields the old app could hold: if they match,
  * the current revision is applied; otherwise they count as locally edited.
@@ -163,9 +171,12 @@ type Adapter<Rec, Row extends Meta, State> = {
   /** Fields compared for a record seeded before revisions were tracked. */
   legacyView(state: State): unknown;
   diff(current: State, incoming: State): FieldChange[];
+  /** Why this update may not be applied over the current state, if it may not. */
+  refusal?(row: Row, current: State, incoming: State): string | null;
   insert(db: DB, rec: Rec, state: State, seed: ReferenceSeed): void;
   write(db: DB, row: Row, rec: Rec, state: State, seed: ReferenceSeed): void;
-  setMeta(db: DB, key: string, rev: number, hash: string): void;
+  /** Records the revision applied and the state it left (null: a local edit made before revisions were tracked). */
+  setMeta(db: DB, key: string, rev: number, applied: State | null): void;
 };
 
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -192,6 +203,19 @@ function appendSeedVerification(db: DB, rec: SeedSourceRecord, state: SourceStat
     .run();
 }
 
+const metaHash = (applied: unknown) => (applied === null ? LOCAL_EDIT_MARK : stateHash(applied));
+
+/**
+ * A seed revision may not change the legal status of a record that stays VERIFIED: its verification never covered the new
+ * statement. Compared with the revision last applied, never with local edits; when that revision's state is not recorded,
+ * an untouched record's current state stands for it, and an edited one is left to the owner's decision.
+ */
+export function verifiedLegalStatusRefusal(row: SourceRow, current: SourceState, incoming: SourceState): string | null {
+  const prior = row.seedVerificationStatus !== null ? { legalStatus: row.seedLegalStatus, verificationStatus: row.seedVerificationStatus } : stateHash(current) === row.seedHash ? current : null;
+  if (!prior || prior.verificationStatus !== "VERIFIED" || incoming.verificationStatus !== "VERIFIED" || sameJson(prior.legalStatus, incoming.legalStatus)) return null;
+  return "This reference version changes the legal status of a record that stays VERIFIED, which its verification does not cover; it can be applied only with a revision that also sets a non-VERIFIED status (REQUIRES_UPDATE); a re-verification that keeps VERIFIED does not unblock it.";
+}
+
 const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
   entity: "source",
   key: (r) => r.id,
@@ -202,6 +226,7 @@ const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
   incoming: (rec, seed) => seedSourceState(rec, seed.run),
   legacyView: (st) => LEGACY_SOURCE_FIELDS.map((f) => st[f]),
   diff: (a, b) => diffSourceState(a, b, { includeRemovals: true }),
+  refusal: verifiedLegalStatusRefusal,
   insert(db, rec, st, seed) {
     const { provisionChecks, ...fields } = st;
     db.insert(s.sources)
@@ -215,7 +240,12 @@ const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
     writeSourceState(db, row.id, st, { replaceChecks: true });
     if (verificationChanged(before, st)) appendSeedVerification(db, rec, st, seed);
   },
-  setMeta: (db, key, rev, hash) => void db.update(s.sources).set({ seedRev: rev, seedHash: hash }).where(eq(s.sources.id, key)).run(),
+  setMeta: (db, key, rev, applied) =>
+    void db
+      .update(s.sources)
+      .set({ seedRev: rev, seedHash: metaHash(applied), seedLegalStatus: applied?.legalStatus ?? null, seedVerificationStatus: applied?.verificationStatus ?? null })
+      .where(eq(s.sources.id, key))
+      .run(),
 };
 
 type DevRow = typeof s.regulatoryDevelopments.$inferSelect;
@@ -261,7 +291,7 @@ const developmentAdapter: Adapter<SeedDevelopment, DevRow, DevState> = {
   diff: (a, b) => genericDiff(devColumns(a), devColumns(b)),
   insert: (db, rec, st) => void db.insert(s.regulatoryDevelopments).values({ ...devColumns(st), origin: "seed", seedKey: rec.key }).run(),
   write: (db, row, _rec, st) => void db.update(s.regulatoryDevelopments).set(devColumns(st)).where(eq(s.regulatoryDevelopments.id, row.id)).run(),
-  setMeta: (db, key, rev, hash) => void db.update(s.regulatoryDevelopments).set({ seedRev: rev, seedHash: hash }).where(eq(s.regulatoryDevelopments.seedKey, key)).run(),
+  setMeta: (db, key, rev, applied) => void db.update(s.regulatoryDevelopments).set({ seedRev: rev, seedHash: metaHash(applied) }).where(eq(s.regulatoryDevelopments.seedKey, key)).run(),
 };
 
 type CmpRow = typeof s.comparisonEntries.$inferSelect;
@@ -288,7 +318,7 @@ const comparisonAdapter: Adapter<SeedComparison, CmpRow, CmpState> = {
   diff: (a, b) => genericDiff(a, b),
   insert: (db, rec, st) => void db.insert(s.comparisonEntries).values({ id: rec.id, ...st, origin: "seed" }).run(),
   write: (db, row, _rec, st) => void db.update(s.comparisonEntries).set(st).where(eq(s.comparisonEntries.id, row.id)).run(),
-  setMeta: (db, key, rev, hash) => void db.update(s.comparisonEntries).set({ seedRev: rev, seedHash: hash }).where(eq(s.comparisonEntries.id, key)).run(),
+  setMeta: (db, key, rev, applied) => void db.update(s.comparisonEntries).set({ seedRev: rev, seedHash: metaHash(applied) }).where(eq(s.comparisonEntries.id, key)).run(),
 };
 
 // ---------------------------------------------------------------- fetch recipes
@@ -337,7 +367,7 @@ function applyAll<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, Sta
     const incoming = a.incoming(rec, seed);
     if (!row) {
       a.insert(db, rec, incoming, seed);
-      a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+      a.setMeta(db, key, a.rev(rec), a.state(db, a.find(db, key)!));
       if (opts.logInserts) logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_insert", changes: [], actor: "reference data", note: `Added from reference data rev ${a.rev(rec)}.` });
       res.inserted++;
       continue;
@@ -353,25 +383,29 @@ function applyAll<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, Sta
           logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_update", changes, actor: "reference data", note: `Reference data rev ${a.rev(rec)} applied to a record seeded before revisions were tracked.` });
           res.updated++;
         }
-        a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+        a.setMeta(db, key, a.rev(rec), a.state(db, a.find(db, key)!));
       } else {
-        a.setMeta(db, key, 0, LOCAL_EDIT_MARK);
+        a.setMeta(db, key, 0, null);
         res.flagged++;
       }
       continue;
     }
     if (a.rev(rec) <= row.seedRev) continue;
+    if (a.refusal?.(row, current, incoming)) {
+      res.flagged++;
+      continue;
+    }
     const changes = a.diff(current, incoming);
     if (stateHash(current) !== row.seedHash) {
       // Edited locally: never overwritten here; listed by pendingReferenceUpdates. A local
       // version that already equals the new revision needs no decision, so it is adopted.
       if (changes.length) res.flagged++;
-      else a.setMeta(db, key, a.rev(rec), stateHash(current));
+      else a.setMeta(db, key, a.rev(rec), current);
       continue;
     }
     a.write(db, row, rec, incoming, seed);
     logReferenceChange(db, { entity: a.entity, entityKey: key, action: "reference_update", changes, actor: "reference data", note: `Reference update rev ${a.rev(rec)}.` });
-    a.setMeta(db, key, a.rev(rec), stateHash(a.state(db, a.find(db, key)!)));
+    a.setMeta(db, key, a.rev(rec), a.state(db, a.find(db, key)!));
     res.updated++;
   }
 }
@@ -404,7 +438,7 @@ export function applyReferenceSeed(db: DB, seed: ReferenceSeed): ApplyResult {
 
 // ---------------------------------------------------------------- updates waiting to be accepted
 
-export type PendingUpdate = { entity: Entity; key: string; label: string; fromRev: number; toRev: number; changes: FieldChange[] };
+export type PendingUpdate = { entity: Entity; key: string; label: string; fromRev: number; toRev: number; changes: FieldChange[]; refused?: string };
 
 function pendingFor<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, State>, records: Rec[], seed: ReferenceSeed): PendingUpdate[] {
   const out: PendingUpdate[] = [];
@@ -412,7 +446,10 @@ function pendingFor<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, S
     const key = a.key(rec);
     const row = a.find(db, key);
     if (!row || row.origin !== "seed" || row.seedRev === null || a.rev(rec) <= row.seedRev) continue;
-    out.push({ entity: a.entity, key, label: a.label(rec), fromRev: row.seedRev, toRev: a.rev(rec), changes: a.diff(a.state(db, row), a.incoming(rec, seed)) });
+    const current = a.state(db, row);
+    const incoming = a.incoming(rec, seed);
+    const refused = a.refusal?.(row, current, incoming);
+    out.push({ entity: a.entity, key, label: a.label(rec), fromRev: row.seedRev, toRev: a.rev(rec), changes: a.diff(current, incoming), ...(refused ? { refused } : {}) });
   }
   return out;
 }
@@ -428,11 +465,13 @@ function resolve<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, Stat
   const row = a.find(db, key);
   if (!rec || !row || row.origin !== "seed") throw new Error("No reference update is available for that record.");
   if (row.seedRev !== null && a.rev(rec) <= row.seedRev) throw new Error("That reference update has already been accepted.");
+  const refused = a.refusal?.(row, a.state(db, row), a.incoming(rec, seed));
+  if (refused) throw new Error(refused);
   const changes = a.diff(a.state(db, row), a.incoming(rec, seed));
   db.transaction((tx) => {
     const t = tx as unknown as DB;
     a.write(t, row, rec, a.incoming(rec, seed), seed);
-    a.setMeta(t, key, a.rev(rec), stateHash(a.state(t, a.find(t, key)!)));
+    a.setMeta(t, key, a.rev(rec), a.state(t, a.find(t, key)!));
     logReferenceChange(t, { entity: a.entity, entityKey: key, action: "reference_accepted", changes, actor, note: `Reference version rev ${a.rev(rec)} accepted over the local version.` });
   });
   return changes;
@@ -445,12 +484,14 @@ export function decideReferenceUpdate(db: DB, entity: Entity, key: string, actor
   return resolve(db, comparisonAdapter, seed.comparison, seed, key, actor);
 }
 
-export type ReferenceDataStatus = { applied: string | null; current: string; upToDate: boolean; pending: number };
+export type ReferenceDataStatus = { applied: string | null; current: string; upToDate: boolean; pending: number; refused: number };
 
-/** What the Settings page reports: the reference-data version applied to this database and the updates awaiting a decision. */
+/** What the Settings page reports: the reference-data version applied to this database, the updates awaiting a decision and the updates refused by the legal-status guard. */
 export function referenceDataStatus(db: DB, seed: ReferenceSeed = loadReferenceSeed()): ReferenceDataStatus {
   const applied = storedSeedVersion(db);
-  return { applied, current: seed.version, upToDate: applied === seed.version, pending: pendingReferenceUpdates(db, seed).length };
+  const all = pendingReferenceUpdates(db, seed);
+  const refused = all.filter((p) => p.refused).length;
+  return { applied, current: seed.version, upToDate: applied === seed.version, pending: all.length - refused, refused };
 }
 
 /** For tests and diagnostics: the stored revision bookkeeping of one source. */

@@ -9,6 +9,9 @@
  * Each chunk's freshness (M13, lib/corpus/freshness.ts) is read the same way.
  */
 import aiAct from "@/data/corpus/eu-ai-act-2024-1689.json";
+import cra from "@/data/corpus/eu-cra-2024-2847.json";
+import gdpr from "@/data/corpus/eu-gdpr-2016-679.json";
+import pld from "@/data/corpus/eu-pld-2024-2853.json";
 import developmentsFile from "@/data/seed/developments.json";
 import sourceChecks from "@/data/seed/source-checks.json";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
@@ -19,8 +22,8 @@ import { corpusFileSchema, type CorpusChunk, type CorpusFile } from "./schema";
 
 export { CORPUS_MANIFEST, corpusReading, TIER1_AI_ACT } from "./manifest";
 
-/** Every committed corpus file, validated. */
-export const CORPORA: readonly CorpusFile[] = [corpusFileSchema.parse(aiAct)];
+/** Every committed corpus file, validated: the AI Act (v1), then the GDPR, the Cyber Resilience Act and the Product Liability Directive (v2, M12). */
+export const CORPORA: readonly CorpusFile[] = [aiAct, gdpr, cra, pld].map((f) => corpusFileSchema.parse(f));
 
 /** A chunk as an agent or a reader receives it: the Library's status and the chunk's freshness (M13), both read when used, never stored. */
 export type ChunkWithStatus = CorpusChunk & { status: VerificationStatus; statusReason: string; freshness: ChunkFreshness };

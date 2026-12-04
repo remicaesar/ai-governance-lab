@@ -1,6 +1,6 @@
 # Provision-level corpus
 
-The corpus holds the verbatim text of selected legal provisions, cut into the units the Library verifies, so that agents (TIDE's reviewer from M8 on, the agentic assessment later) can read the law from the lab's own records instead of recalling it. Corpus v1 (milestone M6, 3 December 2026) covers the Tier 1 AI Act provisions the owner chose to verify first (decision D2(a)).
+The corpus holds the verbatim text of selected legal provisions, cut into the units the Library verifies, so that agents (TIDE's reviewer from M8 on, the agentic assessment later) can read the law from the lab's own records instead of recalling it. Corpus v1 (milestone M6, 3 December 2026) covers the Tier 1 AI Act provisions the owner chose to verify first (decision D2(a)). Corpus v2 (milestone M12, 4 December 2026) adds the plan's other Tier 1 EU texts: the GDPR, the Cyber Resilience Act (CRA) and the Product Liability Directive (PLD) (section "Corpus v2" below).
 
 **The corpus is text, not a verdict.** It stores no verification status. Every chunk's status is the Library's, read when the corpus is used, so nothing in it can be relied on as VERIFIED until the owner has recorded that verification under `docs/SOURCE_POLICY.md`.
 
@@ -19,20 +19,58 @@ Units, as the Library verifies them:
 
 - an article's numbered paragraphs (`Art. 12(2)`) and, one level down, their lettered points (`Art. 14(4)(e)`); a point keeps its nested sub-points (`Art. 13(3)(b)` includes (i)-(vii)), and a subparagraph after a paragraph's last point stays in the paragraph only;
 - an annex's numbered points (`Annex IV point 2`) and their lettered points (`Annex IV point 2(a)`);
-- the words before an annex's or article's first paragraph or point (`Annex IV`, level `introductory-words`).
+- the words before an annex's or article's first paragraph or point (`Annex IV`, level `introductory-words`);
+- (v2) an article without numbered paragraphs whose points are numbered in brackets, as a definitions article is (GDPR Art. 4, CRA Art. 3, PLD Art. 4): its points (`Art. 4(4)`, level `point`, parent the article) and their lettered points (`Art. 4(16)(a)`); an article with neither paragraphs nor points is one unit (`Art. 44`, level `introductory-words`);
+- (v2) an annex divided into Parts (CRA Annex I): each Part (`Annex I Part II`, level `annex-part`, with the Part's title line in its heading path), its bracketed points (`Annex I Part II(1)`, level `annex-point`) and their lettered points (`Annex I Part I(2)(a)`). The Library's reference parser reads `Annex I Part II(1)` as one reference (an annex now contains its Parts, as `Part 1 §3` already did).
 
 Paragraphs and their points overlap on purpose: a citation can be as narrow as the duty it rests on.
 
-Each chunk records its `chunkId` (`<source id>#<reference>`), `reference`, `parent`, `level`, `priority`, `heading` (chapter, section and article, verbatim), `text`, `sha256` (of `text`), `refreshHash`, `markers` and `amendedBy`. `refreshHash` (added in M13) is the provision hash `npm run sources:refresh` records for the reference on the same text: the SHA-256 of `extractProvision`'s excerpt, which keeps the consolidation marker lines the chunk text drops, so it differs from `sha256` for 15 of the 133 chunks. It is null when the excerpt cannot be located, or when it does not hold every line of the chunk's text (the excerpt of `Art. 13(3)(b)` and of `Art. 53(1)(b)` is the lead-in only, without the points under it), because an unchanged hash would then not mean an unchanged chunk. The file records which reading it was cut from (`textFrom`: record, CELEX number, consolidation date, endpoint, check time, document hash), the reuse attribution, and the paragraphs an amending act deleted.
+Each chunk records its `chunkId` (`<source id>#<reference>`), `reference`, `parent`, `level`, `priority`, `heading` (chapter, section and article, verbatim), `text`, `sha256` (of `text`), `refreshHash`, `markers`, `amendedBy` and (v2) `correctedBy`. `refreshHash` (added in M13) is the provision hash `npm run sources:refresh` records for the reference on the same text: the SHA-256 of `extractProvision`'s excerpt, which keeps the consolidation marker lines the chunk text drops, so it differs from `sha256` for 15 of the AI Act's 133 chunks. It is null when the excerpt cannot be located, or when it does not hold every line of the chunk's text (the excerpt of `Art. 13(3)(b)` and of `Art. 53(1)(b)` is the lead-in only, without the points under it), because an unchanged hash would then not mean an unchanged chunk. The file records which reading it was cut from (`textFrom`: record, CELEX number, consolidation date, endpoint, check time, document hash), the reuse attribution, and the paragraphs an amending act deleted.
 
 ### Which text, and how amendments show
 
 - **Text from** the consolidated text `02024R1689-20260727` (Library record `eu-ai-act-consolidated`), the Publications Office's consolidation of the AI Act with Regulation (EU) 2026/1744 (M1), read from the cache of `npm run sources:refresh`.
 - **Cite as** the Official Journal texts: `eu-ai-act-2024-1689` and `eu-ai-omnibus-2026-1744`. A consolidated text "is meant purely as a documentation tool and has no legal effect".
 - **Statuses from** the record `eu-ai-act-2024-1689`, the record TIDE's catalogue uses.
-- In the consolidated text, `▼B` and `▼M1` lines say whether the text that follows is the original act's or the amending act's. The markers are removed from the chunk text and kept as `markers`. `amendedBy` names the act a marker stands for, taken from the text's own "Amended by" table. `▼M1 —————` (text deleted) is recorded under `deletions`.
+- In the consolidated text, `▼B` and `▼M1` lines say whether the text that follows is the original act's or the amending act's, and (v2) `▼C1` that a corrigendum corrected it; a `►C1` line inside the text opens a corrected passage that runs to the `◄` closing it. The markers are removed from the chunk text and kept as `markers`. `amendedBy` names the act an M marker stands for, taken from the text's own "Amended by" table; `correctedBy` names the corrigendum a C marker stands for, from its "Corrected by" table. `▼M1 —————` (text deleted) is recorded under `deletions`.
 - In v1, Art. 10(1), 10(6), 11(1) and 72(3) carry M1, and so does all of Art. 4a (inserted by 2026/1744 Art. 1(6)). Art. 10(5) is deleted. Everything else is the original text.
 - The agent compared each unit with the OJ text (whitespace collapsed). The 119 units 2026/1744 does not touch are identical. Each amended unit matches the amending provision of 2026/1744 word for word (Art. 1(9)(a), (9)(c), (10) and (30)). Art. 4a's 10 units are not in the OJ text of 2024/1689; they were read in the consolidated text only. The Library notes record the comparison.
+
+## Corpus v2: GDPR, CRA, PLD (M12)
+
+| File | Instrument (Library record, statuses) | Cut from | Chunks | Provisions (priority 1 = cited by the obligation-to-signal map; 2 = the rest of the plan's §5.1 list) |
+|---|---|---|---|---|
+| `eu-gdpr-2016-679.json` | GDPR (`eu-gdpr-2016-679`) | `eu-gdpr-consolidated`, CELEX 02016R0679-20160504 | 256 | 1: Arts. 5, 22, 28, 44-49. 2: Arts. 4, 6, 9, 13-15, 25, 30, 32, 35 |
+| `eu-cra-2024-2847.json` | CRA (`eu-cra-2024-2847`) | `eu-cra-consolidated`, CELEX 02024R2847-20241120 | 108 | 1: Art. 12, Annex I. 2: Arts. 3, 14, 71 |
+| `eu-pld-2024-2853.json` | PLD (`eu-pld-2024-2853`) | `eu-pld-consolidated`, CELEX 02024L2853-20241118 | 72 | 2: Arts. 2, 4, 7-10 |
+
+**Why the consolidated texts.** None of the three has an amendment that touches these provisions, but each has English corrigenda, which the Publications Office's consolidated version carries and the OJ text does not. PLD Art. 2(1) is the case in point: the corrigendum of 7 May 2026 changed "after 9 December 2026" to "after 8 December 2026", and the corpus has the corrected sentence (`markers: ["C1"]`, `correctedBy: ["Corrigendum, OJ L 90364, 7.5.2026, p. 1"]`). The three consolidated texts are new Library records (UNVERIFIED, `consolidated_text`); the OJ records stay the ones to cite and the ones statuses come from.
+
+**What was checked (agent, 2026-12-04, counsel to re-check).**
+- Cellar (SPARQL, 2026-12-04): no act amends the GDPR or the PLD; Regulation (EU) 2025/327 (EHDS) Art. 104 amends CRA Arts. 13(4) and 31(3) and inserts Art. 32(5a), from 26 March 2027, and touches none of the corpus provisions (the consolidated CRA text does not show it yet). English corrigenda: GDPR R(02) (C1: Arts. 37, 41-43, 57, 64, 65, 69, 70), CRA R(01), R(02), R(04) (C1-C3: the title, Arts. 64, 67), PLD R(01) (C1: Art. 2(1)); the other corrigenda have no English version.
+- Every chunk was compared with the OJ text, whitespace collapsed. All are identical except PLD Art. 2(1) (the corrigendum) and the footnote calls in GDPR Art. 4(25) and PLD Art. 4(6) and 4(13), which the consolidated text renumbers ("( 1 )" for "(19)"): a footnote reference, not wording.
+- The readings are shipped in `data/seed/source-checks.json`, and the cached texts are snapshotted in `tests/fixtures/corpus/` as for v1.
+
+**Library.** Agent proposals, all UNVERIFIED, verifier `Claude (agent, aigl-m12-corpus-v2), counsel to re-check`, dated 2026-12-04, each note starting "Agent proposal, owner to sign off (corpus v2)". They are recorded at the precision that leaves the records' earlier checks alone (a broader UNVERIFIED check would lower a VERIFIED paragraph under it): GDPR Arts. 4, 5, 6, 9, 13, 14(4)-(5), 15(2)-(4), 25, 28, 30, 32, 35(2), (4)-(6), (8)-(11), 44-49; CRA Arts. 3, 12, 14, Annex I; PLD Arts. 2(2)-(4), 4(2)-(18), 7-10. So a v2 chunk is VERIFIED only where a check recorded before M12 says so: GDPR Arts. 14(1)-(3), 15(1), 22(1)-(4), 35(1), (3), (7); CRA Art. 71; PLD Art. 2(1) (checked "as corrected" on 2026-11-24) and 4(1). Those earlier checks were made by agents and a build session, not by the owner; M12 did not change them (tested).
+
+**TIDE.** The catalogue of labels (`lib/tide/provision-catalogue.ts`) stays the AI Act record's. The grounded review (M8) sends v2 chunks whenever the obligation-to-signal map selects them: GDPR Art. 22 for a decision threshold or an approval gate, GDPR Arts. 28 and 44-49 for a provider or a personal-data field, GDPR Art. 5(1)(e) for a retention setting, CRA Art. 12(1) for a guardrail or tool change and CRA Annex I Part II(1) for a third-party component (`docs/SIGNAL_MAP.md`). The GDPR entries have the `screening-answers` tier, so their chunks are offered with `unknown_needs_facts` only. **The checker bundle changes** (it bundles the corpus and the seed): after deploying, copy the workflow again into `.github/workflows/tide.yml` and each tracked repository (pin refresh).
+
+**Not in the corpus, and why.**
+- **Colorado SB26-189.** Licence: the General Assembly's site states no reuse terms, and no Colorado statement on the session laws was found; the record stays metadata-only. Text: the Signed Act and the session-law PDF (Session Laws 2026, Ch. 131) are the only official copies, and their text layers split words (the lab's PDF extractor reads "FA VO RAB LE" and "OTHER WISE"; the session law runs words together). No machine reading gives the verbatim text the corpus requires, and the corpus never holds hand-corrected text. The map keeps naming Colorado under `notYetInCorpus`. What would unblock it: an official verbatim text of the Act with stated reuse terms (for example the C.R.S. publication, if its copyright position allows). The owner accepted this departure from the M12 list at review.
+- **Korea, China, California, New York.** Their records exist (`docs/SIGNAL_MAP.md` lists them; checks below), but each is metadata-only: no recipe fetches their text (law.go.kr loads it by JavaScript; leginfo and nysenate.gov challenge automated clients), and China's and the US states' licence positions are not settled. Korea's statutes are open (Korean Copyright Act Art. 7(1), read on law.go.kr).
+
+### Tier 3 records added after their status checks (M12)
+
+| Record | Status found (agent, 2026-12-04) | Licence |
+|---|---|---|
+| `kr-ai-basic-act` | Act No. 20676 in force 22 Jan 2026; current version Act No. 21311 (amended 20 Jan 2026; some amendments from 21 Jul 2026). Arts. 31, 33-35 and 43 read | Open (Copyright Act Art. 7(1)); metadata-only (manual) |
+| `kr-ai-basic-act-enforcement-decree` | Presidential Decree No. 36053, in force 22 Jan 2026; amended by Nos. 36506 and 36580. Articles not read | As above |
+| `cn-ai-generated-content-labelling-measures` | Guoxinban Tongzi [2025] No. 2, issued 7 Mar 2025, in force 1 Sep 2025 (Art. 14) | Site claims copyright; exclusion for official documents not checked: metadata-only |
+| `us-ca-sb53-tfaia` | Stats. 2025, Ch. 138; every section "Effective January 1, 2026" and none amended since (the Legislature's bulk data, law sections updated to 3 Oct 2026) | Not checked: metadata-only |
+| `us-ny-raise-act` | L. 2025, ch. 699, signed 19 Dec 2025; chapter amendment L. 2026, ch. 96 (S8828/A9449), signed 27 Mar 2026: Art. 44-B repealed and re-added; takes effect 1 Jan 2027 | Not checked: metadata-only |
+| `us-ca-cppa-admt-regulations` (updated) | ADMT compliance date: 1 Jan 2027 for ADMT already in use (11 CCR § 7200(b), approved text), recorded only as an UNVERIFIED agent proposal on Sec. 7200; legal status unchanged. Now REQUIRES UPDATE: the 2026-11-17 verification did not cover this date; pending the owner's re-check | Unchanged |
+
+Seven dated developments record these events (`data/seed/developments.json`, UNVERIFIED). They answer the plan's open questions on the SB 53 effective date, the CPPA ADMT compliance date, the NY RAISE chapter amendment and Korea's decree (§10). The plan's other open items (CoE entry into force, CEN prENs, CodeQL licensing, the OWASP framework crosswalk) were not in this milestone.
 
 ## Building it
 
@@ -191,7 +229,14 @@ Each chunk in the request carries `freshness` and, when stale, `freshness_note`,
 - amended wording from 2026/1744;
 - no newer shipped reading has a different text;
 - open licence and attribution;
-- the snapshot of the cached source text hashes to the reading's document hash, and rebuilding from it gives the committed file byte for byte.
+- the snapshot of the cached source text hashes to the reading's document hash, and rebuilding from it gives the committed file byte for byte (every corpus, v1 and v2).
+
+**Corpus v2:**
+- segmentation of a corrected consolidated text (fixture): "Corrected by" table, `▼C` blocks and inline `►C … ◄` passages, "Section 1" headings, bracket-numbered definitions, annex Parts;
+- each instrument cut from its consolidated text and citing the OJ text; the manifest's provision lists covered; the units the map cites, with their verbatim text;
+- PLD Art. 2(1) in its corrected wording, and no other v2 chunk corrected or amended; no deletions;
+- a v2 chunk is VERIFIED only under a check recorded before M12; every M12 provision check is an UNVERIFIED, dated agent proposal; every record M12 created is UNVERIFIED;
+- non-EU statutes stay metadata-only and out of the corpus.
 
 **Freshness** (`tests/unit/corpus-freshness.test.ts`, M13):
 - a pending basis item marks the affected provision, its points and a paragraph containing an affected point, and nothing else; a resolved item, another record, or an amending act's own numbering does not;

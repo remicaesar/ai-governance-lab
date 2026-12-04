@@ -7,9 +7,10 @@
  */
 import { VERIFICATION_LABELS, type VerificationStatus } from "@/lib/models/taxonomy";
 import { CATEGORY_LABELS } from "@/lib/repo-scan/types";
-import { CORPORA } from "@/lib/corpus";
+import { CORPORA, corpusChunk } from "@/lib/corpus";
+import { frameworkEntry } from "./frameworks";
 import { crosswalkWithStatus, signalMapWithStatus } from "./index";
-import { signalKey } from "./schema";
+import { signalKey, type CrosswalkFile } from "./schema";
 
 export const SIGNAL_MAP_VIEW_PATH = "docs/SIGNAL_MAP_VIEW.md";
 
@@ -17,6 +18,14 @@ const instrumentOf = new Map(CORPORA.map((c) => [c.sourceId, c.instrument]));
 const badge = (s: VerificationStatus) => VERIFICATION_LABELS[s];
 /** Keeps a table cell on one line and its pipes literal. */
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+
+function basisLabel(basis: CrosswalkFile["edges"][number]["basis"]): string {
+  if (!basis) return "not recorded";
+  if (basis.kind === "published-crosswalk") return `published crosswalk \`${basis.document}\`, ${basis.locator}`;
+  if (basis.kind === "lab-interpretation") return "lab interpretation";
+  const found = corpusChunk(basis.chunk);
+  return `statutory: ${found ? `${found.instrument} ${found.chunk.reference}` : `\`${basis.chunk}\``}, '${basis.quote}'`;
+}
 
 export function renderSignalMapView(): string {
   const map = signalMapWithStatus();
@@ -48,7 +57,7 @@ export function renderSignalMapView(): string {
   };
   const gapRef = (g: { sourceId: string; reference: string }) => `${g.sourceId} ${g.reference || "(whole record)"}`;
   for (const e of map.entries) {
-    const cited = e.provisions.length ? e.provisions.map((x) => `${x.reference} (${badge(x.status)})`).join("; ") : "none: not citable";
+    const cited = e.provisions.length ? e.provisions.map((x) => `${instrumentOf.get(x.sourceId) ?? x.sourceId} ${x.reference} (${badge(x.status)})`).join("; ") : "none: not citable";
     const gaps = e.notYetInCorpus.length ? e.notYetInCorpus.map(gapRef).join("; ") : "—";
     const signals = e.signals.length ? e.signals.map((s) => `\`${signalKey(s)}\``).join(", ") : e.noCodeSignal ? "no code signal" : "none yet";
     p(`| ${e.planRow} | \`${e.id}\` ${cell(e.title)} | ${cell(condition(e.appliesIf))} | ${cell(cited)} | ${cell(gaps)} | ${cell(signals)} |`);
@@ -75,8 +84,12 @@ export function renderSignalMapView(): string {
       for (const s of e.signals) p(`- \`${signalKey(s)}\` (${CATEGORY_LABELS[s.category]}): ${s.reads}`);
       p("");
     }
-    const frameworks = ([["OWASP", e.owasp], ["MITRE ATLAS", e.atlas], ["NIST AI RMF", e.nist]] as const).filter(([, ids]) => ids.length).map(([name, ids]) => `${name} ${ids.join(", ")}`);
-    if (frameworks.length) p(`**Security framework references** (ids only, not in the Library, never cited): ${frameworks.join("; ")}.`, "");
+    const withTitle = (id: string) => {
+      const t = frameworkEntry(id)?.title;
+      return t ? `${id} ${t}` : id;
+    };
+    const frameworks = ([["OWASP", e.owasp], ["MITRE ATLAS", e.atlas], ["NIST AI RMF 1.0", e.nist]] as const).filter(([, ids]) => ids.length).map(([name, ids]) => `${name} ${ids.map(withTitle).join(", ")}`);
+    if (frameworks.length) p(`**Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): ${frameworks.join("; ")}.`, "");
     if (e.noCodeSignal) p(`**No code signal.** ${e.noCodeSignal}`, "");
     if (e.detectorGaps.length) p(`**Not detected yet:** ${e.detectorGaps.join(" ")}`, "");
     p(`**Presence means.** ${e.presenceMeans}`, "", `**Absence does not prove.** ${e.absenceDoesNotProve}`, "", "**Evidence to ask for:**", "");
@@ -99,7 +112,7 @@ export function renderSignalMapView(): string {
   };
   p("", "| From | Relation | To | Basis | Note |", "|---|---|---|---|---|");
   for (const e of cw.edges) {
-    const basis = !e.basis ? "not recorded" : e.basis.kind === "published-crosswalk" ? `published crosswalk \`${e.basis.document}\`, ${e.basis.locator}` : "lab interpretation";
+    const basis = cell(basisLabel(e.basis));
     p(`| ${cell(label(e.from))} | ${e.relation} | ${cell(label(e.to))} | ${basis} | ${cell(e.note)} |`);
   }
   p("", "NIST quotes:", "");

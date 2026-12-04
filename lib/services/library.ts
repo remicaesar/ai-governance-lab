@@ -288,6 +288,8 @@ export function copySourceSnapshot(db: DB, library: DB, sourceId: string): Sourc
         ...src,
         seedRev: null,
         seedHash: null,
+        seedLegalStatus: null,
+        seedVerificationStatus: null,
         origin: "library-snapshot",
         provenance: `Copied from the study library on ${today}; verification status at copy time: ${src.verificationStatus}. ${src.provenance}`.trim(),
       })

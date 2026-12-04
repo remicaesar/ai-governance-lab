@@ -6,15 +6,20 @@
  * The text is the source refresh's normalised form (lib/sources/normalise.ts):
  * one block per line. In a consolidated text from the Publications Office,
  * "▼B" and "▼M1" lines say which act the following text comes from (the
- * original act, the first amending act, ...), "▼M1 —————" marks text an
- * amending act deleted, and the "Amended by" table at the top pairs each
- * "►M1" with the amending act. Markers are removed from chunk text and kept
- * as metadata.
+ * original act, the first amending act, ...), "▼C1" that a corrigendum
+ * corrected it, "▼M1 —————" marks text an amending act deleted, and the
+ * "Amended by" and "Corrected by" tables at the top pair each "►M1" with the
+ * amending act and each "►C1" with the corrigendum. A "►C1" line elsewhere
+ * opens an inline passage that runs to the "◄" closing it. Markers are
+ * removed from chunk text and kept as metadata.
  *
  * Units, as the Library verifies them (report §5.2): an article's numbered
- * paragraphs and, one level down, their lettered points; an annex's numbered
- * points and their lettered points; the words before the first paragraph or
- * point. A point keeps its nested sub-points ("(i)", "(ii)"); a subparagraph
+ * paragraphs and, one level down, their lettered points; an article without
+ * numbered paragraphs is cut into its points, lettered ("(a)") or numbered
+ * ("(1)", as a definitions article is); an annex's numbered points and their
+ * lettered points, and an annex divided into Parts ("Part I …", the CRA's
+ * Annex I) into its Parts, their "(1)" points and those points' lettered
+ * points; the words before the first paragraph or point. A point keeps its nested sub-points ("(i)", "(ii)"); a subparagraph
  * after a paragraph's last point stays in the paragraph only. A letter is a
  * point only when it continues the sequence ("(i)" after "(h)" is point (i);
  * after "(a)" it is a nested Roman numeral). Text is never reworded: a chunk
@@ -34,52 +39,73 @@ export type CorpusTextInput = {
   textRecord: { id: string; fetch?: { recipe?: string; target?: string; licence?: string } };
 };
 
-type Row = { text: string; marker: string };
+/** A content row: its text, the block marker in force, and the marker of an inline "►C1 … ◄" passage in it, if any. */
+type Row = { text: string; marker: string; inline?: string };
 export type SegmentedDocument = {
   rows: Row[];
   /** Deletion markers: the content row each one stands before, and its marker. */
   deletions: { before: number; marker: string }[];
   /** "M1" → "Regulation (EU) 2026/1744", from the "Amended by" table. */
   amendingActs: Record<string, string>;
+  /** "C1" → "Corrigendum, OJ L 127, 23.5.2018, p. 2", from the "Corrected by" table. */
+  corrigenda: Record<string, string>;
 };
 
-const MARKER = /^([▼►])\s*(B|M\d+)\s*(—+)?\s*$/;
+const MARKER = /^([▼►])\s*(B|M\d+|C\d+)\s*(—+)?\s*$/;
 const ACT = /^(REGULATION|DIRECTIVE|DECISION)\s+\((EU|EC|EEC)\)\s+(?:No\s+)?(\d{2,4}\/\d{1,4})\b/;
+const CORRIGENDUM = /^(Corrigendum, OJ [^()]*?)\s*(?:\(.*\))?$/;
+/** The end of an inline passage, with the space before it ("Article 63. ◄ In" reads "Article 63. In"). */
+const INLINE_END = /\s*◄/g;
 
-/** Splits the text into content rows, each with the consolidation marker in force, and collects deletions and amending acts. */
+/** Splits the text into content rows, each with the consolidation marker in force, and collects deletions, amending acts and corrigenda. */
 export function segmentDocument(text: string): SegmentedDocument {
   const lines = text.split("\n");
   const rows: Row[] = [];
   const deletions: SegmentedDocument["deletions"] = [];
   const amendingActs: Record<string, string> = {};
+  const corrigenda: Record<string, string> = {};
   let state = "B";
+  let inline: string | null = null;
   for (let i = 0; i < lines.length; i++) {
     const m = MARKER.exec(lines[i]);
     if (!m) {
-      rows.push({ text: lines[i], marker: state });
+      const closes = lines[i].includes("◄");
+      rows.push(inline ? { text: lines[i].replace(INLINE_END, ""), marker: state, inline } : { text: lines[i], marker: state });
+      if (closes) inline = null;
       continue;
     }
     const [, arrow, marker, dash] = m;
     if (arrow === "►") {
-      const act = ACT.exec(lines[i + 1] ?? "");
-      if (marker !== "B" && act) amendingActs[marker] = `${act[1][0]}${act[1].slice(1).toLowerCase()} (${act[2]}) ${act[3]}`;
+      if (marker === "B") continue;
+      const next = lines[i + 1] ?? "";
+      const act = marker.startsWith("M") ? ACT.exec(next) : null;
+      const corr = marker.startsWith("C") ? CORRIGENDUM.exec(next) : null;
+      // A table entry pairs the marker with the act on the next line; any other "►" opens an inline passage closed by "◄".
+      if (act) amendingActs[marker] = `${act[1][0]}${act[1].slice(1).toLowerCase()} (${act[2]}) ${act[3]}`;
+      else if (corr) corrigenda[marker] = corr[1];
+      else inline = marker;
       continue;
     }
     if (dash) deletions.push({ before: rows.length, marker });
     else state = marker;
   }
-  return { rows, deletions, amendingActs };
+  return { rows, deletions, amendingActs, corrigenda };
 }
 
 // ------------------------------------------------------------------ structure
 
 const ARTICLE_HEAD = /^Article (\d+[a-z]{0,2})$/;
 const ANNEX_HEAD = /^ANNEX ([IVXLC]+)$/;
-const ARTICLE_END = /^(?:Article \d+[a-z]{0,2}|SECTION \d+|CHAPTER [IVXLC]+|ANNEX [IVXLC]+|Done at .*)$/;
+const ARTICLE_END = /^(?:Article \d+[a-z]{0,2}|(?:SECTION|Section) \d+|CHAPTER [IVXLC]+|ANNEX [IVXLC]+|Done at .*)$/;
 const CHAPTER = /^CHAPTER [IVXLC]+$/;
-const SECTION = /^SECTION \d+$/;
+/** "SECTION 2" (the AI Act) or "Section 2" (the GDPR, the CRA). */
+const SECTION = /^(?:SECTION|Section) \d+$/;
 const NUMBER_LABEL = /^(\d+[a-z]{0,2})\.(?:\s|$)/;
+/** A point numbered in brackets: a definition ("(1) ‘personal data’ means …") or a point of an annex Part. */
+const PAREN_NUMBER_LABEL = /^\((\d+[a-z]{0,2})\)(?:\s|$)/;
 const LETTER_LABEL = /^\(([a-z]{1,4})\)(?:\s|$)/;
+/** A Part of an annex, with its title on the same line: "Part II Vulnerability handling requirements". */
+const ANNEX_PART = /^Part ([IVXLC]+)(?:\s.*)?$/;
 
 type Span = { start: number; end: number };
 type Unit = Span & { reference: string; parent: string | null; level: CorpusChunk["level"] };
@@ -108,10 +134,10 @@ function followsLetter(prev: string | null, next: string): boolean {
 }
 
 /** The labelled siblings in rows[start, end): their row indices and labels, following the sequence rule. */
-function siblings(rows: Row[], start: number, end: number, kind: "number" | "letter"): { at: number; label: string }[] {
+function siblings(rows: Row[], start: number, end: number, kind: "number" | "paren-number" | "letter"): { at: number; label: string }[] {
   const out: { at: number; label: string }[] = [];
-  const re = kind === "number" ? NUMBER_LABEL : LETTER_LABEL;
-  const follows = kind === "number" ? followsNumber : followsLetter;
+  const re = kind === "number" ? NUMBER_LABEL : kind === "paren-number" ? PAREN_NUMBER_LABEL : LETTER_LABEL;
+  const follows = kind === "letter" ? followsLetter : followsNumber;
   for (let i = start; i < end; i++) {
     const m = re.exec(rows[i].text);
     if (m && follows(out.at(-1)?.label ?? null, m[1])) out.push({ at: i, label: m[1] });
@@ -138,14 +164,51 @@ function points(rows: Row[], span: Span, parent: string, refFor: (label: string)
   }));
 }
 
+/** Points numbered "(1)", "(2)" in a span, each with its own lettered points. */
+function parenNumberedPoints(rows: Row[], span: Span, parent: string, level: "point" | "annex-point"): Unit[] {
+  const list = siblings(rows, span.start, span.end, "paren-number");
+  return list.flatMap((p, k) => {
+    const unit: Unit = { start: p.at, end: k + 1 < list.length ? list[k + 1].at : span.end, reference: `${parent}(${p.label})`, parent, level };
+    return [unit, ...points(rows, { start: p.at + 1, end: unit.end }, unit.reference, (l) => `${unit.reference}(${l})`)];
+  });
+}
+
+/** The Parts of an annex ("Part I …", "Part II …"): each Part, then its "(1)" points (CRA Annex I). */
+function annexParts(rows: Row[], body: Span, top: string): Unit[] | null {
+  const parts: { at: number; label: string }[] = [];
+  for (let i = body.start; i < body.end; i++) {
+    const m = ANNEX_PART.exec(rows[i].text);
+    if (m) parts.push({ at: i, label: m[1] });
+  }
+  if (!parts.length) return null;
+  const units: Unit[] = [];
+  if (parts[0].at > body.start) units.push({ start: body.start, end: parts[0].at, reference: top, parent: null, level: "introductory-words" });
+  parts.forEach((p, k) => {
+    const reference = `${top} Part ${p.label}`;
+    const span = { start: p.at, end: k + 1 < parts.length ? parts[k + 1].at : body.end };
+    units.push({ ...span, reference, parent: null, level: "annex-part" });
+    units.push(...parenNumberedPoints(rows, { start: p.at + 1, end: span.end }, reference, "annex-point"));
+  });
+  return units;
+}
+
 /** Units of one article or annex body (rows after its heading and title). */
 function unitsOf(rows: Row[], body: Span, top: string, kind: "article" | "annex"): Unit[] {
   const units: Unit[] = [];
+  if (kind === "annex") {
+    const parts = annexParts(rows, body, top);
+    if (parts) return parts;
+  }
   const numbered = siblings(rows, body.start, body.end, "number");
   const firstLabelled = numbered.length ? numbered[0].at : body.end;
   const intro: Span = { start: body.start, end: firstLabelled };
   if (!numbered.length) {
-    // No numbered paragraphs: the words before the first point, then the points ("Art. 16(a)").
+    // No numbered paragraphs: the words before the first point, then the points, numbered ("Art. 4(1)", a definitions article) or lettered ("Art. 16(a)").
+    const parenNumbered = kind === "article" ? siblings(rows, body.start, body.end, "paren-number") : [];
+    if (parenNumbered.length) {
+      if (parenNumbered[0].at > body.start) units.push({ start: body.start, end: parenNumbered[0].at, reference: top, parent: null, level: "introductory-words" });
+      return [...units, ...parenNumberedPoints(rows, body, top, "point")];
+    }
     const pts = points(rows, body, top, (l) => `${top}(${l})`);
     const introEnd = pts.length ? pts[0].start : body.end;
     if (introEnd > body.start) units.push({ start: body.start, end: introEnd, reference: top, parent: null, level: "introductory-words" });
@@ -175,9 +238,9 @@ function deletedReferences(doc: SegmentedDocument, body: Span, top: string, kind
   return out;
 }
 
-function headingPath(rows: Row[], start: number, kind: "article" | "annex"): string[] {
+function headingPath(rows: Row[], start: number, kind: "article" | "annex", partAt: number | null = null): string[] {
   const own = `${rows[start].text} — ${rows[start + 1]?.text ?? ""}`.trim();
-  if (kind === "annex") return [own];
+  if (kind === "annex") return partAt === null ? [own] : [own, rows[partAt].text];
   let chapter = -1;
   let section = -1;
   for (let i = start - 1; i >= 0 && chapter < 0; i--) {
@@ -206,7 +269,8 @@ function findContainer(rows: Row[], top: string): { kind: "article" | "annex"; s
 
 // ------------------------------------------------------------------ the file
 
-const MARKER_ORDER = (m: string) => (m === "B" ? 0 : Number(m.slice(1)));
+/** The original text first, then amending acts, then corrigenda, each in number order. */
+const MARKER_ORDER = (m: string) => (m === "B" ? 0 : (m[0] === "C" ? 1000 : 0) + Number(m.slice(1)));
 
 function attribution(input: CorpusTextInput): string {
   const fetch = input.textRecord.fetch;
@@ -237,22 +301,29 @@ export function buildCorpus(entry: CorpusManifestEntry, input: CorpusTextInput):
   for (const { provision, priority } of entry.provisions) {
     const c = findContainer(doc.rows, provision);
     const body = { start: c.start + 2, end: c.end };
-    const heading = headingPath(doc.rows, c.start, c.kind);
     const units = unitsOf(doc.rows, body, provision, c.kind);
     if (!units.length) throw new Error(`${provision}: no paragraph or point found.`);
     for (const u of units) {
+      // An annex Part's units carry the Part's line in their heading path.
+      let partAt: number | null = null;
+      if (c.kind === "annex") for (let i = u.start; i >= body.start && partAt === null; i--) if (ANNEX_PART.test(doc.rows[i].text)) partAt = i;
+      const heading = headingPath(doc.rows, c.start, c.kind, partAt);
       const rows = doc.rows.slice(u.start, u.end);
       // A trailing blank line or a deletion at the unit's edge belongs to the next unit; one inside it is the unit's.
       const inner = doc.deletions.filter((d) => d.before > u.start && d.before < u.end).map((d) => d.marker);
-      const markers = [...new Set([...rows.map((r) => r.marker), ...inner])].sort((a, b) => MARKER_ORDER(a) - MARKER_ORDER(b));
+      const markers = [...new Set([...rows.flatMap((r) => (r.inline ? [r.marker, r.inline] : [r.marker])), ...inner])].sort((a, b) => MARKER_ORDER(a) - MARKER_ORDER(b));
       const text = rows.map((r) => r.text).join("\n").trim();
       if (!text) throw new Error(`${u.reference}: empty text.`);
-      const amendedBy = markers.filter((m) => m !== "B").map((m) => {
+      const amendedBy = markers.filter((m) => m.startsWith("M")).map((m) => {
         if (!doc.amendingActs[m]) throw new Error(`${u.reference}: marker ${m} is not in the text's "Amended by" table.`);
         return doc.amendingActs[m];
       });
+      const correctedBy = markers.filter((m) => m.startsWith("C")).map((m) => {
+        if (!doc.corrigenda[m]) throw new Error(`${u.reference}: marker ${m} is not in the text's "Corrected by" table.`);
+        return doc.corrigenda[m];
+      });
       const excerpt = extractProvision(input.text, u.reference);
-      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), refreshHash: excerpt && excerptCovers(excerpt.text, text) ? sha256(excerpt.text) : null, markers, amendedBy }, at: u.start, order: order++ });
+      placed.push({ chunk: { chunkId: `${entry.sourceId}#${u.reference}`, reference: u.reference, parent: u.parent, level: u.level, priority, heading, text, sha256: sha256(text), refreshHash: excerpt && excerptCovers(excerpt.text, text) ? sha256(excerpt.text) : null, markers, amendedBy, correctedBy }, at: u.start, order: order++ });
     }
     for (const d of deletedReferences(doc, body, provision, c.kind)) {
       if (!doc.amendingActs[d.marker]) throw new Error(`${d.reference}: marker ${d.marker} is not in the text's "Amended by" table.`);

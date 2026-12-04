@@ -29,16 +29,18 @@ export default function ReferenceUpdatesPage() {
           {pending.map((p) => (
             <Section key={`${p.entity}:${p.key}`} title={`${ENTITY_LABELS[p.entity]}: ${p.label}`}>
               <p className="mb-2 text-xs text-muted">
-                {p.entity === "source" ? <Link className="link" href={`/library/${p.key}`}>{p.key}</Link> : p.key} · reference rev {p.toRev}; this database holds {p.fromRev === 0 ? "a version edited before revisions were tracked" : `rev ${p.fromRev} with local edits`}.
+                {p.entity === "source" ? <Link className="link" href={`/library/${p.key}`}>{p.key}</Link> : p.key} · reference rev {p.toRev}; this database holds {p.refused ? `rev ${p.fromRev}. Refused: ${p.refused}` : p.fromRev === 0 ? "a version edited before revisions were tracked." : `rev ${p.fromRev} with local edits.`}
               </p>
               <ChangeTable changes={p.changes} fromLabel="This database" toLabel={`Reference rev ${p.toRev}`} />
-              <div className="mt-2 flex flex-wrap gap-2">
-                <ActionForm action={decideReferenceUpdateAction}>
-                  <input type="hidden" name="entity" value={p.entity} />
-                  <input type="hidden" name="key" value={p.key} />
-                  <SubmitButton>Accept the reference version</SubmitButton>
-                </ActionForm>
-              </div>
+              {p.refused ? null : (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <ActionForm action={decideReferenceUpdateAction}>
+                    <input type="hidden" name="entity" value={p.entity} />
+                    <input type="hidden" name="key" value={p.key} />
+                    <SubmitButton>Accept the reference version</SubmitButton>
+                  </ActionForm>
+                </div>
+              )}
             </Section>
           ))}
         </div>

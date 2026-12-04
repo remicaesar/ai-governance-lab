@@ -36,7 +36,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const subjects = allSubjects(db);
   const subJurisdictions = allSubJurisdictions(db);
   const counts = Object.fromEntries(VERIFICATION_STATUSES.map((s) => [s, listSources(db, { status: s }).length]));
-  const pending = pendingReferenceUpdates(db);
+  const all = pendingReferenceUpdates(db);
+  const pending = all.filter((p) => !p.refused);
+  const refused = all.length - pending.length;
   const overview = freshnessOverview(db);
   const coverage = libraryCoverage(db);
   const typeCounts = [...listSources(db).reduce((m, r) => m.set(r.sourceType, (m.get(r.sourceType) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -69,9 +71,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      {pending.length ? (
+      {pending.length || refused ? (
         <p className="notice-warn mb-4" role="status" data-testid="pending-reference-updates">
-          {pending.length} newer reference version{pending.length === 1 ? "" : "s"} of records you edited locally {pending.length === 1 ? "is" : "are"} waiting for your decision.{" "}
+          {pending.length ? `${pending.length} newer reference version${pending.length === 1 ? "" : "s"} of records you edited locally ${pending.length === 1 ? "is" : "are"} waiting for your decision. ` : null}
+          {refused ? `${refused} newer reference version${refused === 1 ? " was" : "s were"} refused: ${refused === 1 ? "it changes" : "they change"} the legal status of a record that stays VERIFIED, which only a revision setting REQUIRES_UPDATE may do. ` : null}
           <Link href="/library/updates" className="link">
             Review reference updates
           </Link>

@@ -51,8 +51,9 @@ const HEADS: [RegExp, string][] = [
 /** Head kinds whose number may be a Roman numeral (Annex III, Chapter IV). */
 const ROMAN_HEADS = new Set(["Annex", "Chapter", "Title", "Part", "Schedule"]);
 
-/** A head directly followed by one of these kinds (no punctuation between) is a container of it: "Part 1 §3", "Chapter III Section 2". */
+/** A head directly followed by one of these kinds (no punctuation between) is a container of it: "Part 1 §3", "Chapter III Section 2", "Annex I Part II" (the Cyber Resilience Act's Annex I). */
 const NESTS: Record<string, string[]> = {
+  Annex: ["Part"],
   Part: ["Sec.", "Chapter", "Art."],
   Title: ["Chapter", "Sec.", "Part", "Art."],
   Chapter: ["Sec.", "Art."],

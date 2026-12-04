@@ -25,9 +25,9 @@ review:
   changes:
     - change: email-removed
       abstain: expected
-      abstainCodes: ["not_governance_relevant", "no_recorded_provision"]
-      note: "The email column only moves to a new table; no chunk is sent for a personal-data finding."
+      abstainCodes: ["not_governance_relevant"]
+      note: "The email column only moves to a new table. Since corpus v2 (M12) GDPR Art. 28 and Chapter V chunks are sent for a personal-data finding; none applies to a column move."
     - change: email-added
       abstain: expected
-      abstainCodes: ["not_governance_relevant", "no_recorded_provision"]
-      note: "The email column only moves to a new table; no chunk is sent for a personal-data finding."
+      abstainCodes: ["not_governance_relevant"]
+      note: "The email column only moves to a new table. Since corpus v2 (M12) GDPR Art. 28 and Chapter V chunks are sent for a personal-data finding; none applies to a column move."

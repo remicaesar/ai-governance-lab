@@ -43,8 +43,9 @@ describe("compliance lab services", () => {
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
     const art6 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 6", obligation: "PROVISION-TEST lawful basis", actor: "controller", verificationStatus: "VERIFIED" });
     expect(art6.verificationStatus).toBe("UNVERIFIED");
-    expect(art6.basis.reason).toBe("Art. 6 is not recorded as verified on this source.");
-    expect(c.obligationBasisMessage(art6)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Art. 6 is not recorded as verified on this source.)");
+    // Corpus v2 (M12) recorded an agent proposal on Art. 6: a check, but an unverified one.
+    expect(art6.basis.reason).toBe("Recorded check: Art. 6 (unverified).");
+    expect(c.obligationBasisMessage(art6)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Recorded check: Art. 6 (unverified).)");
     const art22 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "PROVISION-TEST no solely automated decision", actor: "controller", verificationStatus: "VERIFIED" });
     expect(art22.verificationStatus).toBe("VERIFIED");
     expect(c.obligationBasisMessage(art22)).toBe("Obligation added (basis recorded as VERIFIED).");
