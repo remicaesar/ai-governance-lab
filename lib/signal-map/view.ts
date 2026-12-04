@@ -57,7 +57,7 @@ export function renderSignalMapView(): string {
   };
   const gapRef = (g: { sourceId: string; reference: string }) => `${g.sourceId} ${g.reference || "(whole record)"}`;
   for (const e of map.entries) {
-    const cited = e.provisions.length ? e.provisions.map((x) => `${x.reference} (${badge(x.status)})`).join("; ") : "none: not citable";
+    const cited = e.provisions.length ? e.provisions.map((x) => `${instrumentOf.get(x.sourceId) ?? x.sourceId} ${x.reference} (${badge(x.status)})`).join("; ") : "none: not citable";
     const gaps = e.notYetInCorpus.length ? e.notYetInCorpus.map(gapRef).join("; ") : "—";
     const signals = e.signals.length ? e.signals.map((s) => `\`${signalKey(s)}\``).join(", ") : e.noCodeSignal ? "no code signal" : "none yet";
     p(`| ${e.planRow} | \`${e.id}\` ${cell(e.title)} | ${cell(condition(e.appliesIf))} | ${cell(cited)} | ${cell(gaps)} | ${cell(signals)} |`);

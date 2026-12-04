@@ -542,6 +542,20 @@ describe("the readable view (docs/SIGNAL_MAP_VIEW.md)", () => {
     expect(view).toMatch(/interpretation/i);
     expect(view).toMatch(/absence/i);
   });
+
+  it("names the instrument of every cited provision in the entries table, so a GDPR or CRA article never reads as the AI Act's", () => {
+    const rows = new Map(
+      renderSignalMapView()
+        .split("\n")
+        .filter((l) => /^\| \d+ \| `/.test(l))
+        .map((l) => [l.match(/`([^`]+)`/)![1], l.split(" | ")[3]] as const),
+    );
+    expect(rows.get("retention-and-deletion")).toBe("GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified)");
+    expect(rows.get("gdpr-22-automated-decisions")).toMatch(/^GDPR Art\. 22\(1\) \(Verified\)/);
+    expect(rows.get("aia-retention-logs-and-bias-data")).toMatch(/^AI Act Art\. 19\(1\)/);
+    const instrument: Record<string, string> = { "eu-ai-act-2024-1689": "AI Act", "eu-gdpr-2016-679": "GDPR", "eu-cra-2024-2847": "CRA", "eu-pld-2024-2853": "PLD" };
+    for (const e of signalMapWithStatus().entries) for (const x of e.provisions) expect(rows.get(e.id), `${e.id} ${x.reference}`).toContain(`${instrument[x.sourceId]} ${x.reference}`);
+  });
 });
 
 describe("framework ids (M12, data/frameworks/framework-ids.json)", () => {
