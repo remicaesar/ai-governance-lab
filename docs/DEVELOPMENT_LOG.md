@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-04 — TIDE workflow pin refresh after M13
+
+Branch `fm/aigl-tide-pin-refresh-8`. M13 changed the checker bundle, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The only change is `CHECKER_SHA256` (`c38a8c52…` → `7ce960d582775a7f2ab71cae92cffe3c2379f2f78d83e23cfff1c89cbaccd059`), the hash `npm run tide:checker` prints for a build of `main` at 2efb0cf. Nothing else changes.
+
 ## 2026-12-04 — chunk-level freshness and the watch list (research plan M13)
 
 Branch `fm/aigl-m13-freshness`. Two migrations (`0021_development_watch_list` and `0022_development_effect`: three columns on `regulatory_developments`), no new dependency, and the TIDE checker bundle changes (see "Bundle" below). This is milestone M13 of the detection research plan (§5.5, §8). Corpus chunks now carry "basis may have changed" into TIDE's review and into any agent given chunks, and the pending instruments are kept as a watch list of developments. How it works is in `docs/CORPUS.md` ("Freshness"); this entry records the decisions.
