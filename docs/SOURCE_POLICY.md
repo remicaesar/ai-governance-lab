@@ -141,6 +141,8 @@ Warnings are derived on read from the record, its provision checks and its sourc
 
 The library lists every warning with a **needs attention** filter (any warning or open review item); the source page adds the check history and diffs; the dashboard has a source-freshness card; an obligation shows **basis may have changed** when a verified provision it cites (or one of its parts) changed since verified.
 
+**The watch list and corpus chunks (M13).** Instruments expected but not yet adopted or published (Commission delegated acts and guidance with a legal deadline, harmonised standards awaiting citation in the OJ, code-of-practice reviews, state rules in progress) are recorded as regulatory developments marked **pending**. Each names its official source, its next expected date and the provisions it is expected to change or settle. Like every development they are UNVERIFIED until checked, and nothing marks them verified or resolved automatically. A corpus chunk within a provision affected by a pending amendment or delegated act (effect `basis`), or whose text a newer reading of its source changed, is shown to agents as **basis may have changed** (`docs/CORPUS.md`, "Freshness"); a pending standard, guidance or other item that does not change the text (effect `related`) only adds a related-development note. Both are caveats, never a status change.
+
 ## Rules for content authors (human or Claude)
 
 1. Cite only library records. Content-integrity tests fail if a lesson, quiz, week, case exercise, comparison cell, development or obligation cites an unknown source id.

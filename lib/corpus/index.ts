@@ -6,10 +6,15 @@
  * (pure, no database, as TIDE's provision catalogue reads it) or from a study
  * database in lib/services/corpus.ts. Nothing here can make a provision
  * VERIFIED: only a recorded verification does (docs/SOURCE_POLICY.md).
+ * Each chunk's freshness (M13, lib/corpus/freshness.ts) is read the same way.
  */
 import aiAct from "@/data/corpus/eu-ai-act-2024-1689.json";
+import developmentsFile from "@/data/seed/developments.json";
+import sourceChecks from "@/data/seed/source-checks.json";
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { seedChecks, seedProvisionBasis, seedRecord } from "@/lib/sources/seed-basis";
+import { seedDevelopmentsFileSchema } from "@/lib/validation/developments";
+import { corpusFreshness, CURRENT, type ChunkFreshness, type FreshnessCheck, type FreshnessInputs } from "./freshness";
 import { corpusFileSchema, type CorpusChunk, type CorpusFile } from "./schema";
 
 export { CORPUS_MANIFEST, corpusReading, TIER1_AI_ACT } from "./manifest";
@@ -17,17 +22,37 @@ export { CORPUS_MANIFEST, corpusReading, TIER1_AI_ACT } from "./manifest";
 /** Every committed corpus file, validated. */
 export const CORPORA: readonly CorpusFile[] = [corpusFileSchema.parse(aiAct)];
 
-export type ChunkWithStatus = CorpusChunk & { status: VerificationStatus; statusReason: string };
+/** A chunk as an agent or a reader receives it: the Library's status and the chunk's freshness (M13), both read when used, never stored. */
+export type ChunkWithStatus = CorpusChunk & { status: VerificationStatus; statusReason: string; freshness: ChunkFreshness };
 
-/** The corpus with each chunk's status as the reference data supports it today (deriveProvisionBasis on the chunk's record). */
-export function corpusWithStatus(file: CorpusFile): Omit<CorpusFile, "chunks"> & { chunks: ChunkWithStatus[] } {
+/**
+ * What the reference data says about freshness: the developments in
+ * data/seed/developments.json (the watch list among them) and the newest
+ * shipped reading of each source (data/seed/source-checks.json). The shipped
+ * file holds one reading per source, so "changed since verified", which needs
+ * the history, is the app's to add (lib/services/corpus.ts).
+ */
+export const SEED_FRESHNESS_INPUTS: FreshnessInputs = {
+  developments: seedDevelopmentsFileSchema.parse(developmentsFile).developments,
+  // The JSON's inferred type lists every provision key as optional; each entry is a FreshnessCheck (lib/validation/source-checks.ts validates the file).
+  checks: (sourceChecks as unknown as { checks: FreshnessCheck[] }).checks,
+};
+
+const SEED_FRESHNESS = new Map(CORPORA.flatMap((f) => [...corpusFreshness(f, SEED_FRESHNESS_INPUTS)]));
+
+/** A committed chunk's freshness as the reference data supports it (what TIDE's checker sends); current for an unknown id. */
+export const seedFreshness = (chunkId: string): ChunkFreshness => SEED_FRESHNESS.get(chunkId) ?? CURRENT;
+
+/** The corpus with each chunk's status (deriveProvisionBasis on the chunk's record) and freshness as the reference data supports them today. */
+export function corpusWithStatus(file: CorpusFile, inputs: FreshnessInputs = SEED_FRESHNESS_INPUTS): Omit<CorpusFile, "chunks"> & { chunks: ChunkWithStatus[] } {
   const rec = seedRecord(file.sourceId);
   const checks = seedChecks(rec);
+  const fresh = corpusFreshness(file, inputs);
   return {
     ...file,
     chunks: file.chunks.map((c) => {
       const basis = seedProvisionBasis(rec, c.reference, checks);
-      return { ...c, status: basis.status, statusReason: basis.reason };
+      return { ...c, status: basis.status, statusReason: basis.reason, freshness: fresh.get(c.chunkId)! };
     }),
   };
 }

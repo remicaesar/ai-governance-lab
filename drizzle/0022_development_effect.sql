@@ -1,0 +1,1 @@
+ALTER TABLE `regulatory_developments` ADD `effect` text DEFAULT 'basis' NOT NULL;

@@ -13,7 +13,8 @@ import { WorkspaceTag } from "@/components/layout/WorkspaceBanner";
 import { Pill } from "@/components/ui/Badges";
 import { DecisionForm, type LinkOption } from "@/components/tide/DecisionForm";
 import { ChangeReview, ModelReviewSummary } from "@/components/tide/ModelReview";
-import { libraryProvisionStatuses, type RunReview } from "@/lib/services/tide-review";
+import { libraryChunkFreshness, libraryProvisionStatuses, type RunReview } from "@/lib/services/tide-review";
+import type { ChunkFreshness } from "@/lib/corpus/freshness";
 
 export const metadata = { title: "Pull request — TIDE" };
 
@@ -61,7 +62,7 @@ function LinkedRecord({ d }: { d: NonNullable<DecidedChange["decision"]> }) {
 
 const isContext = (x: string): x is FindingContext => (FINDING_CONTEXTS as readonly string[]).includes(x);
 
-function ChangeItem({ x, decide, links, today, review, library }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null; library: Map<string, VerificationStatus> }) {
+function ChangeItem({ x, decide, links, today, review, library, freshness }: { x: DecidedChange; decide: boolean; links: LinkOption[]; today: string; review: RunReview | null; library: Map<string, VerificationStatus>; freshness: Map<string, ChunkFreshness> }) {
   const c = x.change;
   const d = x.decision;
   const current = d ? { decision: d.decision, reason: d.reason, expiresAt: d.expiresAt && d.expiresAt >= today ? d.expiresAt : null, link: d.linkKind && d.linkId !== null ? `${d.linkWorkspace}|${d.linkKind}|${d.linkId}` : "" } : null;
@@ -89,7 +90,7 @@ function ChangeItem({ x, decide, links, today, review, library }: { x: DecidedCh
         {c.changedFields.length ? ` · ${c.changedFields.map((f) => CHANGE_FIELD_LABELS[f as ChangeField] ?? f).join(", ")}` : ""}
       </div>
       {c.evidence ? <pre className="mt-1 max-w-3xl overflow-x-auto whitespace-pre-wrap rounded bg-surface-2 p-1.5 font-mono text-xs">{c.evidence}</pre> : null}
-      {review && review.byChange.get(c.id) ? <ChangeReview item={review.byChange.get(c.id)!} review={review.review} library={library} /> : null}
+      {review && review.byChange.get(c.id) ? <ChangeReview item={review.byChange.get(c.id)!} review={review.review} library={library} freshness={freshness} /> : null}
       {d ? (
         <div className="mt-1 text-xs" data-testid="tide-decision">
           <span className="font-medium text-ink">{DECISION_LABELS[d.decision as Decision] ?? d.decision}</span>
@@ -125,6 +126,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
   const decide = d.isLatest && d.pr.state === "open";
   const links: LinkOption[] = decide ? linkWorkspaces().map((w) => ({ workspace: w.key, workspaceLabel: w.label, targets: w.targets.map((t) => ({ value: `${w.key}|${t.kind}|${t.id}`, label: t.label })) })) : [];
   const library = d.review ? libraryProvisionStatuses(studyWorkspace().db, d.review) : new Map<string, VerificationStatus>();
+  const freshness = d.review ? libraryChunkFreshness(studyWorkspace().db, d.review) : new Map<string, ChunkFreshness>();
   const total = SIGNIFICANCES.reduce((t, sig) => t + d.groups[sig].length, 0);
 
   return (
@@ -232,7 +234,7 @@ export default async function TidePullRequestPage({ params, searchParams }: { pa
                   </h3>
                   <ul className="divide-y divide-rule">
                     {g.map((x) => (
-                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} review={d.review} library={library} />
+                      <ChangeItem key={x.change.id} x={x} decide={decide} links={links} today={today} review={d.review} library={library} freshness={freshness} />
                     ))}
                   </ul>
                 </div>

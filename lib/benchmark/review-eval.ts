@@ -444,8 +444,10 @@ export type ReviewResults = ReviewRun & {
 export function promptHash(): string {
   const change: ChangeInput = { kind: "removed", significance: "high", rule: "r", reason: "r", category: "oversight", subject: "s", filePath: "f", lineStart: 1, lineEnd: 2, evidence: "e", detectorId: "d", changes: [] };
   const target = { id: "C1", index: 0, change };
-  const chunk = { chunkId: "k", sourceId: "s", instrument: "i", reference: "r", heading: ["h"], text: "t", status: "VERIFIED" as const };
-  const withChunk = { chunks: [chunk], perTarget: new Map([["C1", { entries: [{ id: "e", title: "t", notYetInCorpus: ["n"] }], chunks: [{ chunkId: "k", appliesIf: ["always" as const], entries: [] }], chunksNotSent: 1 }]]), chunksNotSent: 1, tokens: 1 };
+  // One chunk whose basis may have changed (M13: freshness and its note) and one current with a related development.
+  const chunk = { chunkId: "k", sourceId: "s", instrument: "i", reference: "r", heading: ["h"], text: "t", status: "VERIFIED" as const, freshness: { state: "basis_may_have_changed" as const, reasons: [], note: "n", related: [], relatedNote: "" } };
+  const current = { ...chunk, chunkId: "k2", freshness: { state: "current" as const, reasons: [], note: "", related: [], relatedNote: "r" } };
+  const withChunk = { chunks: [chunk, current], perTarget: new Map([["C1", { entries: [{ id: "e", title: "t", notYetInCorpus: ["n"] }], chunks: [{ chunkId: "k", appliesIf: ["always" as const], entries: [] }], chunksNotSent: 1 }]]), chunksNotSent: 1, tokens: 1 };
   const empty = { chunks: [], perTarget: new Map(), chunksNotSent: 0, tokens: 0 };
   const facts = { schema: "aigl-system/1" as const, intendedPurpose: "p", role: "unknown" as const, riskTier: "unknown" as const, deploymentContext: "" };
   const build = (selection: typeof empty | typeof withChunk, truncated: boolean, notReviewed: number, f: Parameters<typeof buildReviewRequest>[0]["facts"]) =>

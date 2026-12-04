@@ -30,6 +30,18 @@ test("checks shipped in data/seed/source-checks.json show as 'last checked' in a
   await expect(page.getByTestId("source-freshness-card")).toContainText("library records need attention");
 });
 
+test("the watch list (M13) shows as pending developments, never as events that happened", async ({ page }) => {
+  await page.goto("/policy");
+  const row = page.getByTestId("developments-table").getByRole("row", { name: /post-market monitoring plan/ });
+  await expect(row).toContainText("Watch list: expected");
+  await expect(row).toContainText("Pending: Art. 72(3)");
+  await expect(row).toContainText("Unverified");
+  await page.goto("/policy/timeline");
+  const item = page.getByTestId("timeline").locator('li[data-pending="true"]', { hasText: "post-market monitoring plan" });
+  await expect(item).toContainText("watch list: expected or next re-check, not an event");
+  await expect(item).not.toContainText("(scheduled)");
+});
+
 test("the needs-attention filter lists a manual source that has never been checked", async ({ page }) => {
   await page.goto("/library");
   await page.getByLabel("Attention").selectOption("1");
