@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-04 — TIDE workflow pin refresh after M12
+
+Branch `fm/aigl-tide-pin-refresh-9`. M12 changed the checker bundle (it bundles the corpus and the seed), so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The only change is `CHECKER_SHA256` (`7ce960d5…` → `b6d6a416ddcf94daaca8e92e7eb6848d7e0fe90c4db469cc24a9a43e70775a87`), the hash `npm run tide:checker` prints for a build of `main` at b022f17. Nothing else changes.
+
 ## 2026-12-04 — corpus v2: GDPR, CRA, PLD; framework ids; Tier 3 records (research plan M12)
 
 Branch `fm/aigl-m12-corpus-v2`. One migration (`0024_source_seed_basis`: two nullable columns on `sources`) and no new dependency. **The TIDE checker bundle changes** (it bundles the corpus and the seed): after deploying, copy the workflow again into `.github/workflows/tide.yml` and each tracked repository (pin refresh). This is milestone M12 of the detection research plan (§5.1, §5.4, §5.6, §8; decisions D1–D10 option (a)). What is in the corpus, and how it was checked, is in `docs/CORPUS.md` ("Corpus v2"); the map and crosswalk changes are in `docs/SIGNAL_MAP.md`. This entry records the decisions.
