@@ -71,14 +71,14 @@ export const LIMITS = {
 const str = (n: number) => ({ type: "string", description: `At most ${n} characters.` });
 const evidenceJson = {
   type: "object",
-  description: "A verbatim quote from a file of the repository, as read_span or grep returned it, with the line it is on. finding_id is the scanner finding it confirms, or 0.",
+  description: "A verbatim quote from a file of the repository, as read_span or search_files returned it, with the line it is on. finding_id is the scanner finding it confirms, or 0.",
   properties: { path: str(LIMITS.path), line: { type: "integer" }, quote: str(LIMITS.quote), finding_id: { type: "integer" } },
   required: ["path", "line", "quote", "finding_id"],
   additionalProperties: false,
 } as const;
 const citationJson = {
   type: "object",
-  description: "A provision from a corpus chunk you retrieved with get_chunk or search_corpus, with an exact passage copied from its text.",
+  description: "A provision from a corpus chunk you retrieved with get_chunk (search_corpus previews cannot be cited), with an exact passage copied from its text.",
   properties: { chunk_id: str(200), provision_quote: str(LIMITS.quote), applies_if: { type: "string", enum: [...APPLIES_IF] } },
   required: ["chunk_id", "provision_quote", "applies_if"],
   additionalProperties: false,

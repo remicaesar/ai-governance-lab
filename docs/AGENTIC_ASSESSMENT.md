@@ -94,7 +94,7 @@ The stop is enforced before each request:
 - One turn's tool results are held to 80,000 characters, room for the refusals of its remaining calls included. A call is refused unrun when either call cap below is reached, or when not even its refusal fits in what is left of the turn's allowance. Otherwise it runs, and a result too large for what is left is withheld: whatever it read (a chunk, a signal-map entry) does not count as read, and the call still counts against the caps.
 - At most 12 tools run in one turn and 200 in one run. Every call that runs counts, even when its result is withheld; a call over either cap is refused unrun. The report's `budget.toolCalls` counts only the results delivered to the model.
 
-- The SDK never retries on its own (`maxRetries: 0` in `client.ts`): a request it re-sent would be billed without the meter seeing it. After a timeout, a connection error, a 408, a 429 or a 5xx, the loop re-sends the turn at most twice. Before each retry, the failed attempt is counted as spent at its worst case (its usage is unknown and it may have been billed), and the retry is planned like any request: when it could pass the limit it is not sent, and the run ends as `budget_exhausted`. Any other API error ends the run as `failed`.
+- The SDK never retries on its own (`maxRetries: 0` in `client.ts`): a request it re-sent would be billed without the meter seeing it. After a timeout, a connection error, a 408, a 429 or a 5xx, the loop re-sends the turn at most twice. Every failed attempt, including the last one when the retries are used up, is counted as spent at its worst case (its usage is unknown and it may have been billed), and a retry is planned like any request: when it could pass the limit it is not sent, and the run ends as `budget_exhausted`. Any other API error ends the run as `failed`.
 
 So the spend cannot pass the limit, provided the API bills what its usage reports. No server-side refusal fallback is requested, so every reply is priced at the requested model's rate; a refusal ends the run.
 
@@ -137,7 +137,7 @@ It then stores one run (task `assess`) and the agent's content as pending sugges
 - an **evidence map** suggestion per agent row;
 - a **question** per open question.
 
-Each suggestion records its candidate system. The scanner's own evidence rows are not imported: the page already shows those findings. Accepting a suggestion uses the model assist's flow. A group, evidence row or question is copied into the review notes of the findings it names, and a description into the inventory field. An item that names no finding (every "not found" row, and any row or question the agent tied to no finding) is not attached to a finding: accepting it records the decision against its candidate, and its text stays on the suggestion on the scan's page. Each acceptance is audited, and no review status changes.
+Each suggestion records its candidate system. The scanner's own evidence rows are not imported: the page already shows those findings. Accepting a suggestion uses the model assist's accept and dismiss buttons. A description is copied into its inventory field, as the assist's is. A group, evidence row or question is never copied into a review note: the accepted suggestion is its own record, against its candidate system and linked to the findings it names (none for a "not found" row), and the scan's page lists it under each of those findings. Accepting any number of them therefore never fills a finding's 2,000-character review note, and no finding changes. Each acceptance is audited, and no review status changes.
 
 ## Tests
 
@@ -146,11 +146,11 @@ Each suggestion records its candidate system. The scanner's own evidence rows ar
 - the tools: nonce wrapping, redaction, refusals, rejected findings left out, glob matching in linear time, the 200-line cap, literal search, corpus and signal-map retrieval;
 - the seed plan;
 - the verify pass, with every drop reason, and a quote withheld when any line it spans is prompt text;
-- the loop against a mocked Messages API: tool results in one message, the 12-a-turn and 200-a-run caps on tools run (withheld calls included), thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, retries charged at their worst case and never sent past the budget, the client's lack of hidden SDK retries, the turn limit;
+- the loop against a mocked Messages API: tool results in one message, the 12-a-turn and 200-a-run caps on tools run (withheld calls included), thinking blocks kept, cache breakpoints, schema errors, the reminder, refusal, transport failure, retries charged at their worst case (the last failed attempt too) and never sent past the budget, the client's lack of hidden SDK retries, the turn limit;
 - the budget: pricing, the `max_tokens` cut, a run that never passes its limit, a turn of large reads held to the per-turn read budget so the submission still fits, a budget too small to start;
 - injection, on the hostile fixture;
 - the command end to end: dry run, confirmation, key handling, HEAD drift, the report always in the workspace's assessments folder (no `--out`);
-- the import: suggestions, acceptance (items naming no finding recorded on their candidate, never in a review note), duplicates, a report for another scan, edited and seed-only reports, and a seed candidate named after a directory such as `apps/illegal-content-filter`.
+- the import: suggestions, acceptance (a group, rows and questions naming the same finding all accepted, each recorded on its candidate and linked to its findings, no review note changed), duplicates, a report for another scan, edited and seed-only reports, and a seed candidate named after a directory such as `apps/illegal-content-filter`.
 
 Also: `tests/unit/actions/model-assist-actions.test.ts` tests the upload action, and `tests/unit/source-freshness.test.ts` the import graph. The e2e `repo-assessment` journey uploads a report and dismisses its suggestion.
 

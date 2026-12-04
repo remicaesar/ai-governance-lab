@@ -25,7 +25,10 @@
  *   of three descriptive inventory fields of the system the scan was
  *   confirmed into (whose field origin then names the suggestion; existing
  *   text is replaced only on an explicit choice), with an audit row, and
- *   leaves everything else as it was.
+ *   leaves everything else as it was. An imported assessment item (M10)
+ *   other than a description is never copied into a review note: accepting
+ *   it records the decision on the suggestion, which stays linked to the
+ *   findings it names.
  */
 import { createHash } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
@@ -38,6 +41,8 @@ import * as c from "@/lib/services/compliance";
 import * as ra from "@/lib/services/repo-assessment";
 
 export const ASSIST_TASKS = ["group", "describe", "questions"] as const;
+/** The task of a run imported from an agentic assessment report (M10; lib/services/assessment-import.ts), not sent by `npm run assist`. */
+export const ASSESS_TASK = "assess";
 export type AssistTask = (typeof ASSIST_TASKS)[number];
 export const ASSIST_TASK_LABELS: Record<AssistTask, string> = {
   group: "Group findings",
@@ -255,6 +260,20 @@ export function listSuggestions(db: DB, scanId: number): SuggestionRow[] {
   return db.select().from(s.modelSuggestions).where(eq(s.modelSuggestions.scanId, scanId)).orderBy(asc(s.modelSuggestions.id)).all();
 }
 
+/** Per finding of a scan, the accepted agentic assessment items (M10) that name it, in suggestion order. */
+export function acceptedAssessmentItemsByFinding(db: DB, scanId: number): Map<number, SuggestionRow[]> {
+  const rows = db
+    .select({ sug: s.modelSuggestions })
+    .from(s.modelSuggestions)
+    .innerJoin(s.modelAssistRuns, eq(s.modelAssistRuns.id, s.modelSuggestions.runId))
+    .where(and(eq(s.modelSuggestions.scanId, scanId), eq(s.modelSuggestions.status, "accepted"), eq(s.modelAssistRuns.task, ASSESS_TASK)))
+    .orderBy(asc(s.modelSuggestions.id))
+    .all();
+  const byFinding = new Map<number, SuggestionRow[]>();
+  for (const { sug } of rows) for (const fid of sug.findingIds) byFinding.set(fid, [...(byFinding.get(fid) ?? []), sug]);
+  return byFinding;
+}
+
 function pending(db: DB, id: number): SuggestionRow {
   const row = db.select().from(s.modelSuggestions).where(eq(s.modelSuggestions.id, id)).get();
   if (!row) throw new Error("Unknown suggestion.");
@@ -267,12 +286,13 @@ const MAX_NOTE = 2000;
 /**
  * A person accepts a suggestion: its text is copied, still marked as
  * model-drafted, into a field, with audit rows for the field and for the
- * decision. Groups, questions and evidence-map rows (M10's agentic
- * assessment, imported by lib/services/assessment-import.ts) go into the
- * review note of each finding they name, behind a label naming the
- * suggestion, without changing its review status; an assessment item that
- * names no finding stays on the suggestion, recorded against its candidate
- * system, and touches no finding. A description goes into its field of the system the scan was
+ * decision. The assist's groups and questions go into the review note of
+ * each finding they name, behind a label naming the suggestion, without
+ * changing its review status. An agentic assessment's group, evidence-map row
+ * or question (M10, imported by lib/services/assessment-import.ts) is never
+ * copied into a review note: the accepted suggestion is its own record,
+ * against its candidate system and linked to the findings it names (the
+ * scan's page lists it under each), and no finding changes. A description goes into its field of the system the scan was
  * confirmed into, and the field's origin records the suggestion, who accepted
  * it and when; a field that already holds other text is replaced only when
  * `replace` is set.
@@ -298,9 +318,13 @@ export function acceptSuggestion(db: DB, id: number, opts: { replace?: boolean }
       const after = tx.update(s.repoSystemLinks).set({ fieldOrigins: origins }).where(eq(s.repoSystemLinks.id, link.id)).returning().get();
       recordAudit(tx, "repo_system_link", link.id, "update", link, after);
       appliedTo = `system #${sys.id} ${field}`;
-    } else if (!sug.findingIds.length) {
-      if (!sug.candidateId) throw new Error(`S${sug.id} names no finding and no candidate system to record it on.`);
-      appliedTo = `candidate ${sug.candidateId} (the text stays on S${sug.id})`;
+    } else if (tx.select().from(s.modelAssistRuns).where(eq(s.modelAssistRuns.id, sug.runId)).get()?.task === ASSESS_TASK) {
+      for (const fid of sug.findingIds) {
+        const f = ra.getFinding(tx, fid);
+        if (!f || f.scanId !== sug.scanId) throw new Error(`Finding F${fid} is not in this scan.`);
+      }
+      const linked = sug.findingIds.length ? `, linked to ${sug.findingIds.map((x) => `F${x}`).join(", ")}` : "";
+      appliedTo = `candidate ${sug.candidateId || "not given"}${linked} (the text stays on S${sug.id})`;
     } else {
       const text = sug.kind === "group" ? `Group "${sug.title}": ${sug.text}` : sug.kind === "evidence" ? `Evidence map, ${sug.title}: ${sug.text}` : `Open question: ${sug.text}`;
       const targets: string[] = [];

@@ -199,10 +199,12 @@ export async function runAssessment(prep: PreparedAssessment, toolbox: Toolbox, 
     try {
       reply = await client(req, apiKey);
     } catch (e) {
-      if (e instanceof AssessTransportError && e.retryable && retries < MAX_TURN_RETRIES) {
-        retries++;
+      if (e instanceof AssessTransportError && e.retryable) {
         meter.chargeUnreported(req.max_tokens);
-        continue;
+        if (retries < MAX_TURN_RETRIES) {
+          retries++;
+          continue;
+        }
       }
       return done("failed", `Turn ${turns + 1} failed: ${e instanceof Error ? e.message : String(e)}`);
     }

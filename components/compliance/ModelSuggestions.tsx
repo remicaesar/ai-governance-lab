@@ -13,8 +13,9 @@ const STATUS_TONE: Record<string, "ok" | "neutral" | "warn"> = { pending: "warn"
  * Model suggestions for one scan (M11.5), read-only. Every suggestion is
  * labelled model-generated; accepting one copies its text, still marked
  * model-generated, into a review note or inventory field, or, for an
- * assessment item that names no finding, records it on its candidate system
- * and keeps the text here (an inventory field
+ * assessment group, evidence-map row or question, records it here against its
+ * candidate system, linked to the findings it names, and writes no review
+ * note (an inventory field
  * that already has text is shown next to the draft and replaced only by the
  * Replace button), dismissing it changes nothing. The page never calls a model: the
  * suggestions were stored by `npm run assist`, whose command is shown here, or
@@ -72,6 +73,7 @@ export function ModelSuggestionsPanel({
           <div className="mt-3 space-y-2">
             {suggestions.map((sg) => {
               const run = runById.get(sg.runId);
+              const assessed = run?.task === ma.ASSESS_TASK;
               const cannotAccept = sg.kind === "description" && !current;
               const existing = sg.kind === "description" && current ? (current[sg.field as ma.DescribeField] ?? "") : "";
               const conflicts = Boolean(existing.trim()) && existing !== sg.text;
@@ -96,8 +98,9 @@ export function ModelSuggestionsPanel({
                     </div>
                   ) : null}
                   <p className="mt-1 text-xs text-muted">
-                    {sg.findingIds.length ? `Findings: ${sg.findingIds.map((x) => `F${x}`).join(", ")}` : `Candidate ${sg.candidateId || "not given"}: names no finding`}
-                    {run ? ` · ${run.task === "assess" ? "assessment " : ""}run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
+                    {assessed ? `Candidate ${sg.candidateId || "not given"} · ` : ""}
+                    {sg.findingIds.length ? `Findings: ${sg.findingIds.map((x) => `F${x}`).join(", ")}` : "Names no finding"}
+                    {run ? ` · ${assessed ? "assessment " : ""}run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
                     {sg.status !== "pending" ? ` · ${sg.status} by ${sg.decidedBy}${sg.decidedAt ? ` on ${sg.decidedAt.slice(0, 10)}` : ""}${sg.appliedTo ? ` → ${sg.appliedTo}` : ""}` : ""}
                   </p>
                   {!readOnly && sg.status === "pending" ? (
@@ -114,7 +117,7 @@ export function ModelSuggestionsPanel({
                               ? "Replace the current text with this draft"
                               : sg.kind === "description"
                                 ? "Accept: copy into the inventory field"
-                                : !sg.findingIds.length
+                                : assessed
                                   ? `Accept: record on candidate ${sg.candidateId}`
                                   : sg.findingIds.length > 1
                                     ? "Accept: copy into the review notes"

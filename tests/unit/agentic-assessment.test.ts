@@ -578,13 +578,16 @@ describe("the budget", () => {
     expect(tight.prepared.meter.spentUsd).toBeLessThanOrEqual(tight.prepared.meter.limitUsd + 1e-12);
 
     // Retries are bounded, and an error that is not retryable ends the run at once.
-    let tries = 0;
-    const always: AssessClient = async () => {
-      tries++;
+    // Every attempt may have been billed, the last one too: each is counted at its worst case.
+    const attemptsSent: AssessRequestBody[] = [];
+    const always: AssessClient = async (body) => {
+      attemptsSent.push(JSON.parse(JSON.stringify(body)));
       throw new AssessTransportError("Overloaded.", true);
     };
-    expect((await runAssessment((await setup()).prepared, s.toolbox, always, FAKE_KEY)).status).toBe("failed");
-    expect(tries).toBe(1 + MAX_TURN_RETRIES);
+    const exhausted = await setup();
+    expect((await runAssessment(exhausted.prepared, exhausted.toolbox, always, FAKE_KEY)).status).toBe("failed");
+    expect(attemptsSent).toHaveLength(1 + MAX_TURN_RETRIES);
+    expect(exhausted.prepared.meter.spentUsd).toBeCloseTo(attemptsSent.reduce((sum, b) => sum + worst(b), 0), 9);
     let hard = 0;
     const badRequest: AssessClient = async () => {
       hard++;
@@ -879,11 +882,14 @@ describe("npm run assess and the import", () => {
     }
   });
 
-  it("accepts a candidate's group and several rows and questions that name no finding: each lands where it belongs", async () => {
+  it("accepts a candidate's group, rows and questions without touching any review note: each is its own record, linked to the findings it names", async () => {
     const { scan, findings } = await seeded();
-    const fid = findings.find((f) => f.filePath === "src/agent.ts")!.id;
+    const f1 = findings.find((f) => f.filePath === "src/agent.ts")!;
+    const fid = f1.id;
     const long = "The agent answers support tickets and drafts replies for staff to send. ".repeat(19).trim();
-    const notFound = (entry: string) => ({ candidate_id: "K1", entry_id: entry, state: "not_found" as const, note: `Searched src/ and jobs/ for this signal and saw none. ${"Every file under src/ was listed and read. ".repeat(15)}`.slice(0, 790), evidence: [], citations: [] });
+    const longNote = (lead: string) => `${lead} ${"Every file under src/ was listed and read. ".repeat(18)}`.slice(0, 790);
+    const notFound = (entry: string) => ({ candidate_id: "K1", entry_id: entry, state: "not_found" as const, note: longNote("Searched src/ and jobs/ for this signal and saw none."), evidence: [], citations: [] });
+    const observed = (entry: string) => ({ candidate_id: "K1", entry_id: entry, state: "observed" as const, note: longNote("The agent's model client is set up here."), evidence: [{ path: f1.filePath, line: f1.lineStart, quote: "", finding_id: fid }], citations: [] });
     const entries = SIGNAL_MAP.entries.slice(0, 4).map((e) => e.id);
     const api = stubApi([
       () => ({ content: [toolUse("tu1", "read_span", { path: "src/agent.ts", start_line: 9, end_line: 12 })] }),
@@ -891,8 +897,11 @@ describe("npm run assess and the import", () => {
         content: [
           submit({
             candidates: [{ candidate_id: "K1", name: "Support ticket agent", summary: long, finding_ids: [fid], fields: [], tools: [{ name: "issue_refund", action: "Refunds an order.", basis: "observed", evidence: [{ path: "src/agent.ts", line: 16, quote: 'name: "issue_refund",', finding_id: 0 }] }] }],
-            evidence_map: entries.map(notFound),
-            open_questions: [{ candidate_id: "K1", question: `Who reviews the drafted replies before they are sent? ${"Each reply goes to a customer. ".repeat(20)}`.slice(0, 790), why: "", finding_ids: [] }],
+            evidence_map: [observed(entries[0]), observed(entries[1]), notFound(entries[2]), notFound(entries[3])],
+            open_questions: [
+              { candidate_id: "K1", question: `Who reviews the drafted replies before they are sent? ${"Each reply goes to a customer. ".repeat(20)}`.slice(0, 790), why: "", finding_ids: [] },
+              { candidate_id: "K1", question: `Is every refund the agent issues logged? ${"Each refund moves money. ".repeat(25)}`.slice(0, 790), why: "", finding_ids: [fid] },
+            ],
           }),
         ],
       }),
@@ -903,18 +912,29 @@ describe("npm run assess and the import", () => {
       ai.importAssessment(db, scan.id, fs.readFileSync(writtenReports()[0], "utf8"));
       const sugs = ma.listSuggestions(db, scan.id);
       const group = sugs.find((x) => x.kind === "group")!;
-      const loose = sugs.filter((x) => x.kind === "evidence" || x.kind === "question");
-      expect(loose).toHaveLength(entries.length + 1);
-      expect(loose.every((x) => x.findingIds.length === 0 && x.candidateId === "K1")).toBe(true);
-      expect(group.text.length).toBeGreaterThan(1_400);
-      const accepted = ma.acceptSuggestion(db, group.id);
-      expect(accepted.appliedTo).toMatch(/^review note of F/);
-      const notesAfterGroup = ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status]);
-      expect(ra.getFinding(db, group.findingIds[0])!.reviewNote).toContain(`[accepted from model suggestion S${group.id}`);
-      for (const x of loose) expect(ma.acceptSuggestion(db, x.id)).toMatchObject({ status: "accepted", appliedTo: `candidate K1 (the text stays on S${x.id})`, text: x.text });
-      expect(ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status])).toEqual(notesAfterGroup);
+      const rows = sugs.filter((x) => x.kind === "evidence");
+      const questions = sugs.filter((x) => x.kind === "question");
+      const naming = [...rows, ...questions].filter((x) => x.findingIds.includes(fid));
+      expect(group.findingIds).toContain(fid);
+      expect(rows).toHaveLength(4);
+      expect(questions).toHaveLength(2);
+      // Two rows and a question name F1, beside the group: copied into F1's 2,000-character note, these would not fit.
+      expect(naming.map((x) => x.kind)).toEqual(["evidence", "evidence", "question"]);
+      expect(group.text.length + naming.reduce((n, x) => n + x.text.length, 0)).toBeGreaterThan(2_000);
+      const before = ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status]);
+      for (const x of [group, ...rows, ...questions]) {
+        const ids = x.findingIds.map((n) => `F${n}`).join(", ");
+        expect(ma.acceptSuggestion(db, x.id)).toMatchObject({ status: "accepted", text: x.text, appliedTo: `candidate K1${ids ? `, linked to ${ids}` : ""} (the text stays on S${x.id})` });
+      }
+      expect(ra.listFindings(db, scan.id).map((f) => [f.id, f.reviewNote, f.status])).toEqual(before);
+      expect(ra.getFinding(db, fid)!.reviewNote).toBe("");
+      const linked = ma.acceptedAssessmentItemsByFinding(db, scan.id);
+      expect(linked.get(fid)!.map((x) => x.id)).toEqual([group, ...naming].map((x) => x.id).sort((a, b) => a - b));
+      for (const other of group.findingIds.filter((n) => n !== fid)) expect(linked.get(other)!.map((x) => x.id)).toEqual([group.id]);
+      expect([...linked.keys()].sort((a, b) => a - b)).toEqual([...group.findingIds].sort((a, b) => a - b));
       const audited = new Set(listAudit(db).filter((a) => a.entity === "model_suggestion" && a.action === "update").map((a) => a.entityId));
-      for (const x of [group, ...loose]) expect(audited.has(x.id)).toBe(true);
+      for (const x of [group, ...rows, ...questions]) expect(audited.has(x.id)).toBe(true);
+      expect(listAudit(db).some((a) => a.entity === "repo_finding" && a.action === "update")).toBe(false);
     } finally {
       db.$client.close();
     }

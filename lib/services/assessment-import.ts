@@ -20,9 +20,11 @@
  * per candidate system, a draft for each descriptive inventory field the
  * assist may fill (model type, tools and actions, documentation), one
  * evidence-map suggestion per agent row and one question per open question.
- * Each names the findings it rests on; an item that names none is kept at
- * the level of its candidate system, and accepting it records the decision
- * on the suggestion without touching any finding. Rows the scanner's findings
+ * Each names its candidate system and the findings it rests on. Accepting a
+ * group, row or question records the decision on the suggestion, which stays
+ * linked to those findings (the scan's page lists it under each), and never
+ * writes a finding's review note; a description goes into its inventory
+ * field, as the assist's does. Rows the scanner's findings
  * already give are not imported: the scan's page shows those findings.
  * Nothing here sets a review status, a legal status, a screening answer, an
  * obligation or a control.
@@ -36,13 +38,13 @@ import { CANDIDATE_FIELD_LABELS, reportSchema, seedName, statesLegalConclusion, 
 import { verifyProvisionQuote } from "@/lib/tide/quotes";
 import { APPLIES_IF_LABELS } from "@/lib/tide/schema";
 import { auditActor, inTransaction, recordAudit } from "@/lib/services/audit";
-import { DESCRIBE_FIELDS, DESCRIBE_LIMITS, OUTPUT_LIMITS, type AssistRunRow, type DescribeField } from "@/lib/services/model-assist";
+import { ASSESS_TASK, DESCRIBE_FIELDS, DESCRIBE_LIMITS, OUTPUT_LIMITS, type AssistRunRow, type DescribeField } from "@/lib/services/model-assist";
 import * as ra from "@/lib/services/repo-assessment";
 
-export const ASSESS_TASK = "assess";
+export { ASSESS_TASK };
 /** The largest report the import accepts. */
 export const MAX_ASSESSMENT_BYTES = 5_000_000;
-/** A suggestion copied into a finding's review note must leave room for the acceptance label (review notes hold 2,000 characters). */
+/** The longest group, evidence-map or question text stored; the report keeps the full text. */
 const NOTE_TEXT_MAX = OUTPUT_LIMITS.groupRationale;
 
 export type ImportResult = { run: AssistRunRow; suggestions: number; notes: string[] };
