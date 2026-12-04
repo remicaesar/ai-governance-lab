@@ -19,7 +19,8 @@
  * VERIFIED, is refused, automatically and on acceptance; local edits never
  * count as the revision's change: a
  * verification covers only what it checked, so a new legal-status statement
- * needs a new verification or a non-VERIFIED status in the same revision.
+ * passes only with a non-VERIFIED status (REQUIRES_UPDATE) in the same
+ * revision; a re-verification that keeps VERIFIED does not unblock it.
  *
  * Records seeded before revisions were tracked (seed_rev null) are compared
  * with the current seed on the fields the old app could hold: if they match,
@@ -212,7 +213,7 @@ const metaHash = (applied: unknown) => (applied === null ? LOCAL_EDIT_MARK : sta
 export function verifiedLegalStatusRefusal(row: SourceRow, current: SourceState, incoming: SourceState): string | null {
   const prior = row.seedVerificationStatus !== null ? { legalStatus: row.seedLegalStatus, verificationStatus: row.seedVerificationStatus } : stateHash(current) === row.seedHash ? current : null;
   if (!prior || prior.verificationStatus !== "VERIFIED" || incoming.verificationStatus !== "VERIFIED" || sameJson(prior.legalStatus, incoming.legalStatus)) return null;
-  return "This reference version changes the legal status of a record that stays VERIFIED, which its verification does not cover; it can be applied only with a revision that also changes the verification status.";
+  return "This reference version changes the legal status of a record that stays VERIFIED, which its verification does not cover; it can be applied only with a revision that also sets a non-VERIFIED status (REQUIRES_UPDATE); a re-verification that keeps VERIFIED does not unblock it.";
 }
 
 const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {

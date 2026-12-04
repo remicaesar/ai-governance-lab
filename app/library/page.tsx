@@ -74,7 +74,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       {pending.length || refused ? (
         <p className="notice-warn mb-4" role="status" data-testid="pending-reference-updates">
           {pending.length ? `${pending.length} newer reference version${pending.length === 1 ? "" : "s"} of records you edited locally ${pending.length === 1 ? "is" : "are"} waiting for your decision. ` : null}
-          {refused ? `${refused} newer reference version${refused === 1 ? " was" : "s were"} refused: ${refused === 1 ? "it changes" : "they change"} the legal status of a record that stays VERIFIED. ` : null}
+          {refused ? `${refused} newer reference version${refused === 1 ? " was" : "s were"} refused: ${refused === 1 ? "it changes" : "they change"} the legal status of a record that stays VERIFIED, which only a revision setting REQUIRES_UPDATE may do. ` : null}
           <Link href="/library/updates" className="link">
             Review reference updates
           </Link>
