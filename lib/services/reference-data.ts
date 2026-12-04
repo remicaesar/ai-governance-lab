@@ -14,6 +14,11 @@
  *   listed as "newer reference version available" with a field diff until the
  *   user accepts it.
  *
+ * A source revision that changes `legalStatus` while the record is VERIFIED
+ * both before and after is refused, automatically and on acceptance: a
+ * verification covers only what it checked, so a new legal-status statement
+ * needs a new verification or a non-VERIFIED status in the same revision.
+ *
  * Records seeded before revisions were tracked (seed_rev null) are compared
  * with the current seed on the fields the old app could hold: if they match,
  * the current revision is applied; otherwise they count as locally edited.
@@ -163,6 +168,8 @@ type Adapter<Rec, Row extends Meta, State> = {
   /** Fields compared for a record seeded before revisions were tracked. */
   legacyView(state: State): unknown;
   diff(current: State, incoming: State): FieldChange[];
+  /** Why this update may not be applied over the current state, if it may not. */
+  refusal?(current: State, incoming: State): string | null;
   insert(db: DB, rec: Rec, state: State, seed: ReferenceSeed): void;
   write(db: DB, row: Row, rec: Rec, state: State, seed: ReferenceSeed): void;
   setMeta(db: DB, key: string, rev: number, hash: string): void;
@@ -192,6 +199,12 @@ function appendSeedVerification(db: DB, rec: SeedSourceRecord, state: SourceStat
     .run();
 }
 
+/** A seed update may not change the legal status of a record that stays VERIFIED: its verification never covered the new statement. */
+export function verifiedLegalStatusRefusal(current: SourceState, incoming: SourceState): string | null {
+  if (current.verificationStatus !== "VERIFIED" || incoming.verificationStatus !== "VERIFIED" || sameJson(current.legalStatus, incoming.legalStatus)) return null;
+  return "This reference version changes the legal status of a record that stays VERIFIED, which its verification does not cover; it can be applied only with a revision that also changes the verification status.";
+}
+
 const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
   entity: "source",
   key: (r) => r.id,
@@ -202,6 +215,7 @@ const sourceAdapter: Adapter<SeedSourceRecord, SourceRow, SourceState> = {
   incoming: (rec, seed) => seedSourceState(rec, seed.run),
   legacyView: (st) => LEGACY_SOURCE_FIELDS.map((f) => st[f]),
   diff: (a, b) => diffSourceState(a, b, { includeRemovals: true }),
+  refusal: verifiedLegalStatusRefusal,
   insert(db, rec, st, seed) {
     const { provisionChecks, ...fields } = st;
     db.insert(s.sources)
@@ -361,6 +375,10 @@ function applyAll<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, Sta
       continue;
     }
     if (a.rev(rec) <= row.seedRev) continue;
+    if (a.refusal?.(current, incoming)) {
+      res.flagged++;
+      continue;
+    }
     const changes = a.diff(current, incoming);
     if (stateHash(current) !== row.seedHash) {
       // Edited locally: never overwritten here; listed by pendingReferenceUpdates. A local
@@ -428,6 +446,8 @@ function resolve<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, Stat
   const row = a.find(db, key);
   if (!rec || !row || row.origin !== "seed") throw new Error("No reference update is available for that record.");
   if (row.seedRev !== null && a.rev(rec) <= row.seedRev) throw new Error("That reference update has already been accepted.");
+  const refused = a.refusal?.(a.state(db, row), a.incoming(rec, seed));
+  if (refused) throw new Error(refused);
   const changes = a.diff(a.state(db, row), a.incoming(rec, seed));
   db.transaction((tx) => {
     const t = tx as unknown as DB;

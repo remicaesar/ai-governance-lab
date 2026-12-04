@@ -68,7 +68,7 @@ Each chunk records its `chunkId` (`<source id>#<reference>`), `reference`, `pare
 | `cn-ai-generated-content-labelling-measures` | Guoxinban Tongzi [2025] No. 2, issued 7 Mar 2025, in force 1 Sep 2025 (Art. 14) | Site claims copyright; exclusion for official documents not checked: metadata-only |
 | `us-ca-sb53-tfaia` | Stats. 2025, Ch. 138; every section "Effective January 1, 2026" and none amended since (the Legislature's bulk data, law sections updated to 3 Oct 2026) | Not checked: metadata-only |
 | `us-ny-raise-act` | L. 2025, ch. 699, signed 19 Dec 2025; chapter amendment L. 2026, ch. 96 (S8828/A9449), signed 27 Mar 2026: Art. 44-B repealed and re-added; takes effect 1 Jan 2027 | Not checked: metadata-only |
-| `us-ca-cppa-admt-regulations` (updated) | ADMT compliance date: 1 Jan 2027 for ADMT already in use (11 CCR § 7200(b), approved text) | Unchanged |
+| `us-ca-cppa-admt-regulations` (updated) | ADMT compliance date: 1 Jan 2027 for ADMT already in use (11 CCR § 7200(b), approved text), recorded only as an UNVERIFIED agent proposal on Sec. 7200; legal status unchanged. Now REQUIRES UPDATE: the 2026-11-17 verification did not cover this date; pending the owner's re-check | Unchanged |
 
 Seven dated developments record these events (`data/seed/developments.json`, UNVERIFIED). They answer the plan's open questions on the SB 53 effective date, the CPPA ADMT compliance date, the NY RAISE chapter amendment and Korea's decree (§10). The plan's other open items (CoE entry into force, CEN prENs, CodeQL licensing, the OWASP framework crosswalk) were not in this milestone.
 
