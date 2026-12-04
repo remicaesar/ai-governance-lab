@@ -9,7 +9,12 @@
  * expected to change or settle, as "<source id>" (the whole record) or
  * "<source id>#<reference>" (one canonical reference); a corpus chunk within
  * one of them, or containing one, is "basis may have changed" while the item
- * is pending. Nothing about a development is ever verified automatically.
+ * is pending when its `effect` is "basis" (an amendment, corrigendum or
+ * delegated act changing or supplementing the instrument itself); when it is
+ * "related" (a harmonised standard, guidance, a template, a code of practice,
+ * implementing rules, a ratification, a compliance date: nothing that changes
+ * the provision's text) the chunk only carries a related-development note.
+ * Nothing about a development is ever verified automatically.
  */
 import { z } from "zod";
 import { DEVELOPMENT_EVENT_TYPES, VERIFICATION_STATUSES } from "@/lib/models/taxonomy";
@@ -17,6 +22,10 @@ import { parseProvisions } from "@/lib/sources/provisions";
 import { partialDate } from "./common";
 
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]*$/;
+
+/** What a pending development does to the provisions it affects: "basis" changes or supplements their text; "related" does not. */
+export const DEVELOPMENT_EFFECTS = ["basis", "related"] as const;
+export type DevelopmentEffect = (typeof DEVELOPMENT_EFFECTS)[number];
 
 /** "<source id>" or "<source id>#<reference>", split. */
 export function parseAffects(entry: string): { sourceId: string; reference: string | null } {
@@ -58,6 +67,8 @@ export const seedDevelopmentSchema = z.object({
   pending: z.boolean().default(false),
   /** The provisions the pending instrument is expected to change or settle. */
   affects: affectsSchema.default([]),
+  /** Whether the pending instrument changes the affected provisions' text ("basis") or only bears on them ("related"). */
+  effect: z.enum(DEVELOPMENT_EFFECTS).default("basis"),
 });
 
 export const seedDevelopmentsFileSchema = z.object({ developments: z.array(seedDevelopmentSchema) });

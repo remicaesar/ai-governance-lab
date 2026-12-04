@@ -1293,6 +1293,8 @@ export const regulatoryDevelopments = sqliteTable("regulatory_developments", {
   pending: integer("pending", { mode: "boolean" }).notNull().default(false),
   /** Provisions the pending instrument is expected to change or settle: "<source id>" or "<source id>#<reference>" (lib/validation/developments.ts). */
   affects: text("affects", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  /** "basis" when the pending instrument changes or supplements the affected provisions' text, "related" when it only bears on them (lib/validation/developments.ts). */
+  effect: text("effect").$type<"basis" | "related">().notNull().default("basis"),
   createdAt: createdAt(),
 });
 

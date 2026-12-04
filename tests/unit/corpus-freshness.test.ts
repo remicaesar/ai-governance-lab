@@ -2,18 +2,23 @@
  * M13 (docs/CORPUS.md, "Freshness"): chunk-level freshness and the watch list.
  *
  * - A chunk is "basis may have changed" when a pending development (a
- *   watch-list item) names a provision that contains it or that it contains,
- *   or when a newer successful reading of the text it was cut from hashes its
- *   provision differently (or, when the provision is not hashed, the document
- *   differs). In the app it also is when its provision changed since
- *   verified. Nothing here changes a status.
+ *   watch-list item) whose effect is "basis" (an amendment or delegated act)
+ *   names a provision that contains it or that it contains, or when a newer
+ *   successful reading of the text it was cut from hashes its provision
+ *   differently or cannot locate it (or, when the provision is not hashed,
+ *   the document differs). In the app it also is when its provision changed
+ *   since verified. Nothing here changes a status.
+ * - A pending development whose effect is "related" (a harmonised standard,
+ *   guidance, a template, a code of practice and the like: the owner's
+ *   classification) only attaches a related-development note: the chunk
+ *   stays current and no claim is removed.
  * - The watch list is data under the developments mechanism
  *   (data/seed/developments.json): each pending item names its official
- *   source and next expected date, and none is verified.
- * - TIDE's grounded review sends each chunk's freshness; a stale chunk is
- *   never the sole basis of a claim (the checker removes it, counted as
- *   stale_basis_sole_basis) and, cited beside a current one, the pull
- *   request comment marks the claim itself.
+ *   source, next expected date and effect, and none is verified.
+ * - TIDE's grounded review sends each chunk's freshness and related note; a
+ *   stale chunk is never the sole basis of a claim (the checker removes it,
+ *   counted as stale_basis_sole_basis), while a chunk with only a related
+ *   development is cited as any current one.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +28,7 @@ import { describe, expect, it } from "vitest";
 import developmentsFile from "@/data/seed/developments.json";
 import sourcesFile from "@/data/seed/sources.json";
 import { CORPORA, corpusWithStatus } from "@/lib/corpus";
-import { BASIS_MAY_HAVE_CHANGED, chunkFreshness, corpusFreshness, type FreshnessCheck, type FreshnessDevelopment } from "@/lib/corpus/freshness";
+import { BASIS_MAY_HAVE_CHANGED, chunkFreshness, corpusFreshness, type ChunkFreshness, type FreshnessCheck, type FreshnessDevelopment } from "@/lib/corpus/freshness";
 import type { CorpusChunk } from "@/lib/corpus/schema";
 import * as s from "@/lib/db/schema";
 import { corpusChunksWithStatus } from "@/lib/services/corpus";
@@ -45,17 +50,21 @@ const AIA = "eu-ai-act-2024-1689";
 const FILE = CORPORA.find((c) => c.sourceId === AIA)!;
 const chunk = (ref: string) => FILE.chunks.find((c) => c.reference === ref)!;
 
+// A basis item: an amending act expected to change the provision's text.
 const dev = (over: Partial<FreshnessDevelopment> = {}): FreshnessDevelopment => ({
-  key: "watch-pmm",
-  title: "Commission guidance and template on the post-market monitoring plan",
-  eventType: "guidance",
+  key: "watch-amendment",
+  title: "Amending regulation replacing AI Act Art. 72(3)",
+  eventType: "adoption",
   eventDate: "2027-09-02",
   sourceId: "eu-ai-omnibus-2026-1744",
   verificationStatus: "UNVERIFIED",
   pending: true,
   affects: [`${AIA}#Art. 72(3)`],
+  effect: "basis",
   ...over,
 });
+// A related item: guidance bearing on the provision without changing its text.
+const guidance = (over: Partial<FreshnessDevelopment> = {}) => dev({ key: "watch-pmm", title: "Commission guidance and template on the post-market monitoring plan", eventType: "guidance", effect: "related", ...over });
 
 const read = (over: Partial<FreshnessCheck> = {}): FreshnessCheck => ({
   sourceId: FILE.textFrom.sourceId,
@@ -96,13 +105,34 @@ describe("chunk freshness from pending developments", () => {
 
   it("says why, with the item's title, expected date and verification status, in one deterministic note", () => {
     const f = chunkFreshness(FILE, chunk("Art. 72(3)"), { developments: [dev()], checks: [] });
-    expect(f.reasons).toEqual([expect.objectContaining({ kind: "pending_development", key: "watch-pmm", expected: "2027-09-02", verificationStatus: "UNVERIFIED", sourceId: "eu-ai-omnibus-2026-1744" })]);
+    expect(f.reasons).toEqual([expect.objectContaining({ kind: "pending_development", key: "watch-amendment", expected: "2027-09-02", verificationStatus: "UNVERIFIED", sourceId: "eu-ai-omnibus-2026-1744" })]);
     expect(f.note).toMatch(/^Basis may have changed: /);
-    expect(f.note).toContain("Commission guidance and template on the post-market monitoring plan");
+    expect(f.note).toContain("Amending regulation replacing AI Act Art. 72(3)");
     expect(f.note).toContain("expected 2027-09-02");
     expect(f.note).toContain("unverified");
+    expect(f.related).toEqual([]);
+    expect(f.relatedNote).toBe("");
     expect(chunkFreshness(FILE, chunk("Art. 72(3)"), { developments: [dev()], checks: [] })).toEqual(f);
-    expect(chunkFreshness(FILE, chunk("Art. 72(2)"), none)).toEqual({ state: "current", reasons: [], note: "" });
+    expect(chunkFreshness(FILE, chunk("Art. 72(2)"), none)).toEqual({ state: "current", reasons: [], note: "", related: [], relatedNote: "" });
+  });
+
+  it("a related development (guidance, a standard) leaves the chunk current and only adds a related note", () => {
+    const f = chunkFreshness(FILE, chunk("Art. 72(3)"), { developments: [guidance()], checks: [] });
+    expect(f.state).toBe("current");
+    expect(f.reasons).toEqual([]);
+    expect(f.note).toBe("");
+    expect(f.related).toEqual([expect.objectContaining({ key: "watch-pmm", expected: "2027-09-02", affects: `${AIA}#Art. 72(3)` })]);
+    expect(f.relatedNote).toContain("Commission guidance and template on the post-market monitoring plan");
+    expect(f.relatedNote).toMatch(/does not change this provision's text/);
+    // Beside a basis item, the state is the basis item's and the related one stays a note.
+    const both = chunkFreshness(FILE, chunk("Art. 72(3)"), { developments: [guidance(), dev()], checks: [] });
+    expect(both.state).toBe(BASIS_MAY_HAVE_CHANGED);
+    expect(both.reasons.map((r) => r.kind)).toEqual(["pending_development"]);
+    expect(both.note).not.toContain("post-market monitoring plan");
+    expect(both.related.map((d) => d.key)).toEqual(["watch-pmm"]);
+    // Not pending, or about another provision: nothing.
+    expect(chunkFreshness(FILE, chunk("Art. 72(3)"), { developments: [guidance({ pending: false })], checks: [] }).relatedNote).toBe("");
+    expect(chunkFreshness(FILE, chunk("Art. 72(2)"), { developments: [guidance()], checks: [] }).relatedNote).toBe("");
   });
 
   it("ignores a development that is not pending, one about another record, and one naming the record alone only when it is another record", () => {
@@ -124,7 +154,12 @@ describe("chunk freshness from source checks", () => {
     const st = (r: FreshnessCheck, ch: CorpusChunk = c) => chunkFreshness(FILE, ch, { developments: [], checks: [r] });
     expect(st(read({ provisionHashes: { "Art. 12(1)": "0".repeat(64) } })).state).toBe(BASIS_MAY_HAVE_CHANGED);
     expect(st(read({ provisionHashes: { "Art. 12(1)": "0".repeat(64) } })).reasons).toEqual([expect.objectContaining({ kind: "provision_changed", sourceId: FILE.textFrom.sourceId, checkedAt: "2027-01-10T08:00:00.000Z" })]);
-    expect(st(read({ provisionHashes: { "Art. 12(1)": null } })).state).toBe(BASIS_MAY_HAVE_CHANGED);
+    // Not located: its own reason and note, which claim no different text.
+    const unlocated = st(read({ provisionHashes: { "Art. 12(1)": null } }));
+    expect(unlocated.state).toBe(BASIS_MAY_HAVE_CHANGED);
+    expect(unlocated.reasons).toEqual([expect.objectContaining({ kind: "provision_not_located", sourceId: FILE.textFrom.sourceId })]);
+    expect(unlocated.note).toMatch(/could not locate this provision/);
+    expect(unlocated.note).not.toMatch(/different text/);
     // The newer reading hashes this provision as the build recorded the refresh would: the document changed elsewhere.
     expect(st(read({ provisionHashes: { "Art. 12(1)": c.refreshHash } })).state).toBe("current");
     // A chunk whose provision the refresh could not locate in the corpus's own text can only be compared as a document.
@@ -185,7 +220,7 @@ describe("chunk freshness from source checks", () => {
   });
 });
 
-type SeedDev = { key: string; title: string; eventType: string; eventDate: string; instrumentStatus: string; sourceId: string; verificationStatus: string; pending?: boolean; affects?: string[] };
+type SeedDev = { key: string; title: string; eventType: string; eventDate: string; instrumentStatus: string; sourceId: string; verificationStatus: string; pending?: boolean; affects?: string[]; effect?: string };
 const WATCH = (developmentsFile.developments as SeedDev[]).filter((d) => d.pending);
 
 describe("the watch list (data/seed/developments.json)", () => {
@@ -212,6 +247,13 @@ describe("the watch list (data/seed/developments.json)", () => {
     expect(text).toMatch(/Colorado/);
   });
 
+  it("classifies each pending item as the owner decided: only the Art. 2(13) delegated acts change the AI Act's text; standards, guidance, forms, codes, rules, ratifications and dates are related", () => {
+    const effects = Object.fromEntries(loadReferenceSeed().developments.filter((d) => d.pending).map((d) => [d.key, d.effect]));
+    expect(Object.entries(effects).filter(([, e]) => e === "basis").map(([k]) => k)).toEqual(["eu-watch-art2-13-delegated-acts"]);
+    for (const key of ["eu-watch-hs-pren-18228", "eu-watch-hs-pren-18229-1", "eu-watch-hs-pren-18282", "eu-watch-pmm-template", "eu-watch-simplified-tech-doc-form", "eu-watch-art96-1g-guidelines", "eu-watch-high-risk-guidelines-final", "eu-watch-serious-incident-guidance-final", "eu-watch-prohibited-practices-addendum", "eu-watch-gpai-code-review", "coe-watch-convention-entry-into-force", "us-co-watch-ag-rules", "us-ca-watch-admt-compliance-date"])
+      expect(effects[key], key).toBe("related");
+  });
+
   it("the seed loader accepts pending and affects, and refuses an affects entry naming an unknown record or an unparsable provision", () => {
     expect(loadReferenceSeed().developments.filter((d) => d.pending).map((d) => d.key)).toEqual(WATCH.map((d) => d.key));
     const raw = (affects: string[]) => ({ ...developmentsFile, developments: [...developmentsFile.developments, { ...WATCH[0], key: "x-test", affects }] });
@@ -219,13 +261,16 @@ describe("the watch list (data/seed/developments.json)", () => {
     expect(() => buildReferenceSeed({ sources: sourcesFile, developments: raw([`${AIA}#Art. 72(3) and 72(4)`]), comparison: comparisonFile })).toThrow();
   });
 
-  it("marks the committed corpus from the seed: the provisions the watch list names are stale, the others current", () => {
+  it("marks nothing in the committed corpus stale from the seed, and attaches the related items to the provisions they name", () => {
     const withStatus = corpusWithStatus(FILE);
+    // The one basis item (Art. 2(13)) names a provision corpus v1 does not hold.
+    expect(withStatus.chunks.filter((c) => c.freshness.state !== "current").map((c) => c.reference)).toEqual([]);
     const f = (ref: string) => withStatus.chunks.find((c) => c.reference === ref)!.freshness;
-    for (const ref of ["Art. 72(3)", "Art. 11(1)", "Art. 9(10)", "Art. 73(1)", "Art. 12(1)", "Art. 12(2)(a)"]) expect(f(ref).state, ref).toBe(BASIS_MAY_HAVE_CHANGED);
-    for (const ref of ["Art. 14(4)(e)", "Art. 14(1)", "Art. 13(3)(f)", "Art. 19(1)", "Annex IV point 2(a)", "Art. 72(1)"]) expect(f(ref).state, ref).toBe("current");
-    expect(f("Art. 72(3)").note).toMatch(/post-market monitoring/);
-    expect(f("Art. 72(3)").note).toContain("2027-09-02");
+    for (const ref of ["Art. 72(3)", "Art. 11(1)", "Art. 9(10)", "Art. 73(1)", "Art. 12(1)", "Art. 12(2)(a)", "Art. 15(5)", "Art. 53(4)"]) expect(f(ref).relatedNote, ref).toMatch(/^Related development pending/);
+    for (const ref of ["Art. 14(4)(e)", "Art. 14(1)", "Art. 13(3)(f)", "Art. 19(1)", "Annex IV point 2(a)", "Art. 72(1)"]) expect(f(ref).relatedNote, ref).toBe("");
+    expect(f("Art. 72(3)").relatedNote).toMatch(/post-market monitoring/);
+    expect(f("Art. 72(3)").relatedNote).toContain("2027-09-02");
+    expect(f("Art. 12(1)").relatedNote).toMatch(/prEN 18229-1/);
     // The status is unchanged by freshness.
     expect(withStatus.chunks.find((c) => c.reference === "Art. 72(3)")!.status).toBe("REQUIRES_UPDATE");
   });
@@ -237,16 +282,21 @@ describe("the watch list in a study database", () => {
     const row = db.select().from(s.regulatoryDevelopments).where(eq(s.regulatoryDevelopments.seedKey, WATCH[0].key)).get()!;
     expect(row.pending).toBe(true);
     expect(row.affects).toEqual(WATCH[0].affects ?? []);
+    expect(row.effect).toBe(WATCH[0].effect ?? "basis");
     const chunks = corpusChunksWithStatus(db, AIA);
-    expect(chunks.find((c) => c.reference === "Art. 72(3)")!.freshness.state).toBe(BASIS_MAY_HAVE_CHANGED);
-    expect(chunks.find((c) => c.reference === "Art. 14(4)(e)")!.freshness.state).toBe("current");
+    expect(chunks.find((c) => c.reference === "Art. 72(3)")!.freshness).toMatchObject({ state: "current", relatedNote: expect.stringMatching(/post-market monitoring/) });
+    expect(chunks.find((c) => c.reference === "Art. 14(4)(e)")!.freshness).toMatchObject({ state: "current", relatedNote: "" });
   });
 
   it("follows the database: a resolved item clears, a local reading with new text marks the chunk", () => {
     const db = memoryDb();
     const key = (developmentsFile.developments as SeedDev[]).find((d) => d.pending && (d.affects ?? []).includes(`${AIA}#Art. 72(3)`))!.key;
+    const art72_3 = () => corpusChunksWithStatus(db, AIA).find((c) => c.reference === "Art. 72(3)")!.freshness;
+    // Reclassified as basis in the database, the item marks the chunk; resolved, it clears.
+    db.update(s.regulatoryDevelopments).set({ effect: "basis" }).where(eq(s.regulatoryDevelopments.seedKey, key)).run();
+    expect(art72_3()).toMatchObject({ state: BASIS_MAY_HAVE_CHANGED, relatedNote: "" });
     db.update(s.regulatoryDevelopments).set({ pending: false }).where(eq(s.regulatoryDevelopments.seedKey, key)).run();
-    expect(corpusChunksWithStatus(db, AIA).find((c) => c.reference === "Art. 72(3)")!.freshness.state).toBe("current");
+    expect(art72_3()).toEqual({ state: "current", reasons: [], note: "", related: [], relatedNote: "" });
     insertCheck(db, {
       sourceId: FILE.textFrom.sourceId,
       checkedAt: "2027-01-10T08:00:00.000Z",
@@ -271,8 +321,8 @@ describe("the watch list in a study database", () => {
     const review = { review: {}, byChange: new Map([[1, { obligations: [obligation(`${AIA}#Art. 72(3)`), obligation(`${AIA}#Art. 14(1)`), obligation(null)] }]]) } as unknown as RunReview;
     const live = libraryChunkFreshness(db, review);
     expect([...live.keys()].sort()).toEqual([`${AIA}#Art. 14(1)`, `${AIA}#Art. 72(3)`]);
-    expect(live.get(`${AIA}#Art. 72(3)`)!.state).toBe(BASIS_MAY_HAVE_CHANGED);
-    expect(live.get(`${AIA}#Art. 14(1)`)!.state).toBe("current");
+    expect(live.get(`${AIA}#Art. 72(3)`)!).toMatchObject({ state: "current", relatedNote: expect.stringMatching(/post-market monitoring/) });
+    expect(live.get(`${AIA}#Art. 14(1)`)!).toMatchObject({ state: "current", relatedNote: "" });
   });
 
   it("a development a person adds is not pending, and seeding the watch list leaves the hash of every other seeded development unchanged", () => {
@@ -283,6 +333,12 @@ describe("the watch list in a study database", () => {
     const row = db.select().from(s.regulatoryDevelopments).where(eq(s.regulatoryDevelopments.seedKey, plain.key)).get()!;
     expect(stateHashOfDevelopment(row)).toBe(row.seedHash);
     expect(stateHashOfDevelopment(row)).toBe(stateHashOfDevelopment({ ...row, pending: false, affects: [] }));
+    expect(stateHashOfDevelopment(row)).toBe(stateHashOfDevelopment({ ...row, pending: false, affects: [], effect: "basis" }));
+    // A related watch-list item is seeded with its effect and counts as unedited.
+    const related = db.select().from(s.regulatoryDevelopments).where(eq(s.regulatoryDevelopments.seedKey, "eu-watch-hs-pren-18229-1")).get()!;
+    expect(related.effect).toBe("related");
+    expect(stateHashOfDevelopment(related)).toBe(related.seedHash);
+    expect(stateHashOfDevelopment({ ...related, effect: "basis" })).not.toBe(related.seedHash);
     // Applying the seed again changes nothing.
     expect(applyReferenceSeed(db, loadReferenceSeed())).toEqual({ inserted: 0, updated: 0, flagged: 0 });
   });
@@ -306,22 +362,37 @@ describe("TIDE's grounded review carries chunk freshness", () => {
   });
   const targets = reviewTargets([logging()]);
 
-  it("sends each chunk's freshness with a note when its basis may have changed", () => {
-    const selection = selectProvisions(targets);
-    const stale = selection.chunks.find((c) => c.chunkId === `${AIA}#Art. 12(1)`)!;
-    expect(stale.freshness.state).toBe(BASIS_MAY_HAVE_CHANGED);
-    expect(selection.chunks.find((c) => c.chunkId === `${AIA}#Art. 19(1)`)!.freshness.state).toBe("current");
-    const body = buildReviewRequest({ model: "claude-sonnet-5-5", diff: prepareDiff("+x", []), targets, notReviewed: 0, secrets: [], nonce: "n0nce", selection, facts: { state: "none", facts: null, note: "" } });
-    const sent = JSON.parse(body.messages[0].content[0].text.slice(body.messages[0].content[0].text.indexOf("\n[") + 1)) as { chunk_id: string; freshness: string; freshness_note?: string }[];
+  type SentChunkData = { chunk_id: string; freshness: string; freshness_note?: string; related_developments_note?: string };
+  const sentChunks = (selection: ReturnType<typeof selectProvisions>) => {
+    const text = buildReviewRequest({ model: "claude-sonnet-5-5", diff: prepareDiff("+x", []), targets, notReviewed: 0, secrets: [], nonce: "n0nce", selection, facts: { state: "none", facts: null, note: "" } }).messages[0].content[0].text;
+    return JSON.parse(text.slice(text.indexOf("\n[") + 1)) as SentChunkData[];
+  };
+  const byId = (id: string) => FILE.chunks.find((c) => c.chunkId === id)!;
+  // Art. 12(1) stale for a reason that changes its text: a pending amendment (basis), or a newer reading hashing it differently.
+  const basisPending = (id: string): ChunkFreshness => chunkFreshness(FILE, byId(id), { developments: [dev({ title: "Amending regulation replacing AI Act Art. 12(1)", affects: [`${AIA}#Art. 12(1)`] })], checks: [] });
+  const textChanged = (id: string): ChunkFreshness => chunkFreshness(FILE, byId(id), { developments: [], checks: [read({ provisionHashes: { ...refreshHashes(SNAPSHOT), "Art. 12(1)": "0".repeat(64) } })] });
+
+  it("sends, from the seed, a related-development note and no stale mark for a chunk a pending standard bears on", () => {
+    const sent = sentChunks(selectProvisions(targets));
     const art12 = sent.find((c) => c.chunk_id === `${AIA}#Art. 12(1)`)!;
-    expect(art12.freshness).toBe(BASIS_MAY_HAVE_CHANGED);
-    expect(art12.freshness_note).toMatch(/prEN 18229-1/);
+    expect(art12.freshness).toBe("current");
+    expect(art12.freshness_note).toBeUndefined();
+    expect(art12.related_developments_note).toMatch(/prEN 18229-1/);
     const art19 = sent.find((c) => c.chunk_id === `${AIA}#Art. 19(1)`)!;
     expect(art19).toMatchObject({ freshness: "current" });
     expect(art19.freshness_note).toBeUndefined();
-    // The selection takes freshness from the caller when given (the app, or a test).
-    const custom = selectProvisions(targets, { freshnessOf: () => ({ state: BASIS_MAY_HAVE_CHANGED, reasons: [], note: "Basis may have changed: test." }) });
-    expect(custom.chunks.every((c) => c.freshness.note === "Basis may have changed: test.")).toBe(true);
+    expect(art19.related_developments_note).toBeUndefined();
+  });
+
+  it.each([
+    ["a pending amendment", basisPending],
+    ["a newer reading with different text", textChanged],
+  ])("sends a stale mark and its note when the basis may have changed through %s", (_label, freshnessOf) => {
+    const sent = sentChunks(selectProvisions(targets, { freshnessOf }));
+    const art12 = sent.find((c) => c.chunk_id === `${AIA}#Art. 12(1)`)!;
+    expect(art12.freshness).toBe(BASIS_MAY_HAVE_CHANGED);
+    expect(art12.freshness_note).toMatch(/^Basis may have changed: /);
+    expect(sent.find((c) => c.chunk_id === `${AIA}#Art. 19(1)`)!.freshness).toBe("current");
   });
 
   describe("a stale chunk is never the sole basis of a claim", () => {
@@ -341,31 +412,43 @@ describe("TIDE's grounded review carries chunk freshness", () => {
       accept_rationale: "a",
       confidence: "medium",
     });
-    const parse = (obligations: unknown[], statusOf: BasisOf = () => ({ status: "UNVERIFIED", refs: [], reason: "test" })) =>
-      parseReviewReply(JSON.stringify({ summary: "s", changes: [item(obligations)] }), { targets, selection: selectProvisions(targets, { statusOf }), diffIndex: indexDiff(DIFF), facts: null, isPromptLine: () => false });
+    const unverified: BasisOf = () => ({ status: "UNVERIFIED", refs: [], reason: "test" });
+    const parse = (obligations: unknown[], opts: { statusOf?: BasisOf; freshnessOf?: (id: string) => ChunkFreshness } = {}) =>
+      parseReviewReply(JSON.stringify({ summary: "s", changes: [item(obligations)] }), { targets, selection: selectProvisions(targets, { statusOf: opts.statusOf ?? unverified, freshnessOf: opts.freshnessOf }), diffIndex: indexDiff(DIFF), facts: null, isPromptLine: () => false });
 
-    it("removes the provisions of a change review that rests only on a chunk whose basis may have changed, counted under their own reason", () => {
+    it("keeps, on the seed's own freshness, a change review resting only on Art. 12(1), which a pending harmonised standard bears on", () => {
       const p = parse([art12]);
-      expect(p.items).toHaveLength(1);
-      expect(p.items[0].obligations).toEqual([]);
-      expect(p.dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 1 }]);
-    });
-
-    it("keeps a stale chunk cited beside a current one", () => {
-      const p = parse([art12, art19]);
-      expect(p.items[0].obligations!.map((o) => o.chunkId)).toEqual([ART_12_1, ART_19_1]);
+      expect(p.items[0].obligations!.map((o) => o.chunkId)).toEqual([ART_12_1]);
       expect(p.dropped).toEqual([]);
     });
 
-    it("removes a stale chunk cited only beside one that requires update, and keeps the Requires update reason when every chunk requires update", () => {
-      const art19RequiresUpdate: BasisOf = (_s, r) => ({ status: r === "Art. 19(1)" ? "REQUIRES_UPDATE" : "UNVERIFIED", refs: [], reason: "test" });
-      expect(parse([art12, art19], art19RequiresUpdate).dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 2 }]);
-      const allRequireUpdate: BasisOf = () => ({ status: "REQUIRES_UPDATE", refs: [], reason: "test" });
-      expect(parse([art12, art19], allRequireUpdate).dropped).toEqual([{ reason: "requires_update_sole_basis", count: 2 }]);
+    describe.each([
+      ["a pending amendment", basisPending],
+      ["a newer reading with different text", textChanged],
+    ])("when Art. 12(1)'s basis may have changed through %s", (_label, freshnessOf) => {
+      it("removes the provisions of a change review that rests only on it, counted under their own reason", () => {
+        const p = parse([art12], { freshnessOf });
+        expect(p.items).toHaveLength(1);
+        expect(p.items[0].obligations).toEqual([]);
+        expect(p.dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 1 }]);
+      });
+
+      it("keeps it cited beside a current chunk", () => {
+        const p = parse([art12, art19], { freshnessOf });
+        expect(p.items[0].obligations!.map((o) => o.chunkId)).toEqual([ART_12_1, ART_19_1]);
+        expect(p.dropped).toEqual([]);
+      });
+
+      it("removes it cited only beside one that requires update, and keeps the Requires update reason when every chunk requires update", () => {
+        const art19RequiresUpdate: BasisOf = (_s, r) => ({ status: r === "Art. 19(1)" ? "REQUIRES_UPDATE" : "UNVERIFIED", refs: [], reason: "test" });
+        expect(parse([art12, art19], { statusOf: art19RequiresUpdate, freshnessOf }).dropped).toEqual([{ reason: "stale_basis_sole_basis", count: 2 }]);
+        const allRequireUpdate: BasisOf = () => ({ status: "REQUIRES_UPDATE", refs: [], reason: "test" });
+        expect(parse([art12, art19], { statusOf: allRequireUpdate, freshnessOf }).dropped).toEqual([{ reason: "requires_update_sole_basis", count: 2 }]);
+      });
     });
   });
 
-  it("marks, in the pull request comment, every cited provision whose basis may have changed", () => {
+  it("notes, in the pull request comment, a related development as context without marking the provision stale", () => {
     const review: GroundedReviewInput = {
       format: GROUNDED_REVIEW_FORMAT,
       generatedBy: "model",
@@ -394,8 +477,9 @@ describe("TIDE's grounded review carries chunk freshness", () => {
     } as GroundedReviewInput;
     const md = reviewMarkdown(review, [logging()]);
     const line = (ref: string) => md.split("\n").find((l) => l.startsWith(`- AI Act ${ref} `))!;
-    expect(line("Art. 12(1)")).toMatch(/basis may have changed/i);
+    expect(line("Art. 12(1)")).not.toMatch(/basis may have changed/i);
+    expect(line("Art. 12(1)")).toMatch(/context, at check time: Related development pending/);
     expect(line("Art. 12(1)")).toMatch(/prEN 18229-1/);
-    expect(line("Art. 19(1)")).not.toMatch(/basis may have changed/i);
+    expect(line("Art. 19(1)")).not.toMatch(/basis may have changed|Related development/i);
   });
 });

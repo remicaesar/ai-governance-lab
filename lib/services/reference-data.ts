@@ -222,12 +222,14 @@ type DevRow = typeof s.regulatoryDevelopments.$inferSelect;
 type DevFields = Pick<DevRow, "jurisdiction" | "title" | "eventType" | "eventDate" | "instrumentStatus" | "sourceId" | "verificationStatus">;
 /**
  * The seed-managed fields of a development. The watch-list fields (M13) are
- * present only when set (pending, or naming what it affects), so a record that
- * is not on the watch list hashes exactly as it did before they existed and
- * never counts as edited locally.
+ * present only when set (pending, or naming what it affects; the effect only
+ * when it is not the default "basis"), so a record that is not on the watch
+ * list hashes exactly as it did before they existed and never counts as
+ * edited locally.
  */
-type DevState = DevFields & { pending?: boolean; affects?: string[] };
-const devState = (r: DevFields & { pending?: boolean | null; affects?: string[] | null }): DevState => {
+type DevEffect = DevRow["effect"];
+type DevState = DevFields & { pending?: boolean; affects?: string[]; effect?: DevEffect };
+const devState = (r: DevFields & { pending?: boolean | null; affects?: string[] | null; effect?: DevEffect | null }): DevState => {
   const st: DevState = {
     jurisdiction: r.jurisdiction,
     title: r.title,
@@ -238,13 +240,14 @@ const devState = (r: DevFields & { pending?: boolean | null; affects?: string[] 
     verificationStatus: r.verificationStatus,
   };
   if (r.pending || r.affects?.length) Object.assign(st, { pending: Boolean(r.pending), affects: r.affects ?? [] });
+  if (r.effect === "related") st.effect = "related";
   return st;
 };
 /** Every column the state stands for, the watch-list fields filled in: what is written and compared. */
-const devColumns = (st: DevState) => ({ ...st, pending: st.pending ?? false, affects: st.affects ?? [] });
+const devColumns = (st: DevState) => ({ ...st, pending: st.pending ?? false, affects: st.affects ?? [], effect: st.effect ?? "basis" });
 
 /** The hash stored as a seeded development's seed_hash (exported for the tests of the watch-list fields). */
-export const stateHashOfDevelopment = (row: DevFields & { pending?: boolean | null; affects?: string[] | null }) => stateHash(devState(row));
+export const stateHashOfDevelopment = (row: DevFields & { pending?: boolean | null; affects?: string[] | null; effect?: DevEffect | null }) => stateHash(devState(row));
 
 const developmentAdapter: Adapter<SeedDevelopment, DevRow, DevState> = {
   entity: "development",

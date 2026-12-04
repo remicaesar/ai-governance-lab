@@ -23,7 +23,7 @@ export function corpusFreshnessInputs(db: DB, file: CorpusFile): FreshnessInputs
       .select()
       .from(s.regulatoryDevelopments)
       .all()
-      .map((d) => ({ key: d.seedKey, title: d.title, eventType: d.eventType, eventDate: d.eventDate, sourceId: d.sourceId, verificationStatus: d.verificationStatus, pending: d.pending, affects: d.affects }))
+      .map((d) => ({ key: d.seedKey, title: d.title, eventType: d.eventType, eventDate: d.eventDate, sourceId: d.sourceId, verificationStatus: d.verificationStatus, pending: d.pending, affects: d.affects, effect: d.effect }))
       .sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.title.localeCompare(b.title)),
     checks: db.select().from(s.sourceChecks).all(),
     changedSinceVerified: records.map((sourceId) => ({ sourceId, provisions: index.get(sourceId)?.changedProvisions ?? [] })),

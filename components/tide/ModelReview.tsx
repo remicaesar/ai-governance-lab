@@ -13,7 +13,8 @@ import { Pill } from "@/components/ui/Badges";
  * It is advisory: nothing here feeds TIDE's status or a decision. A cited
  * provision's status is the Library's now (libraryProvisionStatuses), with the
  * status stored at check time shown only when it differs, and a cited chunk
- * whose basis may have changed now says so and why (M13, libraryChunkFreshness). A grounded review
+ * whose basis may have changed now says so and why (M13, libraryChunkFreshness),
+ * with any pending related development as a non-blocking note. A grounded review
  * (M8) also shows the verified quotes from the diff and the provision, the
  * condition each provision is stated under, any abstention, the facts state
  * and how many claims the checker removed. Model text is rendered as text
@@ -136,6 +137,11 @@ export function ChangeReview({ item, review, library, freshness = new Map() }: {
                   {o.chunkId && freshness.get(o.chunkId)?.note ? (
                     <div className="text-muted" data-testid="tide-change-review-provision-freshness">
                       <Pill tone="warn">Basis may have changed</Pill> {freshness.get(o.chunkId)!.note.replace(/^Basis may have changed: /, "")}
+                    </div>
+                  ) : null}
+                  {o.chunkId && freshness.get(o.chunkId)?.relatedNote ? (
+                    <div className="text-muted" data-testid="tide-change-review-provision-related">
+                      <Pill tone="info">Related development</Pill> {freshness.get(o.chunkId)!.relatedNote}
                     </div>
                   ) : null}
                   {o.quote ? (

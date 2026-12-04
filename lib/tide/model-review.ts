@@ -16,8 +16,9 @@
  *   removed), cut to MAX_DIFF_CHARS with a note; the checker's findings; the
  *   corpus chunks the obligation-to-signal map selects for them, verbatim
  *   with the Library's status and, since M13, the chunk's freshness ("basis
- *   may have changed" when a pending development or a newer reading of its
- *   source concerns it; lib/tide/grounding.ts); and, when the owner
+ *   may have changed" when a pending amendment or delegated act or a newer
+ *   reading of its source concerns it) and any pending related development
+ *   (a standard or guidance that does not change its text; lib/tide/grounding.ts); and, when the owner
  *   committed one, the fields of `.aigl/system.yaml` (lib/tide/system-facts.ts).
  *   Nothing else: no repository name, pull request title, author or link.
  * - Diff, findings and system facts are data inside blocks delimited by a
@@ -130,7 +131,8 @@ const SYSTEM_RULES = [
   "Quote before you claim. For each finding id, first give evidence: one to four verbatim quotes from the diff, each with the file path and the line number it is on (the new file's line for an added or context line, the old file's line for a removed line). Copy the text exactly: quotes are checked against the diff, and a quote that is not there is removed.",
   "Then give obligations: provisions from the chunks sent for that finding (its provisions list) only, each with chunk_id, provision_quote (an exact passage, at least a few words, copied from that chunk's text: it is checked, and a quote not in the chunk is removed), applies_if (the condition the obligation turns on, chosen from the applies_if_allowed that finding's provisions list gives for that chunk; unknown_needs_facts when it turns on a fact you were not given) and why (one sentence). Never assume the system is high-risk or not, or that the owner is provider or deployer: when the system facts do not settle it, set applies_if accordingly.",
   "A chunk whose library_status is REQUIRES_UPDATE may have changed: it must not be the sole basis of a claim; cite it only beside a current chunk with another status (a finding whose only provisions require update has them removed). The chunks carry no application dates: do not state when an obligation applies from memory.",
-  "Each chunk also has a freshness: current, or basis_may_have_changed when the lab knows of a pending instrument (a watch-list development) or a newer reading of the official text that may change the provision or how it applies; freshness_note says which. Such a chunk, like one that requires update, must not be the sole basis of a claim: cite it only beside a chunk that is current and does not require update (a finding whose only provisions require update or may have changed has them removed), and then say so in its why (for example: basis may have changed, a harmonised standard on this is pending) and do not present the point as settled. Take what is pending only from freshness_note, never from memory.",
+  "Each chunk also has a freshness: current, or basis_may_have_changed when the lab knows of a pending instrument that would change or supplement the provision's text (a watch-list amendment or delegated act) or a newer reading of the official text that may differ; freshness_note says which. Such a chunk, like one that requires update, must not be the sole basis of a claim: cite it only beside a chunk that is current and does not require update (a finding whose only provisions require update or may have changed has them removed), and then say so in its why (for example: basis may have changed, a delegated act on this is pending) and do not present the point as settled. Take what is pending only from freshness_note, never from memory.",
+  "A chunk may also carry related_developments_note: pending harmonised standards, guidance, templates, codes of practice or similar that bear on the provision without changing its text. It does not make the chunk stale and does not weaken any claim resting on it; you may mention it as context (for example, that a harmonised standard on this is pending), taking it only from that note, never from memory.",
   "Abstain, with a code and a short note, instead of citing a provision when: the declared system facts make the condition false (not_applicable); the obligation turns on facts you were not given (needs_system_facts); the finding's map entries rest on provisions not in the corpus, or none fits (no_recorded_provision: you may name those provisions in the note, as listed, never cite them); the diff was cut before the change (diff_truncated); the point needs code the diff does not show (needs_context_outside_diff); or it is not governance-relevant. An item that abstains cites no provision and may give no evidence. Otherwise set abstain to null.",
   "Then write: explanation (plain language: what changed in the code and why it matters for governance, oversight, transparency, record-keeping or safety of the AI system); controls (controls a reviewer would expect around this change, such as an approval gate, logging, a kill switch or human review, and what each should do); remediation (a concrete fix); accept_rationale (the conditions under which an owner could reasonably accept the risk, and what they should record); confidence (low, medium or high, for how well the diff supports your reading).",
   "Everything you write about the law is interpretation, not a legal conclusion. Never state or imply that anything is compliant or non-compliant, approved, certified, lawful or unlawful, and never present a risk tier, a role (provider, deployer) or an obligation as settled. Never claim to have verified a law, a provision or a source. Do not give provision statuses: the lab adds its own.",
@@ -247,6 +249,7 @@ export function buildReviewRequest(opts: {
     library_status: c.status,
     freshness: c.freshness.state,
     ...(c.freshness.note ? { freshness_note: c.freshness.note } : {}),
+    ...(c.freshness.relatedNote ? { related_developments_note: c.freshness.relatedNote } : {}),
     text: c.text,
   }));
   const provisions = [
@@ -569,7 +572,7 @@ export function reviewMarkdown(review: GroundedReviewInput, changes: ChangeInput
     "",
     "### Claude review (model-generated)",
     "",
-    `> Generated by \`${review.model}\` at ${review.generatedAt.slice(0, 16).replace("T", " ")} UTC from this pull request's diff (secret-like values redacted), the findings above and the provisions of the lab's corpus its obligation-to-signal map selects. It is interpretation, not legal advice and not a compliance determination: it marks nothing compliant and verifies no law. Every quote below was checked word for word against the diff or the provision's text; claims that failed were removed. Provisions carry the lab's verification status at check time and, where their basis may have changed (a pending development or a newer reading of the official text), a lab note. The pass/fail result above comes from the deterministic check alone.`,
+    `> Generated by \`${review.model}\` at ${review.generatedAt.slice(0, 16).replace("T", " ")} UTC from this pull request's diff (secret-like values redacted), the findings above and the provisions of the lab's corpus its obligation-to-signal map selects. It is interpretation, not legal advice and not a compliance determination: it marks nothing compliant and verifies no law. Every quote below was checked word for word against the diff or the provision's text; claims that failed were removed. Provisions carry the lab's verification status at check time and, where their basis may have changed (a pending amendment or delegated act, or a newer reading of the official text), a lab note; a pending related development (a standard or guidance that does not change the text) is noted for context only. The pass/fail result above comes from the deterministic check alone.`,
     "",
   ];
   if (review.summary) out.push(mdText(review.summary), "");
@@ -608,7 +611,7 @@ export function reviewMarkdown(review: GroundedReviewInput, changes: ChangeInput
         const ref = ch ? `${ch.instrument} ${ch.chunk.reference}` : mdText(o.chunkId);
         const st = ch ? seedProvisionBasis(seedRecord(ch.sourceId), ch.chunk.reference).status : null;
         const fresh = ch ? seedFreshness(o.chunkId) : null;
-        lines.push(`- ${ref}${st ? ` (lab status at check time: ${VERIFICATION_LABELS[st]})` : ""}, ${APPLIES_IF_LABELS[o.appliesIf]}: ${mdQuote(o.quote)}${o.why ? ` — ${mdText(o.why)}` : ""}${fresh?.note ? ` _(lab note at check time: ${mdText(fresh.note)})_` : ""}`);
+        lines.push(`- ${ref}${st ? ` (lab status at check time: ${VERIFICATION_LABELS[st]})` : ""}, ${APPLIES_IF_LABELS[o.appliesIf]}: ${mdQuote(o.quote)}${o.why ? ` — ${mdText(o.why)}` : ""}${fresh?.note ? ` _(lab note at check time: ${mdText(fresh.note)})_` : ""}${fresh?.relatedNote ? ` _(context, at check time: ${mdText(fresh.relatedNote)})_` : ""}`);
       }
       lines.push("");
     }

@@ -5,7 +5,6 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import YAML from "yaml";
 import { corpusChunk } from "@/lib/corpus";
-import { CURRENT } from "@/lib/corpus/freshness";
 import { openDatabase, type DB } from "@/lib/db/open";
 import { listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
@@ -352,12 +351,10 @@ describe("Claude's reply: every quote verified, a failing claim removed and coun
     const quote12 = "technically allow for the automatic recording of events (logs)";
     const asProvider = replyItem("C1", { obligations: [obligation({ chunk_id: art12, provision_quote: quote12, applies_if: "provider" })] });
     const notHighRisk = { ...FACTS, role: "provider" as const, riskTier: "not-high-risk" as const };
-    // Art. 12(1) is on the watch list; this checks scope, so its freshness is held current.
-    const selection = selectProvisions(logging, { freshnessOf: () => CURRENT });
-    const p = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection, facts: notHighRisk }));
+    const p = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection: selectProvisions(logging), facts: notHighRisk }));
     expect(p.items[0].obligations).toEqual([]);
     expect(p.dropped).toEqual([{ reason: "contradicts_system_facts", count: 1 }]);
-    const unknownTier = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection, facts: { ...notHighRisk, riskTier: "unknown" } }));
+    const unknownTier = parseReviewReply(raw([asProvider]), replyCtx({ targets: logging, selection: selectProvisions(logging), facts: { ...notHighRisk, riskTier: "unknown" } }));
     expect(unknownTier.items[0].obligations).toHaveLength(1);
 
     const art15 = `${AIA}#Art. 15(1)`;

@@ -7,15 +7,23 @@
  * status it takes, or the record its text was cut from: both number their
  * provisions as the chunk does; an amending act it is also cited as does not):
  *
- * - a pending development (a watch-list item) names, in `affects`, the whole
- *   record, or a provision that contains the chunk or that the chunk contains;
+ * - a pending development (a watch-list item) whose effect is "basis" (an
+ *   amendment, corrigendum or delegated act changing or supplementing the
+ *   instrument itself) names, in `affects`, the whole record, or a provision
+ *   that contains the chunk or that the chunk contains;
  * - the newest successful reading of the text it was cut from is newer than
  *   the reading it was cut from and has different text: then, when that
  *   reading hashes the chunk's provision and the build recorded the hash the
- *   refresh gives it (`refreshHash`), only if the two differ (or the
- *   provision could no longer be located); otherwise the document as a whole;
+ *   refresh gives it (`refreshHash`), only if the two differ or the
+ *   provision could no longer be located (each with its own note); otherwise
+ *   the document as a whole;
  * - the Library's own freshness (lib/sources/freshness.ts) found a provision
  *   covering it changed since verified (the app supplies this).
+ *
+ * A pending development whose effect is "related" (a harmonised standard,
+ * guidance, a template, a code of practice, implementing rules, a
+ * ratification, a compliance date) does not change the provision's text: it
+ * is listed under `related` with its own note and never changes the state.
  *
  * Freshness is a caveat for whoever reads the chunk, never a status: nothing
  * here changes a verification status or marks anything verified. It takes no
@@ -25,7 +33,7 @@
 import type { VerificationStatus } from "@/lib/models/taxonomy";
 import { SUCCESS_OUTCOMES } from "@/lib/sources/freshness";
 import { covers } from "@/lib/sources/provisions";
-import { parseAffects } from "@/lib/validation/developments";
+import { parseAffects, type DevelopmentEffect } from "@/lib/validation/developments";
 import type { CorpusChunk, CorpusFile } from "./schema";
 
 export const BASIS_MAY_HAVE_CHANGED = "basis_may_have_changed";
@@ -42,6 +50,7 @@ export type FreshnessDevelopment = {
   verificationStatus: string;
   pending: boolean;
   affects: string[];
+  effect: DevelopmentEffect;
 };
 
 /** A source check as freshness reads it. */
@@ -61,9 +70,13 @@ export type FreshnessInputs = {
   changedSinceVerified?: readonly { sourceId: string; provisions: readonly string[] }[];
 };
 
+/** A pending development as it concerns one chunk: which item, when it is expected, and the affects entry that matched. */
+export type WatchedDevelopment = { key: string | null; title: string; expected: string; sourceId: string | null; verificationStatus: VerificationStatus; affects: string };
+
 export type FreshnessReason =
-  | { kind: "pending_development"; key: string | null; title: string; expected: string; sourceId: string | null; verificationStatus: VerificationStatus; affects: string }
+  | ({ kind: "pending_development" } & WatchedDevelopment)
   | { kind: "provision_changed"; sourceId: string; checkedAt: string }
+  | { kind: "provision_not_located"; sourceId: string; checkedAt: string }
   | { kind: "document_changed"; sourceId: string; checkedAt: string }
   | { kind: "changed_since_verified"; sourceId: string; provision: string };
 
@@ -73,9 +86,13 @@ export type ChunkFreshness = {
   reasons: FreshnessReason[];
   /** One sentence for an agent's input or a reader; "" when current. */
   note: string;
+  /** Pending related developments (effect "related"): context only, never a reason, whatever the state. */
+  related: WatchedDevelopment[];
+  /** One sentence on them; "" when none. */
+  relatedNote: string;
 };
 
-export const CURRENT: ChunkFreshness = Object.freeze({ state: "current", reasons: [], note: "" }) as ChunkFreshness;
+export const CURRENT: ChunkFreshness = Object.freeze({ state: "current", reasons: [], note: "", related: [], relatedNote: "" }) as ChunkFreshness;
 
 const asStatus = (v: string): VerificationStatus => (v === "VERIFIED" || v === "REQUIRES_UPDATE" ? v : "UNVERIFIED");
 const STATUS_WORD: Record<VerificationStatus, string> = { VERIFIED: "verified", UNVERIFIED: "unverified", REQUIRES_UPDATE: "requires update" };
@@ -95,13 +112,17 @@ function newerText(file: CorpusFile, checks: readonly FreshnessCheck[]): Freshne
   return c;
 }
 
+const watched = (d: WatchedDevelopment) => `"${d.title}" (watch list, expected ${d.expected}, ${STATUS_WORD[d.verificationStatus]})`;
+
 function noteOf(reasons: FreshnessReason[]): string {
   const parts = reasons.map((r) => {
     switch (r.kind) {
       case "pending_development":
-        return `pending development "${r.title}" (watch list, expected ${r.expected}, ${STATUS_WORD[r.verificationStatus]})`;
+        return `pending development ${watched(r)}`;
       case "provision_changed":
         return `a newer reading of the source text (${r.checkedAt.slice(0, 10)}) has different text for this provision`;
+      case "provision_not_located":
+        return `a newer reading of the source text (${r.checkedAt.slice(0, 10)}) could not locate this provision`;
       case "document_changed":
         return `a newer reading of the source text (${r.checkedAt.slice(0, 10)}) differs from the text this chunk was cut from`;
       case "changed_since_verified":
@@ -111,26 +132,36 @@ function noteOf(reasons: FreshnessReason[]): string {
   return parts.length ? `Basis may have changed: ${parts.join("; ")}.` : "";
 }
 
+const relatedNoteOf = (related: WatchedDevelopment[]) =>
+  related.length ? `Related development pending (it does not change this provision's text): ${related.map(watched).join("; ")}.` : "";
+
 function freshnessWith(file: CorpusFile, chunk: CorpusChunk, inputs: FreshnessInputs, records: Set<string>, newer: FreshnessCheck | null): ChunkFreshness {
   const reasons: FreshnessReason[] = [];
+  const related: WatchedDevelopment[] = [];
   for (const d of inputs.developments) {
     if (!d.pending) continue;
     const hit = d.affects.find((a) => {
       const { sourceId, reference } = parseAffects(a);
       return records.has(sourceId) && (reference === null || overlaps(reference, chunk.reference));
     });
-    if (hit) reasons.push({ kind: "pending_development", key: d.key, title: d.title, expected: d.eventDate, sourceId: d.sourceId, verificationStatus: asStatus(d.verificationStatus), affects: hit });
+    if (!hit) continue;
+    const w: WatchedDevelopment = { key: d.key, title: d.title, expected: d.eventDate, sourceId: d.sourceId, verificationStatus: asStatus(d.verificationStatus), affects: hit };
+    if (d.effect === "related") related.push(w);
+    else reasons.push({ kind: "pending_development", ...w });
   }
   if (newer) {
     const h = newer.provisionHashes[chunk.reference];
-    if (h === undefined || chunk.refreshHash === null) reasons.push({ kind: "document_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
-    else if (h !== chunk.refreshHash) reasons.push({ kind: "provision_changed", sourceId: newer.sourceId, checkedAt: newer.checkedAt });
+    const at = { sourceId: newer.sourceId, checkedAt: newer.checkedAt };
+    if (h === undefined || chunk.refreshHash === null) reasons.push({ kind: "document_changed", ...at });
+    else if (h === null) reasons.push({ kind: "provision_not_located", ...at });
+    else if (h !== chunk.refreshHash) reasons.push({ kind: "provision_changed", ...at });
   }
   for (const c of inputs.changedSinceVerified ?? []) {
     if (!records.has(c.sourceId)) continue;
     for (const p of c.provisions) if (overlaps(p, chunk.reference)) reasons.push({ kind: "changed_since_verified", sourceId: c.sourceId, provision: p });
   }
-  return reasons.length ? { state: BASIS_MAY_HAVE_CHANGED, reasons, note: noteOf(reasons) } : CURRENT;
+  if (!reasons.length && !related.length) return CURRENT;
+  return { state: reasons.length ? BASIS_MAY_HAVE_CHANGED : "current", reasons, note: noteOf(reasons), related, relatedNote: relatedNoteOf(related) };
 }
 
 /** One chunk's freshness. */
