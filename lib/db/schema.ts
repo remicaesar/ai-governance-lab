@@ -63,6 +63,9 @@ export const sources = sqliteTable(
     seedRev: integer("seed_rev"),
     /** Hash of the seed-managed fields right after that revision was applied; a different current hash means a local edit. */
     seedHash: text("seed_hash"),
+    /** Legal status and verification status of the reference revision last applied (null: not recorded, or edited before revisions were tracked). */
+    seedLegalStatus: text("seed_legal_status"),
+    seedVerificationStatus: text("seed_verification_status"),
     /**
      * How `npm run sources:refresh` fetches the record (lib/sources/recipes.ts):
      * celex | ecfr | federal-register | govuk-content | legislation-gov-uk |
