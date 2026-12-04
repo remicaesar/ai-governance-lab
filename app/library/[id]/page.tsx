@@ -122,16 +122,26 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
       {pending ? (
         <section className="notice-warn mb-6" data-testid="reference-update">
           <p className="mb-2">
-            <strong>Newer reference version available</strong> (rev {pending.toRev}; this record holds {pending.fromRev === 0 ? "a version edited before revisions were tracked" : `rev ${pending.fromRev} with local edits`}). It was not applied because the record was edited here. Review the differences:
+            {pending.refused ? (
+              <>
+                <strong>Newer reference version refused</strong> (rev {pending.toRev}; this record holds rev {pending.fromRev}). {pending.refused} The differences:
+              </>
+            ) : (
+              <>
+                <strong>Newer reference version available</strong> (rev {pending.toRev}; this record holds {pending.fromRev === 0 ? "a version edited before revisions were tracked" : `rev ${pending.fromRev} with local edits`}). It was not applied because the record was edited here. Review the differences:
+              </>
+            )}
           </p>
           <ChangeTable changes={pending.changes} fromLabel="This record" toLabel={`Reference rev ${pending.toRev}`} testId="reference-diff" />
-          <div className="mt-2 flex flex-wrap gap-2">
-            <ActionForm action={decideReferenceUpdateAction}>
-              <input type="hidden" name="entity" value="source" />
-              <input type="hidden" name="key" value={s.id} />
-              <SubmitButton>Accept the reference version</SubmitButton>
-            </ActionForm>
-          </div>
+          {pending.refused ? null : (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <ActionForm action={decideReferenceUpdateAction}>
+                <input type="hidden" name="entity" value="source" />
+                <input type="hidden" name="key" value={s.id} />
+                <SubmitButton>Accept the reference version</SubmitButton>
+              </ActionForm>
+            </div>
+          )}
         </section>
       ) : null}
       {drift && ws.kind === "matter" ? (

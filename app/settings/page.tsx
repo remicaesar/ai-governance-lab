@@ -52,6 +52,7 @@ export default function SettingsPage() {
             <dd data-testid="reference-data-status">
               version {refData.applied ?? "not applied"}{refData.upToDate ? " (current)" : ` (shipped: ${refData.current})`}
               {refData.pending ? <> · <Link className="link" href="/library/updates">{refData.pending} update(s) awaiting your decision</Link></> : " · no update awaiting a decision"}
+              {refData.refused ? <> · <Link className="link" href="/library/updates">{refData.refused} update(s) refused by the legal-status guard</Link></> : null}
             </dd>
           </dl>
           <h3 className="h3 mt-4 mb-1">Backup and export</h3>

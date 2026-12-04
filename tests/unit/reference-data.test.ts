@@ -105,7 +105,10 @@ describe("versioned reference data", () => {
     expect(lib.getSource(db, GDPR)).toMatchObject({ legalStatus: before.legalStatus, verificationStatus: "VERIFIED" });
     expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(REV);
     expect(changes(db, GDPR)).toEqual([]);
-    expect(pendingReferenceUpdates(db, seed).map((p) => p.key)).toEqual([GDPR]);
+    const [refused] = pendingReferenceUpdates(db, seed);
+    expect(refused).toMatchObject({ key: GDPR, fromRev: REV, toRev: NEXT, refused: expect.stringMatching(/stays VERIFIED/) });
+    expect(refused.changes.map((c) => c.field)).toEqual(["legalStatus"]);
+    expect(referenceDataStatus(db, seed)).toMatchObject({ pending: 0, refused: 1 });
     expect(() => decideReferenceUpdate(db, "source", GDPR, "owner", seed)).toThrow(/stays VERIFIED/);
     expect(lib.getSource(db, GDPR)).toMatchObject({ legalStatus: before.legalStatus, verificationStatus: "VERIFIED" });
   });

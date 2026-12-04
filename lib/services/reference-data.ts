@@ -422,7 +422,7 @@ export function applyReferenceSeed(db: DB, seed: ReferenceSeed): ApplyResult {
 
 // ---------------------------------------------------------------- updates waiting to be accepted
 
-export type PendingUpdate = { entity: Entity; key: string; label: string; fromRev: number; toRev: number; changes: FieldChange[] };
+export type PendingUpdate = { entity: Entity; key: string; label: string; fromRev: number; toRev: number; changes: FieldChange[]; refused?: string };
 
 function pendingFor<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, State>, records: Rec[], seed: ReferenceSeed): PendingUpdate[] {
   const out: PendingUpdate[] = [];
@@ -430,7 +430,10 @@ function pendingFor<Rec, Row extends Meta, State>(db: DB, a: Adapter<Rec, Row, S
     const key = a.key(rec);
     const row = a.find(db, key);
     if (!row || row.origin !== "seed" || row.seedRev === null || a.rev(rec) <= row.seedRev) continue;
-    out.push({ entity: a.entity, key, label: a.label(rec), fromRev: row.seedRev, toRev: a.rev(rec), changes: a.diff(a.state(db, row), a.incoming(rec, seed)) });
+    const current = a.state(db, row);
+    const incoming = a.incoming(rec, seed);
+    const refused = a.refusal?.(current, incoming);
+    out.push({ entity: a.entity, key, label: a.label(rec), fromRev: row.seedRev, toRev: a.rev(rec), changes: a.diff(current, incoming), ...(refused ? { refused } : {}) });
   }
   return out;
 }
@@ -465,12 +468,14 @@ export function decideReferenceUpdate(db: DB, entity: Entity, key: string, actor
   return resolve(db, comparisonAdapter, seed.comparison, seed, key, actor);
 }
 
-export type ReferenceDataStatus = { applied: string | null; current: string; upToDate: boolean; pending: number };
+export type ReferenceDataStatus = { applied: string | null; current: string; upToDate: boolean; pending: number; refused: number };
 
-/** What the Settings page reports: the reference-data version applied to this database and the updates awaiting a decision. */
+/** What the Settings page reports: the reference-data version applied to this database, the updates awaiting a decision and the updates refused by the legal-status guard. */
 export function referenceDataStatus(db: DB, seed: ReferenceSeed = loadReferenceSeed()): ReferenceDataStatus {
   const applied = storedSeedVersion(db);
-  return { applied, current: seed.version, upToDate: applied === seed.version, pending: pendingReferenceUpdates(db, seed).length };
+  const all = pendingReferenceUpdates(db, seed);
+  const refused = all.filter((p) => p.refused).length;
+  return { applied, current: seed.version, upToDate: applied === seed.version, pending: all.length - refused, refused };
 }
 
 /** For tests and diagnostics: the stored revision bookkeeping of one source. */
