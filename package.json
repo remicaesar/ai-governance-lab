@@ -24,6 +24,7 @@
     "tide:checker": "tsx scripts/build-tide-checker.ts",
     "assist": "tsx scripts/assist.ts",
     "assist:key": "tsx scripts/assist-key.ts",
+    "assess": "tsx scripts/assess.ts",
     "sources:check": "tsx scripts/check-source-urls.ts",
     "sources:refresh": "tsx scripts/refresh-sources.ts",
     "sources:export-checks": "tsx scripts/export-source-checks.ts",

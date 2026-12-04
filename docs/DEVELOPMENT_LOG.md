@@ -1,5 +1,66 @@
 # Development log
 
+## 2026-12-04 — agentic repository assessment, first slice (research plan M10)
+
+Branch `fm/aigl-m10-agentic-assessment`. One migration (0023: a `candidate_id` column on `model_suggestions`) and no new dependency. The TIDE checker bundle is unchanged, because nothing under `lib/tide/` changed. This is the first of M10's three planned pull requests (§6.3, §6.4, §8; decision D5(a)). It adds `npm run assess`, a plan, inspect, cite, verify loop over a whole scanned repository on the Messages API, and imports its report into the app as suggestions. How to run it is in `docs/AGENTIC_ASSESSMENT.md`. This entry records the decisions.
+
+### Decisions
+
+- **A manual tool-use loop, not the SDK's tool runner.** The budget has to be checked before every request, and the network call has to be a parameter so that tests can mock it. Both are easier to guarantee in a loop the lab owns (`lib/agentic-assessment/loop.ts`). The tools are strict, and so is `submit_assessment`. No forced `tool_choice` is used, since these models refuse it. A run that ends a turn without submitting gets one reminder.
+- **Settings.** Sonnet 5.5 by default, Opus 5.5 with `--model opus`. Effort `medium`, adaptive thinking (the model default), thinking blocks passed back unchanged. One cache breakpoint on the system prompt and one on the latest user block. Unlike TIDE's Action, the run asks for no server-side refusal fallback: a refusal ends the run, and the budget can be bounded by the requested model's price.
+- **The hard budget is enforced before sending** (`budget.ts`). Each request's worst case is every input token billed as a cache write plus its full `max_tokens`. The input bound is the previous reply's exact token counts plus new text at two characters a token. `max_tokens` is cut to fit, and the run stops when 2,048 output tokens no longer fit. A reserve is kept for a final "submit now" turn, which also refuses further reads. The reserve assumes one turn adds at most 80,000 characters of tool results, and the loop holds every turn to that: a read that would pass it, counting room for the refusals the turn's remaining calls may need, is answered with an error saying the turn's read budget is spent. A withheld result is not a retrieval, so a chunk the model never received cannot be cited; every call that runs counts against the caps of 12 a turn and 200 a run. The SDK client is built with `maxRetries: 0`; the loop retries a turn at most twice after a timeout, connection error, 408, 429 or 5xx, charging each failed attempt (the last too) at its worst case and refusing a retry that could pass the limit. Prices are M9's `REVIEW_PRICES`, the skill reference's list prices as of 2026-11-03. The default is $5 and the maximum $50. A turn limit (40 by default) backs the budget up.
+- **The report has one place.** `npm run assess` always writes to the workspace's assessments folder (`<data>/reports/assessments/` beside the study database, so `data/local/reports/assessments/` while the data is in the repository, or a matter's `<data>/matters/<slug>/assessments/`) and takes no output path, so a client repository's quotes never land in the lab's repository.
+- **Candidates are seeded deterministically** (`plan.ts`). The unit is the nearest directory with a manifest, or else the root. A unit becomes a candidate only when it has a provider, model, framework, agent or MCP finding. Other findings join the candidate of their unit, or of the nearest enclosing unit. The model may merge, split or add candidates. The findings' own evidence-map rows are computed rather than asked for, so a run that ends without a submission still yields a seed report.
+- **Read-only tools reuse the scanner's guards** (`tools.ts`). `checkPath` handles symlinks, `..`, secret, credential, dependency and build paths; the redactor handles every line; files over 1 MB or binary are refused. Search is literal text, and globs are matched segment by segment by a linear-time wildcard matcher. Neither is ever compiled into a regular expression from model input: a glob regex built from `*a*a*a*a*a*a*a*b` took 20 seconds on one 50-character path, caught by an automated security review after the first commit and fixed with a test. A whole `**` segment matches any number of segments; `**` inside a segment means `*`. Every result is wrapped in a `repo_data_<nonce>` or `lab_data_<nonce>` block, and the nonce and the API key are removed from the content first. The plan's `grep` and `callers`/`callees` become `search_files` until M11's index exists.
+- **The verify pass is deterministic, and drops per item** (D10(a), as in M8; `verify.ts`):
+  - a file quote must occur within ±2 lines of the redacted file, after whitespace normalisation;
+  - a quote that covers any prompt line is kept as a pointer with its text withheld, the M3/M8 rule, using the scanner's own prompt-line detection on every line the quote spans;
+  - a citation must name a chunk the run read with `get_chunk` and that the row's map entry rests on, carry a provision quote from M8's check, and use an `applies_if` the entry allows. The same mapping as `lib/tide/grounding.ts` is copied rather than exported, which keeps the checker bundle's bytes unchanged.
+- **Legal-conclusion text is removed by code** (`statesLegalConclusion`), not only forbidden in the prompt. That is the injection backstop: whatever a repository persuades the model to say about compliance, risk tier or role is removed. The patterns are conservative and also remove a sentence that only reports such a claim from the repository. The report records where a removal happened, never the removed text, so the injected claim is not republished.
+- **The app imports a file; it never calls out** (`lib/services/assessment-import.ts`, an upload on the scan page). The import re-checks everything it can without the repository: the format, the scan and commit, the first request's hash, duplicates, finding ids, provision quotes and legal-conclusion text. A file edited after the command verified it is therefore refused. The agent's content becomes model-assist suggestions:
+  - groups for candidates;
+  - descriptions for the three fields the assist may draft;
+  - a new kind `evidence` for evidence-map rows;
+  - questions.
+
+  These are stored in the existing tables as task `assess`, with one new column (`model_suggestions.candidate_id`, migration 0023) naming the candidate system. They are accepted or dismissed with the existing buttons. An accepted description goes into its inventory field as the assist's does; an accepted group, evidence row or question is never copied into a review note (owner's decision, review round 5): the suggestion row is the record, against its candidate and linked to the findings it names (`model_suggestions.finding_ids`), and the scan's page lists it under each of them. No review note grows, so the 2,000-character limit does not apply to agent output; the assist's own groups and questions still go into review notes. The import checks the same text for legal conclusions as the verify pass did: what the agent wrote, not a seed candidate's name built from its directory.
+- **Key.** `ANTHROPIC_API_KEY`, then the assist's keychain key on macOS outside CI, the same order as `eval:review`. `lib/agentic-assessment/client.ts` is a network module in the import-graph test: `assess` reaches it, and no page, route, action, component or the proxy does.
+
+### Tests
+
+`tests/unit/agentic-assessment.test.ts` (new, 37 tests, no network) covers:
+
+- the tools;
+- the seed plan;
+- the verify pass, with every drop reason;
+- the loop against a mocked Messages API;
+- the budget, including a run that never passes its limit;
+- injection, on the new hostile fixture `tests/fixtures/repos/hostile-agentic/`;
+- the command end to end;
+- the import.
+
+The upload action is tested in `tests/unit/actions/model-assist-actions.test.ts`, the import graph in `source-freshness.test.ts`, and an upload and dismissal in the `repo-assessment` e2e journey.
+
+**Not test-first.** This is a new command, and its tests were written after the code. As a mutation check, five deliberate breaks each turned the suite red:
+
+| Break | Tests failed |
+|---|---|
+| no nonce removal | 1 |
+| no `max_tokens` cut | 3 |
+| no retrieved-chunk check | 2 |
+| no hash check on import | 1 |
+| no legal-conclusion check | 2 |
+
+### Not done
+
+- **No real run.** No API key was available to the agent, so cost per repository and quality are unmeasured. The plan's estimate is of the order of RepoAudit's $2.54. The owner runs the first assessment.
+- **Follow-ups for M10's other two pull requests:**
+  - the Haiku 5.5 support check (metrics and flags, never gating);
+  - an `eval:assess` harness with candidate-system and evidence-map gold and a baseline, run through Message Batches;
+  - callers and callees from M11's index;
+  - the evidence map and drop counts as a table on the scan page, and turning a candidate into an inventory record;
+  - more hostile fixtures, for example Unicode tag characters and very long lines, with an injection-success metric.
+
 ## 2026-12-04 — TIDE workflow pin refresh after M13
 
 Branch `fm/aigl-tide-pin-refresh-8`. M13 changed the checker bundle, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The only change is `CHECKER_SHA256` (`c38a8c52…` → `7ce960d582775a7f2ab71cae92cffe3c2379f2f78d83e23cfff1c89cbaccd059`), the hash `npm run tide:checker` prints for a build of `main` at 2efb0cf. Nothing else changes.

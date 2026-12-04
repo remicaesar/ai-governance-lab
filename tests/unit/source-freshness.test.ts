@@ -198,7 +198,7 @@ describe("no network from the Next.js server", () => {
   const options = ts.parseJsonConfigFileContent({ ...config, include: [], files: [] }, ts.sys, root).options;
   const fetcherModule = (file: string) => {
     const rel = path.relative(root, file).split(path.sep).join("/");
-    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || rel.startsWith("lib/model-assist/") || rel === "lib/tide/claude-review-client.ts" || rel === "lib/benchmark/review-batch-client.ts" || /(^|\/)node_modules\/(unpdf|@anthropic-ai)\//.test(rel);
+    return rel.startsWith("lib/sources/fetchers/") || rel === "lib/sources/refresh.ts" || rel === "lib/sources/pdf.ts" || rel === "lib/monitoring/discover.ts" || rel.startsWith("lib/repo-fetch/") || rel.startsWith("lib/model-assist/") || rel === "lib/tide/claude-review-client.ts" || rel === "lib/benchmark/review-batch-client.ts" || rel === "lib/agentic-assessment/client.ts" || /(^|\/)node_modules\/(unpdf|@anthropic-ai)\//.test(rel);
   };
 
   /** Every module reachable from the entry files through static and dynamic imports, resolved as TypeScript resolves them. */
@@ -267,7 +267,13 @@ describe("no network from the Next.js server", () => {
     expect(fromCli.some((f) => f.includes("node_modules/@anthropic-ai/sdk/"))).toBe(true);
   });
 
-  it("no page, route, action, component or the proxy reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude clients (model assist, TIDE 5's review and the reviewer eval's batches), the Anthropic SDK or the API key", () => {
+  it("follows imports far enough to find the agentic assessment's client, the Anthropic SDK and the API key from the assess CLI", () => {
+    const fromCli = reachable([path.join(root, "scripts", "assess.ts")]).filter(fetcherModule).map((f) => path.relative(root, f).split(path.sep).join("/"));
+    expect(fromCli).toEqual(expect.arrayContaining(["lib/agentic-assessment/client.ts", "lib/model-assist/key.ts"]));
+    expect(fromCli.some((f) => f.includes("node_modules/@anthropic-ai/sdk/"))).toBe(true);
+  });
+
+  it("no page, route, action, component or the proxy reaches the fetchers, the refresh, the discovery run, the GitHub fetcher, the GitHub token or API check, the PDF reader, unpdf, the Claude clients (model assist, TIDE 5's review, the reviewer eval's batches and the agentic assessment), the Anthropic SDK or the API key", () => {
     // proxy.ts is the hosted demo's login gate; it runs on every request, so it is held to the same rule.
     const entries = [...["app", "components"].flatMap((d) => sourceFiles(path.join(root, d))), path.join(root, "proxy.ts")];
     expect(entries.length).toBeGreaterThan(1);

@@ -1,0 +1,5 @@
+{
+  "name": "refundbot-fictional",
+  "private": true,
+  "dependencies": { "openai": "4.0.0" }
+}

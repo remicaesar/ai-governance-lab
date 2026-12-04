@@ -12,11 +12,12 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ReassessmentPanel } from "@/components/compliance/RepoChanges";
 import { reviewRepoFindingAction } from "@/app/actions/repo-assessment";
 import { ModelSuggestionsPanel } from "@/components/compliance/ModelSuggestions";
-import { listAssistRuns, listSuggestions } from "@/lib/services/model-assist";
+import { acceptedAssessmentItemsByFinding, listAssistRuns, listSuggestions } from "@/lib/services/model-assist";
 
 export const metadata = { title: "Repository scan — Compliance Lab" };
 
 const STATUS_TONE: Record<string, "ok" | "warn" | "bad" | "info" | "neutral"> = { observed: "info", inferred: "warn", confirmed: "ok", rejected: "bad", needs_clarification: "warn", stale: "neutral" };
+const AGENT_KIND_LABELS: Record<string, string> = { group: "candidate system", evidence: "evidence map", question: "open question", description: "inventory description" };
 const FIELD_LABELS: Record<string, string> = {
   provider: "Provider",
   modelType: "Model type",
@@ -61,6 +62,8 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
   // M11.5: suggestions stored by `npm run assist`; read here, never requested from the page.
   const assistRuns = listAssistRuns(db, scan.id);
   const suggestions = listSuggestions(db, scan.id);
+  // M10: accepted agentic assessment items, listed under each finding they name (never copied into its review note).
+  const agentItems = acceptedAssessmentItemsByFinding(db, scan.id);
 
   return (
     <div>
@@ -203,6 +206,16 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
                       {f.reviewedAt ? ` · reviewed by ${f.reviewedBy} on ${f.reviewedAt.slice(0, 10)}` : ""}
                       {f.reviewNote ? ` · note: ${f.reviewNote}` : ""}
                     </div>
+                    {agentItems.get(f.id)?.length ? (
+                      <ul className="mt-1 space-y-1 text-xs" data-testid={`agent-items-${f.id}`}>
+                        {agentItems.get(f.id)!.map((sg) => (
+                          <li key={sg.id} data-testid={`agent-item-${f.id}-${sg.id}`}>
+                            <Pill tone="warn">model-generated</Pill> Accepted assessment item S{sg.id} ({AGENT_KIND_LABELS[sg.kind] ?? sg.kind}, candidate {sg.candidateId || "not given"}{sg.title ? `, ${sg.title}` : ""}):{" "}
+                            <span className="whitespace-pre-wrap">{sg.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     {ra.isControlObservation(f) ? (
                       <div className="mt-1 text-xs" data-testid={`control-evidence-${f.id}`}>
                         {(recorded.get(f.id) ?? []).map((r) => (

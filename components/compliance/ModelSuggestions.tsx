@@ -2,19 +2,24 @@ import { Section } from "@/components/layout/PageHeader";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { Pill } from "@/components/ui/Badges";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { acceptModelSuggestionAction, dismissModelSuggestionAction } from "@/app/actions/model-assist";
+import { acceptModelSuggestionAction, dismissModelSuggestionAction, importAssessmentAction } from "@/app/actions/model-assist";
+import { assessCommand } from "@/lib/services/assessment-import";
 import * as ma from "@/lib/services/model-assist";
 
-const KIND_LABEL: Record<string, string> = { group: "Group", question: "Question", description: "Description" };
+const KIND_LABEL: Record<string, string> = { group: "Group", question: "Question", description: "Description", evidence: "Evidence map" };
 const STATUS_TONE: Record<string, "ok" | "neutral" | "warn"> = { pending: "warn", accepted: "ok", dismissed: "neutral" };
 
 /**
  * Model suggestions for one scan (M11.5), read-only. Every suggestion is
  * labelled model-generated; accepting one copies its text, still marked
- * model-generated, into a review note or inventory field (an inventory field
+ * model-generated, into a review note or inventory field, or, for an
+ * assessment group, evidence-map row or question, records it here against its
+ * candidate system, linked to the findings it names, and writes no review
+ * note (an inventory field
  * that already has text is shown next to the draft and replaced only by the
  * Replace button), dismissing it changes nothing. The page never calls a model: the
- * suggestions were stored by `npm run assist`, whose command is shown here.
+ * suggestions were stored by `npm run assist`, whose command is shown here, or
+ * imported from a report `npm run assess` wrote (M10's agentic assessment).
  * Model text is rendered as plain text (React escapes it).
  */
 export function ModelSuggestionsPanel({
@@ -47,12 +52,28 @@ export function ModelSuggestionsPanel({
             </li>
           ))}
         </ul>
+        <div className="mt-3 text-xs" data-testid="assessment-import">
+          <p>
+            Agentic assessment (reads the repository with read-only tools, within a hard budget, $5 by default): <code className="font-mono" data-testid="assess-command">{assessCommand(scanId, wsKey)}</code>. It writes a report file and changes nothing here; import the report to review its candidate systems, evidence-map rows and questions as suggestions.
+          </p>
+          {!readOnly ? (
+            <ActionForm action={importAssessmentAction} className="mt-2 flex flex-wrap items-center gap-2">
+              <input type="hidden" name="ws" value={wsKey} />
+              <input type="hidden" name="scanId" value={scanId} />
+              <input type="file" name="file" accept="application/json,.json" className="text-sm" aria-label="Assessment report (JSON)" data-testid="assessment-file" />
+              <SubmitButton primary={false} data-testid="import-assessment">
+                Import assessment report
+              </SubmitButton>
+            </ActionForm>
+          ) : null}
+        </div>
         {suggestions.length === 0 ? (
           <p className="mt-2 text-sm text-muted" data-testid="model-suggestions-empty">No model suggestions for this scan.</p>
         ) : (
           <div className="mt-3 space-y-2">
             {suggestions.map((sg) => {
               const run = runById.get(sg.runId);
+              const assessed = run?.task === ma.ASSESS_TASK;
               const cannotAccept = sg.kind === "description" && !current;
               const existing = sg.kind === "description" && current ? (current[sg.field as ma.DescribeField] ?? "") : "";
               const conflicts = Boolean(existing.trim()) && existing !== sg.text;
@@ -77,8 +98,9 @@ export function ModelSuggestionsPanel({
                     </div>
                   ) : null}
                   <p className="mt-1 text-xs text-muted">
-                    Findings: {sg.findingIds.map((x) => `F${x}`).join(", ")}
-                    {run ? ` · run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
+                    {assessed ? `Candidate ${sg.candidateId || "not given"} · ` : ""}
+                    {sg.findingIds.length ? `Findings: ${sg.findingIds.map((x) => `F${x}`).join(", ")}` : "Names no finding"}
+                    {run ? ` · ${assessed ? "assessment " : ""}run #${run.id}, ${run.responseModel}, ${run.createdAt.slice(0, 10)}, request SHA-256 ${run.requestSha256.slice(0, 12)}…` : ""}
                     {sg.status !== "pending" ? ` · ${sg.status} by ${sg.decidedBy}${sg.decidedAt ? ` on ${sg.decidedAt.slice(0, 10)}` : ""}${sg.appliedTo ? ` → ${sg.appliedTo}` : ""}` : ""}
                   </p>
                   {!readOnly && sg.status === "pending" ? (
@@ -91,7 +113,15 @@ export function ModelSuggestionsPanel({
                           <input type="hidden" name="suggestionId" value={sg.id} />
                           {conflicts ? <input type="hidden" name="mode" value="replace" /> : null}
                           <SubmitButton primary={false} data-testid={`${conflicts ? "replace" : "accept"}-suggestion-${sg.id}`}>
-                            {conflicts ? "Replace the current text with this draft" : sg.kind === "description" ? "Accept: copy into the inventory field" : "Accept: copy into the review note"}
+                            {conflicts
+                              ? "Replace the current text with this draft"
+                              : sg.kind === "description"
+                                ? "Accept: copy into the inventory field"
+                                : assessed
+                                  ? `Accept: record on candidate ${sg.candidateId}`
+                                  : sg.findingIds.length > 1
+                                    ? "Accept: copy into the review notes"
+                                    : "Accept: copy into the review note"}
                           </SubmitButton>
                         </ActionForm>
                       )}

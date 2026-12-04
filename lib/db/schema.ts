@@ -947,7 +947,7 @@ export const modelAssistRuns = sqliteTable(
     scanId: integer("scan_id")
       .notNull()
       .references(() => repoScans.id, { onDelete: "cascade" }),
-    /** group | describe | questions */
+    /** group | describe | questions (npm run assist), or assess (an imported M10 agentic assessment report; `request` is its first request). */
     task: text("task").notNull(),
     requestedModel: text("requested_model").notNull(),
     /** The model the API reports it ran. */
@@ -973,18 +973,20 @@ export const modelSuggestions = sqliteTable(
     scanId: integer("scan_id").notNull(),
     /** Always "model": the text was written by a model, not a person. */
     origin: text("origin").notNull().default("model"),
-    /** group | question | description */
+    /** group | question | description, or evidence (an M10 evidence-map row). */
     kind: text("kind").notNull(),
     /** description: the inventory field it drafts (modelType | toolsAndActions | documentation). */
     field: text("field"),
     title: text("title").notNull().default(""),
     text: text("text").notNull(),
     findingIds: text("finding_ids", { mode: "json" }).$type<number[]>().notNull(),
+    /** M10: the candidate system (K1, N1, …) an assessment suggestion belongs to; "" for the model assist's. A suggestion naming no finding is kept at this level. */
+    candidateId: text("candidate_id").notNull().default(""),
     /** pending | accepted | dismissed */
     status: text("status").notNull().default("pending"),
     decidedBy: text("decided_by").notNull().default(""),
     decidedAt: text("decided_at"),
-    /** Where an accepted suggestion's text was copied ("finding F12 review note", "system #3 modelType"). */
+    /** Where an accepted suggestion's text was copied ("finding F12 review note", "system #3 modelType"), or the candidate it was recorded on. */
     appliedTo: text("applied_to").notNull().default(""),
     createdAt: createdAt(),
   },

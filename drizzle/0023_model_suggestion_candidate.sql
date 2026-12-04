@@ -1,0 +1,1 @@
+ALTER TABLE `model_suggestions` ADD `candidate_id` text DEFAULT '' NOT NULL;
