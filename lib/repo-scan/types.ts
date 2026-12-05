@@ -8,11 +8,12 @@
  * (./git.ts).
  */
 import { z } from "zod";
+import { MAX_LABEL_CANDIDATES, labelCandidateSchema } from "./callgraph/labels";
 import { FINDING_CONTEXTS } from "./context";
 
 export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.8.0";
+export const SCANNER_VERSION = "repo-scan-0.9.0";
 
 /**
  * Finding categories. The first eleven are the original ones; M3 (detection
@@ -166,6 +167,8 @@ export const scanResultSchema = z.object({
   /** Notes on the scan itself (e.g. why git status was not run). */
   notes: z.array(z.string()),
   findings: z.array(rawFindingSchema),
+  /** M11c: functions and library calls on tool paths that no detector classifies, for owner-reviewed model labels (lib/repo-scan/callgraph/labels.ts). */
+  labelCandidates: z.array(labelCandidateSchema).max(MAX_LABEL_CANDIDATES).default([]),
   scannerVersion: z.string(),
   cancelled: z.boolean(),
 });

@@ -28,6 +28,7 @@ import * as s from "@/lib/db/schema";
 import type { FieldOrigin } from "@/lib/db/schema";
 import { auditActor, changedFields, inTransaction, recordAudit } from "@/lib/services/audit";
 import * as c from "@/lib/services/compliance";
+import { LABEL_KINDS, normaliseLabels, type CallGraphLabels, type LabelKind } from "@/lib/repo-scan/callgraph/labels";
 import { countDiff, diffFindings, type DiffCounts, type DiffEntry } from "@/lib/repo-scan/diff";
 import { proposeCandidate, repoScanAnswers, type CandidateProposal, type ReviewedFinding } from "@/lib/repo-scan/group";
 import { fingerprint, scanRepository, type ScanOptions } from "@/lib/repo-scan/scan";
@@ -242,10 +243,15 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : "Unexpected 
  * review, with carriedFromFindingId naming it; an added or changed finding
  * starts unreviewed. Nothing in the earlier scan, and nothing in the
  * inventory, is written.
+ *
+ * M11c: the scan walks with the call-graph labels the owner has accepted for
+ * this connection (lib/repo-scan/callgraph/labels.ts; pending and rejected
+ * suggestions are never read), and stores the scan's label candidates.
  */
 export async function runScan(db: DB, connectionId: number, opts: ScanOptions = {}): Promise<ScanRow> {
   const conn = getConnection(db, connectionId);
   if (!conn) throw new Error("Unknown repository connection.");
+  const labels = opts.labels ?? acceptedLabels(db, connectionId);
   const started = db.insert(s.repoScans).values({ connectionId, scannerVersion: SCANNER_VERSION, status: "running" }).returning().get();
   const finish = (values: Partial<typeof s.repoScans.$inferInsert>, findings: (typeof s.repoFindings.$inferInsert)[] = []) =>
     inTransaction(db, (tx) => {
@@ -261,14 +267,14 @@ export async function runScan(db: DB, connectionId: number, opts: ScanOptions = 
     });
   try {
     const location = connectionPath(db, conn);
-    const r = await scanRepository(location, { ...opts, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
+    const r = await scanRepository(location, { ...opts, labels, allowedRoots: opts.allowedRoots ?? allowedRootsFromEnv() });
     if (r.root !== location) throw new Error("The repository path now resolves to a different directory; reconnect it if that is intended.");
     const meta = { mode: r.mode, commitSha: r.commitSha, branch: r.branch, worktreeDirty: r.worktreeDirty, filesScanned: r.filesScanned, filesSkipped: r.filesSkipped, skipped: r.skipped, limitsHit: r.limitsHit, notes: r.notes };
     if (r.cancelled) return finish({ ...meta, status: "cancelled" });
     const rows: (typeof s.repoFindings.$inferInsert & RawFinding)[] = r.findings.map((f) => ({ ...f, scanId: started.id, status: f.basis, fingerprint: fingerprint(f) }));
     const prev = previousCompletedScan(db, started.id);
     if (prev) {
-      const diff = diffFindings(listFindings(db, prev.id), rows, { beforeScanner: prev.scannerVersion, beforeScan: prev });
+      const diff = diffFindings(listFindings(db, prev.id), rows, { beforeScanner: prev.scannerVersion, beforeScan: prev, afterScan: meta });
       let carried = 0;
       for (const e of diff) {
         if (e.kind !== "unchanged" || !REVIEWED.has(e.before!.status)) continue;
@@ -282,10 +288,30 @@ export async function runScan(db: DB, connectionId: number, opts: ScanOptions = 
         `Compared with scan #${prev.id} (${prev.commitSha ? `commit ${prev.commitSha.slice(0, 12)}` : "no commit"}): ${n.added} added, ${n.removed} removed, ${n.changed} changed, ${n.unchanged} unchanged; ${carried} review(s) carried forward to unchanged findings. Added and changed findings start unreviewed.`,
       ];
     }
-    return finish({ ...meta, status: "completed" }, rows);
+    return finish({ ...meta, labelCandidates: r.labelCandidates, status: "completed" }, rows);
   } catch (e) {
     return finish({ status: opts.signal?.aborted ? "cancelled" : "failed", error: errorText(e) });
   }
+}
+
+/** The kind of model suggestion that labels a call-graph function or call (M11c); its field is the label's kind, its title the name. */
+export const LABEL_SUGGESTION_KIND = "label";
+
+/**
+ * The call-graph labels the owner has accepted for a connection (M11c): every
+ * accepted label suggestion on any of its scans. Pending and rejected
+ * (dismissed) suggestions are never returned, so they never reach a scan.
+ */
+export function acceptedLabels(db: DB, connectionId: number): CallGraphLabels {
+  const rows = db
+    .select({ id: s.modelSuggestions.id, field: s.modelSuggestions.field, title: s.modelSuggestions.title })
+    .from(s.modelSuggestions)
+    .innerJoin(s.repoScans, eq(s.repoScans.id, s.modelSuggestions.scanId))
+    .where(and(eq(s.repoScans.connectionId, connectionId), eq(s.modelSuggestions.kind, LABEL_SUGGESTION_KIND), eq(s.modelSuggestions.status, "accepted")))
+    .orderBy(asc(s.modelSuggestions.id))
+    .all();
+  const of = (kind: LabelKind) => rows.filter((r) => r.field === kind && LABEL_KINDS.includes(kind)).map((r) => ({ name: r.title, ref: `S${r.id}` }));
+  return normaliseLabels({ gates: of("gate"), sideEffects: of("side-effect").map((x) => ({ callee: x.name, ref: x.ref })) });
 }
 
 export function listScans(db: DB, connectionId: number): ScanRow[] {
@@ -495,7 +521,7 @@ export function compareScans(db: DB, baseId: number, headId: number): ScanDiff {
   if (base.connectionId !== head.connectionId) throw new Error("Only scans of the same repository can be compared.");
   if (base.status !== "completed" || head.status !== "completed") throw new Error("Only completed scans can be compared.");
   if (base.id >= head.id) throw new Error("Compare an earlier scan with a later one.");
-  const entries = diffFindings(listFindings(db, base.id), listFindings(db, head.id), { beforeScanner: base.scannerVersion, beforeScan: base });
+  const entries = diffFindings(listFindings(db, base.id), listFindings(db, head.id), { beforeScanner: base.scannerVersion, beforeScan: base, afterScan: head });
   return { base, head, entries, counts: countDiff(entries) };
 }
 

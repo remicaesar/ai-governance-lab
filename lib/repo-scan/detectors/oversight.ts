@@ -10,6 +10,7 @@ import type { Detector, DetectorHit, ScanFile } from "../types";
 import { contextOf } from "../context";
 import { codeLines } from "./comments";
 import { escapeRe, hit, isCode } from "./util";
+import { LABEL_GATE_DETECTOR } from "../callgraph/labels";
 
 const GATE_NAME = /[A-Za-z_]*(?:[Aa]pprov|[Cc]onfirm[A-Z_]|[Hh]uman_?[Rr]eview|[Mm]anual_?[Rr]eview|[Ss]ign_?[Oo]ff|[Ee]scalat)[A-Za-z0-9_]*/;
 /** A function definition: `function f`, `def f`, or a const/let/var whose value is a function (M1: a variable holding a gate's answer is not a gate). */
@@ -109,7 +110,8 @@ const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 export function approvalGateNames(findings: { detectorId: string; subject: string; filePath?: string }[]): { names: string[]; dropped: number } {
   const names = new Set<string>();
   for (const f of findings) {
-    if (f.detectorId !== "oversight.approval" || !f.subject.startsWith(APPROVAL_GATE_PREFIX)) continue;
+    // M11c: a gate an owner-accepted label names counts like a gate the detector found.
+    if ((f.detectorId !== "oversight.approval" && f.detectorId !== LABEL_GATE_DETECTOR.id) || !f.subject.startsWith(APPROVAL_GATE_PREFIX)) continue;
     // M1: a gate defined only in a test, fixture or example does not make production calls of the same name gate calls.
     if (f.filePath !== undefined && contextOf(f.filePath) !== "production") continue;
     const name = f.subject.slice(APPROVAL_GATE_PREFIX.length);
@@ -119,13 +121,46 @@ export function approvalGateNames(findings: { detectorId: string; subject: strin
   return { names: all.slice(0, MAX_GATE_NAMES), dropped: Math.max(0, all.length - MAX_GATE_NAMES) };
 }
 
+/**
+ * A definition of `name` on a line, whatever the name (M11c: a gate an
+ * owner-accepted label names need not look like one): `function name(`,
+ * `def name(`, Go `func (r *T) name(`, a const/let/var holding a function, a
+ * class method (`async name(args): T {`) or a class field holding an arrow
+ * function (`name = async (args) =>`).
+ */
+export function definitionPattern(name: string): RegExp {
+  const n = escapeRe(name);
+  return new RegExp(
+    `\\b(?:function\\*?|def|func)\\s+(?:\\([^)]{0,200}\\)\\s*)?${n}\\s*[(<\\[]|\\b(?:const|let|var)\\s+${n}\\s*(?::[^=]{1,200})?=\\s*(?:async\\b\\s*)?(?:function\\b|\\(|[A-Za-z_$][\\w$]*\\s*=>)|^\\s*(?:(?:public|private|protected|static|async|override|readonly)\\s+)*${n}\\s*(?:\\([^)]{0,400}\\)\\s*(?::[^{;]{1,200})?\\{|(?::[^=]{1,200})?=\\s*(?:async\\b\\s*)?(?:function\\b|\\([^)]{0,400}\\)\\s*(?::[^=]{1,200})?=>|[A-Za-z_$][\\w$]*\\s*=>))`,
+  );
+}
+
+/**
+ * The definitions, in one production code file, of the gates owner-accepted
+ * labels name (M11c): one `approval-gate:<name>` hit per definition line,
+ * its evidence naming the accepted suggestion (`[owner-accepted label S12]`).
+ * Inferred like every gate: the owner accepted a model's label for the name.
+ */
+export function labelGateDefinitions(file: ScanFile, gates: { name: string; ref: string }[]): DetectorHit[] {
+  if (!gates.length || !isCode(file.path) || contextOf(file.path) !== "production") return [];
+  const defs = gates.map((g) => ({ ...g, re: definitionPattern(g.name) }));
+  const out: DetectorHit[] = [];
+  codeLines(file).forEach((line, i) => {
+    for (const g of defs) {
+      if (!line.includes(g.name) || !g.re.test(line)) continue;
+      out.push(hit(file, { category: "oversight", subject: `${APPROVAL_GATE_PREFIX}${g.name}`, line: i + 1, basis: "inferred", confidence: "medium", evidence: `[owner-accepted label ${g.ref}] ${line.trim()}` }));
+    }
+  });
+  return out;
+}
+
 /** A matcher for calls of any of `names` (null when there are none). */
 export function approvalCallPattern(names: string[]): RegExp | null {
   return names.length ? new RegExp(`(?<![A-Za-z0-9_$])(${names.map(escapeRe).join("|")})\\s*\\(`, "g") : null;
 }
 
 /** The call sites in one code file of the gates `call` matches (see approvalCallPattern). */
-export function approvalCalls(file: ScanFile, call: RegExp | null): DetectorHit[] {
+export function approvalCalls(file: ScanFile, call: RegExp | null, labelled: ReadonlyMap<string, RegExp> = new Map()): DetectorHit[] {
   if (!call || !isCode(file.path) || contextOf(file.path) !== "production") return [];
   const out: DetectorHit[] = [];
   codeLines(file).forEach((line, i) => {
@@ -133,6 +168,7 @@ export function approvalCalls(file: ScanFile, call: RegExp | null): DetectorHit[
     const def = d ? (d[1] ?? d[2]) : undefined;
     for (const m of line.matchAll(call)) {
       if (m[1] === def) continue; // the gate's own definition
+      if (labelled.get(m[1])?.test(line)) continue; // M11c: a labelled gate's own definition
       out.push(hit(file, { category: APPROVAL_CALL_DETECTOR.category, subject: `${APPROVAL_CALL_PREFIX}${m[1]}`, line: i + 1, basis: "inferred", confidence: "medium" }));
     }
   });

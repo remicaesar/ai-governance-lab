@@ -1,5 +1,5 @@
 /**
- * npm run assist -- <scan-id> --task group|describe|questions [--matter <slug>] [--model <id>] [--dry-run] [--yes-send]
+ * npm run assist -- <scan-id> --task group|describe|questions|label [--matter <slug>] [--model <id>] [--dry-run] [--yes-send]
  *
  * The opt-in model assist (M11.5; docs/ARCHITECTURE.md, "Model assist"). Off
  * by default: nothing calls a model unless this command is run, an API key is
@@ -7,7 +7,11 @@
  *
  * 1. Builds the request body for the task from the scan's findings
  *    (lib/services/model-assist.ts: finding metadata and redacted snippets,
- *    capped; no whole files, review notes or repository names).
+ *    capped; no whole files, review notes or repository names). The label
+ *    task (M11c) sends the scan's call-graph label candidates instead: each
+ *    one's name, path, line, tools and a few redacted lines of code, in
+ *    nonce-tagged data blocks; its yes answers are stored as label
+ *    suggestions, which the next scan uses only once a person accepts them.
  * 2. Prints that body exactly as it will be sent.
  * 3. Sends it only with --yes-send, or when the user types "send" at a
  *    terminal. --dry-run prints and stops.
@@ -35,7 +39,7 @@ import { ASSIST_TASKS, buildAssistRequest, DEFAULT_ASSIST_MODEL, parseAssistOutp
 
 export type { ModelClient };
 
-export const USAGE = "Usage: npm run assist -- <scan-id> --task group|describe|questions [--matter <slug>] [--model <id>] [--dry-run] [--yes-send]";
+export const USAGE = "Usage: npm run assist -- <scan-id> --task group|describe|questions|label [--matter <slug>] [--model <id>] [--dry-run] [--yes-send]";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
 export type Args = { scanId: number; task: AssistTask; matter: string | null; model: string | null; dryRun: boolean; yesSend: boolean };
@@ -115,7 +119,12 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     const req = buildAssistRequest(db, args.scanId, args.task, { model: args.model ?? DEFAULT_ASSIST_MODEL });
     io.out(`Model assist — ${args.task} on scan #${args.scanId} in ${where}. This is the exact request body that will be sent to the Anthropic API (${req.text.length} characters, SHA-256 ${req.sha256}):`);
     io.out(req.text);
-    io.out(`${req.findingIds.length} finding(s) included${req.omitted ? `, ${req.omitted} left out (${args.task === "describe" ? "only confirmed findings are sent; " : "rejected findings are not sent; "}caps: see docs/ARCHITECTURE.md)` : ""}. No whole files, review notes or repository names are sent; every snippet is redacted.`);
+    if (args.task === "label")
+      io.out(
+        `${req.candidates.length} candidate(s) included${req.omitted ? `, ${req.omitted} left out (already labelled or decided for this repository, or over the caps: see docs/REPO_ASSESSMENT.md)` : ""}. Only each candidate's name, path, line, tools and a few redacted lines of code are sent, the code in nonce-tagged data blocks; no findings, review notes or repository names.`,
+      );
+    else
+      io.out(`${req.findingIds.length} finding(s) included${req.omitted ? `, ${req.omitted} left out (${args.task === "describe" ? "only confirmed findings are sent; " : "rejected findings are not sent; "}caps: see docs/ARCHITECTURE.md)` : ""}. No whole files, review notes or repository names are sent; every snippet is redacted.`);
     if (args.dryRun) {
       io.out("Dry run: nothing was sent.");
       return 0;
@@ -133,7 +142,9 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     if (reply.stopReason === "max_tokens") throw new Error("The model's reply was cut off (max_tokens); nothing was stored.");
     const items = parseAssistOutput(req, reply.text);
     const run = recordAssistRun(db, req, { responseModel: reply.model, items });
-    io.out(`Stored ${items.length} model suggestion(s) as run #${run.id} (model ${reply.model}${reply.requestId ? `, request ${reply.requestId}` : ""}) in ${where}. They are labelled model-generated and change nothing until you accept one on the scan's page.`);
+    io.out(
+      `Stored ${items.length} model suggestion(s) as run #${run.id} (model ${reply.model}${reply.requestId ? `, request ${reply.requestId}` : ""}) in ${where}. They are labelled model-generated and change nothing until you accept one on the scan's page.${args.task === "label" ? " An accepted label is used from the next scan of the repository; answers of no or unsure are not stored." : ""}`,
+    );
     return 0;
   } catch (e) {
     io.err(`assist failed: ${redact(redactKey(e instanceof Error ? e.message : String(e), key))}`);

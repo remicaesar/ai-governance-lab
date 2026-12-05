@@ -69,6 +69,18 @@
  * cap, findings cap or file cap reached, or the call graph failed): a flow it
  * left out is not new.
  *
+ * Owner-accepted labels (M11c, lib/repo-scan/callgraph/labels.ts). A scan
+ * walks with the gate and side-effect labels the owner has accepted, and its
+ * notes name them. Labels only add gates and side effects, so they only raise:
+ * a gate a label names counts like any gate (its call sites, the bypass rule,
+ * its definition going away), and a side effect adds paths. A label is not a
+ * code change, though: when the newer scan applied a side-effect label the
+ * older one did not (`opts.afterScan`'s notes against `opts.beforeScan`'s), a
+ * tool whose newly ungated path ends at that call (or whose path cannot be
+ * read whole) is not rated a call-graph bypass for it; the count heuristic
+ * still rates its gate calls. A newly applied gate label only turns paths
+ * gated, which no rule rates above low.
+ *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
  * whatever the table says (rule "non-production"), and such findings do not
@@ -88,6 +100,7 @@
  * `reason`, which TIDE stores and the PR comment prints.
  */
 import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
+import { labelsOfNotes } from "./callgraph/labels";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -407,6 +420,8 @@ export type DiffOptions = {
   beforeScanner?: string;
   /** What the older scan recorded about itself; omitted, its data flow is taken to have run over the whole repository. */
   beforeScan?: { limitsHit: string[]; notes: string[] };
+  /** M11c: the newer scan's notes, which name the owner-accepted labels it applied; omitted, it applied none the older did not. */
+  afterScan?: { notes: string[] };
 };
 
 /** Whether a scan's data flow ran over the whole repository: no cap left files or findings out, and the call graph ran. */
@@ -450,9 +465,14 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const ta = gatesByTool(pa);
   const lostTools = new Set<string>();
   const lostGates = new Set<string>();
+  // M11c: side effects first labelled in the newer scan. A tool's ungated path that ends at one (or that cannot be read whole) may be the label's doing, not the code's.
+  const sinksBefore = labelsOfNotes(opts.beforeScan?.notes ?? []).sideEffects;
+  const newSinks = [...labelsOfNotes(opts.afterScan?.notes ?? []).sideEffects].filter((x) => !sinksBefore.has(x));
+  const byLabel = (tool: string) =>
+    newSinks.length > 0 && pa.some((f) => f.subject === `${UNGATED_PATH_PREFIX}${tool}` && (f.evidence.endsWith("…") || newSinks.some((x) => f.evidence.includes(` → ${x} (`))));
   for (const [tool, b] of tb) {
     const a = ta.get(tool);
-    if (!a?.ungated || !b.gates || (b.ungated && !a.gates)) continue;
+    if (!a?.ungated || !b.gates || (b.ungated && !a.gates) || byLabel(tool)) continue;
     for (const g of b.gates) {
       if ((b.ungated && a.gates!.has(g)) || !na.has(`approval-gate:${g}`)) continue;
       lostTools.add(tool);

@@ -110,7 +110,8 @@ describe("building the request", () => {
       .set({ evidence: `const key = "${sec.anthropic}"; // ${sec.github}`, subject: `aws ${sec.aws}`, filePath: `config/${sec.jwt}.ts` })
       .where(eq(s.repoFindings.id, findings[0].id))
       .run();
-    for (const task of ma.ASSIST_TASKS.filter((t) => t !== "describe")) {
+    // describe sends confirmed findings only; label (M11c) sends call-graph candidates, not findings (tests/unit/repo-scan-labels.test.ts).
+    for (const task of ma.ASSIST_TASKS.filter((t) => t !== "describe" && t !== "label")) {
       const { text } = ma.buildAssistRequest(db, scan.id, task);
       for (const v of Object.values(sec)) expect(text).not.toContain(v);
       expect(text).toContain("[REDACTED]");

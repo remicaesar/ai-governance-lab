@@ -1,0 +1,1 @@
+ALTER TABLE `repo_scans` ADD `label_candidates` text DEFAULT '[]' NOT NULL;
