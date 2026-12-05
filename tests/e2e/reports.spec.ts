@@ -73,7 +73,7 @@ test("matter: issue an engagement report, edit an obligation, issue and download
   await page.getByRole("button", { name: "Prepare draft v1" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Engagement report v1 prepared as a draft" })).toBeVisible();
   await page.getByRole("button", { name: "Mark v1 reviewed" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "named reviewer" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "cannot be marked reviewed without a named reviewer" })).toBeVisible();
   // Reload so React's reset of the refused form cannot clear the field typed next.
   await page.reload();
   await expect(page.getByTestId("issue-v1")).toContainText("Draft");

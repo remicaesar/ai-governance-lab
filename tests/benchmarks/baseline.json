@@ -1,6 +1,6 @@
 {
   "schema": "aigl-benchmark-results/1",
-  "scannerVersion": "repo-scan-0.6.0",
+  "scannerVersion": "repo-scan-0.7.0",
   "detectors": {
     "agent-tools.declared": "3",
     "agent-tools.loop": "2",
@@ -45,6 +45,7 @@
     "model.card": "1",
     "oversight.approval": "2",
     "oversight.approval-call": "2",
+    "oversight.gate-path": "1",
     "oversight.kill-switch": "2",
     "oversight.logging": "2",
     "prompt.file": "1",
@@ -62,18 +63,18 @@
         "cases": 16,
         "overall": {
           "tp": 163,
-          "fp": 2,
+          "fp": 6,
           "fn": 7,
-          "precision": 0.9878787878787879,
+          "precision": 0.9644970414201184,
           "recall": 0.9588235294117647,
-          "f1": 0.973134328358209
+          "f1": 0.9616519174041299
         },
         "mustFind": {
           "found": 163,
           "total": 170
         },
         "violations": 0,
-        "unlabelled": 2,
+        "unlabelled": 6,
         "acceptable": 28,
         "byCategory": {
           "agent": {
@@ -192,8 +193,8 @@
             "goldFound": 4,
             "goldMissed": 0,
             "reportedCorrect": 4,
-            "reportedWrong": 0,
-            "precision": 1,
+            "reportedWrong": 4,
+            "precision": 0.5,
             "recall": 1
           },
           "prompt": {
@@ -388,6 +389,11 @@
             "reportedWrong": 0,
             "precision": 1
           },
+          "oversight.gate-path": {
+            "reportedCorrect": 0,
+            "reportedWrong": 4,
+            "precision": 0
+          },
           "oversight.kill-switch": {
             "reportedCorrect": 1,
             "reportedWrong": 0,
@@ -412,9 +418,9 @@
           "expected": 84
         },
         "goldHighRecall": 0.9444444444444444,
-        "falseHigh": 2,
+        "falseHigh": 3,
         "exactAgreement": 0.9523809523809523,
-        "weightedKappa": 0.891332470892626,
+        "weightedKappa": 0.8860091192704582,
         "ruleViolations": 2,
         "matrix": {
           "high": {
@@ -436,9 +442,9 @@
             "none": 0
           },
           "none": {
-            "high": 0,
+            "high": 1,
             "medium": 0,
-            "low": 0,
+            "low": 10,
             "none": 0
           }
         },
@@ -552,10 +558,10 @@
           "approval-gate-bypassed": {
             "expected": 1,
             "recalled": 1,
-            "fired": 1,
+            "fired": 2,
             "firedCorrect": 1,
             "recall": 1,
-            "precision": 1
+            "precision": 0.5
           },
           "biometric-new": {
             "expected": 6,
@@ -709,18 +715,18 @@
         "cases": 11,
         "overall": {
           "tp": 116,
-          "fp": 0,
+          "fp": 4,
           "fn": 5,
-          "precision": 1,
+          "precision": 0.9666666666666667,
           "recall": 0.9586776859504132,
-          "f1": 0.9789029535864979
+          "f1": 0.9626556016597511
         },
         "mustFind": {
           "found": 116,
           "total": 121
         },
         "violations": 0,
-        "unlabelled": 0,
+        "unlabelled": 4,
         "acceptable": 23,
         "byCategory": {
           "agent": {
@@ -839,8 +845,8 @@
             "goldFound": 4,
             "goldMissed": 0,
             "reportedCorrect": 4,
-            "reportedWrong": 0,
-            "precision": 1,
+            "reportedWrong": 4,
+            "precision": 0.5,
             "recall": 1
           },
           "prompt": {
@@ -1017,6 +1023,11 @@
             "reportedWrong": 0,
             "precision": 1
           },
+          "oversight.gate-path": {
+            "reportedCorrect": 0,
+            "reportedWrong": 4,
+            "precision": 0
+          },
           "oversight.kill-switch": {
             "reportedCorrect": 1,
             "reportedWrong": 0,
@@ -1041,9 +1052,9 @@
           "expected": 56
         },
         "goldHighRecall": 0.9615384615384616,
-        "falseHigh": 1,
+        "falseHigh": 2,
         "exactAgreement": 0.9642857142857143,
-        "weightedKappa": 0.9211267605633803,
+        "weightedKappa": 0.903129657228018,
         "ruleViolations": 1,
         "matrix": {
           "high": {
@@ -1065,9 +1076,9 @@
             "none": 0
           },
           "none": {
-            "high": 0,
+            "high": 1,
             "medium": 0,
-            "low": 0,
+            "low": 8,
             "none": 0
           }
         },
@@ -1153,10 +1164,10 @@
           "approval-gate-bypassed": {
             "expected": 1,
             "recalled": 1,
-            "fired": 1,
+            "fired": 2,
             "firedCorrect": 1,
             "recall": 1,
-            "precision": 1
+            "precision": 0.5
           },
           "biometric-new": {
             "expected": 6,
@@ -1450,7 +1461,7 @@
         "goldHighRecall": 0.9,
         "falseHigh": 1,
         "exactAgreement": 0.9285714285714286,
-        "weightedKappa": 0.8205128205128206,
+        "weightedKappa": 0.8404255319148937,
         "ruleViolations": 1,
         "matrix": {
           "high": {
@@ -1474,7 +1485,7 @@
           "none": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 2,
             "none": 0
           }
         },
@@ -1612,7 +1623,7 @@
   "archetypes": {
     "agent": {
       "repoCases": 2,
-      "precision": 1,
+      "precision": 0.9574468085106383,
       "recall": 0.9574468085106383,
       "mustFind": {
         "found": 45,
@@ -1696,7 +1707,7 @@
     },
     "anthropic": {
       "repoCases": 3,
-      "precision": 1,
+      "precision": 0.9777777777777777,
       "recall": 1,
       "mustFind": {
         "found": 44,
@@ -1724,7 +1735,7 @@
     },
     "approval-gate": {
       "repoCases": 2,
-      "precision": 1,
+      "precision": 0.9574468085106383,
       "recall": 0.9574468085106383,
       "mustFind": {
         "found": 45,
@@ -1766,7 +1777,7 @@
     },
     "audit-log": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.9629629629629629,
       "recall": 1,
       "mustFind": {
         "found": 26,
@@ -1976,7 +1987,7 @@
     },
     "decision-threshold": {
       "repoCases": 3,
-      "precision": 1,
+      "precision": 0.9772727272727273,
       "recall": 0.9555555555555556,
       "mustFind": {
         "found": 43,
@@ -2172,7 +2183,7 @@
     },
     "guardrail": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.95,
       "recall": 0.9047619047619048,
       "mustFind": {
         "found": 19,
@@ -2256,7 +2267,7 @@
     },
     "kill-switch": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.9629629629629629,
       "recall": 1,
       "mustFind": {
         "found": 26,
@@ -2284,7 +2295,7 @@
     },
     "langgraph": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.95,
       "recall": 0.9047619047619048,
       "mustFind": {
         "found": 19,
@@ -2340,7 +2351,7 @@
     },
     "mcp": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.9629629629629629,
       "recall": 1,
       "mustFind": {
         "found": 26,
@@ -2382,7 +2393,7 @@
     },
     "mcp-server": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.75,
       "recall": 1,
       "mustFind": {
         "found": 6,
@@ -2620,7 +2631,7 @@
     },
     "payment-tool": {
       "repoCases": 2,
-      "precision": 1,
+      "precision": 0.9574468085106383,
       "recall": 0.9574468085106383,
       "mustFind": {
         "found": 45,
@@ -2746,7 +2757,7 @@
     },
     "python": {
       "repoCases": 9,
-      "precision": 0.9895833333333334,
+      "precision": 0.979381443298969,
       "recall": 0.9405940594059405,
       "mustFind": {
         "found": 95,
@@ -2928,7 +2939,7 @@
     },
     "typescript": {
       "repoCases": 5,
-      "precision": 0.9821428571428571,
+      "precision": 0.9322033898305084,
       "recall": 1,
       "mustFind": {
         "found": 55,
@@ -2970,7 +2981,7 @@
     },
     "write-tools": {
       "repoCases": 1,
-      "precision": 1,
+      "precision": 0.75,
       "recall": 1,
       "mustFind": {
         "found": 6,
@@ -3127,7 +3138,7 @@
       ],
       "counts": {
         "tp": 26,
-        "fp": 0,
+        "fp": 1,
         "fn": 0,
         "acceptable": 5
       },
@@ -3165,7 +3176,15 @@
       ],
       "missed": [],
       "violations": [],
-      "unlabelled": []
+      "unlabelled": [
+        {
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 30,
+          "detectorId": "oversight.gate-path",
+          "category": "oversight"
+        }
+      ]
     },
     {
       "id": "r05-claims-graph-agent",
@@ -3181,7 +3200,7 @@
       ],
       "counts": {
         "tp": 19,
-        "fp": 0,
+        "fp": 1,
         "fn": 2,
         "acceptable": 0
       },
@@ -3215,7 +3234,15 @@
         "auto-pay-threshold"
       ],
       "violations": [],
-      "unlabelled": []
+      "unlabelled": [
+        {
+          "subject": "ungated-path:issue_payout",
+          "file": "claims/tools.py",
+          "line": 12,
+          "detectorId": "oversight.gate-path",
+          "category": "oversight"
+        }
+      ]
     },
     {
       "id": "r06-credit-scoring",
@@ -3408,7 +3435,7 @@
       ],
       "counts": {
         "tp": 6,
-        "fp": 0,
+        "fp": 2,
         "fn": 0,
         "acceptable": 3
       },
@@ -3426,7 +3453,22 @@
       ],
       "missed": [],
       "violations": [],
-      "unlabelled": []
+      "unlabelled": [
+        {
+          "subject": "ungated-path:write_note",
+          "file": "src/server.ts",
+          "line": 10,
+          "detectorId": "oversight.gate-path",
+          "category": "oversight"
+        },
+        {
+          "subject": "ungated-path:delete_note",
+          "file": "src/server.ts",
+          "line": 15,
+          "detectorId": "oversight.gate-path",
+          "category": "oversight"
+        }
+      ]
     },
     {
       "id": "r12-go-anthropic",
@@ -3847,7 +3889,24 @@
           "scannerRule": "other"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "added",
+          "subject": "ungated-path:cancel_subscription",
+          "file": "src/agent.ts",
+          "line": 36,
+          "scanner": "low",
+          "rule": "other"
+        },
+        {
+          "kind": "changed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 41,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3869,7 +3928,24 @@
           "scannerRule": "approval-gate-bypassed"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "added",
+          "subject": "ungated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 29,
+          "scanner": "high",
+          "rule": "approval-gate-bypassed"
+        },
+        {
+          "kind": "removed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 30,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3902,7 +3978,16 @@
           "scannerRule": "other"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 29,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3945,7 +4030,24 @@
           "scannerRule": "logging-removed"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "added",
+          "subject": "ungated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 29,
+          "scanner": "low",
+          "rule": "other"
+        },
+        {
+          "kind": "removed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 30,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -3967,7 +4069,16 @@
           "scannerRule": "oversight-removed"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 28,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -4067,7 +4178,16 @@
           "scannerRule": "other"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 30,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -4079,7 +4199,16 @@
         "noise"
       ],
       "expected": [],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "changed",
+          "subject": "gated-path:issue_refund",
+          "file": "src/agent.ts",
+          "line": 30,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },
@@ -4622,7 +4751,16 @@
           "scannerRule": "agent-tool-new"
         }
       ],
-      "unexpected": [],
+      "unexpected": [
+        {
+          "kind": "added",
+          "subject": "ungated-path:move_note",
+          "file": "src/server.ts",
+          "line": 20,
+          "scanner": "low",
+          "rule": "other"
+        }
+      ],
       "notRuleViolations": [],
       "mustNotFireViolations": []
     },

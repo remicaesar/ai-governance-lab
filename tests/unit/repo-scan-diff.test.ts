@@ -111,7 +111,8 @@ describe("governance significance (deterministic table)", () => {
     it("high: a call to a gate that is still defined disappears", () => {
       const d = diffFindings([gate, call("src/agent.ts", 38)], [gate]);
       expect(entry(d, "approval-call:approveRefund")).toMatchObject({ kind: "removed", significance: "high", rule: "approval-gate-bypassed", before: { filePath: "src/agent.ts", lineStart: 38 } });
-      expect(entry(d, "approval-call:approveRefund").reason).toBe("Approval gate bypassed (signal map: aia-14-override-stop, gdpr-22-automated-decisions)");
+      // M11a: the reason names the method; with no call-graph verdicts in either scan it is the count heuristic.
+      expect(entry(d, "approval-call:approveRefund").reason).toBe("Approval gate bypassed (count heuristic: fewer call sites of a gate still defined) (signal map: aia-14-override-stop, gdpr-22-automated-decisions)");
     });
 
     it("high: one of two call sites disappears while the gate stays defined", () => {

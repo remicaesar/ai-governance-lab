@@ -15,7 +15,7 @@
 | # | Entry | Applies if (screening) | Cited provisions (corpus) | Not yet in the corpus | Signals |
 |---|---|---|---|---|---|
 | 1 | `aia-12-logging` Logging and record-keeping | provider or deployer; high-risk | AI Act Art. 12(1) (Unverified); AI Act Art. 12(2) (Unverified); AI Act Art. 19(1) (Unverified); AI Act Art. 13(3)(f) (Unverified) | eu-ai-act-2024-1689 Art. 26(6) | `logging\|tracing:*`, `logging\|logging:*`, `logging\|audit-log`, `data\|retention` |
-| 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | AI Act Art. 14(1) (Unverified); AI Act Art. 14(3) (Unverified); AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|kill-switch` |
+| 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | AI Act Art. 14(1) (Unverified); AI Act Art. 14(3) (Unverified); AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|gated-path:*`, `oversight\|ungated-path:*`, `oversight\|kill-switch` |
 | 3 | `aia-14-interpretability-automation-bias` Interpretability and automation bias | provider; high-risk | AI Act Art. 13(1) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Art. 13(3)(d) (Unverified); AI Act Art. 14(4)(b) (Unverified); AI Act Art. 14(4)(c) (Unverified) | — | none yet |
 | 4 | `aia-15-accuracy-testing` Accuracy declared, measured and tested | provider; high-risk | AI Act Art. 15(1) (Unverified); AI Act Art. 15(3) (Unverified); AI Act Art. 9(6) (Unverified); AI Act Art. 9(8) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Annex IV point 2(g) (Unverified); AI Act Annex IV point 4 (Unverified) | — | `evaluation\|eval:*`, `model\|model-card`, `provider\|model:*` |
 | 5 | `aia-15-robustness-cybersecurity` Robustness and cybersecurity | provider; high-risk | AI Act Art. 15(1) (Unverified); AI Act Art. 15(4) (Unverified); AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(h) (Unverified); CRA Art. 12(1) (Unverified) | — | `guardrail\|guardrail:*`, `mcp\|mcp-server:*` |
@@ -37,7 +37,7 @@
 | 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | AI Act Art. 19(1) (Unverified); AI Act Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
 | 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
 | 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
-| 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Art. 15(4) (Unverified); AI Act Art. 9(5)(a) (Unverified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*` |
+| 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Art. 15(4) (Unverified); AI Act Art. 9(5)(a) (Unverified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*`, `oversight\|ungated-path:*` |
 | 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
 | 25 | `aia-4-ai-literacy` AI literacy | provider or deployer; any-ai-system | none: not citable | eu-ai-omnibus-2026-1744 Art. 1(5) | no code signal |
 
@@ -109,11 +109,13 @@
 
 - `oversight|approval-gate:*` (Human oversight markers): a function or marker that suggests an approval or human-review gate (inferred)
 - `oversight|approval-call:*` (Human oversight markers): a production call site of such a gate (inferred)
+- `oversight|gated-path:*` (Human oversight markers): a tool whose every call path found to a side effect passes an approval gate (call graph, inferred)
+- `oversight|ungated-path:*` (Human oversight markers): a tool with a call path to a side effect (payment, email, file or HTTP write) that passes no approval gate (call graph, inferred)
 - `oversight|kill-switch` (Human oversight markers): a checked AI on/off flag, an emergency stop or a circuit breaker (inferred)
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0029 Human In-the-Loop for AI Agent Actions; NIST AI RMF 1.0 MAP 3.5, MANAGE 2.4.
 
-**Not detected yet:** Whether a gate is on every path to the action it guards (needs call-graph reachability, M11). Auto-approve thresholds raised in configuration.
+**Not detected yet:** Gates the call graph cannot see (M11a follows direct calls only): dependency injection, callbacks stored and called later, graph- or workflow-level interrupts, gates outside the code. Auto-approve thresholds raised in configuration.
 
 **Presence means.** The code names an approval gate, calls it, or checks a stop flag. That is consistent with an override or stop mechanism; it does not show that the gate is enforced on every path, that the stop reaches a safe state, or that people are assigned and able to use it.
 
@@ -129,6 +131,7 @@
 **Pull-request changes worth rating** (input for M4; no significance is set here):
 
 - removed: `oversight|approval-call:*`. A gate call removed while the gate stays defined: an approval bypassed (EMI-99).
+- added: `oversight|ungated-path:*`. A tool path that lost its approval gate, by the call graph (M11a): the gate still defined, no longer on the path.
 - removed: `oversight|kill-switch`. A stop mechanism removed.
 
 **Interpretation.** Art. 14(4)(d) and (e) are the two oversight capabilities with the clearest code counterpart: a branch where a person's decision prevails over the output, and a way to halt the system. The obligation is on the system 'as appropriate and proportionate' (Art. 14(4)) and 'commensurate with the risks, level of autonomy and context of use' (Art. 14(3)), so the expected strength of a gate depends on what the system does. A name-based gate finding is an inferred lead, not proof of enforcement.
@@ -923,6 +926,7 @@
 - `agent|agent-loop` (Agent loops): an agent loop acting on tool calls
 - `mcp|mcp-server:*` (MCP servers and clients): an MCP server
 - `oversight|approval-gate:*` (Human oversight markers): an approval gate (inferred)
+- `oversight|ungated-path:*` (Human oversight markers): a tool that reaches a payment, email, file or HTTP write with no approval gate on the path (call graph, inferred)
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM06:2025 Excessive Agency, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse; MITRE ATLAS AML.T0053 AI Agent Tool Invocation, AML.M0028 Enforce Access Controls for AI Agent Tools, AML.M0029 Human In-the-Loop for AI Agent Actions.
 

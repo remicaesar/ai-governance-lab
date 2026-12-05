@@ -7,6 +7,7 @@ import { ANNEX_III_AREAS, QUESTIONS, screen, type ScreeningAnswers, type Screeni
 import { CORPORA } from "@/lib/corpus";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
+import { GATE_PATH_DETECTOR, buildGatePathFindings } from "@/lib/repo-scan/callgraph";
 import { detectApprovalCalls, detectFile } from "@/lib/repo-scan/scan";
 import { FINDING_CATEGORIES, type RawFinding } from "@/lib/repo-scan/types";
 import { CROSSWALK, SIGNAL_MAP, crosswalkWithStatus, entryApplies, registryCategories, signalMapWithStatus, signalMatches } from "@/lib/signal-map";
@@ -48,6 +49,11 @@ const FIXTURES: Record<string, { path: string; text: string }[]> = {
     { path: "src/review.ts", text: "export async function requireHumanReview(id: string): Promise<boolean> {\n  return queue.ask(id);\n}\n" },
     { path: "src/refund.ts", text: "export async function refund(id: string) {\n  if (!(await requireHumanReview(id))) return;\n  await pay(id);\n}\n" },
   ],
+  "oversight|gated-path:*": [
+    { path: "src/review.ts", text: "export async function requireHumanReview(id: string): Promise<boolean> {\n  return queue.ask(id);\n}\n" },
+    { path: "src/tools.ts", text: 'server.registerTool("refund", {}, async ({ id }) => {\n  if (!(await requireHumanReview(id))) return;\n  await stripe.refunds.create({ charge: id });\n});\n' },
+  ],
+  "oversight|ungated-path:*": [{ path: "src/tools.ts", text: 'server.registerTool("refund", {}, async ({ id }) => {\n  await stripe.refunds.create({ charge: id });\n});\n' }],
   "oversight|kill-switch": [{ path: "src/agent.ts", text: 'export function run() {\n  if (process.env.AI_ENABLED !== "true") return null;\n  return loop();\n}\n' }],
   "evaluation|eval:*": [{ path: "package.json", text: pkg({ promptfoo: "^0.100.0" }) }],
   "model|model-card": [{ path: "MODEL_CARD.md", text: "# Model card\n\nIntended use: fictional.\n" }],
@@ -81,11 +87,12 @@ const FIXTURES: Record<string, { path: string; text: string }[]> = {
   "infrastructure|iac:*": [{ path: "infra/main.tf", text: 'resource "aws_bedrock_guardrail" "g" {\n  name = "fixture"\n}\n' }],
 };
 
-/** Runs the real scanner over a fixture: every detector for each file, then the scan-level approval-call pass. */
-function scanFixture(files: { path: string; text: string }[]): RawFinding[] {
+/** Runs the real scanner over a fixture: every detector for each file, then the scan-level approval-call and gate-path (call graph, M11a) passes. */
+async function scanFixture(files: { path: string; text: string }[]): Promise<RawFinding[]> {
   const findings = files.flatMap((f) => detectFile(f.path, f.text));
   const { calls } = detectApprovalCalls(findings, files.map((f) => ({ path: f.path, lines: f.text.split("\n") })));
-  return [...findings, ...calls];
+  const graph = await buildGatePathFindings(files, [...findings, ...calls]);
+  return [...findings, ...calls, ...graph.findings];
 }
 
 const signalKey = (s: { category: string; subject: string }) => `${s.category}|${s.subject}`;
@@ -257,7 +264,7 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
 });
 
 describe("signal map v1: every signal and category is in the detector registry", () => {
-  const registryIds = new Set([...DETECTORS.map((d) => d.id), APPROVAL_CALL_DETECTOR.id]);
+  const registryIds = new Set([...DETECTORS.map((d) => d.id), APPROVAL_CALL_DETECTOR.id, GATE_PATH_DETECTOR.id]);
 
   it("names only finding categories that a registered detector declares", () => {
     const declared = registryCategories();
@@ -265,13 +272,13 @@ describe("signal map v1: every signal and category is in the detector registry",
     for (const e of SIGNAL_MAP.entries) for (const s of e.signals) expect(declared.has(s.category), `${e.id}: ${s.category}`).toBe(true);
   });
 
-  it("names only signals the real detectors report: each has a fixture that produces a matching finding", () => {
+  it("names only signals the real detectors report: each has a fixture that produces a matching finding", async () => {
     const used = new Set(SIGNAL_MAP.entries.flatMap((e) => e.signals.map(signalKey)));
     for (const key of used) {
       const fixture = FIXTURES[key];
       expect(fixture, `no fixture for signal ${key}`).toBeDefined();
       const [category, subject] = key.split("|");
-      const findings = scanFixture(fixture);
+      const findings = await scanFixture(fixture);
       const hit = findings.find((f) => signalMatches({ category: category as RawFinding["category"], subject }, f));
       expect(hit, `${key}: ${JSON.stringify(findings.map((f) => `${f.detectorId} ${f.category} ${f.subject}`))}`).toBeDefined();
       expect(registryIds.has(hit!.detectorId)).toBe(true);

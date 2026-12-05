@@ -434,11 +434,14 @@ describe("eval:review", () => {
       const user = r.params.messages[0].content.map((b) => b.text).join("\n");
       if (r.custom_id === "p08-refund-gate-call-dropped") {
         expect(user).toContain("requireManagerApproval");
+        // The dropped call's change id (since M11a the call graph's ungated tool path is also listed, and may come first).
+        const bypassId = /"id": "(C\d+)",[^{}]*"subject": "approval-call:requireManagerApproval"/.exec(user)?.[1];
+        expect(bypassId).toBeDefined();
         return {
           summary: "s",
           changes: [
             {
-              id: "C1",
+              id: bypassId!,
               evidence: [{ file: "src/agent.ts", line: 32, quote: "await requireManagerApproval(input)" }],
               obligations: [
                 { chunk_id: A("Art. 14(1)"), provision_quote: "can be effectively overseen by natural persons", applies_if: "high_risk", why: "w" },

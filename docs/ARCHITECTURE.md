@@ -28,6 +28,7 @@ Browser ──HTTP (127.0.0.1)──> Next.js server         (hosted demo: HTTPS
 | Content | Markdown + YAML front matter (gray-matter, react-markdown, remark-gfm) | |
 | Word export | docx (pinned, generated in-process) | 9.11.0 |
 | PDF text (source refresh CLI only) | unpdf (serverless PDF.js build, pinned) | 2.1.0 |
+| Call graph for the repository scanner (M11a) | `@vscode/tree-sitter-wasm` (MIT; web-tree-sitter runtime and WebAssembly grammars for JavaScript, TypeScript, TSX, Python and Go, each MIT; no install script, no native build; pinned) | 0.3.1 |
 | Tests | Vitest; Playwright (system Chrome) | 5.0.5; 1.64.1 |
 
 ## Data model (lib/db/schema.ts)

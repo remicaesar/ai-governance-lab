@@ -11,6 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
+import { buildGatePathFindings } from "./callgraph";
 import { contextOf } from "./context";
 import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
@@ -314,6 +315,22 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       const room = Math.max(0, limits.maxFindings - findings.length);
       findings.push(...calls.slice(0, room));
       if (calls.length > room && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${calls.length - room} approval-gate call site(s) not recorded`);
+      // M11a: gate reachability on the call graph, over the same files (already read, within every cap); nothing is read again.
+      try {
+        const graph = await buildGatePathFindings(
+          codeFiles.map((f) => ({ path: f.path, text: f.lines.join("\n") })),
+          findings,
+          { timeUp: () => timeUp() || cancelled() },
+        );
+        notes.push(graph.note);
+        if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}`);
+        const room2 = Math.max(0, limits.maxFindings - findings.length);
+        findings.push(...graph.findings.slice(0, room2));
+        if (graph.findings.length > room2 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${graph.findings.length - room2} gate-path finding(s) not recorded`);
+      } catch {
+        // Like a failing detector, a failing call graph never fails the scan: the count heuristic stands alone, and the notes say so.
+        notes.push("Call graph (tree-sitter) failed on this repository; approval-gate findings use the call-site count heuristic (EMI-99) only.");
+      }
     }
   } finally {
     clearTimeout(timer);
