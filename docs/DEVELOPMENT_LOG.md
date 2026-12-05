@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-05 — TIDE workflow pin refresh after the deterministic build
+
+Branch `fm/aigl-tide-pin-refresh-11`. The deterministic build (entry below) changed the checker Railway serves, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 once it was deployed. The only change is `CHECKER_SHA256` (`745f8789…` → `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`), the hash of a build of `main` at 712a34c, which is now the same on macOS and Linux. Nothing else changes.
+
 ## 2026-12-05 — the TIDE checker bundle is the same on macOS and Linux
 
 Branch `fm/aigl-checker-deterministic`. No migration, no seed change; one new direct dev dependency, `pako` 1.0.11 (MIT and Zlib), already in the lockfile through `jszip`, so `npm ci` downloads nothing new. **The served checker changes on Linux** (the hash Railway serves). The lab's TIDE check on this pull request passed, because TIDE still served the previous build; once this is deployed, every TIDE check fails on the pinned SHA-256 until the pin is refreshed (a separate pull request).
