@@ -1,8 +1,12 @@
 # Development log
 
+## 2026-12-05 — TIDE workflow pin refresh after the deterministic build
+
+Branch `fm/aigl-tide-pin-refresh-11`. The deterministic build (entry below) changed the checker Railway serves, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 once it was deployed. The only change is `CHECKER_SHA256` (`745f8789…` → `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`), the hash of a build of `main` at 712a34c, which is now the same on macOS and Linux. Nothing else changes.
+
 ## 2026-12-05 — the TIDE checker bundle is the same on macOS and Linux
 
-Branch `fm/aigl-checker-deterministic`. No migration, no seed change; one new direct dev dependency, `pako` 1.0.11 (MIT and Zlib), already in the lockfile through `jszip`, so `npm ci` downloads nothing new. **The served checker changes on Linux** (the hash Railway serves), so the lab's TIDE check on this pull request fails on the pinned SHA-256 until it is deployed and the pin refreshed (a separate pull request).
+Branch `fm/aigl-checker-deterministic`. No migration, no seed change; one new direct dev dependency, `pako` 1.0.11 (MIT and Zlib), already in the lockfile through `jszip`, so `npm ci` downloads nothing new. **The served checker changes on Linux** (the hash Railway serves). The lab's TIDE check on this pull request passed, because TIDE still served the previous build; once this is deployed, every TIDE check fails on the pinned SHA-256 until the pin is refreshed (a separate pull request).
 
 `scripts/build-tide-checker.ts` raw-deflated the inline tree-sitter WebAssembly with `zlib.deflateRawSync`, whose output differs between platforms: the same commit built to `f86c78b5…` on macOS and `745f8789…` on Linux (the pin-refresh entry below). The build now deflates with `pako.deflateRaw` (level 9), a pure-JavaScript port of zlib whose output does not depend on the machine; the bundle still inflates with `node:zlib`, which reads any valid raw-deflate stream, so the checker's runtime is unchanged. Storing the WebAssembly uncompressed would also have been deterministic, but would grow the bundle from about 4.5 to about 6.9 MB. With pako the bundle is 4,513,929 bytes, SHA-256 `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`, both on macOS arm64 and in a linux/amd64 `node:22-bookworm-slim` container (`npm ci`); the previous Linux build was 4,542,765 bytes (28,836 more). pako's output equals macOS's zlib here, which is why the hash matches the earlier macOS build.
 
