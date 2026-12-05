@@ -29,6 +29,8 @@ export type ScanOptions = {
   detectors?: Detector[];
   /** Root-relative files to scan instead of listing the root (the base commit's extracted files); checked and capped like git-listed files. */
   files?: string[];
+  /** Root-relative files the caller could not read (the base commit's oversized or unreadable files): the call graph marks them as not indexed. */
+  unread?: string[];
 };
 
 /** How many skipped paths a result lists (the count is always complete). */
@@ -204,6 +206,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
   const findings: RawFinding[] = [];
   /** Lines of the code files read, for the whole-scan approval-call pass (bounded by the total-bytes cap). */
   const codeFiles: { path: string; lines: string[]; prompt: PromptLines }[] = [];
+  const unread: string[] = [...(opts.unread ?? [])];
   let filesScanned = 0;
   let mode: ScanResult["mode"] = "fs";
   let commitSha: string | null = null;
@@ -274,6 +277,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       };
       if (ok.size > limits.maxFileBytes) {
         skip(rel, "too_large");
+        unread.push(rel);
         if (!fromPath()) break;
         continue;
       }
@@ -287,6 +291,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         buf = await fs.readFile(ok.abs);
       } catch {
         skip(rel, "unreadable");
+        unread.push(rel);
         continue;
       }
       totalBytes += buf.length;
@@ -322,7 +327,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         const graph = await buildCallGraphFindings(
           codeFiles.map((f) => ({ path: f.path, text: f.lines.join("\n") })),
           findings,
-          { timeUp: () => timeUp() || cancelled() },
+          { timeUp: () => timeUp() || cancelled(), unread },
         );
         notes.push(graph.note);
         if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}${graph.dataFlow.stopped ? ", data flow not reported" : ""}`);

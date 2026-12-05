@@ -8,6 +8,8 @@
  * field, a Python flow of a name and a phone number to OpenAI, and model calls
  * with and without a logger.
  */
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildCallGraphFindings, parserFor } from "@/lib/repo-scan/callgraph";
@@ -373,6 +375,43 @@ describe("significance with the data flow (personal-data-to-provider, model-call
   it("another path for a category that already reached the provider is medium", () => {
     const d = diffFindings([provider, logged(4), flow(4)], [provider, logged(4), flow(4), f("personal-data-to-provider:email:anthropic", "src/other.ts", 9)]);
     expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "medium", rule: "personal-data-to-provider" });
+  });
+
+  it("is not raised for a flow through a file the older scan did not read (over the per-file size cap)", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-dataflow-unread-"));
+    try {
+      const write = (padding: number) => {
+        fs.mkdirSync(path.join(dir, "src/lib"), { recursive: true });
+        fs.writeFileSync(
+          path.join(dir, "src/lib/claims.ts"),
+          [
+            'import Anthropic from "@anthropic-ai/sdk";',
+            "const client = new Anthropic();",
+            "export async function claim(customer: { email: string }) {",
+            '  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: customer.email }] });',
+            "}",
+            `// ${"x".repeat(padding)}`,
+            "",
+          ].join("\n"),
+        );
+        fs.writeFileSync(path.join(dir, "src/lib/llm.ts"), 'import Anthropic from "@anthropic-ai/sdk";\nexport const make = () => new Anthropic();\n');
+      };
+      const limits = { maxFileBytes: 4_000 };
+      write(8_000);
+      const before = await scanRepository(dir, { limits });
+      expect(before.skipped).toContainEqual({ path: "src/lib/claims.ts", reason: "too_large" });
+      expect(flows(before.findings)).toEqual([]);
+      const marker = one(before.findings, "reachability-fallback");
+      expect(marker).toMatchObject({ filePath: "src/lib/claims.ts" });
+      expect(marker.evidence).toContain("no data flow was followed through this file");
+      write(10);
+      const after = await scanRepository(dir, { limits });
+      expect(flows(after.findings).map((x) => x.subject)).toEqual(["personal-data-to-provider:email:anthropic"]);
+      const d = diffFindings(before.findings, after.findings, { beforeScan: before });
+      expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("is not raised for a flow through a file the older scan could not parse", async () => {

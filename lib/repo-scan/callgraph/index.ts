@@ -109,7 +109,7 @@ export async function parserFor(lang: Lang): Promise<Parser> {
 
 export type GateFileInput = { path: string; text: string };
 export type KnownFinding = { detectorId: string; subject: string; filePath: string; lineStart: number; category?: string };
-export type FallbackReason = "unsupported" | "parse-error" | "time-cap" | "unavailable";
+export type FallbackReason = "unsupported" | "parse-error" | "time-cap" | "unavailable" | "unread";
 export type GatePathResult = {
   findings: RawFinding[];
   /** Production code files considered, and how many were indexed. */
@@ -130,6 +130,7 @@ const FALLBACK_TEXT: Record<FallbackReason, (p: string) => string> = {
   "parse-error": () => "tree-sitter could not parse this file",
   "time-cap": () => "the scan's time cap was reached before the call graph indexed this file",
   unavailable: () => "the call graph could not start",
+  unread: () => "the scan did not read this file (too large or unreadable)",
 };
 
 /** Findings that make an unindexed file matter for gate reachability: a tool, a gate, a gate call or a payment action in it. */
@@ -152,10 +153,10 @@ type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef |
  * `known` are the scan's other findings (tools, gates, gate calls, payment
  * actions, provider imports).
  */
-export async function buildCallGraphFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean } = {}): Promise<GatePathResult> {
+export async function buildCallGraphFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean; unread?: string[] } = {}): Promise<GatePathResult> {
   const timeUp = opts.timeUp ?? (() => false);
   const prod = files.filter((f) => isCode(f.path) && contextOf(f.path) === "production").sort((a, b) => a.path.localeCompare(b.path));
-  const fellBack: Record<FallbackReason, number> = { unsupported: 0, "parse-error": 0, "time-cap": 0, unavailable: 0 };
+  const fellBack: Record<FallbackReason, number> = { unsupported: 0, "parse-error": 0, "time-cap": 0, unavailable: 0, unread: 0 };
   const failed = new Map<string, FallbackReason>();
   const indexed: Indexed[] = [];
   const tools = new Set<string>();
@@ -211,21 +212,22 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
   } finally {
     for (const p of parsers.values()) p.delete();
   }
+  for (const p of opts.unread ?? []) if (isCode(p) && langOf(p) && contextOf(p) === "production" && !failed.has(p)) failed.set(p, "unread");
   for (const r of failed.values()) fellBack[r]++;
 
   const out: RawFinding[] = [];
   // Fallback markers: one per unindexed production code file holding a finding that matters here, at the first such line,
-  // and one per production code file that did not parse (line 1 when nothing in it matters here), so a later diff knows
-  // the data flow did not see that file.
+  // and one per production code file that did not parse or that the scan did not read (line 1 when nothing in it matters
+  // here), so a later diff knows the data flow did not see that file.
   const firstLine = new Map<string, number>();
-  for (const [file, reason] of failed) if (reason === "parse-error") firstLine.set(file, 1);
+  for (const [file, reason] of failed) if (reason === "parse-error" || reason === "unread") firstLine.set(file, 1);
   const relevantLine = new Map<string, number>();
   for (const f of known) if (failed.has(f.filePath) && relevant(f)) relevantLine.set(f.filePath, Math.min(relevantLine.get(f.filePath) ?? Infinity, f.lineStart));
   for (const [file, line] of relevantLine) firstLine.set(file, line);
   for (const [file, line] of [...firstLine].sort((a, b) => a[0].localeCompare(b[0]))) {
     const reason = failed.get(file)!;
     if (reason === "unavailable") continue;
-    push(out, { subject: FALLBACK_SUBJECT, file, line, confidence: "low", evidence: `${COUNT_HEURISTIC_LABEL} ${FALLBACK_TEXT[reason](file)}; approval-gate findings here use the call-site count` });
+    push(out, { subject: FALLBACK_SUBJECT, file, line, confidence: "low", evidence: `${COUNT_HEURISTIC_LABEL} ${FALLBACK_TEXT[reason](file)}; ${relevantLine.has(file) ? "approval-gate findings here use the call-site count" : "no data flow was followed through this file"}` });
   }
   let unwalkedTools = 0;
   const dataFlow = { flows: 0, modelCalls: 0, logged: 0, stopped: false };
@@ -252,11 +254,12 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
   if (fellBack["parse-error"]) parts.push(`${fellBack["parse-error"]} did not parse`);
   if (fellBack.unsupported) parts.push(`${fellBack.unsupported} in a language with no call-graph grammar`);
   if (fellBack["time-cap"]) parts.push(`${fellBack["time-cap"]} not indexed before the time cap`);
+  if (fellBack.unread) parts.push(`${fellBack.unread} not read by the scan (too large or unreadable)`);
   if (fellBack.unavailable) parts.push(`${fellBack.unavailable} not indexed because the parser could not start`);
-  const fell = prod.length - indexed.length;
+  const fell = prod.length + fellBack.unread - indexed.length;
   const note = unavailable
     ? `${CALL_GRAPH_UNAVAILABLE_NOTE} (${unavailable}); approval-gate findings use the call-site count heuristic (EMI-99) only.`
-    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}${
+    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length + fellBack.unread} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}${
         !indexed.length ? "" : dataFlow.stopped ? "; the time cap stopped the data flow, so no personal-data or model-call logging findings were reported" : `; data flow: ${dataFlow.flows} personal-data path(s) to a provider call; ${dataFlow.modelCalls} model call(s), ${dataFlow.logged} with a logging call in the same function`
       }.`;
   return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, dataFlow, note };
