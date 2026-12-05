@@ -54,7 +54,9 @@
  * Data flow (M11b). Personal data reaching a provider call
  * (personal-data-to-provider:<category>:<provider>) is high when that
  * category reached that provider nowhere in the older scan, medium when it
- * is another path for a category the provider already received; a model call
+ * is another path for a category the provider already received (the newer
+ * scan has more production findings of that subject, so a flow that only
+ * moves to another file is low); a model call
  * that had a logging call in its function and no longer does
  * (model-call-unlogged:<provider> added where the file has fewer
  * model-call-logged:<provider>) is medium. Like M11a, these only raise: they
@@ -198,7 +200,8 @@ const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || isBypass(x);
 /** M11b: a call-graph logger finding (model call with or without a logging call in its function): not a logging marker. */
 const isModelCallLog = (s: string) => s.startsWith(LOGGED_PREFIX) || s.startsWith(UNLOGGED_PREFIX);
 /** M11b: personal data reaching a provider call, added, where the older scan could have shown it. */
-const isPiiFlowAdded = (x: RuleContext) => x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(PII_FLOW_PREFIX);
+const isPiiFlowAdded = (x: RuleContext) =>
+  x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(PII_FLOW_PREFIX) && (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
 /** M11b: a model call whose function lost its logging call. */
 const isLoggingDropped = (x: RuleContext) =>
   x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(UNLOGGED_PREFIX) && x.loggingDropped.has(`${x.f.filePath}|${x.f.subject.slice(UNLOGGED_PREFIX.length)}`);

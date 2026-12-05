@@ -375,6 +375,23 @@ describe("significance with the data flow (personal-data-to-provider, model-call
     expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "medium", rule: "personal-data-to-provider" });
   });
 
+  it("a flow that only moves to another file (a rename, code unchanged) is not rated medium", async () => {
+    const text = [
+      'import Anthropic from "@anthropic-ai/sdk";',
+      "const client = new Anthropic();",
+      "export async function claim(customer: { email: string }) {",
+      '  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: customer.email }] });',
+      "}",
+      "",
+    ].join("\n");
+    const before = await graphOf([{ path: "src/lib/claims.ts", text }]);
+    const after = await graphOf([{ path: "src/lib/claim.ts", text }]);
+    expect(of(before, "personal-data-to-provider:email:anthropic")).toHaveLength(1);
+    const d = diffFindings(before, after);
+    expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+    expect(entry(d, "personal-data-to-provider:email:anthropic", "removed")).toMatchObject({ significance: "low" });
+  });
+
   it("a flow whose path only moved is not rated", () => {
     const d = diffFindings([provider, flow(4)], [provider, flow(6)]);
     expect(entry(d, "personal-data-to-provider:email:anthropic", "changed")).toMatchObject({ significance: "low" });
