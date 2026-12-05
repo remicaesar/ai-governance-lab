@@ -111,11 +111,20 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
     if (!v) imported.set(k, (v = graph.importedFrom(file, name)));
     return v;
   };
+  // A call of a provider SDK's shape stays a library call unless it resolves to repository code through what ties it there:
+  // a plain call, a bare `this.`/`self.` method, the module its receiver is imported from, or the function its receiver
+  // names. A chained receiver (`self.client.messages.create`) or a repository-wide match on the method name alone does not.
+  const tied = (file: number, c: CallRec, ts: FnRef[]) => {
+    if (!c.recv || (c.recvIsIdent && (c.recv === "this" || c.recv === "self"))) return true;
+    if (!c.recvIsIdent) return false;
+    const from = importedFrom(file, c.recv);
+    return ts.every((t) => from.includes(fns[t].file) || fns[t].rec.name === c.recv);
+  };
   files.forEach((f, file) => {
     f.idx.calls.forEach((c, ci) => {
-      if (targets[file][ci].length) return;
       const shapes = modelCallProviders(c.callee);
       if (!shapes.length) return;
+      if (targets[file][ci].length && tied(file, c, targets[file][ci])) return;
       const avail = new Set(reach[file]);
       if (c.recv && c.recv !== "this" && c.recv !== "self") for (const from of importedFrom(file, c.recv)) for (const p of reach[from]) avail.add(p);
       const ps = shapes.filter((p) => avail.has(p));

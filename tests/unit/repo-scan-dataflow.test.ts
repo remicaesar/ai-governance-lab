@@ -197,6 +197,37 @@ describe("personal data to a provider call: what counts as a flow", () => {
     expect(fs.filter((f) => f.detectorId === MODEL_CALL_LOG_DETECTOR.id)).toEqual([]);
   });
 
+  it("an SDK call stays a provider call when a repository method merely shares its name", async () => {
+    const fs = await graphOf([
+      {
+        path: "app/chat.py",
+        text: ["import ollama", "", "def answer(user):", '    return ollama.chat(model="llama3", messages=[{"role": "user", "content": user.email}])', ""].join("\n"),
+      },
+      { path: "app/bot.py", text: ["class Bot:", "    def chat(self, msgs):", "        return msgs", ""].join("\n") },
+    ]);
+    expect(one(fs, "personal-data-to-provider:email:ollama")).toMatchObject({ filePath: "app/chat.py", lineStart: 4 });
+    expect(one(fs, "model-call-unlogged:ollama")).toMatchObject({ filePath: "app/chat.py", lineStart: 4 });
+  });
+
+  it("a wrapper method calling the SDK through a chained receiver of the same name is still a provider call", async () => {
+    const fs = await graphOf([
+      {
+        path: "app/gemini.py",
+        text: [
+          "import google.generativeai as genai",
+          "",
+          "class Gemini:",
+          "    def __init__(self):",
+          '        self.model = genai.GenerativeModel("gemini-1.5-pro")',
+          "    def generate_content(self, user):",
+          "        return self.model.generate_content(user.email)",
+          "",
+        ].join("\n"),
+      },
+    ]);
+    expect(one(fs, "personal-data-to-provider:email:google")).toMatchObject({ filePath: "app/gemini.py", lineStart: 7 });
+  });
+
   it("a client created in another file still makes its calls provider calls", async () => {
     const fs = await graphOf([
       { path: "src/client.ts", text: 'import OpenAI from "openai";\nexport const openai = new OpenAI();\n' },
