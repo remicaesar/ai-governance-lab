@@ -439,9 +439,9 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
     const es = entries.get(tool)!.sort((a, b) => a.file - b.file || a.line - b.line || a.start - b.start);
     const starts = es.map((e) => ({ e, edges: (out.get(owner(e.file, e.fn)) ?? []).filter((x) => (x.call ? x.call.start >= e.start && x.call.end <= e.end : fnStart(x) >= e.start && fnStart(x) < e.end)) }));
     collectCandidates(tool, es, starts);
-    const ungated = walk(starts, out, isGateFn, false);
+    const ungated = walkKnownFirst(starts, out, isGateFn, false);
     if (ungated === CAPPED) continue;
-    const found = ungated ?? walk(starts, out, isGateFn, true);
+    const found = ungated ?? walkKnownFirst(starts, out, isGateFn, true);
     if (!found || found === CAPPED) continue;
     const onPaths = gatesOnSinkPaths(starts, out, isGateFn, sinky);
     const { entry, path: hops } = found;
@@ -597,13 +597,24 @@ function bounded(make: (list: string) => string, names: string[]): string {
 }
 
 /**
+ * The walk to a sink-pattern side effect, or, only when there is none, to a
+ * labelled one (M11c): a path ends at a labelled call only when no path ends
+ * at a known side effect, so a new label never hides one.
+ */
+function walkKnownFirst(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
+  const known = walk(starts, out, isGate, all, false);
+  return known && known !== CAPPED ? known : walk(starts, out, isGate, all, true);
+}
+
+/**
  * Breadth-first from the handlers' edges to the first sink, in source order
  * (so the path is a shortest one and the same every run). With `all` false,
  * only edges no gate dominates are taken: a sink reached that way is an
- * ungated path. Gate functions are never entered. CAPPED when no sink was
- * found but the hop or visit bound cut the search short.
+ * ungated path. With `labelled` false, a LABELLED_SINK call is not a sink.
+ * Gate functions are never entered. CAPPED when no sink was found but the
+ * hop or visit bound cut the search short.
  */
-function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
+function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean, labelled: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
   type Step = { edge: Edge; prev: Step | null; entry: Entry; depth: number };
   const seen = new Set<FnRef>();
   let frontier: Step[] = [];
@@ -619,7 +630,7 @@ function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, i
     const next: Step[] = [];
     for (const s of frontier) {
       if (!all && s.edge.gateBy) continue;
-      if (s.edge.sink) return { entry: s.entry, path: pathOf(s) };
+      if (s.edge.sink && (labelled || s.edge.sink !== LABELLED_SINK)) return { entry: s.entry, path: pathOf(s) };
       if (s.depth >= MAX_PATH_HOPS) {
         capped ||= s.edge.targets.some((t) => !seen.has(t) && !isGate(t));
         continue;

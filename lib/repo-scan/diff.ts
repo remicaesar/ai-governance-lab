@@ -100,7 +100,7 @@
  * `reason`, which TIDE stores and the PR comment prints.
  */
 import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
-import { labelsOfNotes } from "./callgraph/labels";
+import { LABELLED_SINK, labelsOfNotes } from "./callgraph/labels";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -465,11 +465,13 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const ta = gatesByTool(pa);
   const lostTools = new Set<string>();
   const lostGates = new Set<string>();
-  // M11c: side effects first labelled in the newer scan. A tool's ungated path that ends at one (or that cannot be read whole) may be the label's doing, not the code's.
+  // M11c: side effects first labelled in the newer scan. A tool's ungated path whose last hop (marked labelled, or cut short) is one may be the label's doing, not the code's (the walk ends at a labelled call only when no path ends at a known side effect).
   const sinksBefore = labelsOfNotes(opts.beforeScan?.notes ?? []).sideEffects;
   const newSinks = [...labelsOfNotes(opts.afterScan?.notes ?? []).sideEffects].filter((x) => !sinksBefore.has(x));
+  const lastHop = (evidence: string) => evidence.slice(evidence.lastIndexOf(" → ") + 3);
   const byLabel = (tool: string) =>
-    newSinks.length > 0 && pa.some((f) => f.subject === `${UNGATED_PATH_PREFIX}${tool}` && (f.evidence.endsWith("…") || newSinks.some((x) => f.evidence.includes(` → ${x} (`))));
+    newSinks.length > 0 &&
+    pa.some((f) => f.subject === `${UNGATED_PATH_PREFIX}${tool}` && (f.evidence.endsWith(` [${LABELLED_SINK}]`) || f.evidence.endsWith("…")) && newSinks.some((x) => lastHop(f.evidence).startsWith(`${x} (`)));
   for (const [tool, b] of tb) {
     const a = ta.get(tool);
     if (!a?.ungated || !b.gates || (b.ungated && !a.gates) || byLabel(tool)) continue;

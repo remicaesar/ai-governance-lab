@@ -193,6 +193,23 @@ describe("an accepted side-effect label", async () => {
     expect(of(labelled.findings, "ungated-path:text_customer")[0].evidence).toContain("sms.messages.create");
     expect(highs(plain, labelled)).toEqual([]);
   });
+
+  it("a new side-effect label does not hide a bypass the code makes in the same change: an earlier labelled call does not stand in for the payment", async () => {
+    // Before: approval, then the text, then the refund (gated). After: the text and the refund both run before the approval.
+    const gate = '  if (!(await requireManagerApproval(args))) return { content: [{ type: "text", text: "refused" }] };\n';
+    const send = "  await sendText(args.phone, args.body);\n";
+    const refund = "  await refundPayment(args.orderId, args.amount);\n";
+    const old = variant((t) => t.replace(gate + send, gate + send + refund));
+    const now = variant((t) => t.replace(gate + send, send + refund + gate));
+    const b = await scanRepository(old);
+    const a = await scanRepository(now, { labels: SINK_LABEL });
+    expect(of(b.findings, "gated-path:text_customer")).toHaveLength(1);
+    const verdict = of(a.findings, "ungated-path:text_customer");
+    expect(verdict).toHaveLength(1);
+    expect(verdict[0].evidence).toMatch(/stripe\.refunds\.create \(src\/payments\.ts:6\) \[payment\]$/);
+    const bypass = highs(b, a).find((e) => e.rule === "approval-gate-bypassed");
+    expect(bypass?.reason).toContain("call graph");
+  });
 });
 
 describe("labels in the workspace: suggestions until the owner accepts them", () => {
@@ -285,7 +302,7 @@ describe("labels in the workspace: suggestions until the owner accepts them", ()
     const findingsBefore = ra.listFindings(db, scan.id);
 
     // Pending: a new scan is the same as the first.
-    expect(ma.acceptedLabels(db, conn.id)).toEqual({ gates: [], sideEffects: [] });
+    expect(ra.acceptedLabels(db, conn.id)).toEqual({ gates: [], sideEffects: [] });
     const pendingScan = await ra.runScan(db, conn.id);
     const subjects = (id: number) => ra.listFindings(db, id).map((f) => `${f.detectorId}|${f.subject}|${f.filePath}:${f.lineStart}|${f.evidence}`);
     expect(subjects(pendingScan.id)).toEqual(subjects(scan.id));
@@ -299,7 +316,7 @@ describe("labels in the workspace: suggestions until the owner accepts them", ()
     const audit = listAudit(db).filter((r) => r.entity === "model_suggestion");
     expect(audit.map((r) => r.entityId).sort()).toEqual([gate.id, sink.id].sort());
 
-    expect(ma.acceptedLabels(db, conn.id)).toEqual({ gates: [{ name: "checkWithSupervisor", ref: `S${gate.id}` }], sideEffects: [] });
+    expect(ra.acceptedLabels(db, conn.id)).toEqual({ gates: [{ name: "checkWithSupervisor", ref: `S${gate.id}` }], sideEffects: [] });
     const next = await ra.runScan(db, conn.id);
     const fs2 = ra.listFindings(db, next.id);
     expect(fs2.some((f) => f.subject === "gated-path:refund_order")).toBe(true);

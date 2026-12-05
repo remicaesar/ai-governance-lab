@@ -458,9 +458,6 @@ export function acceptSuggestion(db: DB, id: number, opts: { replace?: boolean }
   });
 }
 
-/** The call-graph labels accepted for a repository connection (M11c; lib/services/repo-assessment.ts). */
-export const acceptedLabels = ra.acceptedLabels;
-
 /** A person dismisses (for a label, rejects) a suggestion. Nothing else changes. */
 export function dismissSuggestion(db: DB, id: number): SuggestionRow {
   const sug = pending(db, id);
