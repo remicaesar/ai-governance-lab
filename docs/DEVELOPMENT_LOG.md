@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-05 — TIDE workflow pin refresh after M11a
+
+Branch `fm/aigl-tide-pin-refresh-10`. M11a changed the checker bundle (scanner `repo-scan-0.7.0`), so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The workflow is regenerated with `renderWorkflow`: the only change is `CHECKER_SHA256` (`b6d6a416…` → `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`), the hash `npm run tide:checker` prints for a build of `main` at f90336e (two builds gave the same hash). Nothing else changes.
+
 ## 2026-12-05 — gate reachability on a tree-sitter call graph (research plan M11a)
 
 Branch `fm/aigl-m11a-callgraph-gates`. No migration, no seed change; **one new dependency**, `@vscode/tree-sitter-wasm` 0.3.1 (MIT), and **the TIDE checker bundle changes** (scanner `repo-scan-0.7.0`), so the workflow pin must be refreshed after deployment (a separate pull request; until then the lab's TIDE check fails on the pinned SHA-256). This is the first of the three pull requests the research plan splits M11 into (§6.1 item 6, §8; decision D8(a)): a per-repository call graph and the question "does every path from a tool handler to a side-effecting call pass through an approval gate?", replacing the EMI-99 count heuristic for approval-gate changes where it can decide. How it works is in `docs/REPO_ASSESSMENT.md`, "Call graph and gate reachability". This entry records the decisions.
