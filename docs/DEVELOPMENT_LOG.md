@@ -2,7 +2,7 @@
 
 ## 2026-12-05 — TIDE workflow pin refresh after M11a
 
-Branch `fm/aigl-tide-pin-refresh-10`. M11a changed the checker bundle (scanner `repo-scan-0.7.0`), so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The workflow is regenerated with `renderWorkflow`: the only change is `CHECKER_SHA256` (`b6d6a416…` → `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`), the hash `npm run tide:checker` prints for a build of `main` at f90336e (two builds gave the same hash). Nothing else changes.
+Branch `fm/aigl-tide-pin-refresh-10`. M11a changed the checker bundle (scanner `repo-scan-0.7.0`), so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The workflow is regenerated with `renderWorkflow`: the only change is `CHECKER_SHA256` (`b6d6a416…` → `745f8789d873a72cd5b9c4fddcdc6bd3beb99a21b7aff39fd77c9d72205ba86a`), the hash of the linux/amd64 build of `main` at f90336e that Railway deployed (`node:22-bookworm-slim`, `npm ci`, `npm run build`, per the Dockerfile). A macOS build of the same commit hashes to `f86c78b5…`, which the first version of this pull request pinned and which TIDE rejected: the two bundles differ only in the base64 lines of the inlined tree-sitter WASM, because `zlib.deflateRawSync` output in `scripts/build-tide-checker.ts` depends on the platform (the WASM decompresses to identical bytes). Making the build platform-independent is a separate task. Nothing else changes.
 
 ## 2026-12-05 — gate reachability on a tree-sitter call graph (research plan M11a)
 
