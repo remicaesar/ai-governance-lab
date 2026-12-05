@@ -211,6 +211,31 @@ describe("the call graph decides only for gates it assessed", () => {
   });
 });
 
+describe("a gate shared by two paths of one tool", () => {
+  const known = [
+    { detectorId: "agent-tools.declared", subject: "tool:refund", filePath: "src/tools.ts", lineStart: 2 },
+    { detectorId: "oversight.approval", subject: "approval-gate:approveRefund", filePath: "src/gates.ts", lineStart: 1 },
+  ];
+  const gates = { path: "src/gates.ts", text: "export async function approveRefund(x: unknown) { return true; }\n" };
+  const tools = (elseGated: boolean) => ({
+    path: "src/tools.ts",
+    text: `import { approveRefund } from "./gates";\nserver.registerTool("refund", {}, async (x) => {\n  if (x.k) {\n    if (!(await approveRefund(x))) return;\n    await stripe.refunds.create({});\n  } else {\n${elseGated ? "    if (!(await approveRefund(x))) return;\n" : ""}    await stripe.payouts.create({});\n  }\n});\n`,
+  });
+
+  it("dropping the gate on one branch is a bypass by the call graph, though the gate still guards the other branch", async () => {
+    const before = await buildGatePathFindings([tools(true), gates], known);
+    const after = await buildGatePathFindings([tools(false), gates], known);
+    expect(before.findings.map((x) => x.subject)).toEqual(["gated-path:refund"]);
+    expect(after.findings.map((x) => x.subject)).toEqual(["ungated-path:refund"]);
+    const def = f("approval-gate:approveRefund", "src/gates.ts", 1);
+    const d = diffFindings([def, call("src/tools.ts", 4), call("src/tools.ts", 7), ...before.findings], [def, call("src/tools.ts", 4), ...after.findings]);
+    const removed = entry(d, "approval-call:approveRefund", "removed");
+    expect(removed).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(removed.reason).toContain("call graph");
+    expect(entry(d, "ungated-path:refund", "added")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+  });
+});
+
 describe("the call graph's evidence and bounds", () => {
   const known = (file: string, gates: string[]) => [
     { detectorId: "agent-tools.declared", subject: "tool:t", filePath: file, lineStart: 2 },

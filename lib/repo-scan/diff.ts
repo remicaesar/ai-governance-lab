@@ -39,8 +39,10 @@
  * verdicts (gated-path:<tool> and ungated-path:<tool> findings,
  * lib/repo-scan/callgraph) name the gates on each tool's paths. A gate call
  * removed, moved or edited is a bypass (high) when a tool whose paths were
- * gated by that gate before has an ungated path after (the gate still
- * defined); the newly ungated tool path is itself rated high by the same rule.
+ * all gated before, that gate among them, has an ungated path after, or when
+ * a tool that already had an ungated path no longer names that gate on any
+ * path (the gate still defined either way); the newly ungated tool path is
+ * itself rated high by the same rule.
  * Otherwise the call graph decides instead of the count only for a gate it
  * assessed: one a verdict in the older scan names, every tool naming it there
  * still has a verdict in the newer scan, and neither scan marks the call
@@ -259,7 +261,7 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     label: "Approval call moved or replaced — check the old path still goes through a gate",
     signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"],
     applies: isMovedCall,
-    method: (x) => (x.graph ? "call graph: every tool path found still passes a gate" : "count heuristic"),
+    method: (x) => (x.graph ? "call graph: no tool whose paths this gate guarded has lost it" : "count heuristic"),
   }),
   rule({ id: "model-changed", level: "medium", label: "Model id or version changed", signals: ["aia-substantial-modification", "aia-26-1-deployer-instructions", "aia-15-accuracy-testing"], applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") }),
   rule({ id: "prompt-changed", level: "medium", label: "System prompt changed", signals: ["aia-substantial-modification", "prompt-injection-and-leakage"], applies: (x) => isEdited(x) && x.f.category === "prompt" }),
@@ -348,7 +350,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const pa = prodOf(after);
   const fallbackBefore = new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
   const fallbackAfter = new Set(pa.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
-  // A tool loses a gate when a gate that guarded one of its paths before (and is still defined) guards none after, and the tool has an ungated path after.
+  // A tool loses a gate (still defined) when it has an ungated path after and either every path was gated before, that gate among them, or the gate guards none of its paths after.
   const gatesByTool = (fs: DiffableFinding[]) => {
     const m = new Map<string, { gates: Set<string>; ungated: boolean }>();
     for (const f of fs) {
@@ -373,7 +375,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     const a = ta.get(tool);
     if (!a?.ungated) continue;
     for (const g of b.gates) {
-      if (a.gates.has(g) || !na.has(`approval-gate:${g}`)) continue;
+      if ((b.ungated && a.gates.has(g)) || !na.has(`approval-gate:${g}`)) continue;
       lostTools.add(tool);
       lostGates.add(g);
     }
