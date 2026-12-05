@@ -42,17 +42,14 @@
  * all gated before, that gate among them, has an ungated path after, or when
  * a tool that already had an ungated path no longer names that gate on any
  * path (the gate still defined either way); the newly ungated tool path is
- * itself rated high by the same rule.
- * Otherwise the call graph decides instead of the count only for a gate it
- * assessed: one a verdict in the older scan names, every tool naming it there
- * still has a verdict in the newer scan, and neither scan marks the call
- * site's file as left to the count heuristic (reachability-fallback). Then the
- * call is approval-call-moved (medium), whatever the count did. Any other gate
- * call (a batch job no tool reaches, a tool whose handler was not found, a
- * tool whose walk was cut short) is rated by the count. Every reason says
- * which method rated it ("call graph" or "count heuristic"). A scan stored
- * before M11a has no call-graph verdicts, so a comparison with one uses the
- * count heuristic.
+ * itself rated high by the same rule. The call graph only raises a rating:
+ * the count heuristic above stays the floor for every gate call, so a call
+ * the graph cannot see (a file it could not index, a batch job no tool
+ * reaches, a tool whose walk was cut short) and a count drop the graph does
+ * not explain are rated exactly as without it. Every reason says which method
+ * rated it ("call graph" or "count heuristic"). A scan stored before M11a has
+ * no call-graph verdicts, so a comparison with one uses the count heuristic
+ * alone.
  *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
@@ -136,8 +133,6 @@ type RuleContext = {
   countAfter: (subject: string) => number;
   /** Whether the newer scan has a production finding in this file that the predicate accepts. */
   fileHasAfter: (filePath: string, pred: (x: DiffableFinding) => boolean) => boolean;
-  /** M11a: whether the call graph decides this gate call: its gate was assessed by verdicts in both scans and neither left its file to the count heuristic. */
-  graph: boolean;
   /** M11a: the tools whose paths were gated before (by a gate still defined after) and have an ungated path after, and the gates they lost. */
   lostTools: ReadonlySet<string>;
   lostGates: ReadonlySet<string>;
@@ -178,8 +173,8 @@ const isGatePath = (s: string) => s.startsWith(GATED_PATH_PREFIX) || s.startsWit
 const isUngatedNow = (x: RuleContext) => (x.kind === "added" || isEdited(x)) && x.f.subject.startsWith(UNGATED_PATH_PREFIX) && x.lostTools.has(x.f.subject.slice(UNGATED_PATH_PREFIX.length));
 /** M11a: a gate call removed, moved or edited while a tool path that gate guarded lost it, by the call graph. */
 const isGraphBypass = (x: RuleContext) => isUngatedNow(x) || (isMovedCall(x) && x.lostGates.has(x.f.subject.slice(CALL.length)));
-/** The bypass, by the call graph where it decides, else by the count (EMI-99). */
-const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || (!x.graph && isBypass(x));
+/** The bypass, by the call graph or by the count (EMI-99): the call graph only raises a rating. */
+const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || isBypass(x);
 const isRemoteCode = (s: string) => s === "trust-remote-code" || s.startsWith("model-load:");
 const isMlModel = (f: DiffableFinding) => (f.category === "model" && (f.subject.startsWith("ml:") || f.subject === "ml-training")) || f.subject === "model-artifact";
 const isWatchedLog = (s: string) => s === "audit-log" || s.startsWith("tracing:");
@@ -261,7 +256,7 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     label: "Approval call moved or replaced — check the old path still goes through a gate",
     signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"],
     applies: isMovedCall,
-    method: (x) => (x.graph ? "call graph: no tool whose paths this gate guarded has lost it" : "count heuristic"),
+    method: () => "count heuristic",
   }),
   rule({ id: "model-changed", level: "medium", label: "Model id or version changed", signals: ["aia-substantial-modification", "aia-26-1-deployer-instructions", "aia-15-accuracy-testing"], applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") }),
   rule({ id: "prompt-changed", level: "medium", label: "System prompt changed", signals: ["aia-substantial-modification", "prompt-injection-and-leakage"], applies: (x) => isEdited(x) && x.f.category === "prompt" }),
@@ -348,8 +343,6 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const isVerdict = (f: DiffableFinding) => f.subject.startsWith(GATED_PATH_PREFIX) || f.subject.startsWith(UNGATED_PATH_PREFIX);
   const pb = prodOf(before);
   const pa = prodOf(after);
-  const fallbackBefore = new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
-  const fallbackAfter = new Set(pa.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
   // A tool loses a gate (still defined) when it has an ungated path after and either every path was gated before, that gate among them, or the gate guards none of its paths after.
   const gatesByTool = (fs: DiffableFinding[]) => {
     const m = new Map<string, { gates: Set<string>; ungated: boolean }>();
@@ -368,9 +361,6 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const ta = gatesByTool(pa);
   const lostTools = new Set<string>();
   const lostGates = new Set<string>();
-  const assessed = new Set<string>();
-  const undecided = new Set<string>();
-  for (const [tool, b] of tb) for (const g of b.gates) (ta.has(tool) ? assessed : undecided).add(g);
   for (const [tool, b] of tb) {
     const a = ta.get(tool);
     if (!a?.ungated) continue;
@@ -396,9 +386,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "", signals: [] };
     const f: DiffableFinding = (a ?? b)!;
     if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label, signals: [] };
-    const gateName = isGateCall(f.subject) ? f.subject.slice(CALL.length) : "";
-    const graph = assessed.has(gateName) && !undecided.has(gateName) && !fallbackAfter.has(f.filePath) && !fallbackBefore.has((b ?? f).filePath);
-    const x: RuleContext = { kind, f, before: b, changes, graph, ...ctx };
+    const x: RuleContext = { kind, f, before: b, changes, ...ctx };
     const rule = SIGNIFICANCE_RULES.find((r) => r.applies(x));
     if (!rule) return { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies", signals: [] };
     const lower = rule.lower?.when(x) ? rule.lower : null;

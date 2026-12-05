@@ -154,12 +154,18 @@ describe("significance with the call graph (approval-gate-bypassed, approval-cal
     expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
   });
 
-  it("a gate call count that drops while every tool path is still gated is not a bypass (call graph): it is a moved call, medium", () => {
-    // The count heuristic alone rates this high: one call site fewer while the gate stays defined.
+  it("a gate call count that drops while every tool path is still gated stays a bypass by the count: the call graph never lowers a rating", () => {
     const d = diffFindings([gate, call("src/agent.ts", 11), call("src/agent.ts", 30), gated("refund")], [gate, call("src/agent.ts", 11), gated("refund")]);
     const e = entry(d, "approval-call:approveRefund", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("count heuristic");
+  });
+
+  it("a gate call that moves to another file while every tool path is still gated is a moved call, by the count", () => {
+    const d = diffFindings([gate, call("src/agent.ts", 11), gated("refund")], [gate, call("src/other.ts", 4), gated("refund")]);
+    const e = entry(d, "approval-call:approveRefund", "removed");
     expect(e).toMatchObject({ significance: "medium", rule: "approval-call-moved" });
-    expect(e.reason).toContain("call graph");
+    expect(e.reason).toContain("count heuristic");
   });
 
   it("falls back to the count heuristic for a call site in a file the call graph could not parse, and labels the method", () => {
@@ -233,6 +239,30 @@ describe("a gate shared by two paths of one tool", () => {
     expect(removed).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
     expect(removed.reason).toContain("call graph");
     expect(entry(d, "ungated-path:refund", "added")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+  });
+});
+
+describe("a tool that already had an ungated path loses the gate on one more path", () => {
+  const known = [
+    { detectorId: "agent-tools.declared", subject: "tool:t", filePath: "src/tools.ts", lineStart: 2 },
+    { detectorId: "oversight.approval", subject: "approval-gate:approveRefund", filePath: "src/gates.ts", lineStart: 1 },
+  ];
+  const gates = { path: "src/gates.ts", text: "export async function approveRefund(x: unknown) { return true; }\n" };
+  const tools = (payoutGated: boolean) => ({
+    path: "src/tools.ts",
+    text: `import { approveRefund } from "./gates";\nserver.registerTool("t", {}, async (x) => {\n  if (x.amt < 10) {\n    await stripe.refunds.create({});\n  } else if (x.k) {\n    if (!(await approveRefund(x))) return;\n    await stripe.refunds.create({});\n  } else {\n${payoutGated ? "    if (!(await approveRefund(x))) return;\n" : ""}    await stripe.payouts.create({});\n  }\n});\n`,
+  });
+
+  it("the dropped call is never rated below the count heuristic (high: fewer call sites of a gate still defined)", async () => {
+    const before = await buildGatePathFindings([tools(true), gates], known);
+    const after = await buildGatePathFindings([tools(false), gates], known);
+    expect(before.findings.map((x) => x.subject)).toEqual(["ungated-path:t"]);
+    expect(after.findings.map((x) => x.subject)).toEqual(["ungated-path:t"]);
+    const def = f("approval-gate:approveRefund", "src/gates.ts", 1);
+    const d = diffFindings([def, call("src/tools.ts", 6), call("src/tools.ts", 9), ...before.findings], [def, call("src/tools.ts", 6), ...after.findings]);
+    const removed = entry(d, "approval-call:approveRefund", "removed");
+    expect(removed).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(removed.reason).toContain("count heuristic");
   });
 });
 
