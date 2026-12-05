@@ -6,8 +6,14 @@
  *
  * Positions are the parser's indices into the file's text: they are only
  * compared within one file, to order calls and test containment.
+ *
+ * M11b adds what the data flow (./dataflow.ts) needs, in the same walk: each
+ * function's parameters, and the value slots of the file (a call's
+ * arguments, an assignment's right side, a returned expression) with the
+ * identifiers, personal-data reads and nested calls directly in each.
  */
 import type { Node } from "@vscode/tree-sitter-wasm";
+import { piiCategory } from "../detectors/data";
 
 export const LANGS = ["javascript", "typescript", "tsx", "python", "go"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -35,7 +41,38 @@ export type FnRec = {
   blockEnd: number;
   /** The call this anonymous function is an argument of (a callback), else -1. */
   argOf: number;
+  /** Its parameters in order (M11b). */
+  params: ParamRec[];
+  /** A Python method whose first parameter is `self` or `cls`: a call through a receiver passes its first argument as the second parameter. */
+  selfParam: boolean;
 };
+
+/** A parameter (M11b): its own name when it is a plain name (a keyword argument can name it), and every name it binds (a destructuring pattern binds several). */
+export type ParamRec = { name: string | null; binds: string[] };
+
+/** A read of a field, key or name that indicates personal data (M11b; the personal-data detector's names): `customer.email`, `row["phone"]`, `user.get("email")`, a variable `dateOfBirth`. */
+export type PiiRead = { cat: string; text: string; line: number };
+
+/**
+ * A value slot (M11b): one argument of a call, the right side of an
+ * assignment, or a returned expression. It holds the identifiers and
+ * personal-data reads directly in it, and the calls whose results it takes,
+ * but not what lies inside those calls' own arguments (their slots) or inside
+ * a nested function (its own body). The callee of a nested call is in it, so a
+ * receiver's value flows into a library call's result (`text.trim()`).
+ */
+export type SlotRec = { idents: string[]; pii: PiiRead[]; calls: number[] };
+/** An argument: its keyword (Python `f(text=x)`), if any, and its slot. */
+export type ArgRec = { kw: string | null; slot: number };
+/**
+ * An assignment, declaration or loop binding (M11b): the names it binds and
+ * the slot of the value. `end` orders it among the function's calls (the
+ * value's end, so a loop variable is bound before its body runs). A name
+ * bound from a personal-data key (`const { email: to } = user`) carries that read.
+ */
+export type AssignRec = { fn: number; end: number; line: number; targets: { name: string; pii: PiiRead | null }[]; slot: number };
+/** A returned value (M11b; an arrow function's expression body too). */
+export type ReturnRec = { fn: number; end: number; slot: number };
 
 /** A call site. `fn` is the enclosing function's index, -1 at module level. */
 export type CallRec = {
@@ -70,6 +107,8 @@ export type CallRec = {
   stmtEnd: number;
   /** Identifiers passed as arguments (a handler passed by name: `registerTool("x", schema, handleX)`). */
   identArgs: string[];
+  /** Its arguments in order, each with its value slot (M11b). */
+  args: ArgRec[];
 };
 
 export type ImportRec = { local: string; source: string; imported: string };
@@ -81,7 +120,7 @@ export type ImportRec = { local: string; source: string; imported: string };
  */
 export type DispatchRec = { value: string; line: number; fn: number; start: number; end: number; targetName: string | null; targetFn: number };
 
-export type FileIndex = { fns: FnRec[]; calls: CallRec[]; imports: ImportRec[]; dispatch: DispatchRec[] };
+export type FileIndex = { fns: FnRec[]; calls: CallRec[]; imports: ImportRec[]; dispatch: DispatchRec[]; slots: SlotRec[]; assigns: AssignRec[]; returns: ReturnRec[] };
 
 type Spec = {
   fn: Set<string>;
@@ -329,6 +368,77 @@ function mapEntry(n: Node): { key: string; value: Node } | null {
   return null;
 }
 
+/** Data flow (M11b): the node types read as names, members and subscripts, and those that bind a value. */
+const NAME_READ = new Set(["identifier", "shorthand_property_identifier"]);
+const MEMBER = new Set(["member_expression", "attribute", "selector_expression"]);
+const SUBSCRIPT = new Set(["subscript_expression", "subscript", "index_expression"]);
+const BIND = new Set(["identifier", "shorthand_property_identifier_pattern"]);
+/** Assignments and loop bindings: [the field naming what is bound, the field holding the value]. */
+const ASSIGN: Record<string, [string, string]> = {
+  variable_declarator: ["name", "value"],
+  assignment_expression: ["left", "right"],
+  augmented_assignment_expression: ["left", "right"],
+  assignment: ["left", "right"],
+  augmented_assignment: ["left", "right"],
+  short_var_declaration: ["left", "right"],
+  assignment_statement: ["left", "right"],
+  var_spec: ["name", "value"],
+  for_in_statement: ["left", "right"],
+  for_statement: ["left", "right"],
+  range_clause: ["left", "right"],
+};
+const STATEMENT_BODY = new Set(["statement_block", "block"]);
+/** Bounds per slot, so a hostile line cannot make one slot large: what is past them is dropped (fewer flows, never more). */
+const MAX_SLOT_IDENTS = 64;
+const MAX_SLOT_PII = 16;
+const MAX_SLOT_CALLS = 32;
+/** At most this many nodes of one parameter list are read for the names it binds. */
+const MAX_PARAM_NODES = 200;
+const PII_TEXT = 60;
+const GETTER = /^get_?([A-Za-z]\w*)$/;
+
+/** The names a pattern binds (`{ a, b: c }`, `[x, ...rest]`, `a`), not its keys, types or defaults; at most `budget` nodes read. */
+function bindsOf(n: Node | null, budget: { left: number }): string[] {
+  const out: string[] = [];
+  const stack: Node[] = n ? [n] : [];
+  while (stack.length && budget.left-- > 0) {
+    const x = stack.pop()!;
+    if (BIND.has(x.type)) {
+      out.push(x.text);
+      continue;
+    }
+    for (let i = x.childCount - 1; i >= 0; i--) {
+      const c = x.child(i);
+      const f = x.fieldNameForChild(i);
+      if (!c || !c.isNamed || f === "type" || f === "key" || f === "right" || (f === "value" && x.type !== "pair_pattern")) continue;
+      stack.push(c);
+    }
+  }
+  return out;
+}
+
+/** A function's parameters, in order (M11b). */
+function paramsOf(n: Node, lang: Lang, cls: string | null): { params: ParamRec[]; selfParam: boolean } {
+  const budget = { left: MAX_PARAM_NODES };
+  const list = n.childForFieldName("parameters");
+  const single = n.childForFieldName("parameter");
+  const params: ParamRec[] = [];
+  if (single) params.push({ name: single.type === "identifier" ? single.text : null, binds: bindsOf(single, budget) });
+  for (let i = 0; list && i < list.namedChildCount && budget.left > 0; i++) {
+    const c = list.namedChild(i)!;
+    if (c.type === "comment" || c.type === "keyword_separator" || c.type === "positional_separator") continue;
+    if (lang === "go") {
+      const names = c.childrenForFieldName("name").filter((x): x is Node => !!x);
+      if (!names.length) params.push({ name: null, binds: [] });
+      for (const x of names) params.push({ name: x.text, binds: [x.text] });
+      continue;
+    }
+    const pat = c.childForFieldName("pattern") ?? c.childForFieldName("name") ?? c.childForFieldName("left") ?? (c.type === "typed_parameter" ? c.namedChild(0) : null) ?? c;
+    params.push({ name: pat.type === "identifier" ? pat.text : null, binds: bindsOf(pat, budget) });
+  }
+  return { params, selfParam: lang === "python" && cls !== null && (params[0]?.name === "self" || params[0]?.name === "cls") };
+}
+
 /** At most this many tool-name strings are read as dispatch sites in one file (each looks at a few ancestors). */
 const MAX_DISPATCH_STRINGS = 200;
 
@@ -344,11 +454,24 @@ const MAX_DISPATCH_STRINGS = 200;
  */
 export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): FileIndex {
   const spec = SPEC[lang];
-  const out: FileIndex = { fns: [], calls: [], imports: [], dispatch: [] };
-  type Frame = { n: Node; p: Node | null; fn: number; region: [number, number]; block: [number, number]; cls: string | null; argOf: number; argsOf: number };
+  const out: FileIndex = { fns: [], calls: [], imports: [], dispatch: [], slots: [], assigns: [], returns: [] };
+  /**
+   * M11b context: the innermost value slot (-1: none), the assignment whose
+   * bound names this node is part of (-1: none), the personal-data key a
+   * pattern binds from, whether this subtree is a name that is not a read (a
+   * keyword's name, a struct key, a Python attribute's name, a called name),
+   * and whether the node is the member a call invokes (`server.address()`
+   * calls `address`; it does not read it).
+   */
+  type Frame = { n: Node; p: Node | null; fn: number; region: [number, number]; block: [number, number]; cls: string | null; argOf: number; argsOf: number; slot: number; lhs: number; lhsPii: PiiRead | null; noRead: boolean; callee: boolean };
   const whole: [number, number] = [root.startIndex, root.endIndex];
-  const stack: Frame[] = [{ n: root, p: null, fn: -1, region: whole, block: whole, cls: null, argOf: -1, argsOf: -1 }];
+  const stack: Frame[] = [{ n: root, p: null, fn: -1, region: whole, block: whole, cls: null, argOf: -1, argsOf: -1, slot: -1, lhs: -1, lhsPii: null, noRead: false, callee: false }];
   let dispatchStrings = 0;
+  const newSlot = () => out.slots.push({ idents: [], pii: [], calls: [] }) - 1;
+  const addPii = (slot: number, cat: string, text: string, at: number) => {
+    const xs = out.slots[slot].pii;
+    if (xs.length < MAX_SLOT_PII) xs.push({ cat, text: text.slice(0, PII_TEXT), line: at });
+  };
   while (stack.length) {
     const ctx = stack.pop()!;
     const n = ctx.n;
@@ -356,7 +479,8 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
     let callIdx = -1;
     if (spec.fn.has(n.type)) {
       const { name, cls } = fnName(n, ctx.p, lang, ctx.cls);
-      out.fns.push({ name, cls, line: line(n), start: n.startIndex, end: n.endIndex, parent: ctx.fn, blockStart: ctx.region[0], blockEnd: ctx.region[1], argOf: ctx.argOf });
+      const { params, selfParam } = paramsOf(n, lang, cls);
+      out.fns.push({ name, cls, line: line(n), start: n.startIndex, end: n.endIndex, parent: ctx.fn, blockStart: ctx.region[0], blockEnd: ctx.region[1], argOf: ctx.argOf, params, selfParam });
       inner = out.fns.length - 1;
     } else if (n.type === spec.call) {
       const f = n.childForFieldName("function");
@@ -369,7 +493,18 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
           if (a?.type === "identifier") identArgs.push(a.text);
         }
         callIdx = out.calls.length;
-        out.calls.push({ fn: ctx.fn, line: line(n), start: n.startIndex, end: n.endIndex, callee: compact(f.text).slice(0, MAX_CALLEE), name, recv, recvIsIdent, blockStart: ctx.region[0], blockEnd: ctx.region[1], stmtStart: ctx.block[0], stmtEnd: ctx.block[1], identArgs });
+        out.calls.push({ fn: ctx.fn, line: line(n), start: n.startIndex, end: n.endIndex, callee: compact(f.text).slice(0, MAX_CALLEE), name, recv, recvIsIdent, blockStart: ctx.region[0], blockEnd: ctx.region[1], stmtStart: ctx.block[0], stmtEnd: ctx.block[1], identArgs, args: [] });
+        if (ctx.slot >= 0 && !ctx.noRead) {
+          const sl = out.slots[ctx.slot];
+          if (sl.calls.length < MAX_SLOT_CALLS) sl.calls.push(callIdx);
+          // A getter of a personal-data field: `user.get("email")`, `getEmail()`, `get_phone()`.
+          const first = args?.namedChild(0);
+          const cat = name === "get" && first && spec.str.has(first.type) ? piiCategory(unquote(first.text)) : (() => {
+            const g = GETTER.exec(name);
+            return g ? piiCategory(g[1]) : null;
+          })();
+          if (cat) addPii(ctx.slot, cat, compact(n.text), line(n));
+        }
       }
     } else if (spec.str.has(n.type) && tools.size && dispatchStrings < MAX_DISPATCH_STRINGS) {
       const value = unquote(n.text);
@@ -387,6 +522,50 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
       }
     }
     imports(n, lang, out.imports);
+    // M11b: what this node reads into its slot, or binds for its assignment.
+    if (ctx.lhs >= 0) {
+      if (BIND.has(n.type) && !ctx.noRead) {
+        const t = out.assigns[ctx.lhs].targets;
+        if (t.length < MAX_SLOT_IDENTS) t.push({ name: n.text, pii: ctx.lhsPii });
+      }
+    } else if (ctx.slot >= 0 && !ctx.noRead) {
+      const sl = out.slots[ctx.slot];
+      if (NAME_READ.has(n.type)) {
+        if (sl.idents.length < MAX_SLOT_IDENTS && !sl.idents.includes(n.text)) sl.idents.push(n.text);
+        const cat = piiCategory(n.text);
+        if (cat) addPii(ctx.slot, cat, n.text, line(n));
+      } else if (MEMBER.has(n.type) && !ctx.callee) {
+        const prop = n.childForFieldName("property") ?? n.childForFieldName("attribute") ?? n.childForFieldName("field");
+        const cat = prop ? piiCategory(prop.text) : null;
+        if (cat) addPii(ctx.slot, cat, compact(n.text), line(n));
+      } else if (SUBSCRIPT.has(n.type)) {
+        const idx = n.childForFieldName("index") ?? n.childForFieldName("subscript");
+        const cat = idx && spec.str.has(idx.type) ? piiCategory(unquote(idx.text)) : null;
+        if (cat) addPii(ctx.slot, cat, compact(n.text), line(n));
+      }
+    }
+    // M11b: the slots this node opens for its children.
+    const assign = Object.hasOwn(ASSIGN, n.type) ? ASSIGN[n.type] : null;
+    const valueNode = assign ? n.childForFieldName(assign[1]) : null;
+    let assignIdx = -1;
+    let assignSlot = -1;
+    if (assign && valueNode && n.childForFieldName(assign[0])) {
+      assignSlot = newSlot();
+      assignIdx = out.assigns.push({ fn: ctx.fn, end: valueNode.endIndex, line: line(n), targets: [], slot: assignSlot }) - 1;
+    }
+    let retSlot = -1;
+    if (n.type === "return_statement") {
+      retSlot = newSlot();
+      out.returns.push({ fn: ctx.fn, end: n.endIndex, slot: retSlot });
+    }
+    const isFn = spec.fn.has(n.type);
+    const argsOfCall = ctx.argsOf >= 0 && spec.args.has(n.type) ? ctx.argsOf : -1;
+    let patternPii: PiiRead | null = null;
+    if (ctx.lhs >= 0 && n.type === "pair_pattern") {
+      const key = n.childForFieldName("key");
+      const cat = key ? piiCategory(unquote(key.text)) : null;
+      if (cat && key) patternPii = { cat, text: key.text.slice(0, PII_TEXT), line: line(n) };
+    }
     // The children's context.
     const own: [number, number] = [n.startIndex, n.endIndex];
     const boundary = spec.block.has(n.type) || spec.fn.has(n.type);
@@ -397,7 +576,34 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
       if (!c || !c.isNamed) continue;
       const field = n.fieldNameForChild(i);
       const region: [number, number] = boundary ? own : conditional(n, field, nth) ? [c.startIndex, c.endIndex] : ctx.region;
-      kids.push({ n: c, p: n, fn: inner, region, block: boundary ? own : ctx.block, cls, argOf: ctx.argsOf, argsOf: callIdx >= 0 && field === "arguments" ? callIdx : -1 });
+      // M11b: a function's body has no slot of its own (an expression body is a returned value); an argument, a value and a return each open one.
+      let slot = isFn ? -1 : ctx.slot;
+      let lhs = isFn ? -1 : ctx.lhs;
+      let lhsPii = isFn ? null : patternPii && field === "value" ? patternPii : ctx.lhsPii;
+      let noRead = ctx.noRead;
+      let callee = false;
+      if (argsOfCall >= 0 && c.type !== "comment") {
+        slot = newSlot();
+        lhs = -1;
+        out.calls[argsOfCall].args.push({ kw: c.type === "keyword_argument" ? (c.childForFieldName("name")?.text ?? null) : null, slot });
+      } else if (assignIdx >= 0 && field === assign![0]) {
+        lhs = assignIdx;
+        slot = -1;
+      } else if (assignIdx >= 0 && c.id === valueNode!.id) {
+        slot = assignSlot;
+        lhs = -1;
+        lhsPii = null;
+      } else if (retSlot >= 0) slot = retSlot;
+      else if (isFn && field === "body" && !STATEMENT_BODY.has(c.type)) {
+        slot = newSlot();
+        out.returns.push({ fn: inner, end: c.endIndex, slot });
+      }
+      if (callIdx >= 0 && field === "function") {
+        if (c.type === "identifier") noRead = true;
+        else callee = true;
+      }
+      if ((n.type === "keyword_argument" && field === "name") || (n.type === "keyed_element" && field === "key") || (n.type === "attribute" && field === "attribute")) noRead = true;
+      kids.push({ n: c, p: n, fn: inner, region, block: boundary ? own : ctx.block, cls, argOf: ctx.argsOf, argsOf: callIdx >= 0 && field === "arguments" ? callIdx : -1, slot, lhs, lhsPii, noRead, callee });
       nth++;
     }
     for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);

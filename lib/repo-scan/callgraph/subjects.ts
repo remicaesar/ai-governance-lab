@@ -28,3 +28,21 @@ export function gatesOfEvidence(evidence: string): string[] | null {
   if (names.includes("…")) return null;
   return [...new Set(names.map((n) => n.split(".").pop()!))];
 }
+
+/**
+ * M11b. Personal data reaching a model-provider call, found on the call graph
+ * (./dataflow.ts): one finding per provider call and personal-data category,
+ * at the call, its evidence citing the path. Subject
+ * `personal-data-to-provider:<category>:<provider>`.
+ */
+export const DATA_FLOW_DETECTOR = { id: "data.provider-flow", version: "1", category: "data" } as const;
+export const PII_FLOW_PREFIX = "personal-data-to-provider:";
+/**
+ * M11b. Whether a logging call sits in the same function as a model call: a
+ * record-keeping signal (inferred), one finding per model call, at the call.
+ */
+export const MODEL_CALL_LOG_DETECTOR = { id: "logging.model-call", version: "1", category: "logging" } as const;
+export const LOGGED_PREFIX = "model-call-logged:";
+export const UNLOGGED_PREFIX = "model-call-unlogged:";
+/** The first scanner version whose scans carry the M11b data-flow and logger findings (an older scan has none to compare with). */
+export const DATA_FLOW_SCANNER = "repo-scan-0.8.0";

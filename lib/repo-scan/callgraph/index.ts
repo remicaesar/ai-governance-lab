@@ -48,12 +48,16 @@ import { approvalGateNames } from "../detectors/oversight";
 import { isCode } from "../detectors/util";
 import { SNIPPET_MAX, snippet } from "../redact";
 import { rawFindingSchema, type RawFinding } from "../types";
-import { extract, langOf, type CallRec, type FileIndex, type FnRec, type Lang } from "./extract";
+import { buildDataFlowFindings } from "./dataflow";
+import { extract, langOf, type CallRec, type Lang } from "./extract";
+import { append, buildGraph, fit, type FnRef, type Graph, type Indexed } from "./graph";
 import { sinkKind, type SinkKind } from "./sinks";
 import { CALL_GRAPH_LABEL, COUNT_HEURISTIC_LABEL, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, UNGATED_PATH_PREFIX } from "./subjects";
 import { wasmBytes, type WasmFile } from "./wasm";
 
-export { CALL_GRAPH_LABEL, COUNT_HEURISTIC_LABEL, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, UNGATED_PATH_PREFIX } from "./subjects";
+export { CALL_GRAPH_LABEL, COUNT_HEURISTIC_LABEL, DATA_FLOW_DETECTOR, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, LOGGED_PREFIX, MODEL_CALL_LOG_DETECTOR, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX } from "./subjects";
+/** The M11a name of buildCallGraphFindings. */
+export const buildGatePathFindings = (...a: Parameters<typeof buildCallGraphFindings>) => buildCallGraphFindings(...a);
 
 /** Bounds on one tool's walk: hops on a path and functions visited. */
 export const MAX_PATH_HOPS = 16;
@@ -62,10 +66,6 @@ export const MAX_VISITS = 20_000;
 const CAPPED = "capped";
 /** Registration calls whose function argument is the tool's handler. */
 const REGISTRARS = new Set(["tool", "registerTool", "addTool"]);
-/** Methods that call the function they are called on (LangChain `tool.invoke`, `fn.call`). */
-const INVOKERS = new Set(["invoke", "ainvoke", "run", "arun", "call", "apply", "__call__"]);
-/** Method names too common to resolve by name alone. */
-const COMMON_METHODS = new Set(["get", "set", "has", "add", "run", "call", "apply", "bind", "then", "catch", "map", "filter", "push", "pop", "send", "create", "update", "delete", "remove", "save", "load", "read", "write", "close", "open", "start", "stop", "init", "next", "parse", "format", "log", "info", "warn", "error", "debug", "emit", "on", "off", "invoke", "execute", "handle", "process", "render", "build", "test", "toString", "json", "text"]);
 
 const GRAMMAR: Record<Lang, WasmFile> = {
   javascript: "tree-sitter-javascript.wasm",
@@ -110,7 +110,7 @@ export async function parserFor(lang: Lang): Promise<Parser> {
 }
 
 export type GateFileInput = { path: string; text: string };
-export type KnownFinding = { detectorId: string; subject: string; filePath: string; lineStart: number };
+export type KnownFinding = { detectorId: string; subject: string; filePath: string; lineStart: number; category?: string };
 export type FallbackReason = "unsupported" | "parse-error" | "time-cap" | "unavailable";
 export type GatePathResult = {
   findings: RawFinding[];
@@ -121,6 +121,8 @@ export type GatePathResult = {
   timeCapHit: boolean;
   /** Tools the time cap left without a verdict after every file was indexed (the walk stopped). */
   unwalkedTools: number;
+  /** M11b: personal-data paths to provider calls, model calls, and model calls with a logging call in the same function; whether the time cap stopped the data flow (then it reports nothing). */
+  dataFlow: { flows: number; modelCalls: number; logged: number; stopped: boolean };
   /** One line for the scan's notes. */
   note: string;
 };
@@ -132,18 +134,9 @@ const FALLBACK_TEXT: Record<FallbackReason, (p: string) => string> = {
   unavailable: () => "the call graph could not start",
 };
 
-/** Appends to the list under `key` (no copy: files can hold thousands of calls). */
-function append<K, V>(m: Map<K, V[]>, key: K, v: V) {
-  const xs = m.get(key);
-  if (xs) xs.push(v);
-  else m.set(key, [v]);
-}
-
 /** Findings that make an unindexed file matter for gate reachability: a tool, a gate, a gate call or a payment action in it. */
 const relevant = (f: KnownFinding) => f.subject.startsWith("tool:") || f.subject.startsWith("approval-gate:") || f.subject.startsWith("approval-call:") || f.subject === "action:payment";
 
-type Indexed = { path: string; lang: Lang; idx: FileIndex };
-type FnRef = number; // a global function id
 /** Where a tool's handler starts: a function (fn, local index; -1 for module level) and the region of it that handles the tool. */
 type Entry = { file: number; line: number; fn: number; start: number; end: number };
 type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef | null; line: number; label: string; targets: FnRef[]; sink: SinkKind | null;
@@ -155,10 +148,13 @@ type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef |
 
 /**
  * Builds the call graph of the given files and reports, for every tool the
- * scan found, whether its paths to side effects are gated. `known` are the
- * scan's other findings (tools, gates, gate calls, payment actions).
+ * scan found, whether its paths to side effects are gated (M11a), and on the
+ * same graph, personal data reaching model-provider calls and whether each
+ * model call has a logging call in its function (M11b, ./dataflow.ts).
+ * `known` are the scan's other findings (tools, gates, gate calls, payment
+ * actions, provider imports).
  */
-export async function buildGatePathFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean } = {}): Promise<GatePathResult> {
+export async function buildCallGraphFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean } = {}): Promise<GatePathResult> {
   const timeUp = opts.timeUp ?? (() => false);
   const prod = files.filter((f) => isCode(f.path) && contextOf(f.path) === "production").sort((a, b) => a.path.localeCompare(b.path));
   const fellBack: Record<FallbackReason, number> = { unsupported: 0, "parse-error": 0, "time-cap": 0, unavailable: 0 };
@@ -229,11 +225,23 @@ export async function buildGatePathFindings(files: GateFileInput[], known: Known
     push(out, { subject: FALLBACK_SUBJECT, file, line, confidence: "low", evidence: `${COUNT_HEURISTIC_LABEL} ${FALLBACK_TEXT[reason](file)}; approval-gate findings here use the call-site count` });
   }
   let unwalkedTools = 0;
-  if (indexed.length && tools.size) {
-    const r = reach(indexed, known, tools.size, timeUp);
-    out.push(...r.findings);
-    unwalkedTools = r.unwalked;
-    if (unwalkedTools) timeCapHit = true;
+  const dataFlow = { flows: 0, modelCalls: 0, logged: 0, stopped: false };
+  if (indexed.length) {
+    const graph = buildGraph(indexed);
+    if (tools.size) {
+      const r = reach(graph, known, tools.size, timeUp);
+      out.push(...r.findings);
+      unwalkedTools = r.unwalked;
+      if (unwalkedTools) timeCapHit = true;
+    }
+    const d = buildDataFlowFindings(graph, known.map((k) => ({ ...k, category: k.category ?? "" })), timeUp);
+    if (d.timeCapHit) {
+      dataFlow.stopped = true;
+      timeCapHit = true;
+    } else {
+      out.push(...d.findings);
+      Object.assign(dataFlow, { flows: d.flows, modelCalls: d.modelCalls, logged: d.logged });
+    }
   }
   out.sort((a, b) => a.filePath.localeCompare(b.filePath) || a.lineStart - b.lineStart || a.subject.localeCompare(b.subject));
 
@@ -245,8 +253,10 @@ export async function buildGatePathFindings(files: GateFileInput[], known: Known
   const fell = prod.length - indexed.length;
   const note = unavailable
     ? `Call graph (tree-sitter) could not start (${unavailable}); approval-gate findings use the call-site count heuristic (EMI-99) only.`
-    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}.`;
-  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, note };
+    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}${
+        !indexed.length ? "" : dataFlow.stopped ? "; the time cap stopped the data flow, so no personal-data or model-call logging findings were reported" : `; data flow: ${dataFlow.flows} personal-data path(s) to a provider call; ${dataFlow.modelCalls} model call(s), ${dataFlow.logged} with a logging call in the same function`
+      }.`;
+  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, dataFlow, note };
 }
 
 function push(out: RawFinding[], x: { subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string }) {
@@ -266,126 +276,18 @@ function push(out: RawFinding[], x: { subject: string; file: string; line: numbe
   if (rawFindingSchema.safeParse(f).success) out.push(f);
 }
 
-/** Candidate files for a module specifier imported from `from`. */
-function moduleFiles(from: string, source: string, lang: Lang, byPath: Map<string, number>, goDirs: Map<string, number[]>): number[] {
-  const pick = (cands: string[]) => {
-    for (const c of cands) {
-      const i = byPath.get(c);
-      if (i !== undefined) return [i];
-    }
-    return [];
-  };
-  if (lang === "go") {
-    const out: number[] = [];
-    for (const [dir, fs] of goDirs) if (dir && (source === dir || source.endsWith(`/${dir}`))) out.push(...fs);
-    return out;
-  }
-  if (lang === "python") {
-    const dots = /^\.+/.exec(source)?.[0].length ?? 0;
-    const rest = source.slice(dots).replace(/\./g, "/");
-    let base: string;
-    if (dots) {
-      let dir = path.posix.dirname(from);
-      for (let i = 1; i < dots; i++) dir = path.posix.dirname(dir);
-      base = rest ? path.posix.join(dir, rest) : dir;
-    } else base = rest;
-    const direct = pick([`${base}.py`, `${base}/__init__.py`, `src/${base}.py`, `src/${base}/__init__.py`]);
-    if (direct.length || dots) return direct;
-    // An absolute module under another source root: the one file whose path ends with it.
-    const tail = [...byPath.keys()].filter((p) => p.endsWith(`/${base}.py`) || p.endsWith(`/${base}/__init__.py`));
-    return tail.length === 1 ? [byPath.get(tail[0])!] : [];
-  }
-  let base: string;
-  if (source.startsWith(".")) base = path.posix.normalize(path.posix.join(path.posix.dirname(from), source));
-  else if (source.startsWith("@/") || source.startsWith("~/")) base = source.slice(2);
-  else return [];
-  const stem = base.replace(/\.(?:[cm]?jsx?)$/, "");
-  const exts = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"];
-  return pick([base, ...exts.map((e) => stem + e), ...exts.map((e) => `${base}/index${e}`)]);
-}
-
 /** The walk (steps 2 to 4 of the module comment): one finding per tool whose handlers reach a sink. */
-function reach(files: Indexed[], known: KnownFinding[], toolCount: number, timeUp: () => boolean): { findings: RawFinding[]; unwalked: number } {
+function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: () => boolean): { findings: RawFinding[]; unwalked: number } {
+  const files = graph.files;
   const gates = new Set(approvalGateNames(known).names);
-  // Global function ids: base offset per file.
-  const offset: number[] = [];
-  const fns: { file: number; rec: FnRec }[] = [];
-  files.forEach((f, i) => {
-    offset.push(fns.length);
-    for (const rec of f.idx.fns) fns.push({ file: i, rec });
-  });
-  const gid = (file: number, local: number) => offset[file] + local;
-  const byPath = new Map(files.map((f, i) => [f.path, i]));
-  const goDirs = new Map<string, number[]>();
-  files.forEach((f, i) => {
-    if (f.lang !== "go") return;
-    const d = path.posix.dirname(f.path);
-    append(goDirs, d === "." ? "" : d, i);
-  });
-  const named = new Map<string, FnRef[]>();
-  const methods = new Map<string, FnRef[]>();
-  fns.forEach(({ rec }, id) => {
-    if (!rec.name) return;
-    append(rec.cls ? methods : named, rec.name, id);
-  });
+  const { fns, offset, gid, byPath, plain, resolve } = graph;
   const isGateFn = (id: FnRef) => gates.has(fns[id].rec.name ?? "") || wraps.has(id);
-  const inFile = (ids: FnRef[] | undefined, file: number) => (ids ?? []).filter((id) => fns[id].file === file);
-  const inFiles = (ids: FnRef[] | undefined, fs: number[]) => (ids ?? []).filter((id) => fs.includes(fns[id].file));
-  const imports = files.map((f) => new Map(f.idx.imports.map((i) => [i.local, i])));
-
-  /** Definitions a plain name resolves to from a file. */
-  const plain = (file: number, name: string): FnRef[] => {
-    const f = files[file];
-    const imp = imports[file].get(name);
-    if (imp) {
-      const target = moduleFiles(f.path, imp.source, f.lang, byPath, goDirs);
-      const want = imp.imported === "default" || imp.imported === "*" ? name : imp.imported;
-      const hit = inFiles(named.get(want), target);
-      if (hit.length) return hit;
-      if (target.length) return [];
-    }
-    const local = inFile(named.get(name), file);
-    if (local.length) return local;
-    if (f.lang === "go") {
-      const dir = path.posix.dirname(f.path);
-      const same = inFiles(named.get(name), goDirs.get(dir === "." ? "" : dir) ?? []);
-      if (same.length) return same;
-    }
-    const all = named.get(name) ?? [];
-    return all.length === 1 ? all : [];
-  };
-
-  const resolve = (file: number, c: CallRec): FnRef[] => {
-    if (!c.name) return [];
-    if (!c.recv) return plain(file, c.name);
-    if (c.recv === "this" || c.recv === "self") {
-      const own = c.fn >= 0 ? fns[gid(file, c.fn)].rec.cls : null;
-      const ms = inFile(methods.get(c.name), file).filter((id) => !own || fns[id].rec.cls === own);
-      return ms.length ? ms : inFile(named.get(c.name), file);
-    }
-    const f = files[file];
-    const imp = c.recvIsIdent ? imports[file].get(c.recv) : undefined;
-    if (imp && (imp.imported === "*" || imp.imported === "default")) {
-      const target = moduleFiles(f.path, imp.source, f.lang, byPath, goDirs);
-      const hit = inFiles(named.get(c.name), target);
-      if (hit.length || target.length) return hit;
-    }
-    if (c.recvIsIdent && INVOKERS.has(c.name)) {
-      const fn = plain(file, c.recv);
-      if (fn.length) return fn;
-    }
-    if (c.name.length >= 3 && !COMMON_METHODS.has(c.name)) {
-      const ms = methods.get(c.name) ?? [];
-      if (ms.length === 1) return ms;
-    }
-    return [];
-  };
 
   // Every call resolved once.
-  const owner = (file: number, fn: number) => (fn >= 0 ? gid(file, fn) : -1 - file);
+  const owner = graph.owner;
   const targetsOf = files.map((f, file) => f.idx.calls.map((c) => (gates.has(c.name) ? [] : resolve(file, c))));
   /** Implicit children: function expressions that run as part of their parent (a callback, a .then, a map). */
-  const implicit = (rec: FnRec) => !rec.name || rec.argOf >= 0;
+  const implicit = (rec: { name: string | null; argOf: number }) => !rec.name || rec.argOf >= 0;
   const callsIn = new Map<number, { file: number; ci: number }[]>();
   // Which functions can reach a side effect (gates excluded): from the direct sink calls back over callers and parents of callbacks.
   const sinky = new Set<number>();
@@ -571,17 +473,6 @@ function bounded(make: (list: string) => string, names: string[]): string {
   let h = make(names.join(", "));
   for (let n = names.length - 1; n >= 0 && h.length > SNIPPET_MAX; n--) h = make([...names.slice(0, n), "…"].join(", "));
   return h;
-}
-
-/** The hops joined with arrows, middle hops elided when they do not fit (first hop and last two kept). */
-function fit(parts: string[], room: number): string {
-  const join = (xs: string[]) => xs.join(" → ");
-  if (join(parts).length <= room || parts.length <= 3) return join(parts);
-  for (let keep = parts.length - 1; keep >= 2; keep--) {
-    const xs = [parts[0], "…", ...parts.slice(parts.length - keep + 1)];
-    if (join(xs).length <= room) return join(xs);
-  }
-  return join([parts[0], "…", parts[parts.length - 1]]);
 }
 
 /**

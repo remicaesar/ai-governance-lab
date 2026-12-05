@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p42-helpdesk-reply-log-dropped
+title: Stops logging the chat model call
+split: dev
+archetypes: [model-call-logging-dropped]
+description: >-
+  The logger call next to the Anthropic call in reply() is deleted, with its import; the logging module itself stays. The model call's function no longer calls a logger (M11b): model-call-logging-dropped (medium), a record-keeping signal, not a finding that nothing is recorded. The logged-call finding going away is low.
+provenance:
+  author: Claude (crewmate aigl-m11b-pii-flow), drafted from the fixture
+  created: "2026-12-05"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: reply-unlogged, kind: added, category: logging, subject: "model-call-unlogged:anthropic", file: src/lib/claude.ts, line: 10, significance: medium, rule: model-call-logging-dropped, notRules: [deploy-logging-changed, logging-removed] }
+    - { id: reply-logged-gone, kind: removed, category: logging, subject: "model-call-logged:anthropic", file: src/lib/claude.ts, line: 11, significance: low, rule: other, notRules: [deploy-logging-changed, logging-removed] }
+  mayReport: []
+mustNotFire: [personal-data-to-provider]

@@ -263,10 +263,10 @@ describe("the committed benchmark", () => {
   const loaded = loadCases(BENCHMARK_ROOT);
   const golds = [...loaded.repos, ...loaded.prs].map((c) => c.gold);
 
-  it("loads without a problem: 16 repo cases and 40 PR cases", () => {
+  it("loads without a problem: 16 repo cases and 43 PR cases", () => {
     expect(loaded.errors).toEqual([]);
     expect(loaded.repos).toHaveLength(16);
-    expect(loaded.prs).toHaveLength(40);
+    expect(loaded.prs).toHaveLength(43);
   });
 
   it("holds about 30% of the cases out as the test split", () => {

@@ -1,5 +1,30 @@
 # Development log
 
+## 2026-12-05 — personal data to providers and loggers next to model calls (research plan M11b)
+
+Branch `fm/aigl-m11b-pii-flow`. No migration, no seed change, no new dependency; **the TIDE checker bundle changes** (scanner `repo-scan-0.8.0`).
+
+### Decisions
+
+- **On the M11a graph, not beside it.** Resolution moved from `index.ts` into `graph.ts` so the gate walk and the data flow resolve calls the same way; the gate walk's behaviour is unchanged (its tests pass as they were). The data flow reads parameters and value slots (a call's arguments, an assignment's right side, a returned expression) that `extract.ts` now records in the same single walk; per-slot bounds keep it linear on hostile nesting (a scaling test, as in M11a).
+- **No guessing.** A source is a read of a field, key or name the personal-data detector already lists (`PII` is now exported from `detectors/data.ts`; the call graph reads the same names), never an object passed whole. A call the graph does not resolve is a library call: its result holds what its arguments hold (unless its name says it redacts), and nothing is followed into it. So the spec's sanitised fixture (the email destructured out before the call) yields nothing, by construction.
+- **What a model call is.** A library call with a provider SDK's method shape, where that provider's SDK is in reach (the file's own `imports.*` provider finding, or the receiver's import from such a file). Tying it to the existing provider detectors keeps `queue.messages.create` out. Raw HTTP and framework wrappers are not model calls yet (r03's LangChain flow is a known miss).
+- **Findings at the provider call.** One `personal-data-to-provider:<category>:<provider>` per call and category, the shortest path in the evidence; the provider is in the subject because GDPR Art. 28 and Chapter V turn on which processor receives the data, so a category reaching a second provider is new.
+- **Only raises (the M11a rule "1a").** The two rules rate the new subjects only; the logger findings are excluded from `deploy-logging-changed`, so their line moves stay low and no existing rating moves. A first rescan after the upgrade would otherwise rate every flow high: `diffFindings` takes the older scan's scanner version (`opts.beforeScanner`, passed by the app's rescan and compare), and the data-flow rules do not rate against a scan older than `repo-scan-0.8.0`. `repo:check`, TIDE and the benchmark scan both sides with one scanner and pass nothing.
+- **No provisions added.** The GDPR mapping is the existing `gdpr-personal-data-to-providers` entry (Arts. 28(1), 28(3), 44, 45(1), 46(1), 47(1), 48, 49(1), in the corpus since M12), which now lists the new signal; the logger signal sits on `aia-12-logging`.
+- **Benchmark.** Gate run on the unchanged cases first (pass), then three PR cases for the two new rules, then re-stored; the deviation from the gold/detector separation rule and its limits are recorded in `docs/BENCHMARK.md` ("Re-stored at M11b").
+
+### Tests
+
+Test-first: `tests/unit/repo-scan-dataflow.test.ts` (new; fixture `tests/fixtures/repos/acme-callgraph-dataflow`, fictional) failed first with no flow or logger findings (22 of 24 failing; the red run is kept outside the repository), then passed: a flow across one call edge, the sanitised flow, a Python f-string flow, Go, flows through a local, a destructured key and a returned value, redaction, unresolvable callees, a model-shaped call with no SDK in reach, a client imported from another file, test files, loggers in callbacks, the significance rules (new, another path, moved, pre-M11b scan, provider-new kept, logging dropped, moves and new unlogged calls low), the time cap stopping the data flow, and linear time on nested arguments. Also an end-to-end `repo:check` case (a commit that sends a customer's email to Anthropic exits 1), the signal-map fixtures for the three new signals, and the rule lists. `npm run typecheck && npm run lint && npm test` pass (1427 tests); `npm run build` and `npm run test:e2e` pass (41 tests; run with `AIGL_E2E_PORT` set where port 3100 is taken).
+
+### Not done
+
+- M11c (IRIS-style model labels for gate and side-effect functions, stored as suggestions).
+- Sources and sinks the analysis cannot see: compound names (`customerEmail`), free text, fields of objects passed whole, callbacks reading their parent's variables, raw HTTP calls to model APIs, framework wrappers; logging outside the model call's function.
+- Gold for the new subjects in the repo cases, reviewer gold for p41–p43, and owner adjudication of all labels.
+- The TIDE workflow pin refresh after deployment (a separate pull request).
+
 ## 2026-12-05 — TIDE workflow pin refresh after the deterministic build
 
 Branch `fm/aigl-tide-pin-refresh-11`. The deterministic build (entry below) changed the checker Railway serves, so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 once it was deployed. The only change is `CHECKER_SHA256` (`745f8789…` → `f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a`), the hash of a build of `main` at 712a34c, which is now the same on macOS and Linux. Nothing else changes.

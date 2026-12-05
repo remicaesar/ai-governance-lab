@@ -146,8 +146,8 @@ describe("scanning the fictional acme-support-agent fixture (fs mode)", () => {
       expect(f.lineStart).toBeGreaterThanOrEqual(1);
       expect(f.lineEnd).toBeGreaterThanOrEqual(f.lineStart);
       expect(f.lineEnd).toBeLessThanOrEqual(lines.length);
-      // A gate-path finding (M11a) points at the tool's handler; its evidence is the call path it cites, not the line.
-      if (f.detectorId === "oversight.gate-path") expect(f.evidence).toMatch(/^\[(?:call graph|count heuristic)\] /);
+      // A gate-path finding (M11a) points at the tool's handler, a data-flow or model-call logging finding (M11b) at the model call; their evidence is what the call graph found, not the line.
+      if (f.detectorId === "oversight.gate-path" || f.detectorId === "data.provider-flow" || f.detectorId === "logging.model-call") expect(f.evidence).toMatch(/^\[(?:call graph|count heuristic)\] /);
       else if (f.detectorId !== "env.example" && !f.subject.startsWith("ci:") && f.detectorId !== "deploy.ci-env") expect(snippet(lines[f.lineStart - 1])).toBe(f.evidence);
     }
   });

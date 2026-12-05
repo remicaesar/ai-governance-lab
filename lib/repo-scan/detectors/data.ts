@@ -8,8 +8,8 @@ import { codeLines } from "./comments";
 import { INFERENCE_CALL } from "./ml";
 import { base, hit, isCode, isConfig } from "./util";
 
-/** Field name (snake_case) → the personal-data category it indicates. */
-const PII: Record<string, string> = {
+/** Field name (snake_case) → the personal-data category it indicates. The call graph's data flow (M11b) reads the same names. */
+export const PII: Readonly<Record<string, string>> = {
   email: "email", email_address: "email",
   phone: "phone", phone_number: "phone", mobile: "phone", mobile_number: "phone",
   full_name: "name", first_name: "name", last_name: "name", surname: "name",
@@ -21,6 +21,8 @@ const PII: Record<string, string> = {
   gender: "gender", ethnicity: "special_category", religion: "special_category", health: "special_category", diagnosis: "special_category", biometric: "special_category",
 };
 const snake = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+/** The personal-data category a field or variable name indicates (`email`, `dateOfBirth`, Go `Email`), or null. */
+export const piiCategory = (name: string): string | null => (Object.hasOwn(PII, snake(name)) ? PII[snake(name)] : null);
 const schemaLike = (p: string) => /\.(?:sql|prisma|graphql|gql)$/i.test(p) || /(?:schema|model|entity|entities|migration|table)s?[\w.-]*\.(?:[cm]?[jt]s|py|rb|go)$/i.test(base(p)) || /(?:^|\/)(?:models|schemas|migrations|entities)\//i.test(p);
 /** A line that declares a field: the field name first, then a type or a colon/equals. */
 const FIELD = /^\s*["'`]?([A-Za-z][A-Za-z0-9_]*)["'`]?\s*(?::|=|\s+(?:TEXT|VARCHAR|CHAR|STRING|INTEGER|INT|BIGINT|DATE|TIMESTAMP|BOOLEAN|JSONB?|UUID|NUMERIC|DECIMAL)\b|\s+[A-Z][a-z]+\??\b)/i;
@@ -30,7 +32,7 @@ function personalFields(file: ScanFile): DetectorHit[] {
   codeLines(file).forEach((line, i) => {
     const m = FIELD.exec(line);
     if (!m) return;
-    const cat = PII[snake(m[1])];
+    const cat = piiCategory(m[1]);
     if (cat) out.push(hit(file, { category: "data", subject: `personal-data:${cat}`, line: i + 1, confidence: "medium" }));
   });
   return out;

@@ -7,7 +7,7 @@ import { ANNEX_III_AREAS, QUESTIONS, screen, type ScreeningAnswers, type Screeni
 import { CORPORA } from "@/lib/corpus";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
-import { GATE_PATH_DETECTOR, buildGatePathFindings } from "@/lib/repo-scan/callgraph";
+import { DATA_FLOW_DETECTOR, GATE_PATH_DETECTOR, MODEL_CALL_LOG_DETECTOR, buildGatePathFindings } from "@/lib/repo-scan/callgraph";
 import { detectApprovalCalls, detectFile } from "@/lib/repo-scan/scan";
 import { FINDING_CATEGORIES, type RawFinding } from "@/lib/repo-scan/types";
 import { CROSSWALK, SIGNAL_MAP, crosswalkWithStatus, entryApplies, registryCategories, signalMapWithStatus, signalMatches } from "@/lib/signal-map";
@@ -54,6 +54,15 @@ const FIXTURES: Record<string, { path: string; text: string }[]> = {
     { path: "src/tools.ts", text: 'server.registerTool("refund", {}, async ({ id }) => {\n  if (!(await requireHumanReview(id))) return;\n  await stripe.refunds.create({ charge: id });\n});\n' },
   ],
   "oversight|ungated-path:*": [{ path: "src/tools.ts", text: 'server.registerTool("refund", {}, async ({ id }) => {\n  await stripe.refunds.create({ charge: id });\n});\n' }],
+  "data|personal-data-to-provider:*": [
+    { path: "src/llm.ts", text: 'import Anthropic from "@anthropic-ai/sdk";\nconst client = new Anthropic();\nexport async function greet(user: { email: string }) {\n  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: user.email }] });\n}\n' },
+  ],
+  "logging|model-call-logged:*": [
+    { path: "src/llm.ts", text: 'import OpenAI from "openai";\nconst client = new OpenAI();\nexport async function ask(q: string) {\n  const r = await client.responses.create({ model: "m", input: q });\n  logger.info({ id: r.id });\n  return r;\n}\n' },
+  ],
+  "logging|model-call-unlogged:*": [
+    { path: "src/llm.ts", text: 'import OpenAI from "openai";\nconst client = new OpenAI();\nexport async function ask(q: string) {\n  return client.responses.create({ model: "m", input: q });\n}\n' },
+  ],
   "oversight|kill-switch": [{ path: "src/agent.ts", text: 'export function run() {\n  if (process.env.AI_ENABLED !== "true") return null;\n  return loop();\n}\n' }],
   "evaluation|eval:*": [{ path: "package.json", text: pkg({ promptfoo: "^0.100.0" }) }],
   "model|model-card": [{ path: "MODEL_CARD.md", text: "# Model card\n\nIntended use: fictional.\n" }],
@@ -264,7 +273,7 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
 });
 
 describe("signal map v1: every signal and category is in the detector registry", () => {
-  const registryIds = new Set([...DETECTORS.map((d) => d.id), APPROVAL_CALL_DETECTOR.id, GATE_PATH_DETECTOR.id]);
+  const registryIds = new Set([...DETECTORS.map((d) => d.id), APPROVAL_CALL_DETECTOR.id, GATE_PATH_DETECTOR.id, DATA_FLOW_DETECTOR.id, MODEL_CALL_LOG_DETECTOR.id]);
 
   it("names only finding categories that a registered detector declares", () => {
     const declared = registryCategories();

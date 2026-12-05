@@ -14,7 +14,7 @@
 
 | # | Entry | Applies if (screening) | Cited provisions (corpus) | Not yet in the corpus | Signals |
 |---|---|---|---|---|---|
-| 1 | `aia-12-logging` Logging and record-keeping | provider or deployer; high-risk | AI Act Art. 12(1) (Unverified); AI Act Art. 12(2) (Unverified); AI Act Art. 19(1) (Unverified); AI Act Art. 13(3)(f) (Unverified) | eu-ai-act-2024-1689 Art. 26(6) | `logging\|tracing:*`, `logging\|logging:*`, `logging\|audit-log`, `data\|retention` |
+| 1 | `aia-12-logging` Logging and record-keeping | provider or deployer; high-risk | AI Act Art. 12(1) (Unverified); AI Act Art. 12(2) (Unverified); AI Act Art. 19(1) (Unverified); AI Act Art. 13(3)(f) (Unverified) | eu-ai-act-2024-1689 Art. 26(6) | `logging\|tracing:*`, `logging\|logging:*`, `logging\|audit-log`, `data\|retention`, `logging\|model-call-logged:*`, `logging\|model-call-unlogged:*` |
 | 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | AI Act Art. 14(1) (Unverified); AI Act Art. 14(3) (Unverified); AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|gated-path:*`, `oversight\|ungated-path:*`, `oversight\|kill-switch` |
 | 3 | `aia-14-interpretability-automation-bias` Interpretability and automation bias | provider; high-risk | AI Act Art. 13(1) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Art. 13(3)(d) (Unverified); AI Act Art. 14(4)(b) (Unverified); AI Act Art. 14(4)(c) (Unverified) | — | none yet |
 | 4 | `aia-15-accuracy-testing` Accuracy declared, measured and tested | provider; high-risk | AI Act Art. 15(1) (Unverified); AI Act Art. 15(3) (Unverified); AI Act Art. 9(6) (Unverified); AI Act Art. 9(8) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Annex IV point 2(g) (Unverified); AI Act Annex IV point 4 (Unverified) | — | `evaluation\|eval:*`, `model\|model-card`, `provider\|model:*` |
@@ -32,7 +32,7 @@
 | 16 | `aia-substantial-modification` Changes and substantial modification | provider or deployer; high-risk | AI Act Annex IV point 6 (Unverified); AI Act Annex IV point 2(f) (Unverified); AI Act Art. 12(2)(a) (Unverified) | eu-ai-act-2024-1689 Art. 3(23); eu-ai-act-2024-1689 Art. 25(1); eu-ai-act-2024-1689 Art. 43(4) | `model\|ml-training`, `model\|ml:*`, `prompt\|system-prompt`, `provider\|model:*` |
 | 17 | `aia-53-gpai-provider` Duties of providers of general-purpose AI models | provider; gpai-model | AI Act Art. 53(1) (Unverified); AI Act Art. 53(1)(a) (Unverified); AI Act Art. 53(1)(b) (Unverified); AI Act Art. 53(1)(c) (Unverified); AI Act Art. 53(1)(d) (Unverified) | — | `model\|ml-training`, `model\|model-card` |
 | 18 | `aia-26-1-deployer-instructions` Deployers using the system as instructed | deployer; high-risk | none: not citable | eu-ai-act-2024-1689 Art. 26(1) | `provider\|model:*` |
-| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | GDPR Art. 28(1) (Unverified); GDPR Art. 28(3) (Unverified); GDPR Art. 44 (Unverified); GDPR Art. 45(1) (Unverified); GDPR Art. 46(1) (Unverified); GDPR Art. 47(1) (Unverified); GDPR Art. 48 (Unverified); GDPR Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*` |
+| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | GDPR Art. 28(1) (Unverified); GDPR Art. 28(3) (Unverified); GDPR Art. 44 (Unverified); GDPR Art. 45(1) (Unverified); GDPR Art. 46(1) (Unverified); GDPR Art. 47(1) (Unverified); GDPR Art. 48 (Unverified); GDPR Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*`, `data\|personal-data-to-provider:*` |
 | 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | GDPR Art. 22(1) (Verified); GDPR Art. 22(2) (Verified); GDPR Art. 22(3) (Verified); GDPR Art. 22(4) (Verified) | cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
 | 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | AI Act Art. 19(1) (Unverified); AI Act Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
 | 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
@@ -64,10 +64,12 @@
 - `logging|logging:*` (Logging and tracing): a logging library
 - `logging|audit-log` (Logging and tracing): a name that suggests an audit log or decision log (inferred)
 - `data|retention` (Personal data and retention): a retention rule or key (inferred)
+- `logging|model-call-logged:*` (Logging and tracing): a model call with a logging call in the same function (call graph, inferred)
+- `logging|model-call-unlogged:*` (Logging and tracing): a model call with no logging call in the same function (call graph, inferred); logging elsewhere (middleware, a platform, a wrapper) is not seen
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0024 AI Telemetry Logging and Monitoring; NIST AI RMF 1.0 MEASURE 2.4.
 
-**Not detected yet:** Whether logging wraps the model calls and tool actions themselves (needs call-graph reachability, M11). Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository.
+**Not detected yet:** Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the model call's own function and the callbacks written inside it; tool actions are not checked. Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository.
 
 **Presence means.** The code has a way to record events: a logging or tracing library, or something named as an audit log. That is consistent with a logging capability; it does not show which events are recorded, whether model calls and decisions are covered, how long logs are kept, or who can alter them.
 
@@ -84,6 +86,7 @@
 
 - removed: `logging|tracing:*`, `logging|audit-log`. Tracing or an audit log removed, especially around a model call or a tool action.
 - changed: `data|retention`. A retention rule changed: check the new period against Art. 19(1).
+- added: `logging|model-call-unlogged:*`. A model call whose function no longer calls a logger, by the call graph (M11b): a record-keeping signal to check, not a finding that events go unrecorded.
 
 **Interpretation.** Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read.
 
@@ -740,12 +743,13 @@
 
 - `data|personal-data:*` (Personal data and retention): a schema field that suggests personal data (inferred)
 - `provider|*` (Model providers and models): a model provider
+- `data|personal-data-to-provider:*` (Personal data and retention): a personal-data field whose value reaches an argument of a model-provider call, in one function or across resolved call edges (call graph, inferred)
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): OWASP LLM02:2025 Sensitive Information Disclosure.
 
-**Not detected yet:** The data flow from personal-data fields to provider calls (needs data flow, M11).
+**Not detected yet:** Flows the call graph cannot follow (M11b): dynamic dispatch and calls it cannot resolve, callbacks reading their parent's variables, fields of objects passed whole, personal data in free text or documents, and provider calls through raw HTTP or a framework wrapper.
 
-**Presence means.** The repository holds personal-data fields and calls a model provider. Together they make the question worth asking; the scan does not show that personal data reach the provider.
+**Presence means.** The repository holds personal-data fields and calls a model provider; a personal-data-to-provider finding adds that the call graph followed a field's value into a provider call's arguments. That makes the question worth asking; it does not show what the provider receives at run time, under what contract, or where it processes the data.
 
 **Absence does not prove.** No personal-data field does not mean no personal data: free text, documents and conversations carry personal data under names the scanner does not read.
 
@@ -757,6 +761,7 @@
 **Pull-request changes worth rating** (input for M4; no significance is set here):
 
 - added: `provider|*`. A new provider where personal data are processed.
+- added: `data|personal-data-to-provider:*`. Personal data newly reaching a provider call, by the call graph (M11b): check the processing agreement and any transfer mechanism.
 
 **Interpretation.** a pointer to data-protection review. Art. 28(1) requires a controller to use 'only processors providing sufficient guarantees' and Art. 28(3) a contract with the listed terms; Chapter V allows a transfer to a third country only on its conditions: an adequacy decision (Art. 45(1)), appropriate safeguards (Art. 46(1)), including binding corporate rules (Art. 47(1)), or a derogation (Art. 49(1)); Art. 48 deals with third-country orders to transfer. Whether a model provider is a processor, and whether a call is a transfer, depends on the contract and the provider's location, which no scan shows.
 
