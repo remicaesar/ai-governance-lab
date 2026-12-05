@@ -70,7 +70,7 @@
         }
       ],
       "detectorGaps": [
-        "Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the model call's own function and the callbacks written inside it; tool actions are not checked.",
+        "Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the named function the model call is written in and the callbacks written inside that function; tool actions are not checked.",
         "Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository."
       ],
       "presenceMeans": "The code has a way to record events: a logging or tracing library, or something named as an audit log. That is consistent with a logging capability; it does not show which events are recorded, whether model calls and decisions are covered, how long logs are kept, or who can alter them.",

@@ -69,7 +69,7 @@
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): MITRE ATLAS AML.M0024 AI Telemetry Logging and Monitoring; NIST AI RMF 1.0 MEASURE 2.4.
 
-**Not detected yet:** Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the model call's own function and the callbacks written inside it; tool actions are not checked. Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository.
+**Not detected yet:** Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the named function the model call is written in and the callbacks written inside that function; tool actions are not checked. Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository.
 
 **Presence means.** The code has a way to record events: a logging or tracing library, or something named as an audit log. That is consistent with a logging capability; it does not show which events are recorded, whether model calls and decisions are covered, how long logs are kept, or who can alter them.
 

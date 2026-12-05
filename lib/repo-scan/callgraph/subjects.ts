@@ -46,3 +46,8 @@ export const LOGGED_PREFIX = "model-call-logged:";
 export const UNLOGGED_PREFIX = "model-call-unlogged:";
 /** The first scanner version whose scans carry the M11b data-flow and logger findings (an older scan has none to compare with). */
 export const DATA_FLOW_SCANNER = "repo-scan-0.8.0";
+/** How a scan's notes begin when the call graph could not start or failed: that scan has no data-flow findings. */
+export const CALL_GRAPH_UNAVAILABLE_NOTE = "Call graph (tree-sitter) could not start";
+export const CALL_GRAPH_FAILED_NOTE = "Call graph (tree-sitter) failed on this repository";
+/** How a scan's limitsHit entries begin for the caps that leave files unread, unindexed or unreported, and so leave data flows out. */
+export const DATA_FLOW_LIMITS = ["time cap", "findings cap", "file-count cap", "total-bytes cap"] as const;

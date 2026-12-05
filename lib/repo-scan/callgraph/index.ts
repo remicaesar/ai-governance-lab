@@ -52,12 +52,10 @@ import { buildDataFlowFindings } from "./dataflow";
 import { extract, langOf, type CallRec, type Lang } from "./extract";
 import { append, buildGraph, fit, type FnRef, type Graph, type Indexed } from "./graph";
 import { sinkKind, type SinkKind } from "./sinks";
-import { CALL_GRAPH_LABEL, COUNT_HEURISTIC_LABEL, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, UNGATED_PATH_PREFIX } from "./subjects";
+import { CALL_GRAPH_LABEL, CALL_GRAPH_UNAVAILABLE_NOTE, COUNT_HEURISTIC_LABEL, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, UNGATED_PATH_PREFIX } from "./subjects";
 import { wasmBytes, type WasmFile } from "./wasm";
 
 export { CALL_GRAPH_LABEL, COUNT_HEURISTIC_LABEL, DATA_FLOW_DETECTOR, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, LOGGED_PREFIX, MODEL_CALL_LOG_DETECTOR, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX } from "./subjects";
-/** The M11a name of buildCallGraphFindings. */
-export const buildGatePathFindings = (...a: Parameters<typeof buildCallGraphFindings>) => buildCallGraphFindings(...a);
 
 /** Bounds on one tool's walk: hops on a path and functions visited. */
 export const MAX_PATH_HOPS = 16;
@@ -252,7 +250,7 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
   if (fellBack.unavailable) parts.push(`${fellBack.unavailable} not indexed because the parser could not start`);
   const fell = prod.length - indexed.length;
   const note = unavailable
-    ? `Call graph (tree-sitter) could not start (${unavailable}); approval-gate findings use the call-site count heuristic (EMI-99) only.`
+    ? `${CALL_GRAPH_UNAVAILABLE_NOTE} (${unavailable}); approval-gate findings use the call-site count heuristic (EMI-99) only.`
     : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}${
         !indexed.length ? "" : dataFlow.stopped ? "; the time cap stopped the data flow, so no personal-data or model-call logging findings were reported" : `; data flow: ${dataFlow.flows} personal-data path(s) to a provider call; ${dataFlow.modelCalls} model call(s), ${dataFlow.logged} with a logging call in the same function`
       }.`;

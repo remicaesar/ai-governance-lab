@@ -75,7 +75,7 @@ export async function runRepoCheck(opts: RepoCheckOptions): Promise<RepoCheckRes
   }
   if (base.cancelled) throw new RepoCheckError("The base scan was cancelled.");
   warnings.push(...scanWarnings("Base", base));
-  const entries = diffFindings(base.findings, head.findings);
+  const entries = diffFindings(base.findings, head.findings, { beforeScan: base });
   const counts = countDiff(entries);
   const failing = entries.filter((e) => atOrAbove(e.significance, failOn)).length;
   return { head, base, baseRev: opts.base, entries, counts, failOn, failing, exitCode: failing ? 1 : 0, warnings };

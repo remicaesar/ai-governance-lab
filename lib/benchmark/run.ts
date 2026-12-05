@@ -198,7 +198,7 @@ export async function diffPrCase(c: PrCase): Promise<ScannerChange[]> {
     fs.mkdirSync(b, { recursive: true });
     fs.mkdirSync(a, { recursive: true });
     const [sb, sa] = [await scanRepository(b), await scanRepository(a)];
-    return diffFindings(sb.findings, sa.findings).map(toChange).filter((x): x is ScannerChange => x !== null);
+    return diffFindings(sb.findings, sa.findings, { beforeScan: sb }).map(toChange).filter((x): x is ScannerChange => x !== null);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

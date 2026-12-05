@@ -253,6 +253,37 @@ describe("a logging call in the same function as the model call", () => {
     expect(one(fs, "model-call-logged:anthropic")).toMatchObject({ lineStart: 4 });
     expect(one(fs, "model-call-unlogged:anthropic")).toMatchObject({ lineStart: 7 });
   });
+
+  const RETRY_TS = (wrapped: boolean) =>
+    [
+      'import Anthropic from "@anthropic-ai/sdk";',
+      "const client = new Anthropic();",
+      "export async function reply(h: string) {",
+      wrapped
+        ? '  const r = await withRetry(() => client.messages.create({ model: "m", max_tokens: 9, messages: [] }));'
+        : '  const r = await client.messages.create({ model: "m", max_tokens: 9, messages: [] });',
+      "  logger.info({ id: r.id });",
+      "  return r;",
+      "}",
+      "",
+    ].join("\n");
+
+  it("counts a logger in the named function for a model call inside a callback written in it", async () => {
+    const fs = await graphOf([{ path: "src/llm.ts", text: RETRY_TS(true) }]);
+    const f = one(fs, "model-call-logged:anthropic");
+    expect(f).toMatchObject({ lineStart: 4 });
+    expect(f.evidence).toContain("logger.info (src/llm.ts:5)");
+    expect(f.evidence).toContain("in reply, src/llm.ts:3");
+    expect(of(fs, "model-call-unlogged:anthropic")).toEqual([]);
+  });
+
+  it("wrapping a logged model call in a retry callback does not read as a dropped logger", async () => {
+    const before = await graphOf([{ path: "src/llm.ts", text: RETRY_TS(false) }]);
+    const after = await graphOf([{ path: "src/llm.ts", text: RETRY_TS(true) }]);
+    const d = diffFindings(before, after);
+    expect(d.filter((e) => e.rule === "model-call-logging-dropped")).toEqual([]);
+    expect(d.filter((e) => (e.after ?? e.before)!.subject.startsWith("model-call-unlogged:"))).toEqual([]);
+  });
 });
 
 const f = (subject: string, filePath: string, lineStart: number, evidence = subject, detectorId: string = DATA_FLOW_DETECTOR.id, category = "data"): DiffableFinding => ({
@@ -300,6 +331,39 @@ describe("significance with the data flow (personal-data-to-provider, model-call
     const d = diffFindings([provider], [provider, logged(4), flow(4)], { beforeScanner: "repo-scan-0.7.0" });
     expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
     expect(entry(d, "model-call-logged:anthropic", "added")).toMatchObject({ significance: "low" });
+  });
+
+  it("is not raised against a scan the time cap stopped: the flows it left out are not new", async () => {
+    const full = await scanRepository(ROOT);
+    const capped = await scanRepository(ROOT, { limits: { timeoutMs: 0 } });
+    expect(capped.limitsHit.some((l) => l.startsWith("time cap"))).toBe(true);
+    expect(flows(capped.findings)).toEqual([]);
+    const d = diffFindings(capped.findings, full.findings, { beforeScan: capped });
+    const added = d.filter((e) => e.kind === "added" && e.after!.subject.startsWith("personal-data-to-provider:"));
+    expect(added).toHaveLength(3);
+    for (const e of added) expect(e.significance).toBe("low");
+    expect(diffFindings(full.findings, full.findings, { beforeScan: full }).every((e) => e.kind === "unchanged")).toBe(true);
+  });
+
+  it("is not raised against a scan whose findings cap cut the call-graph findings", async () => {
+    const full = await scanRepository(ROOT);
+    const graphIds = new Set<string>([DATA_FLOW_DETECTOR.id, MODEL_CALL_LOG_DETECTOR.id, "oversight.gate-path"]);
+    const cut = await scanRepository(ROOT, { limits: { maxFindings: full.findings.filter((x) => !graphIds.has(x.detectorId)).length } });
+    expect(cut.limitsHit.some((l) => l.startsWith("findings cap"))).toBe(true);
+    expect(flows(cut.findings)).toEqual([]);
+    const rated = (opts: Parameters<typeof diffFindings>[2]) =>
+      diffFindings(cut.findings, full.findings, opts).filter((e) => e.kind === "added" && e.after!.subject.startsWith("personal-data-to-provider:")).map((e) => e.significance);
+    expect(rated({ beforeScan: cut })).toEqual(["low", "low", "low"]);
+    expect(rated({ beforeScan: full })).toEqual(["high", "high", "high"]);
+  });
+
+  it("is not raised against a scan whose call graph failed or could not start", () => {
+    for (const note of ["Call graph (tree-sitter) failed on this repository; approval-gate findings use the call-site count heuristic (EMI-99) only, and no data-flow findings were reported.", "Call graph (tree-sitter) could not start (boom); approval-gate findings use the call-site count heuristic (EMI-99) only."]) {
+      const d = diffFindings([provider], [provider, logged(4), flow(4)], { beforeScan: { limitsHit: [], notes: [note] } });
+      expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+    }
+    const ok = diffFindings([provider], [provider, logged(4), flow(4)], { beforeScan: { limitsHit: ["approval-gate names cap (64) reached; call sites of 1 gate name(s) not looked for"], notes: [] } });
+    expect(entry(ok, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "high" });
   });
 
   it("never lowers an existing rating: a new provider and its flow in one change keep provider-new high", () => {

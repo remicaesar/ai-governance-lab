@@ -62,7 +62,10 @@
  * findings are not logging markers, so their edits and removals are not
  * deploy-logging-changed). A scan stored before M11b carries no data-flow
  * findings, so a comparison against one (`opts.beforeScanner` older than
- * DATA_FLOW_SCANNER) leaves them low.
+ * DATA_FLOW_SCANNER) leaves them low, and so does one against a scan whose
+ * data flow did not run over the whole repository (`opts.beforeScan`: a time
+ * cap, findings cap or file cap reached, or the call graph failed): a flow it
+ * left out is not new.
  *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
@@ -82,7 +85,7 @@
  * data/signal-map/v1.json) and its label cites them; the label is the change's
  * `reason`, which TIDE stores and the PR comment prints.
  */
-import { DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
+import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -149,7 +152,7 @@ type RuleContext = {
   /** M11a: the tools whose paths were gated before (by a gate still defined after) and have an ungated path after, and the gates they lost. */
   lostTools: ReadonlySet<string>;
   lostGates: ReadonlySet<string>;
-  /** M11b: whether the older scan carries data-flow findings (its scanner is DATA_FLOW_SCANNER or later). */
+  /** M11b: whether the older scan carries every data-flow finding (its scanner is DATA_FLOW_SCANNER or later and its data flow ran over the whole repository). */
   dataFlowBefore: boolean;
   /** M11b: `file|provider` where the newer scan has fewer logged and more unlogged model calls than the older one. */
   loggingDropped: ReadonlySet<string>;
@@ -381,7 +384,14 @@ export function scannerAtLeast(version: string, min: string): boolean {
 export type DiffOptions = {
   /** The scanner version of the older scan, when it may predate this one (a stored scan); omitted, both scans are taken to come from this scanner (repo:check, TIDE, the benchmark). */
   beforeScanner?: string;
+  /** What the older scan recorded about itself; omitted, its data flow is taken to have run over the whole repository. */
+  beforeScan?: { limitsHit: string[]; notes: string[] };
 };
+
+/** Whether a scan's data flow ran over the whole repository: no cap left files or findings out, and the call graph ran. */
+export function dataFlowComplete(scan: { limitsHit: string[]; notes: string[] }): boolean {
+  return !scan.limitsHit.some((l) => DATA_FLOW_LIMITS.some((p) => l.startsWith(p))) && !scan.notes.some((n) => n.startsWith(CALL_GRAPH_UNAVAILABLE_NOTE) || n.startsWith(CALL_GRAPH_FAILED_NOTE));
+}
 
 export function diffFindings<B extends DiffableFinding, A extends DiffableFinding = B>(before: B[], after: A[], opts: DiffOptions = {}): DiffEntry<B, A>[] {
   /** How many production findings each subject has (test, fixture and docs findings do not count). */
@@ -452,7 +462,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const ctx = {
     lostTools,
     lostGates,
-    dataFlowBefore: opts.beforeScanner === undefined || scannerAtLeast(opts.beforeScanner, DATA_FLOW_SCANNER),
+    dataFlowBefore: (opts.beforeScanner === undefined || scannerAtLeast(opts.beforeScanner, DATA_FLOW_SCANNER)) && (!opts.beforeScan || dataFlowComplete(opts.beforeScan)),
     loggingDropped,
     inBefore: (s: string) => nb.has(s),
     inAfter: (s: string) => na.has(s),

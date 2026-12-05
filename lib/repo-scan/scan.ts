@@ -12,6 +12,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { buildCallGraphFindings } from "./callgraph";
+import { CALL_GRAPH_FAILED_NOTE } from "./callgraph/subjects";
 import { contextOf } from "./context";
 import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
@@ -330,7 +331,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         if (graph.findings.length > room2 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${graph.findings.length - room2} call-graph finding(s) not recorded`);
       } catch {
         // Like a failing detector, a failing call graph never fails the scan: the count heuristic stands alone, and the notes say so.
-        notes.push("Call graph (tree-sitter) failed on this repository; approval-gate findings use the call-site count heuristic (EMI-99) only, and no data-flow findings were reported.");
+        notes.push(`${CALL_GRAPH_FAILED_NOTE}; approval-gate findings use the call-site count heuristic (EMI-99) only, and no data-flow findings were reported.`);
       }
     }
   } finally {

@@ -7,7 +7,7 @@ import { ANNEX_III_AREAS, QUESTIONS, screen, type ScreeningAnswers, type Screeni
 import { CORPORA } from "@/lib/corpus";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
-import { DATA_FLOW_DETECTOR, GATE_PATH_DETECTOR, MODEL_CALL_LOG_DETECTOR, buildGatePathFindings } from "@/lib/repo-scan/callgraph";
+import { DATA_FLOW_DETECTOR, GATE_PATH_DETECTOR, MODEL_CALL_LOG_DETECTOR, buildCallGraphFindings } from "@/lib/repo-scan/callgraph";
 import { detectApprovalCalls, detectFile } from "@/lib/repo-scan/scan";
 import { FINDING_CATEGORIES, type RawFinding } from "@/lib/repo-scan/types";
 import { CROSSWALK, SIGNAL_MAP, crosswalkWithStatus, entryApplies, registryCategories, signalMapWithStatus, signalMatches } from "@/lib/signal-map";
@@ -100,7 +100,7 @@ const FIXTURES: Record<string, { path: string; text: string }[]> = {
 async function scanFixture(files: { path: string; text: string }[]): Promise<RawFinding[]> {
   const findings = files.flatMap((f) => detectFile(f.path, f.text));
   const { calls } = detectApprovalCalls(findings, files.map((f) => ({ path: f.path, lines: f.text.split("\n") })));
-  const graph = await buildGatePathFindings(files, [...findings, ...calls]);
+  const graph = await buildCallGraphFindings(files, [...findings, ...calls]);
   return [...findings, ...calls, ...graph.findings];
 }
 

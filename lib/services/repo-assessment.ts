@@ -268,7 +268,7 @@ export async function runScan(db: DB, connectionId: number, opts: ScanOptions = 
     const rows: (typeof s.repoFindings.$inferInsert & RawFinding)[] = r.findings.map((f) => ({ ...f, scanId: started.id, status: f.basis, fingerprint: fingerprint(f) }));
     const prev = previousCompletedScan(db, started.id);
     if (prev) {
-      const diff = diffFindings(listFindings(db, prev.id), rows, { beforeScanner: prev.scannerVersion });
+      const diff = diffFindings(listFindings(db, prev.id), rows, { beforeScanner: prev.scannerVersion, beforeScan: prev });
       let carried = 0;
       for (const e of diff) {
         if (e.kind !== "unchanged" || !REVIEWED.has(e.before!.status)) continue;
@@ -495,7 +495,7 @@ export function compareScans(db: DB, baseId: number, headId: number): ScanDiff {
   if (base.connectionId !== head.connectionId) throw new Error("Only scans of the same repository can be compared.");
   if (base.status !== "completed" || head.status !== "completed") throw new Error("Only completed scans can be compared.");
   if (base.id >= head.id) throw new Error("Compare an earlier scan with a later one.");
-  const entries = diffFindings(listFindings(db, base.id), listFindings(db, head.id), { beforeScanner: base.scannerVersion });
+  const entries = diffFindings(listFindings(db, base.id), listFindings(db, head.id), { beforeScanner: base.scannerVersion, beforeScan: base });
   return { base, head, entries, counts: countDiff(entries) };
 }
 
