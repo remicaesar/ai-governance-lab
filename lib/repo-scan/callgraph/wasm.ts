@@ -10,7 +10,7 @@
  *
  * This module reads the bytes from node_modules. The TIDE checker bundle
  * (scripts/build-tide-checker.ts) replaces it with a module that carries the
- * same bytes inline, gzipped, so the checker stays one self-contained file.
+ * same bytes inline, raw-deflated and base64-encoded, so the checker stays one self-contained file.
  * Keep the exports of both in step: `wasmBytes(file)` and `WASM_FILES`.
  */
 import fs from "node:fs";

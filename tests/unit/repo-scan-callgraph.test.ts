@@ -217,14 +217,14 @@ describe("the call graph decides only for gates it assessed", () => {
   });
 });
 
-describe("a gate shared by two paths of one tool", () => {
+describe.each(["src/tools.ts", "app/(admin)/tools.ts"])("a gate shared by two paths of one tool (%s)", (file) => {
   const known = [
-    { detectorId: "agent-tools.declared", subject: "tool:refund", filePath: "src/tools.ts", lineStart: 2 },
+    { detectorId: "agent-tools.declared", subject: "tool:refund", filePath: file, lineStart: 2 },
     { detectorId: "oversight.approval", subject: "approval-gate:approveRefund", filePath: "src/gates.ts", lineStart: 1 },
   ];
   const gates = { path: "src/gates.ts", text: "export async function approveRefund(x: unknown) { return true; }\n" };
   const tools = (elseGated: boolean) => ({
-    path: "src/tools.ts",
+    path: file,
     text: `import { approveRefund } from "./gates";\nserver.registerTool("refund", {}, async (x) => {\n  if (x.k) {\n    if (!(await approveRefund(x))) return;\n    await stripe.refunds.create({});\n  } else {\n${elseGated ? "    if (!(await approveRefund(x))) return;\n" : ""}    await stripe.payouts.create({});\n  }\n});\n`,
   });
 
@@ -233,8 +233,10 @@ describe("a gate shared by two paths of one tool", () => {
     const after = await buildGatePathFindings([tools(false), gates], known);
     expect(before.findings.map((x) => x.subject)).toEqual(["gated-path:refund"]);
     expect(after.findings.map((x) => x.subject)).toEqual(["ungated-path:refund"]);
+    expect(gatesOfEvidence(before.findings[0].evidence)).toEqual(["approveRefund"]);
+    expect(gatesOfEvidence(after.findings[0].evidence)).toEqual(["approveRefund"]);
     const def = f("approval-gate:approveRefund", "src/gates.ts", 1);
-    const d = diffFindings([def, call("src/tools.ts", 4), call("src/tools.ts", 7), ...before.findings], [def, call("src/tools.ts", 4), ...after.findings]);
+    const d = diffFindings([def, call(file, 4), call(file, 7), ...before.findings], [def, call(file, 4), ...after.findings]);
     const removed = entry(d, "approval-call:approveRefund", "removed");
     expect(removed).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
     expect(removed.reason).toContain("call graph");

@@ -22,7 +22,7 @@ export const COUNT_HEURISTIC_LABEL = "[count heuristic]";
  * gates are unknown, not none.
  */
 export function gatesOfEvidence(evidence: string): string[] | null {
-  const m = /^\[call graph\] (?:gated by ([^\s(;:]+)(?: via [^\s(]+)?(?: \([^)]*\))?|no approval gate)(?:; (?:other gates|gates on other paths): ([^:]+))?:/.exec(evidence);
+  const m = /^\[call graph\] (?:gated by ([^\s(;:]+)(?: via [^\s(]+)?(?: \(.*?:\d+\))?|no approval gate)(?:; (?:other gates|gates on other paths): ([^:]+))?:/.exec(evidence);
   if (!m) return null;
   const names = [m[1], ...(m[2] ?? "").split(", ")].filter((n): n is string => !!n);
   if (names.includes("…")) return null;
