@@ -436,6 +436,37 @@ describe("significance with the data flow (personal-data-to-provider, model-call
     expect(entry(unrelated, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "high" });
   });
 
+  it("is not raised for a flow through an unparsed file whose path has parentheses (a Next.js route group)", async () => {
+    const route = (broken: boolean) =>
+      [
+        'import { reply } from "../../../lib/claude";',
+        "export async function POST(customer: { email: string }) {",
+        "  return reply(customer.email);",
+        "}",
+        broken ? "export const = ;" : "",
+        "",
+      ].join("\n");
+    const claude = {
+      path: "lib/claude.ts",
+      text: [
+        'import Anthropic from "@anthropic-ai/sdk";',
+        "const client = new Anthropic();",
+        "export async function reply(text: string) {",
+        '  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: text }] });',
+        "}",
+        "",
+      ].join("\n"),
+    };
+    const before = await graphOf([{ path: "app/(api)/claims/route.ts", text: route(true) }, claude]);
+    const after = await graphOf([{ path: "app/(api)/claims/route.ts", text: route(false) }, claude]);
+    expect(flows(before)).toEqual([]);
+    expect(one(before, "reachability-fallback")).toMatchObject({ filePath: "app/(api)/claims/route.ts" });
+    const flow = one(after, "personal-data-to-provider:email:anthropic");
+    expect(flow.filePath).toBe("lib/claude.ts");
+    expect(flow.evidence).toContain("(app/(api)/claims/route.ts:3)");
+    expect(entry(diffFindings(before, after), "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+  });
+
   it("a flow that only moves to another file (a rename, code unchanged) is not rated medium", async () => {
     const text = [
       'import Anthropic from "@anthropic-ai/sdk";',

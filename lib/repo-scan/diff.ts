@@ -211,9 +211,14 @@ const isPiiFlowAdded = (x: RuleContext) =>
 /** M11b: whether the older scan indexed every file on the flow's path (its evidence names them; an elided path counts only when the older scan indexed every file). */
 const flowSeenBefore = (x: RuleContext) => {
   if (!x.unindexedBefore.size) return true;
-  if (x.f.evidence.includes(" … ")) return false;
-  const files = [x.f.filePath, ...[...x.f.evidence.matchAll(/\(([^()\s]+):\d+\)/g)].map((m) => m[1])];
-  return !files.some((p) => x.unindexedBefore.has(p));
+  if (x.unindexedBefore.has(x.f.filePath)) return false;
+  const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(x.f.evidence)?.[1];
+  if (!path) return false;
+  for (const hop of path.split(" → ")) {
+    const file = /\((.+):\d+\)$/.exec(hop)?.[1];
+    if (!file || x.unindexedBefore.has(file)) return false;
+  }
+  return true;
 };
 /** M11b: a model call whose function lost its logging call. */
 const isLoggingDropped = (x: RuleContext) =>
