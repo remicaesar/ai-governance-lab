@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-05 — TIDE workflow pin refresh after M11c
+
+Branch `fm/aigl-tide-pin-refresh-13`. M11c (entry below) changed the checker bundle (scanner `repo-scan-0.9.0`), so once Railway deployed `main` at 8d0791c the lab's `.github/workflows/tide.yml` pinned a stale SHA-256. The only change is `CHECKER_SHA256` (`708b7374…` → `b2c6072b324eb117f2732ea8bfa54910f7e8325ee2ddd657947ee357aa26da90`), the hash of a build of `main` at 8d0791c; the build is deterministic, so a macOS build equals the Linux one Railway serves. Nothing else changes.
+
 ## 2026-12-05 — owner-accepted call-graph labels (research plan M11c)
 
 Branch `fm/aigl-m11c-label-suggestions`. Migration `0025` (`repo_scans.label_candidates`); no seed change, no new dependency; **the TIDE checker bundle changes** (scanner `repo-scan-0.9.0`). This closes research plan M11 (M11a, M11b, M11c).
