@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-06 — TIDE workflow pin refresh after M11d
+
+Branch `fm/aigl-tide-pin-refresh-14`. M11d (entry below) changed the checker bundle (scanner `repo-scan-0.10.0`), so once Railway deployed `main` at da1d2fd the lab's `.github/workflows/tide.yml` pinned a stale SHA-256. The only change is `CHECKER_SHA256` (`b2c6072b…` → `80bd0bea6aa059c0f99dffa227553c918be95fa324a656097601b4c935c20638`), the hash of a build of `main` at da1d2fd; the build is deterministic, so a macOS build equals the Linux one Railway serves. Nothing else changes.
+
 ## 2026-12-06 — structured flow paths and SDK-or-wrapper from bindings (M11d, the M11b known limits)
 
 Branch `fm/aigl-m11d-structured-flow`. Migration `0026` (`repo_findings.flow_path`); no seed change, no new dependency; **the TIDE checker bundle changes** (scanner `repo-scan-0.10.0`), so the workflow pin needs a refresh after deployment. Closes the two M11b known limits the owner shipped with (option (d) of the M11b review).
