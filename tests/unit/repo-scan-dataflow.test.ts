@@ -339,4 +339,28 @@ describe("hostile input: deep nesting in arguments", () => {
     expectLinearTime(run, (x) => `const a = ${"f(u.email, ".repeat(depth(x))}1${")".repeat(depth(x))};\n`);
     expectLinearTime(run, (x) => `g(${"{ k: [".repeat(depth(x))}user.phone${"] }".repeat(depth(x))});\n`);
   }, LINEAR_TIME_TEST_TIMEOUT_MS);
+
+  it("checks loggers next to many model calls in linear time (no scan of every call per model call)", async () => {
+    const parser = await parserFor("typescript");
+    const known = [{ detectorId: "imports.js", subject: "anthropic", filePath: "src/llm.ts", lineStart: 1, category: "provider" }];
+    const graph = (await import("@/lib/repo-scan/callgraph/graph")).buildGraph;
+    const { buildDataFlowFindings } = await import("@/lib/repo-scan/callgraph/dataflow");
+    // Only the data flow is timed: each input is parsed and indexed once, before the clock runs.
+    const n = (x: number) => Math.max(1, Math.round(6000 * x));
+    const make = (x: number) => `export function f() {\n${"client.messages.create({});\n".repeat(n(x))}${"logger.info(1);\n".repeat(n(x))}}\n`;
+    const graphs = new Map<string, ReturnType<typeof graph>>();
+    for (const text of [make(1), make(1 / 10)]) {
+      const tree = parser.parse(text)!;
+      try {
+        graphs.set(text, graph([{ path: "src/llm.ts", lang: "typescript", idx: extract(tree.rootNode, "typescript", new Set()) }]));
+      } finally {
+        tree.delete();
+      }
+    }
+    const run = (text: string) => {
+      const r = buildDataFlowFindings(graphs.get(text)!, known, () => false);
+      expect(r.modelCalls).toBe(r.logged);
+    };
+    expectLinearTime(run, make);
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });

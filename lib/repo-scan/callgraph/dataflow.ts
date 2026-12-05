@@ -101,13 +101,21 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
   // Model calls: library calls of a provider SDK's shape with that SDK in reach.
   const model = new Map<string, ModelCall>();
   const modelKey = (file: number, ci: number) => `${file}:${ci}`;
+  // Memoised per file and name: resolving a Python module can read every path, so it runs once per import, not once per call.
+  const imported = new Map<string, number[]>();
+  const importedFrom = (file: number, name: string) => {
+    const k = `${file}\u0000${name}`;
+    let v = imported.get(k);
+    if (!v) imported.set(k, (v = graph.importedFrom(file, name)));
+    return v;
+  };
   files.forEach((f, file) => {
     f.idx.calls.forEach((c, ci) => {
       if (targets[file][ci].length) return;
       const shapes = modelCallProviders(c.callee);
       if (!shapes.length) return;
       const avail = new Set(reach[file]);
-      if (c.recv && c.recv !== "this" && c.recv !== "self") for (const from of graph.importedFrom(file, c.recv)) for (const p of reach[from]) avail.add(p);
+      if (c.recv && c.recv !== "this" && c.recv !== "self") for (const from of importedFrom(file, c.recv)) for (const p of reach[from]) avail.add(p);
       const ps = shapes.filter((p) => avail.has(p));
       if (!ps.length) return;
       const key = modelKey(file, ci);
@@ -118,22 +126,29 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
   const out: RawFinding[] = [];
   const at = (file: number, line: number) => `${files[file].path}:${line}`;
 
-  // Loggers in the same function as each model call (or in a callback written inside it).
+  // Loggers in the same function as each model call (or in a callback written inside it). Per file, one pass: each
+  // logging call marks its function and, through anonymous or argument functions, the named function they are written in;
+  // a mark already set stops the climb, so the pass is linear in calls and functions (no scan of all calls per model call).
   let logged = 0;
+  const loggerOf: Map<number, CallRec>[] = files.map((f) => {
+    const marks = new Map<number, CallRec>();
+    for (const l of f.idx.calls) {
+      if (!isLoggingCall(l.callee)) continue;
+      for (let x = l.fn; ; ) {
+        if (marks.has(x)) break;
+        marks.set(x, l);
+        if (x < 0) break;
+        const rec = f.idx.fns[x];
+        if (rec.name && rec.argOf < 0) break;
+        x = rec.parent;
+      }
+    }
+    return marks;
+  });
   for (const m of [...model.values()].sort((a, b) => a.file - b.file || a.ci - b.ci)) {
     const idx = files[m.file].idx;
     const c = idx.calls[m.ci];
-    /** Whether function `fn` is the model call's function or a callback (an anonymous or argument function) inside it. */
-    const within = (fn: number) => {
-      for (let x = fn; ; ) {
-        if (x === c.fn) return true;
-        if (x < 0) return false;
-        const rec = idx.fns[x];
-        if (rec.name && rec.argOf < 0) return false;
-        x = rec.parent;
-      }
-    };
-    const logger = idx.calls.find((l, li) => li !== m.ci && within(l.fn) && isLoggingCall(l.callee));
+    const logger = loggerOf[m.file].get(c.fn);
     const fnRec = c.fn >= 0 ? idx.fns[c.fn] : null;
     const where = fnRec ? `${fnRec.name ?? "anonymous function"}, ${at(m.file, fnRec.line)}` : `module level of ${files[m.file].path}`;
     if (logger) logged++;
