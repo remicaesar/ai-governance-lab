@@ -323,7 +323,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
           { timeUp: () => timeUp() || cancelled() },
         );
         notes.push(graph.note);
-        if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic`);
+        if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}`);
         const room2 = Math.max(0, limits.maxFindings - findings.length);
         findings.push(...graph.findings.slice(0, room2));
         if (graph.findings.length > room2 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${graph.findings.length - room2} gate-path finding(s) not recorded`);

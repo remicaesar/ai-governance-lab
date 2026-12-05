@@ -18,10 +18,13 @@ export const COUNT_HEURISTIC_LABEL = "[count heuristic]";
  * the wrapper and location are left out when the gate names would not fit),
  * or the gates on other paths of an ungated one (`[call graph] no approval
  * gate; gates on other paths: X: …`). A member call's gate is its last name.
+ * null when the list cannot be read whole (cut, or elided with `…`): the
+ * gates are unknown, not none.
  */
-export function gatesOfEvidence(evidence: string): string[] {
+export function gatesOfEvidence(evidence: string): string[] | null {
   const m = /^\[call graph\] (?:gated by ([^\s(;:]+)(?: via [^\s(]+)?(?: \([^)]*\))?|no approval gate)(?:; (?:other gates|gates on other paths): ([^:]+))?:/.exec(evidence);
-  if (!m) return [];
-  const names = [m[1], ...(m[2] ?? "").split(", ")].filter((n): n is string => !!n && n !== "…");
+  if (!m) return null;
+  const names = [m[1], ...(m[2] ?? "").split(", ")].filter((n): n is string => !!n);
+  if (names.includes("…")) return null;
   return [...new Set(names.map((n) => n.split(".").pop()!))];
 }

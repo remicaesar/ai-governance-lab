@@ -345,13 +345,15 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const pa = prodOf(after);
   // A tool loses a gate (still defined) when it has an ungated path after and either every path was gated before, that gate among them, or the gate guards none of its paths after.
   const gatesByTool = (fs: DiffableFinding[]) => {
-    const m = new Map<string, { gates: Set<string>; ungated: boolean }>();
+    const m = new Map<string, { gates: Set<string> | null; ungated: boolean }>();
     for (const f of fs) {
       if (!isVerdict(f)) continue;
       const ungated = f.subject.startsWith(UNGATED_PATH_PREFIX);
       const tool = f.subject.slice((ungated ? UNGATED_PATH_PREFIX : GATED_PATH_PREFIX).length);
       const t = m.get(tool) ?? { gates: new Set<string>(), ungated: false };
-      for (const g of gatesOfEvidence(f.evidence)) t.gates.add(g);
+      const gs = gatesOfEvidence(f.evidence);
+      if (!gs) t.gates = null;
+      else if (t.gates) for (const g of gs) t.gates.add(g);
       t.ungated ||= ungated;
       m.set(tool, t);
     }
@@ -363,9 +365,9 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const lostGates = new Set<string>();
   for (const [tool, b] of tb) {
     const a = ta.get(tool);
-    if (!a?.ungated) continue;
+    if (!a?.ungated || !b.gates || (b.ungated && !a.gates)) continue;
     for (const g of b.gates) {
-      if ((b.ungated && a.gates.has(g)) || !na.has(`approval-gate:${g}`)) continue;
+      if ((b.ungated && a.gates!.has(g)) || !na.has(`approval-gate:${g}`)) continue;
       lostTools.add(tool);
       lostGates.add(g);
     }

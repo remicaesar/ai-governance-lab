@@ -119,6 +119,8 @@ export type GatePathResult = {
   indexed: number;
   fellBack: Record<FallbackReason, number>;
   timeCapHit: boolean;
+  /** Tools the time cap left without a verdict after every file was indexed (the walk stopped). */
+  unwalkedTools: number;
   /** One line for the scan's notes. */
   note: string;
 };
@@ -226,7 +228,13 @@ export async function buildGatePathFindings(files: GateFileInput[], known: Known
     if (reason === "unavailable") continue;
     push(out, { subject: FALLBACK_SUBJECT, file, line, confidence: "low", evidence: `${COUNT_HEURISTIC_LABEL} ${FALLBACK_TEXT[reason](file)}; approval-gate findings here use the call-site count` });
   }
-  if (indexed.length && tools.size) out.push(...reach(indexed, known, timeUp));
+  let unwalkedTools = 0;
+  if (indexed.length && tools.size) {
+    const r = reach(indexed, known, tools.size, timeUp);
+    out.push(...r.findings);
+    unwalkedTools = r.unwalked;
+    if (unwalkedTools) timeCapHit = true;
+  }
   out.sort((a, b) => a.filePath.localeCompare(b.filePath) || a.lineStart - b.lineStart || a.subject.localeCompare(b.subject));
 
   const parts: string[] = [];
@@ -237,8 +245,8 @@ export async function buildGatePathFindings(files: GateFileInput[], known: Known
   const fell = prod.length - indexed.length;
   const note = unavailable
     ? `Call graph (tree-sitter) could not start (${unavailable}); approval-gate findings use the call-site count heuristic (EMI-99) only.`
-    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}.`;
-  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, note };
+    : `Call graph (tree-sitter): ${indexed.length} of ${prod.length} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}.`;
+  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, note };
 }
 
 function push(out: RawFinding[], x: { subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string }) {
@@ -297,7 +305,7 @@ function moduleFiles(from: string, source: string, lang: Lang, byPath: Map<strin
 }
 
 /** The walk (steps 2 to 4 of the module comment): one finding per tool whose handlers reach a sink. */
-function reach(files: Indexed[], known: KnownFinding[], timeUp: () => boolean): RawFinding[] {
+function reach(files: Indexed[], known: KnownFinding[], toolCount: number, timeUp: () => boolean): { findings: RawFinding[]; unwalked: number } {
   const gates = new Set(approvalGateNames(known).names);
   // Global function ids: base offset per file.
   const offset: number[] = [];
@@ -437,7 +445,7 @@ function reach(files: Indexed[], known: KnownFinding[], timeUp: () => boolean): 
     const guards = (fn: number, start: number, end: number) => [...new Set(gateCalls.filter(({ c: g }) => g.fn === fn && g.end <= start && g.stmtStart <= start && end <= g.stmtEnd).flatMap((g) => g.names))].sort();
     const gateRef = (g: { c: CallRec; names: string[] } | null) => (g ? { name: g.names[0], via: gates.has(g.c.name) ? null : g.c.callee, file, line: g.c.line } : null);
     for (let ci = 0; ci < f.idx.calls.length; ci++) {
-      if (timeUp()) return [];
+      if (timeUp()) return { findings: [], unwalked: toolCount };
       const c = f.idx.calls[ci];
       if (gateNamesOf(file, ci).length) continue; // a gate call is the gate, not a hop
       const targets = targetsOf[file][ci];
@@ -446,7 +454,7 @@ function reach(files: Indexed[], known: KnownFinding[], timeUp: () => boolean): 
       add(owner(file, c.fn), { from: owner(file, c.fn), file, call: c, fnTarget: null, line: c.line, label: c.callee, targets, sink, gateBy: gateRef(dominator(c.fn, c.start, c.end)), guards: guards(c.fn, c.start, c.end) });
     }
     for (let local = 0; local < f.idx.fns.length; local++) {
-      if (timeUp()) return [];
+      if (timeUp()) return { findings: [], unwalked: toolCount };
       const rec = f.idx.fns[local];
       if (!implicit(rec)) continue;
       add(owner(file, rec.parent), { from: owner(file, rec.parent), file, call: null, fnTarget: gid(file, local), line: rec.line, label: "callback", targets: [gid(file, local)], sink: null, gateBy: gateRef(dominator(rec.parent, rec.start, rec.start)), guards: guards(rec.parent, rec.start, rec.start) });
@@ -492,8 +500,9 @@ function reach(files: Indexed[], known: KnownFinding[], timeUp: () => boolean): 
   });
 
   const results: RawFinding[] = [];
-  for (const tool of [...entries.keys()].sort()) {
-    if (timeUp()) break;
+  const order = [...entries.keys()].sort();
+  for (const [i, tool] of order.entries()) {
+    if (timeUp()) return { findings: results, unwalked: order.length - i };
     const es = entries.get(tool)!.sort((a, b) => a.file - b.file || a.line - b.line || a.start - b.start);
     const starts = es.map((e) => ({ e, edges: (out.get(owner(e.file, e.fn)) ?? []).filter((x) => (x.call ? x.call.start >= e.start && x.call.end <= e.end : fnStart(x) >= e.start && fnStart(x) < e.end)) }));
     const ungated = walk(starts, out, isGateFn, false);
@@ -506,18 +515,18 @@ function reach(files: Indexed[], known: KnownFinding[], timeUp: () => boolean): 
     const last = hops[hops.length - 1];
     const parts = [`${tool} handler (${where(entry.file, entry.line)})`, ...hops.map((h) => `${h.label} (${where(h.file, h.line)})${h === last ? ` [${h.sink}]` : ""}`)];
     let head: string;
-    if (ungated) head = `${CALL_GRAPH_LABEL} no approval gate${onPaths.length ? `; gates on other paths: ${onPaths.join(", ")}` : ""}: `;
+    if (ungated) head = bounded((l) => `${CALL_GRAPH_LABEL} no approval gate${l ? `; gates on other paths: ${l}` : ""}: `, onPaths);
     else {
       const g = hops.find((h) => h.gateBy)!.gateBy!;
       const others = onPaths.filter((n) => n !== g.name);
-      const tail = others.length ? `; other gates: ${others.join(", ")}` : "";
       const at = ` (${where(g.file, g.line)})`;
       const via = g.via && /^[\w$.]+$/.test(g.via) ? ` via ${g.via}${at}` : at;
-      head = [via, at, ""].map((loc) => `${CALL_GRAPH_LABEL} gated by ${g.name}${loc}${tail}: `).find((h) => h.length <= SNIPPET_MAX) ?? `${CALL_GRAPH_LABEL} gated by ${g.name}${tail}: `;
+      const gatedHead = (loc: string) => (l: string) => `${CALL_GRAPH_LABEL} gated by ${g.name}${loc}${l ? `; other gates: ${l}` : ""}: `;
+      head = [via, at].map((loc) => gatedHead(loc)(others.join(", "))).find((h) => h.length <= SNIPPET_MAX) ?? bounded(gatedHead(""), others);
     }
     push(results, { subject: `${ungated ? UNGATED_PATH_PREFIX : GATED_PATH_PREFIX}${tool}`, file: files[entry.file].path, line: entry.line, confidence: "medium", evidence: head + fit(parts, SNIPPET_MAX - head.length) });
   }
-  return results;
+  return { findings: results, unwalked: 0 };
 
   function fnStart(e: Edge): number {
     return e.fnTarget !== null ? fns[e.fnTarget].rec.start : 0;
@@ -550,6 +559,18 @@ function gatesOnSinkPaths(starts: { edges: Edge[] }[], out: Map<number, Edge[]>,
   for (const s of starts) collect(s.edges);
   for (const n of reached) collect(out.get(n) ?? []);
   return [...names].sort();
+}
+
+/**
+ * The evidence head `make` builds from the gate names, listing as many as fit
+ * within SNIPPET_MAX and marking the rest elided (`A, B, …`), so the head's
+ * closing `: ` always survives the cut. A reader of an elided list knows it
+ * is incomplete.
+ */
+function bounded(make: (list: string) => string, names: string[]): string {
+  let h = make(names.join(", "));
+  for (let n = names.length - 1; n >= 0 && h.length > SNIPPET_MAX; n--) h = make([...names.slice(0, n), "…"].join(", "));
+  return h;
 }
 
 /** The hops joined with arrows, middle hops elided when they do not fit (first hop and last two kept). */
