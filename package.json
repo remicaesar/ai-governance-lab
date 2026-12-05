@@ -21,6 +21,7 @@
     "eval:review": "tsx scripts/eval-review.ts",
     "repo:fetch": "tsx scripts/repo-fetch.ts",
     "repo:token": "tsx scripts/repo-token.ts",
+    "repo:rescan-all": "tsx scripts/repo-rescan-all.ts",
     "tide:checker": "tsx scripts/build-tide-checker.ts",
     "assist": "tsx scripts/assist.ts",
     "assist:key": "tsx scripts/assist-key.ts",

@@ -14,8 +14,9 @@
  * the connection; the app then scans the cached folder exactly as it scans a
  * local repository (Scan now / Rescan).
  *
- * This command (with `npm run repo:token`) is the only part of the project
- * that contacts GitHub; the app server never fetches. It first asks the GitHub
+ * This command (with `npm run repo:token`, and `npm run repo:rescan-all --
+ * --fetch`, which calls main() for each GitHub connection) is the only part
+ * of the project that contacts GitHub; the app server never fetches. It first asks the GitHub
  * API anonymously whether the repository is public: a public repository is
  * cloned anonymously and no token is read. Otherwise (M11.4b) it reads the
  * read-only fine-grained token from the macOS keychain (on another system it
