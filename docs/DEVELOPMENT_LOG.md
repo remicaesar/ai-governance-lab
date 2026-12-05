@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-12-05 — M11.6 closed: scheduled rescans; posting and webhooks covered by TIDE
+
+Branch `fm/aigl-m11-6-ci-checks`. No migration, no new dependency, no UI change. The TIDE checker bundle does not change (nothing under `lib/repo-scan/` or `lib/tide/` was touched).
+
+### Decisions
+
+- **TIDE already does two of the three parts.** Posting pull-request results is the TIDE GitHub Action's (one comment per pull request, updated in place, with the job's own token), and receiving them is TIDE's key-authenticated intake endpoint (`docs/TIDE.md`). They are not rebuilt; `docs/REPO_ASSESSMENT.md` ("M11.6 and TIDE") maps each M11.6 part to what covers it.
+- **Scheduled scans are a command, not a timer.** `npm run repo:rescan-all` (`scripts/repo-rescan-all.ts`, `lib/services/repo-rescan.ts`) runs the ordinary `runScan` over every listed connection of one workspace, so the diff, the carried reviews and the significance table are M11.2's; the summary names high and medium changes and open reassessment proposals and changes nothing else. The app server gets no background job; the docs show a launchd agent and a cron line.
+- **GitHub copies only with `--fetch`, through repo:fetch's own `main`.** Without it the command makes no network request and lists each GitHub copy as skipped. With it, each copy is refreshed by calling `scripts/repo-fetch.ts`'s `main` (public check, keychain token, hardening, caps unchanged), so `lib/services/repo-rescan.ts` never imports `lib/repo-fetch/` and the app's import graph is unchanged. A failed fetch skips that copy and makes the exit code 1.
+- **A failed scan does not stop the run** (recorded as a failed scan, as in the app); exit 1 when any fetch or scan failed, 2 on usage or an unknown or closed matter.
+- **M11.6 closed by the owner (option D).** M11.6a and scheduled rescans are built, posting and webhooks are covered by TIDE, and nothing more is built for them. The options weighed were: A, the local app posting to GitHub itself; B, the local app receiving GitHub webhooks; C, `repo:rescan-all` sending scheduled-scan results to TIDE from the command line; D, nothing more. A and B would need a new inbound endpoint, a stored secret or an outbound call from the server, and duplicate TIDE. C is noted as a possible later milestone (it needs a new intake shape and a second key).
+- **Docs corrected for the new network path:** README, `docs/ARCHITECTURE.md` and the `repo-fetch.ts` header named `repo:fetch` as the only command that contacts GitHub; they now include `repo:rescan-all -- --fetch`.
+
+### Tests
+
+- `tests/unit/repo-rescan-all.test.ts` (new, written first and seen failing against stubs): every local connection rescanned with its diff against the previous scan and the high changes listed (fixture: acme-support-agent, approval gate removed and a Mistral provider added); a first scan says there is nothing to compare; an unchanged repository reports no change; a removed connection is not rescanned; a deleted folder records a failed scan and the next connection still runs; an open reassessment proposal is named and the inventory record is unchanged; secrets and control characters never reach the text, Markdown or JSON; the command's options; the study database with a GitHub copy skipped without `--fetch` and a GitHub API stub that fails on any call; `--fetch` refreshing a copy from a local bare repository and reporting its changes; a failed fetch skipping the copy with exit 1; `--matter` and the refusal of an unknown or closed matter.
+
 ## 2026-12-04 — TIDE workflow pin refresh after M12
 
 Branch `fm/aigl-tide-pin-refresh-9`. M12 changed the checker bundle (it bundles the corpus and the seed), so the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and pull requests' TIDE checks would stop at the download step. The only change is `CHECKER_SHA256` (`7ce960d5…` → `b6d6a416ddcf94daaca8e92e7eb6848d7e0fe90c4db469cc24a9a43e70775a87`), the hash `npm run tide:checker` prints for a build of `main` at b022f17. Nothing else changes.

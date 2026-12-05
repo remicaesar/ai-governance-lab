@@ -4,7 +4,7 @@ Point the Compliance Lab at a code repository, find the AI systems in it, and ge
 
 **local repository → deterministic scan → evidence-backed findings → human review → confirmed inventory entry → existing screening → draft report.**
 
-M11.2 adds **rescans with diffs**, M11.3 **control observations in the evidence register**, M11.4a **public GitHub repositories** fetched from the command line (`npm run repo:fetch`), M11.4b **private GitHub repositories** with a read-only token kept in the macOS keychain (`npm run repo:token`), M11.5 an opt-in **model assist** run from the command line (`npm run assist`) and M11.6a a **command-line check for pull requests** (`npm run repo:check`; all below). Webhooks are a later milestone (see the end). The app works offline and sends nothing anywhere; the only command that contacts GitHub is `npm run repo:fetch`, and the only one that contacts a model is `npm run assist`, each when you run it (`npm run repo:token` and `npm run assist:key` only touch the macOS keychain).
+M11.2 adds **rescans with diffs**, M11.3 **control observations in the evidence register**, M11.4a **public GitHub repositories** fetched from the command line (`npm run repo:fetch`), M11.4b **private GitHub repositories** with a read-only token kept in the macOS keychain (`npm run repo:token`), M11.5 an opt-in **model assist** run from the command line (`npm run assist`) M11.6a a **command-line check for pull requests** (`npm run repo:check`) and M11.6 **scheduled rescans** (`npm run repo:rescan-all`; all below). Posting pull-request results and receiving them is done by TIDE's GitHub Action and intake endpoint (`docs/TIDE.md`; see "M11.6 and TIDE"). The app works offline and sends nothing anywhere; the only commands that contact GitHub are `npm run repo:fetch` and `npm run repo:rescan-all -- --fetch` (which runs repo:fetch's own code for each GitHub connection), and the only one that contacts a model is `npm run assist`, each when you run it (`npm run repo:token` and `npm run assist:key` only touch the macOS keychain).
 
 ## The journey
 
@@ -323,6 +323,61 @@ jobs:
 
 The base SHA is passed through an environment variable, never interpolated into the script. Filter drivers (LFS included) are never run for the base: LFS-tracked files are scanned as their pointer files there.
 
+## M11.6 and TIDE: what is already covered
+
+M11.6 named three parts: webhooks, scheduled scans and posting pull-request results. Since M11.6a, the hosted TIDE service (`docs/TIDE.md`, `docs/DEPLOY_RAILWAY.md`) has taken over two of them for the owner's own repositories, so they are not rebuilt in the local app:
+
+| M11.6 part | Covered by | Where | Built here |
+|---|---|---|---|
+| Pull-request check a CI job runs | `npm run repo:check` (M11.6a) | above | yes (M11.6a) |
+| Posting pull-request results | TIDE's GitHub Action: runs `repo:check` against the merge base, posts or updates one comment per pull request (marker `<!-- aigl-repo-check -->`) with the job's own `GITHUB_TOKEN`, fails the job on a high change | `docs/TIDE.md`, "The Action" | no: the Action posts, the lab never does |
+| Webhooks (results arriving without anyone running a command) | TIDE's key-authenticated intake, `POST /api/tide/intake`: the Action sends only the summary with the repository's own key (stored as a hash); idempotent per pull request and head commit; the hosted server makes no outbound request | `docs/TIDE.md`, "The intake endpoint" | no: TIDE's intake is the receiving end |
+| Scheduled scans | — (TIDE only sees pull requests; nothing rescans a connected repository on a timetable) | "Scheduled rescans" below | yes (M11.6) |
+
+The owner closed M11.6 on 5 December 2026 (option D): M11.6a and scheduled rescans are built, posting and webhooks are covered by TIDE, and nothing more is built for them. Not built, by design (each would need a new inbound endpoint, a new stored secret or outbound calls from the app server, which the local app does not have): the local app posting a comment or status to GitHub itself, and a GitHub webhook (push or pull-request events) received by the local app to trigger a rescan. A possible later milestone (option C) is `repo:rescan-all` sending scheduled-scan results to TIDE from the command line; it would need a new intake shape for scans that are not pull requests and a second key in the keychain. Repositories tracked in TIDE get pull-request results there; the local app's connections get scheduled rescans from the command line.
+
+## Scheduled rescans (M11.6)
+
+`npm run repo:rescan-all -- [--matter <slug>] [--fetch [--max-mb <n>]] [--markdown <file>] [--json]` (`scripts/repo-rescan-all.ts`, `lib/services/repo-rescan.ts`) rescans every repository connection of one workspace — the study database, or one open matter's file with `--matter` (a closed or unknown matter is refused) — and summarises what changed. It is the *Rescan* button run over every connection, from the command line:
+
+- **Each rescan is an ordinary scan.** A new scan row per connection, compared with that connection's previous completed scan by the M11.2 diff and graded by the same `SIGNIFICANCE_RULES` as the app and `repo:check`; reviews are carried to unchanged findings only. Nothing is reviewed, confirmed or re-screened: an open reassessment proposal (M11.2) is shown on the system's page as after any rescan, and the summary names it.
+- **Which connections.** Every listed connection; removed ones are not rescanned. A **local** connection is always rescanned. A **GitHub** connection's cached copy is rescanned only with `--fetch`, which first refreshes it with `repo:fetch`'s own code — the same public check, keychain token for a private repository, hardening and caps as `npm run repo:fetch` by hand. The size cap is not stored with the connection: every refresh uses 200 MB unless you pass `--max-mb <n>`, which applies to every GitHub refresh in the run (so a repository first fetched with a raised `--max-mb` needs the same option here). A copy whose fetch fails is skipped and named, with repo:fetch's reason, and its previous cached copy is kept. Without `--fetch` the command makes no network request, and a GitHub copy is listed as skipped (rescanning a copy nobody refreshed would show nothing new).
+- **One failure does not stop the run.** A connection whose scan fails (a deleted folder, a path that now resolves elsewhere) is recorded as a failed scan, as in the app, and the next connection still runs.
+- **Summary.** Text on stdout (or `--json`): per connection, the new scan, its counts since the previous scan, every high- and medium-significance change with its rule, and any open reassessment proposal; a first scan says there was nothing to compare. `--markdown <file>` writes the same as Markdown starting with `<!-- aigl-repo-rescan -->` (a relative path resolves against the directory `npm` was run from). Repository-derived text is redacted and stripped of control characters, as in `repo:check`.
+- **Exit code.** `0` — every connection was scanned or skipped as asked; `1` — at least one fetch or scan failed; `2` — a usage error or an unknown or closed matter.
+
+**Scheduling.** The app server has no timer and no background job; schedule the command yourself. Run it from the AI Governance Lab folder with absolute paths, and with the same data-location variables (`AIGL_DATA_DIR`, `AIGL_DB_PATH`, `AIGL_MATTERS_DIR`) as your shell when you set any. Each run adds one scan per connection, so weekly is a sensible rhythm. With launchd on macOS, save as `~/Library/LaunchAgents/local.aigl.repo-rescan.plist` and load it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.aigl.repo-rescan.plist` (remove with `launchctl bootout gui/$(id -u)/local.aigl.repo-rescan`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.aigl.repo-rescan</string>
+  <key>WorkingDirectory</key><string>/absolute/path/to/ai-governance-lab</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/absolute/path/to/npm</string><string>run</string><string>-s</string><string>repo:rescan-all</string>
+    <string>--</string><string>--markdown</string><string>/absolute/path/to/data/reports/repo-rescan.md</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/absolute/path/to/node/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>/absolute/path/to/data/reports/repo-rescan.log</string>
+  <key>StandardErrorPath</key><string>/absolute/path/to/data/reports/repo-rescan.log</string>
+</dict>
+</plist>
+```
+
+With cron (`crontab -e`), for example every Monday at 08:00:
+
+```
+0 8 * * 1 cd /absolute/path/to/ai-governance-lab && /absolute/path/to/npm run -s repo:rescan-all -- --markdown /absolute/path/to/data/reports/repo-rescan.md >> /absolute/path/to/data/reports/repo-rescan.log 2>&1
+```
+
+Add `--fetch` to refresh GitHub copies too; a private repository then needs the keychain token (`npm run repo:token -- set`), and a job that runs outside your login session may not be able to read the keychain, in which case that repository's fetch fails and is reported. Add `--matter <slug>` in a second job for a matter's repositories.
+
 ## Model assist (M11.5)
 
 Optional, off by default, and outside the app: `npm run assist -- <scan-id> --task group|describe|questions [--matter <slug>]` sends one scan's finding metadata and redacted snippets (never whole files, review notes or repository names) to Claude after printing the exact request and getting the user's confirmation, and stores the reply as pending suggestions labelled model-generated on the scan's page. Accepting a group or question appends it to the named findings' review notes without changing their review status; accepting a description (model type, tools and actions, documentation only) writes that field of the inventory record the scan was confirmed into and sets the field's origin to `model`, with the suggestion number, who accepted it and when; a field that already holds other text is replaced only when the person chooses **Replace** after seeing both texts. Wherever field origins are shown (scan page, system page, repository governance assessment, system report) such a field is labelled *model-drafted, accepted by &lt;name&gt;* while it still holds the accepted text, and *model-drafted, edited by &lt;name&gt;* once a person has changed it (the last audited change of that field). Nothing else is ever set from model output. The API key lives only in the macOS keychain (`npm run assist:key -- set`). Full description of what is sent, the caps and the tests in `docs/ARCHITECTURE.md` ("Model assist").
@@ -347,8 +402,8 @@ The scanner treats every repository as hostile. Each mitigation is tested by its
 
 `repo-governance-assessment` (subject: one system): scope and limitations (deterministic static scan, commit, dirty flag, limits hit, skipped files), discovered architecture (findings by category and review state), the confirmed inventory entry with each field's origin (verification checked against the findings' current status), every finding (location, detector, basis, status, redacted evidence), rejected and open findings, missing facts (outstanding screening questions), the screening and proposed obligations (from the existing builders), the gap snapshot and the review history from `audit_log`. A system not created from a scan gets a short version saying so.
 
-Rescans are manual (a person presses *Rescan*); there are no scheduled scans or webhooks yet. The same threat model applies to every rescan: the repository is read again from its stored real path with the same hardened git and caps.
+Rescans are run by a person (*Rescan*) or by `npm run repo:rescan-all`, which the owner may schedule ("Scheduled rescans"); the app has no timer and receives no webhooks. The same threat model applies to every rescan: the repository is read again from its stored real path with the same hardened git and caps.
 
 ## Later milestones (not built)
 
-- **M11.6 Webhooks, scheduled scans and pull-request checks.** The first step, the command-line check a CI job can run (M11.6a), is built (above); webhooks, scheduled scans and posting from the app are not.
+- **Rescan results to TIDE (possible later milestone, option C).** M11.6 is closed (owner decision, 5 December 2026, option D: M11.6a and scheduled rescans built, posting and webhooks covered by TIDE, "M11.6 and TIDE"). `repo:rescan-all` could later send scheduled-scan results to TIDE from the command line, as `repo:fetch` and `assist` reach the network; it would need a new intake shape and a second key. The local app posting to GitHub or receiving GitHub webhooks is not planned.
