@@ -47,7 +47,7 @@ jobs:
           TIDE_URL: ${{ secrets.TIDE_URL }}
           TIDE_KEY: ${{ secrets.TIDE_KEY }}
           # The checker this workflow was generated for; copy the workflow again from TIDE when it changes.
-          CHECKER_SHA256: 745f8789d873a72cd5b9c4fddcdc6bd3beb99a21b7aff39fd77c9d72205ba86a
+          CHECKER_SHA256: f86c78b54e30073b81f51f4feaf7433bcae6c4b93bec1deb6707d4b93b5aa13a
         run: |
           set -euo pipefail
           if [ -z "$TIDE_URL" ] || [ -z "$TIDE_KEY" ]; then
