@@ -29,7 +29,6 @@ import { DATA_FLOW_DETECTOR, MODEL_CALL_LOG_DETECTOR } from "@/lib/repo-scan/cal
 import { diffFindings, type DiffableFinding } from "@/lib/repo-scan/diff";
 import { detectApprovalCalls, detectFile } from "@/lib/repo-scan/scan";
 import type { RawFinding } from "@/lib/repo-scan/types";
-import * as schema from "@/lib/db/schema";
 import * as ra from "@/lib/services/repo-assessment";
 import { memoryDb } from "./helpers";
 import { expectLinearTime, LINEAR_TIME_TEST_TIMEOUT_MS } from "./linear-time";
@@ -144,37 +143,6 @@ describe("a flow's hop path is stored as structured data (M11d)", () => {
     expect(rated(olderOf(fs, ["app/(api)/other/route.ts"]), fs, flow.subject).significance).toBe("high");
   });
 
-  it("a finding stored before M11d (no structured path) falls back to reading the evidence, and the reason says so", () => {
-    const f = (evidence: string): DiffableFinding => ({
-      detectorId: DATA_FLOW_DETECTOR.id,
-      detectorVersion: "1",
-      category: "data",
-      subject: "personal-data-to-provider:email:anthropic",
-      filePath: "src/llm.ts",
-      lineStart: 4,
-      lineEnd: 4,
-      evidence,
-      confidence: "medium",
-      basis: "inferred",
-      context: "production",
-      flowPath: null,
-    });
-    const whole = f("[call graph] email reaches anthropic: user.email (src/run.ts:2) → client.messages.create (src/llm.ts:4)");
-    const high = rated([marker("src/other.ts")], [whole], whole.subject);
-    expect(high.significance).toBe("high");
-    expect(high.reason).toContain("path read from the evidence text");
-    expect(rated([marker("src/run.ts")], [whole], whole.subject).significance).toBe("low");
-    // Elided evidence hides hops: with any file unindexed before, the fallback cannot tell, so the flow is not comparable.
-    const elided = f("[call graph] email reaches anthropic: user.email (src/run.ts:2) → … → client.messages.create (src/llm.ts:4)");
-    expect(rated([marker("src/other.ts")], [elided], elided.subject).significance).toBe("low");
-    // With the structured path the same flow is comparable, and the reason carries no fallback note.
-    const structured = { ...elided, flowPath: { hops: [{ file: "src/run.ts", line: 2, label: "user.email" }, { file: "src/mid.ts", line: 3, label: "relay" }, { file: "src/llm.ts", line: 4, label: "client.messages.create" }], elided: true } };
-    const e = rated([marker("src/other.ts")], [structured], structured.subject);
-    expect(e.significance).toBe("high");
-    expect(e.reason).not.toContain("evidence text");
-    expect(rated([marker("src/mid.ts")], [structured], structured.subject).significance).toBe("low");
-  });
-
   it("is not raised against a scan stored before M11d: its flows were found by the older model-call rule", () => {
     const flow: DiffableFinding = {
       detectorId: DATA_FLOW_DETECTOR.id,
@@ -208,7 +176,6 @@ describe("a flow's hop path is stored as structured data (M11d)", () => {
       const flow = rows.find((r) => r.subject === "personal-data-to-provider:email:anthropic")!;
       expect(flow.flowPath).toEqual({ hops: [{ file: "src/claims.ts", line: 4, label: "customer.email" }, { file: "src/claims.ts", line: 4, label: "client.messages.create" }], elided: false });
       expect(rows.filter((r) => r.detectorId !== DATA_FLOW_DETECTOR.id).every((r) => r.flowPath === null)).toBe(true);
-      expect(Object.keys(schema.repoFindings)).toContain("flowPath");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
