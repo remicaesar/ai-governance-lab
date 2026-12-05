@@ -252,6 +252,31 @@ describe("SDK call or repository wrapper, from bindings (M11d)", () => {
     expect(one(fs, "personal-data-to-provider:email:ollama")).toMatchObject({ filePath: "app/chat.py", lineStart: 4 });
   });
 
+  it("a member read of a wrapper instance (client = assistant.client) is not the wrapper: its call stays a provider call", async () => {
+    const fs = await graphOf([
+      {
+        path: "app/chat.py",
+        text: [
+          "import ollama",
+          "",
+          "class Assistant:",
+          "    def __init__(self):",
+          "        self.client = ollama.Client()",
+          "    def chat(self, prompt):",
+          '        return self.client.chat(model="llama3", messages=[{"role": "user", "content": prompt}])',
+          "",
+          "def answer(user):",
+          "    assistant = Assistant()",
+          "    client = assistant.client",
+          '    return client.chat(model="llama3", messages=[{"role": "user", "content": user.email}])',
+          "",
+        ].join("\n"),
+      },
+    ]);
+    expect(modelCalls(fs).sort()).toEqual(["model-call-unlogged:ollama@app/chat.py:12", "model-call-unlogged:ollama@app/chat.py:7"]);
+    expect(one(fs, "personal-data-to-provider:email:ollama")).toMatchObject({ filePath: "app/chat.py", lineStart: 12 });
+  });
+
   it("a Gemini wrapper held in an attribute: one model call, inside the wrapper, with the flow through it", async () => {
     const fs = await graphOf([
       {

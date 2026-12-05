@@ -908,7 +908,7 @@ export const repoFindings = sqliteTable(
     /**
      * M11d: a personal-data flow's hop path (every hop's file, line and redacted label, and whether the evidence elided
      * any), which the diff reads instead of parsing the evidence. Null on every other finding and on a flow stored
-     * before M11d, whose comparison falls back to the evidence text.
+     * before M11d, which is then not comparable when the older scan left any file unindexed.
      */
     flowPath: text("flow_path", { mode: "json" }).$type<FlowPath>(),
     createdAt: createdAt(),

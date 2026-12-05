@@ -124,11 +124,12 @@ export type ImportRec = { local: string; source: string; imported: string };
  * and the root of the value it is given. `head` is the value's root name (the
  * constructor's or callee's root for `new X()`, `x.Y()`, `X()`, `&X{}`; the
  * name itself for an alias or a member read), `ctor` the constructed or
- * called name (null for an alias). Nothing is evaluated: a value whose root is
- * not a plain name (a literal, a subscript, a call's result called again) is
- * not recorded.
+ * called name (null for an alias), `read` whether the value is a member read
+ * (`assistant.client`) rather than the name itself. Nothing is evaluated: a
+ * value whose root is not a plain name (a literal, a subscript, a call's
+ * result called again) is not recorded.
  */
-export type BindRec = { fn: number; cls: string | null; name: string; member: boolean; head: string; ctor: string | null; line: number };
+export type BindRec = { fn: number; cls: string | null; name: string; member: boolean; head: string; ctor: string | null; read: boolean; line: number };
 
 /**
  * A tool name used to dispatch a tool call: compared in a condition, a `case`
@@ -474,7 +475,7 @@ function chainOf(n: Node): { head: string; last: string } | null {
 }
 
 /** The root of an assigned value (M11d; see BindRec): `new X()`, `x.Y()`, `X()`, Go `&X{}` / `pkg.X{}`, an alias or a member read. */
-function valueRoot(v: Node | null): { head: string; ctor: string | null } | null {
+function valueRoot(v: Node | null): { head: string; ctor: string | null; read: boolean } | null {
   for (let i = 0; v && VALUE_WRAPPERS.has(v.type) && i < 8; i++) v = v.childForFieldName("argument") ?? v.childForFieldName("operand") ?? v.childForFieldName("expression") ?? v.namedChild(0);
   if (!v) return null;
   let called: Node | null = null;
@@ -482,21 +483,21 @@ function valueRoot(v: Node | null): { head: string; ctor: string | null } | null
   else if (v.type === "call_expression" || v.type === "call") called = v.childForFieldName("function");
   else if (v.type === "composite_literal") {
     const t = v.childForFieldName("type");
-    if (t?.type === "type_identifier") return { head: t.text, ctor: t.text };
+    if (t?.type === "type_identifier") return { head: t.text, ctor: t.text, read: false };
     if (t?.type === "qualified_type") {
       const pkg = t.childForFieldName("package")?.text;
       const name = t.childForFieldName("name")?.text;
-      return pkg && name ? { head: pkg, ctor: name } : null;
+      return pkg && name ? { head: pkg, ctor: name, read: false } : null;
     }
     return null;
   }
   if (called) {
     const c = chainOf(called);
-    return c ? { head: c.head, ctor: c.last } : null;
+    return c ? { head: c.head, ctor: c.last, read: false } : null;
   }
   if (v.type === "identifier" || MEMBER.has(v.type)) {
     const c = chainOf(v);
-    return c ? { head: c.head, ctor: null } : null;
+    return c ? { head: c.head, ctor: null, read: MEMBER.has(v.type) } : null;
   }
   return null;
 }
@@ -541,7 +542,7 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
     const member = target.member || bodyCls !== null;
     const cls = member ? classOf(fn, bodyCls) : null;
     if (member && !cls) return;
-    out.binds.push({ fn, cls, name: target.name, member, head: root.head, ctor: root.ctor, line: at });
+    out.binds.push({ fn, cls, name: target.name, member, head: root.head, ctor: root.ctor, read: root.read, line: at });
   };
   /**
    * M11b context: the innermost value slot (-1: none), the assignment whose

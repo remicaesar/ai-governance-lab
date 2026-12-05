@@ -92,7 +92,7 @@ export function buildBindings(graph: Graph): Bindings {
   const local = (file: number, fn: number, name: string, depth: number): Binding | null | undefined => {
     for (let x = fn; ; x = fnRec(file, x).parent) {
       const bs = locals[file].get(`${x}\u0000${name}`);
-      if (bs) return combine(bs.slice(0, MAX_BINDS_PER_NAME).map((b) => value(file, b.fn, b.head, b.ctor, depth + 1)));
+      if (bs) return combine(bs.slice(0, MAX_BINDS_PER_NAME).map((b) => bound(file, b, depth + 1)));
       if (x < 0) return undefined;
       if (fnRec(file, x).params.some((p) => p.binds.includes(name))) return null;
     }
@@ -109,6 +109,11 @@ export function buildBindings(graph: Graph): Bindings {
     const b = valueOf(file, fn, head, ctor, depth);
     memo.set(k, b);
     return b;
+  };
+  /** What a binding's value is bound to: a member read of a class instance (`assistant.client`) is not the instance, so unknown. */
+  const bound = (file: number, b: BindRec, depth: number): Binding | null => {
+    const v = value(file, b.fn, b.head, b.ctor, depth);
+    return b.read && v?.kind === "class" ? null : v;
   };
   const valueOf = (file: number, fn: number, head: string, ctor: string | null, depth: number): Binding | null => {
     const l = local(file, fn, head, depth);
@@ -137,7 +142,7 @@ export function buildBindings(graph: Graph): Bindings {
         // An exported module-level binding (`export const openai = new OpenAI()`).
         const exported = locals[t].get(`-1\u0000${want}`);
         if (exported) {
-          const b = combine(exported.slice(0, MAX_BINDS_PER_NAME).map((x) => value(t, x.fn, x.head, x.ctor, depth + 1)));
+          const b = combine(exported.slice(0, MAX_BINDS_PER_NAME).map((x) => bound(t, x, depth + 1)));
           return ctor === null || b?.kind === "sdk" ? b : null;
         }
       }
@@ -158,7 +163,7 @@ export function buildBindings(graph: Graph): Bindings {
       for (let x = c.fn; x >= 0 && !cls; x = fnRec(file, x).parent) cls = fnRec(file, x).cls;
       if (!cls) return null;
       if (segs.length === 2) return classes[file].get(cls)?.has(c.name) ? { kind: "class", file, name: cls } : null;
-      b = combine((members[file].get(`${cls}\u0000${segs[1]}`) ?? []).slice(0, MAX_BINDS_PER_NAME).map((x) => value(file, x.fn, x.head, x.ctor, 1)));
+      b = combine((members[file].get(`${cls}\u0000${segs[1]}`) ?? []).slice(0, MAX_BINDS_PER_NAME).map((x) => bound(file, x, 1)));
       methodDepth = 3;
     } else {
       b = value(file, c.fn, c.recv, null, 0);
