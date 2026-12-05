@@ -8,7 +8,9 @@ import YAML from "yaml";
 import { openDatabase, type DB } from "@/lib/db/open";
 import * as tide from "@/lib/services/tide";
 import { MAX_LOW_LISTED, fitToLimit } from "@/lib/tide/action";
-import { buildChecker } from "@/scripts/build-tide-checker";
+import { inflateRawSync } from "node:zlib";
+import { WASM_FILES, wasmBytes } from "@/lib/repo-scan/callgraph/wasm";
+import { buildChecker, compressWasm } from "@/scripts/build-tide-checker";
 import { main } from "@/scripts/tide-check";
 import { intakeBodySchema, INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES, type IntakeBodyV2 as IntakeBody } from "@/lib/tide/schema";
 import { renderWorkflow, WORKFLOW_PATH } from "@/lib/tide/workflow";
@@ -365,5 +367,39 @@ describe("the checker bundle (scripts/build-tide-checker.ts)", () => {
     // M11a: the call graph ran inside the bundle (its tree-sitter WebAssembly is carried inline): the refund tool's path verdict is in the summary.
     expect(JSON.stringify(body)).toContain("ungated-path:issue_refund");
     fs.rmSync(path.dirname(lone), { recursive: true, force: true });
+  }, 60_000);
+});
+
+describe("the checker bundle is the same on every platform", () => {
+  // The inline WebAssembly's compressed bytes, by SHA-256, for @vscode/tree-sitter-wasm 0.3.1 (pinned exactly).
+  // Node's own zlib gives different compressed bytes on macOS and on Linux, so a bundle compressed with it hashes
+  // differently on the machine that built it: a pin copied from a Mac build would not match the checker TIDE
+  // (built on Linux) serves. These are the bytes of a pure-JavaScript deflate, the same everywhere; this test
+  // fails on whichever platform disagrees if the build goes back to platform compression.
+  const EXPECTED: Record<(typeof WASM_FILES)[number], string> = {
+    "tree-sitter.wasm": "845444eaf6d1b60c980f2ac4ac11b28a22cdafbfc7b21bce28f58bc8b1d89378",
+    "tree-sitter-javascript.wasm": "01357bd40564d02f7b9c8ab8548d3858b568c8115ac45ac0eb66023c4118b1a2",
+    "tree-sitter-typescript.wasm": "8386c249952143f2a964d3016e3a6341f71f6d892f301c69c26f5a4d41a0be20",
+    "tree-sitter-tsx.wasm": "d448f0fbb1113b52fa4696726af7747cda4f54a0c59e30aa43c908824003d829",
+    "tree-sitter-python.wasm": "14a7afb61e4779b6dc679ee524b0add57c9fe5b0e0fff3c170a9e94f59dab0c1",
+    "tree-sitter-go.wasm": "e33fe2c4eff1015dab28df130011393480c2a8b76ffd66aeb5cbee8e862cfd22",
+  };
+
+  it("compresses each WebAssembly file to fixed bytes that inflate back to the original", () => {
+    expect(Object.keys(EXPECTED)).toEqual([...WASM_FILES]);
+    for (const f of WASM_FILES) {
+      const raw = wasmBytes(f);
+      const packed = compressWasm(raw);
+      expect(createHash("sha256").update(packed).digest("hex"), f).toBe(EXPECTED[f]);
+      // The bundle inflates with node:zlib, which reads any valid raw-deflate stream.
+      expect(Buffer.from(inflateRawSync(packed)).equals(Buffer.from(raw)), f).toBe(true);
+    }
+  });
+
+  it("builds the same bytes twice", async () => {
+    const a = await buildChecker({ outDir: path.join(base, "bundle-a") });
+    const b = await buildChecker({ outDir: path.join(base, "bundle-b") });
+    expect(a.sha256).toBe(b.sha256);
+    expect(fs.readFileSync(a.file).equals(fs.readFileSync(b.file))).toBe(true);
   }, 60_000);
 });
