@@ -35,6 +35,18 @@
  * position, not call flow: these ratings are a review signal about whether the
  * action is still gated, not proof either way.
  *
+ * Call graph (M11a, research plan §6.1 item 6). When both scans carry the
+ * tree-sitter call graph's verdicts (gated-path:<tool> and ungated-path:<tool>
+ * findings, lib/repo-scan/callgraph) and neither marks the call site's file as
+ * left to the count heuristic (reachability-fallback), the call graph decides
+ * instead of the count: a gate call removed, moved or edited is a bypass (high)
+ * when a tool whose paths were gated by that gate before has an ungated path
+ * after (the gate still defined), and otherwise approval-call-moved (medium),
+ * whatever the count did. The newly ungated tool path is itself rated high by
+ * the same rule. Every reason says which method rated it ("call graph" or
+ * "count heuristic"). A scan stored before M11a has no call-graph verdicts, so
+ * a comparison with one uses the count heuristic.
+ *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
  * whatever the table says (rule "non-production"), and such findings do not
@@ -53,6 +65,7 @@
  * data/signal-map/v1.json) and its label cites them; the label is the change's
  * `reason`, which TIDE stores and the PR comment prints.
  */
+import { FALLBACK_SUBJECT, GATED_PATH_PREFIX, UNGATED_PATH_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -116,6 +129,11 @@ type RuleContext = {
   countAfter: (subject: string) => number;
   /** Whether the newer scan has a production finding in this file that the predicate accepts. */
   fileHasAfter: (filePath: string, pred: (x: DiffableFinding) => boolean) => boolean;
+  /** M11a: whether the call graph decides this finding's gate question: both scans carry call-graph verdicts and neither left its file to the count heuristic. */
+  graph: boolean;
+  /** M11a: the tools whose paths were gated before (by a gate still defined after) and have an ungated path after, and the gates they lost. */
+  lostTools: ReadonlySet<string>;
+  lostGates: ReadonlySet<string>;
 };
 export type SignificanceRule = {
   id: string;
@@ -127,6 +145,10 @@ export type SignificanceRule = {
   applies: (x: RuleContext) => boolean;
   /** A lower level for some of the changes the rule covers (decision-changed: medium without a model or provider call in the file). */
   lower?: { level: "medium"; when: (x: RuleContext) => boolean; label: string };
+  /** The label before its signal-map citation (set by rule()). */
+  title?: string;
+  /** M11a: which method rated the change ("call graph: …", "count heuristic: …"), added to the reason. */
+  method?: (x: RuleContext) => string;
 };
 
 const isPayment = (s: string) => s === "action:payment" || s.startsWith("payments:");
@@ -143,6 +165,14 @@ const isGateCall = (s: string) => s.startsWith(CALL);
 const isGatedCall = (x: RuleContext) => x.f.category === "oversight" && isGateCall(x.f.subject) && x.inAfter(`approval-gate:${x.f.subject.slice(CALL.length)}`);
 const isBypass = (x: RuleContext) => x.kind === "removed" && isGatedCall(x) && x.countAfter(x.f.subject) < x.countBefore(x.f.subject);
 const isMovedCall = (x: RuleContext) => (x.kind === "removed" || (x.kind === "changed" && x.changes.includes("evidence"))) && isGatedCall(x);
+/** M11a: a call-graph verdict or fallback marker: not an oversight marker, so its going away is rated by the bypass rule, not oversight-removed. */
+const isGatePath = (s: string) => s.startsWith(GATED_PATH_PREFIX) || s.startsWith(UNGATED_PATH_PREFIX) || s === FALLBACK_SUBJECT;
+/** M11a: a tool path that was gated (by a gate still defined) and is now ungated, by the call graph. */
+const isUngatedNow = (x: RuleContext) => (x.kind === "added" || isEdited(x)) && x.f.subject.startsWith(UNGATED_PATH_PREFIX) && x.lostTools.has(x.f.subject.slice(UNGATED_PATH_PREFIX.length));
+/** M11a: a gate call removed, moved or edited while a tool path that gate guarded lost it, by the call graph. */
+const isGraphBypass = (x: RuleContext) => isUngatedNow(x) || (x.graph && isMovedCall(x) && x.lostGates.has(x.f.subject.slice(CALL.length)));
+/** The bypass, by the call graph where it decides, else by the count (EMI-99). */
+const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || (!x.graph && isBypass(x));
 const isRemoteCode = (s: string) => s === "trust-remote-code" || s.startsWith("model-load:");
 const isMlModel = (f: DiffableFinding) => (f.category === "model" && (f.subject.startsWith("ml:") || f.subject === "ml-training")) || f.subject === "model-artifact";
 const isWatchedLog = (s: string) => s === "audit-log" || s.startsWith("tracing:");
@@ -159,6 +189,7 @@ const cite = (label: string, signals: readonly string[]) => `${label} (signal ma
 /** A table row with its labels citing its signal-map entries. */
 const rule = (r: SignificanceRule): SignificanceRule => ({
   ...r,
+  title: r.label,
   label: cite(r.label, r.signals),
   ...(r.lower ? { lower: { ...r.lower, label: cite(r.lower.label, r.signals) } } : {}),
 });
@@ -195,8 +226,15 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     signals: ["excessive-agency"],
     applies: (x) => isNew(x) && (x.f.subject.startsWith("tool:") || x.f.subject.startsWith("action:") || x.f.subject === "agent-loop" || x.f.category === "agent"),
   }),
-  rule({ id: "approval-gate-bypassed", level: "high", label: "Approval gate bypassed", signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"], applies: isBypass }),
-  rule({ id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", signals: ["aia-14-override-stop", "excessive-agency"], applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) }),
+  rule({
+    id: "approval-gate-bypassed",
+    level: "high",
+    label: "Approval gate bypassed",
+    signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"],
+    applies: isAnyBypass,
+    method: (x) => (isGraphBypass(x) ? "call graph: a tool's path to a side effect no longer passes the gate" : "count heuristic: fewer call sites of a gate still defined"),
+  }),
+  rule({ id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", signals: ["aia-14-override-stop", "excessive-agency"], applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) && !isGatePath(x.f.subject) }),
   rule({ id: "personal-data-new", level: "high", label: "New personal-data category", signals: ["gdpr-personal-data-to-providers"], applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") }),
   rule({ id: "biometric-new", level: "high", label: "New biometric or emotion-recognition library or call", signals: ["aia-biometric-emotion"], applies: (x) => isNew(x) && x.f.category === "biometric" }),
   rule({ id: "disclosure-removed", level: "high", label: "AI-interaction disclosure removed", signals: ["aia-50-1-interaction-disclosure"], applies: (x) => isFewer(x) && x.f.category === "disclosure" && x.f.subject === "ai-disclosure" }),
@@ -210,7 +248,14 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     applies: (x) => x.f.category === "decision" && x.f.subject.startsWith("threshold:") && isThresholdChange(x),
     lower: { level: "medium", when: (x) => !x.fileHasAfter(x.f.filePath, isModelOrProvider), label: "Decision threshold changed or added" },
   }),
-  rule({ id: "approval-call-moved", level: "medium", label: "Approval call moved or replaced — check the old path still goes through a gate", signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"], applies: isMovedCall }),
+  rule({
+    id: "approval-call-moved",
+    level: "medium",
+    label: "Approval call moved or replaced — check the old path still goes through a gate",
+    signals: ["aia-14-override-stop", "gdpr-22-automated-decisions"],
+    applies: isMovedCall,
+    method: (x) => (x.graph ? "call graph: every tool path found still passes a gate" : "count heuristic"),
+  }),
   rule({ id: "model-changed", level: "medium", label: "Model id or version changed", signals: ["aia-substantial-modification", "aia-26-1-deployer-instructions", "aia-15-accuracy-testing"], applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") }),
   rule({ id: "prompt-changed", level: "medium", label: "System prompt changed", signals: ["aia-substantial-modification", "prompt-injection-and-leakage"], applies: (x) => isEdited(x) && x.f.category === "prompt" }),
   rule({
@@ -291,7 +336,44 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const na = tally(after);
   const byFile = new Map<string, DiffableFinding[]>();
   for (const x of after) if (contextOfFinding(x) === "production") byFile.set(x.filePath, [...(byFile.get(x.filePath) ?? []), x]);
+  // M11a: the call graph's verdicts in each scan.
+  const prodOf = (fs: DiffableFinding[]) => fs.filter((f) => contextOfFinding(f) === "production");
+  const isVerdict = (f: DiffableFinding) => f.subject.startsWith(GATED_PATH_PREFIX) || f.subject.startsWith(UNGATED_PATH_PREFIX);
+  const pb = prodOf(before);
+  const pa = prodOf(after);
+  const graphBoth = pb.some(isVerdict) && pa.some(isVerdict);
+  const fallbackBefore = new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
+  const fallbackAfter = new Set(pa.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
+  // A tool loses a gate when a gate that guarded one of its paths before (and is still defined) guards none after, and the tool has an ungated path after.
+  const gatesByTool = (fs: DiffableFinding[]) => {
+    const m = new Map<string, { gates: Set<string>; ungated: boolean }>();
+    for (const f of fs) {
+      if (!isVerdict(f)) continue;
+      const ungated = f.subject.startsWith(UNGATED_PATH_PREFIX);
+      const tool = f.subject.slice((ungated ? UNGATED_PATH_PREFIX : GATED_PATH_PREFIX).length);
+      const t = m.get(tool) ?? { gates: new Set<string>(), ungated: false };
+      for (const g of gatesOfEvidence(f.evidence)) t.gates.add(g);
+      t.ungated ||= ungated;
+      m.set(tool, t);
+    }
+    return m;
+  };
+  const tb = gatesByTool(pb);
+  const ta = gatesByTool(pa);
+  const lostTools = new Set<string>();
+  const lostGates = new Set<string>();
+  for (const [tool, b] of tb) {
+    const a = ta.get(tool);
+    if (!a?.ungated) continue;
+    for (const g of b.gates) {
+      if (a.gates.has(g) || !na.has(`approval-gate:${g}`)) continue;
+      lostTools.add(tool);
+      lostGates.add(g);
+    }
+  }
   const ctx = {
+    lostTools,
+    lostGates,
     inBefore: (s: string) => nb.has(s),
     inAfter: (s: string) => na.has(s),
     countBefore: (s: string) => nb.get(s) ?? 0,
@@ -305,11 +387,13 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "", signals: [] };
     const f: DiffableFinding = (a ?? b)!;
     if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label, signals: [] };
-    const x: RuleContext = { kind, f, before: b, changes, ...ctx };
+    const graph = graphBoth && !fallbackAfter.has(f.filePath) && !fallbackBefore.has((b ?? f).filePath);
+    const x: RuleContext = { kind, f, before: b, changes, graph, ...ctx };
     const rule = SIGNIFICANCE_RULES.find((r) => r.applies(x));
     if (!rule) return { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies", signals: [] };
     const lower = rule.lower?.when(x) ? rule.lower : null;
-    return { kind, before: b, after: a, changes, significance: lower ? lower.level : rule.level, rule: rule.id, reason: lower ? lower.label : rule.label, signals: [...rule.signals] };
+    const reason = lower ? lower.label : rule.method ? cite(`${rule.title ?? rule.id} (${rule.method(x)})`, rule.signals) : rule.label;
+    return { kind, before: b, after: a, changes, significance: lower ? lower.level : rule.level, rule: rule.id, reason, signals: [...rule.signals] };
   };
   for (const key of [...new Set([...gb.keys(), ...ga.keys()])]) {
     const { pairs, removed, added } = pairUp(gb.get(key) ?? [], ga.get(key) ?? []);

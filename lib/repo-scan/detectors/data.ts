@@ -76,7 +76,7 @@ function retention(file: ScanFile): DetectorHit[] {
   return out;
 }
 
-const PAYMENT = /\bstripe\.(?:refunds|charges|paymentIntents|payouts|transfers|subscriptions|invoices)\.(?:create|update|cancel|capture|confirm)\b|\bstripe\.(?:Refund|Charge|PaymentIntent|Payout|Transfer)\.(?:create|modify|capture)\b|\b(?:paypal|adyen|braintree|mollie|razorpay)\b[\w.]*\.(?:refund|capture|charge|payout)s?\b/i;
+export const PAYMENT = /\bstripe\.(?:refunds|charges|paymentIntents|payouts|transfers|subscriptions|invoices)\.(?:create|update|cancel|capture|confirm)\b|\bstripe\.(?:Refund|Charge|PaymentIntent|Payout|Transfer)\.(?:create|modify|capture)\b|\b(?:paypal|adyen|braintree|mollie|razorpay)\b[\w.]*\.(?:refund|capture|charge|payout)s?\b/i;
 
 function paymentAction(file: ScanFile): DetectorHit[] {
   const out: DetectorHit[] = [];

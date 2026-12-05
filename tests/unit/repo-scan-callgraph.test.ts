@@ -1,0 +1,243 @@
+/**
+ * M11a: the tree-sitter call graph and gate reachability (detection research
+ * plan §6.1 item 6, decision D8(a)). The fixture is a fictional billing agent
+ * (tests/fixtures/repos/acme-callgraph-gates/README.md): a gated MCP tool, an
+ * ungated bypass through a helper, a gated Python tool, an ungated Go tool and
+ * a file that does not parse.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { GATE_PATH_DETECTOR, buildGatePathFindings, parserFor } from "@/lib/repo-scan/callgraph";
+import { extract } from "@/lib/repo-scan/callgraph/extract";
+import { expectLinearTime, LINEAR_TIME_TEST_TIMEOUT_MS } from "./linear-time";
+import { diffFindings, type DiffableFinding } from "@/lib/repo-scan/diff";
+import { scanRepository } from "@/lib/repo-scan/scan";
+import type { RawFinding } from "@/lib/repo-scan/types";
+
+const ROOT = path.join(process.cwd(), "tests/fixtures/repos/acme-callgraph-gates");
+const tmp: string[] = [];
+afterAll(() => {
+  for (const d of tmp) fs.rmSync(d, { recursive: true, force: true });
+});
+
+const of = (fs: RawFinding[], subject: string) => fs.filter((f) => f.subject === subject);
+const one = (fs: RawFinding[], subject: string) => {
+  const found = of(fs, subject);
+  expect(found, subject).toHaveLength(1);
+  return found[0];
+};
+
+describe("gate reachability on the fixture (call graph)", async () => {
+  const scan = await scanRepository(ROOT);
+  const findings = scan.findings;
+
+  it("reports a tool whose every path to a payment passes a gate, citing the path hop by hop and the gate", () => {
+    const f = one(findings, "gated-path:refund_order");
+    expect(f).toMatchObject({ detectorId: GATE_PATH_DETECTOR.id, category: "oversight", filePath: "src/server.ts", lineStart: 7, basis: "inferred", context: "production" });
+    expect(f.evidence).toContain("[call graph]");
+    expect(f.evidence).toContain("gated by requireManagerApproval (src/server.ts:8)");
+    expect(f.evidence).toContain("issueRefund (src/server.ts:9)");
+    expect(f.evidence).toContain("stripe.refunds.create (src/payments.ts:8) [payment]");
+  });
+
+  it("reports the ungated bypass: below the limit the refund runs with no approval", () => {
+    const f = one(findings, "ungated-path:quick_refund");
+    expect(f).toMatchObject({ detectorId: GATE_PATH_DETECTOR.id, filePath: "src/server.ts", lineStart: 13 });
+    expect(f.evidence).toContain("[call graph] no approval gate");
+    expect(f.evidence).toMatch(/fastRefund \(src\/server\.ts:14\) → issueRefund \(src\/payments\.ts:17\) → stripe\.refunds\.create \(src\/payments\.ts:8\) \[payment\]/);
+    expect(of(findings, "gated-path:quick_refund")).toHaveLength(0);
+  });
+
+  it("follows a Python tool through a helper to an email send, gated by a human review", () => {
+    const f = one(findings, "gated-path:email_statement");
+    expect(f).toMatchObject({ filePath: "agents/notify.py", lineStart: 9 });
+    expect(f.evidence).toContain("gated by human_review (agents/notify.py:11)");
+    expect(f.evidence).toContain("send_mail (agents/notify.py:13)");
+    expect(f.evidence).toContain("smtp.sendmail (agents/notify.py:18) [email]");
+  });
+
+  it("follows a Go tool from its dispatch case to a file deletion with no gate", () => {
+    const f = one(findings, "ungated-path:close_account");
+    expect(f).toMatchObject({ filePath: "svc/accounts.go", lineStart: 19 });
+    expect(f.evidence).toContain("closeAccount (svc/accounts.go:20)");
+    expect(f.evidence).toContain("os.RemoveAll (svc/accounts.go:26) [file-write]");
+  });
+
+  it("falls back to the count heuristic for a file that does not parse, and says so on the finding", () => {
+    const f = one(findings, "reachability-fallback");
+    expect(f).toMatchObject({ detectorId: GATE_PATH_DETECTOR.id, filePath: "src/broken.ts", category: "oversight", confidence: "low" });
+    expect(f.evidence).toContain("[count heuristic]");
+    // The count heuristic's own call site stays recorded there.
+    expect(findings.some((x) => x.subject === "approval-call:requireManagerApproval" && x.filePath === "src/broken.ts")).toBe(true);
+    // Parsed files get no fallback marker.
+    expect(of(findings, "reachability-fallback").map((x) => x.filePath)).toEqual(["src/broken.ts"]);
+  });
+
+  it("notes how many code files the call graph indexed and which fell back", () => {
+    expect(scan.notes.join("\n")).toMatch(/Call graph \(tree-sitter\): 7 of 8 code files indexed; 1 fell back to the count heuristic/);
+  });
+
+  it("is deterministic: two scans give the same findings", async () => {
+    const again = await scanRepository(ROOT);
+    expect(again.findings).toEqual(findings);
+  });
+});
+
+describe("the call graph's limits", () => {
+  const files = [
+    { path: "src/a.ts", text: 'import { pay } from "./b";\nexport function approveX(): boolean { return true; }\nserver.registerTool("t", {}, async () => pay());\n' },
+    { path: "src/b.ts", text: "export async function pay() { await stripe.refunds.create({}); }\n" },
+    { path: "lib/c.rb", text: "approveX()\n" },
+  ];
+  const known = [
+    { detectorId: "agent-tools.declared", subject: "tool:t", filePath: "src/a.ts", lineStart: 3 },
+    { detectorId: "oversight.approval", subject: "approval-gate:approveX", filePath: "src/a.ts", lineStart: 2 },
+    { detectorId: "oversight.approval-call", subject: "approval-call:approveX", filePath: "lib/c.rb", lineStart: 1 },
+  ];
+
+  it("indexes nothing after the time cap and labels the files that matter as count heuristic", async () => {
+    const r = await buildGatePathFindings(files, known, { timeUp: () => true });
+    expect(r.findings.filter((f) => f.subject !== "reachability-fallback")).toEqual([]);
+    expect(r.findings.filter((f) => f.subject === "reachability-fallback").map((f) => [f.filePath, f.evidence])).toEqual([
+      ["lib/c.rb", "[count heuristic] no call-graph grammar for .rb files; approval-gate findings here use the call-site count"],
+      ["src/a.ts", "[count heuristic] the scan's time cap was reached before the call graph indexed this file; approval-gate findings here use the call-site count"],
+    ]);
+    expect(r.timeCapHit).toBe(true);
+  });
+
+  it("without the cap, finds the ungated path and marks only the unsupported language", async () => {
+    const r = await buildGatePathFindings(files, known, { timeUp: () => false });
+    expect(r.findings.map((f) => `${f.subject} ${f.filePath}:${f.lineStart}`)).toEqual(["reachability-fallback lib/c.rb:1", "ungated-path:t src/a.ts:3"]);
+  });
+});
+
+/** A finding as the diff sees it. */
+const f = (subject: string, filePath: string, lineStart: number, evidence = subject): DiffableFinding => ({
+  detectorId: subject.startsWith("approval-call:") ? "oversight.approval-call" : subject.startsWith("approval-gate:") ? "oversight.approval" : GATE_PATH_DETECTOR.id,
+  detectorVersion: "1",
+  category: "oversight",
+  subject,
+  filePath,
+  lineStart,
+  lineEnd: lineStart,
+  evidence,
+  confidence: "medium",
+  basis: "inferred",
+  context: "production",
+});
+const gate = f("approval-gate:approveRefund", "src/approval.ts", 3);
+const call = (file: string, line: number, evidence = "if (!(await approveRefund(x))) return;") => f("approval-call:approveRefund", file, line, evidence);
+const gated = (tool: string, file = "src/agent.ts", line = 10) => f(`gated-path:${tool}`, file, line, `[call graph] gated by approveRefund (${file}:${line + 1}): ${tool} handler (${file}:${line}) → refund (${file}:${line + 2}) → stripe.refunds.create (src/pay.ts:4) [payment]`);
+const ungated = (tool: string, file = "src/agent.ts", line = 10) => f(`ungated-path:${tool}`, file, line, `[call graph] no approval gate: ${tool} handler (${file}:${line}) → refund (${file}:${line + 2}) → stripe.refunds.create (src/pay.ts:4) [payment]`);
+const fallback = (file: string) => f("reachability-fallback", file, 1, "[count heuristic] tree-sitter could not parse this file; approval-gate findings here use the call-site count");
+const entry = (d: ReturnType<typeof diffFindings>, subject: string, kind?: string) => {
+  const e = d.find((x) => (x.after ?? x.before)!.subject === subject && (!kind || x.kind === kind));
+  expect(e, `${subject} ${kind ?? ""}`).toBeDefined();
+  return e!;
+};
+
+describe("significance with the call graph (approval-gate-bypassed, approval-call-moved)", () => {
+  it("a dropped gate call that leaves a tool's path ungated is a bypass, decided by the call graph", () => {
+    const d = diffFindings([gate, call("src/agent.ts", 11), gated("refund")], [gate, ungated("refund")]);
+    expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(entry(d, "approval-call:approveRefund", "removed").reason).toContain("call graph");
+    expect(entry(d, "ungated-path:refund", "added")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(entry(d, "ungated-path:refund", "added").reason).toContain("call graph");
+  });
+
+  it("a gate call that moves while the count holds is still a bypass when the call graph shows the path lost its gate", () => {
+    // The count heuristic alone rates this medium (approval-call-moved): the call left its file but the count held.
+    const d = diffFindings([gate, call("src/agent.ts", 11), gated("refund")], [gate, call("src/other.ts", 4), ungated("refund")]);
+    expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+  });
+
+  it("a gate call count that drops while every tool path is still gated is not a bypass (call graph): it is a moved call, medium", () => {
+    // The count heuristic alone rates this high: one call site fewer while the gate stays defined.
+    const d = diffFindings([gate, call("src/agent.ts", 11), call("src/agent.ts", 30), gated("refund")], [gate, call("src/agent.ts", 11), gated("refund")]);
+    const e = entry(d, "approval-call:approveRefund", "removed");
+    expect(e).toMatchObject({ significance: "medium", rule: "approval-call-moved" });
+    expect(e.reason).toContain("call graph");
+  });
+
+  it("falls back to the count heuristic for a call site in a file the call graph could not parse, and labels the method", () => {
+    const d = diffFindings([gate, call("src/legacy.ts", 11), gated("refund"), fallback("src/legacy.ts")], [gate, gated("refund"), fallback("src/legacy.ts")]);
+    const e = entry(d, "approval-call:approveRefund", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("count heuristic");
+  });
+
+  it("uses the count heuristic when either scan has no call-graph result (a scan stored before M11a)", () => {
+    const d = diffFindings([gate, call("src/agent.ts", 11), call("src/agent.ts", 30)], [gate, call("src/agent.ts", 11), gated("refund")]);
+    const e = entry(d, "approval-call:approveRefund", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("count heuristic");
+  });
+
+  it("an ungated path whose gate was deleted is left to oversight-removed, not rated a bypass", () => {
+    const d = diffFindings([gate, call("src/agent.ts", 11), gated("refund")], [ungated("refund")]);
+    expect(entry(d, "approval-gate:approveRefund")).toMatchObject({ significance: "high", rule: "oversight-removed" });
+    expect(entry(d, "ungated-path:refund", "added").rule).not.toBe("approval-gate-bypassed");
+    expect(entry(d, "approval-call:approveRefund", "removed")).toMatchObject({ significance: "low", rule: "other" });
+  });
+
+  it("a new tool with an ungated path is not a bypass (nothing was gated before); a path that stays gated is not rated", () => {
+    const d = diffFindings([gate, gated("refund")], [gate, gated("refund"), ungated("cancel", "src/agent.ts", 40)]);
+    expect(entry(d, "ungated-path:cancel", "added").rule).not.toBe("approval-gate-bypassed");
+    expect(d.filter((e) => e.kind !== "unchanged" && (e.after ?? e.before)!.subject === "gated-path:refund")).toEqual([]);
+  });
+});
+
+describe("end to end: scan a change that drops the gate on one tool", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aigl-callgraph-"));
+  tmp.push(dir);
+  fs.cpSync(ROOT, path.join(dir, "before"), { recursive: true });
+  fs.cpSync(ROOT, path.join(dir, "after"), { recursive: true });
+  const server = path.join(dir, "after", "src", "server.ts");
+  fs.writeFileSync(server, fs.readFileSync(server, "utf8").replace('  if (!(await requireManagerApproval(args))) return { content: [{ type: "text", text: "refused" }] };\n', ""));
+  const before = await scanRepository(path.join(dir, "before"));
+  const after = await scanRepository(path.join(dir, "after"));
+  const d = diffFindings(before.findings, after.findings);
+
+  it("rates the dropped call and the newly ungated tool path high, by the call graph", () => {
+    const call = d.find((e) => e.kind === "removed" && e.before?.subject === "approval-call:requireManagerApproval" && e.before.filePath === "src/server.ts")!;
+    expect(call).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(call.reason).toContain("call graph");
+    const path_ = d.find((e) => e.kind === "added" && e.after?.subject === "ungated-path:refund_order")!;
+    expect(path_).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(path_.after!.evidence).toContain("issueRefund (src/server.ts:8)");
+  });
+});
+
+describe("gate-path findings are verdicts, not oversight markers", () => {
+  it("a gated path that goes away is not rated oversight-removed, and neither is a fallback marker", () => {
+    const d = diffFindings([gate, call("src/agent.ts", 11), gated("refund"), fallback("src/legacy.ts")], [gate, call("src/agent.ts", 11)]);
+    expect(entry(d, "gated-path:refund", "removed").rule).not.toBe("oversight-removed");
+    expect(entry(d, "reachability-fallback", "removed").rule).not.toBe("oversight-removed");
+  });
+});
+
+describe("hostile input: deep nesting", () => {
+  // Scaling, not a wall-clock bound (tests/unit/linear-time.ts). tree-sitter finds a node's parent by walking down from the root,
+  // so an extractor that climbs ancestors per node is cubic in the nesting depth; the walk must carry its context down instead.
+  const tools = new Set(["t"]);
+  const index = async (lang: "typescript" | "python") => {
+    const parser = await parserFor(lang);
+    return (text: string) => {
+      const tree = parser.parse(text)!;
+      try {
+        extract(tree.rootNode, lang, tools);
+      } finally {
+        tree.delete();
+      }
+    };
+  };
+
+  it("indexes nested calls and nested branches in linear time", async () => {
+    const run = await index("typescript");
+    const depth = (f: number) => Math.max(1, Math.round(800 * f));
+    expectLinearTime(run, (f) => `server.registerTool("t", {}, async () => ${"f(".repeat(depth(f))}1${")".repeat(depth(f))});\n`);
+    expectLinearTime(run, (f) => `server.registerTool("t", {}, async () => {${"if (a) {".repeat(depth(f))}if (block.name === "t") g();${"}".repeat(depth(f))}});\n`);
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
+});

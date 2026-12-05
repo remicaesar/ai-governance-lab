@@ -80,8 +80,12 @@ describe("repo:check exit codes", () => {
     expect(r.out).toContain("approval-call:approveRefund");
     expect(r.out).toContain("src/agent.ts:38");
     expect(r.out).not.toContain("oversight-removed");
-    const json = JSON.parse((await run(root, "--base", baseSha, "--json")).out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number }[] };
-    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([expect.objectContaining({ significance: "high", kind: "removed", filePath: "src/agent.ts", lineStart: 38 })]);
+    const json = JSON.parse((await run(root, "--base", baseSha, "--json")).out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number; subject: string; reason: string }[] };
+    // M11a: the call graph decides. The refund's paths above the limit lost approveRefund (still defined): the dropped call and the tool's path are both high.
+    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([
+      expect.objectContaining({ significance: "high", kind: "changed", subject: "ungated-path:issue_refund", filePath: "src/agent.ts", lineStart: 36, reason: expect.stringContaining("call graph") }),
+      expect.objectContaining({ significance: "high", kind: "removed", subject: "approval-call:approveRefund", filePath: "src/agent.ts", lineStart: 38, reason: expect.stringContaining("call graph") }),
+    ]);
   });
 
   it("exits 1 on the bypass even when the same change adds a call to the gate in a test file", async () => {
@@ -92,21 +96,27 @@ describe("repo:check exit codes", () => {
     });
     const r = await run(root, "--base", baseSha, "--json");
     expect(r.code).toBe(1);
-    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number }[] };
-    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([expect.objectContaining({ significance: "high", kind: "removed", filePath: "src/agent.ts", lineStart: 38 })]);
+    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number; subject: string }[] };
+    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([
+      expect.objectContaining({ significance: "high", kind: "changed", subject: "ungated-path:issue_refund", filePath: "src/agent.ts", lineStart: 36 }),
+      expect.objectContaining({ significance: "high", kind: "removed", subject: "approval-call:approveRefund", filePath: "src/agent.ts", lineStart: 38 }),
+    ]);
   });
 
-  it("rates medium when the gate call is dropped and a different call to the gate is added in the same file", async () => {
+  it("rates the bypass high when the gate call is dropped and a different call to the gate is added in the same file (M11a: the call graph sees the refund lost its gate; the count heuristic alone said medium)", async () => {
     commit(() => {
       bypassApprovalGate();
       const agent = path.join(root, "src", "agent.ts");
       fs.writeFileSync(agent, `${fs.readFileSync(agent, "utf8")}\nexport async function extra(ticketId: string) {\n  if (!(await approveRefund(ticketId, 0))) return;\n}\n`);
     });
     const r = await run(root, "--base", baseSha, "--json");
-    expect(r.code).toBe(0);
-    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string }[] };
-    expect(json.changes.filter((c) => c.rule === "approval-call-moved")).toEqual([expect.objectContaining({ significance: "medium", kind: "changed", filePath: "src/agent.ts" })]);
-    expect((await run(root, "--base", baseSha, "--fail-on", "medium")).code).toBe(1);
+    expect(r.code).toBe(1);
+    const json = JSON.parse(r.out) as { changes: { rule: string; significance: string; kind: string; filePath: string; subject: string; reason: string }[] };
+    expect(json.changes.filter((c) => c.rule === "approval-call-moved")).toEqual([]);
+    expect(json.changes.filter((c) => c.rule === "approval-gate-bypassed")).toEqual([
+      expect.objectContaining({ significance: "high", kind: "changed", subject: "ungated-path:issue_refund", filePath: "src/agent.ts" }),
+      expect.objectContaining({ significance: "high", kind: "changed", subject: "approval-call:approveRefund", filePath: "src/agent.ts", reason: expect.stringContaining("call graph") }),
+    ]);
   });
 
   it("exits 0 when an approval-gate call only shifts within its file; a call moved to another file is medium, not high", async () => {

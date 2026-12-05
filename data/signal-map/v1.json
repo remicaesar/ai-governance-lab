@@ -139,12 +139,22 @@
         },
         {
           "category": "oversight",
+          "subject": "gated-path:*",
+          "reads": "a tool whose every call path found to a side effect passes an approval gate (call graph, inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "ungated-path:*",
+          "reads": "a tool with a call path to a side effect (payment, email, file or HTTP write) that passes no approval gate (call graph, inferred)"
+        },
+        {
+          "category": "oversight",
           "subject": "kill-switch",
           "reads": "a checked AI on/off flag, an emergency stop or a circuit breaker (inferred)"
         }
       ],
       "detectorGaps": [
-        "Whether a gate is on every path to the action it guards (needs call-graph reachability, M11).",
+        "Gates the call graph cannot see (M11a follows direct calls only): dependency injection, callbacks stored and called later, graph- or workflow-level interrupts, gates outside the code.",
         "Auto-approve thresholds raised in configuration."
       ],
       "presenceMeans": "The code names an approval gate, calls it, or checks a stop flag. That is consistent with an override or stop mechanism; it does not show that the gate is enforced on every path, that the stop reaches a safe state, or that people are assigned and able to use it.",
@@ -162,6 +172,13 @@
             "oversight|approval-call:*"
           ],
           "note": "A gate call removed while the gate stays defined: an approval bypassed (EMI-99)."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "oversight|ungated-path:*"
+          ],
+          "note": "A tool path that lost its approval gate, by the call graph (M11a): the gate still defined, no longer on the path."
         },
         {
           "change": "removed",
@@ -1671,6 +1688,11 @@
           "category": "oversight",
           "subject": "approval-gate:*",
           "reads": "an approval gate (inferred)"
+        },
+        {
+          "category": "oversight",
+          "subject": "ungated-path:*",
+          "reads": "a tool that reaches a payment, email, file or HTTP write with no approval gate on the path (call graph, inferred)"
         }
       ],
       "detectorGaps": [

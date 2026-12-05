@@ -156,7 +156,8 @@ describe("buildAibom: content", () => {
   it("leaves behaviour findings out and says how many", () => {
     const bom = buildAibom(input(acme));
     const out = props(bom.metadata, "aigl:not-in-bom");
-    expect(out).toContain("5 oversight finding(s)");
+    // Two gates, two gate calls, the kill switch and (M11a) the call graph's ungated refund path.
+    expect(out).toContain("6 oversight finding(s)");
     // The compared AUTO_APPROVE_LIMIT and, since M4, the line that defines it.
     expect(out).toContain("2 decision finding(s)");
     expect(bom.components.some((c) => c.name.includes("approve"))).toBe(false);

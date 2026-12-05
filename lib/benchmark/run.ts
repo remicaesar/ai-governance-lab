@@ -21,6 +21,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { diffFindings } from "@/lib/repo-scan/diff";
 import { DETECTORS } from "@/lib/repo-scan/detectors/registry";
+import { GATE_PATH_DETECTOR } from "@/lib/repo-scan/callgraph/subjects";
 import { APPROVAL_CALL_DETECTOR } from "@/lib/repo-scan/detectors/oversight";
 import { scanRepository } from "@/lib/repo-scan/scan";
 import { SCANNER_VERSION, type RawFinding } from "@/lib/repo-scan/types";
@@ -226,7 +227,7 @@ export function toResults(loaded: LoadedCases, repos: RepoCaseResult[], prs: PrC
     repos.filter((r) => r.split === s),
     prs.filter((p) => p.split === s),
   );
-  const detectors = Object.fromEntries([...DETECTORS.map((d) => [d.id, d.version]), [APPROVAL_CALL_DETECTOR.id, APPROVAL_CALL_DETECTOR.version]].sort((a, b) => a[0].localeCompare(b[0])));
+  const detectors = Object.fromEntries([...DETECTORS.map((d) => [d.id, d.version]), [APPROVAL_CALL_DETECTOR.id, APPROVAL_CALL_DETECTOR.version], [GATE_PATH_DETECTOR.id, GATE_PATH_DETECTOR.version]].sort((a, b) => a[0].localeCompare(b[0])));
   return {
     schema: RESULTS_SCHEMA_ID,
     scannerVersion: SCANNER_VERSION,

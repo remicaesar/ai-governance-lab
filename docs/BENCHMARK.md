@@ -196,6 +196,24 @@ What it cost: two unlabelled findings, both `data.retention` (precision of that 
 
 What remains: a dev-only provider SDK in `devDependencies` is still production, so p06 and p37 keep their two false highs and two rule violations (`provider-new`), and p38's Anthropic call is not new because the same subject is a dev dependency and a CI secret in the base (all three need a dependency context the path cannot give; `docs/REPO_ASSESSMENT.md`); p24's `gender` training feature in `scoring/train.py` (the personal-data detector reads schema files only); decision words outside the list (r05 `AUTO_PAY_LIMIT`, r08 `LOW_MOOD_ALERT`), retention in Terraform (r13) and two personal-data fields (r03, r09). Run `npm run eval:detect` for the full per-case and per-rule tables.
 
+### Re-stored at M11a (5 December 2026, `repo-scan-0.7.0`)
+
+The call graph (research plan M11a, `docs/REPO_ASSESSMENT.md`, "Call graph and gate reachability") adds a detector, `oversight.gate-path`, whose subjects (`gated-path:<tool>`, `ungated-path:<tool>`, `reachability-fallback`) no gold label names yet, and decides `approval-gate-bypassed` and `approval-call-moved` where both scans carry its verdicts. No label, fixture or case changed (same cases digest), so every move below comes from the scanner. The gate passed against the M4 baseline before it was re-stored: nothing blocking moved.
+
+| Metric | M4 baseline (repo-scan-0.6.0) | M11a (repo-scan-0.7.0) |
+|---|---|---|
+| Recall of gold-high changes | 94.4% | 94.4% |
+| Expected changes reported | 83/84 | 83/84 |
+| Rule violations (must-not-fire, not-rule) | 2 | 2 |
+| Must-finds found / must-not-find violations | 163/170 / 0 | 163/170 / 0 |
+| Detection precision / recall | 98.8% / 95.9% | 96.4% / 95.9% |
+| Unlabelled findings | 2 | 6 |
+| False highs | 2 | 3 |
+| Weighted kappa | 0.891 | 0.886 |
+| `approval-gate-bypassed` precision | 100% (1/1) | 50% (1/2) |
+
+What moved, all advisory: four unlabelled gate-path findings, each a correct reading of its fixture as far as the agent can tell: r04 `gated-path:issue_refund` (the refund waits for the manager), r05 `ungated-path:issue_payout` (the tool pays with no gate in its code; the LangGraph `interrupt_before` that pauses the graph is outside what a call graph sees), r11 `ungated-path:write_note` and `ungated-path:delete_note` (MCP tools that write and delete with no approval). One more high: p08's `ungated-path:issue_refund`, the same bypass seen as the tool's path, rated high beside the dropped call the gold expects. p08 and p09 keep their gold ratings (p08's dropped call high, now by the call graph; p09's moved call medium, the call graph confirming the refund still passes the gate), and p07's new `cancel_subscription` path and p10's refund path are ungated but low, as neither lost a gate that is still defined. **Proposed for a gold-only pull request** (§7.5, not this one): the four gate-path findings as must-finds or may-finds, and p08's ungated path as an expected high change of `approval-gate-bypassed`; and a PR case where the count holds but a path loses its gate, and one where the count drops but every path stays gated, so each half of the call graph's decision has gold.
+
 ## Reviewer eval (M9)
 
 `npm run eval:review` measures the grounded Claude review of TIDE 6 (`lib/tide/model-review.ts`, `docs/TIDE.md` "Grounded review") on the benchmark's PR cases. The detection benchmark measures what the scanner reports. This command measures what the review then says about it: which corpus provisions it cites, whether it abstains when it should, and how much of its reply fails verification. Like the rest of the benchmark, it says nothing about whether any repository or system is compliant, and its gold labels are proposals until the owner adjudicates them.

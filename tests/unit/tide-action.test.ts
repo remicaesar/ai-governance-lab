@@ -362,6 +362,8 @@ describe("the checker bundle (scripts/build-tide-checker.ts)", () => {
     const body = JSON.parse(fs.readFileSync(out, "utf8"));
     expect(intakeBodySchema.safeParse(body).success).toBe(true);
     expect(body.checkRun.headSha).toBe(headSha);
+    // M11a: the call graph ran inside the bundle (its tree-sitter WebAssembly is carried inline): the refund tool's path verdict is in the summary.
+    expect(JSON.stringify(body)).toContain("ungated-path:issue_refund");
     fs.rmSync(path.dirname(lone), { recursive: true, force: true });
   }, 60_000);
 });
