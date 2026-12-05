@@ -375,6 +375,28 @@ describe("significance with the data flow (personal-data-to-provider, model-call
     expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "medium", rule: "personal-data-to-provider" });
   });
 
+  it("is not raised for a flow through a file the older scan could not parse", async () => {
+    const claims = (broken: boolean) =>
+      [
+        'import Anthropic from "@anthropic-ai/sdk";',
+        "const client = new Anthropic();",
+        "export async function claim(customer: { email: string }) {",
+        '  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: customer.email }] });',
+        "}",
+        broken ? "export const = ;" : "",
+        "",
+      ].join("\n");
+    const other = { path: "src/lib/other.ts", text: "export function other(customer: { email: string }) {\n  return customer.email;\n}\n" };
+    const before = await graphOf([{ path: "src/lib/claims.ts", text: claims(true) }, other]);
+    const after = await graphOf([{ path: "src/lib/claims.ts", text: claims(false) }, other]);
+    expect(flows(before)).toEqual([]);
+    expect(one(before, "reachability-fallback")).toMatchObject({ filePath: "src/lib/claims.ts" });
+    const d = diffFindings(before, after);
+    expect(entry(d, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+    const unrelated = diffFindings([provider, f("reachability-fallback", "src/lib/broken.ts", 1)], [provider, flow(4)]);
+    expect(entry(unrelated, "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "high" });
+  });
+
   it("a flow that only moves to another file (a rename, code unchanged) is not rated medium", async () => {
     const text = [
       'import Anthropic from "@anthropic-ai/sdk";',

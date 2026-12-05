@@ -156,6 +156,8 @@ type RuleContext = {
   lostGates: ReadonlySet<string>;
   /** M11b: whether the older scan carries every data-flow finding (its scanner is DATA_FLOW_SCANNER or later and its data flow ran over the whole repository). */
   dataFlowBefore: boolean;
+  /** M11b: production code files the older scan's call graph did not index (its reachability-fallback markers): no data flow was followed through them. */
+  unindexedBefore: ReadonlySet<string>;
   /** M11b: `file|provider` where the newer scan has fewer logged and more unlogged model calls than the older one. */
   loggingDropped: ReadonlySet<string>;
 };
@@ -201,7 +203,18 @@ const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || isBypass(x);
 const isModelCallLog = (s: string) => s.startsWith(LOGGED_PREFIX) || s.startsWith(UNLOGGED_PREFIX);
 /** M11b: personal data reaching a provider call, added, where the older scan could have shown it. */
 const isPiiFlowAdded = (x: RuleContext) =>
-  x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(PII_FLOW_PREFIX) && (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
+  x.dataFlowBefore &&
+  x.kind === "added" &&
+  x.f.subject.startsWith(PII_FLOW_PREFIX) &&
+  flowSeenBefore(x) &&
+  (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
+/** M11b: whether the older scan indexed every file on the flow's path (its evidence names them; an elided path counts only when the older scan indexed every file). */
+const flowSeenBefore = (x: RuleContext) => {
+  if (!x.unindexedBefore.size) return true;
+  if (x.f.evidence.includes(" … ")) return false;
+  const files = [x.f.filePath, ...[...x.f.evidence.matchAll(/\(([^()\s]+):\d+\)/g)].map((m) => m[1])];
+  return !files.some((p) => x.unindexedBefore.has(p));
+};
 /** M11b: a model call whose function lost its logging call. */
 const isLoggingDropped = (x: RuleContext) =>
   x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(UNLOGGED_PREFIX) && x.loggingDropped.has(`${x.f.filePath}|${x.f.subject.slice(UNLOGGED_PREFIX.length)}`);
@@ -467,6 +480,7 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     lostGates,
     dataFlowBefore: (opts.beforeScanner === undefined || scannerAtLeast(opts.beforeScanner, DATA_FLOW_SCANNER)) && (!opts.beforeScan || dataFlowComplete(opts.beforeScan)),
     loggingDropped,
+    unindexedBefore: new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath)),
     inBefore: (s: string) => nb.has(s),
     inAfter: (s: string) => na.has(s),
     countBefore: (s: string) => nb.get(s) ?? 0,

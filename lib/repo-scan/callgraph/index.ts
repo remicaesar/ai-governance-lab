@@ -214,9 +214,14 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
   for (const r of failed.values()) fellBack[r]++;
 
   const out: RawFinding[] = [];
-  // Fallback markers: one per unindexed production code file holding a finding that matters here, at the first such line.
+  // Fallback markers: one per unindexed production code file holding a finding that matters here, at the first such line,
+  // and one per production code file that did not parse (line 1 when nothing in it matters here), so a later diff knows
+  // the data flow did not see that file.
   const firstLine = new Map<string, number>();
-  for (const f of known) if (failed.has(f.filePath) && relevant(f)) firstLine.set(f.filePath, Math.min(firstLine.get(f.filePath) ?? Infinity, f.lineStart));
+  for (const [file, reason] of failed) if (reason === "parse-error") firstLine.set(file, 1);
+  const relevantLine = new Map<string, number>();
+  for (const f of known) if (failed.has(f.filePath) && relevant(f)) relevantLine.set(f.filePath, Math.min(relevantLine.get(f.filePath) ?? Infinity, f.lineStart));
+  for (const [file, line] of relevantLine) firstLine.set(file, line);
   for (const [file, line] of [...firstLine].sort((a, b) => a[0].localeCompare(b[0]))) {
     const reason = failed.get(file)!;
     if (reason === "unavailable") continue;
