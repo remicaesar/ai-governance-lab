@@ -1,5 +1,26 @@
 # Development log
 
+## 2026-12-06 — structured flow paths and SDK-or-wrapper from bindings (M11d, the M11b known limits)
+
+Branch `fm/aigl-m11d-structured-flow`. Migration `0026` (`repo_findings.flow_path`); no seed change, no new dependency; **the TIDE checker bundle changes** (scanner `repo-scan-0.10.0`), so the workflow pin needs a refresh after deployment. Closes the two M11b known limits the owner shipped with (option (d) of the M11b review).
+
+### Decisions
+
+- **The hop path is data, the evidence is display.** Each `personal-data-to-provider` finding stores `flowPath`: every hop's file, line and label (redacted like a snippet, at most 120 characters), in order, and whether the evidence elided or cut any (`lib/repo-scan/callgraph/flow-path.ts`). It is kept in full even where the evidence elides the middle, so the diff's "did the older scan index every file on this path" reads the files from it: hop labels and paths with parentheses and elided hops no longer decide comparability. Nothing else (matching, "unchanged", carrying reviews) reads it.
+- **No evidence-text fallback.** A flow stored before M11d has no `flowPath` (null column), and the diff no longer reads its evidence text: data-flow rules compare only with scans from `repo-scan-0.10.0` on, which always store the path, so a null path is treated as not comparable whenever the older scan left any file unindexed (review round 1, owner's decision).
+- **SDK or wrapper from bindings only** (`lib/repo-scan/callgraph/bindings.ts`, binding records added to the single `extract.ts` walk). A receiver whose root is bound (directly, or through a name, class field or `self.`/`this.` attribute, across a repository import) to a module outside the repository that the import detectors call a provider is the SDK's; one bound to an instance of a repository class that defines the method is the wrapper's, and the data flow follows that method (not whatever the name resolves to). M11b's name-shape heuristic (a chained receiver or an external import means SDK, any other call that resolves means wrapper) is removed. A receiver bound to nothing recorded (a parameter, a function's result) keeps M11b's base rule, a model call where the provider is in reach: a name some repository method shares is no evidence either way, which is why the unique-method-name resolution no longer turns such a call into a wrapper. The gate walk (M11a) and its resolution are unchanged.
+- **Version gating, as M11b did.** `data.provider-flow` and `logging.model-call` go to version 2, and `DATA_FLOW_SCANNER` rises to `repo-scan-0.10.0`: an older stored scan found its flows by the older rule, so a flow a binding now reveals is not rated high as *added* on the first in-app rescan. The call graph still only raises (decision 1a); a flow counts as added only when the older scan analysed every file on its path, and stopped or incomplete scans stay not comparable.
+- **Bounded on hostile input.** Binding lookups are memoised per file, scope and value with a cycle guard, at most 32 bindings of a name per scope and 6 steps per receiver; value roots follow member chains at most 64 deep.
+
+### Tests
+
+Test-first: `tests/unit/repo-scan-flow-structured.test.ts` (new) failed first on 12 of 13 cases (no `flowPath`, and each wrapper case double-counted or lost; the red run is kept outside the repository), then passed with the version-gating and hostile-input cases added (15 tests): hops in order matching the evidence; an elided path keeping every hop (an unindexed file in the elided middle is not comparable, one off the path no longer blocks); the getter-label and route-group parentheses cases decided by files; the column round trip through `runScan`; a same-file wrapper behind `self.assistant`; an imported Python wrapper class with a second class defining the same method; an imported TypeScript wrapper holding the client in a class field; an SDK client in a variable beside a same-named repository method; a parameter receiver staying a model call; a member read of a wrapper instance (`client = assistant.client`) staying a provider call (review round 2); a Gemini wrapper in an attribute; a Bedrock wrapper in a class field; no rating against a `repo-scan-0.9.0` scan; linear time on many rebindings. The M11b suite passes unchanged. `npm run eval:detect -- --gate` passes with no metric moved (`docs/BENCHMARK.md`, "M11d").
+
+### Not done
+
+- Types as bindings (a parameter annotated `client: Anthropic`, a Go `*anthropic.Client`), Go struct fields set in composite literals, inherited methods, dependency injection: still unknown receivers (`docs/REPO_ASSESSMENT.md`, "Known limits").
+- The TIDE workflow pin refresh after deployment (a separate pull request).
+
 ## 2026-12-05 — TIDE workflow pin refresh after M11c
 
 Branch `fm/aigl-tide-pin-refresh-13`. M11c (entry below) changed the checker bundle (scanner `repo-scan-0.9.0`), so once Railway deployed `main` at 8d0791c the lab's `.github/workflows/tide.yml` pinned a stale SHA-256. The only change is `CHECKER_SHA256` (`708b7374…` → `b2c6072b324eb117f2732ea8bfa54910f7e8325ee2ddd657947ee357aa26da90`), the hash of a build of `main` at 8d0791c; the build is deterministic, so a macOS build equals the Linux one Railway serves. Nothing else changes.

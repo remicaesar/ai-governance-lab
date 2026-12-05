@@ -64,10 +64,15 @@
  * findings are not logging markers, so their edits and removals are not
  * deploy-logging-changed). A scan stored before M11b carries no data-flow
  * findings, so a comparison against one (`opts.beforeScanner` older than
- * DATA_FLOW_SCANNER) leaves them low, and so does one against a scan whose
+ * DATA_FLOW_SCANNER, which M11d raised: a scan before it found its flows by
+ * the older model-call rule) leaves them low, and so does one against a scan whose
  * data flow did not run over the whole repository (`opts.beforeScan`: a time
  * cap, findings cap or file cap reached, or the call graph failed): a flow it
- * left out is not new.
+ * left out is not new. Nor is a flow whose path runs through a file the older
+ * scan did not index (its `reachability-fallback` markers). The files on a
+ * flow's path come from the finding's structured hops (`flowPath`, M11d),
+ * every hop even where the evidence elides some; a flow without one is not
+ * comparable when the older scan left any file unindexed.
  *
  * Owner-accepted labels (M11c, lib/repo-scan/callgraph/labels.ts). A scan
  * walks with the gate and side-effect labels the owner has accepted, and its
@@ -100,6 +105,7 @@
  * `reason`, which TIDE stores and the PR comment prints.
  */
 import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
+import type { FlowPath } from "./callgraph/flow-path";
 import { LABELLED_SINK, labelsOfNotes } from "./callgraph/labels";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
@@ -118,6 +124,8 @@ export type DiffableFinding = {
   basis: FindingBasis | string;
   /** production | test | fixture | docs (M1); absent on a finding stored before M1, when the path decides. */
   context?: string | null;
+  /** M11d: a personal-data flow's hops; absent or null on other findings and on a flow stored before M11d. */
+  flowPath?: FlowPath | null;
 };
 
 export const CHANGE_KINDS = ["added", "removed", "changed", "unchanged"] as const;
@@ -221,17 +229,11 @@ const isPiiFlowAdded = (x: RuleContext) =>
   x.f.subject.startsWith(PII_FLOW_PREFIX) &&
   flowSeenBefore(x) &&
   (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
-/** M11b: whether the older scan indexed every file on the flow's path (its evidence names them; an elided path counts only when the older scan indexed every file). */
+/** M11b: whether the older scan indexed every file on the flow's path. M11d: the files come from the finding's structured hops (all of them, elided or not). */
 const flowSeenBefore = (x: RuleContext) => {
   if (!x.unindexedBefore.size) return true;
   if (x.unindexedBefore.has(x.f.filePath)) return false;
-  const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(x.f.evidence)?.[1];
-  if (!path) return false;
-  for (const hop of path.split(" → ")) {
-    const file = /^.* \((.+):\d+\)$/.exec(hop)?.[1];
-    if (!file || x.unindexedBefore.has(file)) return false;
-  }
-  return true;
+  return !!x.f.flowPath && x.f.flowPath.hops.every((h) => !x.unindexedBefore.has(h.file));
 };
 /** M11b: a model call whose function lost its logging call. */
 const isLoggingDropped = (x: RuleContext) =>

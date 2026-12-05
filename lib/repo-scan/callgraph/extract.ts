@@ -11,6 +11,11 @@
  * function's parameters, and the value slots of the file (a call's
  * arguments, an assignment's right side, a returned expression) with the
  * identifiers, personal-data reads and nested calls directly in each.
+ *
+ * M11d adds bindings: what a name, a class field or a `self.`/`this.`
+ * attribute is assigned, reduced to the root of the value (`new Anthropic()`,
+ * `ollama.Client()`, `Assistant()`, an alias), so the data flow can tell an
+ * SDK client from a repository wrapper by what the receiver is bound to.
  */
 import type { Node } from "@vscode/tree-sitter-wasm";
 import { piiCategory } from "../detectors/data";
@@ -114,13 +119,26 @@ export type CallRec = {
 export type ImportRec = { local: string; source: string; imported: string };
 
 /**
+ * A binding (M11d): a plain name, or a member of a class (`self.model = …` or
+ * `this.client = …` in a method, a class field, a Python class attribute),
+ * and the root of the value it is given. `head` is the value's root name (the
+ * constructor's or callee's root for `new X()`, `x.Y()`, `X()`, `&X{}`; the
+ * name itself for an alias or a member read), `ctor` the constructed or
+ * called name (null for an alias), `read` whether the value is a member read
+ * (`assistant.client`) rather than the name itself. Nothing is evaluated: a
+ * value whose root is not a plain name (a literal, a subscript, a call's
+ * result called again) is not recorded.
+ */
+export type BindRec = { fn: number; cls: string | null; name: string; member: boolean; head: string; ctor: string | null; read: boolean; line: number };
+
+/**
  * A tool name used to dispatch a tool call: compared in a condition, a `case`
  * label, or a key of a dispatch map. The handler is the region it guards
  * (fn, start..end), or the map entry's target.
  */
 export type DispatchRec = { value: string; line: number; fn: number; start: number; end: number; targetName: string | null; targetFn: number };
 
-export type FileIndex = { fns: FnRec[]; calls: CallRec[]; imports: ImportRec[]; dispatch: DispatchRec[]; slots: SlotRec[]; assigns: AssignRec[]; returns: ReturnRec[] };
+export type FileIndex = { fns: FnRec[]; calls: CallRec[]; imports: ImportRec[]; dispatch: DispatchRec[]; slots: SlotRec[]; assigns: AssignRec[]; returns: ReturnRec[]; binds: BindRec[] };
 
 type Spec = {
   fn: Set<string>;
@@ -439,6 +457,62 @@ function paramsOf(n: Node, lang: Lang, cls: string | null): { params: ParamRec[]
   return { params, selfParam: lang === "python" && cls !== null && (params[0]?.name === "self" || params[0]?.name === "cls") };
 }
 
+/** M11d: wrappers a value's root may sit inside, and how far a member chain is followed to its root. */
+const VALUE_WRAPPERS = new Set(["await_expression", "parenthesized_expression", "non_null_expression", "as_expression", "satisfies_expression", "type_assertion", "unary_expression", "pointer_type"]);
+const MAX_CHAIN = 64;
+const SELF = new Set(["this", "self"]);
+
+/** The root name of a member chain (`genai.models` → genai) and its last name; null when the root is not a plain name or the chain is too deep. */
+function chainOf(n: Node): { head: string; last: string } | null {
+  const last = MEMBER.has(n.type) ? ((n.childForFieldName("property") ?? n.childForFieldName("attribute") ?? n.childForFieldName("field"))?.text ?? null) : n.type === "identifier" || n.type === "package_identifier" || n.type === "type_identifier" ? n.text : null;
+  let x: Node | null = n;
+  for (let i = 0; x && MEMBER.has(x.type); i++) {
+    if (i >= MAX_CHAIN) return null;
+    x = x.childForFieldName("object") ?? x.childForFieldName("operand");
+  }
+  if (!x || !last || (x.type !== "identifier" && x.type !== "package_identifier" && x.type !== "type_identifier" && x.type !== "this")) return null;
+  return { head: x.text, last };
+}
+
+/** The root of an assigned value (M11d; see BindRec): `new X()`, `x.Y()`, `X()`, Go `&X{}` / `pkg.X{}`, an alias or a member read. */
+function valueRoot(v: Node | null): { head: string; ctor: string | null; read: boolean } | null {
+  for (let i = 0; v && VALUE_WRAPPERS.has(v.type) && i < 8; i++) v = v.childForFieldName("argument") ?? v.childForFieldName("operand") ?? v.childForFieldName("expression") ?? v.namedChild(0);
+  if (!v) return null;
+  let called: Node | null = null;
+  if (v.type === "new_expression") called = v.childForFieldName("constructor");
+  else if (v.type === "call_expression" || v.type === "call") called = v.childForFieldName("function");
+  else if (v.type === "composite_literal") {
+    const t = v.childForFieldName("type");
+    if (t?.type === "type_identifier") return { head: t.text, ctor: t.text, read: false };
+    if (t?.type === "qualified_type") {
+      const pkg = t.childForFieldName("package")?.text;
+      const name = t.childForFieldName("name")?.text;
+      return pkg && name ? { head: pkg, ctor: name, read: false } : null;
+    }
+    return null;
+  }
+  if (called) {
+    const c = chainOf(called);
+    return c ? { head: c.head, ctor: c.last, read: false } : null;
+  }
+  if (v.type === "identifier" || MEMBER.has(v.type)) {
+    const c = chainOf(v);
+    return c ? { head: c.head, ctor: null, read: MEMBER.has(v.type) } : null;
+  }
+  return null;
+}
+
+/** What an assignment's left side binds (M11d): a plain name (Go: a one-name list), or a member of `this`/`self`; null for anything else. */
+function bindTarget(left: Node | null): { name: string; member: boolean } | null {
+  if (left?.type === "expression_list" || left?.type === "pattern_list") left = left.namedChildCount === 1 ? left.namedChild(0) : null;
+  if (!left) return null;
+  if (left.type === "identifier") return { name: left.text, member: false };
+  if (!MEMBER.has(left.type)) return null;
+  const obj = left.childForFieldName("object") ?? left.childForFieldName("operand");
+  const prop = left.childForFieldName("property") ?? left.childForFieldName("attribute") ?? left.childForFieldName("field");
+  return obj && prop && SELF.has(obj.text) && (obj.type === "this" || obj.type === "identifier") ? { name: prop.text, member: true } : null;
+}
+
 /** At most this many tool-name strings are read as dispatch sites in one file (each looks at a few ancestors). */
 const MAX_DISPATCH_STRINGS = 200;
 
@@ -454,7 +528,22 @@ const MAX_DISPATCH_STRINGS = 200;
  */
 export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): FileIndex {
   const spec = SPEC[lang];
-  const out: FileIndex = { fns: [], calls: [], imports: [], dispatch: [], slots: [], assigns: [], returns: [] };
+  const out: FileIndex = { fns: [], calls: [], imports: [], dispatch: [], slots: [], assigns: [], returns: [], binds: [] };
+  /** M11d: the class a binding belongs to: the class body it is written in, else the class of the method it is in (climbing out of closures). */
+  const classOf = (fn: number, bodyCls: string | null) => {
+    if (bodyCls) return bodyCls;
+    for (let x = fn; x >= 0; x = out.fns[x].parent) if (out.fns[x].cls) return out.fns[x].cls;
+    return null;
+  };
+  const addBind = (fn: number, bodyCls: string | null, target: { name: string; member: boolean } | null, value: Node | null, at: number) => {
+    const root = target ? valueRoot(value) : null;
+    if (!target || !root) return;
+    // A plain name in a class body is a class attribute (Python `client = OpenAI()`, read as `self.client`).
+    const member = target.member || bodyCls !== null;
+    const cls = member ? classOf(fn, bodyCls) : null;
+    if (member && !cls) return;
+    out.binds.push({ fn, cls, name: target.name, member, head: root.head, ctor: root.ctor, read: root.read, line: at });
+  };
   /**
    * M11b context: the innermost value slot (-1: none), the assignment whose
    * bound names this node is part of (-1: none), the personal-data key a
@@ -552,6 +641,11 @@ export function extract(root: Node, lang: Lang, tools: ReadonlySet<string>): Fil
     if (assign && valueNode && n.childForFieldName(assign[0])) {
       assignSlot = newSlot();
       assignIdx = out.assigns.push({ fn: ctx.fn, end: valueNode.endIndex, line: line(n), targets: [], slot: assignSlot }) - 1;
+      if (!n.type.startsWith("for") && n.type !== "range_clause" && !n.type.startsWith("augmented")) addBind(ctx.fn, ctx.cls, bindTarget(n.childForFieldName(assign[0])), valueNode, line(n));
+    } else if ((n.type === "public_field_definition" || n.type === "field_definition") && ctx.cls) {
+      // A class field (`private client = new Anthropic();`): a member of the class.
+      const name = n.childForFieldName("name") ?? n.childForFieldName("property");
+      if (name) addBind(ctx.fn, ctx.cls, { name: name.text, member: true }, n.childForFieldName("value"), line(n));
     }
     let retSlot = -1;
     if (n.type === "return_statement") {

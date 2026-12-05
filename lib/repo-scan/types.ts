@@ -8,12 +8,13 @@
  * (./git.ts).
  */
 import { z } from "zod";
+import { flowPathSchema } from "./callgraph/flow-path";
 import { MAX_LABEL_CANDIDATES, labelCandidateSchema } from "./callgraph/labels";
 import { FINDING_CONTEXTS } from "./context";
 
 export { CONTEXT_LABELS, FINDING_CONTEXTS, contextOf, type FindingContext } from "./context";
 
-export const SCANNER_VERSION = "repo-scan-0.9.0";
+export const SCANNER_VERSION = "repo-scan-0.10.0";
 
 /**
  * Finding categories. The first eleven are the original ones; M3 (detection
@@ -107,6 +108,8 @@ export const rawFindingSchema = z.object({
   basis: z.enum(FINDING_BASES),
   /** production | test | fixture | docs, from the file's path (./context.ts; M1). */
   context: z.enum(FINDING_CONTEXTS),
+  /** M11d: a personal-data flow's hops, every one of them (./callgraph/flow-path.ts); absent on every other finding. */
+  flowPath: flowPathSchema.nullable().optional(),
 });
 export type RawFinding = z.infer<typeof rawFindingSchema>;
 

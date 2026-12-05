@@ -412,7 +412,16 @@ const f = (subject: string, filePath: string, lineStart: number, evidence = subj
 const provider = f("anthropic", "src/llm.ts", 1, 'import Anthropic from "@anthropic-ai/sdk";', "imports.js", "provider");
 const logged = (line: number, ev = `[call graph] logger in the same function: logger.info (src/llm.ts:${line + 1})`) => f("model-call-logged:anthropic", "src/llm.ts", line, ev, MODEL_CALL_LOG_DETECTOR.id, "logging");
 const unlogged = (line: number) => f("model-call-unlogged:anthropic", "src/llm.ts", line, "[call graph] no logging call in the same function (ask, src/llm.ts:3) as client.messages.create", MODEL_CALL_LOG_DETECTOR.id, "logging");
-const flow = (line: number, subject = "personal-data-to-provider:email:anthropic") => f(subject, "src/llm.ts", line, `[call graph] email reaches anthropic: user.email (src/run.ts:2) → client.messages.create (src/llm.ts:${line})`);
+const flow = (line: number, subject = "personal-data-to-provider:email:anthropic"): DiffableFinding => ({
+  ...f(subject, "src/llm.ts", line, `[call graph] email reaches anthropic: user.email (src/run.ts:2) → client.messages.create (src/llm.ts:${line})`),
+  flowPath: {
+    hops: [
+      { file: "src/run.ts", line: 2, label: "user.email" },
+      { file: "src/llm.ts", line, label: "client.messages.create" },
+    ],
+    elided: false,
+  },
+});
 const entry = (d: ReturnType<typeof diffFindings>, subject: string, kind?: string) => {
   const e = d.find((x) => (x.after ?? x.before)!.subject === subject && (!kind || x.kind === kind));
   expect(e, subject).toBeDefined();
