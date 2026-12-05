@@ -273,7 +273,7 @@ describe("a logging call in the same function as the model call", () => {
     const f = one(fs, "model-call-logged:anthropic");
     expect(f).toMatchObject({ lineStart: 4 });
     expect(f.evidence).toContain("logger.info (src/llm.ts:5)");
-    expect(f.evidence).toContain("in reply, src/llm.ts:3");
+    expect(f.evidence).toContain("in anonymous function, src/llm.ts:4");
     expect(of(fs, "model-call-unlogged:anthropic")).toEqual([]);
   });
 
@@ -283,6 +283,59 @@ describe("a logging call in the same function as the model call", () => {
     const d = diffFindings(before, after);
     expect(d.filter((e) => e.rule === "model-call-logging-dropped")).toEqual([]);
     expect(d.filter((e) => (e.after ?? e.before)!.subject.startsWith("model-call-unlogged:"))).toEqual([]);
+  });
+
+  it("does not count a logger in a sibling callback: two module-level route handlers, only one logging", async () => {
+    const fs = await graphOf([
+      {
+        path: "src/server.ts",
+        text: [
+          'import Anthropic from "@anthropic-ai/sdk";',
+          "const client = new Anthropic();",
+          'app.post("/reply", async (req, res) => {',
+          '  const r = await client.messages.create({ model: "m", max_tokens: 9, messages: [] });',
+          "  res.json(r);",
+          "});",
+          'app.post("/summary", async (req, res) => {',
+          '  const r = await client.messages.create({ model: "m", max_tokens: 9, messages: [] });',
+          "  logger.info({ id: r.id });",
+          "  res.json(r);",
+          "});",
+          'app.listen(3000, () => console.log("listening"));',
+          "",
+        ].join("\n"),
+      },
+    ]);
+    const unlogged = one(fs, "model-call-unlogged:anthropic");
+    expect(unlogged).toMatchObject({ lineStart: 4 });
+    expect(unlogged.evidence).toContain("anonymous function, src/server.ts:3");
+    expect(one(fs, "model-call-logged:anthropic")).toMatchObject({ lineStart: 8 });
+  });
+
+  it("does not count a logger in a sibling closure in Go: func main registering two handlers, only one logging", async () => {
+    const fs = await graphOf([
+      {
+        path: "svc/main.go",
+        text: [
+          "package main",
+          "",
+          'import "github.com/anthropics/anthropic-sdk-go"',
+          "",
+          "func main() {",
+          "\tclient := anthropic.NewClient()",
+          '\thttp.HandleFunc("/a", func(w http.ResponseWriter, r *http.Request) {',
+          "\t\tclient.Messages.New(r.Context(), anthropic.MessageNewParams{})",
+          "\t})",
+          '\thttp.HandleFunc("/b", func(w http.ResponseWriter, r *http.Request) {',
+          '\t\tlog.Printf("b")',
+          "\t})",
+          "}",
+          "",
+        ].join("\n"),
+      },
+    ]);
+    expect(one(fs, "model-call-unlogged:anthropic")).toMatchObject({ lineStart: 8 });
+    expect(of(fs, "model-call-logged:anthropic")).toEqual([]);
   });
 });
 

@@ -10,9 +10,10 @@
  *   cites the path hop by hop, from the read of the field to the call.
  * - `model-call-logged:<provider>` / `model-call-unlogged:<provider>`
  *   (logging.model-call): whether a logging call sits in the same function as
- *   a model call: the named function the call is written in, callbacks written
- *   inside it included. A record-keeping signal, never a verdict that the call
- *   is or is not logged as the law asks.
+ *   a model call: in the call's own function or a callback written inside it,
+ *   or directly in a function the call is written in, through callbacks, up to
+ *   the nearest named function. A record-keeping signal, never a verdict that
+ *   the call is or is not logged as the law asks.
  *
  * Sources. A read of a field, key or name the personal-data detector lists
  * (lib/repo-scan/detectors/data.ts): `customer.email`, `row["phone"]`,
@@ -127,26 +128,37 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
   const out: RawFinding[] = [];
   const at = (file: number, line: number) => `${files[file].path}:${line}`;
 
-  // Loggers in the same function as each model call, both sides taken at the named function they are written in (climbing
-  // through anonymous and argument functions), so "same function" means the named function and the callbacks written
-  // inside it. Per file, each function's named function is worked out once, so the pass is linear in calls and functions.
+  // Loggers next to each model call. A logging call marks its own function and the functions it is written in through
+  // anonymous or argument functions, up to and including the nearest named function (never module level from inside a
+  // function); a mark already set stops the climb. A model call has a logger when its own function is marked, or when a
+  // function it is written in, through anonymous or argument functions up to and including the nearest named function,
+  // holds a logging call itself (a sibling callback's logger does not count). Both are worked out once per function, so
+  // the pass is linear in calls and functions.
   let logged = 0;
-  const tops = files.map((f) => namedFunctions(f.idx.fns));
-  const loggerOf: Map<number, CallRec>[] = files.map((f, file) => {
+  const loggers = files.map((f) => {
     const marks = new Map<number, CallRec>();
+    const direct = new Map<number, CallRec>();
     for (const l of f.idx.calls) {
-      const top = l.fn < 0 ? -1 : tops[file][l.fn];
-      if (isLoggingCall(l.callee) && !marks.has(top)) marks.set(top, l);
+      if (!isLoggingCall(l.callee)) continue;
+      if (!direct.has(l.fn)) direct.set(l.fn, l);
+      for (let x = l.fn; ; ) {
+        if (marks.has(x)) break;
+        marks.set(x, l);
+        if (x < 0) break;
+        const rec = f.idx.fns[x];
+        if ((rec.name && rec.argOf < 0) || rec.parent < 0) break;
+        x = rec.parent;
+      }
     }
-    return marks;
+    return { marks, enclosing: enclosingLoggers(f.idx.fns, direct) };
   });
   for (const m of [...model.values()].sort((a, b) => a.file - b.file || a.ci - b.ci)) {
     const idx = files[m.file].idx;
     const c = idx.calls[m.ci];
-    const top = c.fn < 0 ? -1 : tops[m.file][c.fn];
-    const logger = loggerOf[m.file].get(top);
-    const fnRec = top >= 0 ? idx.fns[top] : null;
-    const where = fnRec ? `${fnRec.name}, ${at(m.file, fnRec.line)}` : `module level of ${files[m.file].path}`;
+    const { marks, enclosing } = loggers[m.file];
+    const logger = marks.get(c.fn) ?? (c.fn >= 0 ? enclosing[c.fn] : null);
+    const fnRec = c.fn >= 0 ? idx.fns[c.fn] : null;
+    const where = fnRec ? `${fnRec.name ?? "anonymous function"}, ${at(m.file, fnRec.line)}` : `module level of ${files[m.file].path}`;
     if (logger) logged++;
     push(out, {
       detector: MODEL_CALL_LOG_DETECTOR,
@@ -309,22 +321,35 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
   return { findings: out, flows: best.size, modelCalls: model.size, logged, timeCapHit: false };
 }
 
-/** For each function, the named function it is written in: itself when it is named and not an argument, else its parent's (-1 for module level). */
-function namedFunctions(fns: FnRec[]): number[] {
-  const top: number[] = new Array(fns.length).fill(-2);
+/**
+ * For each function, the first logging call held directly by it or by a function it is written in, climbing through
+ * anonymous or argument functions up to and including the nearest named function, never to module level; else null.
+ */
+function enclosingLoggers(fns: FnRec[], direct: Map<number, CallRec>): (CallRec | null)[] {
+  const out: (CallRec | null | undefined)[] = new Array(fns.length).fill(undefined);
   const chain: number[] = [];
   for (let i = 0; i < fns.length; i++) {
     let x = i;
-    while (x >= 0 && top[x] === -2 && !(fns[x].name && fns[x].argOf < 0)) {
+    let found: CallRec | null = null;
+    for (;;) {
+      if (out[x] !== undefined) {
+        found = out[x]!;
+        break;
+      }
       chain.push(x);
-      x = fns[x].parent;
+      const d = direct.get(x);
+      if (d) {
+        found = d;
+        break;
+      }
+      const rec = fns[x];
+      if ((rec.name && rec.argOf < 0) || rec.parent < 0) break;
+      x = rec.parent;
     }
-    const t = x < 0 ? -1 : top[x] === -2 ? x : top[x];
-    if (x >= 0) top[x] = t;
-    for (const y of chain) top[y] = t;
+    for (const y of chain) out[y] = found;
     chain.length = 0;
   }
-  return top;
+  return out as (CallRec | null)[];
 }
 
 function push(out: RawFinding[], x: { detector: { id: string; version: string; category: RawFinding["category"] }; subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string }) {
