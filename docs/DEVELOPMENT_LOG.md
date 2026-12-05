@@ -1,5 +1,29 @@
 # Development log
 
+## 2026-12-05 — owner-accepted call-graph labels (research plan M11c)
+
+Branch `fm/aigl-m11c-label-suggestions`. Migration `0025` (`repo_scans.label_candidates`); no seed change, no new dependency; **the TIDE checker bundle changes** (scanner `repo-scan-0.9.0`). This closes research plan M11 (M11a, M11b, M11c).
+
+### Decisions
+
+- **Candidates come from the M11a walk, not a new pass.** For every tool, every call the handlers reach is followed (gates not entered). A gate candidate is a named repository function called before a side-effect-reaching call in the same function, reaching none itself and classified by no detector (gate, wrapper, logger, redaction); a side-effect candidate is a library call no sink pattern, logger or M11b model-call shape classifies and that is not a plain value operation (`PLAIN_CALL`). Sorted, deduplicated by name, capped at 60, stored with the scan, so `npm run assist` reads them from the database and never re-reads the repository.
+- **Stored like M11.5 output.** A `label` task on the existing command (keychain key, printed request, confirmation, stub-tested client); no new outbound path, nothing from the app server. Yes answers become `model_suggestions` rows of kind `label` (field = `gate` or `side-effect`, title = the name, text = the model's reason); no and unsure are not stored. The repository text is nonce-tagged as in TIDE's reviewer and the agentic assessment (`<repo_code_NONCE>`, the nonce stripped from repository strings), which the M11.5 tasks did not need because they send only finding metadata.
+- **Labels belong to the repository connection and act only on the next scan.** Accepting writes only the decision (audited); `runScan` loads every accepted label of the connection (`acceptedLabels`) and passes it to the scanner. Pending and rejected (dismissed) labels are never queried by a scan. Gates are labelled by function name and side effects by exact callee text, the same keys M11a already uses, so no structured hop data was needed.
+- **A gate label is a definition finding** (`oversight.approval-label`), not a special case in the walk: `approvalGateNames` accepts it, so its call sites are counted (EMI-99 floor) and the call graph gates with it unchanged. A side-effect label is a sink of kind `labelled`.
+- **Only raises (decision 1a), and a label is not a code change.** The diff now takes the newer scan's notes (`afterScan`) as well: when a side-effect label was applied for the first time, a tool whose newly ungated path ends at that call (its evidence's last hop names it, marked `[labelled]` or cut short; a cut inside any other hop no longer counts) is not rated a call-graph bypass. The walk looks for a sink-pattern side effect before a labelled one, so a path ends at a labelled call only when no known side effect is reachable that way, and a new label cannot hide a bypass the same commit makes (tested). A first gate label only makes paths gated, which no rule rates above low. A scan with no accepted label has exactly the findings it had before (tested).
+- **Candidate excerpts** are the definition up to its end by indentation (at most 8 lines) or the call's line, each redacted and cut to 200 characters like evidence. Not a whole file.
+
+### Tests
+
+Test-first: `tests/unit/repo-scan-labels.test.ts` (new; fixture `tests/fixtures/repos/acme-callgraph-labels`, fictional) failed first on every case (no candidates, labels ignored, unknown task `label`; the red run is kept outside the repository), then passed (22 tests): deterministic candidate selection and order, excerpts, exclusions, definition forms, an unapplied gate label noted, no labels = identical findings, an accepted gate label raising a dropped gate call to high (nothing above low without it), an accepted side-effect label raising a moved approval from low to high, a new side-effect label not hiding a payment bypass made in the same commit, first-time labels not rated as changes, the label request (candidates only, nonce-tagged, nonce stripped from hostile code, secrets redacted), output validation (yes only, unknown ids and extra keys rejected), accept and reject with audit rows and no finding changed, only accepted labels reaching the next scan, decided candidates not re-sent, and the `npm run assist -- <scan> --task label` command against a stub client (nothing sent without confirmation; no network). The existing M11.5 secret test now skips `label` (it plants secrets in findings, which `label` does not send; the label test plants them in candidates). The e2e repository journey checks the label command and candidate count on the scan page.
+
+### Not done
+
+- Labels in pull-request checks: `repo:check` and TIDE scan without them (labels live in the workspace database), so they act only on the app's scans and `repo:rescan-all`. Honouring them in CI needs the owner's decision.
+- Withdrawing an accepted label in the app; labels for M11b (a provider-call wrapper); CodeQL; structured hop data (the M11b known limits stand).
+- Owner review of real-repository candidates and labels (none were sent to a model in this work).
+- The TIDE workflow pin refresh after deployment (a separate pull request).
+
 ## 2026-12-05 — TIDE workflow pin refresh after M11b
 
 Branch `fm/aigl-tide-pin-refresh-12`. M11b (entry below) changed the checker bundle (scanner `repo-scan-0.8.0`), so once Railway deployed `main` at 6414551 the lab's `.github/workflows/tide.yml` pinned a stale SHA-256. The workflow is regenerated with `renderWorkflow`: the only change is `CHECKER_SHA256` (`f86c78b5…` → `708b73749fab1e91756a610e8add8bdc8e1384f1dec345ce73e66e0ffb431e5f`), the hash of a macOS arm64 build of `main` at 6414551, which equals the Linux build since the build is deterministic. Nothing else changes.

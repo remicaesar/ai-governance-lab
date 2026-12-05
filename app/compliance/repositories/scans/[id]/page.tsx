@@ -175,7 +175,7 @@ export default async function ScanPage({ params, searchParams }: { params: Promi
         )}
       </Section>
 
-      {scan.status === "completed" ? <ModelSuggestionsPanel scanId={scan.id} runs={assistRuns} suggestions={suggestions} wsKey={ws.key} readOnly={ws.readOnly} current={linkedSystem ? { modelType: linkedSystem.modelType, toolsAndActions: linkedSystem.toolsAndActions, documentation: linkedSystem.documentation } : null} /> : null}
+      {scan.status === "completed" ? <ModelSuggestionsPanel scanId={scan.id} labelCandidates={scan.labelCandidates.length} runs={assistRuns} suggestions={suggestions} wsKey={ws.key} readOnly={ws.readOnly} current={linkedSystem ? { modelType: linkedSystem.modelType, toolsAndActions: linkedSystem.toolsAndActions, documentation: linkedSystem.documentation } : null} /> : null}
 
       <Section title={`Findings (${findings.length})`}>
         {findings.length === 0 ? <p className="text-sm text-muted">No findings.</p> : null}

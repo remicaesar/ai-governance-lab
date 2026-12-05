@@ -78,6 +78,9 @@ test("matter: connect a local repository, scan, review, confirm into the invento
   await expect(page.getByTestId("model-suggestions-empty")).toBeVisible();
   const scanId = scanUrl.match(/scans\/(\d+)/)![1];
   await expect(page.getByTestId("assist-command-group")).toHaveText(`npm run assist -- ${scanId} --task group --matter ${SLUG}`);
+  // M11c: call-graph labels are asked for from the command line as well; the page says how many candidates the scan stored.
+  await expect(page.getByTestId("assist-command-label")).toHaveText(`npm run assist -- ${scanId} --task label --matter ${SLUG}`);
+  await expect(page.getByTestId("label-candidates")).toContainText("Call-graph label candidates in this scan:");
 
   // M10: the agentic assessment runs from the command line too; its report file is imported here as suggestions.
   await expect(page.getByTestId("assess-command")).toHaveText(`npm run assess -- ${scanId} --matter ${SLUG}`);

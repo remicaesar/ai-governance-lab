@@ -48,9 +48,11 @@ import { approvalGateNames } from "../detectors/oversight";
 import { isCode } from "../detectors/util";
 import { SNIPPET_MAX, snippet } from "../redact";
 import { rawFindingSchema, type RawFinding } from "../types";
-import { buildDataFlowFindings } from "./dataflow";
+import { buildDataFlowFindings, findModelCalls } from "./dataflow";
 import { extract, langOf, type CallRec, type Lang } from "./extract";
 import { append, buildGraph, fit, type FnRef, type Graph, type Indexed } from "./graph";
+import { LABELLED_SINK, MAX_CANDIDATE_CODE_LINES, MAX_CANDIDATE_TOOLS, MAX_LABEL_CANDIDATES, isLabelName, type LabelCandidate, type LabelKind } from "./labels";
+import { isLoggingCall, isRedacting } from "./providers";
 import { sinkKind, type SinkKind } from "./sinks";
 import { CALL_GRAPH_LABEL, CALL_GRAPH_UNAVAILABLE_NOTE, COUNT_HEURISTIC_LABEL, FALLBACK_SUBJECT, GATED_PATH_PREFIX, GATE_PATH_DETECTOR, UNGATED_PATH_PREFIX } from "./subjects";
 import { wasmBytes, type WasmFile } from "./wasm";
@@ -123,6 +125,8 @@ export type GatePathResult = {
   dataFlow: { flows: number; modelCalls: number; logged: number; stopped: boolean };
   /** One line for the scan's notes. */
   note: string;
+  /** M11c: functions and library calls on tool paths no detector classifies, for owner-reviewed model labels (./labels.ts). */
+  labelCandidates: LabelCandidate[];
 };
 
 const FALLBACK_TEXT: Record<FallbackReason, (p: string) => string> = {
@@ -138,7 +142,7 @@ const relevant = (f: KnownFinding) => f.subject.startsWith("tool:") || f.subject
 
 /** Where a tool's handler starts: a function (fn, local index; -1 for module level) and the region of it that handles the tool. */
 type Entry = { file: number; line: number; fn: number; start: number; end: number };
-type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef | null; line: number; label: string; targets: FnRef[]; sink: SinkKind | null;
+type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef | null; line: number; label: string; targets: FnRef[]; sink: SinkKind | typeof LABELLED_SINK | null;
   /** The gate call that dominates this call (every path to it passes the gate), if any. */
   gateBy: { name: string; via: string | null; file: number; line: number } | null;
   /** Gates called before this call in its block: they guard some of the paths to it, maybe not all (sorted). */
@@ -153,7 +157,7 @@ type Edge = { from: FnRef; file: number; call: CallRec | null; fnTarget: FnRef |
  * `known` are the scan's other findings (tools, gates, gate calls, payment
  * actions, provider imports).
  */
-export async function buildCallGraphFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean; unread?: string[] } = {}): Promise<GatePathResult> {
+export async function buildCallGraphFindings(files: GateFileInput[], known: KnownFinding[], opts: { timeUp?: () => boolean; unread?: string[]; sideEffects?: string[] } = {}): Promise<GatePathResult> {
   const timeUp = opts.timeUp ?? (() => false);
   const prod = files.filter((f) => isCode(f.path) && contextOf(f.path) === "production").sort((a, b) => a.path.localeCompare(b.path));
   const fellBack: Record<FallbackReason, number> = { unsupported: 0, "parse-error": 0, "time-cap": 0, unavailable: 0, unread: 0 };
@@ -230,13 +234,17 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
     push(out, { subject: FALLBACK_SUBJECT, file, line, confidence: "low", evidence: `${COUNT_HEURISTIC_LABEL} ${FALLBACK_TEXT[reason](file)}; ${relevantLine.has(file) ? "approval-gate findings here use the call-site count" : "no data flow was followed through this file"}` });
   }
   let unwalkedTools = 0;
+  let labelCandidates: LabelCandidate[] = [];
   const dataFlow = { flows: 0, modelCalls: 0, logged: 0, stopped: false };
   if (indexed.length) {
     const graph = buildGraph(indexed);
     if (tools.size) {
-      const r = reach(graph, known, tools.size, timeUp);
+      const lines = new Map(prod.map((f) => [f.path, f.text.split(/\r?\n/)]));
+      const modelCalls = new Set(findModelCalls(graph, known.map((k) => ({ ...k, category: k.category ?? "" }))).keys());
+      const r = reach(graph, known, tools.size, timeUp, { sideEffects: new Set(opts.sideEffects ?? []), modelCalls, lines });
       out.push(...r.findings);
       unwalkedTools = r.unwalked;
+      labelCandidates = r.candidates;
       if (unwalkedTools) timeCapHit = true;
     }
     const d = buildDataFlowFindings(graph, known.map((k) => ({ ...k, category: k.category ?? "" })), timeUp);
@@ -262,7 +270,7 @@ export async function buildCallGraphFindings(files: GateFileInput[], known: Know
     : `Call graph (tree-sitter): ${indexed.length} of ${prod.length + fellBack.unread} code files indexed; ${fell} fell back to the count heuristic${parts.length ? ` (${parts.join(", ")})` : ""}${unwalkedTools ? `; the time cap stopped the walk with ${unwalkedTools} tool(s) left without a verdict (count heuristic only)` : ""}${
         !indexed.length ? "" : dataFlow.stopped ? "; the time cap stopped the data flow, so no personal-data or model-call logging findings were reported" : `; data flow: ${dataFlow.flows} personal-data path(s) to a provider call; ${dataFlow.modelCalls} model call(s), ${dataFlow.logged} with a logging call in the same function`
       }.`;
-  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, dataFlow, note };
+  return { findings: out, total: prod.length, indexed: indexed.length, fellBack, timeCapHit, unwalkedTools, dataFlow, note, labelCandidates };
 }
 
 function push(out: RawFinding[], x: { subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string }) {
@@ -282,10 +290,21 @@ function push(out: RawFinding[], x: { subject: string; file: string; line: numbe
   if (rawFindingSchema.safeParse(f).success) out.push(f);
 }
 
-/** The walk (steps 2 to 4 of the module comment): one finding per tool whose handlers reach a sink. */
-function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: () => boolean): { findings: RawFinding[]; unwalked: number } {
+type ReachOpts = {
+  /** M11c: library callees owner-accepted labels make side effects. */
+  sideEffects: ReadonlySet<string>;
+  /** Model calls (`file:callIndex`, ./dataflow.ts), left out of the side-effect candidates. */
+  modelCalls: ReadonlySet<string>;
+  /** Each indexed file's lines, for the candidates' code excerpts. */
+  lines: ReadonlyMap<string, string[]>;
+};
+
+/** The walk (steps 2 to 4 of the module comment): one finding per tool whose handlers reach a sink, and the M11c label candidates on the tools' paths. */
+function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: () => boolean, opts: ReachOpts): { findings: RawFinding[]; unwalked: number; candidates: LabelCandidate[] } {
   const files = graph.files;
   const gates = new Set(approvalGateNames(known).names);
+  /** A library call's side effect: a sink pattern's kind (./sinks.ts), or, for a callee an owner-accepted label names, LABELLED_SINK. */
+  const sinkOf = (callee: string): SinkKind | typeof LABELLED_SINK | null => sinkKind(callee) ?? (opts.sideEffects.has(callee) ? LABELLED_SINK : null);
   const { fns, offset, gid, byPath, plain, resolve } = graph;
   const isGateFn = (id: FnRef) => gates.has(fns[id].rec.name ?? "") || wraps.has(id);
 
@@ -310,7 +329,7 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
       append(callsIn, from, { file, ci });
       const ts = targetsOf[file][ci];
       if (ts.length) for (const t of ts) append(callers, t, from);
-      else if (!gates.has(c.name) && sinkKind(c.callee) !== null) mark(from);
+      else if (!gates.has(c.name) && sinkOf(c.callee) !== null) mark(from);
     });
     f.idx.fns.forEach((rec, local) => {
       if (implicit(rec)) append(callers, gid(file, local), owner(file, rec.parent));
@@ -345,6 +364,8 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
 
   // Edges out of each function (and out of module level, keyed -1 - file), in source order.
   const out = new Map<number, Edge[]>();
+  /** M11c: the library calls that are neither gates nor side effects, per owning function: the side-effect candidates. */
+  const lib = new Map<number, { file: number; ci: number; call: CallRec }[]>();
   const add = (key: number, e: Edge) => append(out, key, e);
   for (let file = 0; file < files.length; file++) {
     const f = files[file];
@@ -353,16 +374,19 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
     const guards = (fn: number, start: number, end: number) => [...new Set(gateCalls.filter(({ c: g }) => g.fn === fn && g.end <= start && g.stmtStart <= start && end <= g.stmtEnd).flatMap((g) => g.names))].sort();
     const gateRef = (g: { c: CallRec; names: string[] } | null) => (g ? { name: g.names[0], via: gates.has(g.c.name) ? null : g.c.callee, file, line: g.c.line } : null);
     for (let ci = 0; ci < f.idx.calls.length; ci++) {
-      if (timeUp()) return { findings: [], unwalked: toolCount };
+      if (timeUp()) return { findings: [], unwalked: toolCount, candidates: [] };
       const c = f.idx.calls[ci];
       if (gateNamesOf(file, ci).length) continue; // a gate call is the gate, not a hop
       const targets = targetsOf[file][ci];
-      const sink = targets.length ? null : sinkKind(c.callee);
-      if (!targets.length && !sink) continue;
+      const sink = targets.length ? null : sinkOf(c.callee);
+      if (!targets.length && !sink) {
+        append(lib, owner(file, c.fn), { file, ci, call: c });
+        continue;
+      }
       add(owner(file, c.fn), { from: owner(file, c.fn), file, call: c, fnTarget: null, line: c.line, label: c.callee, targets, sink, gateBy: gateRef(dominator(c.fn, c.start, c.end)), guards: guards(c.fn, c.start, c.end) });
     }
     for (let local = 0; local < f.idx.fns.length; local++) {
-      if (timeUp()) return { findings: [], unwalked: toolCount };
+      if (timeUp()) return { findings: [], unwalked: toolCount, candidates: [] };
       const rec = f.idx.fns[local];
       if (!implicit(rec)) continue;
       add(owner(file, rec.parent), { from: owner(file, rec.parent), file, call: null, fnTarget: gid(file, local), line: rec.line, label: "callback", targets: [gid(file, local)], sink: null, gateBy: gateRef(dominator(rec.parent, rec.start, rec.start)), guards: guards(rec.parent, rec.start, rec.start) });
@@ -408,14 +432,16 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
   });
 
   const results: RawFinding[] = [];
+  const candidates = new Map<string, { kind: LabelKind; name: string; file: number; line: number; tools: Set<string>; code: () => string[] }>();
   const order = [...entries.keys()].sort();
   for (const [i, tool] of order.entries()) {
-    if (timeUp()) return { findings: results, unwalked: order.length - i };
+    if (timeUp()) return { findings: results, unwalked: order.length - i, candidates: [] };
     const es = entries.get(tool)!.sort((a, b) => a.file - b.file || a.line - b.line || a.start - b.start);
     const starts = es.map((e) => ({ e, edges: (out.get(owner(e.file, e.fn)) ?? []).filter((x) => (x.call ? x.call.start >= e.start && x.call.end <= e.end : fnStart(x) >= e.start && fnStart(x) < e.end)) }));
-    const ungated = walk(starts, out, isGateFn, false);
+    collectCandidates(tool, es, starts);
+    const ungated = walkKnownFirst(starts, out, isGateFn, false);
     if (ungated === CAPPED) continue;
-    const found = ungated ?? walk(starts, out, isGateFn, true);
+    const found = ungated ?? walkKnownFirst(starts, out, isGateFn, true);
     if (!found || found === CAPPED) continue;
     const onPaths = gatesOnSinkPaths(starts, out, isGateFn, sinky);
     const { entry, path: hops } = found;
@@ -434,12 +460,101 @@ function reach(graph: Graph, known: KnownFinding[], toolCount: number, timeUp: (
     }
     push(results, { subject: `${ungated ? UNGATED_PATH_PREFIX : GATED_PATH_PREFIX}${tool}`, file: files[entry.file].path, line: entry.line, confidence: "medium", evidence: head + fit(parts, SNIPPET_MAX - head.length) });
   }
-  return { findings: results, unwalked: 0 };
+  const byPlace = (a: { file: number; line: number; name: string }, b: { file: number; line: number; name: string }) => files[a.file].path.localeCompare(files[b.file].path) || a.line - b.line || a.name.localeCompare(b.name);
+  const listed = [...candidates.values()];
+  const picked = [...listed.filter((x) => x.kind === "gate").sort(byPlace), ...listed.filter((x) => x.kind === "side-effect").sort(byPlace)].slice(0, MAX_LABEL_CANDIDATES);
+  return {
+    findings: results,
+    unwalked: 0,
+    candidates: picked.map((x) => ({ kind: x.kind, name: x.name, file: files[x.file].path, line: x.line, tools: [...x.tools].sort().slice(0, MAX_CANDIDATE_TOOLS), code: x.code() })),
+  };
+
+  /**
+   * M11c, the label candidates on one tool's paths (./labels.ts). Every call
+   * the handlers reach is followed (gates and their wrappers are not
+   * entered), and in each function reached:
+   * - a gate candidate is a named repository function called before a call
+   *   that reaches a side effect, in the same function, which itself reaches
+   *   none and which no detector names a gate, logger or redaction (a check
+   *   that decides whether the action runs: `checkWithSupervisor`);
+   * - a side-effect candidate is a library call that no sink pattern, logger
+   *   or model-call shape classifies and that is not a plain value operation
+   *   (PLAIN_CALL): `sms.messages.create`.
+   * Each is recorded once per name, at its first place (path, line), with the
+   * tools it is on.
+   */
+  function collectCandidates(tool: string, es: Entry[], starts: { edges: Edge[] }[]) {
+    const reached: FnRef[] = [];
+    const seen = new Set<FnRef>();
+    const enqueue = (edges: Edge[]) => {
+      for (const e of edges)
+        for (const t of e.targets) {
+          if (seen.has(t) || isGateFn(t) || seen.size >= MAX_VISITS) continue;
+          seen.add(t);
+          reached.push(t);
+        }
+    };
+    for (const st of starts) enqueue(st.edges);
+    for (let k = 0; k < reached.length; k++) enqueue(out.get(reached[k]) ?? []);
+    const add = (kind: LabelKind, name: string, file: number, line: number, code: () => string[]) => {
+      const key = `${kind}\u0000${name}`;
+      const had = candidates.get(key);
+      if (!had) candidates.set(key, { kind, name, file, line, tools: new Set([tool]), code });
+      else {
+        had.tools.add(tool);
+        if (files[file].path.localeCompare(files[had.file].path) < 0 || (file === had.file && line < had.line)) Object.assign(had, { file, line, code });
+      }
+    };
+    const reachesSink = (e: Edge) => e.sink !== null || e.targets.some((t) => sinky.has(t));
+    for (const edges of [...starts.map((st) => st.edges), ...reached.map((id) => out.get(id) ?? [])]) {
+      const lastSink = edges.reduce((m, e) => (reachesSink(e) ? Math.max(m, e.call ? e.call.start : fnStart(e)) : m), -1);
+      for (const e of edges) {
+        if (!e.call || e.call.end > lastSink || isLoggingCall(e.call.callee)) continue;
+        for (const t of e.targets) {
+          const name = fns[t].rec.name;
+          if (!name || sinky.has(t) || isGateFn(t) || isLoggingCall(name) || isRedacting(name) || !isLabelName("gate", name)) continue;
+          const { file, rec } = fns[t];
+          add("gate", name, file, rec.line, () => definitionExcerpt(files[file].path, rec.line));
+        }
+      }
+    }
+    const libOf = (key: number, within?: Entry) => (lib.get(key) ?? []).filter((x) => !within || (x.call.start >= within.start && x.call.end <= within.end));
+    for (const x of [...es.flatMap((e) => libOf(owner(e.file, e.fn), e)), ...reached.flatMap((id) => libOf(id))]) {
+      const callee = x.call.callee;
+      if (!isLabelName("side-effect", callee) || isLoggingCall(callee) || PLAIN_CALL.test(callee) || opts.modelCalls.has(`${x.file}:${x.ci}`)) continue;
+      add("side-effect", callee, x.file, x.call.line, () => [snippet(opts.lines.get(files[x.file].path)?.[x.call.line - 1] ?? "")]);
+    }
+  }
+
+  /** The first lines of a definition, up to its end as indentation shows it, redacted and cut like evidence. */
+  function definitionExcerpt(file: string, line: number): string[] {
+    const all = opts.lines.get(file) ?? [];
+    const indent = (l: string) => /^\s*/.exec(l)![0].length;
+    const first = all[line - 1] ?? "";
+    const out: string[] = [snippet(first)];
+    for (let n = line; n < all.length && out.length < MAX_CANDIDATE_CODE_LINES; n++) {
+      const l = all[n];
+      if (!l.trim()) continue;
+      if (indent(l) <= indent(first)) {
+        if (/^\s*[}\])]/.test(l)) out.push(snippet(l));
+        break;
+      }
+      out.push(snippet(l));
+    }
+    return out;
+  }
 
   function fnStart(e: Edge): number {
     return e.fnTarget !== null ? fns[e.fnTarget].rec.start : 0;
   }
 }
+
+/**
+ * Library calls that only compute a value (JSON, Math, collections, strings,
+ * promises, type conversions): never offered as side-effect candidates.
+ */
+const PLAIN_CALL =
+  /^(?:JSON|Math|Object|Array|Number|String|Boolean|Date|Promise|Symbol|Reflect|BigInt|RegExp|Intl|Buffer|URL|URLSearchParams|path|posixpath|os\.path|re|json|math|itertools|functools|operator|copy|strings|strconv|fmt|errors|bytes|sort|z|zod)\.|(?:^|\.)(?:map|filter|reduce|forEach|find|findIndex|some|every|includes|indexOf|slice|concat|join|split|trim|trimStart|trimEnd|toString|toLowerCase|toUpperCase|replace|replaceAll|match|matchAll|test|exec|keys|values|entries|push|pop|shift|unshift|sort|reverse|flat|flatMap|at|then|catch|finally|resolve|reject|all|allSettled|json|text|parse|stringify|format|get|has|startsWith|endsWith|padStart|padEnd|toFixed|charAt|substring|repeat|isArray|from|of|assign|freeze|len|str|int|float|bool|list|dict|set|tuple|range|sorted|isinstance|enumerate|zip|append|extend|strip|lower|upper|items|startswith|endswith|Sprintf|Errorf|Itoa|Atoi|parseInt|parseFloat|encodeURIComponent|decodeURIComponent|require|setTimeout|clearTimeout|structuredClone|safeParse|safeParseAsync|uuid|randomUUID|now)$/;
 
 /**
  * The gates that guard at least one path from the handlers to a sink, fully
@@ -482,13 +597,24 @@ function bounded(make: (list: string) => string, names: string[]): string {
 }
 
 /**
+ * The walk to a sink-pattern side effect, or, only when there is none, to a
+ * labelled one (M11c): a path ends at a labelled call only when no path ends
+ * at a known side effect, so a new label never hides one.
+ */
+function walkKnownFirst(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
+  const known = walk(starts, out, isGate, all, false);
+  return known && known !== CAPPED ? known : walk(starts, out, isGate, all, true);
+}
+
+/**
  * Breadth-first from the handlers' edges to the first sink, in source order
  * (so the path is a shortest one and the same every run). With `all` false,
  * only edges no gate dominates are taken: a sink reached that way is an
- * ungated path. Gate functions are never entered. CAPPED when no sink was
- * found but the hop or visit bound cut the search short.
+ * ungated path. With `labelled` false, a LABELLED_SINK call is not a sink.
+ * Gate functions are never entered. CAPPED when no sink was found but the
+ * hop or visit bound cut the search short.
  */
-function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
+function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, isGate: (id: FnRef) => boolean, all: boolean, labelled: boolean): { entry: Entry; path: Edge[] } | typeof CAPPED | null {
   type Step = { edge: Edge; prev: Step | null; entry: Entry; depth: number };
   const seen = new Set<FnRef>();
   let frontier: Step[] = [];
@@ -504,7 +630,7 @@ function walk(starts: { e: Entry; edges: Edge[] }[], out: Map<number, Edge[]>, i
     const next: Step[] = [];
     for (const s of frontier) {
       if (!all && s.edge.gateBy) continue;
-      if (s.edge.sink) return { entry: s.entry, path: pathOf(s) };
+      if (s.edge.sink && (labelled || s.edge.sink !== LABELLED_SINK)) return { entry: s.entry, path: pathOf(s) };
       if (s.depth >= MAX_PATH_HOPS) {
         capped ||= s.edge.targets.some((t) => !seen.has(t) && !isGate(t));
         continue;

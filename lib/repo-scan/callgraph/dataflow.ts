@@ -89,18 +89,15 @@ function providersByFile(graph: Graph, known: ProviderFinding[]): string[][] {
 }
 
 /**
- * Personal data reaching provider calls, and loggers next to model calls,
- * over the indexed production files of `graph`. `known` are the scan's other
- * findings (the provider imports among them).
+ * Model calls (M11b): library calls of a provider SDK's shape with that SDK in
+ * reach, keyed `file:callIndex`. `targets` are the calls' resolutions, when
+ * the caller has them already. Also read by the M11c label candidates, which
+ * leave model calls out.
  */
-export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], timeUp: () => boolean): DataFlowResult {
-  const { files, fns } = graph;
+export function findModelCalls(graph: Graph, known: ProviderFinding[], targets?: FnRef[][][]): Map<string, ModelCall> {
+  const { files } = graph;
   const reach = providersByFile(graph, known);
-  const empty: DataFlowResult = { findings: [], flows: 0, modelCalls: 0, logged: 0, timeCapHit: true };
-
-  // Every call resolved once (unlike the gate walk, gates are not set aside: a gate can pass data on).
-  const targets: FnRef[][][] = files.map((f, file) => f.idx.calls.map((c) => graph.resolve(file, c)));
-  // Model calls: library calls of a provider SDK's shape with that SDK in reach.
+  const resolved = (file: number, ci: number) => (targets ? targets[file][ci] : graph.resolve(file, files[file].idx.calls[ci]));
   const model = new Map<string, ModelCall>();
   const modelKey = (file: number, ci: number) => `${file}:${ci}`;
   // Memoised per file and name: resolving a Python module can read every path, so it runs once per import, not once per call.
@@ -124,7 +121,7 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
     f.idx.calls.forEach((c, ci) => {
       const shapes = modelCallProviders(c.callee);
       if (!shapes.length) return;
-      if (targets[file][ci].length && tied(file, c)) return;
+      if (resolved(file, ci).length && tied(file, c)) return;
       const avail = new Set(reach[file]);
       if (c.recv && c.recv !== "this" && c.recv !== "self") for (const from of importedFrom(file, c.recv)) for (const p of reach[from]) avail.add(p);
       const ps = shapes.filter((p) => avail.has(p));
@@ -134,6 +131,22 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
     });
   });
 
+  return model;
+}
+
+/**
+ * Personal data reaching provider calls, and loggers next to model calls,
+ * over the indexed production files of `graph`. `known` are the scan's other
+ * findings (the provider imports among them).
+ */
+export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], timeUp: () => boolean): DataFlowResult {
+  const { files, fns } = graph;
+  const empty: DataFlowResult = { findings: [], flows: 0, modelCalls: 0, logged: 0, timeCapHit: true };
+
+  // Every call resolved once (unlike the gate walk, gates are not set aside: a gate can pass data on).
+  const targets: FnRef[][][] = files.map((f, file) => f.idx.calls.map((c) => graph.resolve(file, c)));
+  const model = findModelCalls(graph, known, targets);
+  const modelKey = (file: number, ci: number) => `${file}:${ci}`;
   const out: RawFinding[] = [];
   const at = (file: number, line: number) => `${files[file].path}:${line}`;
 

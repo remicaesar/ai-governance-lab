@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import { integer, primaryKey, real, sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { LabelCandidate } from "@/lib/repo-scan/callgraph/labels";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 const createdAt = () => text("created_at").notNull().default(now);
@@ -857,6 +858,8 @@ export const repoScans = sqliteTable(
     notes: text("notes", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     scannerVersion: text("scanner_version").notNull(),
     error: text("error").notNull().default(""),
+    /** M11c: functions and library calls on tool paths no detector classifies (lib/repo-scan/callgraph/labels.ts), offered to `npm run assist -- <scan> --task label`. */
+    labelCandidates: text("label_candidates", { mode: "json" }).$type<LabelCandidate[]>().notNull().default(sql`'[]'`),
   },
   (t) => [index("repo_scans_connection_idx").on(t.connectionId)],
 );

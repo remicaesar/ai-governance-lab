@@ -27,7 +27,7 @@ export async function acceptModelSuggestionAction(_prev: ActionResult | null, fd
     const ws = workspaceFromForm(fd);
     const s = ma.acceptSuggestion(ws.db, suggestionId(fd), { replace: str(fd, "mode") === "replace" });
     revalidatePath(`/compliance/repositories/scans/${s.scanId}`);
-    return { ok: true, message: `S${s.id} accepted (${s.appliedTo}), marked as model-generated. Review it there.` };
+    return { ok: true, message: s.kind === "label" ? `S${s.id} accepted (${s.appliedTo}). Run a new scan to apply it.` : `S${s.id} accepted (${s.appliedTo}), marked as model-generated. Review it there.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }
@@ -38,7 +38,7 @@ export async function dismissModelSuggestionAction(_prev: ActionResult | null, f
     const ws = workspaceFromForm(fd);
     const s = ma.dismissSuggestion(ws.db, suggestionId(fd));
     revalidatePath(`/compliance/repositories/scans/${s.scanId}`);
-    return { ok: true, message: `S${s.id} dismissed. Nothing else changed.` };
+    return { ok: true, message: `S${s.id} ${s.kind === "label" ? "rejected: no scan will use it" : "dismissed"}. Nothing else changed.` };
   } catch (e) {
     return { ok: false, message: errorMessage(e) };
   }

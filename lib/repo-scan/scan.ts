@@ -12,9 +12,10 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { buildCallGraphFindings } from "./callgraph";
+import { LABEL_GATE_DETECTOR, labelsNote, normaliseLabels, type CallGraphLabels, type LabelCandidate } from "./callgraph/labels";
 import { CALL_GRAPH_FAILED_NOTE } from "./callgraph/subjects";
 import { contextOf } from "./context";
-import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
+import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames, definitionPattern, labelGateDefinitions } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
 import { isCode } from "./detectors/util";
 import { readGitInfo } from "./git";
@@ -31,6 +32,11 @@ export type ScanOptions = {
   files?: string[];
   /** Root-relative files the caller could not read (the base commit's oversized or unreadable files): the call graph marks them as not indexed. */
   unread?: string[];
+  /**
+   * M11c: owner-accepted call-graph labels for this repository (lib/repo-scan/callgraph/labels.ts): extra approval gates
+   * and side effects the gate walk uses. Only accepted labels are ever passed; none, and the scan is exactly as without.
+   */
+  labels?: CallGraphLabels;
 };
 
 /** How many skipped paths a result lists (the count is always complete). */
@@ -165,12 +171,15 @@ export function detectPath(path: string, detectors: Detector[] = DETECTORS): Raw
 export function detectApprovalCalls(findings: { detectorId: string; subject: string; filePath?: string }[], files: { path: string; lines: string[]; prompt?: PromptLines }[]): { calls: RawFinding[]; gatesDropped: number } {
   const { names, dropped } = approvalGateNames(findings);
   const call = approvalCallPattern(names);
+  // M11c: a labelled gate's definition need not look like a gate's, so its own definition line is recognised by name.
+  const labelled = new Map<string, RegExp>();
+  for (const f of findings) if (f.detectorId === LABEL_GATE_DETECTOR.id && names.includes(f.subject.slice("approval-gate:".length))) labelled.set(f.subject.slice("approval-gate:".length), definitionPattern(f.subject.slice("approval-gate:".length)));
   if (!call) return { calls: [], gatesDropped: dropped };
   const out: RawFinding[] = [];
   for (const f of files) {
     let hits: DetectorHit[];
     try {
-      hits = approvalCalls({ path: f.path, text: "", lines: f.lines }, call);
+      hits = approvalCalls({ path: f.path, text: "", lines: f.lines }, call, labelled);
     } catch {
       continue;
     }
@@ -207,6 +216,8 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
   /** Lines of the code files read, for the whole-scan approval-call pass (bounded by the total-bytes cap). */
   const codeFiles: { path: string; lines: string[]; prompt: PromptLines }[] = [];
   const unread: string[] = [...(opts.unread ?? [])];
+  const labels = normaliseLabels(opts.labels);
+  let labelCandidates: LabelCandidate[] = [];
   let filesScanned = 0;
   let mode: ScanResult["mode"] = "fs";
   let commitSha: string | null = null;
@@ -316,6 +327,19 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
     }
     if (stopped === "cancelled") findings.length = 0;
     else if (!cancelled() && detectors.some((d) => d.id === "oversight.approval")) {
+      // M11c: the definitions of the gates owner-accepted labels name, recorded like detected gates, before their call sites are looked for.
+      const note = labelsNote(labels);
+      if (note) {
+        notes.push(note);
+        const defs: RawFinding[] = [];
+        for (const f of codeFiles) finish(LABEL_GATE_DETECTOR, f.path, labelGateDefinitions({ path: f.path, text: "", lines: f.lines }, labels.gates), defs, new Set(), PER_FILE_DETECTOR_CAP, f.prompt);
+        const defined = new Set(defs.map((f) => f.subject.slice("approval-gate:".length)));
+        const missing = labels.gates.filter((g) => !defined.has(g.name));
+        if (missing.length) notes.push(`Owner-accepted gate label(s) with no production definition in this scan, so not applied: ${missing.map((g) => `${g.name} (${g.ref})`).join(", ")}.`);
+        const room0 = Math.max(0, limits.maxFindings - findings.length);
+        findings.push(...defs.sort(order).slice(0, room0));
+        if (defs.length > room0 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${defs.length - room0} labelled gate definition(s) not recorded`);
+      }
       const { calls, gatesDropped } = detectApprovalCalls(findings, codeFiles);
       if (gatesDropped) limitsHit.push(`approval-gate names cap (${MAX_GATE_NAMES}) reached; call sites of ${gatesDropped} gate name(s) not looked for`);
       const room = Math.max(0, limits.maxFindings - findings.length);
@@ -327,9 +351,10 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         const graph = await buildCallGraphFindings(
           codeFiles.map((f) => ({ path: f.path, text: f.lines.join("\n") })),
           findings,
-          { timeUp: () => timeUp() || cancelled(), unread },
+          { timeUp: () => timeUp() || cancelled(), unread, sideEffects: labels.sideEffects.map((x) => x.callee) },
         );
         notes.push(graph.note);
+        labelCandidates = graph.labelCandidates;
         if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}${graph.dataFlow.stopped ? ", data flow not reported" : ""}`);
         const room2 = Math.max(0, limits.maxFindings - findings.length);
         findings.push(...graph.findings.slice(0, room2));
@@ -357,6 +382,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
     limitsHit,
     notes,
     findings: findings.sort(order),
+    labelCandidates: cancelled() ? [] : labelCandidates,
     scannerVersion: SCANNER_VERSION,
     cancelled: cancelled(),
   });
