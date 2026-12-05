@@ -57,10 +57,20 @@
           "category": "data",
           "subject": "retention",
           "reads": "a retention rule or key (inferred)"
+        },
+        {
+          "category": "logging",
+          "subject": "model-call-logged:*",
+          "reads": "a model call with a logging call in the same function (call graph, inferred)"
+        },
+        {
+          "category": "logging",
+          "subject": "model-call-unlogged:*",
+          "reads": "a model call with no logging call in the same function (call graph, inferred); logging elsewhere (middleware, a platform, a wrapper) is not seen"
         }
       ],
       "detectorGaps": [
-        "Whether logging wraps the model calls and tool actions themselves (needs call-graph reachability, M11).",
+        "Logging that wraps model calls from outside their function (middleware, decorators, an SDK hook, the platform): the call graph (M11b) only looks in the model call's own function and the callbacks written inside it, and the functions the call is written in through callbacks up to the nearest named function (a logger written directly in them, not in a sibling callback); tool actions are not checked.",
         "Log retention in cloud storage lifecycle rules and logging infrastructure outside the repository."
       ],
       "presenceMeans": "The code has a way to record events: a logging or tracing library, or something named as an audit log. That is consistent with a logging capability; it does not show which events are recorded, whether model calls and decisions are covered, how long logs are kept, or who can alter them.",
@@ -86,6 +96,13 @@
             "data|retention"
           ],
           "note": "A retention rule changed: check the new period against Art. 19(1)."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "logging|model-call-unlogged:*"
+          ],
+          "note": "A model call whose function no longer calls a logger, by the call graph (M11b): a record-keeping signal to check, not a finding that events go unrecorded."
         }
       ],
       "interpretation": "Interpretation: Art. 12(1) requires the capability ('shall technically allow for the automatic recording of events (logs)'), and Art. 12(2) ties the logging to traceability for risk situations and substantial modifications (a), post-market monitoring (b) and the deployer's monitoring (c). A logging library in the code is the most direct repository evidence of that capability, but the duty concerns what is recorded and kept, which needs the log configuration itself. Art. 19(1) gives the provider's retention floor of six months 'unless provided otherwise in the applicable Union or national law', so a retention finding is relevant but its value must be read.",
@@ -1344,12 +1361,17 @@
           "category": "provider",
           "subject": "*",
           "reads": "a model provider"
+        },
+        {
+          "category": "data",
+          "subject": "personal-data-to-provider:*",
+          "reads": "a personal-data field whose value reaches an argument of a model-provider call, in one function or across resolved call edges (call graph, inferred)"
         }
       ],
       "detectorGaps": [
-        "The data flow from personal-data fields to provider calls (needs data flow, M11)."
+        "Flows the call graph cannot follow (M11b): dynamic dispatch and calls it cannot resolve, callbacks reading their parent's variables, fields of objects passed whole, personal data in free text or documents, and provider calls through raw HTTP or a framework wrapper."
       ],
-      "presenceMeans": "The repository holds personal-data fields and calls a model provider. Together they make the question worth asking; the scan does not show that personal data reach the provider.",
+      "presenceMeans": "The repository holds personal-data fields and calls a model provider; a personal-data-to-provider finding adds that the call graph followed a field's value into a provider call's arguments. That makes the question worth asking; it does not show what the provider receives at run time, under what contract, or where it processes the data.",
       "absenceDoesNotProve": "No personal-data field does not mean no personal data: free text, documents and conversations carry personal data under names the scanner does not read.",
       "evidence": [
         "Which personal data reach which provider, and the processing agreement with it.",
@@ -1362,6 +1384,13 @@
             "provider|*"
           ],
           "note": "A new provider where personal data are processed."
+        },
+        {
+          "change": "added",
+          "signals": [
+            "data|personal-data-to-provider:*"
+          ],
+          "note": "Personal data newly reaching a provider call, by the call graph (M11b): check the processing agreement and any transfer mechanism."
         }
       ],
       "interpretation": "Interpretation: a pointer to data-protection review. Art. 28(1) requires a controller to use 'only processors providing sufficient guarantees' and Art. 28(3) a contract with the listed terms; Chapter V allows a transfer to a third country only on its conditions: an adequacy decision (Art. 45(1)), appropriate safeguards (Art. 46(1)), including binding corporate rules (Art. 47(1)), or a derogation (Art. 49(1)); Art. 48 deals with third-country orders to transfer. Whether a model provider is a processor, and whether a call is a transfer, depends on the contract and the provider's location, which no scan shows.",

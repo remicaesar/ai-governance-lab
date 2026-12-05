@@ -51,6 +51,24 @@
  * no call-graph verdicts, so a comparison with one uses the count heuristic
  * alone.
  *
+ * Data flow (M11b). Personal data reaching a provider call
+ * (personal-data-to-provider:<category>:<provider>) is high when that
+ * category reached that provider nowhere in the older scan, medium when it
+ * is another path for a category the provider already received (the newer
+ * scan has more production findings of that subject, so a flow that only
+ * moves to another file is low); a model call
+ * that had a logging call in its function and no longer does
+ * (model-call-unlogged:<provider> added where the file has fewer
+ * model-call-logged:<provider>) is medium. Like M11a, these only raise: they
+ * rate the new subjects, and no existing rule's rating changes (the logger
+ * findings are not logging markers, so their edits and removals are not
+ * deploy-logging-changed). A scan stored before M11b carries no data-flow
+ * findings, so a comparison against one (`opts.beforeScanner` older than
+ * DATA_FLOW_SCANNER) leaves them low, and so does one against a scan whose
+ * data flow did not run over the whole repository (`opts.beforeScan`: a time
+ * cap, findings cap or file cap reached, or the call graph failed): a flow it
+ * left out is not new.
+ *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
  * whatever the table says (rule "non-production"), and such findings do not
@@ -69,7 +87,7 @@
  * data/signal-map/v1.json) and its label cites them; the label is the change's
  * `reason`, which TIDE stores and the PR comment prints.
  */
-import { FALLBACK_SUBJECT, GATED_PATH_PREFIX, UNGATED_PATH_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
+import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
 import type { Confidence, FindingBasis, FindingCategory } from "./types";
@@ -136,6 +154,12 @@ type RuleContext = {
   /** M11a: the tools whose paths were gated before (by a gate still defined after) and have an ungated path after, and the gates they lost. */
   lostTools: ReadonlySet<string>;
   lostGates: ReadonlySet<string>;
+  /** M11b: whether the older scan carries every data-flow finding (its scanner is DATA_FLOW_SCANNER or later and its data flow ran over the whole repository). */
+  dataFlowBefore: boolean;
+  /** M11b: production code files the older scan's call graph did not index (its reachability-fallback markers): no data flow was followed through them. */
+  unindexedBefore: ReadonlySet<string>;
+  /** M11b: `file|provider` where the newer scan has fewer logged and more unlogged model calls than the older one. */
+  loggingDropped: ReadonlySet<string>;
 };
 export type SignificanceRule = {
   id: string;
@@ -175,6 +199,30 @@ const isUngatedNow = (x: RuleContext) => (x.kind === "added" || isEdited(x)) && 
 const isGraphBypass = (x: RuleContext) => isUngatedNow(x) || (isMovedCall(x) && x.lostGates.has(x.f.subject.slice(CALL.length)));
 /** The bypass, by the call graph or by the count (EMI-99): the call graph only raises a rating. */
 const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || isBypass(x);
+/** M11b: a call-graph logger finding (model call with or without a logging call in its function): not a logging marker. */
+const isModelCallLog = (s: string) => s.startsWith(LOGGED_PREFIX) || s.startsWith(UNLOGGED_PREFIX);
+/** M11b: personal data reaching a provider call, added, where the older scan could have shown it. */
+const isPiiFlowAdded = (x: RuleContext) =>
+  x.dataFlowBefore &&
+  x.kind === "added" &&
+  x.f.subject.startsWith(PII_FLOW_PREFIX) &&
+  flowSeenBefore(x) &&
+  (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
+/** M11b: whether the older scan indexed every file on the flow's path (its evidence names them; an elided path counts only when the older scan indexed every file). */
+const flowSeenBefore = (x: RuleContext) => {
+  if (!x.unindexedBefore.size) return true;
+  if (x.unindexedBefore.has(x.f.filePath)) return false;
+  const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(x.f.evidence)?.[1];
+  if (!path) return false;
+  for (const hop of path.split(" → ")) {
+    const file = /^.* \((.+):\d+\)$/.exec(hop)?.[1];
+    if (!file || x.unindexedBefore.has(file)) return false;
+  }
+  return true;
+};
+/** M11b: a model call whose function lost its logging call. */
+const isLoggingDropped = (x: RuleContext) =>
+  x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(UNLOGGED_PREFIX) && x.loggingDropped.has(`${x.f.filePath}|${x.f.subject.slice(UNLOGGED_PREFIX.length)}`);
 const isRemoteCode = (s: string) => s === "trust-remote-code" || s.startsWith("model-load:");
 const isMlModel = (f: DiffableFinding) => (f.category === "model" && (f.subject.startsWith("ml:") || f.subject === "ml-training")) || f.subject === "model-artifact";
 const isWatchedLog = (s: string) => s === "audit-log" || s.startsWith("tracing:");
@@ -238,6 +286,15 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
   }),
   rule({ id: "oversight-removed", level: "high", label: "Approval gate or oversight marker removed", signals: ["aia-14-override-stop", "excessive-agency"], applies: (x) => isGone(x) && x.f.category === "oversight" && !isGateCall(x.f.subject) && !isGatePath(x.f.subject) }),
   rule({ id: "personal-data-new", level: "high", label: "New personal-data category", signals: ["gdpr-personal-data-to-providers"], applies: (x) => isNew(x) && x.f.subject.startsWith("personal-data:") }),
+  rule({
+    id: "personal-data-to-provider",
+    level: "high",
+    label: "Personal data reach a model provider",
+    signals: ["gdpr-personal-data-to-providers"],
+    applies: isPiiFlowAdded,
+    method: () => "call graph: this category of personal data reached this provider nowhere before",
+    lower: { level: "medium", when: (x) => x.inBefore(x.f.subject), label: "Personal data reach a model provider on another path (call graph)" },
+  }),
   rule({ id: "biometric-new", level: "high", label: "New biometric or emotion-recognition library or call", signals: ["aia-biometric-emotion"], applies: (x) => isNew(x) && x.f.category === "biometric" }),
   rule({ id: "disclosure-removed", level: "high", label: "AI-interaction disclosure removed", signals: ["aia-50-1-interaction-disclosure"], applies: (x) => isFewer(x) && x.f.category === "disclosure" && x.f.subject === "ai-disclosure" }),
   rule({ id: "provenance-removed", level: "high", label: "Content marking or AI-content label removed", signals: ["aia-50-2-synthetic-content-marking"], applies: (x) => isFewer(x) && isMarking(x.f) }),
@@ -258,6 +315,14 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     applies: isMovedCall,
     method: () => "count heuristic",
   }),
+  rule({
+    id: "model-call-logging-dropped",
+    level: "medium",
+    label: "Logging call no longer next to a model call",
+    signals: ["aia-12-logging"],
+    applies: isLoggingDropped,
+    method: () => "call graph: the model call's function no longer calls a logger",
+  }),
   rule({ id: "model-changed", level: "medium", label: "Model id or version changed", signals: ["aia-substantial-modification", "aia-26-1-deployer-instructions", "aia-15-accuracy-testing"], applies: (x) => (isNew(x) || isGone(x)) && x.f.subject.startsWith("model:") }),
   rule({ id: "prompt-changed", level: "medium", label: "System prompt changed", signals: ["aia-substantial-modification", "prompt-injection-and-leakage"], applies: (x) => isEdited(x) && x.f.category === "prompt" }),
   rule({
@@ -275,7 +340,7 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     level: "medium",
     label: "Deployment changed, or logging edited or removed",
     signals: ["aia-12-logging"],
-    applies: (x) => (x.f.category === "deployment" && isRealChange(x)) || (x.f.category === "logging" && (x.kind === "removed" || isEdited(x))),
+    applies: (x) => (x.f.category === "deployment" && isRealChange(x)) || (x.f.category === "logging" && !isModelCallLog(x.f.subject) && (x.kind === "removed" || isEdited(x))),
   }),
 ];
 
@@ -327,7 +392,29 @@ function pairUp<B extends DiffableFinding, A extends DiffableFinding>(before: B[
 /** Compares the findings of an older scan (`before`) with a newer one (`after`). */
 export const NON_PRODUCTION_RULE = { id: "non-production", label: "Test, fixture or documentation context: never above low" } as const;
 
-export function diffFindings<B extends DiffableFinding, A extends DiffableFinding = B>(before: B[], after: A[]): DiffEntry<B, A>[] {
+/** Whether a scanner version (`repo-scan-X.Y.Z`) is `min` or later; an unreadable version is older. */
+export function scannerAtLeast(version: string, min: string): boolean {
+  const parse = (v: string) => /^repo-scan-(\d+)\.(\d+)\.(\d+)$/.exec(v)?.slice(1).map(Number) ?? null;
+  const a = parse(version);
+  const b = parse(min);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return true;
+}
+
+export type DiffOptions = {
+  /** The scanner version of the older scan, when it may predate this one (a stored scan); omitted, both scans are taken to come from this scanner (repo:check, TIDE, the benchmark). */
+  beforeScanner?: string;
+  /** What the older scan recorded about itself; omitted, its data flow is taken to have run over the whole repository. */
+  beforeScan?: { limitsHit: string[]; notes: string[] };
+};
+
+/** Whether a scan's data flow ran over the whole repository: no cap left files or findings out, and the call graph ran. */
+export function dataFlowComplete(scan: { limitsHit: string[]; notes: string[] }): boolean {
+  return !scan.limitsHit.some((l) => DATA_FLOW_LIMITS.some((p) => l.startsWith(p))) && !scan.notes.some((n) => n.startsWith(CALL_GRAPH_UNAVAILABLE_NOTE) || n.startsWith(CALL_GRAPH_FAILED_NOTE));
+}
+
+export function diffFindings<B extends DiffableFinding, A extends DiffableFinding = B>(before: B[], after: A[], opts: DiffOptions = {}): DiffEntry<B, A>[] {
   /** How many production findings each subject has (test, fixture and docs findings do not count). */
   const tally = (fs: DiffableFinding[]) => {
     const m = new Map<string, number>();
@@ -372,9 +459,33 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
       lostGates.add(g);
     }
   }
+  // M11b: per file and provider, model calls with and without a logging call in their function.
+  const logTally = (fs: DiffableFinding[]) => {
+    const m = new Map<string, { logged: number; unlogged: number }>();
+    for (const f of fs) {
+      const logged = f.subject.startsWith(LOGGED_PREFIX);
+      if (!logged && !f.subject.startsWith(UNLOGGED_PREFIX)) continue;
+      const k = `${f.filePath}|${f.subject.slice((logged ? LOGGED_PREFIX : UNLOGGED_PREFIX).length)}`;
+      const t = m.get(k) ?? { logged: 0, unlogged: 0 };
+      if (logged) t.logged++;
+      else t.unlogged++;
+      m.set(k, t);
+    }
+    return m;
+  };
+  const lb = logTally(pb);
+  const la = logTally(pa);
+  const loggingDropped = new Set<string>();
+  for (const [k, b] of lb) {
+    const a = la.get(k);
+    if (a && a.logged < b.logged && a.unlogged > b.unlogged) loggingDropped.add(k);
+  }
   const ctx = {
     lostTools,
     lostGates,
+    dataFlowBefore: (opts.beforeScanner === undefined || scannerAtLeast(opts.beforeScanner, DATA_FLOW_SCANNER)) && (!opts.beforeScan || dataFlowComplete(opts.beforeScan)),
+    loggingDropped,
+    unindexedBefore: new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath)),
     inBefore: (s: string) => nb.has(s),
     inAfter: (s: string) => na.has(s),
     countBefore: (s: string) => nb.get(s) ?? 0,

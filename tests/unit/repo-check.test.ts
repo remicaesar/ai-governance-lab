@@ -119,6 +119,24 @@ describe("repo:check exit codes", () => {
     ]);
   });
 
+  it("exits 1 when a change sends a customer's email to the model provider, citing the path, by the call graph (M11b)", async () => {
+    commit(() => {
+      fs.writeFileSync(
+        path.join(root, "src", "escalate.ts"),
+        'import Anthropic from "@anthropic-ai/sdk";\n\nconst client = new Anthropic();\n\nexport async function brief(customer: { email: string }, text: string) {\n  const note = `${customer.email} wrote: ${text}`;\n  return client.messages.create({ model: "claude-sonnet-4-5", max_tokens: 256, messages: [{ role: "user", content: note }] });\n}\n',
+      );
+    });
+    const r = await run(root, "--base", baseSha);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("personal-data-to-provider:email:anthropic");
+    expect(r.out).toContain("[personal-data-to-provider] Personal data reach a model provider (call graph:");
+    expect(r.out).toContain("customer.email (src/escalate.ts:6) → client.messages.create (src/escalate.ts:7)");
+    const json = JSON.parse((await run(root, "--base", baseSha, "--json")).out) as { changes: { rule: string; significance: string; kind: string; filePath: string; lineStart: number; subject: string }[] };
+    expect(json.changes.filter((c) => c.rule === "personal-data-to-provider")).toEqual([expect.objectContaining({ significance: "high", kind: "added", subject: "personal-data-to-provider:email:anthropic", filePath: "src/escalate.ts", lineStart: 7 })]);
+    // The new model call has no logger in its function: reported, but nothing was dropped, so it is low.
+    expect(json.changes.filter((c) => c.subject === "model-call-unlogged:anthropic")).toEqual([expect.objectContaining({ significance: "low", kind: "added", filePath: "src/escalate.ts" })]);
+  });
+
   it("exits 0 when an approval-gate call only shifts within its file; a call moved to another file is medium, not high", async () => {
     commit(() => {
       const agent = path.join(root, "src", "agent.ts");

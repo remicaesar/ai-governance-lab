@@ -102,7 +102,7 @@ function parseBatch(buf: Buffer): Map<string, Buffer> {
  * read from git's object store into a temporary directory that is deleted
  * afterwards. The result records `sha` as its commit.
  */
-export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanOptions, "allowedRoots" | "files"> = {}): Promise<ScanResult> {
+export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanOptions, "allowedRoots" | "files" | "unread"> = {}): Promise<ScanResult> {
   if (!SHA_PATTERN.test(sha)) throw new BaseCheckoutError("Internal error: the base must be a full commit SHA.");
   const limits: ScanLimits = { ...DEFAULT_LIMITS, ...opts.limits };
   const entries = await execGit(root, BASE_GIT_COMMANDS.tree(sha), opts.signal, READ_TIMEOUT_MS).then(parseTree, () => null);
@@ -162,7 +162,7 @@ export async function scanBaseCommit(root: string, sha: string, opts: Omit<ScanO
         }
       }
     }
-    const scanned = await scanRepository(dir, { ...opts, files: written });
+    const scanned = await scanRepository(dir, { ...opts, files: written, unread: skipped.filter((s) => s.reason === "too_large" || s.reason === "unreadable").map((s) => s.path) });
     const fromPaths = scanned.cancelled ? [] : tooLarge.flatMap((p) => detectPath(p, opts.detectors));
     const room = Math.max(0, limits.maxFindings - scanned.findings.length);
     if (fromPaths.length > room) limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${fromPaths.length - room} finding(s) of oversized base file(s) not recorded`);

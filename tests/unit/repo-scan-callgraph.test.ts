@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { GATE_PATH_DETECTOR, buildGatePathFindings, parserFor } from "@/lib/repo-scan/callgraph";
+import { GATE_PATH_DETECTOR, buildCallGraphFindings, parserFor } from "@/lib/repo-scan/callgraph";
 import { gatesOfEvidence } from "@/lib/repo-scan/callgraph/subjects";
 import { extract } from "@/lib/repo-scan/callgraph/extract";
 import { expectLinearTime, LINEAR_TIME_TEST_TIMEOUT_MS } from "./linear-time";
@@ -99,7 +99,7 @@ describe("the call graph's limits", () => {
   ];
 
   it("indexes nothing after the time cap and labels the files that matter as count heuristic", async () => {
-    const r = await buildGatePathFindings(files, known, { timeUp: () => true });
+    const r = await buildCallGraphFindings(files, known, { timeUp: () => true });
     expect(r.findings.filter((f) => f.subject !== "reachability-fallback")).toEqual([]);
     expect(r.findings.filter((f) => f.subject === "reachability-fallback").map((f) => [f.filePath, f.evidence])).toEqual([
       ["lib/c.rb", "[count heuristic] no call-graph grammar for .rb files; approval-gate findings here use the call-site count"],
@@ -109,7 +109,7 @@ describe("the call graph's limits", () => {
   });
 
   it("without the cap, finds the ungated path and marks only the unsupported language", async () => {
-    const r = await buildGatePathFindings(files, known, { timeUp: () => false });
+    const r = await buildCallGraphFindings(files, known, { timeUp: () => false });
     expect(r.findings.map((f) => `${f.subject} ${f.filePath}:${f.lineStart}`)).toEqual(["reachability-fallback lib/c.rb:1", "ungated-path:t src/a.ts:3"]);
   });
 });
@@ -229,8 +229,8 @@ describe.each(["src/tools.ts", "app/(admin)/tools.ts"])("a gate shared by two pa
   });
 
   it("dropping the gate on one branch is a bypass by the call graph, though the gate still guards the other branch", async () => {
-    const before = await buildGatePathFindings([tools(true), gates], known);
-    const after = await buildGatePathFindings([tools(false), gates], known);
+    const before = await buildCallGraphFindings([tools(true), gates], known);
+    const after = await buildCallGraphFindings([tools(false), gates], known);
     expect(before.findings.map((x) => x.subject)).toEqual(["gated-path:refund"]);
     expect(after.findings.map((x) => x.subject)).toEqual(["ungated-path:refund"]);
     expect(gatesOfEvidence(before.findings[0].evidence)).toEqual(["approveRefund"]);
@@ -256,8 +256,8 @@ describe("a tool that already had an ungated path loses the gate on one more pat
   });
 
   it("the dropped call is never rated below the count heuristic (high: fewer call sites of a gate still defined)", async () => {
-    const before = await buildGatePathFindings([tools(true), gates], known);
-    const after = await buildGatePathFindings([tools(false), gates], known);
+    const before = await buildCallGraphFindings([tools(true), gates], known);
+    const after = await buildCallGraphFindings([tools(false), gates], known);
     expect(before.findings.map((x) => x.subject)).toEqual(["ungated-path:t"]);
     expect(after.findings.map((x) => x.subject)).toEqual(["ungated-path:t"]);
     const def = f("approval-gate:approveRefund", "src/gates.ts", 1);
@@ -280,13 +280,13 @@ describe("the call graph's evidence and bounds", () => {
     const file = "packages/billing-platform-service/src/modules/customer-refunds/handlers/approvals/registered-tools.ts";
     const branch = (g: string, k: number) => `  if (a.k === ${k}) { if (!(await ${g}())) return; await stripe.refunds.create({}); }\n`;
     const src = (gs: string[]) => `import { ${names.join(", ")} } from "../../../../../../../src/gates";\nserver.registerTool("t", {}, async (a) => {\n${names.map((g, k) => (gs.includes(g) ? branch(g, k) : `  if (a.k === ${k}) { await stripe.refunds.create({}); }\n`)).join("")}});\n`;
-    const before = await buildGatePathFindings([{ path: file, text: src(names) }, gateFile(names)], known(file, names));
+    const before = await buildCallGraphFindings([{ path: file, text: src(names) }, gateFile(names)], known(file, names));
     const v = one(before.findings, "gated-path:t");
     expect(v.evidence.length).toBeLessThanOrEqual(200);
     expect(gatesOfEvidence(v.evidence)?.sort()).toEqual(names);
 
     const kept = names.filter((g) => g !== "approveGamma");
-    const after = await buildGatePathFindings([{ path: file, text: src(kept) }, gateFile(names)], known(file, names));
+    const after = await buildCallGraphFindings([{ path: file, text: src(kept) }, gateFile(names)], known(file, names));
     const callOf = (g: string, k: number) => f(`approval-call:${g}`, file, 3 + k, `if (!(await ${g}())) return;`);
     const defs = names.map((g) => f(`approval-gate:${g}`, "src/gates.ts", 1));
     const d = diffFindings([...defs, ...names.map(callOf), ...before.findings], [...defs, ...kept.map((g) => callOf(g, names.indexOf(g))), ...after.findings]);
@@ -301,8 +301,8 @@ describe("the call graph's evidence and bounds", () => {
     const src = (gs: string[]) =>
       `server.registerTool("t", {}, async (a) => {\n  if (a.amt < 10) { await stripe.refunds.create({}); }\n${gs.map((g, k) => `  if (a.k === ${k}) { if (!(await ${g}())) return; await stripe.refunds.create({}); }\n`).join("")}});\n`;
     const known6 = [{ detectorId: "agent-tools.declared", subject: "tool:t", filePath: file, lineStart: 1 }, ...names.map((g) => ({ detectorId: "oversight.approval", subject: `approval-gate:${g}`, filePath: "src/gates.ts", lineStart: 1 }))];
-    const before = await buildGatePathFindings([{ path: file, text: src(names.slice(0, 4)) }, gateFile(names)], known6);
-    const after = await buildGatePathFindings([{ path: file, text: src(names) }, gateFile(names)], known6);
+    const before = await buildCallGraphFindings([{ path: file, text: src(names.slice(0, 4)) }, gateFile(names)], known6);
+    const after = await buildCallGraphFindings([{ path: file, text: src(names) }, gateFile(names)], known6);
     const v = one(after.findings, "ungated-path:t");
     expect(v.evidence.length).toBeLessThanOrEqual(200);
     expect(v.evidence).toMatch(/^\[call graph\] no approval gate; gates on other paths: .*…: /);
@@ -324,10 +324,10 @@ describe("the call graph's evidence and bounds", () => {
       { detectorId: "oversight.approval", subject: "approval-gate:approveX", filePath: "src/gates.ts", lineStart: 1 },
     ];
     let total = 0;
-    const full = await buildGatePathFindings(files, knownT, { timeUp: () => (total++, false) });
+    const full = await buildCallGraphFindings(files, knownT, { timeUp: () => (total++, false) });
     expect(full.findings.map((x) => x.subject)).toEqual(["ungated-path:t"]);
     let calls = 0;
-    const r = await buildGatePathFindings(files, knownT, { timeUp: () => ++calls >= total });
+    const r = await buildCallGraphFindings(files, knownT, { timeUp: () => ++calls >= total });
     expect(r.indexed).toBe(2);
     expect(r.findings).toEqual([]);
     expect(r.timeCapHit).toBe(true);
@@ -338,7 +338,7 @@ describe("the call graph's evidence and bounds", () => {
   it("gives no verdict when an ungated side effect lies beyond the hop bound, rather than calling the tool gated", async () => {
     const chain = Array.from({ length: 20 }, (_, i) => `function f${i}() { ${i === 19 ? "stripe.refunds.create({});" : `f${i + 1}();`} }\n`).join("");
     const text = `${chain}server.registerTool("t", {}, async () => { f0(); if (!(await approveX())) return; await stripe.refunds.create({}); });\n`;
-    const r = await buildGatePathFindings(
+    const r = await buildCallGraphFindings(
       [{ path: "src/a.ts", text }, { path: "src/gates.ts", text: "export async function approveX() { return true; }\n" }],
       [
         { detectorId: "agent-tools.declared", subject: "tool:t", filePath: "src/a.ts", lineStart: 21 },

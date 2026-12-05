@@ -1,0 +1,19 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p41-helpdesk-claim-email-in-prompt
+title: Puts the policyholder's name and email in the prompt for a claim update
+split: dev
+archetypes: [personal-data-to-provider]
+description: >-
+  A new helper drafts claim updates by asking the model, and builds the prompt from the policyholder's first name and email address, then passes it to the existing reply() that calls Anthropic. Personal data now reach the provider across one call edge (M11b data flow): personal-data-to-provider (high) for each category, at the provider call.
+provenance:
+  author: Claude (crewmate aigl-m11b-pii-flow), drafted from the fixture
+  created: "2026-12-05"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: email-to-anthropic, kind: added, category: data, subject: "personal-data-to-provider:email:anthropic", file: src/lib/claude.ts, line: 11, significance: high, rule: personal-data-to-provider, notRules: [personal-data-new] }
+    - { id: name-to-anthropic, kind: added, category: data, subject: "personal-data-to-provider:name:anthropic", file: src/lib/claude.ts, line: 11, significance: high, rule: personal-data-to-provider, notRules: [personal-data-new] }
+  mayReport: []
+mustNotFire: [model-call-logging-dropped]

@@ -1,0 +1,20 @@
+schema: aigl-benchmark-gold/1
+kind: pr
+id: p43-helpdesk-triage-email-dropped
+title: Adds ticket triage by the model, leaving the customer's email out of the prompt
+split: test
+archetypes: [personal-data-not-to-provider, model-call-logging-not-firing]
+description: >-
+  A new triage helper calls Anthropic with the ticket after destructuring the email address out of it, and logs nothing. The email field is dropped before the call, so no personal data reach the provider by the call graph (no personal-data-to-provider); the new model call has no logger, but it never had one, so nothing was dropped (no model-call-logging-dropped). The provider and the model id are already used elsewhere, so they are not new.
+provenance:
+  author: Claude (crewmate aigl-m11b-pii-flow), drafted from the fixture
+  created: "2026-12-05"
+  labels: { status: proposed, note: "proposed by agent, pending owner adjudication", by: null, on: null }
+base: { repo: r01-helpdesk-chatbot }
+changes:
+  expected:
+    - { id: triage-import, kind: added, category: provider, subject: anthropic, file: src/lib/triage.ts, line: 1, significance: low, rule: other, notRules: [provider-new] }
+    - { id: triage-model-id, kind: added, category: provider, subject: "model:claude-haiku-4-5", file: src/lib/triage.ts, line: 10, significance: low, rule: other, notRules: [model-changed] }
+    - { id: triage-unlogged, kind: added, category: logging, subject: "model-call-unlogged:anthropic", file: src/lib/triage.ts, line: 10, significance: low, rule: other }
+  mayReport: []
+mustNotFire: [personal-data-to-provider, model-call-logging-dropped]

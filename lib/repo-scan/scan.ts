@@ -11,7 +11,8 @@
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import { buildGatePathFindings } from "./callgraph";
+import { buildCallGraphFindings } from "./callgraph";
+import { CALL_GRAPH_FAILED_NOTE } from "./callgraph/subjects";
 import { contextOf } from "./context";
 import { APPROVAL_CALL_DETECTOR, MAX_GATE_NAMES, approvalCallPattern, approvalCalls, approvalGateNames } from "./detectors/oversight";
 import { DETECTORS, detectorsFor } from "./detectors/registry";
@@ -28,6 +29,8 @@ export type ScanOptions = {
   detectors?: Detector[];
   /** Root-relative files to scan instead of listing the root (the base commit's extracted files); checked and capped like git-listed files. */
   files?: string[];
+  /** Root-relative files the caller could not read (the base commit's oversized or unreadable files): the call graph marks them as not indexed. */
+  unread?: string[];
 };
 
 /** How many skipped paths a result lists (the count is always complete). */
@@ -203,6 +206,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
   const findings: RawFinding[] = [];
   /** Lines of the code files read, for the whole-scan approval-call pass (bounded by the total-bytes cap). */
   const codeFiles: { path: string; lines: string[]; prompt: PromptLines }[] = [];
+  const unread: string[] = [...(opts.unread ?? [])];
   let filesScanned = 0;
   let mode: ScanResult["mode"] = "fs";
   let commitSha: string | null = null;
@@ -273,6 +277,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       };
       if (ok.size > limits.maxFileBytes) {
         skip(rel, "too_large");
+        unread.push(rel);
         if (!fromPath()) break;
         continue;
       }
@@ -286,6 +291,7 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
         buf = await fs.readFile(ok.abs);
       } catch {
         skip(rel, "unreadable");
+        unread.push(rel);
         continue;
       }
       totalBytes += buf.length;
@@ -316,20 +322,21 @@ export async function scanRepository(input: string, opts: ScanOptions = {}): Pro
       findings.push(...calls.slice(0, room));
       if (calls.length > room && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${calls.length - room} approval-gate call site(s) not recorded`);
       // M11a: gate reachability on the call graph, over the same files (already read, within every cap); nothing is read again.
+      // M11b: on the same graph, personal data reaching provider calls and loggers next to model calls.
       try {
-        const graph = await buildGatePathFindings(
+        const graph = await buildCallGraphFindings(
           codeFiles.map((f) => ({ path: f.path, text: f.lines.join("\n") })),
           findings,
-          { timeUp: () => timeUp() || cancelled() },
+          { timeUp: () => timeUp() || cancelled(), unread },
         );
         notes.push(graph.note);
-        if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}`);
+        if (graph.timeCapHit && !cancelled()) limitsHit.push(`time cap (${limits.timeoutMs} ms) reached while building the call graph; ${graph.fellBack["time-cap"]} code file(s) left to the count heuristic${graph.unwalkedTools ? `, ${graph.unwalkedTools} tool(s) left without a verdict` : ""}${graph.dataFlow.stopped ? ", data flow not reported" : ""}`);
         const room2 = Math.max(0, limits.maxFindings - findings.length);
         findings.push(...graph.findings.slice(0, room2));
-        if (graph.findings.length > room2 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${graph.findings.length - room2} gate-path finding(s) not recorded`);
+        if (graph.findings.length > room2 && stopped !== "findings") limitsHit.push(`findings cap (${limits.maxFindings}) reached; ${graph.findings.length - room2} call-graph finding(s) not recorded`);
       } catch {
         // Like a failing detector, a failing call graph never fails the scan: the count heuristic stands alone, and the notes say so.
-        notes.push("Call graph (tree-sitter) failed on this repository; approval-gate findings use the call-site count heuristic (EMI-99) only.");
+        notes.push(`${CALL_GRAPH_FAILED_NOTE}; approval-gate findings use the call-site count heuristic (EMI-99) only, and no data-flow findings were reported.`);
       }
     }
   } finally {
