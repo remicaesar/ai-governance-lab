@@ -209,6 +209,30 @@ describe("personal data to a provider call: what counts as a flow", () => {
     expect(one(fs, "model-call-unlogged:ollama")).toMatchObject({ filePath: "app/chat.py", lineStart: 4 });
   });
 
+  it("a call of a same-file wrapper class whose method has an SDK name is a call of the wrapper, not a second model call", async () => {
+    const fs = await graphOf([
+      {
+        path: "app/chat.py",
+        text: [
+          "import ollama",
+          "",
+          "class Assistant:",
+          "    def chat(self, prompt):",
+          '        logger.info("chat")',
+          '        return ollama.chat(model="llama3", messages=[{"role": "user", "content": prompt}])',
+          "",
+          "def handle(user):",
+          "    a = Assistant()",
+          "    return a.chat(user.email)",
+          "",
+        ].join("\n"),
+      },
+    ]);
+    const calls = fs.filter((x) => x.detectorId === MODEL_CALL_LOG_DETECTOR.id);
+    expect(calls.map((x) => `${x.subject}@${x.lineStart}`)).toEqual(["model-call-logged:ollama@6"]);
+    expect(one(fs, "personal-data-to-provider:email:ollama")).toMatchObject({ lineStart: 6 });
+  });
+
   it("a wrapper method calling the SDK through a chained receiver of the same name is still a provider call", async () => {
     const fs = await graphOf([
       {
@@ -495,6 +519,29 @@ describe("significance with the data flow (personal-data-to-provider, model-call
     const flow = one(after, "personal-data-to-provider:email:anthropic");
     expect(flow.filePath).toBe("lib/claude.ts");
     expect(flow.evidence).toContain("(app/(api)/claims/route.ts:3)");
+    expect(entry(diffFindings(before, after), "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
+  });
+
+  it("is not raised for a flow whose unparsed source hop has parentheses in its label (a getter read)", async () => {
+    const contact = (broken: boolean) => ["export function contactOf(c: Customer) {", "  return c.getEmail();", "}", broken ? "export const = ;" : "", ""].join("\n");
+    const claude = {
+      path: "src/lib/claude.ts",
+      text: [
+        'import Anthropic from "@anthropic-ai/sdk";',
+        'import { contactOf } from "./contact";',
+        "const client = new Anthropic();",
+        "export async function reply(customer: Customer) {",
+        '  return client.messages.create({ model: "m", max_tokens: 9, messages: [{ role: "user", content: contactOf(customer) }] });',
+        "}",
+        "",
+      ].join("\n"),
+    };
+    const before = await graphOf([{ path: "src/lib/contact.ts", text: contact(true) }, claude]);
+    const after = await graphOf([{ path: "src/lib/contact.ts", text: contact(false) }, claude]);
+    expect(flows(before)).toEqual([]);
+    expect(one(before, "reachability-fallback")).toMatchObject({ filePath: "src/lib/contact.ts" });
+    const flow = one(after, "personal-data-to-provider:email:anthropic");
+    expect(flow.evidence).toContain("c.getEmail() (src/lib/contact.ts:2)");
     expect(entry(diffFindings(before, after), "personal-data-to-provider:email:anthropic", "added")).toMatchObject({ significance: "low" });
   });
 

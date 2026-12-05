@@ -215,7 +215,7 @@ const flowSeenBefore = (x: RuleContext) => {
   const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(x.f.evidence)?.[1];
   if (!path) return false;
   for (const hop of path.split(" → ")) {
-    const file = /\((.+):\d+\)$/.exec(hop)?.[1];
+    const file = /^.* \((.+):\d+\)$/.exec(hop)?.[1];
     if (!file || x.unindexedBefore.has(file)) return false;
   }
   return true;
