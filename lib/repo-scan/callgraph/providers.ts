@@ -3,13 +3,15 @@
  * a redaction (./dataflow.ts). All from the callee's text, as with the M11a
  * side effects (./sinks.ts): a name says what a call is for, not that it runs.
  *
- * A model call is a library call (it resolves to no function in the
- * repository) whose callee matches one of the SDK method shapes below, made
- * where the provider's SDK is in reach: the file imports it (the scan's
- * `imports.*` provider finding), or the call's receiver is a name imported
- * from a file that does (`import { openai } from "./client"`). The provider
- * named is the one in reach that the shape belongs to. A shape with no SDK in
- * reach (a queue's `messages.create`) is not a model call.
+ * A model call is a call whose callee matches one of the SDK method shapes
+ * below and that is not a repository wrapper's (M11d: decided from what its
+ * receiver is bound to, ./bindings.ts and classifyProviderCalls in
+ * ./dataflow.ts), made where the provider's SDK is in reach: the file imports
+ * it (the scan's `imports.*` provider finding), the call's receiver is a name
+ * imported from a file that does (`import { openai } from "./client"`), or the
+ * receiver is bound to it. The provider named is the one in reach that the
+ * shape belongs to. A shape with no SDK in reach (a queue's
+ * `messages.create`) is not a model call.
  */
 
 /** Provider subjects (the import detectors' `provider` findings) and the callee shapes of their model calls. */

@@ -1,0 +1,1 @@
+ALTER TABLE `repo_findings` ADD `flow_path` text;

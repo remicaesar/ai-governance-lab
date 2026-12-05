@@ -64,10 +64,17 @@
  * findings are not logging markers, so their edits and removals are not
  * deploy-logging-changed). A scan stored before M11b carries no data-flow
  * findings, so a comparison against one (`opts.beforeScanner` older than
- * DATA_FLOW_SCANNER) leaves them low, and so does one against a scan whose
+ * DATA_FLOW_SCANNER, which M11d raised: a scan before it found its flows by
+ * the older model-call rule) leaves them low, and so does one against a scan whose
  * data flow did not run over the whole repository (`opts.beforeScan`: a time
  * cap, findings cap or file cap reached, or the call graph failed): a flow it
- * left out is not new.
+ * left out is not new. Nor is a flow whose path runs through a file the older
+ * scan did not index (its `reachability-fallback` markers). The files on a
+ * flow's path come from the finding's structured hops (`flowPath`, M11d),
+ * every hop even where the evidence elides some; a flow stored before M11d
+ * has none, and its evidence text is read instead (an elided hop then makes
+ * the flow not comparable when the older scan left any file unindexed), which
+ * its reason says.
  *
  * Owner-accepted labels (M11c, lib/repo-scan/callgraph/labels.ts). A scan
  * walks with the gate and side-effect labels the owner has accepted, and its
@@ -100,6 +107,7 @@
  * `reason`, which TIDE stores and the PR comment prints.
  */
 import { CALL_GRAPH_FAILED_NOTE, CALL_GRAPH_UNAVAILABLE_NOTE, DATA_FLOW_LIMITS, DATA_FLOW_SCANNER, FALLBACK_SUBJECT, GATED_PATH_PREFIX, LOGGED_PREFIX, PII_FLOW_PREFIX, UNGATED_PATH_PREFIX, UNLOGGED_PREFIX, gatesOfEvidence } from "./callgraph/subjects";
+import type { FlowPath } from "./callgraph/flow-path";
 import { LABELLED_SINK, labelsOfNotes } from "./callgraph/labels";
 import { contextOfFinding } from "./context";
 import { fingerprint } from "./scan";
@@ -118,6 +126,8 @@ export type DiffableFinding = {
   basis: FindingBasis | string;
   /** production | test | fixture | docs (M1); absent on a finding stored before M1, when the path decides. */
   context?: string | null;
+  /** M11d: a personal-data flow's hops; absent or null on other findings and on a flow stored before M11d. */
+  flowPath?: FlowPath | null;
 };
 
 export const CHANGE_KINDS = ["added", "removed", "changed", "unchanged"] as const;
@@ -182,6 +192,8 @@ export type SignificanceRule = {
   /** Obligation-to-signal map entry ids (data/signal-map/v1.json) the rule serves; never provisions directly. */
   signals: readonly string[];
   applies: (x: RuleContext) => boolean;
+  /** M11d: a note appended to the reason, whichever level applies (personal-data-to-provider: the path was read from a pre-M11d evidence text). */
+  note?: (x: RuleContext) => string | null;
   /** A lower level for some of the changes the rule covers (decision-changed: medium without a model or provider call in the file). */
   lower?: { level: "medium"; when: (x: RuleContext) => boolean; label: string };
   /** The label before its signal-map citation (set by rule()). */
@@ -221,18 +233,30 @@ const isPiiFlowAdded = (x: RuleContext) =>
   x.f.subject.startsWith(PII_FLOW_PREFIX) &&
   flowSeenBefore(x) &&
   (!x.inBefore(x.f.subject) || x.countAfter(x.f.subject) > x.countBefore(x.f.subject));
-/** M11b: whether the older scan indexed every file on the flow's path (its evidence names them; an elided path counts only when the older scan indexed every file). */
+/**
+ * M11b: whether the older scan indexed every file on the flow's path. M11d: the files come from the finding's structured
+ * hops (all of them, elided or not); only a flow stored before M11d, with none, has them read from its evidence text.
+ */
 const flowSeenBefore = (x: RuleContext) => {
   if (!x.unindexedBefore.size) return true;
   if (x.unindexedBefore.has(x.f.filePath)) return false;
-  const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(x.f.evidence)?.[1];
-  if (!path) return false;
+  const files = x.f.flowPath ? x.f.flowPath.hops.map((h) => h.file) : filesOfFlowEvidence(x.f.evidence);
+  return files !== null && files.every((file) => !x.unindexedBefore.has(file));
+};
+/** The files a pre-M11d flow's evidence cites, or null when a hop cannot be read (an elided `…` hop among them). */
+function filesOfFlowEvidence(evidence: string): string[] | null {
+  const path = /^\[call graph\] \S+ reaches \S+: ([\s\S]*)$/.exec(evidence)?.[1];
+  if (!path) return null;
+  const files: string[] = [];
   for (const hop of path.split(" → ")) {
     const file = /^.* \((.+):\d+\)$/.exec(hop)?.[1];
-    if (!file || x.unindexedBefore.has(file)) return false;
+    if (!file) return null;
+    files.push(file);
   }
-  return true;
-};
+  return files;
+}
+/** M11d: the reason's note when a flow's path files were read from the evidence of a finding stored before M11d. */
+const flowPathNote = (x: RuleContext) => (x.f.flowPath || !x.unindexedBefore.size ? null : "path read from the evidence text of a flow stored before M11d");
 /** M11b: a model call whose function lost its logging call. */
 const isLoggingDropped = (x: RuleContext) =>
   x.dataFlowBefore && x.kind === "added" && x.f.subject.startsWith(UNLOGGED_PREFIX) && x.loggingDropped.has(`${x.f.filePath}|${x.f.subject.slice(UNLOGGED_PREFIX.length)}`);
@@ -306,6 +330,7 @@ export const SIGNIFICANCE_RULES: readonly SignificanceRule[] = [
     signals: ["gdpr-personal-data-to-providers"],
     applies: isPiiFlowAdded,
     method: () => "call graph: this category of personal data reached this provider nowhere before",
+    note: flowPathNote,
     lower: { level: "medium", when: (x) => x.inBefore(x.f.subject), label: "Personal data reach a model provider on another path (call graph)" },
   }),
   rule({ id: "biometric-new", level: "high", label: "New biometric or emotion-recognition library or call", signals: ["aia-biometric-emotion"], applies: (x) => isNew(x) && x.f.category === "biometric" }),
@@ -525,7 +550,9 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     const rule = SIGNIFICANCE_RULES.find((r) => r.applies(x));
     if (!rule) return { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies", signals: [] };
     const lower = rule.lower?.when(x) ? rule.lower : null;
-    const reason = lower ? lower.label : rule.method ? cite(`${rule.title ?? rule.id} (${rule.method(x)})`, rule.signals) : rule.label;
+    const note = rule.note?.(x);
+    const base = lower ? lower.label : rule.method ? cite(`${rule.title ?? rule.id} (${rule.method(x)})`, rule.signals) : rule.label;
+    const reason = note ? `${base}; ${note}` : base;
     return { kind, before: b, after: a, changes, significance: lower ? lower.level : rule.level, rule: rule.id, reason, signals: [...rule.signals] };
   };
   for (const key of [...new Set([...gb.keys(), ...ga.keys()])]) {

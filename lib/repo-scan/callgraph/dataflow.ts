@@ -43,7 +43,9 @@
 import { SNIPPET_MAX, snippet } from "../redact";
 import { rawFindingSchema, type RawFinding } from "../types";
 import { contextOf } from "../context";
+import { buildBindings } from "./bindings";
 import type { CallRec, FnRec } from "./extract";
+import { hopLabel, type FlowPath } from "./flow-path";
 import { fit, type FnRef, type Graph } from "./graph";
 import { isLoggingCall, isRedacting, modelCallProviders } from "./providers";
 import { CALL_GRAPH_LABEL, DATA_FLOW_DETECTOR, LOGGED_PREFIX, MODEL_CALL_LOG_DETECTOR, PII_FLOW_PREFIX, UNLOGGED_PREFIX } from "./subjects";
@@ -89,16 +91,40 @@ function providersByFile(graph: Graph, known: ProviderFinding[]): string[][] {
 }
 
 /**
- * Model calls (M11b): library calls of a provider SDK's shape with that SDK in
- * reach, keyed `file:callIndex`. `targets` are the calls' resolutions, when
- * the caller has them already. Also read by the M11c label candidates, which
- * leave model calls out.
+ * Model calls (M11b), keyed `file:callIndex`: calls of a provider SDK's shape
+ * with that SDK in reach. Also read by the M11c label candidates, which leave
+ * model calls out. See classifyProviderCalls for which calls they are.
  */
 export function findModelCalls(graph: Graph, known: ProviderFinding[], targets?: FnRef[][][]): Map<string, ModelCall> {
+  return classifyProviderCalls(graph, known, targets).model;
+}
+
+/**
+ * Every call of a provider SDK's shape, as a model call or a call of a
+ * repository wrapper (M11d: decided from bindings, ./bindings.ts):
+ *
+ * - its receiver bound to a provider module outside the repository: a model
+ *   call, whatever repository method shares its name;
+ * - bound to a repository class that defines the method, or resolved through
+ *   a binding the graph reads (`self.chat` in the class, a repository
+ *   module's namespace): the wrapper's call, and `wrappers` holds the
+ *   methods the flow continues into;
+ * - bound to nothing the extractor records (a parameter, a function's
+ *   result): a model call, as any library call of the shape (a name some
+ *   repository method shares is no binding).
+ *
+ * Either way a model call needs the provider's SDK in reach: the file
+ * imports it (the scan's `imports.*` provider finding), the receiver is a
+ * name imported from a file that does, or the receiver is bound to it.
+ * `targets` are the calls' resolutions, when the caller has them already.
+ */
+export function classifyProviderCalls(graph: Graph, known: ProviderFinding[], targets?: FnRef[][][]): { model: Map<string, ModelCall>; wrappers: Map<string, FnRef[]> } {
   const { files } = graph;
   const reach = providersByFile(graph, known);
   const resolved = (file: number, ci: number) => (targets ? targets[file][ci] : graph.resolve(file, files[file].idx.calls[ci]));
+  const bindings = buildBindings(graph);
   const model = new Map<string, ModelCall>();
+  const wrappers = new Map<string, FnRef[]>();
   const modelKey = (file: number, ci: number) => `${file}:${ci}`;
   // Memoised per file and name: resolving a Python module can read every path, so it runs once per import, not once per call.
   const imported = new Map<string, number[]>();
@@ -108,30 +134,38 @@ export function findModelCalls(graph: Graph, known: ProviderFinding[], targets?:
     if (!v) imported.set(k, (v = graph.importedFrom(file, name)));
     return v;
   };
-  // A call of a provider SDK's shape that resolves to repository code is a call of that code, except when its receiver is
-  // a chain (`self.client.messages.create`, resolved only by its root or its method name) or a name imported from a module
-  // outside the repository (`ollama.chat`, `genai.GenerativeModel`): then the resolution is a name match, not the call.
-  const importNames = files.map((f) => new Set(f.idx.imports.map((i) => i.local)));
-  const tied = (file: number, c: CallRec) => {
-    if (!c.recv) return true;
-    if (!c.recvIsIdent) return false;
-    return !(importNames[file].has(c.recv) && !importedFrom(file, c.recv).length);
-  };
+  /** Whether the graph resolved the call through a binding it reads: the receiver's own class (`self.chat`) or a repository module's namespace (`ns.f`). */
+  const namespaces = files.map((f) => new Set(f.idx.imports.filter((i) => i.imported === "*" || i.imported === "default").map((i) => i.local)));
+  const boundByGraph = (file: number, c: CallRec) => c.recvIsIdent && c.recv !== null && (c.recv === "this" || c.recv === "self" || (namespaces[file].has(c.recv) && importedFrom(file, c.recv).length > 0));
   files.forEach((f, file) => {
     f.idx.calls.forEach((c, ci) => {
       const shapes = modelCallProviders(c.callee);
       if (!shapes.length) return;
-      if (resolved(file, ci).length && tied(file, c)) return;
+      const key = modelKey(file, ci);
+      const b = bindings.receiver(file, c);
+      if (b?.kind === "class") {
+        const ms = bindings.methods(b, c.name);
+        if (ms.length) {
+          wrappers.set(key, ms);
+          return;
+        }
+      }
+      if (b?.kind !== "sdk") {
+        const rs = resolved(file, ci);
+        if (rs.length && boundByGraph(file, c)) {
+          wrappers.set(key, rs);
+          return;
+        }
+      }
       const avail = new Set(reach[file]);
       if (c.recv && c.recv !== "this" && c.recv !== "self") for (const from of importedFrom(file, c.recv)) for (const p of reach[from]) avail.add(p);
+      if (b?.kind === "sdk") for (const p of b.providers) avail.add(p);
       const ps = shapes.filter((p) => avail.has(p));
       if (!ps.length) return;
-      const key = modelKey(file, ci);
       model.set(key, { file, ci, provider: [...ps].sort().join("+"), key });
     });
   });
-
-  return model;
+  return { model, wrappers };
 }
 
 /**
@@ -145,7 +179,12 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
 
   // Every call resolved once (unlike the gate walk, gates are not set aside: a gate can pass data on).
   const targets: FnRef[][][] = files.map((f, file) => f.idx.calls.map((c) => graph.resolve(file, c)));
-  const model = findModelCalls(graph, known, targets);
+  const { model, wrappers } = classifyProviderCalls(graph, known, targets);
+  // A wrapper call (M11d) continues into the methods its binding names, not into whatever its name resolves to.
+  for (const [k, ms] of wrappers) {
+    const [file, ci] = k.split(":").map(Number);
+    targets[file][ci] = ms;
+  }
   const modelKey = (file: number, ci: number) => `${file}:${ci}`;
   const out: RawFinding[] = [];
   const at = (file: number, line: number) => `${files[file].path}:${line}`;
@@ -337,8 +376,13 @@ export function buildDataFlowFindings(graph: Graph, known: ProviderFinding[], ti
   for (const { m, cat, path } of [...best.values()].sort((a, b) => a.m.file - b.m.file || a.m.ci - b.m.ci || a.cat.localeCompare(b.cat))) {
     const c = files[m.file].idx.calls[m.ci];
     const head = `${CALL_GRAPH_LABEL} ${cat} reaches ${m.provider}: `;
-    const hops = path.filter((h, i) => i === 0 || h.label !== path[i - 1].label || h.file !== path[i - 1].file || h.line !== path[i - 1].line).map((h) => `${h.label} (${at(h.file, h.line)})`);
-    push(out, { detector: DATA_FLOW_DETECTOR, subject: `${PII_FLOW_PREFIX}${cat}:${m.provider}`, file: files[m.file].path, line: c.line, confidence: "medium", evidence: head + fit(hops, SNIPPET_MAX - head.length) });
+    const kept = path.filter((h, i) => i === 0 || h.label !== path[i - 1].label || h.file !== path[i - 1].file || h.line !== path[i - 1].line);
+    const hops = kept.map((h) => `${h.label} (${at(h.file, h.line)})`);
+    const full = hops.join(" → ");
+    const shown = fit(hops, SNIPPET_MAX - head.length);
+    // M11d: every hop as data, for the diff; the evidence stays for people and may elide (or cut) the middle.
+    const flowPath: FlowPath = { hops: kept.map((h) => ({ file: files[h.file].path, line: h.line, label: hopLabel(h.label) })), elided: shown !== full || (head + shown).length > SNIPPET_MAX };
+    push(out, { detector: DATA_FLOW_DETECTOR, subject: `${PII_FLOW_PREFIX}${cat}:${m.provider}`, file: files[m.file].path, line: c.line, confidence: "medium", evidence: head + shown, flowPath });
   }
   return { findings: out, flows: best.size, modelCalls: model.size, logged, timeCapHit: false };
 }
@@ -374,7 +418,7 @@ function enclosingLoggers(fns: FnRec[], direct: Map<number, CallRec>): (CallRec 
   return out as (CallRec | null)[];
 }
 
-function push(out: RawFinding[], x: { detector: { id: string; version: string; category: RawFinding["category"] }; subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string }) {
+function push(out: RawFinding[], x: { detector: { id: string; version: string; category: RawFinding["category"] }; subject: string; file: string; line: number; confidence: RawFinding["confidence"]; evidence: string; flowPath?: FlowPath }) {
   const f: RawFinding = {
     detectorId: x.detector.id,
     detectorVersion: x.detector.version,
@@ -387,6 +431,7 @@ function push(out: RawFinding[], x: { detector: { id: string; version: string; c
     confidence: x.confidence,
     basis: "inferred",
     context: contextOf(x.file),
+    ...(x.flowPath ? { flowPath: x.flowPath } : {}),
   };
   if (rawFindingSchema.safeParse(f).success) out.push(f);
 }

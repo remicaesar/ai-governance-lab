@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import { integer, primaryKey, real, sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { FlowPath } from "@/lib/repo-scan/callgraph/flow-path";
 import type { LabelCandidate } from "@/lib/repo-scan/callgraph/labels";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
@@ -904,6 +905,12 @@ export const repoFindings = sqliteTable(
      * is history, and the review fields here are a copy of it.
      */
     carriedFromFindingId: integer("carried_from_finding_id"),
+    /**
+     * M11d: a personal-data flow's hop path (every hop's file, line and redacted label, and whether the evidence elided
+     * any), which the diff reads instead of parsing the evidence. Null on every other finding and on a flow stored
+     * before M11d, whose comparison falls back to the evidence text.
+     */
+    flowPath: text("flow_path", { mode: "json" }).$type<FlowPath>(),
     createdAt: createdAt(),
   },
   (t) => [index("repo_findings_scan_idx").on(t.scanId), index("repo_findings_fingerprint_idx").on(t.fingerprint)],
