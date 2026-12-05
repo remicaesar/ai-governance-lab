@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -183,8 +184,11 @@ describe("rescanAll (service)", () => {
 
 describe("npm run repo:rescan-all (command)", () => {
   it("parses its options and refuses unknown ones", () => {
-    expect(parseArgs([])).toEqual({ matter: null, fetch: false, markdown: null, json: false });
-    expect(parseArgs(["--matter", "acme-2026", "--fetch", "--markdown", "out.md", "--json"])).toEqual({ matter: "acme-2026", fetch: true, markdown: "out.md", json: true });
+    expect(parseArgs([])).toEqual({ matter: null, fetch: false, maxMb: null, markdown: null, json: false });
+    expect(parseArgs(["--matter", "acme-2026", "--fetch", "--max-mb", "500", "--markdown", "out.md", "--json"])).toEqual({ matter: "acme-2026", fetch: true, maxMb: 500, markdown: "out.md", json: true });
+    expect(parseArgs(["--fetch", "--max-mb", "0"])).toMatch(/--max-mb must be a whole number/);
+    expect(parseArgs(["--fetch", "--max-mb", "1.5"])).toMatch(/--max-mb must be a whole number/);
+    expect(parseArgs(["--max-mb", "500"])).toMatch(/--max-mb.*--fetch/);
     expect(parseArgs(["--matter"])).toMatch(/needs a value/);
     expect(parseArgs(["--nope"])).toMatch(/Unknown option/);
     expect(parseArgs(["somewhere"])).toMatch(/takes no positional/);
@@ -253,6 +257,25 @@ describe("npm run repo:rescan-all (command)", () => {
     } finally {
       db.$client.close();
     }
+  });
+
+  it("with --fetch --max-mb applies that size cap to every GitHub refresh, as repo:fetch --max-mb does by hand", async () => {
+    const data = path.join(dir, "data");
+    const env = { AIGL_DATA_DIR: data };
+    const { bare, work } = bareRemote();
+    fs.writeFileSync(path.join(work, "blob.bin"), crypto.randomBytes(3 * 1024 * 1024));
+    git(work, "add", "-A");
+    git(work, "commit", "-q", "-m", "3 MB of incompressible data");
+    git(work, "push", "-q", bare, "main");
+    expect(await fetchMain(["https://github.com/acme/agent", "--max-mb", "10"], capture().io, { env, transport: localTransport(bare), github: publicGithub })).toBe(0);
+
+    const capped = capture();
+    expect(await main(["--fetch", "--max-mb", "1"], capped.io, { env, transport: localTransport(bare), github: publicGithub })).toBe(1);
+    expect(capped.out.join("\n")).toMatch(/acme\/agent[\s\S]*fetch failed[\s\S]*size limit of 1 MB/i);
+
+    const raised = capture();
+    expect(await main(["--fetch", "--max-mb", "10"], raised.io, { env, transport: localTransport(bare), github: publicGithub })).toBe(0);
+    expect(raised.out.join("\n")).toMatch(/Fetched https:\/\/github.com\/acme\/agent/);
   });
 
   it("rescans one matter's connections with --matter and refuses an unknown or closed matter", async () => {

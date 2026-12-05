@@ -47,6 +47,12 @@ export type Args = { url: string; matter: string | null; maxMb: number };
  */
 type Deps = { env?: Record<string, string | undefined>; transport?: FetchTransport; github?: GithubFetch; tokenStore?: TokenStore };
 
+/** The --max-mb value as a number, or the refusal; shared with repo:rescan-all, which forwards it here. */
+export function parseMaxMb(v: string): number | string {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 10_000 ? n : "--max-mb must be a whole number of megabytes from 1 to 10000.";
+}
+
 export function parseArgs(argv: string[]): Args | string {
   let url: string | undefined;
   const a: Omit<Args, "url"> = { matter: null, maxMb: DEFAULT_MAX_MB };
@@ -57,8 +63,8 @@ export function parseArgs(argv: string[]): Args | string {
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--matter") a.matter = v;
       else {
-        const n = Number(v);
-        if (!Number.isInteger(n) || n < 1 || n > 10_000) return "--max-mb must be a whole number of megabytes from 1 to 10000.";
+        const n = parseMaxMb(v);
+        if (typeof n === "string") return n;
         a.maxMb = n;
       }
     } else if (arg.startsWith("-")) return `Unknown option ${arg}.`;

@@ -1,5 +1,5 @@
 /**
- * npm run repo:rescan-all -- [--matter <slug>] [--fetch] [--markdown <file>] [--json]
+ * npm run repo:rescan-all -- [--matter <slug>] [--fetch [--max-mb <n>]] [--markdown <file>] [--json]
  *
  * Scheduled scans (M11.6): rescans every repository connection of one
  * workspace (the study database, or one matter's file with --matter), records
@@ -13,7 +13,8 @@
  * Local connections are always rescanned. A GitHub connection's cached copy
  * is rescanned only with --fetch, which first refreshes it with repo:fetch's
  * own code (the same public check, keychain token and hardening as running
- * `npm run repo:fetch` by hand); a copy whose fetch fails is skipped. Without
+ * `npm run repo:fetch` by hand, and its size cap: 200 MB unless --max-mb,
+ * which is forwarded to every refresh); a copy whose fetch fails is skipped. Without
  * --fetch this command makes no network request. The app server has no timer
  * and never runs this: schedule it with launchd or cron
  * (docs/REPO_ASSESSMENT.md, "Scheduled rescans").
@@ -32,29 +33,35 @@ import { redact } from "@/lib/repo-scan/redact";
 import { getMatterInfo, MatterStore } from "@/lib/services/matters";
 import { listConnections, type ConnectionRow } from "@/lib/services/repo-assessment";
 import { formatRescanMarkdown, formatRescanText, rescanAll, rescanJson } from "@/lib/services/repo-rescan";
-import { main as fetchMain } from "@/scripts/repo-fetch";
+import { main as fetchMain, parseMaxMb } from "@/scripts/repo-fetch";
 
-export const USAGE = "Usage: npm run repo:rescan-all -- [--matter <slug>] [--fetch] [--markdown <file>] [--json]";
+export const USAGE = "Usage: npm run repo:rescan-all -- [--matter <slug>] [--fetch [--max-mb <n>]] [--markdown <file>] [--json]";
 
 type Io = { out: (s: string) => void; err: (s: string) => void };
-export type Args = { matter: string | null; fetch: boolean; markdown: string | null; json: boolean };
+export type Args = { matter: string | null; fetch: boolean; maxMb: number | null; markdown: string | null; json: boolean };
 /** Test seams, passed through to repo:fetch; none is reachable from the command line. */
 type Deps = NonNullable<Parameters<typeof fetchMain>[2]>;
 
 export function parseArgs(argv: string[]): Args | string {
-  const a: Args = { matter: null, fetch: false, markdown: null, json: false };
+  const a: Args = { matter: null, fetch: false, maxMb: null, markdown: null, json: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--matter" || arg === "--markdown") {
+    if (arg === "--matter" || arg === "--markdown" || arg === "--max-mb") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("-")) return `${arg} needs a value.`;
       if (arg === "--matter") a.matter = v;
-      else a.markdown = v;
+      else if (arg === "--markdown") a.markdown = v;
+      else {
+        const n = parseMaxMb(v);
+        if (typeof n === "string") return n;
+        a.maxMb = n;
+      }
     } else if (arg === "--fetch") a.fetch = true;
     else if (arg === "--json") a.json = true;
     else if (arg.startsWith("-")) return `Unknown option ${arg}.`;
     else return `repo:rescan-all takes no positional argument (got ${JSON.stringify(arg)}); it rescans every connection of the workspace.`;
   }
+  if (a.maxMb !== null && !a.fetch) return "--max-mb applies only to GitHub refreshes; add --fetch.";
   return a;
 }
 
@@ -105,7 +112,7 @@ export async function main(argv: string[], io: Io, deps: Deps = {}): Promise<num
     }
     for (const conn of github) {
       const lines: string[] = [];
-      const code = await fetchMain([conn.sourceUrl, ...(args.matter ? ["--matter", args.matter] : [])], { out: (s) => lines.push(s), err: (s) => lines.push(s) }, deps);
+      const code = await fetchMain([conn.sourceUrl, ...(args.matter ? ["--matter", args.matter] : []), ...(args.maxMb !== null ? ["--max-mb", String(args.maxMb)] : [])], { out: (s) => lines.push(s), err: (s) => lines.push(s) }, deps);
       const last = lines.at(-1) ?? "";
       fetched.set(conn.id, code === 0 ? true : `fetch failed (exit ${code}): ${redact(last)}`);
       if (!args.json) io.out(code === 0 ? `Fetched ${conn.sourceUrl}.` : `Could not fetch ${conn.sourceUrl}; its cached copy is not rescanned.`);
