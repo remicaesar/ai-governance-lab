@@ -1,6 +1,6 @@
 # Development log
 
-## 2026-12-05 — M11.6: scheduled rescans; posting and webhooks mapped to TIDE
+## 2026-12-05 — M11.6 closed: scheduled rescans; posting and webhooks covered by TIDE
 
 Branch `fm/aigl-m11-6-ci-checks`. No migration, no new dependency, no UI change. The TIDE checker bundle does not change (nothing under `lib/repo-scan/` or `lib/tide/` was touched).
 
@@ -10,7 +10,7 @@ Branch `fm/aigl-m11-6-ci-checks`. No migration, no new dependency, no UI change.
 - **Scheduled scans are a command, not a timer.** `npm run repo:rescan-all` (`scripts/repo-rescan-all.ts`, `lib/services/repo-rescan.ts`) runs the ordinary `runScan` over every listed connection of one workspace, so the diff, the carried reviews and the significance table are M11.2's; the summary names high and medium changes and open reassessment proposals and changes nothing else. The app server gets no background job; the docs show a launchd agent and a cron line.
 - **GitHub copies only with `--fetch`, through repo:fetch's own `main`.** Without it the command makes no network request and lists each GitHub copy as skipped. With it, each copy is refreshed by calling `scripts/repo-fetch.ts`'s `main` (public check, keychain token, hardening, caps unchanged), so `lib/services/repo-rescan.ts` never imports `lib/repo-fetch/` and the app's import graph is unchanged. A failed fetch skips that copy and makes the exit code 1.
 - **A failed scan does not stop the run** (recorded as a failed scan, as in the app); exit 1 when any fetch or scan failed, 2 on usage or an unknown or closed matter.
-- **Not built: posting or webhooks from the local app** (posting to GitHub itself, receiving GitHub webhooks, sending rescan results to TIDE). Each needs a new inbound endpoint, a stored secret or an outbound call from the server; left as an owner decision.
+- **M11.6 closed by the owner (option D).** M11.6a and scheduled rescans are built, posting and webhooks are covered by TIDE, and nothing more is built for them. The options weighed were: A, the local app posting to GitHub itself; B, the local app receiving GitHub webhooks; C, `repo:rescan-all` sending scheduled-scan results to TIDE from the command line; D, nothing more. A and B would need a new inbound endpoint, a stored secret or an outbound call from the server, and duplicate TIDE. C is noted as a possible later milestone (it needs a new intake shape and a second key).
 - **Docs corrected for the new network path:** README, `docs/ARCHITECTURE.md` and the `repo-fetch.ts` header named `repo:fetch` as the only command that contacts GitHub; they now include `repo:rescan-all -- --fetch`.
 
 ### Tests
