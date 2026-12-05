@@ -14,12 +14,13 @@ export const CALL_GRAPH_LABEL = "[call graph]";
 export const COUNT_HEURISTIC_LABEL = "[count heuristic]";
 /**
  * The gates a gate-path finding's evidence names: the gate of a gated path
- * and any others (`[call graph] gated by X (file:line); other gates: Y, Z: …`, or `gated by X via wrapper (file:line)`),
+ * and any others (`[call graph] gated by X (file:line); other gates: Y, Z: …`, or `gated by X via wrapper (file:line)`;
+ * the wrapper and location are left out when the gate names would not fit),
  * or the gates on other paths of an ungated one (`[call graph] no approval
  * gate; gates on other paths: X: …`). A member call's gate is its last name.
  */
 export function gatesOfEvidence(evidence: string): string[] {
-  const m = /^\[call graph\] (?:gated by ([^\s(;:]+)(?: via [^\s(]+)? \([^)]*\)|no approval gate)(?:; (?:other gates|gates on other paths): ([^:]+))?:/.exec(evidence);
+  const m = /^\[call graph\] (?:gated by ([^\s(;:]+)(?: via [^\s(]+)?(?: \([^)]*\))?|no approval gate)(?:; (?:other gates|gates on other paths): ([^:]+))?:/.exec(evidence);
   if (!m) return [];
   const names = [m[1], ...(m[2] ?? "").split(", ")].filter((n): n is string => !!n && n !== "…");
   return [...new Set(names.map((n) => n.split(".").pop()!))];

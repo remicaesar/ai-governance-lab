@@ -35,17 +35,22 @@
  * position, not call flow: these ratings are a review signal about whether the
  * action is still gated, not proof either way.
  *
- * Call graph (M11a, research plan §6.1 item 6). When both scans carry the
- * tree-sitter call graph's verdicts (gated-path:<tool> and ungated-path:<tool>
- * findings, lib/repo-scan/callgraph) and neither marks the call site's file as
- * left to the count heuristic (reachability-fallback), the call graph decides
- * instead of the count: a gate call removed, moved or edited is a bypass (high)
- * when a tool whose paths were gated by that gate before has an ungated path
- * after (the gate still defined), and otherwise approval-call-moved (medium),
- * whatever the count did. The newly ungated tool path is itself rated high by
- * the same rule. Every reason says which method rated it ("call graph" or
- * "count heuristic"). A scan stored before M11a has no call-graph verdicts, so
- * a comparison with one uses the count heuristic.
+ * Call graph (M11a, research plan §6.1 item 6). The tree-sitter call graph's
+ * verdicts (gated-path:<tool> and ungated-path:<tool> findings,
+ * lib/repo-scan/callgraph) name the gates on each tool's paths. A gate call
+ * removed, moved or edited is a bypass (high) when a tool whose paths were
+ * gated by that gate before has an ungated path after (the gate still
+ * defined); the newly ungated tool path is itself rated high by the same rule.
+ * Otherwise the call graph decides instead of the count only for a gate it
+ * assessed: one a verdict in the older scan names, every tool naming it there
+ * still has a verdict in the newer scan, and neither scan marks the call
+ * site's file as left to the count heuristic (reachability-fallback). Then the
+ * call is approval-call-moved (medium), whatever the count did. Any other gate
+ * call (a batch job no tool reaches, a tool whose handler was not found, a
+ * tool whose walk was cut short) is rated by the count. Every reason says
+ * which method rated it ("call graph" or "count heuristic"). A scan stored
+ * before M11a has no call-graph verdicts, so a comparison with one uses the
+ * count heuristic.
  *
  * Context (M1, detection research plan §6.1.1): a change to a finding in a
  * test, fixture or documentation file (lib/repo-scan/context.ts) is low
@@ -129,7 +134,7 @@ type RuleContext = {
   countAfter: (subject: string) => number;
   /** Whether the newer scan has a production finding in this file that the predicate accepts. */
   fileHasAfter: (filePath: string, pred: (x: DiffableFinding) => boolean) => boolean;
-  /** M11a: whether the call graph decides this finding's gate question: both scans carry call-graph verdicts and neither left its file to the count heuristic. */
+  /** M11a: whether the call graph decides this gate call: its gate was assessed by verdicts in both scans and neither left its file to the count heuristic. */
   graph: boolean;
   /** M11a: the tools whose paths were gated before (by a gate still defined after) and have an ungated path after, and the gates they lost. */
   lostTools: ReadonlySet<string>;
@@ -170,7 +175,7 @@ const isGatePath = (s: string) => s.startsWith(GATED_PATH_PREFIX) || s.startsWit
 /** M11a: a tool path that was gated (by a gate still defined) and is now ungated, by the call graph. */
 const isUngatedNow = (x: RuleContext) => (x.kind === "added" || isEdited(x)) && x.f.subject.startsWith(UNGATED_PATH_PREFIX) && x.lostTools.has(x.f.subject.slice(UNGATED_PATH_PREFIX.length));
 /** M11a: a gate call removed, moved or edited while a tool path that gate guarded lost it, by the call graph. */
-const isGraphBypass = (x: RuleContext) => isUngatedNow(x) || (x.graph && isMovedCall(x) && x.lostGates.has(x.f.subject.slice(CALL.length)));
+const isGraphBypass = (x: RuleContext) => isUngatedNow(x) || (isMovedCall(x) && x.lostGates.has(x.f.subject.slice(CALL.length)));
 /** The bypass, by the call graph where it decides, else by the count (EMI-99). */
 const isAnyBypass = (x: RuleContext) => isGraphBypass(x) || (!x.graph && isBypass(x));
 const isRemoteCode = (s: string) => s === "trust-remote-code" || s.startsWith("model-load:");
@@ -341,7 +346,6 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const isVerdict = (f: DiffableFinding) => f.subject.startsWith(GATED_PATH_PREFIX) || f.subject.startsWith(UNGATED_PATH_PREFIX);
   const pb = prodOf(before);
   const pa = prodOf(after);
-  const graphBoth = pb.some(isVerdict) && pa.some(isVerdict);
   const fallbackBefore = new Set(pb.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
   const fallbackAfter = new Set(pa.filter((f) => f.subject === FALLBACK_SUBJECT).map((f) => f.filePath));
   // A tool loses a gate when a gate that guarded one of its paths before (and is still defined) guards none after, and the tool has an ungated path after.
@@ -362,6 +366,9 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
   const ta = gatesByTool(pa);
   const lostTools = new Set<string>();
   const lostGates = new Set<string>();
+  const assessed = new Set<string>();
+  const undecided = new Set<string>();
+  for (const [tool, b] of tb) for (const g of b.gates) (ta.has(tool) ? assessed : undecided).add(g);
   for (const [tool, b] of tb) {
     const a = ta.get(tool);
     if (!a?.ungated) continue;
@@ -387,7 +394,8 @@ export function diffFindings<B extends DiffableFinding, A extends DiffableFindin
     if (kind === "unchanged") return { kind, before: b, after: a, changes, significance: null, rule: null, reason: "", signals: [] };
     const f: DiffableFinding = (a ?? b)!;
     if (contextOfFinding(f) !== "production") return { kind, before: b, after: a, changes, significance: "low", rule: NON_PRODUCTION_RULE.id, reason: NON_PRODUCTION_RULE.label, signals: [] };
-    const graph = graphBoth && !fallbackAfter.has(f.filePath) && !fallbackBefore.has((b ?? f).filePath);
+    const gateName = isGateCall(f.subject) ? f.subject.slice(CALL.length) : "";
+    const graph = assessed.has(gateName) && !undecided.has(gateName) && !fallbackAfter.has(f.filePath) && !fallbackBefore.has((b ?? f).filePath);
     const x: RuleContext = { kind, f, before: b, changes, graph, ...ctx };
     const rule = SIGNIFICANCE_RULES.find((r) => r.applies(x));
     if (!rule) return { kind, before: b, after: a, changes, significance: "low", rule: "other", reason: "No rule in the significance table applies", signals: [] };

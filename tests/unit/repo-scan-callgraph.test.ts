@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { GATE_PATH_DETECTOR, buildGatePathFindings, parserFor } from "@/lib/repo-scan/callgraph";
+import { gatesOfEvidence } from "@/lib/repo-scan/callgraph/subjects";
 import { extract } from "@/lib/repo-scan/callgraph/extract";
 import { expectLinearTime, LINEAR_TIME_TEST_TIMEOUT_MS } from "./linear-time";
 import { diffFindings, type DiffableFinding } from "@/lib/repo-scan/diff";
@@ -186,6 +187,68 @@ describe("significance with the call graph (approval-gate-bypassed, approval-cal
     const d = diffFindings([gate, gated("refund")], [gate, gated("refund"), ungated("cancel", "src/agent.ts", 40)]);
     expect(entry(d, "ungated-path:cancel", "added").rule).not.toBe("approval-gate-bypassed");
     expect(d.filter((e) => e.kind !== "unchanged" && (e.after ?? e.before)!.subject === "gated-path:refund")).toEqual([]);
+  });
+});
+
+describe("the call graph decides only for gates it assessed", () => {
+  const payoutGate = f("approval-gate:approvePayout", "jobs/payouts.ts", 2);
+  const payoutCall = f("approval-call:approvePayout", "jobs/payouts.ts", 6, "if (!(await approvePayout(id))) return;");
+
+  it("a gate call no tool verdict names (a batch job) keeps the count heuristic: dropping it is a bypass, high", () => {
+    const d = diffFindings([gate, gated("refund"), payoutGate, payoutCall], [gate, gated("refund"), payoutGate]);
+    const e = entry(d, "approval-call:approvePayout", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("count heuristic");
+  });
+
+  it("a gate whose tool has no verdict in the newer scan (its handler's file fell back) is rated by the count", () => {
+    const tool = f("tool:refund", "src/tools.ts", 10);
+    const before = [gate, tool, call("src/agent.ts", 11), call("src/agent.ts", 41), gated("refund", "src/tools.ts"), gated("cancel", "src/agent.ts", 40)];
+    const after = [gate, tool, call("src/agent.ts", 41), gated("cancel", "src/agent.ts", 40), fallback("src/tools.ts")];
+    const e = entry(diffFindings(before, after), "approval-call:approveRefund", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("count heuristic");
+  });
+});
+
+describe("the call graph's evidence and bounds", () => {
+  const known = (file: string, gates: string[]) => [
+    { detectorId: "agent-tools.declared", subject: "tool:t", filePath: file, lineStart: 2 },
+    ...gates.map((g) => ({ detectorId: "oversight.approval", subject: `approval-gate:${g}`, filePath: "src/gates.ts", lineStart: 1 })),
+  ];
+  const gateFile = (gates: string[]) => ({ path: "src/gates.ts", text: gates.map((g) => `export async function ${g}(): Promise<boolean> { return true; }\n`).join("") });
+
+  it("names every gate on the tool's paths even with a long path, so dropping the fifth gate is a bypass by the call graph", async () => {
+    const names = ["approveAlpha", "approveBeta", "approveDelta", "approveEpsilon", "approveGamma"];
+    const file = "packages/billing-platform-service/src/modules/customer-refunds/handlers/approvals/registered-tools.ts";
+    const branch = (g: string, k: number) => `  if (a.k === ${k}) { if (!(await ${g}())) return; await stripe.refunds.create({}); }\n`;
+    const src = (gs: string[]) => `import { ${names.join(", ")} } from "../../../../../../../src/gates";\nserver.registerTool("t", {}, async (a) => {\n${names.map((g, k) => (gs.includes(g) ? branch(g, k) : `  if (a.k === ${k}) { await stripe.refunds.create({}); }\n`)).join("")}});\n`;
+    const before = await buildGatePathFindings([{ path: file, text: src(names) }, gateFile(names)], known(file, names));
+    const v = one(before.findings, "gated-path:t");
+    expect(v.evidence.length).toBeLessThanOrEqual(200);
+    expect(gatesOfEvidence(v.evidence).sort()).toEqual(names);
+
+    const kept = names.filter((g) => g !== "approveGamma");
+    const after = await buildGatePathFindings([{ path: file, text: src(kept) }, gateFile(names)], known(file, names));
+    const callOf = (g: string, k: number) => f(`approval-call:${g}`, file, 3 + k, `if (!(await ${g}())) return;`);
+    const defs = names.map((g) => f(`approval-gate:${g}`, "src/gates.ts", 1));
+    const d = diffFindings([...defs, ...names.map(callOf), ...before.findings], [...defs, ...kept.map((g) => callOf(g, names.indexOf(g))), ...after.findings]);
+    const e = entry(d, "approval-call:approveGamma", "removed");
+    expect(e).toMatchObject({ significance: "high", rule: "approval-gate-bypassed" });
+    expect(e.reason).toContain("call graph");
+  });
+
+  it("gives no verdict when an ungated side effect lies beyond the hop bound, rather than calling the tool gated", async () => {
+    const chain = Array.from({ length: 20 }, (_, i) => `function f${i}() { ${i === 19 ? "stripe.refunds.create({});" : `f${i + 1}();`} }\n`).join("");
+    const text = `${chain}server.registerTool("t", {}, async () => { f0(); if (!(await approveX())) return; await stripe.refunds.create({}); });\n`;
+    const r = await buildGatePathFindings(
+      [{ path: "src/a.ts", text }, { path: "src/gates.ts", text: "export async function approveX() { return true; }\n" }],
+      [
+        { detectorId: "agent-tools.declared", subject: "tool:t", filePath: "src/a.ts", lineStart: 21 },
+        { detectorId: "oversight.approval", subject: "approval-gate:approveX", filePath: "src/gates.ts", lineStart: 1 },
+      ],
+    );
+    expect(r.findings.map((x) => x.subject)).toEqual([]);
   });
 });
 
