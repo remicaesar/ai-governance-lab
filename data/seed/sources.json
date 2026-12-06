@@ -262,7 +262,7 @@
       "provisions": ["Art. 1", "Art. 2", "Art. 2(1)", "Art. 4", "Art. 4(1)", "Art. 7", "Art. 8", "Art. 9", "Art. 10", "Art. 21", "Art. 22(1)"],
       "notes": "Software, including AI systems, is a 'product' (Art. 4(1)). Liability for products placed on the market or put into service before 9 December 2026 stays under Directive 85/374/EEC (Art. 21). Art. 2(1) was corrected in all language versions by the corrigendum in OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01); ELI http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj): 'after 9 December 2026' now reads 'after 8 December 2026'. The original OJ text, which the refresh fetches, still shows the uncorrected wording. Later corrigenda R(02) (Dutch only) and R(03) (Swedish only) do not change the English text. National transposing measures are not tracked here. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 2, 4 and 7-10 in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-pld-2024-2853.json (docs/CORPUS.md). The corpus takes Art. 2(1) as corrected (the consolidated text carries the corrigendum as C1). Cellar (queried 2026-12-04) lists no act amending this Directive.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, against the OJ text from the Publications Office fetched that day: Art. 21 (repeal 'with effect from 9 December 2026') and Art. 22(1) ('by 9 December 2026') are unchanged; Cellar (queried 2026-11-30) lists no corrigendum after R(03) and no amending act.",
+      "verificationNotes": "Checked on 2026-11-24 against the OJ text (CELEX 32024L2853) from the Publications Office and the corrigendum OJ L, 2026/90364, 7.5.2026 (CELEX 32024L2853R(01), English expression, from the Publications Office); Cellar lists the language versions of each corrigendum. Title and date (23 October 2024; OJ L, 2024/2853, 18.11.2024); Art. 1; Art. 2(1) as corrected: 'This Directive shall apply to products placed on the market or put into service after 8 December 2026' (the 2026-11-17 check quoted the uncorrected 'after 9 December 2026'); Art. 4(1) definition of 'product' (includes software); Art. 21 (repeal of 85/374/EEC with effect from 9 December 2026; it continues to apply to products placed on the market or put into service before that date); Art. 22(1) transposition 'by 9 December 2026'. Corrigenda R(02) (2026-09-29, Dutch only) and R(03) (2026-11-11, Swedish only) were not read; they have no English expression. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, against the OJ text from the Publications Office fetched that day: Art. 21 (repeal 'with effect from 9 December 2026') and Art. 22(1) ('by 9 December 2026') are unchanged; Cellar (queried 2026-11-30) lists no corrigendum after R(03) and no amending act. Re-checked on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, against the OJ text from the Publications Office fetched that day: Art. 21 ('Directive 85/374/EEC is repealed with effect from 9 December 2026') and Art. 22(1) ('… necessary to comply with this Directive by 9 December 2026') are unchanged, so the transposition deadline and the repeal both fall on 9 December 2026. Art. 2(1) in that OJ text still reads 'after 9 December 2026'; corrigendum R(01) corrects it to 'after 8 December 2026'. Cellar (queried 2026-12-07) lists no corrigendum after R(03) (2026-11-11) and no amending act. National transposition measures are not tracked.",
       "verifiedProvisions": [
         "Art. 1",
         "Art. 2(1)",
@@ -283,7 +283,7 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "celex", "target": "32024L2853", "licence": "open"},
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "eu-pld-consolidated",
@@ -467,7 +467,7 @@
     },
     {
       "id": "ec-guidelines-prohibited-practices",
-      "rev": 2,
+      "rev": 3,
       "title": "Commission Guidelines on prohibited artificial intelligence practices established by the AI Act",
       "authority": "European Commission",
       "jurisdiction": "EU",
@@ -479,7 +479,7 @@
       "provisions": ["AI Act Art. 5"],
       "notes": "Published before Regulation (EU) 2026/1744 added points (ba) and (bb) to Art. 5(1).",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Scope of verification: title and publication date (4 February 2025) from the Commission publication page, fetched 2026-11-01. Content not reviewed in this project.",
+      "verificationNotes": "Scope of verification: title and publication date (4 February 2025) from the Commission publication page, fetched 2026-11-01. Content not reviewed in this project. Re-checked on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, after the weekly refresh reported a changed page: the title and 'Publication 04 February 2025' are unchanged. The page now has a 'Draft addendum to the guidelines' section: the AI Omnibus prohibitions on generating or manipulating non-consensual intimate material and CSAM 'apply from 2 December 2026', and a draft addendum is in public consultation 'until 8 January 2027' (recorded as ec-consultation-prohibited-practices-addendum, UNVERIFIED). The addendum was not read.",
       "verifiedProvisions": [
         { "provision": "AI Act Art. 5", "status": "UNVERIFIED", "note": "Only the title and publication date were verified; the content of the guidelines was not reviewed." }
       ],
@@ -609,6 +609,23 @@
       "fetch": {"recipe": "html", "licence": "open"}
     },
     {
+      "id": "ec-consultation-prohibited-practices-addendum",
+      "title": "Consultation on the draft guidelines on prohibited practices for AI systems generating non-consensual intimate material and child sexual abuse material (draft addendum to the Commission guidelines on prohibited AI practices)",
+      "authority": "European Commission",
+      "jurisdiction": "EU",
+      "sourceType": "policy_consultation",
+      "legalStatus": "Draft for consultation (open 2 December 2026 to 8 January 2027, 22:00 CET); not adopted",
+      "publicationDate": "2026-12-02",
+      "url": "https://digital-strategy.ec.europa.eu/en/consultations/consultation-draft-guidelines-prohibited-practices-ai-systems-generating-non-consensual-intimate",
+      "subjects": ["eu-ai-act", "prohibited-practices", "synthetic-content"],
+      "provisions": [],
+      "notes": "Commission consultation page for a draft addendum to the guidelines on prohibited AI practices (ec-guidelines-prohibited-practices), covering the two prohibitions the AI Omnibus added: AI Act Art. 5(1)(ba) (generating or manipulating non-consensual intimate or sexually explicit material depicting identifiable natural persons) and (bb) (material within Directive 2011/93/EU), which apply from 2 December 2026. The draft addendum (PDF linked from the page) is the source of any substantive statement. Found on the guidelines page by the 2026-12-07 weekly refresh; the final addendum is on the watch list (eu-watch-prohibited-practices-addendum).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Proposed for the captain's verification. Read on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, on the Commission consultation page: title; 'Publication 02 December 2026'; 'Opening: 02 December 2026'; 'Closing: 08 January 2027' (the consultation 'is open until 8 January 2027 22:00 (CET)'); the two prohibitions it concerns and 'These new prohibitions apply from 2 December 2026'; page 'Last update 30 November 2026'. The draft addendum was not read. Not marked VERIFIED: agent proposals wait for a human check.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "html", "licence": "open"}
+    },
+    {
       "id": "ec-draft-guidelines-high-risk-classification",
       "title": "Draft Commission guidelines on the classification of high-risk AI systems (AI Act Art. 6(5))",
       "authority": "European Commission (AI Office)",
@@ -704,7 +721,7 @@
     },
     {
       "id": "edpb-opinion-28-2024",
-      "rev": 2,
+      "rev": 3,
       "title": "EDPB Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models",
       "authority": "European Data Protection Board",
       "jurisdiction": "EU",
@@ -714,9 +731,9 @@
       "url": "https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en",
       "subjects": ["data-protection", "ai-models", "gpai"],
       "provisions": ["GDPR Art. 64(2)"],
-      "notes": "Exact adoption date not recorded; the page shows December 2024.",
+      "notes": "The EDPB page shows 18 December 2024 (read 2026-12-07); the adoption date has not been checked against the opinion itself.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Scope of verification: title and month (December 2024) from the EDPB page fetched 2026-11-01. Content not reviewed in this project.",
+      "verificationNotes": "Scope of verification: title and month (December 2024) from the EDPB page fetched 2026-11-01. Content not reviewed in this project. Re-checked on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, after the weekly refresh reported a changed page (metadata-only licence: no earlier text was kept, so the change was not traced): the title is unchanged and the page shows the date '18 December 2024'.",
       "verifiedProvisions": [
         { "provision": "GDPR Art. 64(2)", "status": "UNVERIFIED", "note": "Only the title and month were verified; the content of the opinion was not reviewed." }
       ],
@@ -1270,7 +1287,7 @@
       "provisions": ["Sec. 1002.9"],
       "notes": "The refresh (ecfr recipe) watches the Part's amendment dates; the 2026-07-21 amendment touched §§ 1002.4, 1002.6, 1002.8, 1002.15 and the Official Interpretations, not § 1002.9 (eCFR versions list). Provision text is checked by hand against the eCFR full text.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17 against the eCFR full text (versioner API, 2026-11-13) of § 1002.9: (a)(1) timing of notification of action taken (30 days etc.); (a)(2) content of an adverse action notification; (b)(2) 'The statement of reasons for adverse action … must be specific and indicate the principal reason(s) for the adverse action. Statements that the adverse action was based on the creditor's internal standards or policies or that the applicant … failed to achieve a qualifying score on the creditor's credit scoring system are insufficient.' Part amendment history from the eCFR versions API.",
+      "verificationNotes": "Checked on 2026-11-17 against the eCFR full text (versioner API, 2026-11-13) of § 1002.9: (a)(1) timing of notification of action taken (30 days etc.); (a)(2) content of an adverse action notification; (b)(2) 'The statement of reasons for adverse action … must be specific and indicate the principal reason(s) for the adverse action. Statements that the adverse action was based on the creditor's internal standards or policies or that the applicant … failed to achieve a qualifying score on the creditor's credit scoring system are insufficient.' Part amendment history from the eCFR versions API. Re-checked on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, after the weekly refresh reported a changed document hash: the eCFR versions API still gives latest_amendment_date 2026-07-21 and lists no content version after 2026-07-21, so § 1002.9 has not been amended. Its latest_issue_date now reads 2026-11-30; the ecfr recipe hashes that field, which is the likely cause (inferred: no copy of the previous response was kept). § 1002.9 was not re-read.",
       "verifiedProvisions": ["Sec. 1002.9(a)(1)-(2)", "Sec. 1002.9(b)(2)"],
       "fetch": {"recipe": "ecfr", "target": "title-12/part-1002", "licence": "open"},
       "jurisdiction": "US",
@@ -1280,7 +1297,7 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "us-reg-e-12-cfr-1005",
@@ -2171,6 +2188,23 @@
       },
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "federal-register", "target": "2026-23539", "licence": "open"}
+    },
+    {
+      "id": "us-sec-ltse-ai-segment-2026",
+      "title": "Self-Regulatory Organizations; Long-Term Stock Exchange, Inc.; Notice of Filing of Proposed Rule Change To Adopt a Voluntary Listing Segment With Standards Applicable To Operating Companies That Build or Rely Upon Artificial Intelligence Systems (SEC Release No. 34-107036, File No. SR-LTSE-2026-33, 91 FR 80009)",
+      "authority": "Securities and Exchange Commission (notice of a proposed rule change filed by Long-Term Stock Exchange, Inc.)",
+      "jurisdiction": "US",
+      "sourceType": "policy_consultation",
+      "legalStatus": "Proposed rule change of a self-regulatory organization, filed 19 November 2026; not approved; comments due 28 December 2026",
+      "publicationDate": "2026-12-07",
+      "url": "https://www.federalregister.gov/documents/2026/12/07/2026-24702/self-regulatory-organizations-long-term-stock-exchange-inc-notice-of-filing-of-proposed-rule-change",
+      "subjects": ["securities", "frontier-models", "governance", "risk-management", "transparency"],
+      "provisions": [],
+      "notes": "Proposed LTSE Rule 14.430 (Long-Term AI Leaders, 'Long TAIL', Segment): an elective listing segment for companies that develop, deploy or operate frontier AI systems, with baseline requirements for corporate safety representations, risk-management frameworks and governance practices meant to identify, assess and mitigate frontier AI risks; segment companies commit to disclosures scrutinised by independent third parties. Within 45 days of publication (up to 90 if extended) the SEC must approve or disapprove the change or institute proceedings. The notice keeps the terms 'AI' and 'frontier AI' and notes EO 14434's 'Super Intelligence' terminology (footnotes 3 and 5). Found by the us-federal-register discovery adapter in the 2026-12-07 weekly refresh.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Proposed for the captain's verification. Read on 2026-12-07 by Claude (agent, aigl-r1-20261207), counsel to re-check, in the Federal Register API record and the full text of FR Doc. 2026-24702 (91 FR 80009-80028): title; agency (Securities and Exchange Commission); type 'Notice'; publication 7 December 2026; release dated December 2, 2026; filing on November 19, 2026; Item I (proposed Rule 14.430); the opening of Item II.A.1 (purpose) as summarised in the notes; Item III (45 days, extendable to 90); Item IV (comments 'on or before December 28, 2026'). The API field comments_close_on is empty. The rule text on the Exchange's website and the rest of the statement of purpose were not read. Not marked VERIFIED: agent proposals wait for a human check.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "federal-register", "target": "2026-24702", "licence": "open"}
     },
     {
       "id": "uk-cma-agentic-ai-consumers",
