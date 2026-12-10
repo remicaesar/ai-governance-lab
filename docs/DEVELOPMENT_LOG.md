@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after Week 2
+
+Branch `fm/aigl-tide-pin-refresh-20`. Week 2 (#78, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 2452d0c the pin from the previous refresh (#79) goes stale. The only change is `CHECKER_SHA256` (`902c2992…` → `7ba8b1315a964933618ba6663278972aea7d39863b15739eb66a3d4a7740ba28`), the hash of a build of `main` at 2452d0c. Nothing else changes.
+
 ## 2026-12-10 — Week 2 gaps closed: the "not yet verified" provisions checked and taught
 
 Branch `fm/aigl-edu-week2-verify`. No schema change, no app change; seed, curriculum, case-pack and docs changes. **The TIDE checker bundle changes** (it bundles the seed), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
