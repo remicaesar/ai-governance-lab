@@ -151,6 +151,7 @@ describe("Week 6 lessons", () => {
 
   it("lesson (b) teaches data governance, Art. 4a, testing and release gates from verified text", () => {
     cited(L2, [
+      [AIA, "Art. 3(23)"],
       [AIA, "Art. 10(2)"],
       [AIA, "Art. 10(3)"],
       [AIA, "Art. 9(8)"],
