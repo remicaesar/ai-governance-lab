@@ -1,0 +1,148 @@
+{
+  "id": "w5-l2-quiz",
+  "lessonSlug": "w5-l2-standards-conformity",
+  "title": "Check: management-system and harmonised standards, presumption and conformity",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of these is a 'harmonised standard' within AI Act Art. 3(27)?",
+      "options": [
+        { "id": "a", "text": "ISO/IEC 42001:2023, because it is an international AI standard." },
+        { "id": "b", "text": "The NIST AI RMF, once an EU provider adopts it." },
+        { "id": "c", "text": "Any standard a provider applies in its quality management system." },
+        { "id": "d", "text": "A European standard adopted on the basis of a request made by the Commission for the application of Union harmonisation legislation." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 3(27) adopts the definition in Regulation (EU) No 1025/2012, Art. 2(1)(c): 'a European standard adopted on the basis of a request made by the Commission for the application of Union harmonisation legislation'. An international standard is not a harmonised standard unless adopted as a European standard on such a request.",
+      "sourceRef": { "sourceId": "eu-reg-1025-2012", "pinpoint": "Art. 2(1)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A provider's high-risk system conforms to a harmonised standard whose reference is published in the OJ. What does Art. 40(1) give it?",
+      "options": [
+        { "id": "a", "text": "A conclusive finding that the system complies with the whole AI Act." },
+        { "id": "b", "text": "A presumption of conformity with the Chapter III, Section 2 requirements (or the GPAI obligations), to the extent the standard covers them." },
+        { "id": "c", "text": "An exemption from conformity assessment." },
+        { "id": "d", "text": "A presumption that its deployers comply with Art. 26." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 40(1) presumes conformity 'with the requirements set out in Section 2 of this Chapter or, as applicable, with the obligations set out in ... Chapter V, Sections 2 and 3 ... to the extent that those standards cover those requirements or obligations'. Conformity assessment still applies (Art. 43), and deployers' duties are their own.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 40(1)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "From when can a provider rely on the presumption attached to EN 18286:2026?",
+      "options": [
+        { "id": "a", "text": "From 1 August 2024, when the AI Act entered into force." },
+        { "id": "b", "text": "From 12 October 2026, when the Commission adopted Implementing Decision (EU) 2026/2274." },
+        { "id": "c", "text": "From 14 October 2026, the date its reference was published in the Official Journal." },
+        { "id": "d", "text": "Only from 2 December 2027, when the high-risk rules apply to Annex III systems." }
+      ],
+      "correct": "c",
+      "explanation": "Recital (6) of the Decision: compliance with a harmonised standard confers a presumption of conformity 'from the date of publication of the reference of such standard in the Official Journal'; the Decision was published and entered into force on 14 October 2026 (Art. 2). When the provider's underlying duties apply is a separate question.",
+      "sourceRef": { "sourceId": "eu-impl-decision-2026-2274", "pinpoint": "Recital 6" }
+    },
+    {
+      "id": "q4",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Quillmere is ISO/IEC 42001 certified. Which of QPD Engine's AI Act obligations has the certificate discharged by itself?",
+      "options": [
+        { "id": "a", "text": "The conformity assessment, because the certification body is a conformity assessment body." },
+        { "id": "b", "text": "None: certification attests an organisation's management system against a voluntary international standard; conformity assessment concerns the system and the Section 2 requirements, and ISO/IEC 42001 is not a harmonised standard. The certificate can still be evidence." },
+        { "id": "c", "text": "The quality management system under Art. 17, because ISO/IEC 42001 is a harmonised standard." },
+        { "id": "d", "text": "All provider obligations except registration." }
+      ],
+      "correct": "b",
+      "explanation": "Conformity assessment is 'the process of demonstrating whether the requirements set out in Chapter III, Section 2 relating to a high-risk AI system have been fulfilled' (Art. 3(20)). ISO/IEC 42001 is international, not a harmonised standard, so no Art. 40(1) presumption attaches. Its records may support Arts. 9 and 17.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(20)" }
+    },
+    {
+      "id": "q5",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Which conformity assessment procedure applies to QPD Engine, an Annex III point 5(b) system?",
+      "options": [
+        { "id": "a", "text": "Internal control (Annex VI), without a notified body." },
+        { "id": "b", "text": "Annex VII with a notified body, unless Quillmere applies EN 18286." },
+        { "id": "c", "text": "Assessment by the national data protection authority." },
+        { "id": "d", "text": "None, because credit scoring is regulated by financial supervisors." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 43(2): for high-risk systems in points 2 to 8 of Annex III, providers follow internal control (Annex VI), 'which does not provide for the involvement of a notified body'. The choice that depends on applying harmonised standards (Art. 43(1)) concerns Annex III point 1 only.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 43(2)" }
+    },
+    {
+      "id": "q6",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "If Quillmere turns out to be a financial institution subject to internal-governance requirements under Union financial services law, what does Art. 17(4) do to its quality management duty for QPD Engine?",
+      "options": [
+        { "id": "a", "text": "Nothing: Art. 17 applies in full to every provider." },
+        { "id": "b", "text": "It removes the QMS duty entirely, including risk management and incident reporting." },
+        { "id": "c", "text": "The QMS duty is deemed fulfilled by complying with those internal-governance rules, except for the risk management system, post-market monitoring and serious-incident reporting (points (g), (h) and (i)), and harmonised standards are to be taken into account." },
+        { "id": "d", "text": "It transfers the QMS duty to the financial supervisor." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 17(4) deems the obligation fulfilled, 'with the exception of paragraph 1, points (g), (h) and (i)', and adds that 'any harmonised standards referred to in Article 40 shall be taken into account'. Quillmere's licence status is open in the case file, so the fact must be requested.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 17(4)" }
+    },
+    {
+      "id": "q7",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Quillmere decides to apply EN 18286 only in part. What must its quality management documentation contain on that point?",
+      "options": [
+        { "id": "a", "text": "The technical specifications and standards applied and, where harmonised standards are not applied in full or do not cover all relevant Section 2 requirements, the means used to ensure the system complies with them." },
+        { "id": "b", "text": "Nothing: partial application of a voluntary standard need not be recorded." },
+        { "id": "c", "text": "A copy of the full text of EN 18286." },
+        { "id": "d", "text": "A certificate from CEN confirming partial conformity." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 17(1)(e) requires 'technical specifications, including standards, to be applied and, where the relevant harmonised standards are not applied in full or do not cover all of the relevant requirements set out in Section 2, the means to be used to ensure that the high-risk AI system complies with those requirements'.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 17(1)" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Quillmere's analytics team proposes to use an ISO/IEC 42005-style AI impact assessment as the fundamental rights impact assessment for QPD Engine. What must the assessment visibly contain to serve under Art. 27(1)?",
+      "options": [
+        { "id": "a", "text": "Only a risk score per system." },
+        { "id": "b", "text": "The deployer's processes, the period and frequency of use, the categories of persons affected, the specific risks of harm to them, the human oversight measures, and the measures if risks materialise, including internal governance and complaint mechanisms." },
+        { "id": "c", "text": "A certificate of conformity with ISO/IEC 42005." },
+        { "id": "d", "text": "The provider's technical documentation in full." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 27(1)(a)-(f) sets the FRIA's content. A standard-based assessment can be the method, but it serves as a FRIA only if each statutory element is present. The same applies to a DPIA under GDPR Art. 35(7).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(1)" }
+    },
+    {
+      "id": "q9",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "The lab's crosswalk says NIST MANAGE 4.1 'partially addresses' AI Act Art. 72(2). What does that edge claim?",
+      "options": [
+        { "id": "a", "text": "That implementing MANAGE 4.1 satisfies Art. 72(2)." },
+        { "id": "b", "text": "That NIST has formally mapped its Framework to the AI Act." },
+        { "id": "c", "text": "That, in the lab's interpretation, an implemented post-deployment monitoring plan goes towards the post-market monitoring system Art. 72(2) requires, without being equivalent to it." },
+        { "id": "d", "text": "That ISO/IEC 42001 clause B.6.2.6 implements Art. 72(2)." }
+      ],
+      "correct": "c",
+      "explanation": "Crosswalk edges never assert equivalence; NIST-to-AI Act edges are lab interpretation; and there are no AI Act-to-ISO edges, because the ISO text has not been read. Art. 72(2) requires active, systematic collection and analysis of performance data to evaluate continuous compliance.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 72(2)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Which control best manages the risk that a harmonised standard Quillmere relies on is later restricted or withdrawn?",
+      "options": [
+        { "id": "a", "text": "None is needed: once published, a reference is permanent." },
+        { "id": "b", "text": "Relying on the certification body to notify Quillmere." },
+        { "id": "c", "text": "Buying the latest version of every ISO/IEC standard each year." },
+        { "id": "d", "text": "A standards register, owned by compliance, that tracks each harmonised standard relied on, monitors the Official Journal for restrictions or withdrawals after formal objections, and triggers a re-assessment of the affected requirements." }
+      ],
+      "correct": "d",
+      "explanation": "Under Regulation (EU) No 1025/2012, Art. 11(1), a formal objection can lead the Commission to publish with restriction, maintain with restriction or withdraw a reference. A presumption can therefore narrow or end, and the QMS should detect that.",
+      "sourceRef": { "sourceId": "eu-reg-1025-2012", "pinpoint": "Art. 11(1)" }
+    }
+  ]
+}

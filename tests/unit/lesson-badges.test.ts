@@ -33,8 +33,8 @@ describe("lesson citation badges", () => {
     expect(one("eu-gdpr-2016-679", "Art. 22(1)")).toMatchObject({ status: "VERIFIED", scope: "provision" });
     expect(one("eu-ai-act-2024-1689", "Art. 4")).toMatchObject({ status: "REQUIRES_UPDATE", scope: "provision" });
     expect(one("eu-ai-act-2024-1689", "Art. 113")).toMatchObject({ status: "REQUIRES_UPDATE", scope: "provision" });
-    expect(one("eu-ai-act-2024-1689", "Art. 3(3), 3(12)", "reading")).toMatchObject({ status: "UNVERIFIED", scope: "provision" });
-    expect(one("eu-ai-act-2024-1689", "Art. 3(12)", "reading")!.reason).toMatch(/Art\. 3\(12\) is not recorded as verified/);
+    expect(one("eu-ai-act-2024-1689", "Art. 3(3), 3(15)", "reading")).toMatchObject({ status: "UNVERIFIED", scope: "provision" });
+    expect(one("eu-ai-act-2024-1689", "Art. 3(15)", "reading")!.reason).toMatch(/Art\. 3\(15\) is not recorded as verified/);
     // Art. 3(11) has been a VERIFIED agent check since 2026-12-10, so the Week 1 reading that names it is badged Verified.
     expect(one("eu-ai-act-2024-1689", "Art. 3(3), 3(11)", "reading")).toMatchObject({ status: "VERIFIED", scope: "provision" });
     expect(one("eu-ai-act-consolidated", "Art. 111(4)")).toMatchObject({ status: "VERIFIED", scope: "provision" });

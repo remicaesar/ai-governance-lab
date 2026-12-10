@@ -53,7 +53,7 @@ The file is incomplete. Good analysis identifies which missing facts change the 
 - Week 1 lessons on AI systems, failure modes and governance give the technical vocabulary (scores, thresholds, proxies, explanations). Exercise 1 is the issue-spotting memo.
 - Week 2 (EU AI Act architecture, roles and risk classification): Exercise 2a classifies the three systems with the Risk Assessment Wizard; Exercise 2b is the role and classification memo.
 - Week 3 (comparative regulation): Exercise 2c is the comparative note on QPD Engine licensed to lenders in England, Colorado and Türkiye alongside its EU use.
-- Week 5 (frameworks and standards): the framework-to-law crosswalk.
+- Week 5 (frameworks and standards): Exercise 3, the framework-to-law crosswalk (the week's assignment), and Exercise 3b, the stakeholder map and risk assessment of QPD Engine under AI Act Art. 9.
 - Week 6 (operational compliance): the gap analysis and remediation plan.
 - Week 7 (end-to-end simulation): the completed impact assessment and the draft audit report.
 - The Compliance Lab holds Quillmere's three systems (QPD Engine, QFS Fraud Screen and Quillmere Help Assistant), an obligations matrix, controls, a draft impact assessment with a partly completed risk register, and two evidence items. All of them are drafts with deliberate gaps for you to find and complete.

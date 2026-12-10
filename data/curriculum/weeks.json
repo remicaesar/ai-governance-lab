@@ -166,7 +166,7 @@
     {
       "number": 5,
       "title": "Frameworks and Standards: NIST AI RMF, ISO/IEC Management Systems, Harmonised Standards and Risk Assessment",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t6-standards", "t4-governance"],
       "objectives": [
         "Navigate the NIST AI RMF Core (functions, categories, subcategories) and use the Playbook's suggested actions and the Generative AI Profile on a real system.",
@@ -184,32 +184,40 @@
       ],
       "prerequisites": ["Weeks 1–2"],
       "readings": [
-        { "sourceId": "nist-ai-rmf-1-0", "note": "Part 1 §3 and Part 2 (verified): the trustworthiness characteristics and the Core." },
-        { "sourceId": "nist-ai-rmf-playbook", "note": "Suggested actions per subcategory. Agent-read for title, date and status only (UNVERIFIED). NIST announced a draft revision of the AI RMF on 9 December 2026 (see the record's notes); check its status before the lesson is written." },
-        { "sourceId": "nist-ai-600-1", "note": "Generative AI Profile: apply its risk list to the Quillmere Help Assistant and the Tidewren agent." },
-        { "sourceId": "oecd-ai-classification-framework-2022", "note": "Compare its classification dimensions with the AI Act's use-based tiers. Metadata only (UNVERIFIED)." },
+        { "sourceId": "nist-ai-rmf-1-0", "note": "Part 1 §1 (framing risk), Part 1 §3 and Part 2 §5-6 (the Core tables and profiles), verified: the trustworthiness characteristics, the Core and its subcategories." },
+        { "sourceId": "nist-ai-rmf-playbook", "note": "Suggested actions per subcategory; 'neither a checklist nor set of steps'. Verified for its nature, structure and status (agent check, 10 December 2026). NIST released a draft revision of the AI RMF on 9 December 2026 (not in the library); the Playbook will be updated after it." },
+        { "sourceId": "nist-ai-600-1", "note": "Generative AI Profile, sections 1-3 verified: apply its twelve risks to the Quillmere Help Assistant and the Tidewren agent." },
+        { "sourceId": "oecd-ai-classification-framework-2022", "note": "Verified: the five dimensions and the Box 5 risk criteria (scale, scope, optionality). Compare them with the AI Act's use-based tiers." },
         { "sourceId": "iso-iec-42001-2023", "note": "Metadata only here; obtain a licensed copy to study the text." },
         { "sourceId": "iso-iec-42005-2025", "note": "AI system impact assessment. Metadata only." },
         { "sourceId": "iso-iec-22989-2022", "note": "Concepts and terminology. Metadata only." },
         { "sourceId": "iso-iec-23894-2023", "note": "Risk management guidance. Metadata only." },
-        { "sourceId": "eu-impl-decision-2026-2274", "note": "Publishes the reference of EN 18286:2026. Agent-read twice (2026-11-30, 2026-12-10), UNVERIFIED until the owner signs off." },
-        { "sourceId": "cen-en-18286-2026", "note": "Quality management system for AI Act purposes. Metadata only." },
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 43(1)-(2) (verified). Art. 9 (risk management system) and Art. 40(1), (3) (harmonised standards) were checked against the Official Journal on 2026-12-10 (agent checks, counsel to re-check) and are verified; Art. 40(2) requires update (a subparagraph added by Reg. (EU) 2026/1744 Art. 1(17)); Art. 41 (common specifications) is verified. Check each provision's badge before relying on it." },
+        { "sourceId": "eu-impl-decision-2026-2274", "note": "Publishes the reference of EN 18286:2026 from 14 October 2026. Verified on 10 December 2026 (agent check, counsel to re-check)." },
+        { "sourceId": "cen-en-18286-2026", "note": "Quality management system for AI Act purposes. Metadata only: verified for its reference, title and publication as a harmonised standard." },
+        { "sourceId": "eu-reg-1025-2012", "note": "Art. 2(1), 10(6) and 11(1), verified: what a harmonised standard is, how its reference is published, and how it can be objected to." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Verified for this week: Art. 3(2), (12)-(13), (20)-(21), (27)-(28); Art. 9; Art. 17(1), (3)-(4); Art. 27(1); Art. 40(1), (3); Art. 41; Art. 42(1)-(2); Art. 43(1)-(2); Art. 72(1)-(2), (4). Art. 17(2) and Art. 40(2) require update (replaced or supplemented by Regulation (EU) 2026/1744 Art. 1(11) and 1(17)); Annex IV and Art. 53 are not yet verified. Check each provision's badge before relying on it." },
         { "sourceId": "nist-ai-rmf-index", "note": "" }
       ],
       "exercises": [
-        "Map the Quillmere Help Assistant's risks to NIST AI 600-1 risks and AI RMF subcategories, naming the evidence each subcategory would produce.",
-        "Diagnostic: Quillmere is ISO/IEC 42001 certified. Which of QPD Engine's obligations has it thereby discharged? Answer before reading Lesson 5.2.",
-        "Stakeholder map for QPD Engine (applicants, partners' customers, underwriters, regulators), then score the unscored Quillmere risk-register rows with reasons in the app's risk register."
+        "Map the Quillmere Help Assistant's risks to NIST AI 600-1 risks and AI RMF subcategories, naming the evidence each subcategory would produce (Lesson 5.1, Exercise 1); then transfer the method to the Tidewren agent's September 2026 incident (Exercise 3).",
+        "Diagnostic: Quillmere is ISO/IEC 42001 certified. Which of QPD Engine's obligations has it thereby discharged? Answer before reading Lesson 5.2, then write the reply to the board (Lesson 5.2, Exercise 1).",
+        "Drafting: a presumption-of-conformity note on EN 18286 and the Art. 17(1)(e) clause of Quillmere's QMS manual (Lesson 5.2, Exercise 2).",
+        "Stakeholder map for QPD Engine (applicants, partners' customers, underwriters, vendors, regulators), then scale anchors and scoring of the Quillmere risk register with reasons (Quillmere case Exercise 3b, with rubric).",
+        "Drafting: the risk management procedure clause implementing AI Act Art. 9(2), (5) and (8) for QPD Engine (Lesson 5.3, Exercise 3)."
       ],
       "assignment": { "title": "Framework-to-law crosswalk for the credit scoring case", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "framework-crosswalk-5" } },
       "selfAssessment": [
-        "I can explain why conformity with a voluntary framework is not legal compliance.",
-        "I can state what a harmonised standard's OJ citation changes, and what it does not.",
+        "I can explain why conformity with a voluntary framework is not legal compliance, and state the strongest argument that it is more than good practice.",
+        "I can state what a harmonised standard's OJ citation changes, from when, and what it does not.",
+        "I can tell certification of an organisation from conformity assessment of a system.",
         "Reflection: which of my risk scores rests on a judgement I could not evidence?"
       ],
-      "deliverable": "Crosswalk table exported to Markdown; scored risk register; quiz blueprint when written: at least 40% GOVERNANCE_DESIGN, 30% OPERATIONAL_COMPLIANCE, 30% LEGAL_ANALYSIS.",
-      "lessons": []
+      "deliverable": "Crosswalk table exported to Markdown with its note (the assignment); scored risk register and memo (Exercise 3b); the two drafting exercises in the portfolio. Quiz blueprint, as written: 40% GOVERNANCE_DESIGN, 30% OPERATIONAL_COMPLIANCE, 30% LEGAL_ANALYSIS (12, 9 and 9 of 30 questions).",
+      "lessons": [
+        "w5-l1-nist-ai-rmf",
+        "w5-l2-standards-conformity",
+        "w5-l3-ai-risk-assessment"
+      ]
     },
     {
       "number": 6,
