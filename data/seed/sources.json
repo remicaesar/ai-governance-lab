@@ -162,8 +162,8 @@
       "effectiveDate": "2018-05-25",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
       "subjects": ["data-protection", "automated-decision-making", "profiling", "dpia"],
-      "provisions": ["Art. 3", "Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 13", "Art. 14", "Art. 15", "Art. 15(1)(h)", "Art. 22", "Art. 25", "Art. 28", "Art. 30", "Art. 32", "Art. 35", "Art. 44", "Art. 45", "Art. 46", "Art. 47", "Art. 48", "Art. 49", "Art. 99"],
-      "notes": "Art. 22 governs decisions based solely on automated processing; read with CJEU C-634/21 and C-203/22. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 4, 5, 6, 9, 13, 14, 15, 22, 25, 28, 30, 32 and 35 and Chapter V (Arts. 44-49) in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-gdpr-2016-679.json (docs/CORPUS.md). Cellar (queried 2026-12-04) lists no act amending this Regulation; the English corrigendum of 23 May 2018 (CELEX 32016R0679R(02)) corrects Arts. 37, 41, 42, 43, 57, 64, 65, 69 and 70 only, none of them in the corpus.",
+      "provisions": ["Art. 3", "Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 13", "Art. 14", "Art. 15", "Art. 15(1)(h)", "Art. 22", "Art. 25", "Art. 28", "Art. 30", "Art. 32", "Art. 33", "Art. 34", "Art. 35", "Art. 44", "Art. 45", "Art. 46", "Art. 47", "Art. 48", "Art. 49", "Art. 99"],
+      "notes": "Art. 22 governs decisions based solely on automated processing; read with CJEU C-634/21 and C-203/22. On 2026-12-04 an agent (corpus v2, milestone M12) read Arts. 4, 5, 6, 9, 13, 14, 15, 22, 25, 28, 30, 32 and 35 and Chapter V (Arts. 44-49) in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED); provisions that already had a check keep it. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-gdpr-2016-679.json (docs/CORPUS.md). Cellar (queried 2026-12-04) lists no act amending this Regulation; the English corrigendum of 23 May 2018 (CELEX 32016R0679R(02)) corrects Arts. 37, 41, 42, 43, 57, 64, 65, 69 and 70 only, none of them in the corpus. On 2026-12-10 an agent (aigl-edu-library-adds) re-read the OJ text (CELEX 32016R0679, Publications Office XHTML, SHA-256 962539af0373…): every corpus chunk of Arts. 5, 6, 9, 13, 25, 28, 30 and 32 (100 chunks) occurs verbatim in it, so those agent proposals still describe the current text; they stay UNVERIFIED pending the owner's sign-off. The same agent read Arts. 33 and 34 (personal data breach notification and communication) and recorded them as agent proposals; they are not in the corpus yet. Cellar listed no act amending the GDPR (queried 2026-12-10).",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text (CELEX 32016R0679) from the Publications Office. 2026-11-01 (build session): OJ L 119, 4.5.2016; Art. 22(1)-(4) wording; Art. 99(2) 'It shall apply from 25 May 2018'. 2026-11-17 (agent, counsel to re-check): Art. 3(1)-(3) territorial scope; Art. 14(1)-(3), including 14(2)(g) (automated decision-making: meaningful information about the logic involved) and the 14(3) one-month limit; Art. 15(1), including 15(1)(h); Art. 35(1), (3) and (7). The Cellar SPARQL endpoint listed no act amending the GDPR dated on or after 2024-01-01 (queried 2026-11-17).",
       "verifiedProvisions": [
@@ -187,7 +187,9 @@
         { "provision": "Art. 30", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-5 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
         { "provision": "Art. 32", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): paragraphs 1-4 are identical in both texts. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
         { "provision": "Art. 35(2), (4)-(6), (8)-(11)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): identical in both texts (paragraphs 1, 3 and 7 carry the record's earlier VERIFIED checks and were also found identical). Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
-        { "provision": "Arts. 44-49", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): Chapter V, Arts. 44-49, identical in both texts; Arts. 44 and 48 have no numbered paragraphs and are chunked whole. Art. 44: any transfer ‘shall take place only if, subject to the other provisions of this Regulation, the conditions laid down in this Chapter are complied with by the controller and processor’. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" }
+        { "provision": "Arts. 44-49", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (corpus v2). Read on 2026-12-04 in the consolidated text 02016R0679-20160504 (Publications Office copy fetched 2026-12-03T22:04Z, document hash 90238718299f…) and compared unit by unit, whitespace collapsed, with the OJ text (CELEX 32016R0679, fetched the same night; its document hash is unchanged since the 2026-11-29 reading): Chapter V, Arts. 44-49, identical in both texts; Arts. 44 and 48 have no numbered paragraphs and are chunked whole. Art. 44: any transfer ‘shall take place only if, subject to the other provisions of this Regulation, the conditions laid down in this Chapter are complied with by the controller and processor’. Verbatim text: data/corpus/eu-gdpr-2016-679.json.", "verifiedBy": "Claude (agent, aigl-m12-corpus-v2), counsel to re-check", "date": "2026-12-04" },
+        { "provision": "Art. 33", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the OJ text (CELEX 32016R0679, Publications Office XHTML, SHA-256 962539af0373…) and in the consolidated text 02016R0679-20160504: paragraphs 1-5 identical in both. Art. 33(1): notification 'without undue delay and, where feasible, not later than 72 hours after having become aware of it', unless the breach 'is unlikely to result in a risk to the rights and freedoms of natural persons'; Art. 33(2): the processor notifies the controller without undue delay; Art. 33(5): the controller documents any personal data breach. Not in data/corpus.", "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Art. 34", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the OJ text (CELEX 32016R0679, Publications Office XHTML, SHA-256 962539af0373…) and in the consolidated text 02016R0679-20160504: paragraphs 1-4 identical in both. Art. 34(1): communication to the data subject without undue delay when the breach 'is likely to result in a high risk to the rights and freedoms of natural persons'; Art. 34(3)(a)-(c): the exceptions. Not in data/corpus.", "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check", "date": "2026-12-10" }
       ],
       "reviewIntervalMonths": 12,
       "fetch": {"recipe": "celex", "target": "32016R0679", "licence": "open"},
@@ -196,7 +198,7 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "eu-gdpr-consolidated",
@@ -587,9 +589,10 @@
       "provisions": ["Art. 1", "Art. 2", "Annex"],
       "notes": "Publishes the reference of EN 18286:2026 'Artificial intelligence – Quality management system for EU AI Act regulatory purposes' (CEN and Cenelec), the first harmonised standard under AI Act Art. 40. Under recital (6) a presumption of conformity runs from the date the reference is published. The Commission's library item (dated 19 October 2026; last update 21 October 2026) maps the standard to AI Act Art. 17. The standard itself is a paid CEN-CENELEC document and is not reproduced here. Found on the Commission AI Act policy page by the 2026-11-30 weekly refresh; the eu-cellar discovery adapter's look-back window started after 14 October 2026.",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Proposed for the captain's verification. Read on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, in the OJ text (CELEX 32026D2274, English expression) from the Publications Office: title; date 12 October 2026; OJ L, 2026/2274, 14.10.2026; recitals (3)-(6); Art. 1 (publication of the reference listed in the Annex); Art. 2 (entry into force on the day of publication); Annex entry 1 'EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes'. Not marked VERIFIED: agent proposals wait for a human check.",
+      "verificationNotes": "Proposed for the captain's verification. Read on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, in the OJ text (CELEX 32026D2274, English expression) from the Publications Office: title; date 12 October 2026; OJ L, 2026/2274, 14.10.2026; recitals (3)-(6); Art. 1 (publication of the reference listed in the Annex); Art. 2 (entry into force on the day of publication); Annex entry 1 'EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes'. Not marked VERIFIED: agent proposals wait for a human check. Re-read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the same OJ text (CELEX 32026D2274, Publications Office XHTML, SHA-256 fd86b2160326…): title, date, OJ reference, recitals (1)-(6), Arts. 1-2 and Annex entry 1 as above, unchanged; the Cellar SPARQL endpoint listed no act amending it (queried 2026-12-10). Still not marked VERIFIED: agent readings wait for the owner's check. The standard itself has its own metadata record (cen-en-18286-2026).",
       "reviewIntervalMonths": 6,
-      "fetch": {"recipe": "celex", "target": "32026D2274", "licence": "open"}
+      "fetch": {"recipe": "celex", "target": "32026D2274", "licence": "open"},
+      "rev": 2
     },
     {
       "id": "ec-guidelines-transparency-art50",
@@ -1843,15 +1846,16 @@
       "jurisdiction": "INTL",
       "sourceType": "technical_standard",
       "legalStatus": "Voluntary international standard (copyrighted; text not reproduced here)",
-      "publicationDate": "2023",
+      "publicationDate": "2023-12-18",
       "url": "https://www.iso.org/standard/42001",
       "subjects": ["standards", "management-systems", "governance"],
       "provisions": [],
       "notes": "Copyrighted standard. This project records metadata only and never reproduces standard text.",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403). Metadata from general knowledge; confirm on the ISO catalogue page.",
+      "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403). Metadata confirmed on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the ISO Open Data deliverables metadata (https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl, SHA-256 fffe9668a8e7…): entry id 81230, reference 'ISO/IEC 42001:2023', title as above, publication date 2023-12-18, edition 1, stage 60.60, ISO/IEC JTC 1/SC 42, 51 pages; the ISO catalogue page still answered with a Cloudflare challenge (not bypassed). Content not read: UNVERIFIED.",
       "reviewIntervalMonths": 12,
-      "fetch": {"recipe": "manual", "licence": "metadata-only"}
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "rev": 2
     },
     {
       "id": "iso-iec-23894-2023",
@@ -1860,15 +1864,16 @@
       "jurisdiction": "INTL",
       "sourceType": "technical_standard",
       "legalStatus": "Voluntary international standard (copyrighted; text not reproduced here)",
-      "publicationDate": "2023",
+      "publicationDate": "2023-02-06",
       "url": "https://www.iso.org/standard/77304.html",
       "subjects": ["standards", "risk-management"],
       "provisions": [],
       "notes": "Copyrighted standard. Metadata only.",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403).",
+      "verificationNotes": "ISO page fetch blocked on 2026-11-01 (HTTP 403). Metadata confirmed on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the ISO Open Data deliverables metadata (https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl, SHA-256 fffe9668a8e7…): entry id 77304, reference 'ISO/IEC 23894:2023', title as above, publication date 2023-02-06, edition 1, stage 60.60, ISO/IEC JTC 1/SC 42, 26 pages; the ISO catalogue page still answered with a Cloudflare challenge (not bypassed). Content not read: UNVERIFIED.",
       "reviewIntervalMonths": 12,
-      "fetch": {"recipe": "manual", "licence": "metadata-only"}
+      "fetch": {"recipe": "manual", "licence": "metadata-only"},
+      "rev": 2
     },
     {
       "id": "tr-resmi-gazete",
@@ -2228,6 +2233,872 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "govuk-content", "target": "/government/publications/agentic-ai-and-consumers", "licence": "open"}
+    },
+    {
+      "id": "eu-dsm-copyright-2019-790",
+      "title": "Directive (EU) 2019/790 on copyright and related rights in the Digital Single Market and amending Directives 96/9/EC and 2001/29/EC",
+      "authority": "European Parliament and Council of the European Union",
+      "jurisdiction": "EU",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (OJ L 130, 17.5.2019, p. 92; entry into force on the twentieth day following publication, Art. 31); transposition deadline 7 June 2021 (Art. 29(1)); no amending act listed in Cellar (queried 2026-12-10)",
+      "publicationDate": "2019-05-17",
+      "url": "https://eur-lex.europa.eu/eli/dir/2019/790/oj",
+      "subjects": [
+        "copyright",
+        "text-and-data-mining",
+        "training-data",
+        "gpai"
+      ],
+      "provisions": [
+        "Art. 2(2)",
+        "Art. 3",
+        "Art. 4"
+      ],
+      "notes": "The text-and-data-mining exceptions: Art. 3 (research organisations and cultural heritage institutions, for scientific research) and Art. 4 (any user, for lawfully accessible works, unless the rightholder has expressly reserved the use 'in an appropriate manner, such as machine-readable means in the case of content made publicly available online', Art. 4(3)). The AI Act's GPAI copyright-policy duty refers to that reservation: the corpus text of AI Act Art. 53(1)(c) reads 'a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790' (on the AI Act record that provision is an UNVERIFIED agent proposal). A directive: what binds a provider is the national transposition, which this record does not cover. Cellar lists the initial consolidated version only (02019L0790-20190517).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32019L0790) from the Publications Office (https://publications.europa.eu/resource/celex/32019L0790, Accept: application/xhtml+xml, Accept-Language: en), XHTML SHA-256 fb2e98e5b002…: title, date 17 April 2019, OJ L 130/92 of 17.5.2019; Art. 2(2) (definition of 'text and data mining'); Art. 3(1)-(4); Art. 4(1)-(4); Art. 29(1) (transposition by 7 June 2021); Art. 31 (entry into force). The Cellar SPARQL endpoint listed no act amending this Directive (queried 2026-12-10).",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 2(2)",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the OJ text (CELEX 32019L0790): ''text and data mining' means any automated analytical technique aimed at analysing text and data in digital form in order to generate information which includes but is not limited to patterns, trends and correlations'.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 3",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the OJ text (CELEX 32019L0790).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 4",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the OJ text (CELEX 32019L0790). Art. 4(3): the exception applies 'on condition that the use of works and other subject matter referred to in that paragraph has not been expressly reserved by their rightholders in an appropriate manner, such as machine-readable means in the case of content made publicly available online'.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "celex",
+        "target": "32019L0790",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "eu-ucpd-2005-29",
+      "title": "Directive 2005/29/EC concerning unfair business-to-consumer commercial practices in the internal market (Unfair Commercial Practices Directive)",
+      "authority": "European Parliament and Council of the European Union",
+      "jurisdiction": "EU",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (OJ L 149, 11.6.2005, p. 22; entry into force the day following publication, Art. 20); amended by Directive (EU) 2019/2161 and Directive (EU) 2024/825 (consolidated version of 27 September 2026)",
+      "publicationDate": "2005-06-11",
+      "url": "https://eur-lex.europa.eu/eli/dir/2005/29/oj",
+      "subjects": [
+        "consumer-protection",
+        "unfair-commercial-practices",
+        "dark-patterns",
+        "transparency"
+      ],
+      "provisions": [
+        "Art. 2",
+        "Art. 5",
+        "Art. 6",
+        "Art. 7",
+        "Art. 8",
+        "Art. 9",
+        "Art. 11a",
+        "Art. 13",
+        "Annex I"
+      ],
+      "notes": "The EU's general consumer-protection standard for B2C practices, including AI-driven interfaces: the general clause (Art. 5(2): professional diligence and material distortion of the average consumer's economic behaviour, with the vulnerable-group test in Art. 5(3)), misleading actions and omissions (Arts. 6-7, including the ranking-parameter information in Art. 7(4a) and the consumer-review information in Art. 7(6) inserted by Directive (EU) 2019/2161), aggressive practices (Arts. 8-9), individual redress (Art. 11a, inserted by 2019/2161) and penalties with a fine maximum of at least 4% of annual turnover for widespread infringements (Art. 13(3), replaced by 2019/2161). Cite the OJ text with the amending act for amended provisions; read the current wording in the consolidated version 02005L0029-20260927. A directive: national transpositions apply.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32005L0029, XHTML SHA-256 e3bb49ef6c1b…: title, 11 May 2005, OJ L 149/22, Art. 19 transposition dates, Art. 20 entry into force) and in the consolidated text 02005L0029-20260927 from the Publications Office (header '02005L0029 — EN — 27.09.2026 — 002.001', amended by M1 Directive (EU) 2019/2161 and M2 Directive (EU) 2024/825): Arts. 5, 6, 7, 11a and 13 as consolidated. The Cellar SPARQL endpoint listed exactly those two amending acts (queried 2026-12-10). The amending acts themselves were not read; the consolidated text has no legal effect.",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 5",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02005L0029-20260927; unamended (no amendment marker), identical in substance to the OJ text.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 6",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the consolidated text 02005L0029-20260927: paragraph 1(b) replaced and paragraph 2(d)-(e) added by Directive (EU) 2024/825 (marker M2), paragraph 2(c) inserted by Directive (EU) 2019/2161 (M1). The amending acts were not read.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 7",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the consolidated text 02005L0029-20260927: paragraphs 4(d), 4(f), 4a and 6 from Directive (EU) 2019/2161 (M1), paragraph 7 from Directive (EU) 2024/825 (M2). The amending acts were not read.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 11a",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Inserted by Directive (EU) 2019/2161 (M1); read on 2026-12-10 in the consolidated text 02005L0029-20260927.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 13",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Replaced by Directive (EU) 2019/2161 (M1); paragraphs 1-5 read on 2026-12-10 in the consolidated text 02005L0029-20260927, including the at-least-4% turnover maximum in paragraph 3 and the EUR 2 million fallback in paragraph 4.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {
+        "recipe": "celex",
+        "target": "32005L0029",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "eu-race-equality-2000-43",
+      "title": "Council Directive 2000/43/EC implementing the principle of equal treatment between persons irrespective of racial or ethnic origin",
+      "authority": "Council of the European Union",
+      "jurisdiction": "EU",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (OJ L 180, 19.7.2000, p. 22); Chapter III (equality bodies) deleted by Council Directive (EU) 2024/1499 Art. 23, applicable from 19 June 2026 (Art. 25)",
+      "publicationDate": "2000-07-19",
+      "url": "https://eur-lex.europa.eu/eli/dir/2000/43/oj",
+      "subjects": [
+        "non-discrimination",
+        "equal-treatment",
+        "proxy-discrimination",
+        "credit-scoring",
+        "employment"
+      ],
+      "provisions": [
+        "Art. 2",
+        "Art. 3",
+        "Art. 8"
+      ],
+      "notes": "Direct and indirect discrimination on grounds of racial or ethnic origin (Art. 2(2)(a)-(b)) in employment and in access to and supply of goods and services available to the public, including housing (Art. 3(1)(a)-(h)), with a shift of the burden of proof once facts are established from which discrimination may be presumed (Art. 8(1)). Indirect discrimination ('an apparently neutral provision, criterion or practice') is the hook for proxy discrimination by scoring and screening models. Since 19 June 2026 the equality-body provisions are those of Directive (EU) 2024/1499 (not in the library). A directive: national transpositions apply.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: the Publications Office serves no XHTML for CELEX 32000L0043 (HTTP 404 with Accept: application/xhtml+xml); its HTML expression (Accept: text/html, SHA-256 9ecc6e4b28b8…) gave title, date 29 June 2000 and OJ L 180, 19.7.2000, p. 22. Provisions read in the consolidated text 02000L0043-20260619 (header '02000L0043 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499): Arts. 1-12 and 14-19 unamended, Chapter III shown deleted. Directive (EU) 2024/1499 read for Art. 23 (Chapter III of Directives 2000/43/EC and 2004/113/EC deleted) and Art. 25 (Art. 23 applies from 19 June 2026). The Cellar SPARQL endpoint listed only that amending act (queried 2026-12-10). A refresh through the celex recipe will fall back to EUR-Lex, which blocks scripts: expect check failures for this record.",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 2",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended). Art. 2(2)(b): indirect discrimination occurs 'where an apparently neutral provision, criterion or practice would put persons of a racial or ethnic origin at a particular disadvantage compared with other persons, unless that provision, criterion or practice is objectively justified by a legitimate aim and the means of achieving that aim are appropriate and necessary'.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 3",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1(a)-(h) and 2 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 8",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "celex",
+        "target": "32000L0043",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "eu-gender-goods-services-2004-113",
+      "title": "Council Directive 2004/113/EC implementing the principle of equal treatment between men and women in the access to and supply of goods and services",
+      "authority": "Council of the European Union",
+      "jurisdiction": "EU",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (OJ L 373, 21.12.2004, p. 37; entry into force on publication, Art. 18); Art. 5(2) invalid with effect from 21 December 2012 (CJEU C-236/09, Test-Achats); Chapter III deleted by Council Directive (EU) 2024/1499 Art. 23, applicable from 19 June 2026",
+      "publicationDate": "2004-12-21",
+      "url": "https://eur-lex.europa.eu/eli/dir/2004/113/oj",
+      "subjects": [
+        "non-discrimination",
+        "equal-treatment",
+        "insurance-pricing",
+        "credit-scoring"
+      ],
+      "provisions": [
+        "Art. 2",
+        "Art. 3",
+        "Art. 4",
+        "Art. 5"
+      ],
+      "notes": "Sex discrimination in access to and supply of goods and services available to the public (Art. 3(1)), with direct and indirect discrimination defined in Art. 2(a)-(b) and prohibited by Art. 4(1). Art. 5 governs sex as an actuarial factor in insurance and related financial services: the consolidated text still prints Art. 5(2), but the Court of Justice declared it invalid with effect from 21 December 2012 (Case C-236/09, Association belge des Consommateurs Test-Achats, judgment of 1 March 2011, operative part). Relevant to pricing and scoring models that use sex or its proxies. A directive: national transpositions apply.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32004L0113, XHTML SHA-256 02ca21406633…: title, 13 December 2004, OJ L 373/37, Art. 17 transposition by 21 December 2007, Art. 18 entry into force) and in the consolidated text 02004L0113-20260619 (header '02004L0113 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499, which deletes Chapter III): Arts. 2-5. The operative part of Case C-236/09 was read in the Publications Office HTML text of CELEX 62009CJ0236 ('Article 5(2) of Council Directive 2004/113/EC … is invalid with effect from 21 December 2012'). The Cellar SPARQL endpoint listed only Directive (EU) 2024/1499 as amending this Directive (queried 2026-12-10).",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 2",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Points (a)-(d) read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 3",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 4",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 5",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Paragraphs 1-3 read on 2026-12-10 in the consolidated text 02004L0113-20260619, which still prints paragraph 2; paragraph 2 is invalid with effect from 21 December 2012 (CJEU C-236/09, operative part read the same day).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "celex",
+        "target": "32004L0113",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "nist-ai-rmf-playbook",
+      "title": "NIST AI RMF Playbook (companion to the AI Risk Management Framework 1.0)",
+      "authority": "National Institute of Standards and Technology (Information Technology Laboratory)",
+      "jurisdiction": "US",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Voluntary companion resource; first complete version announced 30 March 2023; NIST states it will be updated after the AI RMF is revised",
+      "publicationDate": "2023-03-30",
+      "url": "https://airc.nist.gov/airmf-resources/playbook/",
+      "subjects": [
+        "nist-ai-rmf",
+        "risk-management",
+        "governance",
+        "controls"
+      ],
+      "provisions": [],
+      "notes": "Suggested actions, references and documentation for each subcategory of the four AI RMF functions (Govern, Map, Measure, Manage); 'neither a checklist nor set of steps to be followed in its entirety' (AIRC page). The NIST Playbook page read on 2026-12-10 also states that on 9 December 2026 NIST released a draft 'Super Intelligence Risk Management Framework (SI RMF) 2.0', described there as the first update to the 2023 AI RMF, with public comments due before 8 February 2027. That draft is not in the library and was not read.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: the NIST page https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook (Playbook based on AI RMF 1.0 of 26 January 2023; suggested actions, references and related guidance for the four functions; voluntary use; first complete version announced 30 March 2023) and the AIRC Playbook page (the URL above: 'The AI RMF 1.0 is being updated. The Playbook will be updated after the AI RMF is revised.'). Relied on for title, date and status only; the suggested actions were not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {
+        "recipe": "html",
+        "target": "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "oecd-ai-classification-framework-2022",
+      "title": "OECD Framework for the Classification of AI Systems (OECD Digital Economy Papers)",
+      "authority": "Organisation for Economic Co-operation and Development",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "OECD report (non-binding), published 22 February 2022",
+      "publicationDate": "2022-02-22",
+      "url": "https://doi.org/10.1787/cb6d9eca-en",
+      "subjects": [
+        "international-instruments",
+        "classification",
+        "risk-management",
+        "oecd"
+      ],
+      "provisions": [],
+      "notes": "A tool for policy-makers, regulators and legislators to characterise AI systems and 'assess the opportunities and risks that different types of AI systems present' (OECD.AI page). Use with the OECD AI Principles (oecd-ai-principles) when comparing classification approaches with the AI Act's use-based risk tiers. The paper number in the series was not confirmed.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Checked on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: oecd.org and doi.org answered scripted requests with a Cloudflare challenge (HTTP 403), not bypassed. Metadata from the Crossref record for DOI 10.1787/cb6d9eca-en (title 'OECD Framework for the Classification of AI systems', publisher OECD, container 'OECD Digital Economy Papers', ISSN 2071-6826, published 2022-02-22) and from the OECD.AI page https://oecd.ai/en/classification (title and purpose statement). The report itself was not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 24,
+      "fetch": {
+        "recipe": "metadata-only",
+        "target": "https://oecd.ai/en/classification",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "iso-iec-22989-2022",
+      "title": "ISO/IEC 22989:2022 Information technology — Artificial intelligence — Artificial intelligence concepts and terminology",
+      "authority": "ISO/IEC JTC 1/SC 42",
+      "jurisdiction": "INTL",
+      "sourceType": "technical_standard",
+      "legalStatus": "Voluntary international standard (copyrighted; text not reproduced here)",
+      "publicationDate": "2022-07-19",
+      "url": "https://www.iso.org/standard/74296.html",
+      "subjects": [
+        "standards",
+        "terminology",
+        "ai-system-definition"
+      ],
+      "provisions": [],
+      "notes": "Copyrighted standard. This project records metadata only and never reproduces standard text. Vocabulary and concepts used across the SC 42 standards; compare its terms with the AI Act's Art. 3 definitions only from a licensed copy.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Metadata confirmed on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the ISO Open Data, ISO deliverables metadata (https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl, fetched 2026-12-10, SHA-256 fffe9668a8e7…): entry id 74296, reference 'ISO/IEC 22989:2022', title 'Information technology — Artificial intelligence — Artificial intelligence concepts and terminology', publication date 2022-07-19, edition 1, stage 60.60 (published), owner committee ISO/IEC JTC 1/SC 42, 60 pages (en). The same dataset lists 'ISO/IEC 22989:2022/FDAmd 1 … Amendment 1: Generative AI' at stage 50.00 (final draft) and 'ISO/IEC 22989:2022/CD Amd 2' at stage 30.60. The ISO catalogue page answered with a Cloudflare challenge, not bypassed. Content not read: metadata only, UNVERIFIED.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "manual",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "iso-iec-42005-2025",
+      "title": "ISO/IEC 42005:2025 Information technology — Artificial intelligence (AI) — AI system impact assessment",
+      "authority": "ISO/IEC JTC 1/SC 42",
+      "jurisdiction": "INTL",
+      "sourceType": "technical_standard",
+      "legalStatus": "Voluntary international standard (copyrighted; text not reproduced here)",
+      "publicationDate": "2025-05-28",
+      "url": "https://www.iso.org/standard/44545.html",
+      "subjects": [
+        "standards",
+        "impact-assessment",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "Copyrighted standard. This project records metadata only and never reproduces standard text. Guidance on assessing the impacts of an AI system on individuals, groups and society. It does not discharge an AI Act Art. 27 FRIA or a GDPR Art. 35 DPIA by itself; any mapping is an interpretation to be checked against the licensed text.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Metadata confirmed on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the ISO Open Data, ISO deliverables metadata (https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl, fetched 2026-12-10, SHA-256 fffe9668a8e7…): entry id 44545, reference 'ISO/IEC 42005:2025', title 'Information technology — Artificial intelligence (AI) — AI system impact assessment', publication date 2025-05-28, edition 1, stage 60.60 (published), owner committee ISO/IEC JTC 1/SC 42, 39 pages (en). The ISO catalogue page answered with a Cloudflare challenge, not bypassed. Content not read: metadata only, UNVERIFIED.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "manual",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "iso-iec-42006-2025",
+      "title": "ISO/IEC 42006:2025 Information technology — Artificial intelligence — Requirements for bodies providing audit and certification of artificial intelligence management systems",
+      "authority": "ISO/IEC JTC 1/SC 42",
+      "jurisdiction": "INTL",
+      "sourceType": "technical_standard",
+      "legalStatus": "Voluntary international standard (copyrighted; text not reproduced here)",
+      "publicationDate": "2025-07-07",
+      "url": "https://www.iso.org/standard/44546.html",
+      "subjects": [
+        "standards",
+        "audit",
+        "certification",
+        "management-systems"
+      ],
+      "provisions": [],
+      "notes": "Copyrighted standard. This project records metadata only and never reproduces standard text. Requirements for certification bodies auditing ISO/IEC 42001 management systems. Certification of a management system is not conformity assessment of a high-risk AI system under the AI Act.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Metadata confirmed on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the ISO Open Data, ISO deliverables metadata (https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl, fetched 2026-12-10, SHA-256 fffe9668a8e7…): entry id 44546, reference 'ISO/IEC 42006:2025', title 'Information technology — Artificial intelligence — Requirements for bodies providing audit and certification of artificial intelligence management systems', publication date 2025-07-07, edition 1, stage 60.60 (published), owner committee ISO/IEC JTC 1/SC 42, 31 pages (en). The ISO catalogue page answered with a Cloudflare challenge, not bypassed. Content not read: metadata only, UNVERIFIED.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "manual",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "cen-en-18286-2026",
+      "title": "EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes",
+      "authority": "European Committee for Standardisation (CEN) and European Committee for Electrotechnical Standardisation (Cenelec)",
+      "jurisdiction": "EU",
+      "sourceType": "technical_standard",
+      "legalStatus": "Harmonised standard; reference published in the OJ by Commission Implementing Decision (EU) 2026/2274 (OJ L, 2026/2274, 14.10.2026); paid standard, text not reproduced here",
+      "publicationDate": "2026",
+      "url": "https://eur-lex.europa.eu/eli/dec_impl/2026/2274/oj/eng",
+      "subjects": [
+        "standards",
+        "harmonised-standards",
+        "quality-management",
+        "eu-ai-act"
+      ],
+      "provisions": [],
+      "notes": "Copyrighted standard: metadata only. Implementing Decision (EU) 2026/2274, recital (3), says CEN and Cenelec drafted it under point 9 of Annex I to the standardisation request C(2025) 3871, 'on quality management systems for providers of AI systems, including post-market monitoring processes'; under recital (1) and AI Act Art. 40, conformity with a harmonised standard whose reference is published in the OJ gives a presumption of conformity with the requirements it covers (see eu-impl-decision-2026-2274). Which AI Act requirements it covers is not stated in the Decision's text read here. The URL is the Decision that publishes the reference; no CEN catalogue page was checked.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). On 2026-12-10 Claude (agent, aigl-edu-library-adds), counsel to re-check read the reference and title in the Annex (entry 1) and recitals (1)-(6) of Commission Implementing Decision (EU) 2026/2274 (CELEX 32026D2274, OJ text from the Publications Office). No CEN or Cenelec catalogue page was checked; the publication month and the standard's content were not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {
+        "recipe": "manual",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "iapp-aigp-bok-v2-1",
+      "title": "IAPP, Artificial Intelligence Governance Professional (AIGP) Body of Knowledge and Exam Blueprint, Version 2.1",
+      "authority": "International Association of Privacy Professionals (AIGP Exam Development Board)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Professional certification body of knowledge (not law); Version 2.1, effective 2 February 2026, approved 9 September 2025, supersedes 2.0.1",
+      "publicationDate": "2025-09-09",
+      "effectiveDate": "2026-02-02",
+      "url": "https://iapp.org/certify/body-of-knowledge-aigp",
+      "subjects": [
+        "curriculum-benchmark",
+        "certification",
+        "governance",
+        "competencies"
+      ],
+      "provisions": [],
+      "notes": "Used as a curriculum coverage benchmark, not as exam preparation (docs/CURRICULUM.md, 'AIGP BoK coverage'). Four domains: I, understanding the foundations of AI governance (16-20 exam questions); II, understanding how laws, standards and frameworks apply to AI (19-23); III, understanding how to govern AI development (21-25); IV, understanding how to govern AI deployment and use (21-25). IAPP copyright: the competencies and performance indicators are not reproduced in this project; lessons cite them by domain and competency letter only. Reviewed every year; changes are announced at least 90 days before they reach the exam.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: https://iapp.org/certify/body-of-knowledge-aigp redirects (HTTP 308) to the PDF 'AIGP_Cert BOK.pdf' on assets.contentstack.io (9 pages, PDF created 13 March 2026, SHA-256 0dddee91cbe7…, identical to the copy the 2026-12-10 curriculum benchmark read). Checked: 'VERSION 2.1 Effective date: 2 February 2026'; 'Approved by: AIGP EDB'; 'Approved on: 9 September 2025'; 'Supersedes: 2.0.1'; the four domain titles and their minimum and maximum question numbers; the annual review and 90-day notice statement. Relied on for identification and structure only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 12,
+      "fetch": {
+        "recipe": "pdf",
+        "target": "https://iapp.org/certify/body-of-knowledge-aigp",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "turing-aiegp-introduction-2024",
+      "title": "AI Ethics and Governance in Practice: An Introduction (arXiv:2403.15403)",
+      "authority": "The Alan Turing Institute (David Leslie and others)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Practitioner workbook of The Alan Turing Institute's AI Ethics and Governance in Practice programme (open access, arXiv preprint record)",
+      "publicationDate": "2024-02-19",
+      "url": "https://arxiv.org/abs/2403.15403",
+      "subjects": [
+        "curriculum-benchmark",
+        "governance",
+        "ethics",
+        "public-sector"
+      ],
+      "provisions": [],
+      "notes": "Workbook 1 of the Turing programme's eight workbooks, each built around one component of its Process-Based Governance (PBG) framework and a sector case. Its introduction lists the series (Sustainability parts one and two, Fairness, Responsible Data Stewardship, Safety, Transparency and Explainability, Accountability). The programme site (aiethics.turing.ac.uk) answered scripted requests with a Cloudflare challenge on 2026-12-09.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2403.15403): title, authors, first submission 2024-02-19; DOI 10.5281/zenodo.10679891; authors David Leslie, Cami Rincon, Morgan Briggs, Antonella Perini, Smera Jayadeva, Ann Borda, SJ Bennett, Christopher Burr, Mhairi Aitken, Michael Katell, Claudia Fischer. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 36,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "turing-aiegp-fairness-2024",
+      "title": "AI Fairness in Practice (arXiv:2403.14636)",
+      "authority": "The Alan Turing Institute (David Leslie and others)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Practitioner workbook of The Alan Turing Institute's AI Ethics and Governance in Practice programme (open access, arXiv preprint record)",
+      "publicationDate": "2024-02-19",
+      "url": "https://arxiv.org/abs/2403.14636",
+      "subjects": [
+        "curriculum-benchmark",
+        "fairness",
+        "bias",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "The programme's Fairness workbook (healthcare case). Pairs with the Week 1 fairness lesson and the Week 6 data and testing lesson.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2403.14636): title, authors, first submission 2024-02-19; DOI 10.5281/zenodo.10680527; first author David Leslie. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 36,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "turing-aiegp-sustainability-1-2024",
+      "title": "AI Sustainability in Practice Part One: Foundations for Sustainable AI Projects (arXiv:2403.14635)",
+      "authority": "The Alan Turing Institute (David Leslie and others)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Practitioner workbook of The Alan Turing Institute's AI Ethics and Governance in Practice programme (open access, arXiv preprint record)",
+      "publicationDate": "2024-02-19",
+      "url": "https://arxiv.org/abs/2403.14635",
+      "subjects": [
+        "curriculum-benchmark",
+        "impact-assessment",
+        "stakeholder-engagement",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "Sustainability part one: stakeholder impact assessment and engagement in the Turing programme (urban planning case).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2403.14635): title, authors, first submission 2024-02-19; DOI 10.5281/zenodo.10680113; first author David Leslie. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 36,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "turing-aiegp-sustainability-2-2024",
+      "title": "AI Sustainability in Practice Part Two: Sustainability Throughout the AI Workflow (arXiv:2403.15404)",
+      "authority": "The Alan Turing Institute (David Leslie and others)",
+      "jurisdiction": "INTL",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Practitioner workbook of The Alan Turing Institute's AI Ethics and Governance in Practice programme (open access, arXiv preprint record)",
+      "publicationDate": "2024-02-19",
+      "url": "https://arxiv.org/abs/2403.15404",
+      "subjects": [
+        "curriculum-benchmark",
+        "impact-assessment",
+        "lifecycle",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "Sustainability part two: carrying impact assessment through the AI workflow (urban planning case).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2403.15404): title, authors, first submission 2024-02-19; DOI 10.5281/zenodo.10680345; first author David Leslie. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 36,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "mitchell-2019-model-cards",
+      "title": "Model Cards for Model Reporting (arXiv:1810.03993)",
+      "authority": "Margaret Mitchell, Simone Wu, Andrew Zaldivar, Parker Barnes, Lucy Vasserman, Ben Hutchinson, Elena Spitzer, Inioluwa Deborah Raji, Timnit Gebru",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Peer-reviewed conference paper (FAT* 2019; preprint record on arXiv)",
+      "publicationDate": "2018-10-05",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "subjects": [
+        "documentation",
+        "model-cards",
+        "transparency",
+        "technical"
+      ],
+      "provisions": [],
+      "notes": "Proposes short documents accompanying trained models with their intended use and evaluation results disaggregated across groups. Background for release documentation and instructions for use (Week 6).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=1810.03993): title, authors, first submission 2018-10-05; latest version v2 of 2019-01-14; journal reference FAT* '19 (Atlanta, January 2019); DOI 10.1145/3287560.3287596. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "gebru-2021-datasheets",
+      "title": "Datasheets for Datasets (arXiv:1803.09010)",
+      "authority": "Timnit Gebru, Jamie Morgenstern, Briana Vecchione, Jennifer Wortman Vaughan, Hanna Wallach, Hal Daumé, Kate Crawford",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Academic paper (Communications of the ACM, December 2021, per the arXiv record; preprint record on arXiv)",
+      "publicationDate": "2018-03-23",
+      "url": "https://arxiv.org/abs/1803.09010",
+      "subjects": [
+        "documentation",
+        "datasheets",
+        "data-governance",
+        "technical"
+      ],
+      "provisions": [],
+      "notes": "Proposes a datasheet documenting each dataset's motivation, composition, collection process and recommended uses. Background for data-governance records and provenance (Week 6).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=1803.09010): title, authors, first submission 2018-03-23; latest version v8 of 2021-12-01; arXiv comment 'Published in CACM in December, 2021'. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "reuel-2024-open-problems-tag",
+      "title": "Open Problems in Technical AI Governance (arXiv:2407.14981)",
+      "authority": "Anka Reuel, Ben Bucknall, Stephen Casper, Tim Fist and others (33 authors)",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Peer-reviewed journal article (TMLR 2025, per the arXiv record; preprint record on arXiv)",
+      "publicationDate": "2024-07-20",
+      "url": "https://arxiv.org/abs/2407.14981",
+      "subjects": [
+        "technical-governance",
+        "evaluation",
+        "compute",
+        "technical"
+      ],
+      "provisions": [],
+      "notes": "A survey of open technical problems behind governance measures (assessment, access, verification, security, operationalisation, ecosystem monitoring). Read in Stanford LAW 4052 (benchmark report P5). Bucknall and Reuel share first authorship (arXiv comment).",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2407.14981): title, authors, first submission 2024-07-20; latest version v2 of 2025-04-16; journal reference Transactions on Machine Learning Research, 2025. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "mokander-2023-auditing-llms",
+      "title": "Auditing large language models: a three-layered approach (arXiv:2302.08500)",
+      "authority": "Jakob Mökander, Jonas Schuett, Hannah Rose Kirk, Luciano Floridi",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Peer-reviewed journal article (AI and Ethics, 2023, per the arXiv record; preprint record on arXiv)",
+      "publicationDate": "2023-02-16",
+      "url": "https://arxiv.org/abs/2302.08500",
+      "subjects": [
+        "audit",
+        "assurance",
+        "llm",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "Proposes governance, model and application audits as three complementary layers for LLMs. Background for the Week 7 audit lesson.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2302.08500): title, authors, first submission 2023-02-16; latest version v2 of 2023-06-27; DOI 10.1007/s43681-023-00289-2; arXiv comment 'AI Ethics (2023)'. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "raji-2020-accountability-gap",
+      "title": "Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing (arXiv:2001.00973)",
+      "authority": "Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, Jamila Smith-Loud, Daniel Theron, Parker Barnes",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Peer-reviewed conference paper (ACM FAT* 2020, per the arXiv record; preprint record on arXiv)",
+      "publicationDate": "2020-01-03",
+      "url": "https://arxiv.org/abs/2001.00973",
+      "subjects": [
+        "audit",
+        "internal-audit",
+        "accountability",
+        "governance"
+      ],
+      "provisions": [],
+      "notes": "Proposes SMACTR, an internal audit framework across the development lifecycle with documentation artefacts at each stage. Background for the Week 7 audit lesson.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Metadata read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check from the arXiv API (export.arxiv.org/api/query?id_list=2001.00973): title, authors, first submission 2020-01-03; version v1; arXiv comment 'Accepted to ACM FAT* … conference 2020'. The paper itself was not read; relied on for identification only.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "tr-law-4054",
+      "title": "Law No. 4054 on the Protection of Competition (Rekabetin Korunması Hakkında Kanun)",
+      "authority": "Grand National Assembly of Türkiye",
+      "jurisdiction": "TR",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (adopted 7 December 1994; Resmî Gazete 13 December 1994, No. 22140); amended, among others, by Law No. 7246 of 16 June 2020 (Arts. 5, 7, 9 and 43 among the amended provisions)",
+      "publicationDate": "1994-12-13",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4054&MevzuatTur=1&MevzuatTertip=5",
+      "subjects": [
+        "turkiye",
+        "competition",
+        "algorithmic-collusion",
+        "market-power"
+      ],
+      "provisions": [
+        "Art. 4",
+        "Art. 6",
+        "Art. 7"
+      ],
+      "notes": "Türkiye's competition statute: agreements, concerted practices and decisions restricting competition (Art. 4), abuse of a dominant position (Art. 6) and mergers and acquisitions significantly lessening effective competition (Art. 7, first paragraph replaced by Law No. 7246). Enforced by the Rekabet Kurumu (tr-rekabet-index). For Week 4's markets-and-power lesson: algorithmic collusion under Art. 4, self-preferencing in AI distribution under Art. 6. Cite the Turkish original; label translations 'own translation'.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the consolidated text from https://www.mevzuat.gov.tr/MevzuatMetin/1.5.4054.pdf (SHA-256 f1821b32fc2d…): header (Kanun Numarası 4054; Kabul Tarihi 7/12/1994; Resmî Gazete 13/12/1994, Sayı 22140; Düstur Tertip 5, Cilt 34); Madde 4 (first paragraph and points (a)-(b) of the list); Madde 6 (first paragraph and points (a)-(b)); Madde 7 (first paragraph as replaced by 16/6/2020-7246/2); the amendment notes '16/6/2020-7246' on Madde 5, 7, 9 and 43.",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 4",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Madde 4 read on 2026-12-10 in the mevzuat.gov.tr consolidated PDF (1.5.4054). Own paraphrase: the prohibition of agreements, concerted practices and decisions of associations that have as their object or effect, or may have as their effect, the prevention, distortion or restriction of competition; the illustrative list read to point (b) only.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 6",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Madde 6 read on 2026-12-10 in the mevzuat.gov.tr consolidated PDF (1.5.4054). Own paraphrase: the prohibition of abuse of a dominant position, alone or jointly; the illustrative list read to point (b) only.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 7",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. Madde 7 first paragraph as replaced by Law No. 7246 Art. 2 (16/6/2020), read on 2026-12-10 in the mevzuat.gov.tr consolidated PDF (1.5.4054); the rest of the article was not read.",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {
+        "recipe": "mevzuat-pdf",
+        "target": "1.5.4054",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "tr-kvkk-transfer-regulation-2024",
+      "title": "Regulation on the Procedures and Principles for the Transfer of Personal Data Abroad (Kişisel Verilerin Yurt Dışına Aktarılmasına İlişkin Usul ve Esaslar Hakkında Yönetmelik)",
+      "authority": "Kişisel Verileri Koruma Kurumu (Personal Data Protection Authority)",
+      "jurisdiction": "TR",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "In force from its publication (Art. 18): Resmî Gazete 10 July 2024, No. 32598; later amendments not checked",
+      "publicationDate": "2024-07-10",
+      "effectiveDate": "2024-07-10",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2024/07/20240710-2.htm",
+      "subjects": [
+        "turkiye",
+        "data-protection",
+        "cross-border-transfers"
+      ],
+      "provisions": [
+        "Art. 1",
+        "Art. 2",
+        "Art. 3",
+        "Art. 18"
+      ],
+      "notes": "Secondary legislation implementing Art. 9 of Law No. 6698 (transfers abroad) as replaced by Law No. 7499 (tr-law-6698, where Art. 9 is still UNVERIFIED): adequacy decisions, appropriate safeguards (including standard contracts and binding corporate rules) and occasional transfers. Based on Art. 9(11) and Art. 22(1)(e) of Law No. 6698 (Art. 3). Read with Law No. 6698 Art. 9 when a Turkish deployer sends personal data to a foreign model provider. Cite the Turkish original; label translations 'own translation'.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the Resmî Gazete original (10 July 2024, Sayı 32598; the day's index https://www.resmigazete.gov.tr/eskiler/2024/07/20240710.htm lists it as issued by the Kişisel Verileri Koruma Kurumu): title; MADDE 1 (purpose: procedures and principles for applying Art. 9 of Law No. 6698), MADDE 2 (scope), MADDE 3 (legal basis: Art. 9(11) and Art. 22(1)(e) of Law No. 6698), MADDE 18 (in force on publication), MADDE 19 (executed by the President of the Authority). Articles 4-17 were not read. The mevzuat.gov.tr consolidated text was not reached (its search refused scripted queries), so amendments after publication were not checked.",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 1",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. MADDE 1 read on 2026-12-10 in the Resmî Gazete original of 10 July 2024 (No. 32598).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 2",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. MADDE 2 read on 2026-12-10 in the Resmî Gazete original of 10 July 2024 (No. 32598).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 3",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. MADDE 3 read on 2026-12-10 in the Resmî Gazete original of 10 July 2024 (No. 32598).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 18",
+          "status": "UNVERIFIED",
+          "note": "Agent proposal, owner to sign off. MADDE 18 ('Bu Yönetmelik yayımı tarihinde yürürlüğe girer.') read on 2026-12-10 in the Resmî Gazete original of 10 July 2024 (No. 32598).",
+          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 6,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
     }
   ]
 }
