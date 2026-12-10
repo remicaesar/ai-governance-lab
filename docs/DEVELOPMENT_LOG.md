@@ -1,5 +1,31 @@
 # Development log
 
+## 2026-12-10 — Week 8, the supervised capstone (methods, question and literature map, argument, review and defence)
+
+Branch `fm/aigl-edu-week8`. No schema change, no app or UI change. Week 8 is now full content in the shape of Weeks 2, 3, 5 and 6, written to the benchmark's plan (adopted 2026-12-10, `docs/CURRICULUM.md`): three lessons with diagnostic questions, exercises and answer-key quizzes — `w8-l1-research-methods`, `w8-l2-question-literature-map`, `w8-l3-argument-review-defence` — and two new Quillmere case exercises with marking-guide rubrics: Exercise 6 (`capstone-proposal-8`, the gate-1 proposal) and Exercise 7 (`capstone-paper-8`, the working paper or policy brief with its review and oral defence, now the week's `assignment.exerciseRef`). The six capstone gates use the Research Studio's existing stages; the portfolio self-audit is a lesson exercise whose criteria are written out in Lesson 8.3.
+
+### What was checked, and how
+
+- The OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689), the consolidated text 02024R1689-20260727 and Regulation (EU) 2026/1744 were fetched from the Publications Office on 2026-12-10 (`Accept: application/xhtml+xml`); the document hashes match the earlier readings (8f0b656302f9…, 5e7719f77e8a…). Art. 112 was compared OJ against consolidated with whitespace collapsed (identical), and the list of points in 2026/1744 Art. 1 was read to confirm that none amends Art. 112.
+- Part 1 of SWD(2021) 84 was fetched through the Publications Office (CELEX 52021SC0084 answers with a list of two manifestations; part 1 from cellar `0694be88-…/DOC_1`, SHA-256 c220256c31c4…) and read for its cover page, option headings (section 5), baseline (5.1), criteria (7.1) and preferred option (8).
+- The record pages of Epstein and King (Chicago Unbound), Michaels (Duke Law Scholarship Repository), Schrepel (Stanford Law School) and the PRISMA 2020 statement (PubMed Central) were read for identification and abstract.
+- Hutchinson and Duncan could not be read: the Deakin Law Review site served an image challenge and AustLII a 403 Cloudflare page.
+
+### Decisions
+
+- **Agent checks recorded as VERIFIED**, verifier `Claude (agent, aigl-edu-week8), counsel to re-check`: AI Act Art. 112 (record rev 8 → 9, and 9 → 10 on the rebase below; Art. 112 added to its provisions list; the note is kept under the 2,000-character limit for a provision check); the impact assessment (relied on for its options, criteria and preferred option only, no figure); the four methods papers (identification and abstract only). Hutchinson and Duncan was added UNVERIFIED, with the blocked fetches and the unconfirmed metadata stated, and the `manual` recipe.
+- **A third lesson.** The revised outline named Lessons 8.1 and 8.2 and listed gates 3-6 and the self-audit as topics. Lesson 8.3 teaches those topics (outline, steelman, labelling, form, review, defence, self-audit) so that every gate has a lesson behind it and the week has three quizzes; the outline's topics now name it. The objectives are unchanged except that the proposal's elements now include the method.
+- **Held, and named with the note:** Law No. 6698 Art. 9, Law No. 4054 Art. 4 and the PLD's Art. 10 (flagged rows), PLD Art. 8 and Law No. 4054 Art. 6 (named in text); Art. 101 TFEU has no record. The methods scholarship is cited for its abstract only, and general methodological points (causal inference, measurement validity, the Toulmin model) are labelled as general knowledge.
+- **Rebased onto the Art. 53 verification task (#83), merged first.** Both branches had taken the AI Act record from rev 8 to 9 (this one adding Art. 112, #83 Arts. 53, 78, 101 and Annex IV); the merged record carries both sets of checks and both note sentences and is bumped to rev 10, so a database already on either rev 9 receives the other side's checks. #83 also verified GDPR Art. 4(4), which Week 8 had held as a flagged row ("GDPR Art. 4"): Lesson 8.3's row is now `Art. 4(4)`, unflagged, Lessons 8.1 and 8.3 quote the definition, the dependency example in Lesson 8.3 is now Law No. 4054 Art. 4, the two quiz questions on profiling (8.1 q3, 8.3 q4) no longer call it unverified, the Week 8 reading note and the two capstone rubrics drop it from their unverified examples. Week 8 cites none of AI Act Arts. 53, 78 or 101 or Annex IV (its "Art. 101" is Art. 101 TFEU, which still has no record), so nothing else changed. A new test in `week8-lessons.test.ts` requires the quoted definition and fails on the old wording.
+- **Benchmark programmes not cited as sources.** The proposal elements and the fabricated-citation rule that the benchmark found in two programmes are described as the lab's design choices, with a note that those programmes' pages are not library records.
+- **Quiz blueprint and keys.** Ten questions per lesson, 30 in all: 14 research methodology, 6 policy analysis, 6 legal analysis, 3 governance design, 1 technical understanding, each with a `sourceRef`. Every letter is correct two or three times per quiz, and the correct option is strictly the longest in at most three questions per quiz (3, 2 and 2); the Week 8 test enforces both.
+- **Case pack not re-revisioned.** Exercises are read from the files, so no pack revision was bumped.
+
+### Tests
+
+- New `tests/unit/week8-lessons.test.ts` (10 tests), mirroring `week3-lessons.test.ts` and `week6-lessons.test.ts`, plus the answer-key spread, the longest-option limit, the abstract-only citations and the two marking guides; new `tests/e2e/week8-lessons.spec.ts` (3 tests: the week's lesson list, lesson (a)'s Art. 112 and flagged-row badges and graded quiz, Exercise 6 on the case page).
+- Updated: `content.test.ts` (Weeks 1-3, 5, 6 and 8 full) and `cases.test.ts` (Week 8's assignment points at a case exercise).
+
 ## 2026-12-10 — Art. 53, Annex IV, Arts. 78 and 101 and GDPR Art. 4(4) verified and taught in Week 2
 
 Branch `fm/aigl-edu-art53-verify`. No schema change, no app change; seed, curriculum, case-pack, test and docs changes. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's checks feed the reviewer catalogue's statuses; the catalogue gains no reference), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
@@ -29,6 +55,7 @@ Test-first: the new `tests/unit/art53-annex-iv-verify.test.ts` and the updated a
 ## 2026-12-10 — TIDE workflow pin refresh after Week 6
 
 Branch `fm/aigl-tide-pin-refresh-22`. Week 6 (#84, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 08e6b2c the pin from the previous refresh (#86) goes stale. The only change is `CHECKER_SHA256` (`d90648d1…` → `7b9d81ceb60e0d318a7fd26093fe5227a98bfae7ec200c03bacfe6965af5e05b`), the hash of a build of `main` at 08e6b2c. Nothing else changes.
+
 
 ## 2026-12-10 — Week 6, governing the lifecycle (controls, data and testing, vendors, incidents)
 

@@ -1,0 +1,148 @@
+{
+  "id": "w8-l3-quiz",
+  "lessonSlug": "w8-l3-argument-review-defence",
+  "title": "Check: argument, review, defence and the portfolio self-audit",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "In the lesson's worked outline, section 2 claims that agent-to-agent transactions fall outside the words of Art. 50(1). Which statement is the warrant that links the grounds to that claim?",
+      "options": [
+        { "id": "a", "text": "Art. 50(1) applies from the general date of application, 2 August 2026, under Art. 113 on the consolidated record." },
+        { "id": "b", "text": "Agent-to-agent commerce is growing fast, and competition authorities have begun to publish work on agentic AI and consumers." },
+        { "id": "c", "text": "Words that name natural persons do not reach a system that only meets another system." },
+        { "id": "d", "text": "The provider, not the deployer, owes the duty, because Art. 50(1) begins with the words 'Providers shall ensure'." }
+      ],
+      "correct": "c",
+      "explanation": "A warrant explains why the grounds (the text of Art. 50(1)) support the claim. The date and the duty holder are further grounds or claims, and market growth is context: none of them links 'natural persons' in the text to the conclusion about agent-to-agent exchanges.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 50(1)" }
+    },
+    {
+      "id": "q2",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Your thesis is that Art. 6(3) lets providers leave the high-risk regime too easily. Which is the strongest statement of the opposing view?",
+      "options": [
+        { "id": "a", "text": "Self-assessment is always a loophole, so the derogation should simply be repealed in the next review of the Regulation." },
+        { "id": "b", "text": "A narrow derogation, a documented assessment, targeted ex post evaluation and a circumvention fine allocate scarce enforcement effort proportionately." },
+        { "id": "c", "text": "Providers know their systems best, so any check by an authority on their classification would be unnecessary and should be removed." },
+        { "id": "d", "text": "The derogation cannot be abused, because Art. 6(3) applies only to systems that have been certified by a notified body." }
+      ],
+      "correct": "b",
+      "explanation": "The steelman rests on the verified text: Art. 6(3) is narrow and excludes profiling; Art. 6(4) requires a documented assessment before placing on the market; Art. 80(1) requires an evaluation on sufficient reason; Art. 80(7) fines misclassification to circumvent Chapter III, Section 2. Option (a) is your own view, (c) overstates the case, and (d) is wrong: no notified body is involved.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 80(7)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which answer to that steelman does the verified record support?",
+      "options": [
+        { "id": "a", "text": "Art. 80 was repealed by Regulation (EU) 2026/1744, so no market surveillance authority can now evaluate a self-exempted system or fine its provider for misclassifying it." },
+        { "id": "b", "text": "Providers no longer need to document their Art. 6(3) assessment at all since the 2026 amendments took effect." },
+        { "id": "c", "text": "The Art. 80(7) fine was capped in 2026 at an amount far below the Art. 99(3) tier, which is too low to deter any provider from misclassifying a system." },
+        { "id": "d", "text": "Since 2026 the registration no longer includes the summary of grounds, so the 'sufficient reason' that triggers an evaluation is harder to form." }
+      ],
+      "correct": "d",
+      "explanation": "Regulation (EU) 2026/1744 Art. 1(42) deletes Annex VIII, Section B, points 7 and 9, so the Art. 49(2) registration shows the condition relied on but not the grounds. Art. 6(4) documentation and Art. 80 remain. Whether detection fell materially is an empirical question the paper should name.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(42)" }
+    },
+    {
+      "id": "q4",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Your Art. 6(3) paper concludes that a credit-scoring model 'profiles natural persons'. How should the paper state that conclusion?",
+      "options": [
+        { "id": "a", "text": "State it, and say that it rests on the GDPR definition Art. 3(52) imports, which is not yet verified in the library." },
+        { "id": "b", "text": "State it as settled law without qualification, because every reader of an AI-law paper already knows what profiling means and no definition needs to be checked." },
+        { "id": "c", "text": "Avoid the word 'profiling' and describe the model's features instead, so that no definition is engaged at all." },
+        { "id": "d", "text": "Quote the GDPR definition from a law-firm summary found online, and cite the AI Act record as the source of the quotation, since Art. 3(52) points to it." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 3(52) defines profiling by reference to GDPR Art. 4, point (4), which the library holds as an agent proposal, not verified. A dependency on an unverified provision is stated, not hidden; and a definition is quoted from its authoritative text, not from a summary attributed to another record.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(52)" }
+    },
+    {
+      "id": "q5",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "You write a policy brief to the Commission on the question Art. 112(3) poses: the structure of enforcement and a possible Union agency. Which structure fits the form?",
+      "options": [
+        { "id": "a", "text": "A literature review of every article on EU agencies, followed by a conclusion that more research is needed before any choice." },
+        { "id": "b", "text": "A doctrinal commentary on each paragraph of Art. 112, in order, ending with a summary of what each paragraph requires." },
+        { "id": "c", "text": "The problem and why now; options including the status quo; costs and who bears them; capacity; a recommendation; what would change it." },
+        { "id": "d", "text": "A single recommendation to create an agency, with the arguments against it left out so that the brief stays short." }
+      ],
+      "correct": "c",
+      "explanation": "A brief serves a decision: problem, options (at least three, including doing nothing), costs and their incidence, enforcement capacity, a recommendation and the evidence that would change it. Art. 112(3) requires the report to assess 'the structure of enforcement and the possible need for a Union agency'.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 112(3)" }
+    },
+    {
+      "id": "q6",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "What limitation must a 2029 evaluation of the enforcement of high-risk rules, and a brief about it, acknowledge?",
+      "options": [
+        { "id": "a", "text": "None: the high-risk rules have applied in full since the AI Act entered into force on 1 August 2024, so by 2029 there will be five years of enforcement to evaluate." },
+        { "id": "b", "text": "The Annex III rules apply only from 2 December 2027, so less than two years of high-risk enforcement will be observable." },
+        { "id": "c", "text": "The Commission may not publish its Art. 112 reports, so no outside researcher will ever see the evaluation." },
+        { "id": "d", "text": "Art. 112 was amended by Regulation (EU) 2026/1744 to postpone every evaluation and review until 2035, so the 2029 report on enforcement will not exist." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 113, as amended by 2026/1744 Art. 1(40), sets 2 December 2027 for the Annex III rules. Art. 112(3) reports are due from 2 August 2029 and 'shall be made public'; 2026/1744 does not amend Art. 112.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q7",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "In your self-audit you map the Week 6 evaluation-design lab to the AIGP Body of Knowledge. Which practice follows this project's rules?",
+      "options": [
+        { "id": "a", "text": "Map it by domain and competency code (for example a Domain III code), with a one-line reason, without copying the performance indicators." },
+        { "id": "b", "text": "Copy the relevant performance indicators into the audit word for word, since the audit is private and only for your own use." },
+        { "id": "c", "text": "Leave the BoK out of the audit entirely, because the library records it as UNVERIFIED, and an unverified record cannot be named in any document the learner writes." },
+        { "id": "d", "text": "Treat the mapping as evidence that you would pass the AIGP exam, since the Academy is designed as exam preparation." }
+      ],
+      "correct": "a",
+      "explanation": "The BoK is cited by domain and competency code only: its performance indicators are IAPP copyright. It is a coverage target, not exam preparation. An UNVERIFIED record can be named with its status; it simply cannot be relied on for more than the record supports.",
+      "sourceRef": { "sourceId": "iapp-aigp-bok-v2-1", "pinpoint": "Domains I-IV" }
+    },
+    {
+      "id": "q8",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "The Academy's coverage table maps a BoK competency code to a Week 4 lesson that is still planned, and none of your artefacts covers it. How does a good self-audit record that code?",
+      "options": [
+        { "id": "a", "text": "As covered, since the coverage table already lists a lesson for it, which is enough evidence for the audit." },
+        { "id": "b", "text": "It leaves the code out, because an audit should list only the competencies the learner has already reached." },
+        { "id": "c", "text": "As covered by a self-rating of 70%, which counts as an assessed result once it is written in the audit." },
+        { "id": "d", "text": "As a gap, with the reason, and with an action and date in the 30-day or six-month plan to close it." }
+      ],
+      "correct": "d",
+      "explanation": "A self-audit names gaps, including any BoK code no artefact covers, and plans to close them. A planned lesson is not evidence of your competence, and self-ratings are never presented as assessments.",
+      "sourceRef": { "sourceId": "iapp-aigp-bok-v2-1", "pinpoint": "Domains I-IV" }
+    },
+    {
+      "id": "q9",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "In the defence, the examiner asks what would change your conclusion on Art. 6(3). Which answer is best?",
+      "options": [
+        { "id": "a", "text": "Nothing could change it, because the conclusion follows directly from the text of Art. 6(3) as verified in the library, and the text will not change before the paper is examined." },
+        { "id": "b", "text": "A new judgment of any court on any provision of the AI Act would change it, because case law can always change the meaning of every provision of a regulation." },
+        { "id": "c", "text": "My conclusion is only an opinion, so any objection the examiner raises would be enough to change it." },
+        { "id": "d", "text": "If the final Commission guidelines, which exist only as a draft, treat condition (d) as excluding credit pre-screening, my second claim falls." }
+      ],
+      "correct": "d",
+      "explanation": "A good answer names a specific finding or development and the claim it would affect. The Commission's guidelines on Art. 6 are recorded only as a draft (verified for title, date and status), and Art. 80(1) makes the guidelines part of the evaluation. 'Nothing' is evasive; 'anything' abandons the argument.",
+      "sourceRef": { "sourceId": "ec-draft-guidelines-high-risk-classification", "pinpoint": "Commission page" }
+    },
+    {
+      "id": "q10",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Your paper relies on AI Act Art. 112, which the library records as verified by an agent check, 'counsel to re-check'. How should the paper treat it?",
+      "options": [
+        { "id": "a", "text": "Treat it as unverified, because only checks made by the owner in person can make a provision citable as law in a paper, whatever the library's status says." },
+        { "id": "b", "text": "Cite it as law with its pinpoint, and say in the method section that agent checks await the owner's batch review." },
+        { "id": "c", "text": "Cite it as law and omit any mention of how it was checked, since the label is an internal detail of the library." },
+        { "id": "d", "text": "Paraphrase it without a pinpoint, so that a later change to the library's check, or the owner's batch review, cannot affect what the paper says about it." }
+      ],
+      "correct": "b",
+      "explanation": "Under the owner's decision of 10 December 2026, an agent check made verbatim against the official text may be recorded VERIFIED with the 'counsel to re-check' label and taught as law; the owner reviews such checks in batches. Disclosing that is part of an honest method section.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 112(1)" }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "id": "w8-l1-quiz",
+  "lessonSlug": "w8-l1-research-methods",
+  "title": "Check: research methods for AI law and policy",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Which of these is a lookup rather than a research question?",
+      "options": [
+        { "id": "a", "text": "Why did the Union legislator postpone the Annex III rules in 2026, and who bore the cost of the delay?" },
+        { "id": "b", "text": "Does the Art. 80 evaluation procedure give authorities enough information to detect wrongful self-exemption?" },
+        { "id": "c", "text": "From what date do the AI Act's Annex III high-risk rules apply to a credit-scoring system?" },
+        { "id": "d", "text": "Should Türkiye adopt a prohibition model for automated decisions, or keep a right to object?" }
+      ],
+      "correct": "c",
+      "explanation": "The date is in the text: 2 December 2027, under Art. 113 as amended by Regulation (EU) 2026/1744 Art. 1(40). The Research Studio's guidance is to avoid questions whose answer is a lookup. The other three are contestable and need an argument or evidence.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q2",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "A capstone asks whether Art. 6(3) self-assessment works as regulatory design. Its only method is a close reading of Art. 6(3)-(4) and Art. 80. What is the main weakness?",
+      "options": [
+        { "id": "a", "text": "Doctrine can define the derogation and its checks, but not show whether providers misuse it or authorities detect misuse; that needs empirical or economic evidence." },
+        { "id": "b", "text": "Art. 6(3) is not yet verified in the library, so the paper cannot rely on it at all." },
+        { "id": "c", "text": "A capstone may use only one method, so the paper should drop Art. 80 and the enforcement questions to keep its focus on the text of the derogation itself." },
+        { "id": "d", "text": "None: whether a rule works is itself a question of law, and a close reading of the provisions and the Commission's guidelines answers it fully." }
+      ],
+      "correct": "a",
+      "explanation": "Whether self-assessment 'works' is a question about behaviour and enforcement. Doctrine defines the object (the tests, the Art. 6(4) documentation, the Art. 80 evaluation), but it cannot establish effects. Art. 6(3) is verified; and combining two methods is usually stronger.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(4)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A provider documents that its credit-scoring system meets condition (d) of Art. 6(3) (a preparatory task). The system estimates each applicant's probability of default from that applicant's own data. What does the third subparagraph of Art. 6(3) do to the provider's conclusion?",
+      "options": [
+        { "id": "a", "text": "Nothing: condition (d) is sufficient on its own once the assessment is documented before placing on the market under Art. 6(4) and the system is registered under Art. 49(2)." },
+        { "id": "b", "text": "It moves the classification decision to the deployer, which must confirm in writing that the system is not high-risk before it puts the system into use for credit decisions." },
+        { "id": "c", "text": "It requires prior approval of the derogation by a notified body." },
+        { "id": "d", "text": "It is always high-risk if it profiles natural persons, whatever condition it meets (profiling is defined by a GDPR provision not yet verified here)." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. Art. 3(52) borrows the GDPR definition of profiling, which the library has not yet verified, so state the conclusion with that caveat.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
+    },
+    {
+      "id": "q4",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "On the abstract recorded in the library, what does Michaels say the functional method of comparative law is good and bad at?",
+      "options": [
+        { "id": "a", "text": "Good at unifying the laws of different systems into a common model; bad at describing any single legal system in the detail a doctrinal lawyer would need." },
+        { "id": "b", "text": "Strong for understanding, comparing and critiquing different laws; weak for evaluating and unifying them." },
+        { "id": "c", "text": "Good at causal inference about what legal rules do in practice; bad at the close reading of texts, which it leaves to doctrinal method." },
+        { "id": "d", "text": "It is a single, well-defined method that every comparatist follows in the same way." }
+      ],
+      "correct": "b",
+      "explanation": "The abstract: the functional method 'is strong as a tool for understanding, comparing, and critiquing different laws, but a weak tool for evaluating and unifying laws', and 'the functional method' is 'a trifold misnomer' because there are many such methods. So a comparison alone does not show which rule is better.",
+      "sourceRef": { "sourceId": "michaels-2006-functional-method", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q5",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "A study finds that published human-override rates at six lenders rose in the two years after C-634/21. It concludes that the judgment caused lenders to stop relying on automated scores. What is the strongest objection?",
+      "options": [
+        { "id": "a", "text": "The judgment concerns the GDPR, so it cannot affect lenders at all." },
+        { "id": "b", "text": "Six lenders is too many for a qualitative study." },
+        { "id": "c", "text": "Other changes in the same period (new consumer-credit rules, supervisory guidance, model upgrades) could explain the rise, and lenders that publish override rates are not a random sample." },
+        { "id": "d", "text": "Override rates can never be measured." }
+      ],
+      "correct": "c",
+      "explanation": "A before-and-after comparison is not a counterfactual when other causes moved at the same time, and a self-selected sample limits generalisation. The judgment held that a score drawn on strongly by a third party is a decision under GDPR Art. 22(1); whether practice changed because of it is an empirical question with rival explanations.",
+      "sourceRef": { "sourceId": "cjeu-c-634-21", "pinpoint": "GDPR Art. 22(1)" }
+    },
+    {
+      "id": "q6",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Which statement about the Commission's 2021 impact assessment of the AI Act is supported by the library's verified record?",
+      "options": [
+        { "id": "a", "text": "It preferred option 3+: mandatory requirements for high-risk AI, with codes of conduct that other AI systems could follow." },
+        { "id": "b", "text": "It preferred mandatory requirements for every AI application, whatever the risk it poses, because a single horizontal rule would be simpler to enforce across the Member States." },
+        { "id": "c", "text": "It compared options only by their cost, so efficiency was its single criterion." },
+        { "id": "d", "text": "It recommended a voluntary labelling scheme for trustworthy AI, which the legislator later decided to make binding for all providers in the final Regulation." }
+      ],
+      "correct": "a",
+      "explanation": "Section 8: 'the preferred option is option 3+, a regulatory framework for high-risk AI applications with the possibility for all non-high-risk AI applications to follow a code of conduct'. Option 4 (all AI applications) and option 1 (voluntary labelling) were alternatives. Section 7.1 lists four criteria: effectiveness, efficiency, coherence and proportionality.",
+      "sourceRef": { "sourceId": "ec-ai-act-impact-assessment-2021", "pinpoint": "Preferred option" }
+    },
+    {
+      "id": "q7",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "In a law-and-economics analysis, what mainly determines whether the Art. 80(7) fine for misclassification deters providers from wrongly self-exempting under Art. 6(3)?",
+      "options": [
+        { "id": "a", "text": "The maximum amount of the fine alone, because a rational provider treats the highest possible penalty as certain and compares it directly with its compliance costs." },
+        { "id": "b", "text": "Whether the provider registered the system in the EU database under Art. 49(2), because a registered system can no longer be fined for misclassification under Art. 80(7)." },
+        { "id": "c", "text": "The number of conditions listed in Art. 6(3), because more conditions mean more legal certainty." },
+        { "id": "d", "text": "The fine discounted by the probability that an authority evaluates the system and can prove the purpose to circumvent." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 80(7) fines misclassification 'in order to circumvent the application of requirements in Chapter III, Section 2'. Economic analysis reads a sanction as a price discounted by detection and proof; Art. 80(1) triggers an evaluation only on 'sufficient reason', and Art. 112(4)(a) asks the Commission to report on authorities' resources. Registration does not exempt anyone from fines.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 80(7)" }
+    },
+    {
+      "id": "q8",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 112(3), what must the Commission report by 2 August 2029, and then every four years?",
+      "options": [
+        { "id": "a", "text": "A confidential note to the Board on the number of Art. 6(3) registrations." },
+        { "id": "b", "text": "A public report on the evaluation and review of the Regulation, assessing the structure of enforcement and the possible need for a Union agency, with a proposal for amendment where appropriate." },
+        { "id": "c", "text": "An annual list of new prohibited practices, which takes effect without legislation." },
+        { "id": "d", "text": "Nothing: Art. 112 was deleted by Regulation (EU) 2026/1744." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 112(3): 'By 2 August 2029 and every four years thereafter' a report on the evaluation and review of the Regulation, including 'an assessment with regard to the structure of enforcement and the possible need for a Union agency', where appropriate with a proposal; 'The reports shall be made public.' The annual assessment of the Annex III and Art. 5 lists is in Art. 112(1). Regulation (EU) 2026/1744 does not amend Art. 112.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 112(3)" }
+    },
+    {
+      "id": "q9",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A script that extracts decision numbers from an authority's published decisions with a pattern for 'YYYY/NNN' finds 30% more decisions than the authority says it issued. What should the researcher do first?",
+      "options": [
+        { "id": "a", "text": "Report the higher figure, because a systematic script reading every published decision is more reliable than the authority's own annual statistics." },
+        { "id": "b", "text": "Delete every match that looks unusual, without recording which ones." },
+        { "id": "c", "text": "Replace the pattern with a large language model that reads each decision, and report its count as the validated figure without further checks." },
+        { "id": "d", "text": "Hand-code a sample, measure the pattern's precision and recall, find what else it matches, and report the corrected method." }
+      ],
+      "correct": "d",
+      "explanation": "Measurement validity comes first in computational work: an over-broad pattern matches statute numbers and cited decisions too. Validating against a hand-coded sample, reporting precision and recall, and documenting the correction are general standards of computational research (stated in the lesson as general knowledge). Schrepel's agenda treats understanding the limits of computational methods as part of the field.",
+      "sourceRef": { "sourceId": "schrepel-2021-computational-antitrust", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q10",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Kleinberg, Mullainathan and Raghavan prove that, outside highly constrained special cases, three fairness conditions for risk scores cannot all hold at once. What follows for a normative paper on credit-scoring law?",
+      "options": [
+        { "id": "a", "text": "The law should require all three conditions anyway, because fundamental rights cannot be traded off against one another and a theorem cannot limit what the law demands." },
+        { "id": "b", "text": "Nothing: technical results have no place in normative legal argument." },
+        { "id": "c", "text": "The theorem narrows the options; which condition to require is a normative choice the paper must argue, meeting the strongest case for the others." },
+        { "id": "d", "text": "The theorem settles the legal question: since calibration is the only condition a lender can always meet, the law must require calibration and nothing else." }
+      ],
+      "correct": "c",
+      "explanation": "The result (abstract verified in the library) shows the conditions conflict except in special cases. It does not say which to prefer: that is a normative judgement, which must respect the constraint and answer the strongest opposing view.",
+      "sourceRef": { "sourceId": "kleinberg-2016-tradeoffs", "pinpoint": "Abstract" }
+    }
+  ]
+}

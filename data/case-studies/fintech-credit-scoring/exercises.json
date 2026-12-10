@@ -803,6 +803,178 @@
           "maxScore": 4
         }
       ]
+    },
+    {
+      "id": "capstone-proposal-8",
+      "title": "Exercise 6 — Capstone gate 1: research question and proposal",
+      "week": 8,
+      "prompt": "Write the proposal that opens your capstone (gate 1), about 500 words. Your topic may be one of the five candidate topics in the Week 8 outline (Art. 6(3) self-assessment as regulatory design; credit scoring after C-634/21 and Regulation (EU) 2026/1744; Türkiye's AI bill against Law No. 6698 Art. 11(1)(g) and the EU model; algorithmic collusion, the AI Act and competition law; allocating liability for agentic payments) or your own. Whatever the topic, use one of the four fictional case packs as the paper's worked illustration: Quillmere unless your topic concerns another pack (for example the Tidewren agentic payments assistant for liability, or the Velderhaven benefits system for public-sector enforcement). The proposal has five parts: (1) the central question in one or two sentences, and the reader it serves; (2) the state of knowledge (about 150 words); (3) the gap, and why it matters now (about 100 words); (4) the method, why it fits, what it cannot show, and the date your law is stated as of (about 100 words); (5) at least five references, each a library record with its status, plus a list of the sources the paper will need that are not yet verified in the library and how you will verify them. Then create your project in the Research Studio from the template and enter the question, scope and methodology. Write your proposal before you read the rubric: the rubric is the marking guide and states what a strong proposal does.",
+      "guidance": [
+        "Apply the five tests of Lesson 8.2 to your question: contestable, not a lookup, answerable with your method and sources, significant to a named reader, bounded.",
+        "Which of Lesson 8.1's methods does your question need? If it needs two, which one defines the object and which one answers the question?",
+        "What can your method not observe before the Annex III rules apply on 2 December 2027?",
+        "Which provision your paper depends on is not yet verified in the library, and what will it cost you to verify it before you write?",
+        "Who would act differently on your answer? Name them.",
+        "Which position in the literature will you argue against, and can you state it at its strongest in two sentences?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-gdpr-2016-679",
+        "cjeu-c-634-21",
+        "tr-law-6698",
+        "eu-pld-2024-2853",
+        "epstein-king-2002-rules-of-inference",
+        "michaels-2006-functional-method",
+        "ec-ai-act-impact-assessment-2021",
+        "page-2021-prisma-2020"
+      ],
+      "answerLabel": "Your proposal",
+      "links": [
+        {
+          "label": "QPD Engine record (the default worked illustration)",
+          "target": "inventory",
+          "system": "qpd-engine"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "question",
+          "criterion": "Research question",
+          "description": "Expected: one or two sentences that pass the five tests of Lesson 8.2. The question is contestable (a competent reader could answer it differently), is not a lookup (not, for example, 'when do the Annex III rules apply?', which Art. 113 as amended by Regulation (EU) 2026/1744 Art. 1(40) answers: 2 December 2027), can be answered with a named method and obtainable sources, names the reader it serves, and is bounded by jurisdiction, instruments, actors and date. 4 points: all five tests met, with a named reader. 2-3 points: contestable and bounded, but the reader is unnamed or the question is answerable only with data the learner cannot obtain. 0-1 point: a topic rather than a question, a lookup, or a question that no method in reach can answer.",
+          "maxScore": 4
+        },
+        {
+          "id": "knowledge",
+          "criterion": "State of knowledge",
+          "description": "Expected: the main positions in the debate are named and attributed to works the learner has read and recorded, with each statement of law pinned to a verified provision (for example AI Act Art. 6(3)-(4) and Art. 80 for self-assessment; GDPR Art. 22(1)-(4) and C-634/21 for credit scoring; Law No. 6698 Art. 11(1)(g) for Türkiye; PLD Arts. 2(1) and 4(1) for liability). Positions are organised by argument, not listed by source. 4 points: positions named and attributed, organised by argument, law pinned to verified provisions. 2-3 points: sources listed rather than positions, or law stated without pinpoints. 0-1 point: no identifiable debate, or works cited that were not read.",
+          "maxScore": 4
+        },
+        {
+          "id": "gap",
+          "criterion": "Gap and significance",
+          "description": "Expected: the gap follows from the state of knowledge (a reading the texts leave open, a question no one has answered, an effect no one has measured, a comparison no one has made) and the proposal says why it matters now, for example because the Art. 112 reports are due from 2 August 2028 or because Regulation (EU) 2026/1744 changed the design. 4 points: a specific gap that follows from the state of knowledge, with a reason it matters now. 2-3 points: a plausible gap that does not follow from what was mapped, or no reason it matters now. 0-1 point: no gap, or a gap that is only 'little has been written on this'.",
+          "maxScore": 4
+        },
+        {
+          "id": "method",
+          "criterion": "Method",
+          "description": "Expected: the method is named (doctrinal, comparative functional, socio-legal or empirical, law and economics or regulatory impact analysis, normative, computational, or a stated combination of two), justified against the question, its limits stated (for example that a doctrinal reading cannot show whether self-assessment works, or that effects of the Annex III rules cannot be observed before 2 December 2027), and the law stated as of a date. 4 points: method named, fitted to the question, limits stated, date given. 2-3 points: method named and fitted but limits or date missing. 0-1 point: no method, or a method that cannot answer the question asked.",
+          "maxScore": 4
+        },
+        {
+          "id": "feasibility",
+          "criterion": "Feasibility and sources plan",
+          "description": "Expected: at least five references, each a library record with its status, and an honest plan for what is missing: the sources the paper depends on that are not yet verified (for example Law No. 4054 Arts. 4 and 6, the PLD's Arts. 8 and 10, the GDPR definition of profiling) or not in the library at all (for example Art. 101 TFEU), with how and when each will be verified; and a scope that 4,000-6,000 words can answer. 4 points: five or more records with statuses and a dated verification plan for every missing source. 2-3 points: references listed without statuses, or missing sources acknowledged without a plan. 0-1 point: fewer than five references, or reliance on sources not in the library.",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: a question whose answer is a lookup; a survey without a question; citing a work not read or not recorded in the library; stating the content of a provision not yet verified in the library (for example the GDPR definition of profiling, Law No. 4054 Art. 4 or PLD Art. 10); giving 2 August 2026 as the date the Annex III rules apply; treating a draft (such as the Commission's draft classification guidelines) as adopted guidance; treating a comparison as proof that one rule is better.",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library, each with a pinpoint, and names every other provision it needs with the note that it is not yet verified in the library; cites scholarship only for what its record's verification covers (for most of this week's readings, the abstract); labels interpretation as interpretation; states the date the law is current to.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
+      "id": "capstone-paper-8",
+      "title": "Exercise 7 — Capstone: working paper or policy brief, review and oral defence",
+      "week": 8,
+      "prompt": "Write your capstone as a working paper (5,000-6,000 words) or a policy brief (4,000-5,000 words with a one-page summary), on the question your gate-1 proposal (Exercise 6) fixed, with its case pack as the worked illustration. Take it through the remaining gates in the Research Studio: (3) an outline in which each section states the claim it establishes and its sources; (4) a full draft, saved as a numbered version; (5) review: Claude's rubric feedback against this rubric, recorded as feedback from 'Claude (view, not a grade)', and at least one named human reviewer's feedback recorded as manual feedback, followed by a response to review that says what you changed and what you did not, and why; (6) revision and an oral-defence simulation with Claude as examiner (about 30 minutes: a five-minute opening, questions on method, sources, the strongest objection, time and consequence, and a closing). In the answer box below, record: an abstract of at most 250 words; the review record (each reviewer's name, the draft version reviewed, the date and the main changes made); and what you would change after the defence. Export the final version to Markdown for the portfolio. This exercise is assessed by rubric-based self-assessment and the named reviewer's feedback only; the app produces no grade for it. Write your paper before you read the rubric: the rubric is the marking guide.",
+      "guidance": [
+        "Does every section of your outline establish one claim? Which section would you cut first, and why have you not?",
+        "State the strongest objection to your thesis as its best advocate would. Does your answer meet it on its best facts?",
+        "Which sentences state law, which interpretation, which recommendation? Would a reader know without asking?",
+        "Which of your sources is weakest, and which did you not verify? How does that limit your claim, and does the paper say so?",
+        "If you chose a policy brief: are there at least three options, including doing nothing, with costs and who bears them, and the evidence that would change your recommendation?",
+        "What would change your conclusion? Name the finding or development, and the claim it would affect."
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-ai-act-consolidated",
+        "eu-gdpr-2016-679",
+        "ec-draft-guidelines-high-risk-classification",
+        "iapp-aigp-bok-v2-1",
+        "epstein-king-2002-rules-of-inference",
+        "michaels-2006-functional-method",
+        "kleinberg-2016-tradeoffs",
+        "schrepel-2021-computational-antitrust"
+      ],
+      "answerLabel": "Your abstract, review record and post-defence changes",
+      "links": [
+        {
+          "label": "QPD Engine record (the default worked illustration)",
+          "target": "inventory",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Quillmere organisation page",
+          "target": "organization"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "contribution",
+          "criterion": "Contribution",
+          "description": "Expected: the paper answers the question fixed at gate 1 with a thesis a competent reader could dispute, and adds something the literature map shows was missing: a reading, a comparison, a measurement, an argument or a recommendation that follows from its analysis. 4 points: a clear, disputable thesis that fills the mapped gap. 2-3 points: a thesis that is clear but restates existing positions, or drifts from the gate-1 question. 0-1 point: a survey without a thesis.",
+          "maxScore": 4
+        },
+        {
+          "id": "method",
+          "criterion": "Method in use",
+          "description": "Expected: the method stated at gate 1 is applied, not only announced; its limits are stated where they bite (for example that the effects of the Annex III rules cannot be observed before 2 December 2027, or that a functional comparison does not by itself show which rule is better); any second method has a defined role. 4 points: method applied consistently, limits stated where they matter. 2-3 points: method applied unevenly, or limits stated only in the introduction. 0-1 point: the method announced is not the one used, or claims exceed what it can support.",
+          "maxScore": 4
+        },
+        {
+          "id": "law",
+          "criterion": "Accuracy of law",
+          "description": "Expected: every statement of law is correct, pinned to a verified provision and current as of the stated date: for example Art. 6(3)-(4), Art. 49(2) and Art. 80 read with Regulation (EU) 2026/1744 Art. 1(42) for self-assessment; Annex III point 5(b), Art. 113 as amended by Art. 1(40), GDPR Art. 22(1)-(4) and C-634/21 for credit scoring; Art. 112 for evaluation and review. Replaced paragraphs are cited through the amending act or the consolidated text. 4 points: no error of provision, date or status, with amendments read in. 2-3 points: one error of date or status, or an amendment overlooked, that does not change the conclusion. 0-1 point: an error that changes the conclusion, or law stated from outdated commentary.",
+          "maxScore": 4
+        },
+        {
+          "id": "argument",
+          "criterion": "Structure of the argument",
+          "description": "Expected: each section establishes one claim with grounds and a warrant; the claims together establish the thesis; statements are labelled as law, proposal, guidance, interpretation or recommendation; and the conclusion or recommendation follows from claims already made. 4 points: every section earns its place and the conclusion follows. 2-3 points: the argument holds but one section establishes no claim, or a warrant is missing at a key step. 0-1 point: the conclusion does not follow from the analysis.",
+          "maxScore": 4
+        },
+        {
+          "id": "steelman",
+          "criterion": "Strongest opposing view",
+          "description": "Expected: the paper states the strongest objection to its thesis as its best advocate would (for a critique of Art. 6(3): the derogation's narrowness, the Art. 6(4) documentation, the Art. 80(1) evaluation and the Art. 80(7) circumvention fine as a proportionate allocation of enforcement effort) and answers it on the sources, not by dismissal. 4 points: stated at its strongest and answered on the sources. 2-3 points: mentioned, but in a weak form or answered by assertion. 0-1 point: absent, or a straw man.",
+          "maxScore": 4
+        },
+        {
+          "id": "form",
+          "criterion": "Form and audience",
+          "description": "Expected: the form fits the reader. A working paper has a thesis, literature and gap, method, argument, objection and limits. A policy brief has the problem and why now, at least three options including the status quo, costs and who bears them, enforcement and capacity, a recommendation, and the evidence that would change it, with a one-page summary. 4 points: the chosen form carried through, written for its reader. 2-3 points: the form is recognisable but one element is missing (for example the status quo option or the limits). 0-1 point: the forms are mixed, or the reader is unclear.",
+          "maxScore": 4
+        },
+        {
+          "id": "defence",
+          "criterion": "Review and defence",
+          "description": "Expected: the review record shows Claude's feedback labelled as a view and at least one named human reviewer against a numbered draft, with a response to review; in the defence the learner explains the method and its limits, knows which sources are verified and what each supports, restates and answers the strongest objection, gets provisions and dates right, and names concrete changes afterwards (Lesson 8.3, section 6). 4 points: named human review recorded and answered, and a defence that meets every criterion of the Lesson 8.3 defence rubric. 2-3 points: review recorded but not answered, or a defence with one weak area. 0-1 point: no named human reviewer, or no defence record.",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: a citation to a work not read or not recorded in the library; a fabricated or wrong pinpoint; stating the content of a provision not yet verified in the library; presenting Claude's feedback, or a self-rating, as a grade; treating a draft or a proposal as law; reproducing or closely paraphrasing a paywalled standard or the AIGP performance indicators; stating that any organisation, fictional or real, is compliant.",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library, and names every other provision it relies on with the note that it is not yet verified in the library; cites scholarship only for what its record's verification covers, extending a check before relying on more; discloses that agent-verified provisions ('counsel to re-check') await the owner's batch review; labels translations and interpretations; states the date the law is current to; records in the method section how AI tools were used.",
+          "maxScore": 4
+        }
+      ]
     }
   ]
 }
