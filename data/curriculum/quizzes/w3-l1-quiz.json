@@ -1,0 +1,134 @@
+{
+  "id": "w3-l1-quiz",
+  "lessonSlug": "w3-l1-comparative-method",
+  "title": "Check: comparative method, the EU benchmark and the international instruments",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "The Turkish AI bill 2/2234 was submitted to the Grand National Assembly on 24 June 2024 and is shown 'in committee' on the Assembly's record. Which nature label belongs on a comparison cell that rests on it?",
+      "options": [
+        { "id": "a", "text": "law, because it was submitted to the legislature" },
+        { "id": "b", "text": "proposal: a text that is not in force, whatever its prospects" },
+        { "id": "c", "text": "guidance, because it is not binding" },
+        { "id": "d", "text": "interpretation, because its outcome is uncertain" }
+      ],
+      "correct": "b",
+      "explanation": "A bill in committee is a proposal. Guidance is a non-binding instrument issued by a public body (a policy paper, regulator guidance); interpretation is an analyst's reading. Submission to the legislature does not make a text law.",
+      "sourceRef": { "sourceId": "tr-ai-bill-proposal", "pinpoint": "Number, date, title and status" }
+    },
+    {
+      "id": "q2",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Which statement is an interpretation rather than a statement of what an instrument says?",
+      "options": [
+        { "id": "a", "text": "The UK's AI Opportunities Action Plan was published on 13 January 2025." },
+        { "id": "b", "text": "The UK's AI Opportunities Action Plan shows a deliberate divergence from the EU model." },
+        { "id": "c", "text": "The UK's 2024 response sets out five cross-sectoral principles for existing regulators." },
+        { "id": "d", "text": "The AI Act's Annex III high-risk rules apply from 2 December 2027." }
+      ],
+      "correct": "b",
+      "explanation": "Reading the Action Plan as a deliberate divergence from the EU is an analytical judgement, and the comparison matrix labels it as interpretation. The other three are checkable statements about what an instrument says or when it applies.",
+      "sourceRef": { "sourceId": "uk-ai-opportunities-action-plan", "pinpoint": "Title and date" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Compare AI Act Art. 3(1) with the OECD definition (May 2024 update). Where is the main difference in wording?",
+      "options": [
+        { "id": "a", "text": "Only the OECD text requires the system to infer from its input how to generate outputs." },
+        { "id": "b", "text": "Only the AI Act lists recommendations and decisions among the outputs." },
+        { "id": "c", "text": "The AI Act puts autonomy and adaptiveness into the definition itself; the OECD text describes them in a separate sentence on how systems vary." },
+        { "id": "d", "text": "The OECD definition is limited to machine-learning systems." }
+      ],
+      "correct": "c",
+      "explanation": "From 'for explicit or implicit objectives' to 'physical or virtual environments' the two texts are the same. Art. 3(1) adds that the system 'is designed to operate with varying levels of autonomy' and 'may exhibit adaptiveness after deployment'; the OECD text says that 'Different AI systems vary in their levels of autonomy and adaptiveness after deployment.'",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(1)" }
+    },
+    {
+      "id": "q4",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Colorado's SB26-189 was signed on 14 May 2026. A lender in Denver declines a consumer's application on 20 December 2026 using a scoring model. Does SB26-189's reenacted part 17 govern that decision?",
+      "options": [
+        { "id": "a", "text": "Yes: it became law when the Governor signed it." },
+        { "id": "b", "text": "No: it takes effect on 1 January 2027 and applies to consequential decisions made on or after that date." },
+        { "id": "c", "text": "Yes, because Colorado statutes apply from the start of the legislative session in which they pass." },
+        { "id": "d", "text": "No: it applies only to developers, never to lenders." }
+      ],
+      "correct": "b",
+      "explanation": "Section 5 of SB26-189 makes the act take effect on 1 January 2027 (with listed provisions taking effect on passage) and apply to consequential decisions made on or after that date. A decision in December 2026 falls under the regime that applied before; Lesson 2 deals with that regime and its status in the library.",
+      "sourceRef": { "sourceId": "us-colorado-sb26-189", "pinpoint": "Sec. 5" }
+    },
+    {
+      "id": "q5",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Which sentence about Türkiye can you defend in a comparative note written on 10 December 2026?",
+      "options": [
+        { "id": "a", "text": "Türkiye has no AI law." },
+        { "id": "b", "text": "Türkiye regulates AI only through soft law." },
+        { "id": "c", "text": "This project has identified no enacted horizontal AI statute in Türkiye as of 10 December 2026; AI-related obligations it has verified arise from general law such as Law No. 6698, and an AI bill (2/2234) is in committee." },
+        { "id": "d", "text": "Türkiye will adopt an AI act modelled on the EU's in 2027." }
+      ],
+      "correct": "c",
+      "explanation": "Absence is a claim about a search: say what was searched and when, and what was found instead. (a) and (b) overstate what any search can show; (d) is a prediction, not a statement about the law.",
+      "sourceRef": { "sourceId": "tr-resmi-gazete", "pinpoint": "Official Gazette index" }
+    },
+    {
+      "id": "q6",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A developer established in the United States never places its scoring system on the Union market, but a lender in the Netherlands uses the scores it returns through an API. Which AI Act route is the one to examine first?",
+      "options": [
+        { "id": "a", "text": "Art. 2(1)(b): deployers established in the Union." },
+        { "id": "b", "text": "Art. 2(1)(c): providers and deployers in a third country, where the output produced by the AI system is used in the Union." },
+        { "id": "c", "text": "None: a third-country developer is outside the Regulation unless it has a Union establishment." },
+        { "id": "d", "text": "Art. 2(1)(g): affected persons." }
+      ],
+      "correct": "b",
+      "explanation": "The output route in Art. 2(1)(c) reaches third-country providers and deployers 'where the output produced by the AI system is used in the Union'. The Dutch lender is separately within Art. 2(1)(b) as a deployer established in the Union.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(1)(c)" }
+    },
+    {
+      "id": "q7",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "What may you state in a comparative note about the Council of Europe Framework Convention on AI (CETS No. 225), using only this library?",
+      "options": [
+        { "id": "a", "text": "That the EU, the UK and the US have ratified it and it is in force." },
+        { "id": "b", "text": "That it is a non-binding recommendation like the OECD's." },
+        { "id": "c", "text": "That it is a treaty, and that its signature, ratification and entry-into-force status could not be verified here because coe.int refused access; check the Treaty Office chart before stating it." },
+        { "id": "d", "text": "Nothing at all: an unverified source must not be mentioned." }
+      ],
+      "correct": "c",
+      "explanation": "The library records the convention as a treaty whose status is not verified (access refused on 1 and 17 November and 10 December 2026). Naming an unverified instrument with that note is correct practice; stating its status from memory is not.",
+      "sourceRef": { "sourceId": "coe-framework-convention-ai", "pinpoint": "Signature, ratification and entry into force" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "In the EU benchmark, from when do Chapter III, Sections 1-3 apply to a credit-scoring system that is high-risk under Art. 6(2) and Annex III point 5(b)?",
+      "options": [
+        { "id": "a", "text": "1 August 2024" },
+        { "id": "b", "text": "2 August 2026" },
+        { "id": "c", "text": "2 December 2027" },
+        { "id": "d", "text": "2 August 2028" }
+      ],
+      "correct": "c",
+      "explanation": "Art. 113, third paragraph, point (c), as amended by Regulation (EU) 2026/1744 Art. 1(40): 2 December 2027 for Annex III systems, 2 August 2028 for Annex I systems. 1 August 2024 is the entry into force; 2 August 2026 the default application date.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q9",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A comparative table says the EU 'lets providers opt out of the high-risk rules by self-assessment'. For QPD Engine, which profiles natural persons, why is that misleading?",
+      "options": [
+        { "id": "a", "text": "Because the Art. 6(3) derogation is available only to public authorities." },
+        { "id": "b", "text": "Because an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'." },
+        { "id": "c", "text": "Because Annex III does not cover credit scoring." },
+        { "id": "d", "text": "Because the derogation was repealed in 2026." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 6(3) lets a provider conclude that an Annex III system is not high-risk only where it poses no significant risk and meets one of four conditions, and never where it profiles natural persons. A comparison that omits the profiling exception misdescribes the EU rule for credit scoring.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
+    }
+  ]
+}

@@ -126,7 +126,7 @@ describe("case pack content", () => {
 
   it("every week assignment that points at a case exercise resolves to it, in the same week", () => {
     const refs = getProgram().weeks.filter((w) => w.assignment.exerciseRef);
-    expect(refs.map((w) => w.number)).toEqual([1, 2, 4, 5, 6, 7]);
+    expect(refs.map((w) => w.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     for (const w of refs) {
       const ex = getCaseExercise(w.assignment.exerciseRef!.caseId, w.assignment.exerciseRef!.exerciseId);
       expect(ex, `week ${w.number}`).not.toBeNull();

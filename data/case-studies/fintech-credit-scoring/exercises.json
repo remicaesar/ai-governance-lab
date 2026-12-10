@@ -216,6 +216,95 @@
       ]
     },
     {
+      "id": "comparative-note-2c",
+      "title": "Exercise 2c — Comparative note: QPD Engine in the EU, the UK, the US and Türkiye",
+      "week": 3,
+      "prompt": "Quillmere is considering licensing QPD Engine's score API to a lender in each of England, Colorado and Türkiye, while keeping the system in production in the Netherlands. Each lender would use Quillmere's probability of default and recommended thresholds to decide consumer loan applications, as the two EU retail partners do, and would send applicants' data to the API. Write a comparative note (about 2,000 words) to Quillmere's General Counsel on how QPD Engine would be treated in each of the four jurisdictions as of the date you write. For each jurisdiction, answer the six questions of Week 3, Lesson 1: what triggers the rules; who owes the duties (Quillmere, the lender, or both); what the duties are; what the applicant can demand; who enforces and how; and from when. Label every instrument you rely on as law, proposal, guidance or interpretation, and give its status on your date. Then add: (1) a short table of the differences that would change how Quillmere designs QPD Engine or contracts with each lender, as opposed to differences that only change the paperwork; and (2) the missing facts and unverified sources that would change your answer, ranked. Before you rely on any instrument the library has not verified, read it in its official source and record a provision check, or name it as not yet verified and leave its content out. Run the Risk Assessment Wizard on QPD Engine with the US module's credit and Colorado questions answered for the hypothetical, and save the screening with your assumptions in the analyst notes. Write your draft before you read the rubric: the rubric is the marking guide and states the expected analysis.",
+      "guidance": [
+        "Start with the EU, which you know from Week 2, but ask the new question: does licensing the API to lenders outside the Union change anything for Quillmere under Art. 2(1), given that the same system is already put into service in the Union?",
+        "In the UK, separate what the government's principles say (policy) from what binds a lender (data protection law). Which UK provisions on automated decisions have you actually read, and are they verified in the library?",
+        "In the US, which rules apply because a creditor took adverse action, whatever the model? Which apply because the decision is made in Colorado, and on which date does the answer change?",
+        "In Türkiye, who is the controller of the applicants' data: the bank, Quillmere, or both? What changes if Quillmere uses Turkish applicants' data to retrain the model, and which article governs sending the data to the Netherlands?",
+        "Quillmere's decline email reads 'your application did not meet our lending criteria'. Test it in each jurisdiction.",
+        "Where a jurisdiction's protection rests on a provision this library has not verified, your note can be accurate and incomplete; it cannot be complete and unsourced."
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-gdpr-2016-679",
+        "cjeu-c-634-21",
+        "eu-ccd2-2023-2225",
+        "uk-ai-regulation-response-2024",
+        "uk-data-use-and-access-act-2025",
+        "uk-gdpr",
+        "us-ecoa-15-usc-1691",
+        "us-reg-b-12-cfr-1002",
+        "us-fcra-15-usc-1681",
+        "us-colorado-sb26-189",
+        "us-colorado-sb24-205",
+        "us-eo-14365",
+        "tr-law-6698",
+        "tr-ai-bill-proposal",
+        "tr-kvkk-ai-recommendations"
+      ],
+      "answerLabel": "Your comparative note",
+      "links": [
+        {
+          "label": "Screen QPD Engine in the wizard (EU and US modules)",
+          "target": "wizard",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Quillmere organisation page",
+          "target": "organization"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "eu",
+          "criterion": "EU: outcome and basis",
+          "description": "Expected analysis: QPD Engine is an AI system (Art. 3(1)) that is high-risk under Art. 6(2) and Annex III point 5(b); the Art. 6(3) derogation is unavailable because it profiles natural persons (Art. 6(3), third subparagraph; the definition in Art. 3(52) is not yet verified in the library, so say the conclusion rests on it) and because its thresholds materially influence the outcome. Quillmere is its provider (Art. 3(3)); the EU retail partners are deployers with their own duties (Art. 26(1)). Chapter III, Sections 1-3 apply from 2 December 2027 (Art. 113 as amended by Regulation (EU) 2026/1744 Art. 1(40)). For the non-EU lenders, a strong answer explains that Art. 2(1)(a) and (c) turn on acts in the Union and on output used in the Union, so a lender in England, Colorado or Türkiye using the score outside the Union is not an EU deployer, while Quillmere's provider duties attach to the system it already puts into service in the Union (interpretation). The data-protection layer applies now: GDPR Art. 22(1)-(4) for automatic declines, with the CJEU's reading in C-634/21 (a score a lender 'draws strongly' on), and CCD2 Art. 18(3) on special categories from 20 November 2026. 4 points: classification with both reasons against Art. 6(3), roles, the date, the export question handled as interpretation, and GDPR Art. 22. 2-3 points: correct classification and date but the export question or the GDPR layer missing. 0-1 point: Art. 6(3) applied, a wrong date (2 August 2026 or 2 August 2028), or the AI Act treated as reaching the foreign lenders' decisions without analysis.",
+          "maxScore": 4
+        },
+        {
+          "id": "uk",
+          "criterion": "UK: outcome and basis",
+          "description": "Expected analysis: no horizontal AI statute identified by this project; the government's 2024 response sets out five cross-sectoral principles for existing regulators to apply within their remits, which is policy, not legislation, and creates no duties for Quillmere or the lender by itself. The place to look for an automated credit decision is the data-protection layer, which rests on the UK GDPR, not yet verified in the library, so it is not stated here as law. An agent reading records that UK GDPR Art. 22 was replaced by Art. 22A to Art. 22D (Data (Use and Access) Act 2025, s. 80; S.I. 2026/82); those records are not yet verified in the library, so the marking guide does not depend on the substitution or its date. A strong answer identifies that the UK's automated decision-making rules changed in 2025-26 and checks the current text on legislation.gov.uk: it either records a provision check and then applies them (the lender as controller; Quillmere's role depending on its use of the data), or names them with their status and leaves their content out; it notes that the ICO guidance and the financial-conduct layer are outside the library. 4 points: policy and law separated, the change to the automated decision-making rules identified, the current text checked or its status flagged, and roles. 2-3 points: the principles described accurately but the binding layer only gestured at, or the unverified rules stated as settled law with a source. 0-1 point: 'the UK has no AI law, so nothing applies', or the automated decision-making rules applied without checking the current text.",
+          "maxScore": 4
+        },
+        {
+          "id": "us",
+          "criterion": "US: outcome and basis",
+          "description": "Expected analysis: the Colorado lender, as creditor, must give a statement of reasons for adverse action (15 U.S.C. 1691(d)(2)); under Regulation B the reasons must be specific and indicate the principal reason(s), and statements based on 'internal standards or policies' or a failed score are insufficient (12 CFR 1002.9(b)(2)), so Quillmere's EU decline email would not do; ECOA's anti-discrimination rule (1691(a)) and the FCRA (1681m(a) where bureau data are used) apply too. The CFPB circulars on complex algorithms are withdrawn guidance; the statute and regulation are unchanged. For Colorado, a strong answer dates the regime: part 17 as repealed and reenacted by SB26-189 applies to consequential decisions made on or after 1 January 2027 (Sec. 5), with developer and deployer duties (Quillmere as developer, the lender as deployer), notices, records and rights to correction and meaningful human review as the library's check records; decisions before that date fall under SB24-205 as postponed, whose record requires update, so they need a fresh check. It names Executive Order 14365 (not yet verified in the library) and labels as interpretation that an executive order does not itself preempt State law. 4 points: the federal credit duties applied to the email, Colorado dated on both sides of 1 January 2027 with roles, and the federal-state question labelled. 2-3 points: federal duties right but Colorado undated, or Colorado right but the credit statutes missing. 0-1 point: 'the US has no AI law', or the NIST AI RMF or an executive order treated as binding on the lender.",
+          "maxScore": 4
+        },
+        {
+          "id": "tr",
+          "criterion": "Türkiye: outcome and basis",
+          "description": "Expected analysis: no horizontal AI statute identified by this project; Law No. 6698 applies. The Turkish bank is the controller of applicants' data (Art. 3); Quillmere is its processor or a controller in its own right depending on whether it uses the data for its own purposes (interpretation). Processing needs explicit consent or an Art. 5(2) condition (a contract-related condition is the natural candidate; retraining needs its own); the principles in Art. 4 apply; labels that reveal health or association membership raise Art. 6 as amended by Law No. 7499 (special categories, processing prohibited except in listed cases). Applicants may object to an adverse result from exclusively automated analysis (Art. 11(1)(g)); a strong answer contrasts it with GDPR Art. 22 (a right to object rather than a qualified prohibition, interpretation). Sending data to the Netherlands engages Art. 9 (transfers abroad, replaced by Law No. 7499), which is not yet verified in the library, as is Art. 10 (information duty). The KVKK's AI recommendations and generative AI guide are guidance; the AI bill 2/2234 is a proposal in committee (give the date you checked). 4 points: controller analysis, lawful condition, the special-category issue, Art. 11(1)(g) with the contrast, Art. 9 named with its status, and the bill correctly labelled. 2-3 points: Art. 11(1)(g) applied but the controller or transfer question missing. 0-1 point: Türkiye treated as unregulated, or the bill or guidance treated as law.",
+          "maxScore": 4
+        },
+        {
+          "id": "method",
+          "criterion": "Comparative method",
+          "description": "The six questions are answered for every jurisdiction in the same order; every instrument carries its nature (law, proposal, guidance, interpretation) and its status on the stated date; the closing table separates differences that change design or contracts (for example the duty holder, the inputs allowed, human review) from those that change only notices or records; the missing facts are ranked by how much they would change the answer.",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: comparing only 'does X have an AI law?'; treating policy papers, the NIST AI RMF, KVKK guidance or an executive order as binding on Quillmere or the lender; giving one date per jurisdiction where the layers apply at different times (GDPR now and the AI Act from 2 December 2027; federal credit law now and Colorado's reenacted part from 1 January 2027); citing the withdrawn CFPB circulars as law; stating the content of the UK's Arts. 22A-22D, Turkish Art. 9 or the Council of Europe convention without a recorded check; filling a gap from a secondary summary.",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library (for example AI Act Art. 2(1), Art. 3(1), Art. 6(1)-(4), Annex III point 5(b), Art. 26(1), Art. 86(1); 2026/1744 Art. 1(40); GDPR Art. 22(1)-(4); CCD2 Art. 18(3); 15 U.S.C. 1691(a) and (d)(2); 12 CFR 1002.9(a)(1)-(2) and (b)(2); 15 U.S.C. 1681m(a); Colorado SB26-189 Secs. 1 and 5; Law No. 6698 Arts. 3, 4, 5, 6 and 11); names the provisions not yet verified as such without stating their content, or records a check first; labels interpretation; makes no statement that Quillmere or any lender is or is not compliant.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
       "id": "framework-crosswalk-5",
       "title": "Exercise 3 — Framework-to-law crosswalk",
       "week": 5,

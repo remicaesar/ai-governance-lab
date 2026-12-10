@@ -1611,17 +1611,26 @@
       "authority": "Parliament of the United Kingdom",
       "jurisdiction": "UK",
       "sourceType": "binding_legislation",
-      "legalStatus": "Act of Parliament (Royal Assent 19 June 2025 per secondary sources; commenced in stages by regulations — not verified)",
+      "legalStatus": "Act of Parliament; enacted 19 June 2025 (legislation.gov.uk metadata); commenced in stages by regulations; s. 80 (automated decision-making) in force 5 February 2026 by S.I. 2026/82, reg. 2(j) — agent reading, not verified",
+      "publicationDate": "2025-06-19",
       "url": "https://www.legislation.gov.uk/ukpga/2025/18/contents",
       "subjects": ["uk-data-protection", "automated-decision-making"],
-      "provisions": [],
-      "notes": "Amends the UK GDPR, the Data Protection Act 2018 and PECR, including the rules on automated decision-making. Commencement is staged (GOV.UK 'Data Use and Access Act 2025: plans for commencement').",
+      "provisions": ["Sec. 80", "Sec. 142"],
+      "notes": "Amends the UK GDPR, the Data Protection Act 2018 and PECR, including the rules on automated decision-making. Commencement is staged (GOV.UK 'Data Use and Access Act 2025: plans for commencement'). Section 80 replaces UK GDPR Art. 22 with a new Chapter III, Section 4A (Arts. 22A-22D; record uk-gdpr); S.I. 2026/82 (record uk-si-2026-82-duaa-commencement-6) brought it into force on 5 February 2026, with a transitional provision for earlier decisions (reg. 5). On 2026-12-10 an agent (Week 3) read s. 80 and s. 142(1)-(2) and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED).",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Existence and citation (2025 c. 18) confirmed on the legislation.gov.uk contents page on 2026-11-17; the Royal Assent date and commencement were not checked against primary text.",
+      "verificationNotes": "Existence and citation (2025 c. 18) confirmed on the legislation.gov.uk contents page on 2026-11-17; the Royal Assent date and commencement were not checked against primary text. Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the legislation.gov.uk data.xml for ukpga/2025/18 (dc:modified 2026-12-08; SHA-256 ed5fea6d4164b91c0e6b18d44fe4468766f7d716633246decc4298a6ab2e7376): metadata EnactmentDate 2025-06-19; s. 80(1) 'For Article 22 of the UK GDPR (automated individual decision-making, including profiling) substitute—' Section 4A, Articles 22A to 22D (text as on the uk-gdpr record); s. 142(1) (commencement by regulations, except as provided by subsections (2) to (4)) and (2) (provisions in force on the day the Act is passed, including (h) powers to make regulations). The 5 February 2026 date for s. 80 comes from S.I. 2026/82, reg. 2(j). Not verified: UNVERIFIED until the owner signs off.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "legislation-gov-uk", "target": "ukpga/2025/18", "licence": "open"},
-      "publicationDate": "2025",
-      "rev": 1
+      "verifiedProvisions": [
+        { "provision": "Sec. 80", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Read on 2026-12-10 in the legislation.gov.uk data.xml: s. 80(1) substitutes Chapter III, Section 4A (Arts. 22A-22D) for UK GDPR Art. 22 — Art. 22A (a decision is 'based solely on automated processing if there is no meaningful human involvement in the taking of the decision'; a 'significant decision' produces a legal or similarly significant effect; the extent of profiling to be considered); Art. 22B (restrictions where special categories of data or Art. 6(1)(ea) are relied on); Art. 22C (safeguards: information, representations, human intervention, contesting the decision); Art. 22D (regulations by the Secretary of State). In force 5 February 2026 (S.I. 2026/82, reg. 2(j)); reg. 5 keeps the old rules for decisions taken before that date to which Art. 22(3) applied.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 142(1)-(2)", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Read on 2026-12-10: commencement by regulations (s. 142(1)); provisions in force on Royal Assent, including powers to make regulations (s. 142(2)(h)).", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 2
     },
     {
       "id": "uk-data-protection-act-2018",
@@ -1650,13 +1659,42 @@
       "legalStatus": "In force (as amended)",
       "url": "https://www.legislation.gov.uk/eur/2016/679/contents",
       "subjects": ["uk-data-protection", "automated-decision-making"],
-      "provisions": [],
-      "notes": "Articles 22A-22D on automated decision-making were inserted by the Data (Use and Access) Act 2025 (secondary sources; not checked).",
+      "provisions": ["Arts. 22A-22D"],
+      "notes": "Art. 22 was replaced by Chapter III, Section 4A 'Automated individual decision-making' (Arts. 22A-22D), substituted by the Data (Use and Access) Act 2025, s. 80(1) (record uk-data-use-and-access-act-2025), in force 5 February 2026 (S.I. 2026/82, reg. 2(j); reg. 5 keeps the old Art. 22(3) safeguards for decisions taken before that date). Read on 2026-12-10 by an agent (Week 3) and recorded as an agent proposal awaiting the owner's sign-off. No provision check is recorded on this record because the library's provision parser does not read article numbers with a capital-letter suffix ('Art. 22A'); the same text is recorded, as a proposal, on the Data (Use and Access) Act record under s. 80.",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Existence confirmed on legislation.gov.uk on 2026-11-17 (contents page); text not reviewed. Weekly refresh of 2026-11-30 (Claude, agent, aigl-r1-20261201; counsel to re-check) reported a changed document: the legislation.gov.uk data.xml carries dc:modified 2026-11-24, and against the copy fetched on 2026-11-24 the only text change is an editorial correction in Art. 4(2) ('m.aking available' now 'making available'); the other differences are reordered amendment annotations. One annotation reads 'Ch. 3 Section 4A substituted for Art. 22 (19.6.2025 for specified purposes, 5.2.2026 in so far as not already in force) by Data (Use and Access) Act 2025 (c. 18), ss. 80(1), 142(1)(2)(h); S.I. 2026/82, reg. 2(j)'. The five unapplied effects (word substitutions in Arts. 57(2), 57(3)-(4), 77 and 80(2) by S.I. 2026/386) were all recorded before 2026-11-24. Text still not reviewed.",
+      "verificationNotes": "Existence confirmed on legislation.gov.uk on 2026-11-17 (contents page); text not reviewed. Weekly refresh of 2026-11-30 (Claude, agent, aigl-r1-20261201; counsel to re-check) reported a changed document: the legislation.gov.uk data.xml carries dc:modified 2026-11-24, and against the copy fetched on 2026-11-24 the only text change is an editorial correction in Art. 4(2) ('m.aking available' now 'making available'); the other differences are reordered amendment annotations. One annotation reads 'Ch. 3 Section 4A substituted for Art. 22 (19.6.2025 for specified purposes, 5.2.2026 in so far as not already in force) by Data (Use and Access) Act 2025 (c. 18), ss. 80(1), 142(1)(2)(h); S.I. 2026/82, reg. 2(j)'. The five unapplied effects (word substitutions in Arts. 57(2), 57(3)-(4), 77 and 80(2) by S.I. 2026/386) were all recorded before 2026-11-24. Text still not reviewed. Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the legislation.gov.uk data.xml for eur/2016/679 (dc:modified 2026-11-24; SHA-256 f924ad7ddd0d69e61dee6b01e2a5301fb7c1f52fb532fbf5fe73c2f7f14b3981): Art. 22 shown omitted; Chapter III, Section 4A with Art. 22A (Automated processing and significant decisions), Art. 22B (Restrictions on automated decision-making), Art. 22C (Safeguards for automated decision-making) and Art. 22D (Further provision about automated decision-making), read in full; the annotation on Section 4A reads as above and ends '(with reg. 5)'. Not verified: UNVERIFIED until the owner signs off.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "legislation-gov-uk", "target": "eur/2016/679", "licence": "open"},
-      "rev": 2
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 3
+    },
+    {
+      "id": "uk-si-2026-82-duaa-commencement-6",
+      "title": "The Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026 (S.I. 2026/82)",
+      "authority": "UK Government (statutory instrument)",
+      "jurisdiction": "UK",
+      "sourceType": "implementing_delegated_measure",
+      "legalStatus": "Made 29 January 2026 (legislation.gov.uk metadata); brings, among others, s. 80 of the 2025 Act into force on 5 February 2026 (reg. 2(j)) — agent reading, not verified",
+      "publicationDate": "2026-01-29",
+      "effectiveDate": "2026-02-05",
+      "url": "https://www.legislation.gov.uk/uksi/2026/82/contents",
+      "subjects": ["uk-data-protection", "automated-decision-making", "commencement"],
+      "provisions": [],
+      "notes": "Reg. 2 brings listed provisions of the Data (Use and Access) Act 2025 'so far as not already in force' into force on 5 February 2026, including (j) 'section 80 (automated decision-making)'. Reg. 5: 'The amendments made by section 80 of, and Schedule 6 to, the 2025 Act do not apply in relation to any decision taken before 5th February 2026 to which Article 22(3) of the UK GDPR (automated individual decision-making, including profiling) or section 14 or 50(2) of the 2018 Act (automated decision-making authorised by law: safeguards) applied.' No provision check is recorded because the library's provision parser does not read regulation numbers ('reg. 2(j)').",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the legislation.gov.uk data.xml for uksi/2026/82 (dc:modified 2026-02-03; SHA-256 03f88216a8a37ed6471ea691df528b9975aea285dd2b593a98943e5cc2e89baf): title; made 29 January 2026; reg. 1 (citation and interpretation); reg. 2 opening words and point (j); reg. 5 (quoted in the notes). The other points of reg. 2 and regs. 3-4 and 6-7 were not read. Not verified: UNVERIFIED until the owner signs off.",
+      "reviewIntervalMonths": 12,
+      "fetch": {"recipe": "legislation-gov-uk", "target": "uksi/2026/82", "licence": "open"},
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 1
     },
     {
       "id": "uk-ai-security-institute",
@@ -1736,10 +1774,10 @@
       "provisions": [],
       "notes": "Check the Council of Europe Treaty Office chart of signatures and ratifications before stating its status for any State.",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Fetch blocked on 2026-11-01 and 2026-11-17 (HTTP 403 on coe.int, including the Treaty Office page for CETS No. 225, from both a script and a fetch tool). Metadata not confirmed.",
+      "verificationNotes": "Fetch blocked on 2026-11-01 and 2026-11-17 (HTTP 403 on coe.int, including the Treaty Office page for CETS No. 225, from both a script and a fetch tool). Metadata not confirmed. Tried again on 2026-12-10 by Claude (agent, aigl-edu-week3), counsel to re-check: HTTP 403 from a script for the Treaty Office pages for CETS No. 225 (full-list?module=signatures-by-treaty&treatynum=225 and module=treaty-detail) and for rm.coe.int; a headless Chrome session was shown the Cloudflare page 'Sorry, you have been blocked' ('You are unable to access www.coe.int'). Signature, ratification and entry-into-force status still not confirmed.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "manual", "licence": "metadata-only"},
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "kr-ai-basic-act",
@@ -1916,10 +1954,10 @@
       "legalStatus": "In force (adopted 24 March 2016; Resmî Gazete 7 April 2016, No. 29677); amended, among others, by Law No. 7499 of 2 March 2024 (Arts. 6 and 9, provisional Art. 3)",
       "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6698&MevzuatTur=1&MevzuatTertip=5",
       "subjects": ["turkiye", "data-protection"],
-      "provisions": ["Art. 3", "Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 11"],
-      "notes": "Consolidated text read from the mevzuat.gov.tr PDF endpoint (MevzuatMetin/1.5.6698.pdf), which carries the amendment notes. Art. 9 (transfers abroad) was replaced by Law No. 7499; read it with the KVKK's secondary legislation on transfers.",
+      "provisions": ["Art. 3", "Art. 4", "Art. 5", "Art. 6", "Art. 9", "Art. 10", "Art. 11"],
+      "notes": "Consolidated text read from the mevzuat.gov.tr PDF endpoint (MevzuatMetin/1.5.6698.pdf), which carries the amendment notes. Art. 9 (transfers abroad) was replaced by Law No. 7499; read it with the KVKK's secondary legislation on transfers. On 2026-12-10 an agent (Week 3) read the new Art. 9 and Art. 10 (information duty) in the same PDF and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED).",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17 against the consolidated text from https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6698.pdf: header (Kanun Numarası 6698; Kabul Tarihi 24/3/2016; Resmî Gazete 7/4/2016, Sayı 29677); MADDE 3 (definitions, incl. açık rıza, kişisel veri, veri sorumlusu, veri işleyen); MADDE 4 (general principles); MADDE 5 (conditions for processing); MADDE 6 as amended by Law 7499 (special categories; 6(2) repealed, 6(3) replaced 2/3/2024); MADDE 9 replaced by 7499/34 (not read in detail); MADDE 11(1) rights, incl. (g) objection to a result against the person arising solely from automated analysis.",
+      "verificationNotes": "Checked on 2026-11-17 against the consolidated text from https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6698.pdf: header (Kanun Numarası 6698; Kabul Tarihi 24/3/2016; Resmî Gazete 7/4/2016, Sayı 29677); MADDE 3 (definitions, incl. açık rıza, kişisel veri, veri sorumlusu, veri işleyen); MADDE 4 (general principles); MADDE 5 (conditions for processing); MADDE 6 as amended by Law 7499 (special categories; 6(2) repealed, 6(3) replaced 2/3/2024); MADDE 9 replaced by 7499/34 (not read in detail); MADDE 11(1) rights, incl. (g) objection to a result against the person arising solely from automated analysis. Re-read on 2026-12-10 by Claude (agent, aigl-edu-week3), counsel to re-check, in the consolidated PDF fetched that day (SHA-256 1ad27253b0068d4c3d991b92b68c6bc1104439430160f4350a3f04fbb211f2b5): the header and MADDE 3, 4, 5, 6 (with the 7499/33 notes on 6(2) and 6(3)) and 11(1) read as described above; MADDE 11(1)(g) reads 'İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle kişinin kendisi aleyhine bir sonucun ortaya çıkmasına itiraz etme'.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "mevzuat-pdf", "target": "1.5.6698", "licence": "open"},
       "verifiedProvisions": [
@@ -1927,7 +1965,8 @@
         "Art. 4",
         "Art. 5",
         { "provision": "Art. 6", "status": "VERIFIED", "note": "As amended by Law No. 7499 (2/3/2024): 6(2) repealed, 6(3) replaced." },
-        { "provision": "Art. 9", "status": "UNVERIFIED", "note": "Replaced by Law No. 7499 (2/3/2024); the amendment note was seen, the new text was not read." },
+        { "provision": "Art. 9", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Replaced by Law No. 7499 (2/3/2024). The new text was read on 2026-12-10 in the consolidated PDF: (1) transfer abroad where a condition in Art. 5 or 6 is met and there is an adequacy decision; (2)-(3) adequacy decisions by the Board, published in the Resmî Gazete and reviewed at least every four years, and the factors considered; (4) without an adequacy decision, one of the listed appropriate safeguards (agreements between public bodies, binding corporate rules, standard contracts announced by the Board, written undertakings the Board authorises), provided the data subject can exercise their rights and seek effective remedies in the destination country; (5) standard contracts notified to the Authority within five working days; (6)-(7) incidental transfers; (8) onward transfers; (9) Board permission where Türkiye's or the data subject's interests would be seriously harmed; (10) other laws reserved; (11) procedures by regulation.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Art. 10", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Read on 2026-12-10 in the consolidated PDF: when personal data are obtained, the controller or the person it authorises must inform data subjects of (a) the identity of the controller and of any representative, (b) the purpose of processing, (c) to whom and for what purpose the data may be transferred, (ç) the method and legal ground of collection and (d) the other rights listed in Art. 11.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
         "Art. 11"
       ],
       "verification": {
@@ -1935,7 +1974,7 @@
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "tr-kvkk-ai-recommendations",
@@ -2039,21 +2078,21 @@
       "jurisdiction": "TR",
       "sourceType": "policy_consultation",
       "legalStatus": "Bill submitted 24 June 2024; status 'KOMİSYONDA' (in committee) on the TBMM record on 2026-11-17; not enacted",
+      "publicationDate": "2024-06-24",
       "url": "https://www.tbmm.gov.tr/Yasama/KanunTeklifi/e21539a0-888a-4500-81be-01904a918c53",
       "subjects": ["turkiye", "legislative-proposals"],
       "provisions": [],
-      "notes": "Private member's bill (first signatory a member for Kocaeli, HEDEP group). Main committee: Sanayi, Ticaret, Enerji, Tabii Kaynaklar, Bilgi ve Teknoloji Komisyonu (referred 25/06/2024). Later AI bills exist (e.g. 2/3358, reported by secondary sources; not checked).",
+      "notes": "Private member's bill (first signatory a member for Kocaeli, HEDEP group). Main committee: Sanayi, Ticaret, Enerji, Tabii Kaynaklar, Bilgi ve Teknoloji Komisyonu (referred 25/06/2024). Agent proposal, owner to sign off (Week 3), UNVERIFIED: on 2026-12-10 Claude (agent, aigl-edu-week3) read on the same TBMM record a secondary committee (Tali Komisyon) Adalet Komisyonu, entered 25/06/2024 and shown 'Komisyonda', and the record's summary ('Teklifin Özeti') giving the bill's aims as the safe, ethical and fair use of AI technologies, the protection of personal data, preventing breaches of privacy rights and a regulatory framework for developing and using AI systems; the bill text was not read. Later AI bills exist (e.g. 2/3358, reported by secondary sources; not checked).",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Checked on 2026-11-17 against the TBMM bill record (tbmm.gov.tr/Yasama/KanunTeklifi/e21539a0-…): 'Dönemi ve Yasama Yılı 28 / 2', 'Esas Numarası 2 / 2234', 'Başkanlığa Geliş Tarihi 24/06/2024', 'Teklifin Başlığı Yapay Zeka Kanun Teklifi', 'Son Durumu KOMİSYONDA', main committee entry 25/06/2024. Relied on only for its number, date, title and status; the bill text was not read.",
+      "verificationNotes": "Checked on 2026-11-17 against the TBMM bill record (tbmm.gov.tr/Yasama/KanunTeklifi/e21539a0-…): 'Dönemi ve Yasama Yılı 28 / 2', 'Esas Numarası 2 / 2234', 'Başkanlığa Geliş Tarihi 24/06/2024', 'Teklifin Başlığı Yapay Zeka Kanun Teklifi', 'Son Durumu KOMİSYONDA', main committee entry 25/06/2024. Relied on only for its number, date, title and status; the bill text was not read. Re-checked on 2026-12-10 by Claude (agent, aigl-edu-week3), counsel to re-check, against the same TBMM bill record: 'Son Durumu KOMİSYONDA' unchanged and 'Teklifin Sonucu' empty; main committee entry 25/06/2024 unchanged. Relied on only for its number, date, title and status; the agent's further readings of this record are recorded in the notes as an unverified proposal.",
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
-      "publicationDate": "2024-06-24",
       "verification": {
         "verifier": "Claude (agent, aigl-m6-coverage), counsel to re-check",
         "date": "2026-11-17",
         "method": "agent"
       },
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "kleinberg-2016-tradeoffs",
@@ -2146,6 +2185,93 @@
       },
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "federal-register", "target": "2026-20321", "licence": "open"}
+    },
+    {
+      "id": "us-eo-14365",
+      "title": "Executive Order 14365 of December 11, 2025 — Ensuring a National Policy Framework for Artificial Intelligence (90 FR 58499)",
+      "authority": "Executive Office of the President (United States)",
+      "jurisdiction": "US",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Executive order (binds federal agencies; not a statute); signed 11 December 2025, published 16 December 2025 (FR Doc. 2025-23092) — agent reading, not verified",
+      "publicationDate": "2025-12-16",
+      "effectiveDate": "2025-12-11",
+      "url": "https://www.federalregister.gov/documents/2025/12/16/2025-23092/ensuring-a-national-policy-framework-for-artificial-intelligence",
+      "subjects": ["us-ai-policy", "federal-preemption", "state-ai-laws"],
+      "provisions": ["Sec. 1", "Sec. 2", "Sec. 3", "Sec. 4", "Sec. 5", "Sec. 6", "Sec. 7", "Sec. 8", "Sec. 9"],
+      "notes": "Directs federal action against State AI laws that conflict with a policy of a 'minimally burdensome national policy framework for AI': an AI Litigation Task Force (Sec. 3), a Commerce evaluation of State AI laws (Sec. 4), conditions on BEAD and discretionary grant funding (Sec. 5), an FCC proceeding on a Federal reporting and disclosure standard (Sec. 6), an FTC policy statement (Sec. 7; proposed on 7 July 2026, record us-ftc-ai-accuracy-policy-statement-2026) and a legislative recommendation for a preemptive Federal framework with listed carve-outs (Sec. 8). Sec. 1 names Colorado's law. An executive order does not itself displace State law: preemption needs a statute, a valid federal regulation or a court ruling (interpretation, counsel to re-check). A Federal Register full-text search on 2026-12-10 for '14365' returned the FTC proposal and no Commerce, FCC or Justice Department document implementing the order; agency websites and court dockets were not searched.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the Federal Register API record and raw text of FR Doc. 2025-23092 (90 FR 58499-58501; raw text SHA-256 b887522af2246fad7907ac73bdc4b8126db5ed09b08e676dd4070ee6668cdf4d): 'Executive Order 14365 of December 11, 2025'; Secs. 1-9 read in full (see the provision notes). Not verified: UNVERIFIED until the owner signs off.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "federal-register", "target": "2025-23092", "licence": "open"},
+      "verifiedProvisions": [
+        { "provision": "Sec. 1", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Purpose: 'State-by-State regulation by definition creates a patchwork of 50 different regulatory regimes'; names 'a new Colorado law banning \"algorithmic discrimination\"'; calls for 'a minimally burdensome national standard--not 50 discordant State ones'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 2", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Policy: 'to sustain and enhance the United States' global AI dominance through a minimally burdensome national policy framework for AI.'", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 3", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). AI Litigation Task Force, established by the Attorney General within 30 days, 'whose sole responsibility shall be to challenge State AI laws inconsistent with the policy set forth in section 2'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 4", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Within 90 days the Secretary of Commerce publishes an evaluation of existing State AI laws identifying 'onerous laws' and laws to refer to the Task Force.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 5", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). (a) BEAD non-deployment funding Policy Notice; (b) agencies to assess conditioning discretionary grants on States not enacting, or agreeing not to enforce, conflicting AI laws.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 6", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). The FCC Chairman to initiate a proceeding on 'a Federal reporting and disclosure standard for AI models that preempts conflicting State laws'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 7", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). The FTC Chairman to issue within 90 days a policy statement on 15 U.S.C. 45 explaining when State laws 'that require alterations to the truthful outputs of AI models are preempted'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 8", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Legislative recommendation for 'a uniform Federal policy framework for AI that preempts State AI laws that conflict' with the order's policy; not to propose preempting otherwise lawful State AI laws on child safety, compute and data-centre infrastructure, State procurement and use of AI, and other topics to be determined.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 9", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). General provisions; 9(c): the order 'is not intended to, and does not, create any right or benefit, substantive or procedural, enforceable at law or in equity'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "us-eo-14409",
+      "title": "Executive Order 14409 of June 2, 2026 — Promoting Advanced Artificial Intelligence Innovation and Security (91 FR 34565)",
+      "authority": "Executive Office of the President (United States)",
+      "jurisdiction": "US",
+      "sourceType": "binding_legislation",
+      "legalStatus": "Executive order (binds federal agencies; not a statute); signed 2 June 2026, published 5 June 2026 (FR Doc. 2026-11415) — agent reading, not verified",
+      "publicationDate": "2026-06-05",
+      "effectiveDate": "2026-06-02",
+      "url": "https://www.federalregister.gov/documents/2026/06/05/2026-11415/promoting-advanced-artificial-intelligence-innovation-and-security",
+      "subjects": ["us-ai-policy", "frontier-models", "cybersecurity"],
+      "provisions": ["Sec. 1", "Sec. 2", "Sec. 3", "Sec. 4", "Sec. 5"],
+      "notes": "Cyber defence of federal systems, an AI cybersecurity clearinghouse and a voluntary framework under which developers may give the Federal Government access to 'covered frontier models' before release (Sec. 3), with an express statement that it creates no mandatory licensing or preclearance (Sec. 3(c)). Compare the mandatory frontier-model statutes in California (SB 53) and New York (RAISE Act) and the EU's Chapter V.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the Federal Register API record and raw text of FR Doc. 2026-11415 (91 FR 34565-34567; raw text SHA-256 6ad66b8e9936e8a3fc1b8c2044f86264f0f590aa015f6bb74708e43cfbadc2e6): 'Executive Order 14409 of June 2, 2026'; Secs. 1-5 read in full (see the provision notes). Not verified: UNVERIFIED until the owner signs off.",
+      "reviewIntervalMonths": 6,
+      "fetch": {"recipe": "federal-register", "target": "2026-11415", "licence": "open"},
+      "verifiedProvisions": [
+        { "provision": "Sec. 1", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). Purpose and policy: 'to promote AI innovation and security by working collaboratively with the private sector'.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 3", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). A classified benchmarking process to designate 'covered frontier models' (3(a)); a voluntary framework for developers to give the Federal Government access to such models for up to 30 days before release to other trusted partners (3(b)); 3(c): 'Nothing in this section shall be construed to authorize the creation of a mandatory governmental licensing, preclearance, or permitting requirement for the development, publication, release, or distribution of new AI models, including frontier models.'", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" },
+        { "provision": "Sec. 5", "status": "UNVERIFIED", "note": "Agent proposal, owner to sign off (Week 3). General provisions; 5(c): no right or benefit enforceable at law.", "verifiedBy": "Claude (agent, aigl-edu-week3), counsel to re-check", "date": "2026-12-10" }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 1
+    },
+    {
+      "id": "us-ftc-ai-accuracy-policy-statement-2026",
+      "title": "FTC, Policy Statement Concerning the Suppression of Accuracy in Artificial Intelligence Systems — proposed policy statement; request for comments (91 FR 41638, 7 July 2026)",
+      "authority": "Federal Trade Commission",
+      "jurisdiction": "US",
+      "sourceType": "policy_consultation",
+      "legalStatus": "Proposed policy statement; comments due by 31 July 2026; no final statement found in the Federal Register on 2026-12-10 — agent reading, not verified",
+      "publicationDate": "2026-07-07",
+      "url": "https://www.federalregister.gov/documents/2026/07/07/2026-13628/policy-statement-concerning-the-suppression-of-accuracy-in-artificial-intelligence-systems",
+      "subjects": ["us-ai-policy", "consumer-protection", "federal-preemption"],
+      "provisions": [],
+      "notes": "Proposes how the FTC Act's prohibition of deceptive acts or practices (15 U.S.C. 45; record us-ftc-act-s5) applies to companies that market AI systems whose outputs are steered 'contrary to consumers' reasonable expectations', including to comply with a State law; it names Colorado's 'recently revised Artificial Intelligence Act' and argues implied preemption of conflicting State law. A Federal Register full-text search for '14365' returns it, consistent with EO 14365, Sec. 7 (record us-eo-14365) — inference. A proposal, not a final statement, and a policy statement in any case does not bind courts.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the Federal Register API record and full-text HTML of FR Doc. 2026-13628 (91 FR 41638-41642; File No. P264200; docket FTC-2026-0859): action 'Proposed policy statement; request for comments.'; dates 'Comments must be received on or before Friday, July 31, 2026.'; summary; Part I (Summary), including 'steering an AI system in this manner may deceive consumers in violation of section 5 of the FTC Act. That is true even if the deceptive steering is done in an effort to comply with State laws.'; the sentence 'Although the FTC Act does not expressly preempt State law, State law is impliedly preempted to the extent it conflicts with a Federal regulatory scheme.' Parts II-IV were not read in full. A Federal Register search on 2026-12-10 for 'Suppression of Accuracy' returned only this document. Not verified: UNVERIFIED until the owner signs off.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "federal-register", "target": "2026-13628", "licence": "open"},
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week3), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "rev": 1
     },
     {
       "id": "us-bis-remote-access-ifr-2026",

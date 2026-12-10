@@ -5,7 +5,7 @@ status: example
 fictional: true
 asOf: "2026-11-01"
 order: 1
-summary: "A Dutch consumer lender's credit-scoring model, fraud screen and chat assistant: Annex III point 5(b), GDPR Article 22 and CCD2. The running case of the eight-week intensive (Weeks 1, 2, 5, 6 and 7)."
+summary: "A Dutch consumer lender's credit-scoring model, fraud screen and chat assistant: Annex III point 5(b), GDPR Article 22 and CCD2. The running case of the eight-week intensive (Weeks 1, 2, 3, 5, 6 and 7)."
 ---
 
 > **Fictional scenario.** Quillmere Credit, its products, staff and data are invented for teaching. Nothing here describes a real company. Nothing in this case study is a statement that any organisation is or is not legally compliant, and no checklist here is a certification.
@@ -52,6 +52,7 @@ The file is incomplete. Good analysis identifies which missing facts change the 
 
 - Week 1 lessons on AI systems, failure modes and governance give the technical vocabulary (scores, thresholds, proxies, explanations). Exercise 1 is the issue-spotting memo.
 - Week 2 (EU AI Act architecture, roles and risk classification): Exercise 2a classifies the three systems with the Risk Assessment Wizard; Exercise 2b is the role and classification memo.
+- Week 3 (comparative regulation): Exercise 2c is the comparative note on QPD Engine licensed to lenders in England, Colorado and Türkiye alongside its EU use.
 - Week 5 (frameworks and standards): the framework-to-law crosswalk.
 - Week 6 (operational compliance): the gap analysis and remediation plan.
 - Week 7 (end-to-end simulation): the completed impact assessment and the draft audit report.
