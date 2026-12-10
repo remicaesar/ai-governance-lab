@@ -2578,6 +2578,56 @@
       "rev": 2
     },
     {
+      "id": "eu-tfeu-competition",
+      "title": "Treaty on the Functioning of the European Union (consolidated version 2016): Articles 101 and 102 (competition rules applying to undertakings)",
+      "authority": "Member States of the European Union (primary law)",
+      "jurisdiction": "EU",
+      "sourceType": "binding_legislation",
+      "legalStatus": "In force (primary law; consolidated version published in OJ C 202, 7.6.2016, Art. 101 at p. 88 and Art. 102 at p. 89)",
+      "publicationDate": "2016-06-07",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E101",
+      "subjects": [
+        "competition",
+        "market-power",
+        "algorithmic-collusion",
+        "self-preferencing"
+      ],
+      "provisions": [
+        "Art. 101",
+        "Art. 102"
+      ],
+      "notes": "The EU competition rules for undertakings, recorded for Week 4, Lesson 4 (markets, openness and power). Art. 101: agreements, decisions of associations and concerted practices restricting competition, void under Art. 101(2), with the exemption conditions of Art. 101(3). Art. 102: abuse of a dominant position, with an illustrative list. Their application to algorithms and AI markets rests on case law and Commission practice, none of which this record holds. Türkiye's counterparts are Law No. 4054 Arts. 4 and 6 (record tr-law-4054).",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Verified on 2026-12-10 by Claude (agent, aigl-edu-week4), counsel to re-check, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED. Read in the consolidated version of the Treaty in the Official Journal (OJ C 202, 7.6.2016; Publications Office XHTML for CELEX 12016E101, normalised-text SHA-256 db85a674b49c…, and 12016E102, normalised-text SHA-256 a28cc7d091ad…) from the Publications Office: the OJ header of each page (C 202/88 and C 202/89, 7.6.2016) and Arts. 101 and 102 verbatim (provision notes). Relied on as the current text: the library records no Treaty revision after 2016, and the agent did not search for a later consolidated version. Case law and Commission guidance on these articles are not part of this record. Fetched by hand: the celex recipe's target pattern does not accept the three-digit article CELEX numbers of the Treaty (12016E101, 12016E102), so refresh is manual.",
+      "verifiedProvisions": [
+        {
+          "provision": "Art. 101",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the consolidated version of the Treaty in the Official Journal (OJ C 202, 7.6.2016; Publications Office XHTML for CELEX 12016E101, normalised-text SHA-256 db85a674b49c…, and 12016E102, normalised-text SHA-256 a28cc7d091ad…): paragraphs 1-3. Art. 101(1): prohibited as incompatible with the internal market are 'all agreements between undertakings, decisions by associations of undertakings and concerted practices which may affect trade between Member States and which have as their object or effect the prevention, restriction or distortion of competition within the internal market', in particular those which (a) 'directly or indirectly fix purchase or selling prices or any other trading conditions' and (b)-(e). Art. 101(2): such agreements or decisions 'shall be automatically void'. Art. 101(3): paragraph 1 may be declared inapplicable to agreements, decisions or concerted practices that contribute to improving production or distribution or to promoting technical or economic progress, 'while allowing consumers a fair share of the resulting benefit', and that do not impose restrictions not indispensable to those objectives or afford the possibility of eliminating competition in respect of a substantial part of the products in question.",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
+          "date": "2026-12-10"
+        },
+        {
+          "provision": "Art. 102",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the consolidated version of the Treaty in the Official Journal (OJ C 202, 7.6.2016; Publications Office XHTML for CELEX 12016E101, normalised-text SHA-256 db85a674b49c…, and 12016E102, normalised-text SHA-256 a28cc7d091ad…): 'Any abuse by one or more undertakings of a dominant position within the internal market or in a substantial part of it shall be prohibited as incompatible with the internal market in so far as it may affect trade between Member States.' Such abuse may, in particular, consist in (a) 'directly or indirectly imposing unfair purchase or selling prices or other unfair trading conditions'; (b) 'limiting production, markets or technical development to the prejudice of consumers'; (c) 'applying dissimilar conditions to equivalent transactions with other trading parties, thereby placing them at a competitive disadvantage'; (d) making contracts subject to supplementary obligations which 'have no connection with the subject of such contracts'.",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
+          "date": "2026-12-10"
+        }
+      ],
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week4), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 24,
+      "fetch": {
+        "recipe": "manual",
+        "licence": "open"
+      },
+      "rev": 1
+    },
+    {
       "id": "eu-ucpd-2005-29",
       "title": "Directive 2005/29/EC concerning unfair business-to-consumer commercial practices in the internal market (Unfair Commercial Practices Directive)",
       "authority": "European Parliament and Council of the European Union",
