@@ -15,7 +15,7 @@
         { "id": "d", "text": "No, because Art. 6(3) applies only to systems under Annex I." }
       ],
       "correct": "c",
-      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which borrows the definition in Article 4, point (4), of the GDPR; that GDPR text is not yet verified in the library.",
+      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which borrows the GDPR definition: 'any form of automated processing of personal data consisting of the use of personal data to evaluate certain personal aspects relating to a natural person', including the person's 'economic situation' and 'reliability' (GDPR Art. 4(4)). Estimating an applicant's probability of default from the applicant's own data is such an evaluation.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
     },
     {
@@ -199,6 +199,48 @@
       "correct": "b",
       "explanation": "Art. 6(1a): AI systems 'solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency, automation or convenience or quality control shall not qualify as safety components'; Art. 6(1b): those 'the failure or malfunctioning of which would endanger health and safety shall qualify'. Art. 6(1c) adds that a third-party assessment required solely for non-safety risks such as electromagnetic interference does not satisfy Art. 6(1)(b), so (c) is wrong too.",
       "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(8)" }
+    },
+    {
+      "id": "q15",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A provider releases a general-purpose AI model under a free and open-source licence and publishes its weights, architecture and usage information. The model is not classified as having systemic risk. Which Art. 53(1) obligations still bind it?",
+      "options": [
+        { "id": "a", "text": "None: open-source models are outside Chapter V." },
+        { "id": "b", "text": "All four: the open-source exception applies only to AI systems under Art. 2(12)." },
+        { "id": "c", "text": "The copyright policy (point (c)) and the public training-content summary (point (d)); the two documentation duties in points (a) and (b) do not apply." },
+        { "id": "d", "text": "Only the technical documentation for the AI Office (point (a))." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 53(2): 'The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available.' Points (c) and (d) are not lifted. Had the model systemic risk, 'This exception shall not apply' and all four would bind.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 53(2)" }
+    },
+    {
+      "id": "q16",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "What must the copyright policy required by Art. 53(1)(c) do in particular?",
+      "options": [
+        { "id": "a", "text": "Obtain a licence for every work used in training." },
+        { "id": "b", "text": "Identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790." },
+        { "id": "c", "text": "Publish the full list of training works." },
+        { "id": "d", "text": "Nothing specific: it is a general statement of intent." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 53(1)(c): providers shall 'put in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790'. Article 4(3) of that Directive is the text-and-data-mining opt-out. The training-content duty in point (d) is a 'sufficiently detailed summary' on the AI Office template, not a full list (c).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 53(1)(c)" }
+    },
+    {
+      "id": "q17",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Art. 3(52) of the AI Act adopts the GDPR definition of profiling. Which of these is NOT an element of that definition in GDPR Art. 4(4)?",
+      "options": [
+        { "id": "a", "text": "Automated processing, in any form." },
+        { "id": "b", "text": "Use of personal data to evaluate certain personal aspects relating to a natural person." },
+        { "id": "c", "text": "A decision producing legal effects or similarly significantly affecting the person." },
+        { "id": "d", "text": "Aspects such as the person's economic situation or reliability, named among the examples." }
+      ],
+      "correct": "c",
+      "explanation": "GDPR Art. 4(4): ''profiling' means any form of automated processing of personal data consisting of the use of personal data to evaluate certain personal aspects relating to a natural person, in particular to analyse or predict aspects concerning that natural person's performance at work, economic situation, health, personal preferences, interests, reliability, behaviour, location or movements'. A decision with legal or similarly significant effects is a condition of GDPR Art. 22(1), not of the definition; so a system can profile, and fall within the absolute Art. 6(3) exception, without deciding anything itself.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 4(4)" }
     }
   ]
 }

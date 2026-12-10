@@ -171,6 +171,20 @@
       "correct": "b",
       "explanation": "Point (da), inserted by Regulation (EU) 2026/1744 Art. 1(38)(b), lists 'obligations of providers and operators pursuant to Article 25(2) and (4)' in Art. 99(4), whose tier is 'administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher' (consolidated text). (a) is the Art. 5 tier in Art. 99(3).",
       "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 99(4)" }
+    },
+    {
+      "id": "q13",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A provider wants the quarterly retraining of its high-risk credit model to fall within the Art. 43(4) carve-out for pre-determined changes. What must its technical documentation contain under Annex IV?",
+      "options": [
+        { "id": "a", "text": "Only a statement in the instructions for use that the model is retrained quarterly." },
+        { "id": "b", "text": "A detailed description of the pre-determined changes to the system and its performance, with the technical solutions adopted to keep it compliant through them (point 2(f)), and test logs and reports, dated and signed, that cover those changes (point 2(g))." },
+        { "id": "c", "text": "A new EU declaration of conformity for each retraining." },
+        { "id": "d", "text": "Nothing: continuous learning is outside Annex IV." }
+      ],
+      "correct": "b",
+      "explanation": "Annex IV point 2(f) asks for 'where applicable, a detailed description of pre-determined changes to the AI system and its performance, together with all the relevant information related to the technical solutions adopted to ensure continuous compliance of the AI system with the relevant requirements set out in Chapter III, Section 2'; point 2(g) asks for 'test logs and all test reports dated and signed by the responsible persons, including with regard to pre-determined changes as referred to under point (f)'. Art. 43(4) excludes from substantial modification only changes 'pre-determined by the provider at the moment of the initial conformity assessment' that 'are part of the information contained in the technical documentation referred to in point 2(f) of Annex IV'. A sentence in the instructions (a) is not that documentation.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Annex IV point 2(f)" }
     }
   ]
 }

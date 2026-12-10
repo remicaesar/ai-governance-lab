@@ -185,6 +185,20 @@
       "correct": "b",
       "explanation": "Art. 2(8) excludes 'any research, testing or development activity regarding AI systems or AI models prior to their being placed on the market or put into service', and then: 'Testing in real world conditions shall not be covered by that exclusion.' A trial on real applicants is testing in real world conditions.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(8)" }
+    },
+    {
+      "id": "q14",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Under Art. 101 and Art. 113, who may fine a provider of a general-purpose AI model for failing to supply information the Commission requested under Art. 91, how much at most, and from when does that power apply?",
+      "options": [
+        { "id": "a", "text": "The national market surveillance authority, up to EUR 35 000 000 or 7 % of worldwide turnover, from 2 August 2025." },
+        { "id": "b", "text": "The Commission, up to 3 % of the provider's annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher, from 2 August 2026." },
+        { "id": "c", "text": "The Commission, up to EUR 15 000 000 or 3 % of worldwide turnover, from 2 August 2025 with the rest of Chapter XII." },
+        { "id": "d", "text": "No one: the Art. 91 request is not backed by a fine." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 101(1): the Commission may impose fines 'not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher' where the provider intentionally or negligently 'failed to comply with a request for a document or for information pursuant to Article 91, or supplied incorrect, incomplete or misleading information' (point (b)). Art. 113, third paragraph, point (b), applies Chapter XII from 2 August 2025 'with the exception of Article 101', so Art. 101 applies from the general date, 2 August 2026 (c). Option (a) is the Art. 99(3) tier for prohibited practices, imposed nationally.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 101(1)" }
     }
   ]
 }

@@ -37,7 +37,7 @@ provisions:
   - { sourceId: nist-ai-rmf-1-0, pinpoint: "Part 1 §1", why: "The Framework does not prescribe risk tolerance; measurement may 'fail to account for differences in affected groups and contexts'." }
   - { sourceId: nist-ai-rmf-1-0, pinpoint: "Part 2 §5", why: "MAP 5.1 (likelihood and magnitude of each impact), MANAGE 1.3 (mitigating, transferring, avoiding or accepting) and MANAGE 1.4 (residual risk documented)." }
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 35(7)", why: "The DPIA's risk assessment is a risk to the rights and freedoms of data subjects, not to the controller." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Annex IV", why: "Not yet verified in this library (agent proposal awaiting the owner's sign-off): the technical documentation, which records the risk management system. Do not state its content until you have read and recorded the text.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Annex IV", why: "The technical documentation, which records the risk management system; Week 2 lesson (b) reads its point 2(f)-(g)." }
 socraticQuestions:
   - "Before reading on: Quillmere's risk register scores 'proxy discrimination' at likelihood 4, severity 4. What would you need to know to agree or disagree with each number? Who should be in the room when they are set?"
   - "Is the likelihood of wrongful decline the same number for every applicant? If not, whose likelihood belongs in the register?"
@@ -88,7 +88,7 @@ And "due consideration shall be given to the technical knowledge, experience, ed
 
 **Feedback from the field.** The post-market monitoring system "shall actively and systematically collect, document and analyse relevant data which may be provided by deployers or which may be collected through other sources on the performance of high-risk AI systems throughout their lifetime" ([[src:eu-ai-act-2024-1689|Art. 72(1)-(2)]]). Those data feed Art. 9(2)(c). A monitoring dashboard that cannot see segments cannot feed a risk process that must find segment harms.
 
-The record that documents all this is the technical documentation, whose content Annex IV sets out. Annex IV is **not yet verified in the library**; its content is not stated here.
+The record that documents all this is the technical documentation, whose content Annex IV sets out. Annex IV is verified in the library, and Week 2 lesson (b) reads its point 2(f)-(g); this lesson does not go through its points.
 
 ## 2. Identify, analyse, evaluate, treat
 

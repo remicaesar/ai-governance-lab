@@ -47,8 +47,8 @@ provisions:
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 35(7)", why: "The DPIA's minimum content." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 40(2)", why: "Requires update in this library: a subparagraph was added by Regulation (EU) 2026/1744 Art. 1(17). Cite the amended text through that provision.", unverifiedShown: true }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 17(2)", why: "Requires update in this library: replaced by Regulation (EU) 2026/1744 Art. 1(11). Cite the amended text through that provision.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Annex IV", why: "Not yet verified in this library (agent proposal awaiting the owner's sign-off): the content of the technical documentation. Do not state it until you have read and recorded the text.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Not yet verified in this library: confidentiality of information obtained by authorities and bodies applying the Regulation. Named for orientation only.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Annex IV", why: "The content of the technical documentation; Week 2 lesson (b) reads its point 2(f)-(g)." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information obtained by authorities and bodies applying the Regulation; taught in Week 2 lesson (a)." }
 socraticQuestions:
   - "Answer before reading on: Quillmere is ISO/IEC 42001 certified. Which of QPD Engine's obligations has it thereby discharged? Write your answer down with its basis; you will revisit it at the end of the lesson."
   - "A harmonised standard is voluntary, yet following it gives a legal presumption. What does the presumption actually shift, and who could still argue that a system meeting the standard breaches the law?"
@@ -189,8 +189,8 @@ A crosswalk that draws a line from "ISO/IEC 42001 clause X" to "AI Act Art. Y" c
 ## What could not be read, and why it matters
 
 - **The standards themselves.** ISO/IEC standards and EN 18286 are paid; ISO's catalogue pages answered scripted requests with a Cloudflare challenge. The library records metadata only, and the owner keeps any licensed copy outside the repository.
-- **The AI Act's technical documentation annex.** Annex IV, which says what the technical documentation must contain, is **not yet verified in the library** (an agent proposal awaits the owner's sign-off); its content is not stated here, although the QMS and the conformity assessment both depend on it.
-- **Confidentiality.** Art. 78, on the confidentiality of information that authorities and bodies obtain, is **not yet verified in the library**. It matters when a provider worries that disclosing its documentation to an authority exposes trade secrets; read it before advising on that point.
+- **The AI Act's technical documentation annex.** Annex IV, which says what the technical documentation must contain, is verified in the library, and Week 2 lesson (b) reads its point 2(f)-(g); this lesson does not go through its points, although the QMS and the conformity assessment both depend on it.
+- **Confidentiality.** Art. 78, on the confidentiality of information that authorities and bodies obtain, is verified in the library and taught in Week 2 lesson (a). It matters when a provider worries that disclosing its documentation to an authority exposes trade secrets; read it before advising on that point.
 - **Case law on standards.** The Court of Justice has considered whether harmonised standards form part of EU law and whether access to them must be free. That case law is not in the library, so its holdings are not stated here; read the judgments before you rely on either proposition.
 
 ## Policy debates to keep in view

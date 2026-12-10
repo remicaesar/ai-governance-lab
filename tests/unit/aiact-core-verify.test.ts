@@ -16,8 +16,9 @@ const entries = (id: string) => record(id).verifiedProvisions.filter((e): e is E
 
 /**
  * Agent re-check of 2026-12-10 (aigl-edu-aiact-core) of the AI Act provisions Weeks 4-7 rest on: the corpus v1 proposals for
- * Arts. 9-15, 19, 72 and 73 (Art. 53 and Annex IV held), and the provider, sandbox, governance, enforcement and GPAI-fine articles the record
- * did not list. VERIFIED where Regulation (EU) 2026/1744 left the text alone, REQUIRES UPDATE where it replaced it, with the
+ * Arts. 9-15, 19, 72 and 73, and the provider, sandbox, governance, enforcement and GPAI-fine articles the record did not list. Art. 53,
+ * Annex IV and Arts. 78 and 101, held here while Week 2 lessons named them as not yet verified, were checked by the follow-up task
+ * (tests/unit/art53-annex-iv-verify.test.ts). VERIFIED where Regulation (EU) 2026/1744 left the text alone, REQUIRES UPDATE where it replaced it, with the
  * amending points verified on the 2026/1744 record and the amended text on the consolidated record.
  */
 describe("AI Act core provisions re-checked on 2026-12-10", () => {
@@ -40,24 +41,13 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     expect(art4a.verifiedBy).toBe(V1);
   });
 
-  it("holds Art. 53 at its corpus v1 proposal while Week 2 lesson (c) still names it as not yet verified", () => {
-    for (const p of ["Art. 53", "Art. 53(1)", "Art. 53(1)(a)", "Art. 53(4)"]) {
-      expect(status(AIA, p), p).toBe("UNVERIFIED");
-      expect(status(CONSOLIDATED, p), p).toBe("UNVERIFIED");
+  it("Art. 53 and Annex IV, held here, are now checked by the follow-up task and no longer carry a corpus v1 proposal", () => {
+    for (const p of ["Art. 53(1)", "Annex IV point 2(f)"]) {
+      expect(status(AIA, p), p).toBe("VERIFIED");
+      expect(status(CONSOLIDATED, p), p).toBe("VERIFIED");
     }
-    expect(entries(AIA).find((e) => e.provision === "Art. 53(1)-(7)")!.verifiedBy).toBe(V1);
-    expect(entries(CONSOLIDATED).find((e) => e.provision === "Art. 53")!.verifiedBy).toBe(V1);
-  });
-
-  it("holds Annex IV at its corpus v1 proposal while Week 2 lesson (b) still says it is not verified in this library", () => {
-    const points = Array.from({ length: 9 }, (_, i) => `Annex IV point ${i + 1}`);
-    for (const p of ["Annex IV", ...points, "Annex IV point 2(a)", "Annex IV point 2(f)"]) {
-      expect(status(AIA, p), p).toBe("UNVERIFIED");
-      expect(status(CONSOLIDATED, p), p).toBe("UNVERIFIED");
-    }
-    const aia = entries(AIA).filter((e) => e.provision.includes("Annex IV"));
-    expect(aia.map((e) => [e.provision, e.status, e.verifiedBy, e.date])).toEqual([[points.join("; "), "UNVERIFIED", V1, "2026-12-03"]]);
-    expect(entries(CONSOLIDATED).find((e) => e.provision === "Annex IV")!.verifiedBy).toBe(V1);
+    expect(entries(AIA).filter((e) => /^(Art\. 53|Annex IV)/.test(e.provision)).map((e) => e.verifiedBy)).not.toContain(V1);
+    expect(entries(CONSOLIDATED).filter((e) => /^(Art\. 53|Annex IV)/.test(e.provision)).map((e) => e.verifiedBy)).not.toContain(V1);
   });
 
   it("adds the provider, standards, sandbox, governance, enforcement and GPAI-fine articles to the record, each with its status", () => {
@@ -75,9 +65,9 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     for (const p of ["Art. 17", "Art. 57", "Art. 75", "Art. 77"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
     // Paragraphs and articles 2026/1744 inserted are not in this text: they are read on the 2026/1744 and consolidated records.
     for (const p of ["Art. 57(3a)", "Art. 64(3)", "Art. 75(1a)", "Art. 77(1a)", "Art. 60a", "Art. 75a"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
-    // Arts. 78 and 101 are listed but held without a check while Week 2 lesson (a) names them as not verified in this library.
-    for (const p of ["Art. 78", "Art. 78(1)", "Art. 101", "Art. 101(1)"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
-    expect(entries(AIA).filter((e) => /^Art\. (78|101)\b/.test(e.provision))).toEqual([]);
+    // Arts. 78 and 101, listed here without a check while Week 2 lesson (a) named them as not verified, are checked by the follow-up task.
+    for (const p of ["Art. 78", "Art. 78(1)", "Art. 101", "Art. 101(1)"]) expect(status(AIA, p), p).toBe("VERIFIED");
+    expect(entries(AIA).filter((e) => /^Art\. (78|101)\b/.test(e.provision)).map((e) => e.verifiedBy)).not.toContain(TASK);
   });
 
   it("verifies the amending points on the 2026/1744 record, replacing the corpus v1 proposals", () => {
@@ -91,10 +81,10 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     for (const p of ["Art. 9", "Art. 10(1)", "Art. 11(1)", "Art. 13", "Art. 72(3)", "Art. 73", "Art. 17(2)", "Art. 40(2)", "Art. 57(3a)", "Art. 60a", "Art. 64(3)", "Art. 75(1a)", "Art. 75a(4)", "Art. 75c(5)", "Art. 75d", "Art. 77(1b)"]) {
       expect(status(CONSOLIDATED, p), p).toBe("VERIFIED");
     }
-    expect(entries(CONSOLIDATED).filter((e) => e.verifiedBy === V1).map((e) => e.provision)).toEqual(["Art. 53", "Annex IV"]);
+    expect(entries(CONSOLIDATED).filter((e) => e.verifiedBy === V1).map((e) => e.provision)).toEqual([]);
   });
 
-  it("each check of this task is a dated agent check that says what it read; no corpus v1 proposal remains except Arts. 4a and 53 and Annex IV", () => {
+  it("each check of this task is a dated agent check that says what it read; no corpus v1 proposal remains except Art. 4a", () => {
     const mine = [AIA, OMNIBUS, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.verifiedBy === TASK).map((e) => ({ id, e })));
     expect(mine.length).toBeGreaterThan(60);
     for (const { id, e } of mine) {
@@ -106,17 +96,17 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
       else expect(e.note, at).toMatch(/2026\/1744 Art\. 1\(\d+\)/);
     }
     const left = [AIA, OMNIBUS, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.verifiedBy === V1).map((e) => `${id} ${e.provision}`));
-    expect(left.sort()).toEqual([`${AIA} Art. 4a(1)-(2)`, `${AIA} Art. 53(1)-(7)`, `${AIA} ${Array.from({ length: 9 }, (_, i) => `Annex IV point ${i + 1}`).join("; ")}`, `${CONSOLIDATED} Art. 53`, `${CONSOLIDATED} Annex IV`].sort());
+    expect(left).toEqual([`${AIA} Art. 4a(1)-(2)`]);
     const stored = listProvisionChecks(db, AIA).find((c) => c.provision === "Art. 9(1)")!;
     expect(stored.verifiedBy).toBe(TASK);
     expect(stored.verifiedDate).toBe("2026-12-10");
   });
 
-  it("the corpus v1 chunks now show VERIFIED for unchanged text, REQUIRES UPDATE for replaced text and UNVERIFIED only for Arts. 4a and 53 and Annex IV", () => {
+  it("the corpus v1 chunks now show VERIFIED for unchanged text, REQUIRES UPDATE for replaced text and UNVERIFIED only for Art. 4a", () => {
     const chunks = corpusWithStatus(CORPORA.find((c) => c.sourceId === AIA)!).chunks;
     for (const c of chunks) {
       const replaced = /^Art\. (10(\(1\)|\(6\))?|11(\(1\))?|72(\(3\))?)$/.test(c.reference) || /^Art\. (10\((1|6)\)|11\(1\)|72\(3\))\(/.test(c.reference);
-      if (c.reference.startsWith("Art. 4a") || c.reference.startsWith("Art. 53") || c.reference.startsWith("Annex IV")) expect(c.status, c.reference).toBe("UNVERIFIED");
+      if (c.reference.startsWith("Art. 4a")) expect(c.status, c.reference).toBe("UNVERIFIED");
       else if (replaced) expect(c.status, c.reference).toBe("REQUIRES_UPDATE");
       else expect(c.status, c.reference).toBe("VERIFIED");
     }
