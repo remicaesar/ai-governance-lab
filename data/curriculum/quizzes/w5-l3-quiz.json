@@ -1,0 +1,148 @@
+{
+  "id": "w5-l3-quiz",
+  "lessonSlug": "w5-l3-ai-risk-assessment",
+  "title": "Check: assessing AI risk and AI Act Art. 9",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "How does the AI Act define 'risk'?",
+      "options": [
+        { "id": "a", "text": "The combination of the probability of an occurrence of harm and the severity of that harm." },
+        { "id": "b", "text": "The likelihood that a system will be classified as high-risk." },
+        { "id": "c", "text": "The composite of an event's probability and the magnitude of its positive or negative consequences." },
+        { "id": "d", "text": "Any uncertainty affecting the provider's objectives." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 3(2): 'risk' means the combination of the probability of an occurrence of harm and the severity of that harm. Option (c) paraphrases NIST's broader definition, which also admits positive consequences.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(2)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A retail partner starts applying Quillmere's PD and recommended thresholds to approve buy-now-pay-later limits for customers under 21, a population Quillmere never trained on. Under Art. 9(2), how should Quillmere treat this?",
+      "options": [
+        { "id": "a", "text": "Ignore it: risks outside the intended purpose are the partner's alone." },
+        { "id": "b", "text": "As a matter only for the partner's DPIA." },
+        { "id": "c", "text": "As a substantial modification that makes the partner the provider, ending Quillmere's duties." },
+        { "id": "d", "text": "As a possible case of reasonably foreseeable misuse, whose risks must be estimated and evaluated; consider also whether the system is likely to have an adverse impact on persons under 18 or other vulnerable groups." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 9(2)(b) requires estimation and evaluation of risks under intended use 'and under conditions of reasonably foreseeable misuse', which Art. 3(13) defines by reference to reasonably foreseeable human behaviour. Art. 9(9) asks providers to consider persons under 18 and other vulnerable groups. Whether the partner's own duties arise is a separate question.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(2)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "In what order does Art. 9(5) require risk management measures to be considered?",
+      "options": [
+        { "id": "a", "text": "Information to deployers first, then mitigation, then design changes." },
+        { "id": "b", "text": "Elimination or reduction through design and development as far as technically feasible; then mitigation and control for risks that cannot be eliminated; then information under Art. 13 and, where appropriate, training to deployers." },
+        { "id": "c", "text": "Any order, provided the board approves the residual risk." },
+        { "id": "d", "text": "Transfer by contract first, then acceptance." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 9(5), second subparagraph, points (a) to (c), in that order. Residual risk must also be 'judged to be acceptable', per hazard and overall.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(5)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Which testing practice for QPD Engine best fits Art. 9(8)?",
+      "options": [
+        { "id": "a", "text": "Running the test, then choosing the metrics on which the model performed best." },
+        { "id": "b", "text": "Reporting one overall AUC after deployment." },
+        { "id": "c", "text": "Writing down and approving, before the test, metrics and probabilistic thresholds suited to credit scoring (for example calibration and false-decline rates by applicant segment, with maximum gaps), then testing before the system is put into service." },
+        { "id": "d", "text": "Testing only after a complaint is received." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 9(8): testing must be performed 'in any event, prior to their being placed on the market or put into service' and 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose'. Metrics chosen after the results are not prior defined; an overall figure is unlikely to be appropriate for segment-specific hazards (interpretation).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(8)" }
+    },
+    {
+      "id": "q5",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Two analysts score the same QPD Engine risk as 'likely' and 'unlikely'. What most improves the register?",
+      "options": [
+        { "id": "a", "text": "Averaging the two scores." },
+        { "id": "b", "text": "Letting the more senior analyst decide." },
+        { "id": "c", "text": "Switching to a 10-point scale." },
+        { "id": "d", "text": "Writing anchors for each level (for example likelihood as a frequency per stated population and period), re-scoring independently, and recording how disagreements were resolved." }
+      ],
+      "correct": "d",
+      "explanation": "Ordinal labels mean little without anchors; calibration shows whether a scale works. NIST warns that measurement can be 'oversimplified' or 'lack critical nuance'. A finer scale without anchors only multiplies the disagreement.",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 1 §1" }
+    },
+    {
+      "id": "q6",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "QPD Engine's wrongful-decline rate is low overall but high for thin-file applicants. Which likelihood belongs in the register for the hazard 'wrongful decline of thin-file applicants'?",
+      "options": [
+        { "id": "a", "text": "The rate for the group that bears the hazard, with the group named; where it cannot be measured, record that it is unknown rather than low." },
+        { "id": "b", "text": "The overall rate, because the register scores systems." },
+        { "id": "c", "text": "The average of the overall and the group rate." },
+        { "id": "d", "text": "Whatever rate the monthly dashboard shows." }
+      ],
+      "correct": "a",
+      "explanation": "Measurement approaches can 'fail to account for differences in affected groups and contexts', and 'the inability to appropriately measure AI risks does not imply that an AI system necessarily poses either a high or low risk' (AI RMF Part 1 §1).",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 1 §1" }
+    },
+    {
+      "id": "q7",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Quillmere's board sets a 'medium' appetite for model risk. A residual risk of discriminatory pricing for applicants from certain postcodes scores 'medium'. What follows?",
+      "options": [
+        { "id": "a", "text": "The risk is acceptable under Art. 9(5) because it is within appetite." },
+        { "id": "b", "text": "Appetite does not settle it: Art. 9(5) requires residual risk to persons' fundamental rights to be judged acceptable, a legal standard that a board's appetite for risk to the organisation cannot set; the risk should be assessed as harm to the affected group and kept apart from enterprise risk (interpretation)." },
+        { "id": "c", "text": "Art. 9 does not cover discrimination." },
+        { "id": "d", "text": "Only the data protection officer may decide, under Art. 9(5)." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 9(2)(a) concerns risks 'to health, safety or fundamental rights'; Art. 9(5) requires residual risk 'judged to be acceptable'. The AI RMF itself does not prescribe tolerance and notes that it can be influenced by legal requirements. Mixing enterprise appetite with harm to persons is the error.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(5)" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Quillmere negotiates an indemnity from the transaction-categoriser vendor for losses from mislabelled transactions. How should the 'inferred special-category data' risk be updated?",
+      "options": [
+        { "id": "a", "text": "Mark it 'treated': the risk has been transferred." },
+        { "id": "b", "text": "Lower its severity, because Quillmere will be compensated." },
+        { "id": "c", "text": "Leave the risk to applicants unchanged: transfer moves Quillmere's financial consequence, not the harm; record the indemnity in the enterprise register and treat the applicant risk by design, control and information measures." },
+        { "id": "d", "text": "Delete it: the vendor now owns it." }
+      ],
+      "correct": "c",
+      "explanation": "NIST MANAGE 1.3 lists transferring among risk responses, but transfer does nothing for the person whose special-category data fed a score. Art. 9(5) orders measures as design, mitigation and control, then information (interpretation).",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 2 §5" }
+    },
+    {
+      "id": "q9",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The register marks 'segment degradation' as treated by the monthly performance dashboard, which reports overall approval and default rates only. What is the right correction?",
+      "options": [
+        { "id": "a", "text": "None: a control is linked, so the risk is treated." },
+        { "id": "b", "text": "Close the risk until a complaint is received." },
+        { "id": "c", "text": "Lower the likelihood, because the dashboard has never shown a problem." },
+        { "id": "d", "text": "Change the status to open (the control cannot detect the hazard), and add segment-level monitoring whose data feed the risk process, as post-market monitoring must allow the provider to evaluate continuous compliance." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 72(2): post-market monitoring must 'actively and systematically collect, document and analyse relevant data' allowing the provider 'to evaluate the continuous compliance' of the system; Art. 9(2)(c) feeds those data into risk evaluation. A dashboard blind to segments cannot treat a segment hazard.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 72(2)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Which group is the current Quillmere risk register most likely to miss, and which practice would find it?",
+      "options": [
+        { "id": "a", "text": "The retail partners' checkout customers, scored with Quillmere's PD without any relationship with Quillmere; a stakeholder map that records how each group is affected and how Quillmere would hear from them." },
+        { "id": "b", "text": "Quillmere's shareholders; a valuation model." },
+        { "id": "c", "text": "The vendor's engineers; a vendor questionnaire." },
+        { "id": "d", "text": "Underwriters' managers; an organisation chart." }
+      ],
+      "correct": "a",
+      "explanation": "MAP 5.1 asks for the likelihood and magnitude of each identified impact, and engagement with those external to the team (GOVERN 5.1, MAP 5.2). The partners' customers are affected by Quillmere's score but appear in no row of the register.",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 2 §5" }
+    }
+  ]
+}

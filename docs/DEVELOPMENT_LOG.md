@@ -1,5 +1,29 @@
 # Development log
 
+## 2026-12-10 — Week 5, frameworks, standards and risk assessment
+
+Branch `fm/aigl-edu-week5`. No schema change, no app or UI change. Three Week 5 lessons with diagnostic questions, exercises and answer-key quizzes, in the Weeks 2-3 shape: `w5-l1-nist-ai-rmf` (the AI RMF, its Playbook, the Generative AI Profile and the OECD classification framework), `w5-l2-standards-conformity` (harmonised standards, the presumption of conformity, EN 18286, certification against conformity assessment, the Art. 17 QMS) and `w5-l3-ai-risk-assessment` (risk method and AI Act Art. 9). Week 5 is marked full. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's provisions list gains Art. 42), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories; this branch does not touch the workflow.
+
+### What was checked, and how
+
+- Fetched on 2026-12-10 from the Publications Office (`Accept: application/xhtml+xml`, `Accept-Language: en`): the OJ and consolidated (02024R1689-20260727) texts of Regulation (EU) 2024/1689, Implementing Decision (EU) 2026/2274 (32026D2274; SHA-256 identical to the 2026-12-10 library re-read), and the OJ and consolidated (02012R1025-20241213, the latest Cellar lists; the last amending act Cellar lists is Regulation (EU) 2023/988) texts of Regulation (EU) No 1025/2012. AI Act definitions and Art. 42 were compared OJ-against-consolidated with markers removed and whitespace collapsed; each checked provision is identical in both texts.
+- From nvlpubs.nist.gov: NIST AI 100-1 and NIST AI 600-1 (PDFs, hashes in the provision notes); from nist.gov and airc.nist.gov: the two Playbook pages; from oecd.org: the OECD classification framework PDF (doi.org and oecd.org had served a Cloudflare challenge on earlier attempts; the report PDF itself was served this time). Every quotation in the lessons was compared with these copies.
+- The ISO/IEC standards and EN 18286 were not read: they are paid, and the library keeps them as metadata.
+
+### Decisions
+
+- **Agent checks recorded as VERIFIED**, verifier `Claude (agent, aigl-edu-week5), counsel to re-check`, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED and taught as law, with batch review later. AI Act record rev 6 → 7 (after #78): Art. 3(2), 3(12)-(13), 3(20)-(21), 3(27)-(28), 42(1)-(2) (Art. 42 added to the provisions list; its paragraph 3, inserted by 2026/1744 Art. 1(18), is cited through that verified point). Implementing Decision 2026/2274 (rev 3): UNVERIFIED → VERIFIED, recitals (1)-(6), Arts. 1-2. EN 18286 (rev 2): VERIFIED for its reference, title and publication as a harmonised standard only. NIST AI RMF Playbook (rev 2) and OECD classification framework (rev 2, now titled with its series number, No. 323): UNVERIFIED → VERIFIED for the statements recorded. NIST AI 100-1 (rev 2): new checks Part 1 §1, Part 2 §5 and §6. NIST AI 600-1 (rev 2): new checks Sec. 1-3. New record `eu-reg-1025-2012` (Art. 2(1), 10(6), 11(1)).
+- **Held back, named as not yet verified, with flagged rows:** AI Act Art. 53 and Art. 101 (Lesson 5.1), Annex IV and Art. 78 (Lessons 5.2 and 5.3), as the brief required pending a follow-up. Art. 17(2) and Art. 40(2) are flagged as requires update and taught through 2026/1744 Art. 1(11) and 1(17). The IAPP AIGP BoK record is cited as a coverage target and stays UNVERIFIED.
+- **No standard is reproduced.** Statements about management-system standards in general are labelled as general knowledge, not as the content of ISO/IEC 42001. The crosswalk's NIST-to-ISO clause identifiers are cited only as NIST's published crosswalk lists them.
+- **Labelled interpretations:** the narrow and broad readings of what EN 18286 presumes (Art. 40(1) names the Section 2 requirements; Art. 17 is in Section 3); that Art. 9(5) acceptability is a legal standard a board's risk appetite does not set (counsel to re-check); that a presumption of conformity can be displaced by proof that a requirement is not met; that transfer is not an Art. 9 measure; Quillmere as the Help Assistant's provider (Week 2's usual allocation); the risk-method alignment table.
+- **Quiz blueprint as planned:** 30 questions, 12 governance design, 9 operational compliance, 9 legal analysis; answer letters spread so that none is correct for more than half of a quiz.
+- **Case exercises.** `framework-crosswalk-5`'s rubric is rewritten as a marking guide with partial-credit bands, a strongest-opposing-view criterion, a common-mistakes deduction list and a sources criterion (rubric ids `coverage`, `mapping`, `gaps`, `voluntary` kept; `steelman`, `mistakes`, `sources` added). New `risk-assessment-5` (Quillmere Exercise 3b) for Lesson 5.3. `gap-remediation-6` (Week 6) is untouched; its "score the unscored rows" step now overlaps Exercise 3b, which is noted in the roadmap for the Week 6 writer.
+
+### Tests
+
+- New `tests/unit/week5-lessons.test.ts` (10 tests), mirroring `week3-lessons.test.ts`, plus the quiz blueprint and answer-letter spread. A mutation check (one body link changed to the unverified Art. 47) made the citation test fail, and it passed again when restored.
+- `tests/unit/content.test.ts`: the program test now expects Weeks 1-3 and 5 full and the others outlines.
+
 ## 2026-12-10 — TIDE workflow pin refresh after Week 2
 
 Branch `fm/aigl-tide-pin-refresh-20`. Week 2 (#78, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 2452d0c the pin from the previous refresh (#79) goes stale. The only change is `CHECKER_SHA256` (`902c2992…` → `7ba8b1315a964933618ba6663278972aea7d39863b15739eb66a3d4a7740ba28`), the hash of a build of `main` at 2452d0c. Nothing else changes.

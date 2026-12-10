@@ -308,19 +308,25 @@
       "id": "framework-crosswalk-5",
       "title": "Exercise 3 — Framework-to-law crosswalk",
       "week": 5,
-      "prompt": "Build a framework-to-law crosswalk for QPD Engine. For every obligation in the system's obligations matrix (including the organisation-level AI literacy obligation), map it to the NIST AI RMF Core function or functions (Govern, Map, Measure, Manage) whose activities would produce the evidence for it, and say what a certified ISO/IEC 42001 management system would add at the organisational level (work from the standard's public description and your own knowledge; do not reproduce its text). Add a last column: where would following the framework still leave the legal obligation unmet? Export the table to Markdown, and add a note of about 300 words on why conformity with a voluntary framework is not legal compliance.",
+      "prompt": "Build a framework-to-law crosswalk for QPD Engine. For every obligation in the system's obligations matrix (including the organisation-level AI literacy obligation), map it to the NIST AI RMF Core function or functions (Govern, Map, Measure, Manage) and to the named subcategories (AI RMF Tables 1-4) whose outcomes would produce the evidence for it, and say what a certified ISO/IEC 42001 management system would add at the organisational level (work from the standard's public description and your own knowledge, labelled as such; do not reproduce or paraphrase its text). Add a last column: where would following the framework still leave the legal obligation unmet? Then list any obligation the matrix should hold but does not, given Quillmere's role as provider. Export the table to Markdown, and add a note of about 300 words on why conformity with a voluntary framework is not legal compliance, which states and answers the strongest case for treating it as more than good practice. Write your draft before you read the rubric: the rubric is the marking guide and states the expected analysis.",
       "guidance": [
         "Which RMF function would produce evidence that logs are kept for at least six months (Art. 26(6))? Does any function require a retention period at all?",
         "Where does the framework ask for something the law does not, and does that matter for a deployer's legal file?",
         "If you record a framework-based commitment as an obligation in the Lab, the gap analysis treats it as voluntary. Why is that the right design?",
-        "The chat assistant runs on a general-purpose model. What does the Generative AI Profile (NIST AI 600-1) add that the RMF Core does not?"
+        "The chat assistant runs on a general-purpose model. What does the Generative AI Profile (NIST AI 600-1) add that the RMF Core does not?",
+        "The matrix records Quillmere as QPD Engine's provider. Which provider duties does it not list, and what would map to them?",
+        "EN 18286 is a harmonised standard; ISO/IEC 42001 is not. What does that difference change in your ISO column?",
+        "The lab's crosswalk draws no line from the AI Act to ISO/IEC 42001. Why not, and should yours?"
       ],
       "sourceIds": [
         "nist-ai-rmf-1-0",
         "nist-ai-600-1",
         "iso-iec-42001-2023",
         "eu-ai-act-2024-1689",
-        "eu-gdpr-2016-679"
+        "eu-gdpr-2016-679",
+        "eu-ai-omnibus-2026-1744",
+        "eu-impl-decision-2026-2274",
+        "nist-ai-rmf-playbook"
       ],
       "answerLabel": "Your crosswalk and note",
       "links": [
@@ -338,25 +344,128 @@
         {
           "id": "coverage",
           "criterion": "Coverage",
-          "description": "Maps every obligation in the matrix, organisation-level ones included.",
+          "description": "Expected analysis: every row of the obligations matrix is mapped, the organisation-level AI literacy obligation (AI Act Art. 4 as replaced by Regulation (EU) 2026/1744 Art. 1(5)) included. A strong answer also notices what the matrix lacks: it records Quillmere as QPD Engine's provider (Art. 3(3); Art. 16) but holds no row for the provider's risk management system (Art. 9), quality management system (Art. 17) or post-market monitoring system (Art. 72), and it lists them as missing obligations rather than mapping only what is there. 4 points: every row mapped and the missing provider duties identified with their provisions. 2-3 points: every row mapped but the missing duties not noticed, or one or two rows skipped. 0-1 point: several rows unmapped, or the organisation-level obligation omitted.",
           "maxScore": 4
         },
         {
           "id": "mapping",
           "criterion": "Accuracy of the mapping",
-          "description": "Maps to the right RMF functions and categories with reasons; describes ISO/IEC 42001 accurately without quoting it.",
+          "description": "Expected analysis: each row is mapped to functions and named subcategories with a reason, for example: classification and role (Art. 6(2) and Annex III point 5(b); Art. 3(3) and Art. 16) to GOVERN 1.1, GOVERN 1.6 (inventory) and MAP 2.1; use in accordance with instructions and human oversight (Art. 26(1)-(2)) to MAP 3.5 and GOVERN 3.2; input data (Art. 26(4)) to MAP 2.3 and MEASURE 2.11; monitoring (Art. 26(5)) to MEASURE 2.4 and MANAGE 4.1; logs (Art. 26(6)) to MEASURE 2.4, noting that no subcategory sets a retention period; the FRIA (Art. 27(1)) to MAP 1.1, MAP 5.1 and GOVERN 4.2; the chat assistant's disclosure (Art. 50(1)) to GOVERN 1.1 and MAP 1.1, noting that no subcategory requires the disclosure itself and that the Generative AI Profile's content-provenance actions are adjacent, not equivalent; explanation and contest (Art. 86(1); GDPR Art. 22(3) and Art. 15(1)(h)) to MEASURE 2.9 and MEASURE 3.3; AI literacy to GOVERN 2.2. ISO/IEC 42001 is described at the organisational level from its public description and the learner's own knowledge, labelled as such, with no clause text quoted; any ISO clause identifier comes from NIST's published crosswalk to the final draft. 4 points: subcategories named with reasons for every row and an accurate, unquoted ISO column. 2-3 points: functions right but subcategories missing for several rows, or the ISO column vague. 0-1 point: mapping by function name only, or ISO/IEC 42001 quoted or paraphrased clause by clause.",
           "maxScore": 4
         },
         {
           "id": "gaps",
           "criterion": "Where frameworks fall short",
-          "description": "Identifies concretely where framework conformity leaves a legal duty unmet (retention periods, explanation rights, FRIA content, special-category data).",
+          "description": "Expected analysis: concrete places where following the framework leaves a legal duty unmet, tied to provisions: the deployer's retention of logs 'of at least six months' (Art. 26(6)); the six elements of the FRIA (Art. 27(1)(a)-(f)); the individual right to an explanation (Art. 86(1)) and the safeguards for solely automated decisions (GDPR Art. 22(3)); testing against 'prior defined metrics and probabilistic thresholds' (Art. 9(8)); the dates on which duties apply (Chapter III, Sections 1-3 from 2 December 2027 under Art. 113 as amended by 2026/1744 Art. 1(40)); special-category data in transaction categories (CCD2 Art. 18(3), through national transposition). 4 points: four or more concrete gaps tied to verified provisions. 2-3 points: two or three. 0-1 point: only the generic point that frameworks are not law.",
           "maxScore": 4
         },
         {
           "id": "voluntary",
           "criterion": "Law versus voluntary frameworks",
-          "description": "Explains clearly why a voluntary framework is evidence of good practice, not legal compliance.",
+          "description": "Expected analysis: the note explains that the AI RMF is voluntary and, in NIST's own words, law- and regulation-agnostic; that its outcomes are evidence of practice, not compliance; that ISO/IEC 42001 is an international standard, not a harmonised standard, so no Art. 40(1) presumption attaches to it and certification is not conformity assessment (Art. 3(20); Art. 43(2) internal control for QPD Engine); and that even a harmonised standard such as EN 18286 (Implementing Decision (EU) 2026/2274, from 14 October 2026) gives only a presumption, to the extent it covers the requirements Art. 40(1) names. 4 points: all four points, accurately. 2-3 points: the voluntary point made but the presumption or the certification distinction missing. 0-1 point: frameworks or certification treated as compliance.",
+          "maxScore": 4
+        },
+        {
+          "id": "steelman",
+          "criterion": "Strongest opposing view",
+          "description": "The note states the strongest case for treating framework conformity as more than good practice, for example that the EU itself gives legal effect to standards through Art. 40, that supervisors and courts assessing reasonable care look to recognised frameworks, and that a mature AI RMF programme produces most of the evidence an Art. 9 or Art. 17 file needs, and answers it on the provisions rather than dismissing it. 4 points: stated fairly and answered. 2-3 points: mentioned but weakly stated or not answered. 0-1 point: absent.",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: treating ISO/IEC 42001 certification as conformity assessment or as giving a presumption of conformity; quoting or closely paraphrasing ISO/IEC text; drawing a direct AI Act-to-ISO line; reading 'partially addresses' as equivalence; recording a framework commitment as a legal obligation; giving 2 August 2026 or 2 August 2028 as the date the Annex III obligations apply to QPD Engine; stating the content of a provision not verified in the library, such as Annex IV or Art. 53.",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library (for example AI Act Arts. 3(3), 3(20), 6(2), 9, 16, 17(1), 26(1)-(2) and (4)-(6), 27(1), 40(1), 43(2), 50(1), 72(1)-(2), 86(1) and Annex III point 5(b); Regulation (EU) 2026/1744 Art. 1(5) and Art. 1(40); GDPR Arts. 15(1)(h) and 22(1)-(4)); cites NIST subcategories by identifier from AI RMF Tables 1-4; describes ISO/IEC standards from metadata and public descriptions only; labels every mapping as interpretation; makes no statement that Quillmere is or is not compliant.",
+          "maxScore": 4
+        }
+      ]
+    },
+    {
+      "id": "risk-assessment-5",
+      "title": "Exercise 3b — Stakeholder map and risk assessment for QPD Engine",
+      "week": 5,
+      "prompt": "Using QPD Engine's draft impact assessment and risk register in the Compliance Lab, do the risk assessment a provider would need under AI Act Art. 9. (1) Write anchors for the five likelihood levels and the five severity levels the register uses (Rare to Almost certain; Negligible to Severe) so that a second scorer would reach the same score: anchor likelihood as a frequency over a stated population and period, and severity on the harm to a person, using the OECD's scale, scope and optionality criteria. (2) Draw a stakeholder map, and add to the register at least three risks it does not yet hold. (3) Score the unscored row ('inferred special-category data'), re-score each scored row with written reasons that name the affected group, give every row an owner, and record inherent and residual scores where you can. (4) Correct any status that the linked control does not support. (5) In a memo of about 800 words, explain your three highest risks to applicants, the measures you would take for each in the order Art. 9(5) requires, the metrics and probabilistic thresholds you would define before testing under Art. 9(8), and who in Quillmere may judge each residual risk acceptable. Keep risk to applicants apart from risk to Quillmere. Write your draft before you read the rubric: the rubric is the marking guide and states the expected analysis.",
+      "guidance": [
+        "The register says segment degradation is 'treated' by the monthly performance dashboard. What does the dashboard measure, and what would it need to measure to treat that risk?",
+        "Whose likelihood belongs in a row about thin-file applicants: all applicants', or theirs? What if you cannot measure it?",
+        "Who can avoid being scored by QPD Engine, and who can contest a decline? How does that change severity?",
+        "Quillmere negotiates an indemnity from the transaction-categoriser vendor. Which register does it belong in, and what does it do for the applicant?",
+        "Art. 9(3) limits Art. 9 to risks the provider can address by design or information. Quillmere is also QPD Engine's deployer: where do the other risks go?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "nist-ai-rmf-1-0",
+        "nist-ai-600-1",
+        "oecd-ai-classification-framework-2022",
+        "eu-gdpr-2016-679",
+        "eu-ccd2-2023-2225",
+        "iso-iec-23894-2023"
+      ],
+      "answerLabel": "Your scale anchors, register changes and memo",
+      "links": [
+        {
+          "label": "QPD Engine impact assessment and risk register",
+          "target": "impact",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "QPD Engine controls register",
+          "target": "controls",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "QPD Engine inventory record",
+          "target": "inventory",
+          "system": "qpd-engine"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "scales",
+          "criterion": "Scale anchors",
+          "description": "Expected analysis: written anchors for all ten levels, specific to consumer credit: likelihood as an expected frequency for a named population over a stated period, not a word such as 'possible'; severity anchored on the harm to the applicant, with reversibility, scale, scope (how many are affected) and optionality (whether the applicant can avoid being scored or contest the outcome; OECD classification framework, Box 5); a rule that a severity-5 risk is escalated whatever its likelihood; the likelihood-by-severity product used to sort, never to net one risk against another. 4 points: anchors for every level that a second scorer could apply, with the escalation rule. 2-3 points: anchors for most levels but generic, or severity anchored on harm to Quillmere. 0-1 point: labels without anchors.",
+          "maxScore": 4
+        },
+        {
+          "id": "stakeholders",
+          "criterion": "Stakeholder map and missing risks",
+          "description": "Expected analysis: the map includes automatically declined, approved, priced-up and underwriter-reviewed applicants; thin-file applicants (young adults, recent migrants); the retail partners' checkout customers, scored with Quillmere's PD without any relationship with Quillmere; underwriters; the transaction-categoriser and chat-model vendors; and the authorities with a stake. At least three new register rows follow from it, for example: confabulated explanations by the Help Assistant; the partners' use of the PD and recommended thresholds, assessed as possible reasonably foreseeable misuse (Art. 3(13); Art. 9(2)(b)); automation bias at a three-minute median underwriter review; fraud-screen false positives declined with the same email. 4 points: a complete map and three or more well-founded new rows. 2-3 points: the map misses the partners' customers or the vendors, or only one or two new rows. 0-1 point: no map, or no new risks.",
+          "maxScore": 4
+        },
+        {
+          "id": "scoring",
+          "criterion": "Scoring and status",
+          "description": "Expected analysis: the unscored 'inferred special-category data' row is scored, with severity high (health, donation and trade-union transactions revealing special-category data; every applicant who shares open-banking data; a categoriser whose training Quillmere does not know) and likelihood argued from the facts (the categoriser labels every transaction); each scored row is re-scored with reasons that name the affected group; 'proxy discrimination' gets an owner; 'segment degradation' moves from treated to open because the performance dashboard reports overall approval and default rates only and cannot detect a segment hazard (Art. 72(2); Art. 9(2)(c)); 'no contest route' stays high, with treatment in the Art. 9(5) order. Inherent and residual scores are kept apart. 4 points: all of these. 2-3 points: rows scored with reasons but the 'treated' status left in place or no owners assigned. 0-1 point: scores without reasons.",
+          "maxScore": 4
+        },
+        {
+          "id": "art9",
+          "criterion": "Art. 9 applied",
+          "description": "Expected analysis: the memo applies Art. 9 as the legal frame, applicable to QPD Engine from 2 December 2027 (Art. 113 as amended by Regulation (EU) 2026/1744 Art. 1(40)): risks to health, safety or fundamental rights (Art. 9(2)(a)); intended use and reasonably foreseeable misuse (Art. 9(2)(b); Art. 3(12)-(13)); post-market data (Art. 9(2)(c); Art. 72); measures in the Art. 9(5) order (design and development first, then mitigation and control, then information and training to deployers); residual risk 'judged to be acceptable'; metrics and probabilistic thresholds defined before testing (Art. 9(8)), with one example per top risk, such as a maximum gap in false-decline rates between segments. It notes that Art. 9(3) limits Art. 9 to risks the provider can address, and sends deployer-side risks to the FRIA (Art. 27(1)) and the DPIA (GDPR Art. 35(7)), Quillmere being both provider and deployer (interpretation). 4 points: all of these, with examples. 2-3 points: the Art. 9 steps named but the order of measures or the prior-defined metrics missing. 0-1 point: Art. 9 absent, or the AI RMF treated as the legal standard.",
+          "maxScore": 4
+        },
+        {
+          "id": "acceptance",
+          "criterion": "Rights, enterprise risk and who decides",
+          "description": "Expected analysis: risk to applicants and risk to Quillmere are scored on separate axes or in linked registers; the board's risk appetite is not treated as deciding legal acceptability under Art. 9(5) (interpretation); the vendor indemnity is recorded as enterprise risk, not as treatment of the applicant risk; acceptance of a residual risk to applicants' rights rests with a named executive on a documented record after compliance and data-protection views, not with the model owner alone (NIST GOVERN 2.3); and the strongest argument for a single enterprise scale (one board view of all risk) is stated and answered. 4 points: all of these. 2-3 points: the two kinds of risk separated but acceptance authority unclear, or the steelman missing. 0-1 point: one mixed score, or appetite treated as acceptability.",
+          "maxScore": 4
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "description": "Start at 4 and deduct one point for each: averaging or netting scores across groups; leaving a status the linked control does not support; treating the AI RMF or ISO/IEC 23894 as the legal standard; giving 2 August 2026 or 2 August 2028 as the date Art. 9 applies to QPD Engine; scoring only risks to Quillmere; describing the content of ISO/IEC 23894 or Annex IV from memory as if verified; stating that Quillmere is or is not compliant.",
+          "maxScore": 4
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "description": "States as law only provisions verified in the library (AI Act Arts. 3(2), 3(12)-(13), 9(1)-(10), 27(1) and 72(1)-(2); Regulation (EU) 2026/1744 Art. 1(40); GDPR Art. 35(7)); cites NIST subcategories by identifier and the OECD's Box 5 criteria by name; names Annex IV as not yet verified without stating its content; labels interpretation.",
           "maxScore": 4
         }
       ]
