@@ -7,6 +7,7 @@ import { listSources } from "@/lib/services/library";
 import { ADAPTER_INFO, lastDiscoveryRun, listCandidates } from "@/lib/services/monitoring";
 import { DEVELOPMENT_EVENT_TYPES, EVENT_TYPE_LABELS, JURISDICTION_LABELS, type DevelopmentEventType, type Jurisdiction } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -44,7 +45,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
             const e = entries.filter((x) => x.jurisdiction === j);
             const d = listDevelopments(db, { jurisdiction: j });
             return (
-              <div key={j} className="card">
+              <GlassSurface key={j} className="rounded-2xl p-5" data-testid={`jurisdiction-${j}`}>
                 <h3 className="h3">{JURISDICTION_LABELS[j]}</h3>
                 <p className="text-xs text-muted">
                   {e.length} comparison entr{e.length === 1 ? "y" : "ies"} · {d.length} dated development(s)
@@ -54,7 +55,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
                   <Link className="link" href={`/policy/matrix?j=${j}`}>Matrix</Link>
                   <Link className="link" href={`/policy?j=${j}#developments`}>Developments</Link>
                 </div>
-              </div>
+              </GlassSurface>
             );
           })}
         </div>

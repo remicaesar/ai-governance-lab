@@ -45,12 +45,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">
           Skip to content
         </a>
+        <div aria-hidden="true" className="ambient" />
         <div className="flex min-h-screen">
           <Sidebar />
           <div className="min-w-0 flex-1">
             <MobileNav />
             <TopBar />
-            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-6 pb-16 sm:px-6 md:px-8 md:pt-10 xl:px-10">
+            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-6 pb-28 sm:px-6 md:px-8 md:pt-10 lg:pb-16 xl:px-10">
               {hosted.hosted ? <DemoBanner showLogout /> : null}
               <ActiveMatterBanner />
               {children}

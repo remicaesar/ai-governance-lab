@@ -22,6 +22,7 @@ import { FindingsBars } from "@/components/visualizations/FindingsBars";
 import { LegalClock, LegalClockLegend } from "@/components/visualizations/LegalClock";
 import { startSessionAction } from "@/app/actions/learning";
 import { ActionForm } from "@/components/ui/ActionForm";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { FRESHNESS_TONES } from "@/components/library/Freshness";
 
 export const metadata = { title: "Dashboard" };
@@ -253,35 +254,37 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        {/* ------------------------------------------------ the intensive */}
-        <section className="panel xl:col-span-12" aria-labelledby="roadmap-h">
+        {/* ------------------------------------------------ the intensive: short tiles, on glass over the ambient ground */}
+        <section className="py-2 xl:col-span-12" aria-labelledby="roadmap-h">
           <PanelHead id="roadmap-h" title="Eight-week intensive" href="/academy" link="Academy">
             <span className="num">{d.totals.lessonsCompleted}</span> of <span className="num">{plural(totalLessons, "lesson")}</span> completed · {plural(d.totals.quizAttempts, "quiz attempt")} ·{" "}
             {plural(d.totals.writtenWork, "piece")} of written work · {plural(d.last7Days.sessionsCompleted, "session")} completed in 7 days
           </PanelHead>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
             {weeks.map((w) => {
               const p = d.weeks.find((x) => x.week === w.number)!;
               return (
                 <li key={w.number}>
-                  <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-md bg-bg px-3 py-2.5 transition-colors hover:bg-surface-2" data-testid={`week-card-${w.number}`}>
-                    <span className="text-xs text-muted">Week {w.number}</span>
-                    <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
-                      {w.title}
-                    </span>
-                    <span className="mt-auto pt-2.5">
-                      {p.total > 0 ? (
-                        <>
-                          <LessonUnits slugs={w.lessons} status={progress} />
-                          <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
-                            {p.completed}/{p.total} lessons completed
-                          </span>
-                        </>
-                      ) : (
-                        <span className="block text-xs text-muted">Outline only</span>
-                      )}
-                    </span>
-                  </Link>
+                  <GlassSurface className="h-full rounded-2xl">
+                    <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-2xl px-3.5 py-3 transition-colors hover:bg-white/35 dark:hover:bg-white/5" data-testid={`week-card-${w.number}`}>
+                      <span className="text-xs text-muted">Week {w.number}</span>
+                      <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
+                        {w.title}
+                      </span>
+                      <span className="mt-auto pt-2.5">
+                        {p.total > 0 ? (
+                          <>
+                            <LessonUnits slugs={w.lessons} status={progress} />
+                            <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
+                              {p.completed}/{p.total} lessons completed
+                            </span>
+                          </>
+                        ) : (
+                          <span className="block text-xs text-muted">Outline only</span>
+                        )}
+                      </span>
+                    </Link>
+                  </GlassSurface>
                 </li>
               );
             })}

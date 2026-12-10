@@ -133,13 +133,13 @@
   --color-info-bg: var(--info-bg);
 }
 
-html,
-body {
+/* The ground is the root's; the body is see-through so the ambient fields below show between the surfaces. */
+html {
   background: var(--bg);
   color: var(--text);
 }
-
 body {
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -335,4 +335,54 @@ main p {
 main h1,
 main h2 {
   text-wrap: balance;
+}
+
+/*
+ * The ambient ground the glass refracts: three soft fields of the product's
+ * own colours (the EU-blue data hue, the ochre of the warning tone, a sage),
+ * fixed behind every page. Text never sits on glass over long passages: glass
+ * holds navigation and short tiles, and tables and legal text stay on the
+ * solid surfaces (.panel, .card).
+ */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 34rem at 8% -6%, rgb(31 78 121 / 0.22), transparent 62%),
+    radial-gradient(44rem 30rem at 100% 12%, rgb(186 128 46 / 0.16), transparent 64%),
+    radial-gradient(50rem 34rem at 70% 108%, rgb(74 122 96 / 0.18), transparent 62%),
+    radial-gradient(36rem 26rem at 30% 62%, rgb(31 78 121 / 0.08), transparent 70%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ambient {
+    background:
+      radial-gradient(52rem 34rem at 8% -6%, rgb(70 120 170 / 0.3), transparent 62%),
+      radial-gradient(44rem 30rem at 100% 12%, rgb(190 132 52 / 0.16), transparent 64%),
+      radial-gradient(50rem 34rem at 70% 108%, rgb(80 140 110 / 0.18), transparent 62%);
+  }
+}
+:root[data-theme="dark"] .ambient {
+  background:
+    radial-gradient(52rem 34rem at 8% -6%, rgb(70 120 170 / 0.3), transparent 62%),
+    radial-gradient(44rem 30rem at 100% 12%, rgb(190 132 52 / 0.16), transparent 64%),
+    radial-gradient(50rem 34rem at 70% 108%, rgb(80 140 110 / 0.18), transparent 62%);
+}
+
+/* GlassSurface before its glass draws (and wherever it is not mounted): the kit's own CSS look of a GlassCard. */
+.glass-fallback {
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(3px) saturate(1.5);
+  box-shadow: 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08);
+}
+:root[data-theme="dark"] .glass-fallback {
+  background: rgb(40 40 40 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .glass-fallback {
+    background: rgb(40 40 40 / 0.62);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  }
 }

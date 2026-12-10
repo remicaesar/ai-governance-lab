@@ -6,6 +6,7 @@ import { allSubJurisdictions, allSubjects, listSources } from "@/lib/services/li
 import { pendingReferenceUpdates } from "@/lib/services/reference-data";
 import { freshnessIndex, listReviewItems, needsAttention } from "@/lib/services/source-checks";
 import { FRESHNESS_TONES, OutcomeBadge, WarningList } from "@/components/library/Freshness";
+import { FreshnessTabs } from "@/components/library/FreshnessTabs";
 import { JURISDICTIONS, JURISDICTION_LABELS, SOURCE_TYPES, SOURCE_TYPE_LABELS, VERIFICATION_STATUSES, VERIFICATION_LABELS, subJurisdictionLabel, type SourceType } from "@/lib/models/taxonomy";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { VerificationBadge } from "@/components/ui/Badges";
@@ -125,9 +126,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               </h2>
               <p className="mt-0.5 text-xs text-muted">Each record counted once, under its most urgent warning</p>
             </div>
-            <Link href={attentionOnly ? withFilter(sp, "attention", null) : withFilter(sp, "attention", "1")} className="link shrink-0 text-[13px]">
-              {attentionOnly ? "Show all" : "Needs attention only"}
-            </Link>
+            <FreshnessTabs attentionOnly={attentionOnly} allHref={withFilter(sp, "attention", null)} attentionHref={withFilter(sp, "attention", "1")} />
           </header>
           <p className="mb-4 flex flex-wrap items-baseline gap-x-2">
             <span className={`num text-[28px] leading-none font-semibold tracking-tight ${overview.attention ? "text-ink" : "text-muted"}`}>{overview.attention}</span>

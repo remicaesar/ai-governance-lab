@@ -2,34 +2,22 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassSearch, type GlassSearchItem } from "@/components/liquid-glass/glass-search";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { wsHref } from "@/lib/workspace-href";
 import { Icon } from "./icons";
+import { useLayout } from "./useLayout";
 
 /**
- * The glass layer of the shell (prototype "Gazette & Lens", round 1). The
- * sidebar stays as it was; glass sits only on controls: a quick-find over
- * library records and AI systems, and TIDE as the one primary action, pinned
- * in a sticky bar on wide screens and in the sticky phone bar on narrow ones,
- * so it is one click away from every page at every width.
+ * The glass layer of the shell ("Gazette & Lens"). Glass holds navigation and
+ * controls: a quick-find over library records and AI systems, and TIDE as the
+ * one primary action, pinned in a floating glass bar on wide screens and
+ * floating at the thumb on phones, so it is one click away from every page at
+ * every width.
  */
 export type QuickFind = { sources: GlassSearchItem[]; systems: GlassSearchItem[]; wsKey: string | null };
-
-/** Which layout is on screen, so only its glass is mounted (a hidden glass surface still costs a canvas). Unknown before hydration. */
-const DESKTOP = "(min-width: 1024px)";
-function useLayout(): "desktop" | "mobile" | "unknown" {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia(DESKTOP);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => (window.matchMedia(DESKTOP).matches ? "desktop" : "mobile"),
-    () => "unknown",
-  );
-}
 
 /** TIDE, the primary action: ink glass, with its icon; marked as the current page while on /tide. */
 export function TideButton({ size = "md", only = "mobile" }: { size?: "sm" | "md" | "lg"; only?: "mobile" | "desktop" }) {
@@ -107,16 +95,27 @@ export function PhoneQuickFind({ find }: { find: QuickFind }) {
   return <QuickFindField find={find} className="w-full" />;
 }
 
-/** Wide screens: one 48px row in a sticky 72px bar over the content: the quick-find at one end, TIDE at the other. */
+/** Wide screens: a floating glass bar, 60px tall under a 12px gap (72px in all, the sticky offset), with the quick-find at one end and TIDE at the other. */
 export function QuickBar({ find }: { find: QuickFind }) {
   const layout = useLayout();
   useQuickFindShortcut();
   return (
-    <div className="sticky top-0 z-30 hidden border-b border-line bg-bg lg:block">
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-8 xl:px-10">
-        {layout === "mobile" ? <span /> : <QuickFindField find={find} className="w-full max-w-[460px]" hint />}
-        <TideButton size="lg" only="desktop" />
+    <div className="sticky top-0 z-30 hidden lg:block">
+      <div className="mx-auto max-w-[1440px] px-8 pt-3 xl:px-10">
+        <GlassSurface only="desktop" className="flex h-[60px] items-center justify-between gap-6 rounded-full py-1.5 pr-1.5 pl-2" data-testid="glass-bar">
+          {layout === "mobile" ? <span /> : <QuickFindField find={find} className="w-full max-w-[460px]" hint />}
+          <TideButton size="lg" only="desktop" />
+        </GlassSurface>
       </div>
+    </div>
+  );
+}
+
+/** Phones: TIDE floats as a glass button at the thumb, over every page, above the safe area. */
+export function PhoneTide() {
+  return (
+    <div className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
+      <TideButton size="lg" only="mobile" />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import { useLayout } from "./useLayout";
 
 type Theme = "system" | "light" | "dark";
 
@@ -19,8 +21,10 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 
-export function ThemeToggle() {
+/** The theme switch, as glass tabs. `only` names the layout it is shown in, so the copy in the other layout's (hidden) navigation mounts no glass. */
+export function ThemeToggle({ only }: { only?: "desktop" | "mobile" }) {
   const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
+  const layout = useLayout();
   function set(next: Theme) {
     try {
       if (next === "system") localStorage.removeItem("aigl-theme");
@@ -32,14 +36,21 @@ export function ThemeToggle() {
     else document.documentElement.setAttribute("data-theme", next);
     listeners.forEach((l) => l());
   }
+  if (only && layout !== "unknown" && layout !== only) return null;
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-muted">
-      Theme
-      <select name="theme" className="input w-auto py-0.5 text-xs" value={theme} onChange={(e) => set(e.target.value as Theme)} aria-label="Colour theme">
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+    <div className="flex">
+      <GlassTabs<Theme>
+        aria-label="Colour theme"
+        size="sm"
+        value={theme}
+        onValueChange={set}
+        highlightClassName="bg-surface"
+        options={[
+          { value: "system", label: "System" },
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
+        ]}
+      />
+    </div>
   );
 }

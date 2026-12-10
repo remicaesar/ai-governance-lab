@@ -6,7 +6,8 @@ import { freshnessIndex, needsAttention } from "@/lib/services/source-checks";
 import { listCandidates } from "@/lib/services/monitoring";
 import { listSources } from "@/lib/services/library";
 import { listSystems } from "@/lib/services/compliance";
-import { PhoneQuickFind, QuickBar, TideButton, type QuickFind } from "./GlassNav";
+import { GlassSurface } from "@/components/ui/GlassSurface";
+import { PhoneQuickFind, PhoneTide, QuickBar, type QuickFind } from "./GlassNav";
 import { ThemeToggle } from "./ThemeToggle";
 import { Mark } from "./icons";
 import { MobileMenu, NavList, type NavGroup } from "./NavList";
@@ -78,7 +79,7 @@ function Brand() {
 
 function Scope({ scope }: { scope: { label: string; detail: string } }) {
   return (
-    <Link href="/matters" className="block rounded-md border border-line bg-surface px-3 py-2 transition-colors hover:bg-surface-2" data-testid="workspace-switcher">
+    <Link href="/matters" className="block rounded-xl bg-surface/70 px-3 py-2 ring-1 ring-line/70 transition-colors hover:bg-surface" data-testid="workspace-switcher">
       <span className="block truncate text-[13px] font-medium text-ink">{scope.label}</span>
       <span className="block text-xs text-muted">{scope.detail} · switch</span>
     </Link>
@@ -88,34 +89,42 @@ function Scope({ scope }: { scope: { label: string; detail: string } }) {
 export async function Sidebar() {
   const { groups, scope } = await navModel();
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-bg lg:flex">
-      <div className="space-y-4 px-4 pt-5 pb-4">
-        <Brand />
-        <Scope scope={scope} />
-      </div>
-      {/* Dashboard and TIDE are pinned: only the groups below them scroll when the window is short. */}
-      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col px-2 pb-4">
-        <div className="shrink-0 pb-5">
-          <NavList groups={groups.slice(0, 1)} />
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 p-3 pr-0 lg:flex">
+      {/* The navigation floats as a glass card over the ambient ground. */}
+      <GlassSurface only="desktop" className="flex h-full w-full flex-col rounded-[24px]">
+        <div className="space-y-4 px-4 pt-5 pb-4">
+          <Brand />
+          <Scope scope={scope} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <NavList groups={groups.slice(1)} />
+        {/* Dashboard and TIDE are pinned: only the groups below them scroll when the window is short. */}
+        <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col px-2 pb-4">
+          <div className="shrink-0 pb-5">
+            <NavList groups={groups.slice(0, 1)} />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <NavList groups={groups.slice(1)} />
+          </div>
+        </nav>
+        <div className="space-y-2 border-t border-line/70 px-2 py-3">
+          <NavList groups={[{ label: null, items: [SETTINGS] }]} />
+          <div className="px-2.5">
+            <ThemeToggle only="desktop" />
+          </div>
         </div>
-      </nav>
-      <div className="space-y-2 border-t border-line px-2 py-3">
-        <NavList groups={[{ label: null, items: [SETTINGS] }]} />
-        <div className="px-2.5">
-          <ThemeToggle />
-        </div>
-      </div>
+      </GlassSurface>
     </aside>
   );
 }
 
-/** Narrow screens: a 48px bar with the mark and a menu button that opens the navigation as a full-screen sheet. */
+/** Narrow screens: a 48px bar with the mark and a menu button that opens the navigation as a full-screen sheet, and TIDE floating at the thumb. */
 export async function MobileNav() {
   const { groups, scope, find } = await navModel();
-  return <MobileMenu brand={<Brand />} action={<TideButton size="sm" />} search={<PhoneQuickFind find={find} />} scope={<Scope scope={scope} />} groups={[...groups, { label: null, items: [SETTINGS] }]} footer={<ThemeToggle />} />;
+  return (
+    <>
+      <MobileMenu brand={<Brand />} search={<PhoneQuickFind find={find} />} scope={<Scope scope={scope} />} groups={[...groups, { label: null, items: [SETTINGS] }]} footer={<ThemeToggle />} />
+      <PhoneTide />
+    </>
+  );
 }
 
 /** Wide screens: a sticky bar over the content with the glass quick-find and TIDE, the screen's one primary action, at the far end. */
