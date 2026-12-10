@@ -86,13 +86,8 @@ describe("Week 5 lessons", () => {
 
   it("lists the provisions held back from teaching as law as flagged rows badged with their own status", () => {
     const expected: [string, string, string, "VERIFIED" | "UNVERIFIED" | "REQUIRES_UPDATE"][] = [
-      [L1, "eu-ai-act-2024-1689", "Art. 53(1)", "UNVERIFIED"],
-      [L1, "eu-ai-act-2024-1689", "Art. 101", "UNVERIFIED"],
       [L2, "eu-ai-act-2024-1689", "Art. 40(2)", "REQUIRES_UPDATE"],
       [L2, "eu-ai-act-2024-1689", "Art. 17(2)", "REQUIRES_UPDATE"],
-      [L2, "eu-ai-act-2024-1689", "Annex IV", "UNVERIFIED"],
-      [L2, "eu-ai-act-2024-1689", "Art. 78", "UNVERIFIED"],
-      [L3, "eu-ai-act-2024-1689", "Annex IV", "UNVERIFIED"],
     ];
     for (const [slug, src, p, status] of expected) {
       const rows = getLesson(slug)!.provisions;
@@ -104,7 +99,7 @@ describe("Week 5 lessons", () => {
     }
   });
 
-  it("lesson (a) teaches the AI RMF Core and the Generative AI Profile from verified text, and names the GPAI provisions as unverified", () => {
+  it("lesson (a) teaches the AI RMF Core and the Generative AI Profile from verified text, and cites the GPAI provisions Week 2 teaches without calling them unverified", () => {
     const lesson = getLesson(L1)!;
     for (const [src, p] of [
       ["nist-ai-rmf-1-0", "Part 1 §1"],
@@ -127,8 +122,9 @@ describe("Week 5 lessons", () => {
     const riskSection = body.split(/^### The twelve risks$/m)[1]?.split(/^#/m)[0] ?? "";
     const listed = [...riskSection.matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1].trim());
     expect(listed, "the twelve risks listed under their heading").toEqual(nistRisks);
-    expect(namedAsUnverified(L1, "Art. 53"), "Art. 53").toBe(true);
-    expect(namedAsUnverified(L1, "Art. 101"), "Art. 101").toBe(true);
+    for (const p of ["Art. 53(1)", "Art. 101"]) expect(lesson.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === p)?.unverifiedShown, p).toBeFalsy();
+    expect(namedAsUnverified(L1, "Art. 53"), "Art. 53").toBe(false);
+    expect(namedAsUnverified(L1, "Art. 101"), "Art. 101").toBe(false);
     expect(body).toContain("[[src:oecd-ai-classification-framework-2022|");
     expect(paragraphs(L1).some((p) => p.includes("9 December 2026") && /draft/.test(p) && /not in the library/.test(p)), "draft revision dated and flagged").toBe(true);
     expect(lesson.exercises.some((e) => e.prompt.includes("Tidewren")), "transfer exercise to a second case pack").toBe(true);
@@ -162,8 +158,9 @@ describe("Week 5 lessons", () => {
     expect(body).toMatch(/\*Interpretation \(narrow reading\):\*/);
     expect(body).toMatch(/\*Interpretation \(broad reading\):\*/);
     expect(body).toMatch(/certification discharges no AI Act obligation by itself/);
-    expect(namedAsUnverified(L2, "Annex IV"), "Annex IV").toBe(true);
-    expect(namedAsUnverified(L2, "Art. 78"), "Art. 78").toBe(true);
+    for (const p of ["Annex IV", "Art. 78"]) expect(lesson.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === p)?.unverifiedShown, p).toBeFalsy();
+    expect(namedAsUnverified(L2, "Annex IV"), "Annex IV").toBe(false);
+    expect(namedAsUnverified(L2, "Art. 78"), "Art. 78").toBe(false);
     // The ISO/IEC records are metadata only: every reading of one says so, and the body says the text was not read.
     for (const r of lesson.secondaryReadings.filter((x) => x.sourceId.startsWith("iso-iec-"))) expect(r.note, r.sourceId).toMatch(/UNVERIFIED/);
     expect(body).toMatch(/No standard is reproduced here/);
@@ -190,7 +187,8 @@ describe("Week 5 lessons", () => {
     expect(body).toContain("2 December 2027");
     expect(body).toMatch(/Risk appetite is not legal acceptability/);
     expect(body).toContain("Rare, Unlikely, Possible, Likely and Almost certain");
-    expect(namedAsUnverified(L3, "Annex IV"), "Annex IV").toBe(true);
+    expect(lesson.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === "Annex IV")?.unverifiedShown, "Annex IV").toBeFalsy();
+    expect(namedAsUnverified(L3, "Annex IV"), "Annex IV").toBe(false);
     expect(lesson.exercises.some((e) => e.prompt.includes("Exercise 3b")), "links the case exercise").toBe(true);
   });
 

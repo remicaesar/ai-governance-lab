@@ -51,7 +51,7 @@ provisions:
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 34(3)", why: "When communication to data subjects is not required, including a public communication where individual notice would involve disproportionate effort." }
   - { sourceId: us-reg-e-12-cfr-1005, pinpoint: "Sec. 1005.11(a)(1)", why: "Defines 'error' for error resolution, including unauthorized and incorrect electronic fund transfers: the US comparator for Tidewren's wrong payment." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 72(3)", why: "Requires update on this record: replaced by Regulation (EU) 2026/1744 Art. 1(30). Cite the amending provision.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information that authorities obtain, to which Art. 21(3) refers. Not yet verified in this library: listed in the record's provisions without a check; content not stated.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information that authorities obtain, to which Art. 21(3) refers; taught in Week 2, Lesson 1." }
 socraticQuestions:
   - "Before reading on: QPD Engine's dashboard shows approval and default rates for all applicants together. Name three things that could go badly wrong without that dashboard moving."
   - "A retrain cuts the approval rate for applicants aged 18 to 24 in Germany by half, and no one notices for two months. Is that a 'serious incident'? Which words of Art. 3(49) would you argue over?"
@@ -69,7 +69,9 @@ quizId: w6-l4-quiz
 
 Lessons 6.1 to 6.3 got QPD Engine to the point of release with controls, tests and contracts. This lesson is about everything after: watching the system in use, recognising when something has gone wrong, telling the right people within the legal periods, and switching it off safely when necessary. In AI governance most of the harm happens here. The model that passed every test in February meets a population in March that it was not tested on.
 
-This lesson states the law as of 10 December 2026. Provisions cited with a link are **verified** in the library. Art. 3(49), Arts. 20 and 21 and GDPR Arts. 33 and 34 were checked against the Official Journal by agents on 10 December 2026 (counsel to re-check). Art. 78 and the GDPR definitions in Art. 4 are **not yet verified in the library**.
+This lesson states the law as of 10 December 2026. Provisions cited with a link are **verified** in the library. Art. 3(49), Arts. 20 and 21 and GDPR Arts. 33 and 34 were checked against the Official Journal by agents on 10 December 2026 (counsel to re-check). The GDPR's Art. 4, other than its point (4) (profiling), is **not yet verified in the library**.
+
+Art. 78, on the confidentiality of information that authorities obtain, was checked by an agent on 10 December 2026 (counsel to re-check) and is taught in Week 2, Lesson 1; this lesson refers to it without teaching it again.
 
 ## 1. Monitoring: provider and deployer
 
@@ -138,11 +140,11 @@ The retail partners therefore need, in their contracts and procedures, a route t
 
 ### 2.4 The provider's corrective actions
 
-Separately from incident reporting, a provider that considers or has reason to consider that a system it has placed on the market or put into service "is not in conformity with this Regulation shall immediately take the necessary corrective actions to bring that system into conformity, to withdraw it, to disable it, or to recall it, as appropriate", and inform distributors and, where applicable, deployers ([[src:eu-ai-act-2024-1689|Art. 20(1)]]). Where the system presents a risk under Art. 79(1), the provider "shall immediately investigate the causes, in collaboration with the reporting deployer, where applicable", and inform the market surveillance authorities ([[src:eu-ai-act-2024-1689|Art. 20(2)]]). On a reasoned request it must give a competent authority access to the logs under its control ([[src:eu-ai-act-2024-1689|Art. 21(2)]]). Art. 21(3) says such information is treated under the confidentiality rules of Art. 78, which is **not yet verified in the library**.
+Separately from incident reporting, a provider that considers or has reason to consider that a system it has placed on the market or put into service "is not in conformity with this Regulation shall immediately take the necessary corrective actions to bring that system into conformity, to withdraw it, to disable it, or to recall it, as appropriate", and inform distributors and, where applicable, deployers ([[src:eu-ai-act-2024-1689|Art. 20(1)]]). Where the system presents a risk under Art. 79(1), the provider "shall immediately investigate the causes, in collaboration with the reporting deployer, where applicable", and inform the market surveillance authorities ([[src:eu-ai-act-2024-1689|Art. 20(2)]]). On a reasoned request it must give a competent authority access to the logs under its control ([[src:eu-ai-act-2024-1689|Art. 21(2)]]). Art. 21(3) says such information is treated under the confidentiality rules of Art. 78, which Week 2, Lesson 1 teaches.
 
 ### 2.5 When the incident is also a personal data breach
 
-The Help Assistant showing one applicant another applicant's PD band and reason codes is an AI failure and very probably a personal data breach. (The GDPR's definitions, in Art. 4, are not yet verified in the library; work from the ordinary meaning and check Art. 4 before you rely on a definition.) The GDPR's clocks then run in parallel with the AI Act's:
+The Help Assistant showing one applicant another applicant's PD band and reason codes is an AI failure and very probably a personal data breach. (The GDPR's definitions in Art. 4, other than point (4), are not yet verified in the library; work from the ordinary meaning and check Art. 4 before you rely on a definition.) The GDPR's clocks then run in parallel with the AI Act's:
 
 - The controller notifies the supervisory authority "without undue delay and, where feasible, not later than 72 hours after having become aware of it", unless the breach "is unlikely to result in a risk to the rights and freedoms of natural persons"; late notifications carry reasons ([[src:eu-gdpr-2016-679|Art. 33(1)]]). The content is set by Art. 33(3), and it may come in phases (Art. 33(4)).
 - The controller documents every breach, "comprising the facts relating to the personal data breach, its effects and the remedial action taken" ([[src:eu-gdpr-2016-679|Art. 33(5)]]), notified or not.

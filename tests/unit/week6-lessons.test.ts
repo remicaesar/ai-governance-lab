@@ -30,7 +30,8 @@ const namedAsUnverified = (slug: string, named: string) => paragraphs(slug).some
  * `sourceRef`, and every provision a reading names, resolves VERIFIED through
  * provisionBasis, except provisions rows flagged `unverifiedShown`, which are
  * badged with their own (lower) status and must not resolve VERIFIED. Annex IV,
- * Art. 53 and Art. 78 are named in the text with the not-yet-verified note.
+ * Art. 53 and Art. 78, verified since 2026-12-10 and taught in Week 2, are cited
+ * without the not-yet-verified note.
  */
 describe("Week 6 lessons", () => {
   const db = memoryDb();
@@ -93,24 +94,20 @@ describe("Week 6 lessons", () => {
     }
   });
 
-  it("lists the replaced paragraphs and the provisions held unverified as flagged rows badged with their own status", () => {
-    const expected: [string, string, string, "UNVERIFIED" | "REQUIRES_UPDATE"][] = [
+  it("lists the replaced paragraphs as flagged rows badged with their own status", () => {
+    const expected: [string, string, string, "REQUIRES_UPDATE"][] = [
       [L1, AIA, "Art. 11(1)", "REQUIRES_UPDATE"],
       [L1, AIA, "Art. 17(2)", "REQUIRES_UPDATE"],
-      [L1, AIA, "Annex IV", "UNVERIFIED"],
       [L2, AIA, "Art. 10(1)", "REQUIRES_UPDATE"],
-      [L2, AIA, "Annex IV", "UNVERIFIED"],
-      [L3, AIA, "Art. 53(1)(b)", "UNVERIFIED"],
       [L3, AIA, "Art. 25(4)", "REQUIRES_UPDATE"],
       [L4, AIA, "Art. 72(3)", "REQUIRES_UPDATE"],
-      [L4, AIA, "Art. 78", "UNVERIFIED"],
     ];
     for (const [slug, src, p, status] of expected) {
       const rows = getLesson(slug)!.provisions;
       const i = rows.findIndex((r) => r.sourceId === src && r.pinpoint === p);
       expect(i, `${slug} ${src} ${p}`).toBeGreaterThanOrEqual(0);
       expect(rows[i].unverifiedShown, p).toBe(true);
-      expect(rows[i].why, `${src} ${p}`).toMatch(/Not yet verified in this library|Requires update/);
+      expect(rows[i].why, `${src} ${p}`).toMatch(/Requires update/);
       expect(citationBadges(db, rows, "provision")[i], `${src} ${p}`).toMatchObject({ status, scope: "provision" });
     }
   });
@@ -123,7 +120,7 @@ describe("Week 6 lessons", () => {
     }
   };
 
-  it("lesson (a) turns the provider's and deployer's duties into controls from verified text and names Annex IV as unverified", () => {
+  it("lesson (a) turns the provider's and deployer's duties into controls from verified text and cites Annex IV, which Week 2 teaches, without calling it unverified", () => {
     cited(L1, [
       [AIA, "Art. 9(2)"],
       [AIA, "Art. 9(5)"],
@@ -143,7 +140,8 @@ describe("Week 6 lessons", () => {
     const body = getLesson(L1)!.body;
     for (const s of ["Design effectiveness", "Operating effectiveness", "prior defined metrics and probabilistic thresholds", "2 December 2027", "an accountability framework setting out the responsibilities"]) expect(body, s).toContain(s);
     for (const org of ["Quillmere", "Corvane", "Tidewren", "Velderhaven"]) expect(body, org).toContain(org);
-    expect(namedAsUnverified(L1, "Annex IV"), "Annex IV").toBe(true);
+    expect(getLesson(L1)!.provisions.find((r) => r.sourceId === AIA && r.pinpoint === "Annex IV")?.unverifiedShown, "Annex IV").toBeFalsy();
+    expect(namedAsUnverified(L1, "Annex IV"), "Annex IV").toBe(false);
     // The financial-institution deeming is read as interpretation, and Quillmere's licence status is flagged as the open fact.
     expect(paragraphs(L1).some((p) => p.includes("deeming") && p.includes("*Interpretation") && p.includes("Union* financial services law")), "deeming labelled").toBe(true);
     expect(getLesson(L1)!.exercises.some((e) => e.prompt.includes("Exercise 4")), "points to the week's assignment").toBe(true);
@@ -173,12 +171,13 @@ describe("Week 6 lessons", () => {
     expect(body).toContain("which does not provide for the involvement of a notified body");
     expect(body).toMatch(/Technical background/);
     for (const paper of ["gebru-2021-datasheets", "mitchell-2019-model-cards", "reuel-2024-open-problems-tag"]) expect(body, paper).toContain(`[[src:${paper}|Abstract]]`);
-    expect(namedAsUnverified(L2, "Annex IV"), "Annex IV").toBe(true);
+    expect(getLesson(L2)!.provisions.find((r) => r.sourceId === AIA && r.pinpoint === "Annex IV")?.unverifiedShown, "Annex IV").toBeFalsy();
+    expect(namedAsUnverified(L2, "Annex IV"), "Annex IV").toBe(false);
     expect(namedAsUnverified(L2, "OWASP"), "OWASP list").toBe(true);
     expect(getLesson(L2)!.exercises.some((e) => e.prompt.includes("Exercise 4a")), "links the evaluation-design lab").toBe(true);
   });
 
-  it("lesson (c) ties vendor terms to Art. 25(4) as replaced and to GDPR Art. 28, names Art. 53 as unverified, and links the addendum exercise", () => {
+  it("lesson (c) ties vendor terms to Art. 25(4) as replaced and to GDPR Art. 28, cites Art. 53, which Week 2 teaches, without calling it unverified, and links the addendum exercise", () => {
     cited(L3, [
       [OMNIBUS, "Art. 1(12)"],
       [OMNIBUS, "Art. 1(38)(b)"],
@@ -196,7 +195,8 @@ describe("Week 6 lessons", () => {
     const body = getLesson(L3)!.body;
     expect(body).toContain("shall, by written agreement, specify the necessary information, capabilities, technical access and other assistance");
     expect(body).toContain("other than general-purpose AI models");
-    expect(namedAsUnverified(L3, "Art. 53"), "Art. 53").toBe(true);
+    expect(getLesson(L3)!.provisions.find((r) => r.sourceId === AIA && r.pinpoint === "Art. 53(1)(b)")?.unverifiedShown, "Art. 53(1)(b)").toBeFalsy();
+    expect(namedAsUnverified(L3, "Art. 53"), "Art. 53").toBe(false);
     expect(namedAsUnverified(L3, "Arts. 8 and 10"), "PLD liability rules").toBe(true);
     expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Exercise 4b")), "links the addendum exercise").toBe(true);
     const ex = getCaseExercise(QUILLMERE, "vendor-addendum-4b")!;
@@ -230,7 +230,8 @@ describe("Week 6 lessons", () => {
     expect(timing, "timing paragraph").toBeDefined();
     expect(timing).toContain("2 August 2026");
     expect(body).toMatch(/\*interpretation, counsel to re-check\*[\s\S]*Reading 1[\s\S]*Reading 2/);
-    expect(namedAsUnverified(L4, "Art. 78"), "Art. 78").toBe(true);
+    expect(getLesson(L4)!.provisions.find((r) => r.sourceId === AIA && r.pinpoint === "Art. 78")?.unverifiedShown, "Art. 78").toBeFalsy();
+    expect(namedAsUnverified(L4, "Art. 78"), "Art. 78").toBe(false);
     expect(getLesson(L4)!.exercises.some((e) => e.prompt.includes("Tidewren Exercise 2")), "links the Tidewren exercise").toBe(true);
     const tidewren = getCaseExercise("agentic-payments-assistant", "agent-controls")!;
     expect(tidewren.week).toBe(6);
