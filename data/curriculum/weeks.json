@@ -79,7 +79,7 @@
       "readings": [
         { "sourceId": "uk-ai-white-paper-2023", "note": "Policy paper and consultation (not legislation). Title and date verified." },
         { "sourceId": "uk-ai-regulation-response-2024", "note": "The five cross-sectoral principles for existing regulators. Policy, not legislation." },
-        { "sourceId": "uk-data-use-and-access-act-2025", "note": "UNVERIFIED in this library: s. 80 replaces UK GDPR Art. 22 with Arts. 22A-22D (agent reading of 10 December 2026, awaiting sign-off). Read it before relying on it." },
+        { "sourceId": "uk-data-use-and-access-act-2025", "note": "UNVERIFIED in this library: an agent reading of 10 December 2026, awaiting sign-off, records s. 80 as replacing UK GDPR Art. 22 with Arts. 22A-22D. Read it before relying on it." },
         { "sourceId": "us-eo-14179", "note": "Executive order of 23 January 2025: title, date and the review of actions under EO 14110 verified." },
         { "sourceId": "us-ai-action-plan-2025", "note": "Policy document (July 2025). Only title and date verified." },
         { "sourceId": "us-reg-b-12-cfr-1002", "note": "Sec. 1002.9: adverse-action notices and specific reasons, whatever the model." },

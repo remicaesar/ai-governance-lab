@@ -81,11 +81,11 @@
       "options": [
         { "id": "a", "text": "Enacted and published in the Resmî Gazete." },
         { "id": "b", "text": "Withdrawn by its sponsor." },
-        { "id": "c", "text": "In committee ('KOMİSYONDA'), with no result, before its main and secondary committees." },
+        { "id": "c", "text": "In committee ('KOMİSYONDA'), with no result, before its main committee since 25 June 2024." },
         { "id": "d", "text": "Adopted by the General Assembly, awaiting presidential approval." }
       ],
       "correct": "c",
-      "explanation": "The record, re-checked on 10 December 2026, shows 'Son Durumu KOMİSYONDA' and no result, with the bill before the industry, trade, energy, natural resources, information and technology committee and the justice committee since 25 June 2024. In a comparison it is a proposal.",
+      "explanation": "The record, re-checked on 10 December 2026, shows 'Son Durumu KOMİSYONDA' and no result, with the bill before its main committee (industry, trade, energy, natural resources, information and technology) since 25 June 2024. The library has verified the bill's number, date, title and status only. In a comparison it is a proposal.",
       "sourceRef": { "sourceId": "tr-ai-bill-proposal", "pinpoint": "The Grand National Assembly's bill record" }
     },
     {
