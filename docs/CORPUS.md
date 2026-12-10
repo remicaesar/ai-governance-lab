@@ -101,7 +101,7 @@ Both apply `deriveProvisionBasis`, the rule an obligation's cited provision uses
 
 ### What the Library records
 
-The Library records for the v1 provisions are agent proposals awaiting the owner's sign-off. The verifier is `Claude (agent, aigl-m6-corpus-v1), counsel to re-check`, the date is 2026-12-03, and each note starts "Agent proposal, owner to sign off". Every phrase quoted in those notes was checked verbatim against the fetched texts.
+M6 recorded the Library entries for the v1 provisions as agent proposals awaiting the owner's sign-off. The verifier is `Claude (agent, aigl-m6-corpus-v1), counsel to re-check`, the date is 2026-12-03, and each note starts "Agent proposal, owner to sign off". Every phrase quoted in those notes was checked verbatim against the fetched texts. As M6 recorded them (the 2026-12-10 re-check below changed most of them):
 
 | Record | Status | Provisions |
 |---|---|---|
@@ -111,7 +111,9 @@ The Library records for the v1 provisions are agent proposals awaiting the owner
 | `eu-ai-act-consolidated` | UNVERIFIED | Arts. 9-15, 19, 53, 72, 73 and Annex IV, article by article, with what the amendment markers show |
 | `eu-ai-omnibus-2026-1744` | UNVERIFIED | Art. 1(9), (10) and (30), the amending provisions. Also Art. 1(18) (new Art. 42(3): deemed compliance with Art. 15 cybersecurity under the CRA) and Art. 1(31)(c) (new Art. 75(1a): serious incidents reported to the AI Office), both read for their effect on Arts. 15 and 73 |
 
-The owner verifies these later. To verify, record a verification on the provisions (Library, or a seed revision with the owner as verifier). The corpus does not change. The statuses it shows do.
+To verify, record a verification on the provisions (Library, or a seed revision naming the verifier). The corpus does not change. The statuses it shows do.
+
+**Re-check of 2026-12-10 (agent, `aigl-edu-aiact-core`, counsel to re-check).** An agent re-read these provisions in the OJ texts of 2024/1689 and 2026/1744 and the consolidated text (the readings shipped on 2026-12-06, same hashes), compared them paragraph by paragraph and checked every quoted phrase, then replaced the M6 proposals with its own checks: VERIFIED for Arts. 9(1)-(10), 10(2)-(4), 11(2)-(3), 12(1)-(3), 13(1)-(3), 14(1)-(5), 15(1)-(5), 19(1)-(2), 72(1)-(2),(4) and 73(1)-(11); REQUIRES UPDATE, as before, for Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3); VERIFIED on the consolidated record for the same articles as amended, and on the 2026/1744 record for Art. 1(9), (10), (18), (30) and the whole of (31). Three v1 proposals stand: Art. 4a (outside that task), Art. 53, held while Week 2 lesson (c) still names it as not yet verified in the library, and Annex IV, held while Week 2 lesson (b) says the same of it. So most v1 chunks now show **Verified**, the replaced paragraphs **Requires update**, and Art. 4a, Art. 53 and Annex IV **Unverified** (`tests/unit/aiact-core-verify.test.ts`). The same task added Arts. 17, 23, 24, 40, 41, 57-70, 74-79, 81-94 and 101 to the AI Act record (not to the corpus), which grows TIDE's catalogue; Arts. 78 and 101 are listed without a check (Unverified), held while Week 2 lesson (a) still names them as not verified in this library. A sweep of the lessons, case studies and `data/curriculum/weeks.json` found no other newly checked provision named as unverified in a lesson; the Week 4-6 reading notes in `weeks.json` were updated to the new statuses.
 
 ## TIDE's reviewer catalogue
 
@@ -247,6 +249,6 @@ Each chunk in the request carries `freshness` and, when stale, `freshness_note`,
 - TIDE's request carries `freshness`, `freshness_note` and `related_developments_note`; the checker keeps an Art. 12(1)-only logging claim on the seed's freshness, removes a chunk stale through a basis item or a text change cited as the sole basis (`stale_basis_sole_basis`) and keeps one cited beside a current chunk; the comment notes a related development as context without marking the citation stale.
 
 **Statuses:**
-- none of the Tier 1 chunks is VERIFIED, read from the seed and from a database;
-- every new provision check is an agent proposal and none is VERIFIED;
+- each chunk's status is the Library's, read from the seed and from a database (since the 2026-12-10 re-check: Verified for unchanged text, Requires update for the replaced paragraphs, Unverified for Arts. 4a and 53 and Annex IV);
+- every corpus v1 provision check still standing (Arts. 4a and 53 and Annex IV) is an agent proposal and none is VERIFIED;
 - TIDE's catalogue can cite every Tier 1 provision, Art. 4a and every paragraph-level chunk, and never a provision the corpus records as deleted.

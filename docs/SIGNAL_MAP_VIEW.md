@@ -14,12 +14,12 @@
 
 | # | Entry | Applies if (screening) | Cited provisions (corpus) | Not yet in the corpus | Signals |
 |---|---|---|---|---|---|
-| 1 | `aia-12-logging` Logging and record-keeping | provider or deployer; high-risk | AI Act Art. 12(1) (Unverified); AI Act Art. 12(2) (Unverified); AI Act Art. 19(1) (Unverified); AI Act Art. 13(3)(f) (Unverified) | eu-ai-act-2024-1689 Art. 26(6) | `logging\|tracing:*`, `logging\|logging:*`, `logging\|audit-log`, `data\|retention`, `logging\|model-call-logged:*`, `logging\|model-call-unlogged:*` |
-| 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | AI Act Art. 14(1) (Unverified); AI Act Art. 14(3) (Unverified); AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|gated-path:*`, `oversight\|ungated-path:*`, `oversight\|kill-switch` |
-| 3 | `aia-14-interpretability-automation-bias` Interpretability and automation bias | provider; high-risk | AI Act Art. 13(1) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Art. 13(3)(d) (Unverified); AI Act Art. 14(4)(b) (Unverified); AI Act Art. 14(4)(c) (Unverified) | — | none yet |
-| 4 | `aia-15-accuracy-testing` Accuracy declared, measured and tested | provider; high-risk | AI Act Art. 15(1) (Unverified); AI Act Art. 15(3) (Unverified); AI Act Art. 9(6) (Unverified); AI Act Art. 9(8) (Unverified); AI Act Art. 13(3)(b) (Unverified); AI Act Annex IV point 2(g) (Unverified); AI Act Annex IV point 4 (Unverified) | — | `evaluation\|eval:*`, `model\|model-card`, `provider\|model:*` |
-| 5 | `aia-15-robustness-cybersecurity` Robustness and cybersecurity | provider; high-risk | AI Act Art. 15(1) (Unverified); AI Act Art. 15(4) (Unverified); AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(h) (Unverified); CRA Art. 12(1) (Unverified) | — | `guardrail\|guardrail:*`, `mcp\|mcp-server:*` |
-| 6 | `aia-10-data-governance` Data and data governance | provider; high-risk | AI Act Art. 10(1) (Requires update); AI Act Art. 10(2) (Unverified); AI Act Art. 10(2)(f) (Unverified); AI Act Art. 10(2)(g) (Unverified); AI Act Art. 10(3) (Unverified); AI Act Art. 10(4) (Unverified); AI Act Art. 10(6) (Requires update); AI Act Art. 4a(1) (Unverified); AI Act Art. 4a(2) (Unverified); AI Act Annex IV point 2(d) (Unverified) | — | `model\|ml-training`, `model\|datasheet`, `data\|personal-data:special_category` |
+| 1 | `aia-12-logging` Logging and record-keeping | provider or deployer; high-risk | AI Act Art. 12(1) (Verified); AI Act Art. 12(2) (Verified); AI Act Art. 19(1) (Verified); AI Act Art. 13(3)(f) (Verified) | eu-ai-act-2024-1689 Art. 26(6) | `logging\|tracing:*`, `logging\|logging:*`, `logging\|audit-log`, `data\|retention`, `logging\|model-call-logged:*`, `logging\|model-call-unlogged:*` |
+| 2 | `aia-14-override-stop` Human oversight: override and stop | provider or deployer; high-risk | AI Act Art. 14(1) (Verified); AI Act Art. 14(3) (Verified); AI Act Art. 14(4)(d) (Verified); AI Act Art. 14(4)(e) (Verified); AI Act Annex IV point 2(e) (Unverified) | eu-ai-act-2024-1689 Art. 26(2) | `oversight\|approval-gate:*`, `oversight\|approval-call:*`, `oversight\|gated-path:*`, `oversight\|ungated-path:*`, `oversight\|kill-switch` |
+| 3 | `aia-14-interpretability-automation-bias` Interpretability and automation bias | provider; high-risk | AI Act Art. 13(1) (Verified); AI Act Art. 13(3)(b) (Verified); AI Act Art. 13(3)(d) (Verified); AI Act Art. 14(4)(b) (Verified); AI Act Art. 14(4)(c) (Verified) | — | none yet |
+| 4 | `aia-15-accuracy-testing` Accuracy declared, measured and tested | provider; high-risk | AI Act Art. 15(1) (Verified); AI Act Art. 15(3) (Verified); AI Act Art. 9(6) (Verified); AI Act Art. 9(8) (Verified); AI Act Art. 13(3)(b) (Verified); AI Act Annex IV point 2(g) (Unverified); AI Act Annex IV point 4 (Unverified) | — | `evaluation\|eval:*`, `model\|model-card`, `provider\|model:*` |
+| 5 | `aia-15-robustness-cybersecurity` Robustness and cybersecurity | provider; high-risk | AI Act Art. 15(1) (Verified); AI Act Art. 15(4) (Verified); AI Act Art. 15(5) (Verified); AI Act Annex IV point 2(h) (Unverified); CRA Art. 12(1) (Unverified) | — | `guardrail\|guardrail:*`, `mcp\|mcp-server:*` |
+| 6 | `aia-10-data-governance` Data and data governance | provider; high-risk | AI Act Art. 10(1) (Requires update); AI Act Art. 10(2) (Verified); AI Act Art. 10(2)(f) (Verified); AI Act Art. 10(2)(g) (Verified); AI Act Art. 10(3) (Verified); AI Act Art. 10(4) (Verified); AI Act Art. 10(6) (Requires update); AI Act Art. 4a(1) (Unverified); AI Act Art. 4a(2) (Unverified); AI Act Annex IV point 2(d) (Unverified) | — | `model\|ml-training`, `model\|datasheet`, `data\|personal-data:special_category` |
 | 7 | `aia-11-technical-documentation` Technical documentation | provider; high-risk | AI Act Art. 11(1) (Requires update); AI Act Annex IV (Unverified); AI Act Annex IV point 1 (Unverified); AI Act Annex IV point 2(b) (Unverified); AI Act Annex IV point 2(c) (Unverified) | — | `model\|model-card`, `model\|datasheet` |
 | 8 | `aia-annex-iv-third-party-components` Third-party components and pre-trained systems | provider; high-risk | AI Act Annex IV point 2(a) (Unverified); AI Act Annex IV point 1(b) (Unverified); AI Act Annex IV point 1(c) (Unverified); CRA Annex I Part II(1) (Unverified) | — | `provider\|*`, `model\|model:*`, `framework\|*`, `mcp\|mcp-server:*`, `mcp\|mcp-sdk`, `vector_store\|*`, `infrastructure\|iac:*` |
 | 9 | `aia-50-1-interaction-disclosure` Telling people they are interacting with an AI system | provider; any-ai-system; t_interacts = yes | none: not citable | eu-ai-act-2024-1689 Art. 50(1) | `disclosure\|ai-disclosure` |
@@ -27,18 +27,18 @@
 | 11 | `aia-biometric-emotion` Emotion recognition and biometric categorisation | provider or deployer; any-ai-system; p_emotion_work_edu = yes or p_biometric_categorisation = yes or t_emotion_biometric = yes or hr_annex_iii_area = 1 | none: not citable | eu-ai-act-2024-1689 Art. 5(1)(f); eu-ai-act-2024-1689 Art. 5(1)(g); eu-ai-act-2024-1689 Art. 50(3); eu-ai-act-2024-1689 Annex III point 1 | `biometric\|biometric:*` |
 | 12 | `annex-iii-5b-credit-scoring` Creditworthiness and credit scoring | screening answers only; s_consumer_credit = yes or us_credit_decisions = yes | none: not citable | eu-ai-act-2024-1689 Annex III point 5(b); eu-ccd2-2023-2225 Art. 18; us-colorado-sb26-189 Sec. 1; us-ecoa-15-usc-1691 Sec. 1691(a); us-ecoa-15-usc-1691 Sec. 1691(d)(2); us-reg-b-12-cfr-1002 Sec. 1002.9 | `decision\|threshold:*`, `model\|ml-inference`, `model\|ml:*` |
 | 13 | `annex-iii-4-employment` Employment and workers' management | screening answers only; hr_annex_iii_area = 4 or us_nyc_employment = yes | none: not citable | eu-ai-act-2024-1689 Annex III point 4; us-nyc-ll144-aedt (whole record) | `decision\|threshold:*`, `model\|ml-inference` |
-| 14 | `aia-72-post-market-monitoring` Post-market monitoring | provider; high-risk | AI Act Art. 72(1) (Unverified); AI Act Art. 72(2) (Unverified); AI Act Art. 72(3) (Requires update); AI Act Annex IV point 9 (Unverified); AI Act Art. 12(2)(b) (Unverified); AI Act Art. 9(2)(c) (Unverified) | — | `monitoring\|monitoring:*`, `logging\|tracing:*` |
-| 15 | `aia-73-serious-incidents` Reporting serious incidents | provider; high-risk | AI Act Art. 73(1) (Unverified); AI Act Art. 73(2) (Unverified); AI Act Art. 73(6) (Unverified) | — | none yet |
-| 16 | `aia-substantial-modification` Changes and substantial modification | provider or deployer; high-risk | AI Act Annex IV point 6 (Unverified); AI Act Annex IV point 2(f) (Unverified); AI Act Art. 12(2)(a) (Unverified) | eu-ai-act-2024-1689 Art. 3(23); eu-ai-act-2024-1689 Art. 25(1); eu-ai-act-2024-1689 Art. 43(4) | `model\|ml-training`, `model\|ml:*`, `prompt\|system-prompt`, `provider\|model:*` |
+| 14 | `aia-72-post-market-monitoring` Post-market monitoring | provider; high-risk | AI Act Art. 72(1) (Verified); AI Act Art. 72(2) (Verified); AI Act Art. 72(3) (Requires update); AI Act Annex IV point 9 (Unverified); AI Act Art. 12(2)(b) (Verified); AI Act Art. 9(2)(c) (Verified) | — | `monitoring\|monitoring:*`, `logging\|tracing:*` |
+| 15 | `aia-73-serious-incidents` Reporting serious incidents | provider; high-risk | AI Act Art. 73(1) (Verified); AI Act Art. 73(2) (Verified); AI Act Art. 73(6) (Verified) | — | none yet |
+| 16 | `aia-substantial-modification` Changes and substantial modification | provider or deployer; high-risk | AI Act Annex IV point 6 (Unverified); AI Act Annex IV point 2(f) (Unverified); AI Act Art. 12(2)(a) (Verified) | eu-ai-act-2024-1689 Art. 3(23); eu-ai-act-2024-1689 Art. 25(1); eu-ai-act-2024-1689 Art. 43(4) | `model\|ml-training`, `model\|ml:*`, `prompt\|system-prompt`, `provider\|model:*` |
 | 17 | `aia-53-gpai-provider` Duties of providers of general-purpose AI models | provider; gpai-model | AI Act Art. 53(1) (Unverified); AI Act Art. 53(1)(a) (Unverified); AI Act Art. 53(1)(b) (Unverified); AI Act Art. 53(1)(c) (Unverified); AI Act Art. 53(1)(d) (Unverified) | — | `model\|ml-training`, `model\|model-card` |
 | 18 | `aia-26-1-deployer-instructions` Deployers using the system as instructed | deployer; high-risk | none: not citable | eu-ai-act-2024-1689 Art. 26(1) | `provider\|model:*` |
 | 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | GDPR Art. 28(1) (Unverified); GDPR Art. 28(3) (Unverified); GDPR Art. 44 (Unverified); GDPR Art. 45(1) (Unverified); GDPR Art. 46(1) (Unverified); GDPR Art. 47(1) (Unverified); GDPR Art. 48 (Unverified); GDPR Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*`, `data\|personal-data-to-provider:*` |
 | 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | GDPR Art. 22(1) (Verified); GDPR Art. 22(2) (Verified); GDPR Art. 22(3) (Verified); GDPR Art. 22(4) (Verified) | cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
-| 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | AI Act Art. 19(1) (Unverified); AI Act Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
+| 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | AI Act Art. 19(1) (Verified); AI Act Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
 | 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
-| 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
-| 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | AI Act Art. 14(4)(d) (Unverified); AI Act Art. 14(4)(e) (Unverified); AI Act Art. 15(4) (Unverified); AI Act Art. 9(5)(a) (Unverified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*`, `oversight\|ungated-path:*` |
-| 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | AI Act Art. 15(5) (Unverified); AI Act Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
+| 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | AI Act Art. 15(5) (Verified); AI Act Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
+| 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | AI Act Art. 14(4)(d) (Verified); AI Act Art. 14(4)(e) (Verified); AI Act Art. 15(4) (Verified); AI Act Art. 9(5)(a) (Verified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*`, `oversight\|ungated-path:*` |
+| 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | AI Act Art. 15(5) (Verified); AI Act Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
 | 25 | `aia-4-ai-literacy` AI literacy | provider or deployer; any-ai-system | none: not citable | eu-ai-omnibus-2026-1744 Art. 1(5) | no code signal |
 
 ## 1. Logging and record-keeping (`aia-12-logging`)
@@ -49,10 +49,10 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 12(1): Unverified. Recorded check: Art. 12(1) (unverified).
-- AI Act Art. 12(2): Unverified. Recorded check: Art. 12(2) (unverified).
-- AI Act Art. 19(1): Unverified. Recorded check: Art. 19(1) (unverified).
-- AI Act Art. 13(3)(f): Unverified. Recorded check: Art. 13(3)(f) (unverified).
+- AI Act Art. 12(1): Verified. Every cited provision (Art. 12(1)) is recorded as verified.
+- AI Act Art. 12(2): Verified. Every cited provision (Art. 12(2)) is recorded as verified.
+- AI Act Art. 19(1): Verified. Every cited provision (Art. 19(1)) is recorded as verified.
+- AI Act Art. 13(3)(f): Verified. Every cited provision (Art. 13(3)(f)) is recorded as verified.
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
@@ -98,10 +98,10 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 14(1): Unverified. Recorded check: Art. 14(1) (unverified).
-- AI Act Art. 14(3): Unverified. Recorded check: Art. 14(3) (unverified).
-- AI Act Art. 14(4)(d): Unverified. Recorded check: Art. 14(4)(d) (unverified).
-- AI Act Art. 14(4)(e): Unverified. Recorded check: Art. 14(4)(e) (unverified).
+- AI Act Art. 14(1): Verified. Every cited provision (Art. 14(1)) is recorded as verified.
+- AI Act Art. 14(3): Verified. Every cited provision (Art. 14(3)) is recorded as verified.
+- AI Act Art. 14(4)(d): Verified. Every cited provision (Art. 14(4)(d)) is recorded as verified.
+- AI Act Art. 14(4)(e): Verified. Every cited provision (Art. 14(4)(e)) is recorded as verified.
 - AI Act Annex IV point 2(e): Unverified. Recorded check: Annex IV point 2(e) (unverified).
 
 **Not yet in the corpus** (named on their Library record, never cited):
@@ -147,11 +147,11 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 13(1): Unverified. Recorded check: Art. 13(1) (unverified).
-- AI Act Art. 13(3)(b): Unverified. Recorded check: Art. 13(3)(b) (unverified).
-- AI Act Art. 13(3)(d): Unverified. Recorded check: Art. 13(3)(d) (unverified).
-- AI Act Art. 14(4)(b): Unverified. Recorded check: Art. 14(4)(b) (unverified).
-- AI Act Art. 14(4)(c): Unverified. Recorded check: Art. 14(4)(c) (unverified).
+- AI Act Art. 13(1): Verified. Every cited provision (Art. 13(1)) is recorded as verified.
+- AI Act Art. 13(3)(b): Verified. Every cited provision (Art. 13(3)(b)) is recorded as verified.
+- AI Act Art. 13(3)(d): Verified. Every cited provision (Art. 13(3)(d)) is recorded as verified.
+- AI Act Art. 14(4)(b): Verified. Every cited provision (Art. 14(4)(b)) is recorded as verified.
+- AI Act Art. 14(4)(c): Verified. Every cited provision (Art. 14(4)(c)) is recorded as verified.
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): NIST AI RMF 1.0 MEASURE 2.9.
 
@@ -177,11 +177,11 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 15(1): Unverified. Recorded check: Art. 15(1) (unverified).
-- AI Act Art. 15(3): Unverified. Recorded check: Art. 15(3) (unverified).
-- AI Act Art. 9(6): Unverified. Recorded check: Art. 9(6) (unverified).
-- AI Act Art. 9(8): Unverified. Recorded check: Art. 9(8) (unverified).
-- AI Act Art. 13(3)(b): Unverified. Recorded check: Art. 13(3)(b) (unverified).
+- AI Act Art. 15(1): Verified. Every cited provision (Art. 15(1)) is recorded as verified.
+- AI Act Art. 15(3): Verified. Every cited provision (Art. 15(3)) is recorded as verified.
+- AI Act Art. 9(6): Verified. Every cited provision (Art. 9(6)) is recorded as verified.
+- AI Act Art. 9(8): Verified. Every cited provision (Art. 9(8)) is recorded as verified.
+- AI Act Art. 13(3)(b): Verified. Every cited provision (Art. 13(3)(b)) is recorded as verified.
 - AI Act Annex IV point 2(g): Unverified. Recorded check: Annex IV point 2(g) (unverified).
 - AI Act Annex IV point 4: Unverified. Recorded check: Annex IV point 4 (unverified).
 
@@ -220,9 +220,9 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 15(1): Unverified. Recorded check: Art. 15(1) (unverified).
-- AI Act Art. 15(4): Unverified. Recorded check: Art. 15(4) (unverified).
-- AI Act Art. 15(5): Unverified. Recorded check: Art. 15(5) (unverified).
+- AI Act Art. 15(1): Verified. Every cited provision (Art. 15(1)) is recorded as verified.
+- AI Act Art. 15(4): Verified. Every cited provision (Art. 15(4)) is recorded as verified.
+- AI Act Art. 15(5): Verified. Every cited provision (Art. 15(5)) is recorded as verified.
 - AI Act Annex IV point 2(h): Unverified. Recorded check: Annex IV point 2(h) (unverified).
 - CRA Art. 12(1): Unverified. Recorded check: Art. 12(1) (unverified).
 
@@ -261,11 +261,11 @@
 **Cited provisions** (corpus chunks, with the Library's status):
 
 - AI Act Art. 10(1): Requires update. Recorded check: Art. 10(1) (requires update).
-- AI Act Art. 10(2): Unverified. Recorded check: Art. 10(2) (unverified).
-- AI Act Art. 10(2)(f): Unverified. Recorded check: Art. 10(2)(f) (unverified).
-- AI Act Art. 10(2)(g): Unverified. Recorded check: Art. 10(2)(g) (unverified).
-- AI Act Art. 10(3): Unverified. Recorded check: Art. 10(3) (unverified).
-- AI Act Art. 10(4): Unverified. Recorded check: Art. 10(4) (unverified).
+- AI Act Art. 10(2): Verified. Every cited provision (Art. 10(2)) is recorded as verified.
+- AI Act Art. 10(2)(f): Verified. Every cited provision (Art. 10(2)(f)) is recorded as verified.
+- AI Act Art. 10(2)(g): Verified. Every cited provision (Art. 10(2)(g)) is recorded as verified.
+- AI Act Art. 10(3): Verified. Every cited provision (Art. 10(3)) is recorded as verified.
+- AI Act Art. 10(4): Verified. Every cited provision (Art. 10(4)) is recorded as verified.
 - AI Act Art. 10(6): Requires update. Recorded check: Art. 10(6) (requires update).
 - AI Act Art. 4a(1): Unverified. Recorded check: Art. 4a(1) (unverified).
 - AI Act Art. 4a(2): Unverified. Recorded check: Art. 4a(2) (unverified).
@@ -555,12 +555,12 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 72(1): Unverified. Recorded check: Art. 72(1) (unverified).
-- AI Act Art. 72(2): Unverified. Recorded check: Art. 72(2) (unverified).
+- AI Act Art. 72(1): Verified. Every cited provision (Art. 72(1)) is recorded as verified.
+- AI Act Art. 72(2): Verified. Every cited provision (Art. 72(2)) is recorded as verified.
 - AI Act Art. 72(3): Requires update. Recorded check: Art. 72(3) (requires update).
 - AI Act Annex IV point 9: Unverified. Recorded check: Annex IV point 9 (unverified).
-- AI Act Art. 12(2)(b): Unverified. Recorded check: Art. 12(2)(b) (unverified).
-- AI Act Art. 9(2)(c): Unverified. Recorded check: Art. 9(2)(c) (unverified).
+- AI Act Art. 12(2)(b): Verified. Every cited provision (Art. 12(2)(b)) is recorded as verified.
+- AI Act Art. 9(2)(c): Verified. Every cited provision (Art. 9(2)(c)) is recorded as verified.
 
 **Signals:**
 
@@ -594,9 +594,9 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 73(1): Unverified. Recorded check: Art. 73(1) (unverified).
-- AI Act Art. 73(2): Unverified. Recorded check: Art. 73(2) (unverified).
-- AI Act Art. 73(6): Unverified. Recorded check: Art. 73(6) (unverified).
+- AI Act Art. 73(1): Verified. Every cited provision (Art. 73(1)) is recorded as verified.
+- AI Act Art. 73(2): Verified. Every cited provision (Art. 73(2)) is recorded as verified.
+- AI Act Art. 73(6): Verified. Every cited provision (Art. 73(6)) is recorded as verified.
 
 **Security framework references** (ids and titles from data/frameworks/framework-ids.json; lab interpretation, never cited as law): NIST AI RMF 1.0 MANAGE 4.3.
 
@@ -623,7 +623,7 @@
 
 - AI Act Annex IV point 6: Unverified. Recorded check: Annex IV point 6 (unverified).
 - AI Act Annex IV point 2(f): Unverified. Recorded check: Annex IV point 2(f) (unverified).
-- AI Act Art. 12(2)(a): Unverified. Recorded check: Art. 12(2)(a) (unverified).
+- AI Act Art. 12(2)(a): Verified. Every cited provision (Art. 12(2)(a)) is recorded as verified.
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
@@ -813,7 +813,7 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 19(1): Unverified. Recorded check: Art. 19(1) (unverified).
+- AI Act Art. 19(1): Verified. Every cited provision (Art. 19(1)) is recorded as verified.
 - AI Act Art. 4a(1)(e): Unverified. Recorded check: Art. 4a(1)(e) (unverified).
 
 **Signals:**
@@ -879,7 +879,7 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 15(5): Unverified. Recorded check: Art. 15(5) (unverified).
+- AI Act Art. 15(5): Verified. Every cited provision (Art. 15(5)) is recorded as verified.
 - AI Act Annex IV point 2(h): Unverified. Recorded check: Annex IV point 2(h) (unverified).
 
 **Signals:**
@@ -918,10 +918,10 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 14(4)(d): Unverified. Recorded check: Art. 14(4)(d) (unverified).
-- AI Act Art. 14(4)(e): Unverified. Recorded check: Art. 14(4)(e) (unverified).
-- AI Act Art. 15(4): Unverified. Recorded check: Art. 15(4) (unverified).
-- AI Act Art. 9(5)(a): Unverified. Recorded check: Art. 9(5)(a) (unverified).
+- AI Act Art. 14(4)(d): Verified. Every cited provision (Art. 14(4)(d)) is recorded as verified.
+- AI Act Art. 14(4)(e): Verified. Every cited provision (Art. 14(4)(e)) is recorded as verified.
+- AI Act Art. 15(4): Verified. Every cited provision (Art. 15(4)) is recorded as verified.
+- AI Act Art. 9(5)(a): Verified. Every cited provision (Art. 9(5)(a)) is recorded as verified.
 
 **Signals:**
 
@@ -960,7 +960,7 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- AI Act Art. 15(5): Unverified. Recorded check: Art. 15(5) (unverified).
+- AI Act Art. 15(5): Verified. Every cited provision (Art. 15(5)) is recorded as verified.
 - AI Act Annex IV point 2(a): Unverified. Recorded check: Annex IV point 2(a) (unverified).
 
 **Signals:**
@@ -1032,27 +1032,27 @@ Published crosswalks relied on:
 
 | From | Relation | To | Basis | Note |
 |---|---|---|---|---|
-| nist-ai-rmf MEASURE 2.4 (Unverified) | related | ai-act Art. 12(1) (Unverified) | lab interpretation | Monitoring a system in production depends on recorded events; Art. 12(1) requires the capability to record them. Monitoring does not by itself meet the logging requirement. |
-| nist-ai-rmf MANAGE 4.1 (Unverified) | partially addresses | ai-act Art. 72(2) (Unverified) | lab interpretation | An implemented post-deployment monitoring plan goes towards the post-market monitoring system of Art. 72, which must also be documented, based on a plan forming part of the technical documentation (Art. 72(3)), and evaluate continuous compliance with Chapter III, Section 2. |
-| nist-ai-rmf MANAGE 2.4 (Unverified) | partially addresses | ai-act Art. 14(4)(e) (Unverified) | lab interpretation | Mechanisms to disengage or deactivate a system go towards the Art. 14(4)(e) stop procedure, which must also let the overseer interrupt the system so that it comes to a halt in a safe state. |
-| nist-ai-rmf MAP 3.5 (Unverified) | related | ai-act Art. 14(1) (Unverified) | lab interpretation | Both concern human oversight: MAP 3.5 the organisation's oversight processes, Art. 14(1) the system's design for effective oversight by natural persons. |
-| nist-ai-rmf MEASURE 2.7 (Unverified) | partially addresses | ai-act Art. 15(5) (Unverified) | lab interpretation | Evaluating and documenting security and resilience goes towards Art. 15(5), which requires the system to be resilient, not only evaluated. |
-| nist-ai-rmf MANAGE 4.3 (Unverified) | related | ai-act Art. 73(1) (Unverified) | lab interpretation | Internal incident processes can support reporting, but Art. 73(1) is a duty to report serious incidents to market surveillance authorities, which MANAGE 4.3 does not name. |
-| nist-ai-rmf MEASURE 2.3 (Unverified) | partially addresses | ai-act Art. 9(8) (Unverified) | lab interpretation | Measuring performance criteria for deployment-like conditions goes towards testing against prior defined metrics and probabilistic thresholds appropriate to the intended purpose (Art. 9(8)). |
+| nist-ai-rmf MEASURE 2.4 (Unverified) | related | ai-act Art. 12(1) (Verified) | lab interpretation | Monitoring a system in production depends on recorded events; Art. 12(1) requires the capability to record them. Monitoring does not by itself meet the logging requirement. |
+| nist-ai-rmf MANAGE 4.1 (Unverified) | partially addresses | ai-act Art. 72(2) (Verified) | lab interpretation | An implemented post-deployment monitoring plan goes towards the post-market monitoring system of Art. 72, which must also be documented, based on a plan forming part of the technical documentation (Art. 72(3)), and evaluate continuous compliance with Chapter III, Section 2. |
+| nist-ai-rmf MANAGE 2.4 (Unverified) | partially addresses | ai-act Art. 14(4)(e) (Verified) | lab interpretation | Mechanisms to disengage or deactivate a system go towards the Art. 14(4)(e) stop procedure, which must also let the overseer interrupt the system so that it comes to a halt in a safe state. |
+| nist-ai-rmf MAP 3.5 (Unverified) | related | ai-act Art. 14(1) (Verified) | lab interpretation | Both concern human oversight: MAP 3.5 the organisation's oversight processes, Art. 14(1) the system's design for effective oversight by natural persons. |
+| nist-ai-rmf MEASURE 2.7 (Unverified) | partially addresses | ai-act Art. 15(5) (Verified) | lab interpretation | Evaluating and documenting security and resilience goes towards Art. 15(5), which requires the system to be resilient, not only evaluated. |
+| nist-ai-rmf MANAGE 4.3 (Unverified) | related | ai-act Art. 73(1) (Verified) | lab interpretation | Internal incident processes can support reporting, but Art. 73(1) is a duty to report serious incidents to market surveillance authorities, which MANAGE 4.3 does not name. |
+| nist-ai-rmf MEASURE 2.3 (Unverified) | partially addresses | ai-act Art. 9(8) (Verified) | lab interpretation | Measuring performance criteria for deployment-like conditions goes towards testing against prior defined metrics and probabilistic thresholds appropriate to the intended purpose (Art. 9(8)). |
 | nist-ai-rmf MEASURE 2.4 (Unverified) | related | iso-iec-42001 FDIS B.6.2.8 "AI system recording of event logs" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Measure 2.4 | Listed against MEASURE 2.4 in NIST's crosswalk. |
 | nist-ai-rmf MEASURE 2.4 (Unverified) | related | iso-iec-42001 FDIS B.6.2.6 "AI system operation and monitoring" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Measure 2.4 | Listed against MEASURE 2.4 in NIST's crosswalk. |
 | nist-ai-rmf MANAGE 4.1 (Unverified) | related | iso-iec-42001 FDIS B.6.2.6 "AI system operation and monitoring" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Manage 4.1 | Listed against MANAGE 4.1 in NIST's crosswalk. |
 | nist-ai-rmf MANAGE 2.4 (Unverified) | related | iso-iec-42001 FDIS B.9.4 "Intended use of the AI system" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Manage 2.4 | Listed against MANAGE 2.4 in NIST's crosswalk. |
 | nist-ai-rmf MAP 3.5 (Unverified) | related | iso-iec-42001 FDIS B.6.1.3 "Processes for responsible design and development of AI systems" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Map 3.5 | Listed against MAP 3.5 in NIST's crosswalk. |
 | nist-ai-rmf MANAGE 4.3 (Unverified) | related | iso-iec-42001 FDIS B.8.5 "Information for interested parties" (Unverified) | published crosswalk `nist-airc-ai-rmf-iso-42001`, row Manage 4.3 | Listed against MANAGE 4.3 in NIST's crosswalk. |
-| cra Art. 12(1) (Unverified) | partially addresses | ai-act Art. 15(5) (Unverified) | statutory: CRA Art. 12(1), 'shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation' | Statutory presumption, quoted rather than inferred: a product with digital elements within the CRA that is classified as a high-risk AI system 'shall be deemed to comply with the cybersecurity requirements set out in Article 15' of the AI Act where it meets the CRA's essential requirements (Annex I Parts I and II) and that is shown in the EU declaration of conformity. It covers cybersecurity only, not accuracy or robustness ('Without prejudice'), and only products within both regimes; read with AI Act Art. 42(3) as inserted by Regulation (EU) 2026/1744. |
-| owasp-llm LLM01:2025 "Prompt Injection" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Prompt injection is one way unauthorised third parties may 'alter their use, outputs or performance by exploiting system vulnerabilities'; whether measures against it are required depends on Art. 15(5)'s 'appropriate to the relevant circumstances and the risks'. |
+| cra Art. 12(1) (Unverified) | partially addresses | ai-act Art. 15(5) (Verified) | statutory: CRA Art. 12(1), 'shall be deemed to comply with the cybersecurity requirements set out in Article 15 of that Regulation' | Statutory presumption, quoted rather than inferred: a product with digital elements within the CRA that is classified as a high-risk AI system 'shall be deemed to comply with the cybersecurity requirements set out in Article 15' of the AI Act where it meets the CRA's essential requirements (Annex I Parts I and II) and that is shown in the EU declaration of conformity. It covers cybersecurity only, not accuracy or robustness ('Without prejudice'), and only products within both regimes; read with AI Act Art. 42(3) as inserted by Regulation (EU) 2026/1744. |
+| owasp-llm LLM01:2025 "Prompt Injection" (Unverified) | related | ai-act Art. 15(5) (Verified) | lab interpretation | Prompt injection is one way unauthorised third parties may 'alter their use, outputs or performance by exploiting system vulnerabilities'; whether measures against it are required depends on Art. 15(5)'s 'appropriate to the relevant circumstances and the risks'. |
 | mitre-atlas AML.T0051 "LLM Prompt Injection" (Unverified) | related | owasp-llm LLM01:2025 "Prompt Injection" (Unverified) | lab interpretation | Both name prompt injection: ATLAS as an adversary technique, OWASP as an application risk. |
-| mitre-atlas AML.T0043 "Craft Adversarial Data" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Crafting adversarial data is the technique behind the 'adversarial examples or model evasion' Art. 15(5) names. |
-| mitre-atlas AML.T0020 "Training Data Poisoning" (Unverified) | related | ai-act Art. 15(5) (Unverified) | lab interpretation | Training data poisoning is the attack behind the 'data poisoning' Art. 15(5) names. |
-| mitre-atlas AML.M0029 "Human In-the-Loop for AI Agent Actions" (Unverified) | partially addresses | ai-act Art. 14(4)(d) (Unverified) | lab interpretation | A human approving an agent's actions goes towards enabling persons to decide 'not to use the high-risk AI system or to otherwise disregard, override or reverse the output'; it does not show the oversight measures were built in or assigned to competent persons. |
-| owasp-llm LLM06:2025 "Excessive Agency" (Unverified) | related | ai-act Art. 14(4)(d) (Unverified) | lab interpretation | Excessive agency is the risk an override, approval or limit on an agent's actions is meant to contain. |
-| mitre-atlas AML.M0024 "AI Telemetry Logging and Monitoring" (Unverified) | partially addresses | ai-act Art. 12(1) (Unverified) | lab interpretation | Telemetry logging around AI components goes towards the capability to record events automatically; Art. 12 also sets what the logs must enable (Art. 12(2)). |
+| mitre-atlas AML.T0043 "Craft Adversarial Data" (Unverified) | related | ai-act Art. 15(5) (Verified) | lab interpretation | Crafting adversarial data is the technique behind the 'adversarial examples or model evasion' Art. 15(5) names. |
+| mitre-atlas AML.T0020 "Training Data Poisoning" (Unverified) | related | ai-act Art. 15(5) (Verified) | lab interpretation | Training data poisoning is the attack behind the 'data poisoning' Art. 15(5) names. |
+| mitre-atlas AML.M0029 "Human In-the-Loop for AI Agent Actions" (Unverified) | partially addresses | ai-act Art. 14(4)(d) (Verified) | lab interpretation | A human approving an agent's actions goes towards enabling persons to decide 'not to use the high-risk AI system or to otherwise disregard, override or reverse the output'; it does not show the oversight measures were built in or assigned to competent persons. |
+| owasp-llm LLM06:2025 "Excessive Agency" (Unverified) | related | ai-act Art. 14(4)(d) (Verified) | lab interpretation | Excessive agency is the risk an override, approval or limit on an agent's actions is meant to contain. |
+| mitre-atlas AML.M0024 "AI Telemetry Logging and Monitoring" (Unverified) | partially addresses | ai-act Art. 12(1) (Verified) | lab interpretation | Telemetry logging around AI components goes towards the capability to record events automatically; Art. 12 also sets what the logs must enable (Art. 12(2)). |
 | mitre-atlas AML.M0023 "Maintain an AI Bill of Materials" (Unverified) | partially addresses | cra Annex I Part II(1) (Unverified) | lab interpretation | An AI bill of materials goes towards identifying and documenting components 'including by drawing up a software bill of materials'; for a product with digital elements the SBOM covers its software components generally, not only AI ones. |
 | owasp-llm LLM03:2025 "Supply Chain" (Unverified) | related | cra Annex I Part II(1) (Unverified) | lab interpretation | LLM supply-chain risks concern the components the CRA's vulnerability handling requirement asks the manufacturer to identify and document. |
 | owasp-agentic ASI04 "Agentic Supply Chain Vulnerabilities" (Unverified) | related | cra Annex I Part II(1) (Unverified) | lab interpretation | Agentic supply-chain vulnerabilities (tools and servers loaded at run time, among others) concern components the manufacturer must identify and document. |
