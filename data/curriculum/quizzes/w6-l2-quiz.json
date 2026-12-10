@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What did Regulation (EU) 2026/1744 Art. 1(9) do to Art. 10 of the AI Act?",
       "options": [
-        { "id": "a", "text": "It added a duty to use synthetic data only." },
+        { "id": "a", "text": "It added a duty to use synthetic data only, replacing real personal data in training sets for every high-risk system listed in Annex III." },
         { "id": "b", "text": "It postponed Art. 10 to 2030." },
-        { "id": "c", "text": "It repealed Art. 10 and moved data governance into Art. 17." },
-        { "id": "d", "text": "It replaced Art. 10(1) so that the quality criteria include Art. 4a(1), deleted Art. 10(5), and replaced Art. 10(6); paragraphs 2 to 4 are unchanged." }
+        { "id": "c", "text": "It repealed Art. 10 in full and moved data governance into the quality management system in Art. 17, as a new point on data management." },
+        { "id": "d", "text": "Replaced Art. 10(1) to add Art. 4a(1) to the quality criteria, deleted Art. 10(5) and replaced Art. 10(6); paragraphs 2-4 unchanged." }
       ],
       "correct": "d",
       "explanation": "Art. 1(9): point (a) replaces Art. 10(1) (quality criteria 'referred to in paragraphs 2, 3 and 4 of this Article and in Article 4a(1)'), point (b) deletes paragraph 5, point (c) replaces paragraph 6. Paragraphs 2 to 4 are unchanged and verified on the AI Act record.",
@@ -23,10 +23,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "QPD Engine is trained only on applicants Quillmere approved, because only they have repayment outcomes. Which data-governance concern does this raise most directly?",
       "options": [
-        { "id": "a", "text": "Selection bias: the model's errors on the kind of applicant previously declined are unmeasured, which goes to whether the data are sufficiently representative (Art. 10(3)) and is a data gap to record (Art. 10(2)(h))." },
-        { "id": "b", "text": "Overfitting caused by too many features." },
-        { "id": "c", "text": "A cybersecurity vulnerability under Art. 15(5)." },
-        { "id": "d", "text": "None: approved applicants are the population the model serves." }
+        { "id": "a", "text": "Selection bias: errors on the kind of applicant once declined go unmeasured, a representativeness issue (Art. 10(3)) and data gap (Art. 10(2)(h))." },
+        { "id": "b", "text": "Overfitting caused by too many features relative to the number of approved applicants, which Art. 10(3) addresses by capping the feature count." },
+        { "id": "c", "text": "A cybersecurity vulnerability under Art. 15(5), because declined applicants could poison the training data by reapplying with manipulated inputs." },
+        { "id": "d", "text": "None: approved applicants are the population the model serves, so training on them alone makes the data sufficiently representative under Art. 10(3)." }
       ],
       "correct": "a",
       "explanation": "Credit models observe outcomes only for approved applicants (the 'reject inference' problem). Art. 10(3) requires data to be 'sufficiently representative' in view of the intended purpose, which includes the applicants the model scores, and Art. 10(2)(h) asks for the identification of data gaps and how they can be addressed.",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 4a(1), inserted by Regulation (EU) 2026/1744 Art. 1(6), when may a provider of a high-risk AI system process special categories of personal data?",
       "options": [
-        { "id": "a", "text": "Never: Art. 10(5) still prohibits it." },
-        { "id": "b", "text": "Whenever it improves model accuracy." },
-        { "id": "c", "text": "To the extent strictly necessary for bias detection and correction under Art. 10(2)(f) and (g), in addition to the GDPR, and only if all six conditions are met, including that the purpose cannot be effectively fulfilled by processing other data, such as synthetic or anonymised data." },
-        { "id": "d", "text": "Only with the data subject's explicit consent, and then without further conditions." }
+        { "id": "a", "text": "Never: Art. 10(5) still prohibits it, and the 2026 amendment only extended that prohibition to deployers of Annex III systems." },
+        { "id": "b", "text": "Whenever it measurably improves model accuracy, provided the data are pseudonymised and a data protection impact assessment has been completed first." },
+        { "id": "c", "text": "Only as strictly necessary for bias detection and correction (Art. 10(2)(f)-(g)), in addition to the GDPR, and only if all six conditions are met." },
+        { "id": "d", "text": "Only with the data subject's explicit consent under GDPR Art. 9(2)(a), and then without any further conditions under the AI Act." }
       ],
       "correct": "c",
       "explanation": "Art. 4a(1) is an exceptional permission tied to Art. 10(2)(f)-(g), 'in addition to' the GDPR, subject to all of conditions (a) to (f): necessity against other data, re-use limits and privacy-preserving measures, access controls, no transmission to others, deletion, and reasons in the records of processing. Art. 10(5) was deleted.",
@@ -51,10 +51,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "After a retrain, QPD Engine's overall Gini is unchanged, but predicted default rates in the 15-20% PD band are well above observed defaults. Which property has failed, and why does it matter for this system?",
       "options": [
-        { "id": "a", "text": "Discrimination power; it matters only for pricing." },
-        { "id": "b", "text": "Calibration; PDs drive automatic decisions at fixed thresholds (decline above 18%), so a miscalibrated band moves applicants across a threshold." },
+        { "id": "a", "text": "Discrimination power: the model can no longer rank applicants by risk, which matters only for pricing because decisions use the rank order alone." },
+        { "id": "b", "text": "Calibration: PDs drive automatic declines above 18%, so a miscalibrated band moves applicants across the threshold." },
         { "id": "c", "text": "Robustness to adversarial examples." },
-        { "id": "d", "text": "Nothing has failed: Gini is the only accuracy metric that counts." }
+        { "id": "d", "text": "Nothing has failed: Gini is the only accuracy metric that counts under Art. 15(1), and an unchanged Gini shows the declared accuracy still holds." }
       ],
       "correct": "b",
       "explanation": "Gini (or AUC) measures ranking; calibration measures whether predicted probabilities match observed rates. Because QPD Engine declines automatically above 18% PD, overstated PDs near that band push applicants into automatic decline. A test plan needs both, with thresholds set in advance (Art. 9(8)).",
@@ -65,9 +65,9 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Which conformity assessment procedure applies to QPD Engine, an Annex III point 5(b) system?",
       "options": [
-        { "id": "a", "text": "The procedure of the Union harmonisation legislation in Annex I, Section A." },
-        { "id": "b", "text": "Assessment by a notified body under Annex VII, always." },
-        { "id": "c", "text": "Internal control as referred to in Annex VI, which does not provide for the involvement of a notified body (Art. 43(2))." },
+        { "id": "a", "text": "The procedure of the Union harmonisation legislation listed in Annex I, Section A, because credit scoring is a regulated financial product." },
+        { "id": "b", "text": "Assessment by a notified body under Annex VII in every case, because Annex III point 5(b) systems affect access to essential private services." },
+        { "id": "c", "text": "Internal control under Annex VI, without a notified body (Art. 43(2))." },
         { "id": "d", "text": "None, because it is put into service for the provider's own use." }
       ],
       "correct": "c",
@@ -79,10 +79,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Under Art. 43(4), when do changes to a high-risk system that continues to learn NOT count as a substantial modification?",
       "options": [
-        { "id": "a", "text": "When they were pre-determined by the provider at the moment of the initial conformity assessment and are part of the information in the technical documentation." },
-        { "id": "b", "text": "When they improve accuracy." },
-        { "id": "c", "text": "When they are made less than once a quarter." },
-        { "id": "d", "text": "When the deployer approves them." }
+        { "id": "a", "text": "When the provider pre-determined them at the initial conformity assessment and they are in the technical documentation." },
+        { "id": "b", "text": "When they improve accuracy on the declared metrics and the provider records the improvement in the post-market monitoring plan." },
+        { "id": "c", "text": "When they are made no more than once a quarter and each retrain uses the same model architecture and feature set as the assessed version." },
+        { "id": "d", "text": "When the deployer approves them in writing." }
       ],
       "correct": "a",
       "explanation": "Art. 43(4), second subparagraph: for systems that continue to learn, changes 'pre-determined by the provider at the moment of the initial conformity assessment' and contained in the technical documentation do not constitute a substantial modification. Whether a quarterly offline retrain is a system that 'continues to learn' is a question of interpretation.",
@@ -93,10 +93,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Which release-gate design best fits Art. 9(8) for QPD Engine's quarterly retrain?",
       "options": [
-        { "id": "a", "text": "Release first and test on live traffic for a month." },
+        { "id": "a", "text": "Release first to a share of live traffic and test it there for a month, defining the pass thresholds once enough real outcomes have accumulated." },
         { "id": "b", "text": "Ask the retail partners to test it." },
-        { "id": "c", "text": "Data scientists run the tests, choose the metrics that look best, and release if the dashboard is stable." },
-        { "id": "d", "text": "A test plan with metrics and thresholds (overall, calibration, subgroup, drift) approved before training; tests run against it; misses fixed or accepted on the record; release signed by the role the accountability framework names." }
+        { "id": "c", "text": "Data scientists run the tests after training, choose the metrics that best show the improvement, and release if the monitoring dashboard is stable." },
+        { "id": "d", "text": "Thresholds (overall, calibration, subgroup, drift) fixed before training; tests against them; misses fixed or accepted on record; named sign-off." }
       ],
       "correct": "d",
       "explanation": "Art. 9(8) requires testing 'against prior defined metrics and probabilistic thresholds' before placing on the market or putting into service. The gate needs a dated plan, results against it, recorded acceptance of residual risk (Art. 9(5)) and a sign-off traceable to the accountability framework (Art. 17(1)(m)).",
@@ -107,9 +107,9 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "Art. 15(5) lists AI-specific vulnerabilities that technical solutions should address where appropriate. Which list matches the text?",
       "options": [
-        { "id": "a", "text": "Insider threats and physical access." },
+        { "id": "a", "text": "Insider threats, physical access to servers, supply-chain compromise of hardware and social engineering of the staff who operate the system." },
         { "id": "b", "text": "Data poisoning, model poisoning, adversarial examples or model evasion, confidentiality attacks or model flaws." },
-        { "id": "c", "text": "Phishing, ransomware and denial of service only." },
+        { "id": "c", "text": "Phishing, ransomware, credential stuffing and distributed denial-of-service attacks against the infrastructure that hosts the model, and nothing else." },
         { "id": "d", "text": "Hallucination, bias and drift." }
       ],
       "correct": "b",
@@ -121,10 +121,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Quillmere's transaction categoriser labels transactions as 'healthcare' and 'donations', and those labels feed QPD Engine's features. Quillmere says it uses no special-category data because it never asks for it. What is the better analysis?",
       "options": [
-        { "id": "a", "text": "GDPR Art. 9(1) prohibits processing personal data 'revealing' special categories, such as data concerning health; whether a label reveals one depends on what it allows to be inferred, so Quillmere needs an Art. 9(2) condition, or to drop or restrict the features (interpretation of 'revealing')." },
-        { "id": "b", "text": "Only the vendor is responsible because it creates the labels." },
-        { "id": "c", "text": "Art. 4a authorises any use of such data in a high-risk system." },
-        { "id": "d", "text": "Correct: data the applicant was not asked for cannot be special-category data." }
+        { "id": "a", "text": "Data 'revealing' health or other special categories falls under GDPR Art. 9(1) whatever was asked; Quillmere needs an Art. 9(2) condition or must restrict the features (interpretation)." },
+        { "id": "b", "text": "Only the vendor is responsible, because it creates the labels; Quillmere as recipient processes only the vendor's outputs and so needs no Art. 9(2) condition of its own." },
+        { "id": "c", "text": "Art. 4a of the AI Act authorises any use of special-category data in a high-risk system, so the healthcare and donation labels can feed the model's features freely." },
+        { "id": "d", "text": "Quillmere is right: data the applicant was never asked for cannot be special-category data, because GDPR Art. 9(1) applies only to data the controller collects directly." }
       ],
       "correct": "a",
       "explanation": "Art. 9(1) GDPR prohibits processing of personal data 'revealing' listed categories and of 'data concerning health', unless Art. 9(2) applies. What the form asked for is not the test (the reading of 'revealing' is labelled interpretation). Art. 4a permits special-category processing only for bias detection and correction, under strict conditions.",
@@ -135,9 +135,9 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Quillmere's only model card dates from March 2024, before four quarterly retrainings. In a release gate, what is it evidence of?",
       "options": [
-        { "id": "a", "text": "That the current model's technical documentation is up to date." },
-        { "id": "b", "text": "Of the 2024 model only: it cannot demonstrate the current version's compliance (Art. 11(1), second subparagraph, as replaced) or support current instructions for use (Art. 13(3))." },
-        { "id": "c", "text": "Of conformity assessment under Art. 43(2)." },
+        { "id": "a", "text": "That the current model's technical documentation is up to date, since retraining on the same architecture does not require a new model card." },
+        { "id": "b", "text": "Of the 2024 model only; it cannot demonstrate the current version's compliance (Art. 11(1)) or support current instructions for use (Art. 13(3))." },
+        { "id": "c", "text": "Of conformity assessment under Art. 43(2), because the internal-control procedure in Annex VI accepts any model card written before first release." },
         { "id": "d", "text": "Of registration under Art. 49(1)." }
       ],
       "correct": "b",

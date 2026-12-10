@@ -9,10 +9,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Quillmere's monthly performance dashboard runs every month and is signed off, but it reports overall approval and default rates only. As a control for the risk that performance degrades for under-represented segments, how should you record it?",
       "options": [
-        { "id": "a", "text": "Two findings: no evidence and not operating." },
-        { "id": "b", "text": "Effective: it operates every month and has evidence." },
-        { "id": "c", "text": "Operating but badly designed: even when it runs as described it cannot detect segment degradation, so the risk is not treated by it." },
-        { "id": "d", "text": "Well designed but not operating, because there is no testing method." }
+        { "id": "a", "text": "Two findings: no documented evidence that it ran, and no proof it operated in each month of the review period, so it fails on both design and operation." },
+        { "id": "b", "text": "Effective on both counts: it runs every month, sign-off is evidenced, and an overall default-rate trend would eventually reveal any segment degradation." },
+        { "id": "c", "text": "Operating but badly designed: it runs, but it cannot detect segment degradation, so it does not treat this risk." },
+        { "id": "d", "text": "Well designed but not operating, because no independent testing method has been documented for the dashboard, so its runs cannot count as operation." }
       ],
       "correct": "c",
       "explanation": "Design effectiveness asks whether the control, if it ran as described, would meet the standard; operating effectiveness asks whether it ran. The dashboard runs, so it operates, but an aggregate-only report cannot detect subgroup degradation, so it fails on design. The register's 'treated' status is wrong.",
@@ -23,9 +23,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 9(8) of the AI Act, testing of a high-risk AI system must be carried out against what?",
       "options": [
-        { "id": "a", "text": "Prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose of the system." },
-        { "id": "b", "text": "The accuracy level of the previous version of the system." },
-        { "id": "c", "text": "The harmonised standards published in the Official Journal." },
+        { "id": "a", "text": "Prior defined metrics and probabilistic thresholds appropriate to the intended purpose." },
+        { "id": "b", "text": "The accuracy level achieved by the previous version of the system, so that each release is tested for non-regression against its predecessor only." },
+        { "id": "c", "text": "The harmonised standards published in the Official Journal, which set the mandatory accuracy metrics and test thresholds for every high-risk system." },
         { "id": "d", "text": "Metrics chosen by the market surveillance authority after the test." }
       ],
       "correct": "a",
@@ -37,10 +37,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Art. 9(5) sets an order for choosing risk management measures. Which sequence is right?",
       "options": [
-        { "id": "a", "text": "Accept all residual risks that the deployer agrees to bear by contract." },
-        { "id": "b", "text": "Insurance first, then design changes, then information." },
-        { "id": "c", "text": "Inform deployers first; then mitigate; redesign only if an authority requires it." },
-        { "id": "d", "text": "Eliminate or reduce risks through design and development as far as technically feasible; then mitigation and control measures for what cannot be eliminated; then information under Art. 13 and, where appropriate, training for deployers." }
+        { "id": "a", "text": "Accept all residual risks the deployer agrees by contract to bear, provided the instructions for use record that allocation and the deployer signs them." },
+        { "id": "b", "text": "Insurance and contractual risk transfer first, then design changes where they are cheap, then information to deployers for anything left over." },
+        { "id": "c", "text": "Inform deployers first so they can adjust their use; then mitigate through controls; redesign the system only if a market surveillance authority requires it." },
+        { "id": "d", "text": "Design out or reduce risk as far as technically feasible; then mitigation and controls; then Art. 13 information and, where appropriate, training." }
       ],
       "correct": "d",
       "explanation": "Art. 9(5) requires the residual risk to be 'judged to be acceptable' and lists, in order, elimination or reduction through adequate design and development, mitigation and control measures, and the information required by Art. 13 and, where appropriate, training to deployers. A register that treats every risk with 'inform the deployer' has skipped two steps.",
@@ -51,9 +51,9 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Quillmere keeps QPD Engine's model inputs and outputs for 30 days. Against which AI Act standard is that a gap, unless other Union or national law provides otherwise?",
       "options": [
-        { "id": "a", "text": "There is no retention standard; the GDPR alone decides." },
-        { "id": "b", "text": "Logs under the provider's control kept for a period appropriate to the intended purpose of at least six months (Art. 19(1)); deployers likewise (Art. 26(6))." },
-        { "id": "c", "text": "Logs kept for ten years (Art. 18(1))." },
+        { "id": "a", "text": "There is no AI Act retention standard for logs; the GDPR storage-limitation principle alone decides, so 30 days is lawful if documented." },
+        { "id": "b", "text": "At least six months, appropriate to the intended purpose (Art. 19(1); for deployers, Art. 26(6))." },
+        { "id": "c", "text": "Ten years after the system is placed on the market, the same period Art. 18(1) sets for keeping the technical documentation." },
         { "id": "d", "text": "Logs kept for 90 days, as for application logs." }
       ],
       "correct": "b",
@@ -65,9 +65,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Art. 17(4) deems a financial institution's quality management system obligation fulfilled by compliance with its internal-governance rules under Union financial services law. What is excepted?",
       "options": [
-        { "id": "a", "text": "Paragraph 1, points (g), (h) and (i): the risk management system, post-market monitoring and serious-incident reporting." },
-        { "id": "b", "text": "Data management under point (f)." },
-        { "id": "c", "text": "Nothing: the whole of Art. 17 is deemed fulfilled." },
+        { "id": "a", "text": "Points (g), (h) and (i) of paragraph 1: risk management, post-market monitoring and serious-incident reporting." },
+        { "id": "b", "text": "Data management under point (f), because training-data governance has no counterpart in financial-services rules, so it must be met separately." },
+        { "id": "c", "text": "Nothing: the whole of Art. 17 is deemed fulfilled, because financial-services internal-governance rules already cover every quality management element." },
         { "id": "d", "text": "Only the accountability framework in point (m)." }
       ],
       "correct": "a",
@@ -79,9 +79,9 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Which element of the quality management system in Art. 17(1) answers the question 'who is accountable for each control, and up to whom?'",
       "options": [
-        { "id": "a", "text": "Point (e), technical specifications and standards." },
-        { "id": "b", "text": "Point (m), an accountability framework setting out the responsibilities of the management and other staff with regard to all the listed aspects." },
-        { "id": "c", "text": "Point (l), resource management." },
+        { "id": "a", "text": "Point (e): the technical specifications and standards to be applied, which assign each control to the function that applies the standard." },
+        { "id": "b", "text": "Point (m): an accountability framework setting out the responsibilities of management and other staff." },
+        { "id": "c", "text": "Point (l): resource management, including security-of-supply measures, which allocates staff to each control and so fixes who answers for it." },
         { "id": "d", "text": "Point (j), communication with authorities." }
       ],
       "correct": "b",
@@ -93,10 +93,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Quillmere declines applicants by email: 'your application did not meet our lending criteria'. Which deployer duty does that email, on its own, fail to meet?",
       "options": [
-        { "id": "a", "text": "Art. 26(8): registration in the EU database." },
+        { "id": "a", "text": "Art. 26(8): registration of its use in the EU database before the system is used, which the email should reference for applicants." },
         { "id": "b", "text": "None: the AI Act imposes no information duty on deployers." },
-        { "id": "c", "text": "Art. 26(7): informing workers' representatives." },
-        { "id": "d", "text": "Art. 26(11): deployers of Annex III systems that make or assist decisions about natural persons must inform them that they are subject to the use of the high-risk AI system." }
+        { "id": "c", "text": "Art. 26(7): informing workers' representatives and affected workers before the system is put into use at the workplace." },
+        { "id": "d", "text": "Art. 26(11): informing natural persons that they are subject to the use of the high-risk AI system." }
       ],
       "correct": "d",
       "explanation": "Art. 26(11) requires informing natural persons that they are subject to the use of the high-risk AI system. The email does not mention the system. Explaining the decision is a separate matter (Art. 86(1), GDPR Art. 22). Art. 26(7) concerns workers, and Art. 26(8) public-authority deployers.",
@@ -107,9 +107,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What does Art. 4 of the AI Act, as replaced by Regulation (EU) 2026/1744 Art. 1(5), require of providers and deployers?",
       "options": [
-        { "id": "a", "text": "To publish an AI literacy policy on their website." },
-        { "id": "b", "text": "To ensure that every member of staff reaches a certified level of AI literacy." },
-        { "id": "c", "text": "To take measures to support the development of AI literacy of their staff and others operating or using AI systems on their behalf, taking context into account, without having to guarantee any specific level of literacy of any individual." },
+        { "id": "a", "text": "To publish an AI literacy policy on their website and update it each year, listing the training given to staff who operate AI systems." },
+        { "id": "b", "text": "To ensure that every member of staff and every contractor operating AI systems reaches a sufficient, certified level of AI literacy, assessed per person." },
+        { "id": "c", "text": "To take measures to support the AI literacy of staff and others acting on their behalf, without guaranteeing any individual's level." },
         { "id": "d", "text": "Nothing until 2 December 2027." }
       ],
       "correct": "c",
@@ -121,10 +121,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Quillmere's AI-literacy control for underwriters is tested by 'attendance tracking'. Why is that a weak test, measured against the deployer's oversight duty?",
       "options": [
-        { "id": "a", "text": "Because Art. 26(2) requires oversight by natural persons who have the necessary competence, training and authority and support: attendance measures an input, while the duty is an outcome." },
-        { "id": "b", "text": "Because attendance records are personal data and cannot be kept." },
+        { "id": "a", "text": "Art. 26(2) needs overseers with the necessary competence, training, authority and support; attendance measures an input, not that outcome." },
+        { "id": "b", "text": "Attendance records are personal data of the underwriters, so keeping them for testing purposes breaches the GDPR's data-minimisation principle." },
         { "id": "c", "text": "It is not weak: attendance proves competence." },
-        { "id": "d", "text": "Because Art. 4 requires a written examination." }
+        { "id": "d", "text": "Because Art. 4 now requires each underwriter to pass a written examination certifying a specified level of AI literacy before overseeing." }
       ],
       "correct": "a",
       "explanation": "Art. 26(2) is an outcome standard: oversight assigned to persons who have 'the necessary competence, training and authority, as well as the necessary support'. Attendance shows people sat through training; a test of the outcome (for example override analysis, scenario checks) shows whether they can oversee.",
@@ -135,10 +135,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "From which date do the Chapter III, Section 1-3 requirements and obligations apply to QPD Engine, an Annex III point 5(b) system, and so against which date should remediation actions be set?",
       "options": [
-        { "id": "a", "text": "2 August 2026." },
+        { "id": "a", "text": "2 August 2026, the general date of application in Art. 113." },
         { "id": "b", "text": "2 December 2027." },
-        { "id": "c", "text": "2 August 2028." },
-        { "id": "d", "text": "2 February 2025." }
+        { "id": "c", "text": "2 August 2028, the date that applies to all high-risk systems." },
+        { "id": "d", "text": "2 February 2025, when Chapters I and II began to apply." }
       ],
       "correct": "b",
       "explanation": "Art. 113, third paragraph, point (c), as amended by Regulation (EU) 2026/1744 Art. 1(40): Chapter III, Sections 1-3 apply from 2 December 2027 for systems high-risk under Art. 6(2) and Annex III, and from 2 August 2028 for Art. 6(1) and Annex I systems.",

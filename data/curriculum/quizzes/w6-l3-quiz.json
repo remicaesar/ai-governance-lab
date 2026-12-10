@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 25(4), first subparagraph, as replaced by Regulation (EU) 2026/1744 Art. 1(12), who must specify by written agreement the information, capabilities, technical access and assistance a high-risk system's provider needs?",
       "options": [
-        { "id": "a", "text": "The provider of the high-risk AI system and the third party that supplies an AI system, AI model, tools, services, components or processes used or integrated in it." },
-        { "id": "b", "text": "The deployer and the provider." },
-        { "id": "c", "text": "The AI Office, through model terms that bind the parties." },
-        { "id": "d", "text": "Only the supplier, at the provider's request." }
+        { "id": "a", "text": "The high-risk system's provider and the third party supplying an AI system, model, tools, services, components or processes used or integrated in it." },
+        { "id": "b", "text": "The deployer and the provider, because the deployer needs the same information, capabilities and technical access to meet its own monitoring duties under Art. 26." },
+        { "id": "c", "text": "The AI Office, through binding model contractual terms that the provider and every supplier must adopt without amendment." },
+        { "id": "d", "text": "Only the supplier, at the provider's written request, and only where the supplier is itself the provider of a general-purpose AI model." }
       ],
       "correct": "a",
       "explanation": "The replaced first subparagraph puts the duty on both: 'The provider of a high-risk AI system and the third party that supplies …' 'shall, by written agreement, specify' what the provider needs to comply. The AI Office's model terms are voluntary.",
@@ -23,10 +23,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A component vendor's terms say: 'Vendor is not a provider of a high-risk AI system and has no obligations under the AI Act towards Customer.' The component feeds QPD Engine. What is the best response?",
       "options": [
-        { "id": "a", "text": "Reject, because the vendor becomes the provider of QPD Engine." },
-        { "id": "b", "text": "Accept: the vendor is right that it is not the provider, so it owes nothing." },
-        { "id": "c", "text": "Reject the clause: the written-agreement duty in Art. 25(4) as replaced binds the supplier too, and breaches of Art. 25(4) are fineable under Art. 99(4)(da); a contract cannot contract out of it. Replace it with a schedule of the information and technical access Quillmere needs." },
-        { "id": "d", "text": "Accept, and rely on the GPAI Code of Practice instead." }
+        { "id": "a", "text": "Reject it, because by supplying a component that feeds QPD Engine the vendor becomes the provider of QPD Engine under Art. 25(1) and bears its obligations." },
+        { "id": "b", "text": "Accept it: the vendor is right that it is not the provider of QPD Engine, so it owes no AI Act duty and the written agreement is a matter of goodwill." },
+        { "id": "c", "text": "Reject it: Art. 25(4) as replaced binds the supplier too, and breaches are fineable under Art. 99(4)(da); replace it with a schedule of what Quillmere needs." },
+        { "id": "d", "text": "Accept it, and rely on the vendor's signature of the General-Purpose AI Code of Practice to supply the documentation Quillmere needs instead." }
       ],
       "correct": "c",
       "explanation": "The vendor is not QPD Engine's provider, but Art. 25(4) (as replaced by 2026/1744 Art. 1(12)) imposes the written-agreement duty on the supplier as well, and 2026/1744 Art. 1(38)(b) added breaches of Art. 25(2) and (4) to the infringements in Art. 99(4).",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which suppliers are carved out of the written-agreement duty in Art. 25(4) as replaced?",
       "options": [
-        { "id": "a", "text": "Any supplier of a general-purpose AI model." },
-        { "id": "b", "text": "SMEs and SMCs." },
-        { "id": "c", "text": "All suppliers established outside the Union." },
-        { "id": "d", "text": "Third parties making tools, services, processes or components, other than general-purpose AI models, accessible to the public under a free and open-source licence." }
+        { "id": "a", "text": "Any supplier of a general-purpose AI model, whether proprietary or released under a free and open-source licence, because the AI Office supervises them." },
+        { "id": "b", "text": "SMEs and SMCs, which the 2026 amendment relieved of the written-agreement duty to reduce their compliance costs." },
+        { "id": "c", "text": "All suppliers established outside the Union, because the written-agreement duty binds only parties subject to Union contract law." },
+        { "id": "d", "text": "Suppliers of tools, services, processes or components (not general-purpose AI models) made public under a free and open-source licence." }
       ],
       "correct": "d",
       "explanation": "The paragraph 'shall not apply to third parties making accessible to the public tools, services, processes, or components, other than general-purpose AI models, under a free and open-source licence'. An open-weights general-purpose model is therefore not carved out.",
@@ -51,10 +51,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "The categoriser vendor's addendum lets it use Customer Data to train its models for other customers. Under the GDPR, what is the legal consequence for the vendor of processing for its own purposes?",
       "options": [
-        { "id": "a", "text": "None, if the data are 'de-identified'." },
-        { "id": "b", "text": "A processor that determines the purposes and means of processing is considered a controller in respect of that processing (Art. 28(10)); Quillmere must also ask whether disclosing the data for that purpose is lawful and compatible." },
-        { "id": "c", "text": "The vendor becomes the provider of QPD Engine." },
-        { "id": "d", "text": "Quillmere becomes the vendor's processor." }
+        { "id": "a", "text": "None, provided the vendor 'de-identifies' the data first, because pseudonymised data fall outside the GDPR once the vendor holds no key." },
+        { "id": "b", "text": "It is considered a controller for that processing (Art. 28(10)); Quillmere must also ask whether disclosing the data for that purpose is lawful." },
+        { "id": "c", "text": "The vendor becomes the provider of QPD Engine under Art. 25(1) of the AI Act and takes over Quillmere's obligations as controller for the training data." },
+        { "id": "d", "text": "Quillmere becomes the vendor's processor for the training, and must sign the vendor's standard processing terms under Art. 28(3)." }
       ],
       "correct": "b",
       "explanation": "Art. 28(10): 'if a processor infringes this Regulation by determining the purposes and means of processing, the processor shall be considered to be a controller in respect of that processing'. The disclosure question for Quillmere engages Arts. 5(1)(b), 6(1) and 6(4) (interpretation of how they apply).",
@@ -65,10 +65,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A vendor offers to notify 'Security Incidents affecting Customer Data within 7 days of confirming them'. Which GDPR rule does that conflict with?",
       "options": [
-        { "id": "a", "text": "Art. 34(3): communications to data subjects." },
-        { "id": "b", "text": "Art. 28(9): the contract must be in writing." },
-        { "id": "c", "text": "None: seven days is within the 72 hours." },
-        { "id": "d", "text": "Art. 33(2): the processor notifies the controller without undue delay after becoming aware of a personal data breach. The controller's own 72-hour clock under Art. 33(1) runs from its awareness, so a seven-day post-confirmation window can make the controller late." }
+        { "id": "a", "text": "Art. 34(3): the vendor must communicate the breach directly to data subjects within 72 hours, so a seven-day window to Quillmere is too slow." },
+        { "id": "b", "text": "Art. 28(9): the processing contract must be in writing, including in electronic form, and an incident-notice clause offered only by email is outside it." },
+        { "id": "c", "text": "None: the processor has no deadline of its own under the GDPR, so seven days from confirmation leaves the controller's separate 72-hour clock untouched." },
+        { "id": "d", "text": "Art. 33(2): the processor notifies without undue delay on becoming aware, not on confirming; the controller's 72 hours run from its own awareness." }
       ],
       "correct": "d",
       "explanation": "Art. 33(2): 'The processor shall notify the controller without undue delay after becoming aware of a personal data breach.' The trigger is awareness, not confirmation, and the controller needs the information to meet Art. 33(1).",
@@ -79,9 +79,9 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Why does a 'model change' clause (advance notice, version pinning, a test environment) matter for Quillmere even though the categoriser vendor owes Quillmere no AI Act duty about versions?",
       "options": [
-        { "id": "a", "text": "It does not: model changes are the vendor's business." },
-        { "id": "b", "text": "Because Quillmere's own duties depend on it: testing against prior defined thresholds before release (Art. 9(8)), consistent performance (Art. 15(1)) and its own substantial-modification analysis (Art. 43(4)) all break if a component changes silently." },
-        { "id": "c", "text": "Because Art. 25(1) makes the vendor the provider whenever it updates the model." },
+        { "id": "a", "text": "It does not: model changes are the vendor's business, and Quillmere's duties attach only to the version it assessed at its initial conformity assessment." },
+        { "id": "b", "text": "Quillmere's own duties depend on it: pre-release testing (Art. 9(8)), consistent performance (Art. 15(1)) and its change analysis (Art. 43(4))." },
+        { "id": "c", "text": "Because Art. 25(1) makes the component vendor the provider of QPD Engine whenever it updates the model it supplies, so Quillmere needs notice to transfer duties." },
         { "id": "d", "text": "Because the GDPR requires version pinning." }
       ],
       "correct": "b",
@@ -93,10 +93,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A retail partner buys QPD Engine scores and wants to sell them under its own brand as 'Partner Score'. What does the AI Act say?",
       "options": [
-        { "id": "a", "text": "Branding is prohibited for high-risk systems." },
-        { "id": "b", "text": "Nothing: branding is a commercial matter." },
-        { "id": "c", "text": "Under Art. 25(1)(a), a third party that puts its name or trademark on a high-risk AI system already placed on the market or put into service is considered its provider, without prejudice to contractual arrangements allocating the obligations otherwise." },
-        { "id": "d", "text": "The partner becomes an importer under Art. 23." }
+        { "id": "a", "text": "Branding is prohibited for high-risk systems: only the original provider's name may appear on the system, its packaging and its instructions for use." },
+        { "id": "b", "text": "Nothing: branding is a commercial matter, and the partner remains a deployer as long as QPD Engine's technical design is left unchanged." },
+        { "id": "c", "text": "Art. 25(1)(a): putting its name or trademark on it makes the partner the provider, without prejudice to contracts allocating obligations otherwise." },
+        { "id": "d", "text": "The partner becomes an importer under Art. 23, because it places a system developed by another company on the market under a new name." }
       ],
       "correct": "c",
       "explanation": "Art. 25(1)(a) is the first of the three triggers that make a distributor, importer, deployer or other third party the provider of a high-risk AI system. The proviso preserves contractual allocation; what it preserves exactly is a question of interpretation (Week 2).",
@@ -107,10 +107,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Tidewren's CTO writes: 'The vendor signed the General-Purpose AI Code of Practice, so we can rely on that.' What is the best governance response?",
       "options": [
-        { "id": "a", "text": "The Code is a voluntary tool (published 10 July 2025 and confirmed adequate by the Commission and the AI Board); it tells Tidewren what the vendor has publicly committed to, but gives Tidewren no contractual rights. Make the commitments Tidewren needs, and the documentation, contractual." },
-        { "id": "b", "text": "Ignore the Code entirely; it has no relevance." },
-        { "id": "c", "text": "Rely on Art. 53(1)(b) as settled law instead." },
-        { "id": "d", "text": "Agree: the Code is binding law for signatories and gives downstream users rights." }
+        { "id": "a", "text": "Treat the Code as a voluntary, adequacy-confirmed tool: it shows the vendor's public commitments, not Tidewren's rights; make what Tidewren needs contractual." },
+        { "id": "b", "text": "Ignore the Code entirely: it has no relevance to a downstream buyer, and the vendor's signature says nothing about what it has publicly committed to." },
+        { "id": "c", "text": "Rely instead on Art. 53(1)(b) as settled law, which already gives every downstream provider an enforceable right to the vendor's documentation." },
+        { "id": "d", "text": "Agree: the Code is binding law for signatories once confirmed adequate, and gives downstream users like Tidewren direct rights to enforce its commitments against the vendor." }
       ],
       "correct": "a",
       "explanation": "The library verifies the Code's publication and status as an adequate voluntary tool, not its content. A voluntary public commitment is useful evidence but not an enforceable right for a downstream buyer. Art. 53(1)(b) is not yet verified in the library, so its content cannot be relied on as stated here.",
@@ -121,10 +121,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Which GDPR term must a processing contract with an AI vendor stipulate on audits?",
       "options": [
-        { "id": "a", "text": "The GDPR says nothing about audits." },
-        { "id": "b", "text": "That the controller may read the vendor's SOC 2 report once a year, nothing more." },
-        { "id": "c", "text": "That the processor makes available all information necessary to demonstrate compliance with Art. 28 and allows for and contributes to audits, including inspections, by the controller or an auditor it mandates (Art. 28(3)(h))." },
-        { "id": "d", "text": "That audits are at the processor's discretion." }
+        { "id": "a", "text": "The GDPR says nothing about audits; audit rights are a purely commercial matter left to negotiation between controller and processor." },
+        { "id": "b", "text": "That the controller may read the vendor's SOC 2 or ISO 27001 report once a year, and nothing more, since certification replaces audit rights under the GDPR." },
+        { "id": "c", "text": "That the processor makes available all information needed to demonstrate Art. 28 compliance and allows for and contributes to audits, including inspections." },
+        { "id": "d", "text": "That audits are at the processor's discretion, on thirty days' notice and at the controller's cost, so long as the processor publishes a certification." }
       ],
       "correct": "c",
       "explanation": "Art. 28(3)(h): the contract stipulates that the processor 'makes available to the controller all information necessary to demonstrate compliance with the obligations laid down in this Article and allow for and contribute to audits, including inspections, conducted by the controller or another auditor mandated by the controller'.",
@@ -135,10 +135,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Why should an issues list on an AI software contract signed today mention the new Product Liability Directive, and what may it say about the Directive's content?",
       "options": [
-        { "id": "a", "text": "Because 'product' includes software (Art. 4(1)) and the Directive applies to products placed on the market or put into service after 8 December 2026 (Art. 2(1) as corrected); the rules on who is liable and on presumptions (Arts. 8 and 10) are not yet verified in the library, so the list should flag them rather than state them." },
-        { "id": "b", "text": "Because the Directive caps a vendor's liability at the fees paid." },
-        { "id": "c", "text": "Because the Directive applied to all products since 2024." },
-        { "id": "d", "text": "It should not: the Directive does not cover software." }
+        { "id": "a", "text": "'Product' includes software (Art. 4(1)) and the Directive applies after 8 December 2026 (Art. 2(1) as corrected); flag Arts. 8 and 10, not yet verified, without stating them." },
+        { "id": "b", "text": "Because the Directive caps a software vendor's liability at the fees paid in the twelve months before the damage, so the contract's liability cap must match it." },
+        { "id": "c", "text": "Because the Directive has applied to all products, including software already in use, since its entry into force in 2024, and the list may state its liability rules as settled." },
+        { "id": "d", "text": "It should not: the Directive covers only tangible movables, so standalone software is outside it and the list may say so as settled law." }
       ],
       "correct": "a",
       "explanation": "Art. 4(1): the definition of 'product' includes software. Art. 2(1), as corrected by the corrigendum of 7 May 2026: the Directive applies to products placed on the market or put into service after 8 December 2026. Arts. 8 and 10 are agent proposals awaiting sign-off.",
