@@ -65,7 +65,7 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     for (const n of [17, 23, 24, 40, 41, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74, 75, 76, 77, 78, 79, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 101]) {
       expect(listed, `Art. ${n}`).toContain(`Art. ${n}`);
     }
-    for (const p of ["Art. 17(1)(g)", "Art. 17(3)", "Art. 23", "Art. 24(1)", "Art. 40(1)", "Art. 41", "Art. 57(6)", "Art. 57(9)(a)", "Art. 57(12)", "Art. 58(4)", "Art. 59", "Art. 60(4)", "Art. 60(7)", "Art. 61", "Art. 62", "Art. 63(2)", "Art. 64(1)", "Art. 65", "Art. 66", "Art. 67", "Art. 68(3)", "Art. 69(1)", "Art. 70(1)", "Art. 70(9)", "Art. 74(12)", "Art. 74(13)", "Art. 75(2)", "Art. 75(3)", "Art. 76(3)", "Art. 77(3)", "Art. 78", "Art. 79(5)", "Art. 81", "Art. 82(1)", "Art. 83(1)", "Art. 84", "Art. 85", "Art. 86(1)", "Art. 86(2)", "Art. 86(3)", "Art. 87", "Art. 88(1)", "Art. 89(2)", "Art. 90", "Art. 91", "Art. 92(3)", "Art. 93(1)(c)", "Art. 94", "Art. 101(1)"]) {
+    for (const p of ["Art. 17(1)(g)", "Art. 17(3)", "Art. 23", "Art. 24(1)", "Art. 40(1)", "Art. 41", "Art. 57(6)", "Art. 57(9)(a)", "Art. 57(12)", "Art. 58(4)", "Art. 59", "Art. 60(4)", "Art. 60(7)", "Art. 61", "Art. 62", "Art. 63(2)", "Art. 64(1)", "Art. 65", "Art. 66", "Art. 67", "Art. 68(3)", "Art. 69(1)", "Art. 70(1)", "Art. 70(9)", "Art. 74(12)", "Art. 74(13)", "Art. 75(2)", "Art. 75(3)", "Art. 76(3)", "Art. 77(3)", "Art. 79(5)", "Art. 81", "Art. 82(1)", "Art. 83(1)", "Art. 84", "Art. 85", "Art. 86(1)", "Art. 86(2)", "Art. 86(3)", "Art. 87", "Art. 88(1)", "Art. 89(2)", "Art. 90", "Art. 91", "Art. 92(3)", "Art. 93(1)(c)", "Art. 94"]) {
       expect(status(AIA, p), p).toBe("VERIFIED");
     }
     for (const p of ["Art. 17(2)", "Art. 40(2)", "Art. 57(1)", "Art. 57(3)", "Art. 57(5)", "Art. 57(9)(e)", "Art. 57(10)", "Art. 57(14)", "Art. 58(1)", "Art. 60(1)", "Art. 60(2)", "Art. 63(1)", "Art. 69(2)", "Art. 70(8)", "Art. 75(1)", "Art. 76(1)", "Art. 77(1)"]) {
@@ -75,6 +75,9 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     for (const p of ["Art. 17", "Art. 57", "Art. 75", "Art. 77"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
     // Paragraphs and articles 2026/1744 inserted are not in this text: they are read on the 2026/1744 and consolidated records.
     for (const p of ["Art. 57(3a)", "Art. 64(3)", "Art. 75(1a)", "Art. 77(1a)", "Art. 60a", "Art. 75a"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
+    // Arts. 78 and 101 are listed but held without a check while Week 2 lesson (a) names them as not verified in this library.
+    for (const p of ["Art. 78", "Art. 78(1)", "Art. 101", "Art. 101(1)"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
+    expect(entries(AIA).filter((e) => /^Art\. (78|101)\b/.test(e.provision))).toEqual([]);
   });
 
   it("verifies the amending points on the 2026/1744 record, replacing the corpus v1 proposals", () => {
