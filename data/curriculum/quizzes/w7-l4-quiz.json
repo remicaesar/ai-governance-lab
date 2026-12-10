@@ -1,0 +1,218 @@
+{
+  "id": "w7-l4-quiz",
+  "lessonSlug": "w7-l4-checkpoint",
+  "title": "Checkpoint: Weeks 1-6",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "(Week 1) What did Kleinberg, Mullainathan and Raghavan (2016) show about three natural fairness conditions for risk scores?",
+      "options": [
+        { "id": "a", "text": "That all three can always be met by recalibrating the score separately for each group and then applying a single decision threshold to everyone." },
+        { "id": "b", "text": "That, except in highly constrained special cases, no method can satisfy all three at the same time." },
+        { "id": "c", "text": "That removing protected attributes from the inputs is enough to satisfy all three conditions." },
+        { "id": "d", "text": "That the conditions conflict only for models trained on fewer than a million examples, and that larger models satisfy all three together." }
+      ],
+      "correct": "b",
+      "explanation": "The abstract states that, except in highly constrained special cases, no method can satisfy the three conditions simultaneously. Choosing which fairness property to prioritise is therefore a governance decision, not a purely technical one (Week 1, Lesson 2).",
+      "sourceRef": { "sourceId": "kleinberg-2016-tradeoffs", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "(Week 2) Quillmere argues that QPD Engine only 'prepares' the underwriters' decision, so the Art. 6(3) derogation takes it out of the high-risk category. What is the decisive answer?",
+      "options": [
+        { "id": "a", "text": "The argument succeeds if Quillmere documents its assessment before placing the system on the market and registers the system under Art. 49(2)." },
+        { "id": "b", "text": "The argument fails only because automatic declines above 18% PD are not reviewed by an underwriter at any stage of the process." },
+        { "id": "c", "text": "An Annex III system that performs profiling of natural persons is always considered high-risk, whatever the derogation's conditions." },
+        { "id": "d", "text": "The derogation applies only to systems listed in Annex I, so it was never available to Quillmere for a credit-scoring system." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 6(3), last subparagraph: 'Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons.' QPD Engine estimates each applicant's probability of default from personal data, which is profiling (Week 2, Lesson 3). The derogation is for Annex III systems, not Annex I.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "(Week 2) A retail partner retrains QPD Engine's model on its own customers and keeps using it to assess creditworthiness. Under which provision may the partner become the provider?",
+      "options": [
+        { "id": "a", "text": "Art. 25(1)(b): a substantial modification to a high-risk system already placed on the market or put into service, such that it remains high-risk." },
+        { "id": "b", "text": "Art. 25(1)(c): a change of the intended purpose of a system that had not been classified as high-risk, which makes it a high-risk system, because training on new customers changes what the model is for." },
+        { "id": "c", "text": "None: a deployer can never become a provider under the AI Act, whatever it does to the system it uses." },
+        { "id": "d", "text": "Art. 25(1)(a), because any deployer that uses a provider's API is treated as having put its name or trademark on the system." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 25(1)(b) makes a deployer the provider where it makes 'a substantial modification to a high-risk AI system that has already been placed on the market or has already been put into service in such a way that it remains a high-risk AI system pursuant to Article 6'. Whether a retrain is a substantial modification is assessed against Art. 3(23) (Week 6, Lesson 2). Point (c) concerns systems not yet high-risk.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(1)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "(Weeks 1, 2, 6) From when do the AI Act's Chapter III, Sections 1-3 apply to QPD Engine, an Annex III system, after Regulation (EU) 2026/1744?",
+      "options": [
+        { "id": "a", "text": "From 2 August 2026, the general date of application in Art. 113." },
+        { "id": "b", "text": "From 2 August 2028, the date that applies to high-risk systems covered by the Union harmonisation legislation in Annex I." },
+        { "id": "c", "text": "From 1 August 2024, the date of entry into force." },
+        { "id": "d", "text": "From 2 December 2027." }
+      ],
+      "correct": "d",
+      "explanation": "2026/1744 Art. 1(40) amended Art. 113: Chapter III, Sections 1-3 apply to Annex III systems from 2 December 2027 and to Annex I systems from 2 August 2028. Entry into force (1 August 2024) is not application, and 2 August 2026 is the general date of application with exceptions.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "(Week 3) What right does Law No. 6698 Art. 11(1)(g) give a data subject in Türkiye?",
+      "options": [
+        { "id": "a", "text": "A right not to be subject to any decision based solely on automated processing, with exceptions for contracts, law and explicit consent." },
+        { "id": "b", "text": "A right to a written explanation of the logic of any algorithm used by a controller, within thirty days of the request." },
+        { "id": "c", "text": "A right to object to a result against the person arising from analysis of the processed data exclusively by automated systems." },
+        { "id": "d", "text": "A right to have a supervisory authority approve every automated credit decision before it is notified to the person concerned." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 11(1)(g) gives the right to object to the occurrence of a result against the person through analysis of the processed data exclusively by automated systems (unofficial translation; cite the Turkish original). It works as a remedy the person invokes, unlike GDPR Art. 22's qualified prohibition (Week 3, Lesson 3).",
+      "sourceRef": { "sourceId": "tr-law-6698", "pinpoint": "Art. 11(1)(g)" }
+    },
+    {
+      "id": "q6",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "(Week 3) Writing on 10 December 2026, what may a comparative note say about the UK's rules on automated decision-making, using this library?",
+      "options": [
+        { "id": "a", "text": "That the UK GDPR's Art. 22 still applies unchanged, because the UK has not amended its data protection law since it left the European Union." },
+        { "id": "b", "text": "That an agent reading records new rules (Arts. 22A-22D, inserted by the Data (Use and Access) Act 2025, s. 80), not yet verified in the library, so their content is not stated." },
+        { "id": "c", "text": "Whatever a reliable law-firm summary says." },
+        { "id": "d", "text": "That the UK has abolished all restrictions on automated decision-making, as the government's 2024 response to the AI regulation white paper announced and as the Data (Use and Access) Act 2025 later confirmed for every sector." }
+      ],
+      "correct": "b",
+      "explanation": "The library holds an agent reading of s. 80 and Arts. 22A-22D awaiting the owner's sign-off. The method of Weeks 2 and 3: name an unverified rule with its status and do not state its content as law until a check is recorded. Secondary summaries are not a substitute.",
+      "sourceRef": { "sourceId": "uk-data-use-and-access-act-2025", "pinpoint": "Automated decision-making provisions (agent reading)" }
+    },
+    {
+      "id": "q7",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "(Week 4 topic) If Quillmere is a financial institution regulated by Union financial services law, which authority is the market surveillance authority for QPD Engine's use in its lending?",
+      "options": [
+        { "id": "a", "text": "The national authority responsible for the financial supervision of Quillmere, in so far as the use is directly connected with those financial services." },
+        { "id": "b", "text": "The AI Office, because credit scoring is regulated at Union level for every financial institution in the Union, and the AI Office supervises every high-risk system that a financial institution deploys." },
+        { "id": "c", "text": "The data protection authority of the Netherlands, because QPD Engine processes personal data of applicants in three Member States." },
+        { "id": "d", "text": "Whichever authority Quillmere chooses." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 74(6): for high-risk AI systems used by financial institutions regulated by Union financial services law, the market surveillance authority 'shall be the relevant national authority responsible for the financial supervision of those institutions' in so far as the use is in direct connection with the provision of those financial services. Quillmere's licence status is the open fact the case keeps returning to.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 74(6)" }
+    },
+    {
+      "id": "q8",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "(Week 4 topic) A critic says the 2026 deferral of the Annex III duties to December 2027 left credit applicants unprotected. Which reply is the strongest counter-argument, stated fairly?",
+      "options": [
+        { "id": "a", "text": "That applicants are not affected by AI systems before the high-risk duties apply, because providers stop using their models until then." },
+        { "id": "b", "text": "That the AI Act's high-risk rules add nothing to what credit regulation already required, so the deferral changed nothing for anyone." },
+        { "id": "c", "text": "That the critic is wrong because the Commission said so." },
+        { "id": "d", "text": "That the GDPR's rule on solely automated decisions and its other safeguards already applied, so the deferral delayed AI-specific duties, not all protection." }
+      ],
+      "correct": "d",
+      "explanation": "A strong counter-argument concedes what is true and narrows the claim: GDPR Art. 22(1) and its safeguards applied throughout, so the deferral delayed the AI Act's specific duties (risk management, data governance, oversight design, FRIA) rather than all protection. Whether that delay was justified is still a policy judgement, and the critic's strongest point (the AI-specific duties were deferred) should be stated as its proponents would.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 22(1)" }
+    },
+    {
+      "id": "q9",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "(Week 4 topic) Which statement is a policy argument about Art. 85 rather than a statement of what it says?",
+      "options": [
+        { "id": "a", "text": "Any natural or legal person with grounds to consider that the Regulation has been infringed may submit complaints to the relevant market surveillance authority." },
+        { "id": "b", "text": "A complaint right is weak if the complainant has no right to a reasoned decision on the complaint, so the AI Act should add one." },
+        { "id": "c", "text": "The complaint is made to the market surveillance authority." },
+        { "id": "d", "text": "The right to complain is not limited to the person affected by the system; legal persons may complain too." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 85: 'any natural or legal person having grounds to consider that there has been an infringement of the provisions of this Regulation may submit complaints to the relevant market surveillance authority'. Options (a), (c) and (d) restate or read the text. Option (b) argues what the law should add: a policy claim to be defended with evidence and set against its strongest objection.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 85" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "(Week 5) What is the purpose of comparing an AI RMF Current Profile with a Target Profile?",
+      "options": [
+        { "id": "a", "text": "To certify that an organisation conforms to the AI RMF, so that it can claim the presumption of conformity with the AI Act." },
+        { "id": "b", "text": "To rank the four AI RMF functions in order of legal importance." },
+        { "id": "c", "text": "To reveal gaps between how AI risk is managed now and the outcomes needed, so that action plans can be prioritised." },
+        { "id": "d", "text": "To compare the organisation's AI systems with those of its competitors, so that it can decide which of them to retire first." }
+      ],
+      "correct": "c",
+      "explanation": "A Current Profile indicates how AI is currently being managed and a Target Profile the outcomes needed; comparing them is likely to reveal gaps to be addressed, and action plans follow, prioritised by the user's needs. The AI RMF is voluntary: it neither certifies nor creates a presumption of conformity (Week 5, Lesson 1).",
+      "sourceRef": { "sourceId": "nist-ai-rmf-1-0", "pinpoint": "Part 2 §6" }
+    },
+    {
+      "id": "q11",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "(Week 5) A provider's system conforms to a harmonised standard whose reference is published in the Official Journal. What does Art. 40(1) give it?",
+      "options": [
+        { "id": "a", "text": "A presumption of conformity with the Section 2 requirements, to the extent the standard covers them." },
+        { "id": "b", "text": "Exemption from conformity assessment for the requirements the standard covers." },
+        { "id": "c", "text": "A certificate that the system complies with the whole Regulation, including the deployer's duties under Art. 26 and the FRIA under Art. 27." },
+        { "id": "d", "text": "Nothing unless a notified body has also certified the provider's management system against the same harmonised standard." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 40(1): systems in conformity with published harmonised standards 'shall be presumed to be in conformity with the requirements set out in Section 2 of this Chapter ... to the extent that those standards cover those requirements'. Conformity assessment still applies (Art. 43), and a presumption can be rebutted. Deployers' duties are their own.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 40(1)" }
+    },
+    {
+      "id": "q12",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "(Week 6) Three days after becoming aware of a possible serious incident, Quillmere knows the system and the affected group but not the cause. What does Art. 73 allow?",
+      "options": [
+        { "id": "a", "text": "Waiting until the root cause is known, however long that takes, because an incomplete report could mislead the authority." },
+        { "id": "b", "text": "Reporting only if the incident involved a death, since the other categories of serious incident are not reportable within any fixed period." },
+        { "id": "c", "text": "Submitting an initial report that is incomplete, followed by a complete report, where that is necessary to ensure timely reporting." },
+        { "id": "d", "text": "Telling the deployers only." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 73(5): 'Where necessary to ensure timely reporting, the provider or, where applicable, the deployer, may submit an initial report that is incomplete, followed by a complete report.' The outer limits are in Art. 73(2)-(4): 15 days, 2 days for widespread infringements and critical infrastructure, 10 days for a death.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 73(5)" }
+    },
+    {
+      "id": "q13",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "(Weeks 5 and 6) Who should judge that QPD Engine's residual risk of discriminatory declines is 'acceptable' under Art. 9(5)?",
+      "options": [
+        { "id": "a", "text": "The person the accountability framework names for that judgement, usually an executive owner, with the reasons recorded." },
+        { "id": "b", "text": "The compliance team, as a matter of course." },
+        { "id": "c", "text": "The board, by setting a 'medium' model-risk appetite that then applies automatically to every individual residual risk in the register." },
+        { "id": "d", "text": "Nobody inside Quillmere: Art. 9(5) requires the market surveillance authority to approve each residual risk before release of the system." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 9(5) requires residual risk to be 'judged to be acceptable'; the QMS must include 'an accountability framework setting out the responsibilities of the management and other staff' (Art. 17(1)(m)). Week 6 read this as an executive owner's reasoned judgement (interpretation, counsel to re-check); a board appetite does not decide individual risks, and no prior approval by an authority is required.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(5)" }
+    },
+    {
+      "id": "q14",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "(Weeks 1 and 6) QPD Engine never receives nationality as an input. Which statement fits both the technical point and the data-governance duty in Art. 10(2)?",
+      "options": [
+        { "id": "a", "text": "Without nationality among the inputs the model cannot discriminate by nationality, so the bias examination in Art. 10(2) can be limited to the inputs the model actually receives and skipped for nationality altogether." },
+        { "id": "b", "text": "Proxies such as postcode or language can carry the same information, so the data sets must be examined in view of possible biases and measures taken to address them." },
+        { "id": "c", "text": "Art. 10(2) requires nationality to be added as an input so that the model can be tested for discrimination on that ground." },
+        { "id": "d", "text": "Bias is a property of the decision threshold, not of the data, so Art. 10(2) does not apply to the training data at all." }
+      ],
+      "correct": "b",
+      "explanation": "Correlated features (postcode cluster, language of correspondence) can act as proxies (Week 1, Lesson 2). Art. 10(2) requires data governance practices concerning, in particular, '(f) examination in view of possible biases that are likely to ... lead to discrimination prohibited under Union law' and '(g) appropriate measures to detect, prevent and mitigate possible biases'. It does not require adding protected attributes as inputs; processing special categories for bias detection is governed by Art. 4a.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 10(2)" }
+    },
+    {
+      "id": "q15",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "(Weeks 1-3) You read Art. 113 as amended in the consolidated text. What do you cite in written work?",
+      "options": [
+        { "id": "a", "text": "The consolidated text alone, because it is the official current version published by the Publications Office, it has legal effect in its own right, and it saves the reader from following the amending act." },
+        { "id": "b", "text": "A law firm's summary of the amendments, which is easier for readers to follow than the text of the amending act itself." },
+        { "id": "c", "text": "The original Official Journal text, since amendments do not change what a regulation says." },
+        { "id": "d", "text": "The amending provision (2026/1744 Art. 1(40)), using the consolidated text, which has no legal effect, to read the result." }
+      ],
+      "correct": "d",
+      "explanation": "The consolidated text is a documentation tool without legal effect; it shows Art. 113 as amended. The law is in the Official Journal texts, so a replaced provision is cited on the amending act, and the original record marks the replaced text 'requires update' (Weeks 1-3; the course's citation rule).",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 113" }
+    }
+  ]
+}

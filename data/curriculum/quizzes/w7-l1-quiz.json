@@ -1,0 +1,148 @@
+{
+  "id": "w7-l1-quiz",
+  "lessonSlug": "w7-l1-fria-dpia",
+  "title": "Check: FRIA and DPIA as one process",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which deployers of a high-risk credit-scoring system (Annex III point 5(b)) must carry out a fundamental rights impact assessment under Art. 27(1)?",
+      "options": [
+        { "id": "a", "text": "Only deployers that are bodies governed by public law or private entities providing public services." },
+        { "id": "b", "text": "Every deployer of a point 5(b) system, public or private." },
+        { "id": "c", "text": "None of them, because the provider's own impact assessment replaces the deployer's for systems listed in point 5 of Annex III." },
+        { "id": "d", "text": "Only deployers that are also the system's provider, because only they hold the information about the system that the assessment needs." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 27(1) names two groups: deployers that are bodies governed by public law or private entities providing public services (for Art. 6(2) systems other than Annex III point 2), and 'deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III'. The second group is not limited to public bodies. A deployer may rely on the provider's assessments in similar cases (Art. 27(2)), but the duty remains its own.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(1)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "How did Regulation (EU) 2026/1744 change Art. 27(4)?",
+      "options": [
+        { "id": "a", "text": "Where a DPIA already meets an obligation in Art. 27, the deployer may now cross-reference the relevant DPIA sections, or include parts of the DPIA, in the FRIA." },
+        { "id": "b", "text": "It deleted the fundamental rights impact assessment for private deployers and kept a DPIA under GDPR Art. 35 as the only assessment that a lender must carry out." },
+        { "id": "c", "text": "It made a completed DPIA count as the FRIA for every purpose, so that a deployer with a DPIA need not assess any of the six elements in Art. 27(1) again." },
+        { "id": "d", "text": "It made no change; the FRIA must still 'complement' the DPIA." }
+      ],
+      "correct": "a",
+      "explanation": "2026/1744 Art. 1(13)(a) replaced Art. 27(4): if an obligation is 'already met' through the DPIA, the deployer 'may ... include cross-references to the relevant sections of that data protection impact assessment or include relevant parts thereof in the fundamental rights impact assessment'. The original said the FRIA 'shall complement' the DPIA. Art. 27(1) still lists the same six elements, so the condition 'already met' must be tested element by element.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(13)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which element must a FRIA contain that GDPR Art. 35(7) does not require of a DPIA?",
+      "options": [
+        { "id": "a", "text": "An assessment of the necessity and proportionality of the processing operations in relation to their purposes." },
+        { "id": "b", "text": "A systematic description of the envisaged processing operations and of the legitimate interest that the controller pursues." },
+        { "id": "c", "text": "A description of the period of time within which, and the frequency with which, the system is intended to be used." },
+        { "id": "d", "text": "The measures envisaged to address the risks, including security measures and safeguards for personal data." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 27(1)(b) requires 'a description of the period of time within which, and the frequency with which, each high-risk AI system is intended to be used'; Art. 35(7) has no such element. Necessity and proportionality (a) and the description of processing and legitimate interest (b) are DPIA elements (Art. 35(7)(a)-(b)). Measures (d) appear in both lists, framed differently.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(1)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Quillmere completes its FRIA for QPD Engine. What does Art. 27(3) require next?",
+      "options": [
+        { "id": "a", "text": "Publication of the full assessment on Quillmere's website, so that applicants can read it." },
+        { "id": "b", "text": "Approval of the assessment by the data protection supervisory authority before the first use of the system." },
+        { "id": "c", "text": "Nothing further: the assessment is an internal document, kept on file and shown to the market surveillance authority only if it asks to see it in the course of an investigation of the system after a complaint." },
+        { "id": "d", "text": "Notification of its results to the market surveillance authority, submitting the filled-out template as part of the notification." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 27(3): 'Once the assessment referred to in paragraph 1 of this Article has been performed, the deployer shall notify the market surveillance authority of its results, submitting the filled-out template referred to in paragraph 5 of this Article as part of the notification.' The provision does not require publication or prior approval. Prior consultation of the data protection authority is a separate GDPR duty (Art. 36(1)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(3)" }
+    },
+    {
+      "id": "q5",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "After a quarterly retrain, the approval rate for applicants aged 18 to 24 changes markedly. What do Art. 27(2) and GDPR Art. 35(11) require of the assessments?",
+      "options": [
+        { "id": "a", "text": "Nothing until the next annual review cycle, because both assessments are point-in-time documents prepared once before first use." },
+        { "id": "b", "text": "The deployer updates the FRIA information when an element has changed, and the controller reviews the DPIA at least when the risk changes." },
+        { "id": "c", "text": "A new conformity assessment by a notified body, which then also replaces both the FRIA and the DPIA for the retrained model." },
+        { "id": "d", "text": "Only a note in the technical documentation." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 27(2): if 'any of the elements listed in paragraph 1 has changed or is no longer up to date, the deployer shall take the necessary steps to update the information'. GDPR Art. 35(11): a review 'at least when there is a change of the risk represented by processing operations'. A retrain that shifts outcomes for a group is such a change. Conformity assessment is a different question (Art. 43(4), Week 6), and for QPD Engine it does not involve a notified body (Art. 43(2)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(2)" }
+    },
+    {
+      "id": "q6",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "A retail partner asks Quillmere for 'your FRIA, so that we do not need one'. What is the best response?",
+      "options": [
+        { "id": "a", "text": "Provide it: under Art. 27(2) the partner may rely on the provider's impact assessment in similar cases, so it has no assessment duty of its own left to perform." },
+        { "id": "b", "text": "Refuse, because a FRIA is confidential to the deployer that prepared it and Art. 27 forbids sharing it with another deployer of the same system." },
+        { "id": "c", "text": "Share what helps (the Art. 13 information, subgroup results, Quillmere's own assessment) and explain that the partner owes its own FRIA for its own use." },
+        { "id": "d", "text": "Tell the partner that FRIAs apply only to public bodies." }
+      ],
+      "correct": "c",
+      "explanation": "Each deployer of a point 5(b) system owes the FRIA (Art. 27(1)). Art. 27(2) lets a deployer rely, in similar cases, on earlier FRIAs or the provider's assessments, which supports sharing; it does not transfer the duty, and elements such as the partner's own processes, period of use and complaint mechanisms are specific to it. Art. 27(1)(d) also expects the provider's Art. 13 information to be used.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 27(2)" }
+    },
+    {
+      "id": "q7",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "When is a DPIA 'in particular' required under GDPR Art. 35(3)(a)?",
+      "options": [
+        { "id": "a", "text": "For a systematic and extensive evaluation of personal aspects based on automated processing, including profiling, on which decisions with legal or similarly significant effects are based." },
+        { "id": "b", "text": "Whenever a controller processes personal data by automated means, whatever the scale of the processing and whatever the effects on the people concerned." },
+        { "id": "c", "text": "Only when special categories of data are processed." },
+        { "id": "d", "text": "Only when the supervisory authority's national list names the processing operation, because under Art. 35(4) those national lists are exhaustive and displace the general test in Art. 35(1) for every controller in that Member State." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 35(3)(a) names 'a systematic and extensive evaluation of personal aspects relating to natural persons which is based on automated processing, including profiling, and on which decisions are based that produce legal effects ... or similarly significantly affect the natural person'. Special categories at scale are point (b). The national lists in Art. 35(4) add to the general test in Art. 35(1); they are not verified in the library.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 35(3)" }
+    },
+    {
+      "id": "q8",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Quillmere's DPIA concludes that, after all the measures it plans, a high risk to applicants remains. What does GDPR Art. 36(1) point to?",
+      "options": [
+        { "id": "a", "text": "Notifying the market surveillance authority under the AI Act instead, since the system is a high-risk AI system." },
+        { "id": "b", "text": "Recording the residual risk in the risk register and proceeding, since a DPIA does not have to reach a particular conclusion." },
+        { "id": "c", "text": "Waiting for the AI Office's FRIA template, which the GDPR treats as the reference for credit-scoring systems." },
+        { "id": "d", "text": "Consulting the supervisory authority before the processing begins." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 36(1): 'The controller shall consult the supervisory authority prior to processing where a data protection impact assessment under Article 35 indicates that the processing would result in a high risk in the absence of measures taken by the controller to mitigate the risk.' Reading it as triggered by a high residual risk after the controller's measures is interpretation. Notifying FRIA results to the market surveillance authority (Art. 27(3)) is a separate duty.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 36(1)" }
+    },
+    {
+      "id": "q9",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Which design best fits Art. 27(1)(d) and Art. 26(9) for a partner's FRIA and DPIA?",
+      "options": [
+        { "id": "a", "text": "The partner writes both from its own customer data, without input from Quillmere, so that the assessments remain independent of the provider." },
+        { "id": "b", "text": "The partner starts from Quillmere's instructions for use, including foreseeable risks to fundamental rights and performance for specific groups." },
+        { "id": "c", "text": "Quillmere writes both assessments for the partner and signs them on the partner's behalf, so that the analysis is consistent across deployers." },
+        { "id": "d", "text": "The partner relies on Quillmere's ISO/IEC 42005 certificate." }
+      ],
+      "correct": "b",
+      "explanation": "The FRIA's risk element is assessed 'taking into account the information given by the provider pursuant to Article 13' (Art. 27(1)(d)), and deployers 'shall use the information provided under Article 13' for their DPIA (Art. 26(9)). Art. 13(3)(b) requires foreseeable circumstances that may lead to risks to fundamental rights and, when appropriate, performance for specific groups. The duty stays with the partner. ISO/IEC 42005 is an impact-assessment standard, not a certificate that discharges Art. 27, and the library holds its metadata only.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 26(9)" }
+    },
+    {
+      "id": "q10",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A partner approves or declines at checkout by applying Quillmere's PD with the recommended thresholds. Why does SCHUFA (C-634/21) matter to the partner's assessment?",
+      "options": [
+        { "id": "a", "text": "Because it held that credit scoring is a prohibited practice under the AI Act, so that the partner must stop using the PD altogether." },
+        { "id": "b", "text": "Because it decided that a probability value can never be personal data, so the GDPR does not reach the partner's use of the PD at all." },
+        { "id": "c", "text": "It has no bearing, because the case concerned a credit agency and not a lender." },
+        { "id": "d", "text": "A probability value a third party draws strongly on to decide on a contract can itself be a decision under GDPR Art. 22(1)." }
+      ],
+      "correct": "d",
+      "explanation": "The operative ruling holds that the automated establishment of a probability value is 'automated individual decision-making' under Art. 22(1) where a third party 'draws strongly' on it to establish, implement or terminate a contractual relationship. Applying that to the partner's checkout decisions, and the consequences for its DPIA and Art. 22 safeguards, is interpretation. The judgment does not concern the AI Act's prohibitions.",
+      "sourceRef": { "sourceId": "cjeu-c-634-21", "pinpoint": "GDPR Art. 22(1)" }
+    }
+  ]
+}

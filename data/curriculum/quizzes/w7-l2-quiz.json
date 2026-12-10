@@ -1,0 +1,148 @@
+{
+  "id": "w7-l2-quiz",
+  "lessonSlug": "w7-l2-auditing-ai",
+  "title": "Check: auditing AI, evidence and limitations",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which conformity assessment procedure does the AI Act prescribe for QPD Engine, a credit-scoring system under Annex III point 5(b)?",
+      "options": [
+        { "id": "a", "text": "The notified-body procedure in Annex VII, because credit scoring affects access to essential private services and so requires an independent body." },
+        { "id": "b", "text": "A choice between Annex VI and Annex VII, depending on whether harmonised standards were applied in full." },
+        { "id": "c", "text": "Internal control under Annex VI, which does not provide for the involvement of a notified body." },
+        { "id": "d", "text": "An ISO/IEC 42001 certification audit by an accredited certification body, which the AI Act recognises as conformity assessment for Annex III systems." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 43(2): for high-risk AI systems referred to in points 2 to 8 of Annex III, providers 'shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body'. The choice between Annex VI and VII in Art. 43(1) is for point 1 (biometrics). Management-system certification is not conformity assessment.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 43(2)" }
+    },
+    {
+      "id": "q2",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Which of these is one of the steps of the internal-control procedure in Annex VI?",
+      "options": [
+        { "id": "a", "text": "The provider verifies that the design and development process and the post-market monitoring are consistent with the technical documentation." },
+        { "id": "b", "text": "A notified body examines a sample of the technical documentation and issues an EU technical documentation assessment certificate." },
+        { "id": "c", "text": "The deployer's internal audit function confirms that the system complies, and signs the EU declaration of conformity on the provider's behalf." },
+        { "id": "d", "text": "The market surveillance authority approves the system before it is placed on the market or put into service." }
+      ],
+      "correct": "a",
+      "explanation": "Annex VI point 4: 'The provider also verifies that the design and development process of the AI system and its post-market monitoring as referred to in Article 72 is consistent with the technical documentation.' Points 2 and 3 cover the QMS (Art. 17) and the examination of the technical documentation against Section 2. Nothing in Annex VI involves a notified body, a deployer's sign-off or prior approval by an authority.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Annex VI" }
+    },
+    {
+      "id": "q3",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Quillmere's audit committee asks for an audit 'confirming that QPD Engine is compliant'. What is the best scoping response?",
+      "options": [
+        { "id": "a", "text": "Accept the objective as worded and give the confirmation if no findings are rated high." },
+        { "id": "b", "text": "Decline any audit until every provision in scope has been verified in the library and the owner has signed off each of them individually, because an audit against criteria that may change is of no value to the audit committee or to the board." },
+        { "id": "c", "text": "Accept it, but confirm compliance only for the provisions that are verified in the library and leave the others out of the report." },
+        { "id": "d", "text": "Restate the objective as findings against stated criteria for a stated period, with the evidence for each, limitations and legal-review items, and no compliance opinion." }
+      ],
+      "correct": "d",
+      "explanation": "An audit reports findings against stated criteria, with evidence, for a stated period; the project rule (and the limits Raji et al. and Mökander et al. describe) is that a report never states or implies compliance. Unverified bases are named as limitations, not silently dropped, and waiting for complete verification is not a scoping response. The internal-control steps in Annex VI give the criteria for a conformity-oriented audit.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Annex VI" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "QPD Engine keeps model inputs and outputs for 30 days. In mid-May an auditor is asked about decisions made in early April. What should the report do?",
+      "options": [
+        { "id": "a", "text": "Rely on the monthly dashboard for April, since it shows aggregate approval and default rates and so covers every decision made in that month." },
+        { "id": "b", "text": "Record that April's decisions could not be re-performed, state the effect on the findings, and report the retention gap against Arts. 19(1) and 26(6) as a finding." },
+        { "id": "c", "text": "Omit April from the report." },
+        { "id": "d", "text": "Ask Quillmere's engineers to reconstruct the April inputs from memory, from the bureau files and from the current data, and then test the reconstructed set as if it were the original logs, noting in an annex that the data were rebuilt after the event." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 19(1) (providers) and Art. 26(6) (deployers) require logs to be kept for at least six months unless other Union or national law provides otherwise. What cannot be tested is an evidence limitation that the report must state, with its effect; the short retention is itself a finding once the duties apply. Silence lets a reader assume April was tested; reconstructed data is not evidence of what happened.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 19(1)" }
+    },
+    {
+      "id": "q5",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Which evidence best shows that the underwriter override control operates effectively against automation bias?",
+      "options": [
+        { "id": "a", "text": "An analysis of override rates and directions by underwriter and period, sampled and re-checked by the auditor." },
+        { "id": "b", "text": "The written override policy approved by the board." },
+        { "id": "c", "text": "Interviews in which the underwriters say that they never simply follow the score, supported by a signed statement from their team lead." },
+        { "id": "d", "text": "The existence of an override log, since logging every override is what the control requires and what the auditor needs to see." }
+      ],
+      "correct": "a",
+      "explanation": "A policy shows design; interviews are inquiry, the weakest evidence; an unanalysed log shows the control ran but not that it works. Operating effectiveness against automation bias needs records analysed and re-performed for the period. Under Art. 17(1), the provider's QMS must include examination, test and validation procedures and record-keeping that make this possible.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 17(1)" }
+    },
+    {
+      "id": "q6",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "An auditor re-runs subgroup metrics on a holdout sample. What must be established first so that the result is evidence about the production system?",
+      "options": [
+        { "id": "a", "text": "That the holdout sample is larger than the training set, so that its results can be trusted." },
+        { "id": "b", "text": "That the explanation tool's top-five reason codes are identical across all applicants in the sample." },
+        { "id": "c", "text": "That the model version tested is the one in production, shown by model hashes, deployment records and log fields." },
+        { "id": "d", "text": "That Quillmere's data scientists have reviewed and approved the holdout sample before the auditor runs any test on it." }
+      ],
+      "correct": "c",
+      "explanation": "Version identity is the precondition: a test of the wrong artefact proves nothing about decisions made. Logging (Art. 12(1)) and deployment records make it checkable. Sample size relative to the training set is not the test; identical reason codes would be a different (and implausible) finding; letting the subject approve the sample weakens independence.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 12(1)" }
+    },
+    {
+      "id": "q7",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "Why does the auditor fix the metric and the threshold for a finding before running the re-performance test?",
+      "options": [
+        { "id": "a", "text": "Because the AI Act forbids auditors to change a test once begun." },
+        { "id": "b", "text": "So that the result cannot be explained away afterwards by choosing a convenient metric or threshold, the same discipline Art. 9(8) imposes on the provider's own testing." },
+        { "id": "c", "text": "Because thresholds set in advance always produce fewer findings than thresholds chosen after seeing the data, which keeps the audit proportionate to the size of the provider's organisation as the quality management rules require." },
+        { "id": "d", "text": "Because the test results must be notified to the market surveillance authority before they are analysed by the auditor." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 9(8) requires the provider's testing to be 'carried out against prior defined metrics and probabilistic thresholds'. Applying the same discipline to the auditor's own test is good practice, not a legal rule for auditors; it stops post-hoc choice of metrics. The other options state rules that do not exist.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(8)" }
+    },
+    {
+      "id": "q8",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Which sentence may appear in the executive summary of a draft audit report on QPD Engine?",
+      "options": [
+        { "id": "a", "text": "\"QPD Engine complies with the AI Act requirements we tested.\"" },
+        { "id": "b", "text": "\"No issues were found with human oversight.\"" },
+        { "id": "c", "text": "\"Subject to the minor findings listed in section 4 of this report, which management has agreed to close by the end of the year, Quillmere is ready for 2 December 2027 and its oversight is working as designed.\"" },
+        { "id": "d", "text": "\"We found no exception in the 25 middle-band decisions sampled from 1-14 May 2028; we did not test automatic declines, which are not reviewed.\"" }
+      ],
+      "correct": "d",
+      "explanation": "Only (d) reports a result bounded by its sample, period and scope, and states what was not tested. The others state or imply compliance or readiness, or generalise beyond the evidence. The Compliance Lab's own review status is 'a record of review, not a legal approval'.",
+      "sourceRef": { "sourceId": "raji-2020-accountability-gap", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q9",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "When may a market surveillance authority obtain QPD Engine's source code under Art. 74(13)?",
+      "options": [
+        { "id": "a", "text": "On a reasoned request, where access is necessary to assess conformity with Section 2 and testing or auditing based on the data and documentation has been exhausted or proved insufficient." },
+        { "id": "b", "text": "At any time and without giving reasons, because source code is part of the technical documentation that providers must hand over on request." },
+        { "id": "c", "text": "Never; source code is protected as a trade secret." },
+        { "id": "d", "text": "Only with a court order obtained in the Member State where the provider is established, after the provider has been heard and has had the chance to argue that disclosure would harm its trade secrets and its commercial position in the market." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 74(13) grants access to source code 'upon a reasoned request and only when both of the following conditions are fulfilled': necessity for assessing conformity with Chapter III, Section 2, and that 'testing or auditing procedures and verifications based on the data and documentation provided by the provider have been exhausted or proved insufficient'. Documentation and data sets are reached under Art. 74(12); information obtained is treated under Art. 78, not yet verified in the library.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 74(13)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Mökander and colleagues propose governance, model and application audits for large language models. What does that imply for an audit of the Quillmere Help Assistant?",
+      "options": [
+        { "id": "a", "text": "That an application audit by Quillmere alone gives full assurance, because the assistant is Quillmere's application whatever model it is built on." },
+        { "id": "b", "text": "That only the general-purpose model's provider can be audited, so that Quillmere's own application audit has no value as evidence." },
+        { "id": "c", "text": "Nothing; the layers apply only to model developers." },
+        { "id": "d", "text": "That Quillmere's application audit cannot answer questions about the vendor's model layer, which needs coordinated audits or contractual access." }
+      ],
+      "correct": "d",
+      "explanation": "The abstract proposes that governance audits (of technology providers), model audits (before release) and application audits (of downstream applications) 'complement and inform each other', and section 4.1 adds that they 'only provide effective assurance when coordinated'. Applying that to the Help Assistant, whose model Quillmere does not control, is interpretation; the vendor terms of Week 6 are one route to the access needed.",
+      "sourceRef": { "sourceId": "mokander-2023-auditing-llms", "pinpoint": "Abstract" }
+    }
+  ]
+}

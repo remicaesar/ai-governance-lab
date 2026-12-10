@@ -2,7 +2,7 @@
   "program": {
     "id": "intensive-8w",
     "title": "Eight-week introductory intensive",
-    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Week 3 compares the EU, the UK, the US and Türkiye in three lessons, quizzes and a Quillmere comparative exercise, stating as law only verified provisions and naming the rest as unverified. Week 6 governs the lifecycle in four lessons (provisions to controls; data, testing and release; procurement and vendor terms; monitoring, incidents and deactivation), with quizzes, three Quillmere exercises and a Tidewren exercise. Weeks 4, 5, 7 and 8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Week 3 compares the EU, the UK, the US and Türkiye in three lessons, quizzes and a Quillmere comparative exercise, stating as law only verified provisions and naming the rest as unverified. Week 6 governs the lifecycle in four lessons (provisions to controls; data, testing and release; procurement and vendor terms; monitoring, incidents and deactivation), with quizzes, three Quillmere exercises and a Tidewren exercise. Week 7 is a simulation week in four lessons (FRIA and DPIA as one process; auditing AI; a week of governance at Quillmere with five injects; a cumulative checkpoint over Weeks 1-6), with quizzes, two Quillmere exercises and the Velderhaven FRIA. Weeks 4 and 8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
   },
   "weeks": [
     {
@@ -277,50 +277,53 @@
     {
       "number": 7,
       "title": "End-to-End AI Compliance Simulation",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t5-compliance", "t7-specialization"],
       "objectives": [
-        "Run the FRIA and the DPIA as one process for one system (AI Act Art. 27, GDPR Art. 35), and transfer the method to a public-sector case.",
-        "Distinguish compliance, technical and governance audits, and first-, second- and third-party assurance; scope an engagement and judge whether evidence is sufficient.",
-        "Write audit limitations that never state or imply that the organisation is compliant.",
-        "Handle a week of governance events at Quillmere under time pressure: correct legal hook, escalation, communication and a recorded decision log.",
-        "Identify the items that require independent legal review."
+        "Run the FRIA and the DPIA as one process for one system (AI Act Art. 27, GDPR Art. 35), applying Art. 27(4) as replaced by Regulation (EU) 2026/1744, and transfer the method to a public-sector case.",
+        "Distinguish compliance, technical and governance audits, and first-, second- and third-party assurance, placing the AI Act's internal-control conformity assessment (Art. 43(2), Annex VI) among them; scope an engagement and judge whether evidence is sufficient.",
+        "Write audit findings and limitations that never state or imply that the organisation is compliant, and list the items that require independent legal review.",
+        "Handle a week of governance events at Quillmere under time pressure: correct legal hook, clock, escalation, communication and a recorded decision log.",
+        "Retrieve the rules and methods of Weeks 1-6 in a cumulative checkpoint, and weight revision to your own record."
       ],
       "topics": [
-        "Lesson 7.1: FRIA and DPIA as one process: AI Act Art. 27 and GDPR Art. 35",
-        "Lesson 7.2: auditing AI: assurance, evidence sufficiency and the limits of what an audit can say",
-        "Lesson 7.3 (practical): a week of governance at Quillmere, a simulation with injects (a drift alert for one postcode cluster; an applicant's explanation request under AI Act Art. 86(1) and GDPR Art. 22; a retail partner using the PD outside the recommended thresholds; a journalist's inquiry; a supervisory authority's letter). Claude plays the roles in conversation, each turn labelled as role-play; the learner keeps the decision log",
-        "Cumulative checkpoint over Weeks 1-6, weighted to the questions the journal shows were missed",
+        "Lesson 7.1: FRIA and DPIA as one process: AI Act Art. 27 (paragraphs 4 and 5 as replaced by Reg. (EU) 2026/1744 Art. 1(13)) and GDPR Arts. 35-36",
+        "Lesson 7.2: auditing AI: assurance, evidence sufficiency and the limits of what an audit can say (Art. 43(2), Annex VI; what authorities may demand under Arts. 21 and 74(12)-(13))",
+        "Lesson 7.3 (practical): a week of governance at Quillmere, a simulation with five injects (a drift alert for one postcode cluster; an applicant's explanation and review request under GDPR Arts. 15 and 22, AI Act Art. 86(1) and CCD2 Art. 18(8); a retail partner using the PD outside the instructions; a journalist's inquiry with a leaked internal message; a market surveillance authority's letter). Claude plays the roles in conversation, each turn labelled as role-play; the learner keeps the decision log",
+        "Lesson 7.4: cumulative checkpoint over Weeks 1-6 (fifteen interleaved questions on every competency), with revision weighted to the questions and competencies the journal export shows were missed",
         "AIGP BoK coverage target (coverage, not exam preparation): III.A (impact assessment), IV.B (impact assessment of the selected system), III.C and IV.C (audits, incidents, external communication), I.B (roles and collaboration)"
       ],
       "prerequisites": ["Weeks 2, 5 and 6"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 27(1) with Reg. (EU) 2026/1744 Art. 1(13); Art. 86(1) (verified)." },
-        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(13)." },
-        { "sourceId": "eu-gdpr-2016-679", "note": "Art. 22(1)-(4) and Art. 35(1), (3), (7) (verified)." },
-        { "sourceId": "edpb-wp248-dpia", "note": "Lesson 7.1: Chapter III (verified)." },
-        { "sourceId": "edpb-wp251-automated-decisions", "note": "Lesson 7.1 and the explanation-request inject: Chapter IV (verified)." },
-        { "sourceId": "eu-ccd2-2023-2225", "note": "Art. 18 and the relevant national transposition." },
-        { "sourceId": "cjeu-c-634-21", "note": "" },
-        { "sourceId": "cjeu-c-203-22", "note": "" },
-        { "sourceId": "mokander-2023-auditing-llms", "note": "Lesson 7.2: governance, model and application audits. Metadata agent-read, UNVERIFIED." },
-        { "sourceId": "raji-2020-accountability-gap", "note": "Lesson 7.2: an internal audit framework across the lifecycle. Metadata agent-read, UNVERIFIED." },
-        { "sourceId": "iso-iec-42006-2025", "note": "Lesson 7.2: requirements for bodies certifying AI management systems. Metadata only." },
-        { "sourceId": "iso-iec-42005-2025", "note": "Lesson 7.1: AI system impact assessment as a comparator. Metadata only." }
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 27(1)-(3), Art. 26(9), (11)-(12), Art. 43(1)-(2), (6), Annex VI, Arts. 17(1), 19(1), 21, 73(2)-(6), 74(6), (12)-(13), 79(2), 85, 86(1), (3), 87 and 99(5) are verified (Art. 27(2)-(3) and Annex VI by agent checks of 2026-12-10, counsel to re-check). Art. 27(4)-(5) were replaced by Reg. (EU) 2026/1744 Art. 1(13): requires update on this record; cite the amending act. Annex IV and Art. 78 are not yet verified in the library: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(13) (Art. 27(4)-(5) as replaced) and Art. 1(40) (application dates) are verified." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 12, 15(1), 22(1)-(4), 35(1)-(3), (7), (9), (11) and 36(1) are verified (Arts. 12, 35(2), (9), (11) and 36(1) by agent checks of 2026-12-10, counsel to re-check). Art. 35(4)-(6), (8) and (10) are agent proposals awaiting the owner's sign-off." },
+        { "sourceId": "edpb-wp248-dpia", "note": "Lesson 7.1: Chapter III (verified): the high-risk criteria and the 'two criteria' rule of thumb." },
+        { "sourceId": "edpb-wp251-automated-decisions", "note": "Lessons 7.1 and 7.3: Chapter IV (verified): meaningful human involvement." },
+        { "sourceId": "eu-ccd2-2023-2225", "note": "Lesson 7.3: Art. 18(8)-(9) (verified by an agent check of 2026-12-10, counsel to re-check): the right to human intervention and explanation in automated creditworthiness assessment. A directive: it reaches a lender through national transposition, which is not in the library." },
+        { "sourceId": "cjeu-c-634-21", "note": "Lesson 7.1: a probability value a third party draws strongly on can be a decision under GDPR Art. 22(1)." },
+        { "sourceId": "cjeu-c-203-22", "note": "Lessons 7.1 and 7.3: meaningful information about the logic involved (GDPR Art. 15(1)(h))." },
+        { "sourceId": "mokander-2023-auditing-llms", "note": "Lesson 7.2: governance, model and application audits. Verified for identification, the abstract and the passages quoted in the lesson only (agent check of 2026-12-10, counsel to re-check)." },
+        { "sourceId": "raji-2020-accountability-gap", "note": "Lesson 7.2: an internal audit framework across the lifecycle (SMACTR) and the limits of internal audit. Verified for identification, the abstract and the passages quoted in the lesson only (agent check of 2026-12-10, counsel to re-check)." },
+        { "sourceId": "iso-iec-42006-2025", "note": "Lesson 7.2: requirements for bodies certifying AI management systems. Metadata only, UNVERIFIED." },
+        { "sourceId": "iso-iec-42005-2025", "note": "Lesson 7.1: AI system impact assessment as a comparator. Metadata only, UNVERIFIED." }
       ],
       "exercises": [
-        "Complete the Quillmere impact assessment and generate the draft audit report.",
-        "Transfer: the Velderhaven fundamental rights impact assessment (public-benefits-eligibility case, exercise 'fria', on the case page).",
-        "Simulation: work through the five injects, saving each written output (decision log, applicant reply, partner notice, press holding statement, reply to the authority) as written work. Rubric: timeliness, correct legal hook, escalation, communication quality, evidence recorded."
+        "Complete the Quillmere impact assessment and turn the generated reports into a draft audit report (Quillmere Exercise 5, the week's assignment, with a marking-guide rubric; Lessons 7.1 and 7.2).",
+        "Transfer: the Velderhaven fundamental rights impact assessment (public-benefits-eligibility case, Exercise 1 'fria', with a marking-guide rubric; Lesson 7.1).",
+        "Write the scope of an engagement letter for an internal audit of QPD Engine, and judge the sufficiency of the seeded evidence (Lesson 7.2, Exercises 1 and 2).",
+        "Simulation: work through the five injects in section 7 of the Quillmere scenario, keeping the decision log in Quillmere Exercise 6 (with a marking-guide rubric: timeliness, legal hooks, escalation, communication, evidence recorded) and saving the applicant reply, partner notice, press holding statement and reply to the authority as Lesson 7.3's exercises.",
+        "Checkpoint: export the journal, revise your weakest competencies, take the cumulative checkpoint and keep an error log (Lesson 7.4)."
       ],
       "assignment": { "title": "Audit report (draft) with a limitations section", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "audit-report-7" } },
       "selfAssessment": [
         "My report never states or implies that the organisation is compliant.",
-        "For each inject I named the legal hook, who decides and what I recorded.",
+        "I can say, element by element, which parts of a FRIA a DPIA can and cannot answer.",
+        "For each inject I named the legal hook, the clock, who decides and what I recorded.",
         "Reflection: where did time pressure change my answer, and was the change defensible?"
       ],
-      "deliverable": "Exported audit report and the Velderhaven FRIA in the portfolio; simulation decision log saved as written work; one cumulative checkpoint quiz of 15 items when written.",
-      "lessons": []
+      "deliverable": "Exported draft audit report and the Velderhaven FRIA covering note in the portfolio; the simulation decision log (Quillmere Exercise 6) and its four outgoing documents saved as written work; the checkpoint attempted and its error log saved. Quiz blueprint: the three lesson quizzes have 30 questions, 10 legal analysis, 10 operational compliance, 8 governance design and 2 technical understanding; the checkpoint has 15 questions across all six competencies (4 legal analysis, 3 operational compliance, 2 each of governance design, technical understanding, policy analysis and research methodology).",
+      "lessons": ["w7-l1-fria-dpia", "w7-l2-auditing-ai", "w7-l3-governance-simulation", "w7-l4-checkpoint"]
     },
     {
       "number": 8,
