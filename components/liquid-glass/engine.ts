@@ -1603,7 +1603,9 @@ void main() {
 
 function createEngine(): GlassEngine | null {
   const glCanvas = document.createElement('canvas')
-  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  // Local change (AI Governance Lab): no glass on a software renderer (SwiftShader, llvmpipe).
+  // There it blocks the main thread for seconds, so the CSS look is used instead.
+  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true })
   if (!gl) return null
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)

@@ -554,6 +554,7 @@ export class WaveRenderer {
       depth: false,
       stencil: false,
       preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: true,
     })
     this.ok = !!gl
     this.gl = gl as WebGL2RenderingContext
