@@ -173,7 +173,7 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     const paragraphs = lesson.body.split(/\n\s*\n/);
     expect(paragraphs.some((para) => para.includes("Art. 53") && para.includes("not yet verified in the library")), "Art. 53").toBe(true);
     // No sentence still calls a newly verified provision unverified.
-    const sentences = lesson.body.split(/(?<=\.)\s+/);
+    const sentences = lesson.body.split(/(?<!\bArts?)\.\s+(?=[A-Z*])/);
     for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 6(5)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)", "Arts. 51-56", "Art. 80", "Annex VIII", "Annex I,"]) {
       const stale = sentences.filter((x) => x.includes(named) && x.includes("not yet verified in the library"));
       expect(stale, named).toEqual([]);
