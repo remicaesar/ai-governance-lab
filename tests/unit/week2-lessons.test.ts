@@ -1,8 +1,8 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getCaseExercise } from "@/lib/content/cases";
-import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
+import { getCaseExercise, listCases } from "@/lib/content/cases";
+import { getAllLessons, getLesson, getQuiz, getWeek, getWeeks, lessonCitations, listLessonSlugs } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
 import { provisionBasis } from "@/lib/services/provisions";
 import { parseProvisions } from "@/lib/sources/provisions";
@@ -245,25 +245,29 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
   });
 
   it("no lesson, quiz, reading note or case file still calls Art. 53, Annex IV, Art. 78, Art. 101 or GDPR Art. 4(4) unverified", () => {
-    const root = process.cwd();
-    const files = [
-      ...readdirSync(path.join(root, "data/curriculum/lessons")).map((f) => path.join("data/curriculum/lessons", f)),
-      ...readdirSync(path.join(root, "data/curriculum/quizzes")).map((f) => path.join("data/curriculum/quizzes", f)),
-      "data/curriculum/weeks.json",
-      ...readdirSync(path.join(root, "data/case-studies")).flatMap((d) => ["case.json", "exercises.json"].map((f) => path.join("data/case-studies", d, f))),
+    const strings = (value: unknown): string[] =>
+      typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+    const lessons = getAllLessons();
+    expect(lessons.length).toBe(listLessonSlugs().length);
+    const quizIds = lessons.flatMap((l) => (l.quizId ? [l.quizId] : []));
+    const cases = listCases();
+    expect(cases.map((c) => c.id).sort()).toEqual(readdirSync(path.join(process.cwd(), "data/case-studies"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort());
+    const texts: [string, unknown][] = [
+      ...lessons.map((l): [string, unknown] => [`lesson ${l.slug}`, l]),
+      ...quizIds.map((id): [string, unknown] => {
+        const quiz = getQuiz(id);
+        expect(quiz, `quiz ${id}`).toBeDefined();
+        return [`quiz ${id}`, quiz];
+      }),
+      ...getWeeks().map((w): [string, unknown] => [`week ${w.number}`, w]),
+      ...cases.map((c): [string, unknown] => [`case ${c.id}`, c]),
     ];
     const named = /Art\. 53\b|Annex IV|Art\. 78\b|Art\. 101\b|GDPR Art\. 4\(4\)|Article 4, point \(4\)|definition of profiling|GDPR definition|GDPR text/;
     const unverified = /not (yet )?verified|unverified|has not been verified|awaiting the owner|agent proposal/i;
     const stale: string[] = [];
-    for (const f of files) {
-      let text: string;
-      try {
-        text = readFileSync(path.join(root, f), "utf8");
-      } catch {
-        continue;
-      }
-      for (const sentence of text.split(/(?<!\bArts?)\.\s+(?=[A-Z*'"])|\n/)) if (named.test(sentence) && unverified.test(sentence)) stale.push(`${f}: ${sentence.slice(0, 160)}`);
-    }
+    for (const [where, value] of texts)
+      for (const text of strings(value))
+        for (const sentence of text.split(/(?<!\bArts?)\.\s+(?=[A-Z*'"])|\n/)) if (named.test(sentence) && unverified.test(sentence)) stale.push(`${where}: ${sentence.slice(0, 160)}`);
     expect(stale).toEqual([]);
   });
 
