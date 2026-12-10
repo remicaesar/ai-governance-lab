@@ -158,7 +158,7 @@ The AI Act's general date of application is 2 August 2026, with exceptions ([[sr
 
 But Art. 73 imposes its duty on "providers of high-risk AI systems placed on the Union market". The classification rules that make QPD Engine a high-risk system (Art. 6, in Chapter III, Section 1) apply only from 2 December 2027.
 
-- *Reading 1:* until 2 December 2027 no Annex III system is yet a "high-risk AI system" in the legal sense, so Art. 73 has nothing to bite on for QPD Engine. On this reading, Chapter IX's earlier date matters for Annex I systems' timetable or for preparation, not for Annex III reporting.
+- *Reading 1:* until 2 December 2027 no Annex III system is yet a "high-risk AI system" in the legal sense, so Art. 73 has nothing to bite on for QPD Engine. On this reading, the August 2026 date changes nothing for QPD Engine before December 2027, beyond giving time to prepare.
 - *Reading 2:* Art. 73 applies from 2 August 2026 to any system that meets the high-risk description, and the deferral of Chapter III defers the requirements, not the status. On this reading, Quillmere should report serious incidents now.
 
 Two practical points survive either reading. GDPR Arts. 33 and 34 apply today. And a provider that builds its incident procedure for Reading 2 loses little if Reading 1 is right, while one that builds for Reading 1 is exposed if Reading 2 is right. Present both readings, say which you prefer and why, and record the decision.
