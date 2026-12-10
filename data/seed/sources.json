@@ -2539,33 +2539,33 @@
         "Art. 4"
       ],
       "notes": "The text-and-data-mining exceptions: Art. 3 (research organisations and cultural heritage institutions, for scientific research) and Art. 4 (any user, for lawfully accessible works, unless the rightholder has expressly reserved the use 'in an appropriate manner, such as machine-readable means in the case of content made publicly available online', Art. 4(3)). The AI Act's GPAI copyright-policy duty refers to that reservation: the corpus text of AI Act Art. 53(1)(c) reads 'a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790' (on the AI Act record that provision is an UNVERIFIED agent proposal). A directive: what binds a provider is the national transposition, which this record does not cover. Cellar lists the initial consolidated version only (02019L0790-20190517).",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32019L0790) from the Publications Office (https://publications.europa.eu/resource/celex/32019L0790, Accept: application/xhtml+xml, Accept-Language: en), XHTML SHA-256 fb2e98e5b002…: title, date 17 April 2019, OJ L 130/92 of 17.5.2019; Art. 2(2) (definition of 'text and data mining'); Art. 3(1)-(4); Art. 4(1)-(4); Art. 29(1) (transposition by 7 June 2021); Art. 31 (entry into force). The Cellar SPARQL endpoint listed no act amending this Directive (queried 2026-12-10).",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Verified on 2026-12-10 by Claude (agent, aigl-edu-week4), counsel to re-check, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED. Read in the OJ text (CELEX 32019L0790; Publications Office XHTML, normalised-text SHA-256 7a1b5179688f…) from the Publications Office: title, date (17 April 2019) and OJ L 130/92 of 17.5.2019 (from the OJ text's header); Art. 2(2), Art. 3 and Art. 4 read verbatim (provision notes). The Cellar SPARQL endpoint (queried 2026-12-10) lists no act amending this Directive, only its initial consolidation (02019L0790-20190517), so the OJ text is the current text. Supersedes the agent reading of the same day (aigl-edu-library-adds). A directive: national transposing measures, which are not in the library, are what bind users.",
       "verifiedProvisions": [
         {
           "provision": "Art. 2(2)",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Read on 2026-12-10 in the OJ text (CELEX 32019L0790): ''text and data mining' means any automated analytical technique aimed at analysing text and data in digital form in order to generate information which includes but is not limited to patterns, trends and correlations'.",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32019L0790; Publications Office XHTML, normalised-text SHA-256 7a1b5179688f…): ''text and data mining' means any automated analytical technique aimed at analysing text and data in digital form in order to generate information which includes but is not limited to patterns, trends and correlations'. Cellar (queried 2026-12-10) lists no amending act. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 3",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the OJ text (CELEX 32019L0790).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32019L0790; Publications Office XHTML, normalised-text SHA-256 7a1b5179688f…): paragraphs 1-4. Art. 3(1): an exception 'for reproductions and extractions made by research organisations and cultural heritage institutions in order to carry out, for the purposes of scientific research, text and data mining of works or other subject matter to which they have lawful access'. Cellar (queried 2026-12-10) lists no amending act. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 4",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the OJ text (CELEX 32019L0790). Art. 4(3): the exception applies 'on condition that the use of works and other subject matter referred to in that paragraph has not been expressly reserved by their rightholders in an appropriate manner, such as machine-readable means in the case of content made publicly available online'.",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32019L0790; Publications Office XHTML, normalised-text SHA-256 7a1b5179688f…): paragraphs 1-4. Art. 4(1): an exception or limitation 'for reproductions and extractions of lawfully accessible works and other subject matter for the purposes of text and data mining'. Art. 4(2): they 'may be retained for as long as is necessary for the purposes of text and data mining'. Art. 4(3): the exception applies 'on condition that the use of works and other subject matter referred to in that paragraph has not been expressly reserved by their rightholders in an appropriate manner, such as machine-readable means in the case of content made publicly available online'. Art. 4(4): it does not affect Art. 3. Cellar (queried 2026-12-10) lists no amending act. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         }
       ],
       "verification": {
-        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "verifier": "Claude (agent, aigl-edu-week4), counsel to re-check",
         "date": "2026-12-10",
         "method": "agent"
       },
@@ -2574,7 +2574,8 @@
         "recipe": "celex",
         "target": "32019L0790",
         "licence": "open"
-      }
+      },
+      "rev": 2
     },
     {
       "id": "eu-ucpd-2005-29",
@@ -2603,14 +2604,14 @@
         "Annex I"
       ],
       "notes": "The EU's general consumer-protection standard for B2C practices, including AI-driven interfaces: the general clause (Art. 5(2): professional diligence and material distortion of the average consumer's economic behaviour, with the vulnerable-group test in Art. 5(3)), misleading actions and omissions (Arts. 6-7, including the ranking-parameter information in Art. 7(4a) and the consumer-review information in Art. 7(6) inserted by Directive (EU) 2019/2161), aggressive practices (Arts. 8-9), individual redress (Art. 11a, inserted by 2019/2161) and penalties with a fine maximum of at least 4% of annual turnover for widespread infringements (Art. 13(3), replaced by 2019/2161). Cite the OJ text with the amending act for amended provisions; read the current wording in the consolidated version 02005L0029-20260927. A directive: national transpositions apply.",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32005L0029, XHTML SHA-256 e3bb49ef6c1b…: title, 11 May 2005, OJ L 149/22, Art. 19 transposition dates, Art. 20 entry into force) and in the consolidated text 02005L0029-20260927 from the Publications Office (header '02005L0029 — EN — 27.09.2026 — 002.001', amended by M1 Directive (EU) 2019/2161 and M2 Directive (EU) 2024/825): Arts. 5, 6, 7, 11a and 13 as consolidated. The Cellar SPARQL endpoint listed exactly those two amending acts (queried 2026-12-10). The amending acts themselves were not read; the consolidated text has no legal effect.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Verified on 2026-12-10 by Claude (agent, aigl-edu-week4), counsel to re-check, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED. Read in the OJ text (CELEX 32005L0029; Publications Office XHTML, normalised-text SHA-256 56485a6be6e1…) and the consolidated text 02005L0029-20260927 (normalised-text SHA-256 36861537bccc…) from the Publications Office: title, date (11 May 2005) and OJ L 149/22 of 11.6.2005 (from the OJ text's header); Art. 5 compared paragraph by paragraph with whitespace collapsed and found identical in both texts (provision note). The Cellar SPARQL endpoint (queried 2026-12-10) lists two amending acts, Directive (EU) 2019/2161 and Directive (EU) 2024/825; the consolidated text marks their changes (▼M1, ▼M2) in Arts. 2, 6 and 7 among others, but none in Art. 5. Only Art. 5 is verified: Arts. 6, 7, 11a and 13 stay agent proposals, because the amending acts themselves were not read. The consolidated text is a documentation tool with no legal effect. Supersedes the agent reading of the same day (aigl-edu-library-adds) for Art. 5. A directive: national transposing measures, which are not in the library, are what bind traders.",
       "verifiedProvisions": [
         {
           "provision": "Art. 5",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02005L0029-20260927; no amendment marker in the consolidated text; the OJ wording of Art. 5 was not compared.",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32005L0029; Publications Office XHTML, normalised-text SHA-256 56485a6be6e1…) and the consolidated text 02005L0029-20260927 (normalised-text SHA-256 36861537bccc…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-5 are identical in both texts, with no amendment marker in the consolidated text. Art. 5(1): 'Unfair commercial practices shall be prohibited.' Art. 5(2): a practice is unfair if '(a) it is contrary to the requirements of professional diligence' and '(b) it materially distorts or is likely to materially distort the economic behaviour with regard to the product of the average consumer whom it reaches or to whom it is addressed'. Art. 5(3): the clearly identifiable group of consumers 'particularly vulnerable to the practice or the underlying product because of their mental or physical infirmity, age or credulity'. Art. 5(4): practices are unfair in particular when misleading (Arts. 6 and 7) or aggressive (Arts. 8 and 9). Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
@@ -2643,7 +2644,7 @@
         }
       ],
       "verification": {
-        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "verifier": "Claude (agent, aigl-edu-week4), counsel to re-check",
         "date": "2026-12-10",
         "method": "agent"
       },
@@ -2652,7 +2653,8 @@
         "recipe": "celex",
         "target": "32005L0029",
         "licence": "open"
-      }
+      },
+      "rev": 2
     },
     {
       "id": "eu-race-equality-2000-43",
@@ -2676,33 +2678,33 @@
         "Art. 8"
       ],
       "notes": "Direct and indirect discrimination on grounds of racial or ethnic origin (Art. 2(2)(a)-(b)) in employment and in access to and supply of goods and services available to the public, including housing (Art. 3(1)(a)-(h)), with a shift of the burden of proof once facts are established from which discrimination may be presumed (Art. 8(1)). Indirect discrimination ('an apparently neutral provision, criterion or practice') is the hook for proxy discrimination by scoring and screening models. Since 19 June 2026 the equality-body provisions are those of Directive (EU) 2024/1499 (not in the library). A directive: national transpositions apply. The refresh tracks the consolidated text (CELEX 02000L0043-20260619) for changes; it is a documentation tool with no legal effect, and the authentic text is the OJ original (CELEX 32000L0043, OJ L 180, 19.7.2000, p. 22).",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: the Publications Office serves no XHTML for CELEX 32000L0043 (HTTP 404 with Accept: application/xhtml+xml); its HTML expression (Accept: text/html, SHA-256 9ecc6e4b28b8…) gave title, date 29 June 2000 and OJ L 180, 19.7.2000, p. 22. Provisions read in the consolidated text 02000L0043-20260619 (header '02000L0043 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499): Arts. 1-12 and 14-19 unamended, Chapter III shown deleted. Directive (EU) 2024/1499 read for Art. 23 (Chapter III of Directives 2000/43/EC and 2004/113/EC deleted) and Art. 25 (Art. 23 applies from 19 June 2026). The Cellar SPARQL endpoint listed only that amending act (queried 2026-12-10). The refresh tracks the consolidated text 02000L0043-20260619 for changes; a consolidated text is a documentation tool with no legal effect, and the authentic text is the OJ original (CELEX 32000L0043, OJ L 180, 19.7.2000, p. 22).",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Verified on 2026-12-10 by Claude (agent, aigl-edu-week4), counsel to re-check, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED. Read in the OJ text (CELEX 32000L0043; the Publications Office serves no XHTML expression for this act (HTTP 404), so its HTML expression was read, normalised-text SHA-256 86bbbbcc1ef8…) and the consolidated text 02000L0043-20260619 (normalised-text SHA-256 019159064f1a…) from the Publications Office: title, date (29 June 2000) and OJ L 180, 19.7.2000, p. 22 (from the OJ text's header); Arts. 2, 3 and 8 compared paragraph by paragraph with whitespace collapsed and found identical in both texts (provision notes). The Cellar SPARQL endpoint (queried 2026-12-10) lists one amending act, Council Directive (EU) 2024/1499, which deletes Chapter III (equality bodies) with effect from 19 June 2026 and does not touch Arts. 2, 3 or 8. The consolidated text is a documentation tool with no legal effect; the authentic text is the OJ original. Supersedes the agent reading of the same day (aigl-edu-library-adds). A directive: national transposing measures, which are not in the library, are what bind private parties.",
       "verifiedProvisions": [
         {
           "provision": "Art. 2",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended). Art. 2(2)(b): indirect discrimination occurs 'where an apparently neutral provision, criterion or practice would put persons of a racial or ethnic origin at a particular disadvantage compared with other persons, unless that provision, criterion or practice is objectively justified by a legitimate aim and the means of achieving that aim are appropriate and necessary'.",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32000L0043; the Publications Office serves no XHTML expression for this act (HTTP 404), so its HTML expression was read, normalised-text SHA-256 86bbbbcc1ef8…) and the consolidated text 02000L0043-20260619 (normalised-text SHA-256 019159064f1a…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-4 are identical in both texts. Art. 2(1): 'there shall be no direct or indirect discrimination based on racial or ethnic origin'. Art. 2(2)(b): indirect discrimination 'shall be taken to occur where an apparently neutral provision, criterion or practice would put persons of a racial or ethnic origin at a particular disadvantage compared with other persons, unless that provision, criterion or practice is objectively justified by a legitimate aim and the means of achieving that aim are appropriate and necessary'. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 3",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1(a)-(h) and 2 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32000L0043; the Publications Office serves no XHTML expression for this act (HTTP 404), so its HTML expression was read, normalised-text SHA-256 86bbbbcc1ef8…) and the consolidated text 02000L0043-20260619 (normalised-text SHA-256 019159064f1a…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-2 are identical in both texts. Art. 3(1): the Directive applies 'to all persons, as regards both the public and private sectors, including public bodies', in relation to, among others, (a) conditions for access to employment, 'including selection criteria and recruitment conditions', (e) 'social protection, including social security and healthcare', (f) 'social advantages' and (h) 'access to and supply of goods and services which are available to the public, including housing'. Art. 3(2): it 'does not cover difference of treatment based on nationality'. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 8",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02000L0043-20260619 (unamended).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32000L0043; the Publications Office serves no XHTML expression for this act (HTTP 404), so its HTML expression was read, normalised-text SHA-256 86bbbbcc1ef8…) and the consolidated text 02000L0043-20260619 (normalised-text SHA-256 019159064f1a…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-5 are identical in both texts. Art. 8(1): when persons who consider themselves wronged 'establish, before a court or other competent authority, facts from which it may be presumed that there has been direct or indirect discrimination, it shall be for the respondent to prove that there has been no breach of the principle of equal treatment'. Art. 8(3): paragraph 1 does not apply to criminal procedures. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         }
       ],
       "verification": {
-        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "verifier": "Claude (agent, aigl-edu-week4), counsel to re-check",
         "date": "2026-12-10",
         "method": "agent"
       },
@@ -2711,7 +2713,8 @@
         "recipe": "celex",
         "target": "02000L0043-20260619",
         "licence": "open"
-      }
+      },
+      "rev": 2
     },
     {
       "id": "eu-gender-goods-services-2004-113",
@@ -2735,28 +2738,28 @@
         "Art. 5"
       ],
       "notes": "Sex discrimination in access to and supply of goods and services available to the public (Art. 3(1)), with direct and indirect discrimination defined in Art. 2(a)-(b) and prohibited by Art. 4(1). Art. 5 governs sex as an actuarial factor in insurance and related financial services: the consolidated text still prints Art. 5(2), but the Court of Justice declared it invalid with effect from 21 December 2012 (Case C-236/09, Association belge des Consommateurs Test-Achats, judgment of 1 March 2011, operative part). Relevant to pricing and scoring models that use sex or its proxies. A directive: national transpositions apply.",
-      "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check in the OJ text (CELEX 32004L0113, XHTML SHA-256 02ca21406633…: title, 13 December 2004, OJ L 373/37, Art. 17 transposition by 21 December 2007, Art. 18 entry into force) and in the consolidated text 02004L0113-20260619 (header '02004L0113 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499, which deletes Chapter III): Arts. 2-5. The operative part of Case C-236/09 was read in the Publications Office HTML text of CELEX 62009CJ0236 ('Article 5(2) of Council Directive 2004/113/EC … is invalid with effect from 21 December 2012'). The Cellar SPARQL endpoint listed only Directive (EU) 2024/1499 as amending this Directive (queried 2026-12-10).",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Verified on 2026-12-10 by Claude (agent, aigl-edu-week4), counsel to re-check, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be recorded VERIFIED. Read in the OJ text (CELEX 32004L0113; Publications Office XHTML, normalised-text SHA-256 c1dadd68e15f…) and the consolidated text 02004L0113-20260619 (normalised-text SHA-256 1eaa29eeb625…) from the Publications Office: title, date (13 December 2004) and OJ L 373/37 of 21.12.2004 (from the OJ text's header); Arts. 2, 3 and 4 compared paragraph by paragraph with whitespace collapsed and found identical in both texts (provision notes). The Cellar SPARQL endpoint (queried 2026-12-10) lists one amending act, Council Directive (EU) 2024/1499, which deletes Chapter III with effect from 19 June 2026 and does not touch Arts. 2-5. Art. 5 is not verified here: the consolidated text still prints Art. 5(2), which the earlier agent reading records as declared invalid in Case C-236/09 (not in the library). The consolidated text is a documentation tool with no legal effect; the authentic text is the OJ original. Supersedes the agent reading of the same day (aigl-edu-library-adds). A directive: national transposing measures, which are not in the library, are what bind private parties.",
       "verifiedProvisions": [
         {
           "provision": "Art. 2",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Points (a)-(d) read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32004L0113; Publications Office XHTML, normalised-text SHA-256 c1dadd68e15f…) and the consolidated text 02004L0113-20260619 (normalised-text SHA-256 1eaa29eeb625…), compared point by point with whitespace collapsed: points (a)-(d) are identical in both texts. Art. 2(b): indirect discrimination is 'where an apparently neutral provision, criterion or practice would put persons of one sex at a particular disadvantage compared with persons of the other sex, unless that provision, criterion or practice is objectively justified by a legitimate aim and the means of achieving that aim are appropriate and necessary'. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 3",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-4 read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32004L0113; Publications Office XHTML, normalised-text SHA-256 c1dadd68e15f…) and the consolidated text 02004L0113-20260619 (normalised-text SHA-256 1eaa29eeb625…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-4 are identical in both texts. Art. 3(1): the Directive applies 'to all persons who provide goods and services, which are available to the public irrespective of the person concerned as regards both the public and private sectors, including public bodies, and which are offered outside the area of private and family life'. Art. 3(4): it 'shall not apply to matters of employment and occupation'. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
           "provision": "Art. 4",
-          "status": "UNVERIFIED",
-          "note": "Agent proposal, owner to sign off. Paragraphs 1-5 read on 2026-12-10 in the consolidated text 02004L0113-20260619 (unamended).",
-          "verifiedBy": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+          "status": "VERIFIED",
+          "note": "Read on 2026-12-10 in the OJ text (CELEX 32004L0113; Publications Office XHTML, normalised-text SHA-256 c1dadd68e15f…) and the consolidated text 02004L0113-20260619 (normalised-text SHA-256 1eaa29eeb625…), compared paragraph by paragraph with whitespace collapsed: paragraphs 1-5 are identical in both texts. Art. 4(1): the principle of equal treatment means that 'there shall be no direct discrimination based on sex' (point (a)) and 'there shall be no indirect discrimination based on sex' (point (b)). Art. 4(5): differences in treatment are not precluded 'if the provision of the goods and services exclusively or primarily to members of one sex is justified by a legitimate aim and the means of achieving that aim are appropriate and necessary'. Directive (EU) 2024/1499, the only amending act Cellar lists (queried 2026-12-10), does not amend it. Supersedes the agent proposal of the same day (aigl-edu-library-adds).",
+          "verifiedBy": "Claude (agent, aigl-edu-week4), counsel to re-check",
           "date": "2026-12-10"
         },
         {
@@ -2768,7 +2771,7 @@
         }
       ],
       "verification": {
-        "verifier": "Claude (agent, aigl-edu-library-adds), counsel to re-check",
+        "verifier": "Claude (agent, aigl-edu-week4), counsel to re-check",
         "date": "2026-12-10",
         "method": "agent"
       },
@@ -2777,7 +2780,8 @@
         "recipe": "celex",
         "target": "32004L0113",
         "licence": "open"
-      }
+      },
+      "rev": 2
     },
     {
       "id": "nist-ai-rmf-playbook",
