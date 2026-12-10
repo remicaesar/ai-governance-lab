@@ -129,6 +129,62 @@
       "correct": "c",
       "explanation": "Art. 3(4) defines a deployer as a person 'using an AI system under its authority except where the AI system is used in the course of a personal non-professional activity'.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(4)" }
+    },
+    {
+      "id": "q10",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A university lab develops a credit-risk model solely for a published study. A year later a fintech licenses the model and builds it into a scoring system it offers to lenders in the Union. Which statement is right under Art. 2(6)?",
+      "options": [
+        { "id": "a", "text": "The model stays outside the Regulation for good, because it was developed for research." },
+        { "id": "b", "text": "The exclusion covers systems and models 'specifically developed and put into service for the sole purpose of scientific research and development'; once the model is used for a commercial scoring system, that sole purpose is gone and the exclusion does not cover the fintech's system." },
+        { "id": "c", "text": "Art. 2(6) excludes only AI systems, never AI models." },
+        { "id": "d", "text": "The exclusion applies whenever a university is involved." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 2(6): the Regulation 'does not apply to AI systems or AI models, including their output, specifically developed and put into service for the sole purpose of scientific research and development'. The word 'sole' does the work: the commercial system built on the model is not put into service for research. (c) is wrong on the text, which names 'AI systems or AI models'.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(6)" }
+    },
+    {
+      "id": "q11",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A start-up releases a CV-screening system, intended for ranking job applicants (Annex III point 4), under a free and open-source licence. Does Art. 2(12) take it outside the Regulation?",
+      "options": [
+        { "id": "a", "text": "Yes: the Regulation does not apply to AI systems released under free and open-source licences." },
+        { "id": "b", "text": "Yes, but only if the weights are published." },
+        { "id": "c", "text": "No: the exclusion does not apply where the system is placed on the market or put into service as a high-risk AI system, or as a system that falls under Art. 5 or Art. 50." },
+        { "id": "d", "text": "No, because Art. 2(12) applies only to general-purpose AI models." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 2(12): the Regulation 'does not apply to AI systems released under free and open-source licences, unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5 or 50'. A CV-screening system for recruitment is an Annex III point 4 use case, so the carve-back applies. Publication of weights (b) is a condition in the Chapter V exemptions for models, not in Art. 2(12).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(12)" }
+    },
+    {
+      "id": "q12",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "After Regulation (EU) 2026/1744, which articles apply to a high-risk AI system under Art. 6(1) related to a product covered by the legislation listed in Section B of Annex I (for example a motor vehicle)?",
+      "options": [
+        { "id": "a", "text": "The whole Regulation, like any other high-risk system." },
+        { "id": "b", "text": "Only Art. 6(1), Art. 60a and Arts. 102 to 112; Arts. 57, 58 and 59 only in so far as the high-risk requirements have been integrated in that legislation." },
+        { "id": "c", "text": "Only Art. 6(1), Arts. 102 to 109 and Art. 112." },
+        { "id": "d", "text": "None: such systems are excluded from the Regulation." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 2(2) as replaced by Regulation (EU) 2026/1744 Art. 1(2)(a): 'only Article 6(1), Article 60a and Articles 102 to 112 shall apply. Articles 57, 58 and 59 shall apply only in so far as the requirements for high-risk AI systems under this Regulation have been integrated in that Union harmonisation legislation.' Option (c) is the original wording, which the amendment replaced.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(2)" }
+    },
+    {
+      "id": "q13",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A lender wants to try a new scoring system on 500 real applicants for two months before deciding whether to launch it. Is the trial within the AI Act?",
+      "options": [
+        { "id": "a", "text": "No: research, testing and development before placing on the market or putting into service are excluded by Art. 2(8)." },
+        { "id": "b", "text": "Yes: Art. 2(8) excludes pre-market research, testing and development, but 'Testing in real world conditions shall not be covered by that exclusion'." },
+        { "id": "c", "text": "No, as long as the applicants consent." },
+        { "id": "d", "text": "Only if the trial lasts longer than six months." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 2(8) excludes 'any research, testing or development activity regarding AI systems or AI models prior to their being placed on the market or put into service', and then: 'Testing in real world conditions shall not be covered by that exclusion.' A trial on real applicants is testing in real world conditions.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 2(8)" }
     }
   ]
 }

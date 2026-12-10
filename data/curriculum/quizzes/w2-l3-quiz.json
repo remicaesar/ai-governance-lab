@@ -15,7 +15,7 @@
         { "id": "d", "text": "No, because Art. 6(3) applies only to systems under Annex I." }
       ],
       "correct": "c",
-      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which is not yet verified in the library.",
+      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which borrows the definition in Article 4, point (4), of the GDPR; that GDPR text is not yet verified in the library.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
     },
     {
@@ -113,7 +113,7 @@
         { "id": "d", "text": "A company that builds a chat assistant on a vendor's model automatically becomes the provider of the general-purpose AI model." }
       ],
       "correct": "b",
-      "explanation": "Art. 113, third paragraph, point (b) (unchanged by the 2026 amendment): Chapter V applies from 2 August 2025. Art. 111(3): providers of general-purpose AI models placed on the market before 2 August 2025 comply by 2 August 2027. Art. 2(1)(a) covers model providers wherever established. Option (d) confuses the model with a system built on it; Chapter V's own articles are not yet verified in this library.",
+      "explanation": "Art. 113, third paragraph, point (b) (unchanged by the 2026 amendment): Chapter V applies from 2 August 2025. Art. 111(3): providers of general-purpose AI models placed on the market before 2 August 2025 comply by 2 August 2027. Art. 2(1)(a) covers model providers wherever established. Option (d) confuses the model with a system built on it: building a system on a vendor's model makes the builder the provider of the system, not of the model (Art. 3(3), Art. 3(63)).",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 111(3)" }
     },
     {
@@ -129,6 +129,76 @@
       "correct": "b",
       "explanation": "Art. 5(1)(c) requires evaluation or classification over a period of time based on social behaviour or personal or personality characteristics, and a social score leading to detrimental or unfavourable treatment in unrelated contexts, or treatment that is unjustified or disproportionate. A credit score used for credit (a) is not, on its face, within it.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 5(1)(c)" }
+    },
+    {
+      "id": "q10",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A lender installs software that infers the emotions of its call-centre staff from their voices during calls, to rank their performance. Under Art. 5(1)(f), what is the position?",
+      "options": [
+        { "id": "a", "text": "Permitted, provided the staff are informed under Art. 50(3)." },
+        { "id": "b", "text": "Prohibited: Art. 5(1)(f) bans the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where intended for medical or safety reasons, and performance ranking is neither." },
+        { "id": "c", "text": "Prohibited only if the system was placed on the market for that specific purpose." },
+        { "id": "d", "text": "High-risk under Annex III point 4, but not prohibited." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 5(1)(f) prohibits 'the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons'. The lender's use is caught whatever the vendor intended (c). Art. 50(3) disclosure (a) applies to the emotion recognition uses that remain lawful; it cannot cure a prohibited one.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 5(1)(f)" }
+    },
+    {
+      "id": "q11",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A news publisher uses an AI system to draft articles on public-interest topics. Each article is edited by a journalist and published under an editor who holds editorial responsibility. Must the publisher disclose under Art. 50(4) that the text was AI-generated?",
+      "options": [
+        { "id": "a", "text": "Yes, always: any AI-generated text published to the public must be labelled." },
+        { "id": "b", "text": "No: the duty does not apply where the AI-generated content has undergone a process of human review or editorial control and a natural or legal person holds editorial responsibility for the publication." },
+        { "id": "c", "text": "No, because Art. 50(4) applies only to deep fakes." },
+        { "id": "d", "text": "Only the provider of the AI system owes the disclosure." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 50(4), second subparagraph: deployers of an AI system that generates or manipulates text 'published with the purpose of informing the public on matters of public interest' must disclose it, but 'This obligation shall not apply ... where the AI-generated content has undergone a process of human review or editorial control and where a natural or legal person holds editorial responsibility for the publication of the content'. The first subparagraph covers deep fakes (c); the duty is the deployer's, not the provider's (d).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 50(4)" }
+    },
+    {
+      "id": "q12",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A provider's general-purpose AI model was trained with a cumulative 4 × 10^25 floating point operations. What follows under Arts. 51 and 52?",
+      "options": [
+        { "id": "a", "text": "Nothing until the Commission designates the model." },
+        { "id": "b", "text": "High impact capabilities are presumed, so the model is classified as having systemic risk; the provider must notify the Commission within two weeks and may argue that, exceptionally, the model does not present systemic risks." },
+        { "id": "c", "text": "The model is a high-risk AI system under Chapter III." },
+        { "id": "d", "text": "The model is prohibited under Art. 5." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 51(2): high impact capabilities are presumed 'when the cumulative amount of computation used for its training measured in floating point operations is greater than' 10^25; Art. 51(1)(a) then classifies the model as having systemic risk. Art. 52(1): the provider 'shall notify the Commission without delay and in any event within two weeks'; Art. 52(2) lets it present 'sufficiently substantiated arguments' that the model does not present systemic risks. Systemic risk is a Chapter V category, not Chapter III (c).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 51(2)" }
+    },
+    {
+      "id": "q13",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A market surveillance authority finds that a provider registered its Annex III system as not high-risk under Art. 6(3) in order to avoid the Chapter III, Section 2 requirements. What does Art. 80 add to an order to bring the system into compliance?",
+      "options": [
+        { "id": "a", "text": "Nothing: the provider is only required to re-register." },
+        { "id": "b", "text": "The provider is subject to fines in accordance with Art. 99 for the misclassification itself." },
+        { "id": "c", "text": "The system is automatically withdrawn from the Union market." },
+        { "id": "d", "text": "The deployer becomes the provider." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 80(7): where the authority 'establishes that the AI system was misclassified by the provider as non-high-risk in order to circumvent the application of requirements in Chapter III, Section 2, the provider shall be subject to fines in accordance with Article 99'. Art. 80(2) and (4) separately require the provider to bring the system into compliance, with fines if it does not.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 80(7)" }
+    },
+    {
+      "id": "q14",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "A machine's AI module only optimises energy use; its failure would not endanger health or safety. Under Art. 6(1a)-(1b), inserted by Regulation (EU) 2026/1744 Art. 1(8), is it a safety component?",
+      "options": [
+        { "id": "a", "text": "Yes: every AI module in a product covered by Annex I is a safety component." },
+        { "id": "b", "text": "No: AI systems solely used for non-safety related aspects such as performance optimisation do not qualify as safety components, unless their failure or malfunctioning would endanger health and safety." },
+        { "id": "c", "text": "Yes, if the machine needs a third-party conformity assessment for electromagnetic interference." },
+        { "id": "d", "text": "It depends only on the provider's documentation." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 6(1a): AI systems 'solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency, automation or convenience or quality control shall not qualify as safety components'; Art. 6(1b): those 'the failure or malfunctioning of which would endanger health and safety shall qualify'. Art. 6(1c) adds that a third-party assessment required solely for non-safety risks such as electromagnetic interference does not satisfy Art. 6(1)(b), so (c) is wrong too.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(8)" }
     }
   ]
 }

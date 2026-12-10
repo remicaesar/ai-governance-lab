@@ -449,9 +449,9 @@
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
-- `eu-ai-act-2024-1689` Art. 5(1)(f) (Library: Unverified). Emotion recognition in the workplace and education; not in the corpus.
-- `eu-ai-act-2024-1689` Art. 5(1)(g) (Library: Unverified). Biometric categorisation inferring sensitive traits; not in the corpus.
-- `eu-ai-act-2024-1689` Art. 50(3) (Library: Unverified). Information duty of deployers of emotion recognition and biometric categorisation; not in the corpus.
+- `eu-ai-act-2024-1689` Art. 5(1)(f) (Library: Verified). Emotion recognition in the workplace and education; not in the corpus.
+- `eu-ai-act-2024-1689` Art. 5(1)(g) (Library: Verified). Biometric categorisation inferring sensitive traits; not in the corpus.
+- `eu-ai-act-2024-1689` Art. 50(3) (Library: Verified). Information duty of deployers of emotion recognition and biometric categorisation; not in the corpus.
 - `eu-ai-act-2024-1689` Annex III point 1 (Library: Verified). Biometrics as a high-risk area; not in the corpus.
 
 **Signals:**
@@ -627,7 +627,7 @@
 
 **Not yet in the corpus** (named on their Library record, never cited):
 
-- `eu-ai-act-2024-1689` Art. 3(23) (Library: Unverified). Definition of substantial modification; not in the corpus.
+- `eu-ai-act-2024-1689` Art. 3(23) (Library: Verified). Definition of substantial modification; not in the corpus.
 - `eu-ai-act-2024-1689` Art. 25(1) (Library: Verified). When a deployer or other third party becomes a provider; not in the corpus.
 - `eu-ai-act-2024-1689` Art. 43(4) (Library: Verified). New conformity assessment after a substantial modification; not in the corpus.
 

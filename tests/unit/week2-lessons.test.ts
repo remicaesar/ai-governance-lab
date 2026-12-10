@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCaseExercise } from "@/lib/content/cases";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { citationBadges, provisionBasis } from "@/lib/services/provisions";
+import { provisionBasis } from "@/lib/services/provisions";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
 
@@ -10,15 +10,17 @@ const WEEK2 = ["w2-l1-ai-act-architecture-scope", "w2-l2-roles-value-chains", "w
 const L3 = "w2-l3-risk-classification";
 const AIA = "eu-ai-act-2024-1689";
 const OMNIBUS = "eu-ai-omnibus-2026-1744";
+const CONSOLIDATED = "eu-ai-act-consolidated";
 
 /**
  * Week 2 lessons (a), (b) and (c) teach only from verified text: every provision
  * they cite in the provisions table, the lesson body or the quiz, and every
  * provision a reading names, resolves VERIFIED through provisionBasis today.
- * Unverified provisions are named in text with a note, and lessons (a) and (b)
- * also list them as provisions rows flagged `unverifiedShown`, each badged with
- * its own (lower) status; a paragraph replaced in 2026 is cited as law only
- * through the verified amending provision.
+ * Unverified provisions are named in text with a note (a row flagged
+ * `unverifiedShown` would be badged with its own lower status); a paragraph
+ * replaced in 2026 is cited as law only through the verified amending
+ * provision or the consolidated text. The scope, definition, classification
+ * and Chapter V provisions verified on 2026-12-10 are taught from the text.
  */
 describe("Week 2 lessons (a), (b) and (c)", () => {
   const db = memoryDb();
@@ -55,35 +57,73 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     }
   });
 
-  it("lists the unverified role and scope provisions as flagged rows, each badged with its own status", () => {
-    const expected: [string, string, string][] = [
-      ["w2-l1-ai-act-architecture-scope", "Art. 2(2)-(12)", "UNVERIFIED"],
-      ["w2-l1-ai-act-architecture-scope", "Art. 3(9)-(11)", "UNVERIFIED"],
-      ["w2-l2-roles-value-chains", "Art. 3(5)-(8)", "UNVERIFIED"],
-      ["w2-l2-roles-value-chains", "Art. 3(23)", "UNVERIFIED"],
-      ["w2-l2-roles-value-chains", "Art. 25(2)", "REQUIRES_UPDATE"],
-      ["w2-l2-roles-value-chains", "Art. 25(4)", "REQUIRES_UPDATE"],
-      ["w2-l2-roles-value-chains", "Art. 99(4)", "REQUIRES_UPDATE"],
+  it("teach the scope, definition and value-chain provisions verified on 2026-12-10 as rows, with no flagged rows left in (a) and (b)", () => {
+    const verifiedRows: [string, string, string][] = [
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 2(3)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 2(6)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 2(8)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 2(10)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 2(12)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 3(9)"],
+      ["w2-l1-ai-act-architecture-scope", AIA, "Art. 3(11)"],
+      ["w2-l1-ai-act-architecture-scope", OMNIBUS, "Art. 1(2)"],
+      ["w2-l1-ai-act-architecture-scope", OMNIBUS, "Art. 1(3)"],
+      ["w2-l2-roles-value-chains", AIA, "Art. 3(5)"],
+      ["w2-l2-roles-value-chains", AIA, "Art. 3(6)"],
+      ["w2-l2-roles-value-chains", AIA, "Art. 3(7)"],
+      ["w2-l2-roles-value-chains", AIA, "Art. 3(8)"],
+      ["w2-l2-roles-value-chains", AIA, "Art. 3(23)"],
+      ["w2-l2-roles-value-chains", CONSOLIDATED, "Art. 25(2)"],
+      ["w2-l2-roles-value-chains", CONSOLIDATED, "Art. 25(4)"],
+      ["w2-l2-roles-value-chains", CONSOLIDATED, "Art. 99(4)"],
     ];
-    for (const [slug, p, status] of expected) {
-      const rows = getLesson(slug)!.provisions;
-      const i = rows.findIndex((r) => r.sourceId === AIA && r.pinpoint === p);
-      expect(i, `${slug} ${p}`).toBeGreaterThanOrEqual(0);
-      expect(rows[i].unverifiedShown, p).toBe(true);
-      expect(rows[i].why, p).toMatch(/Not yet verified in this library|Replaced by|replaced by|not been re-checked/);
-      expect(citationBadges(db, rows, "provision")[i], p).toMatchObject({ status, scope: "provision" });
+    for (const [slug, src, p] of verifiedRows) {
+      const rows = getLesson(slug)!.provisions.filter((r) => r.sourceId === src && !r.unverifiedShown);
+      const refs = rows.flatMap((r) => parseProvisions(r.pinpoint).refs);
+      expect(refs, `${slug} ${src} ${p}`).toContain(p);
+      expect(provisionBasis(db, src, p).status, `${src} ${p}`).toBe("VERIFIED");
+    }
+    for (const slug of WEEK2.slice(0, 2)) {
+      expect(getLesson(slug)!.provisions.filter((r) => r.unverifiedShown), slug).toEqual([]);
+    }
+    // The paragraphs 2026/1744 replaced stay REQUIRES UPDATE on the AI Act record and are never cited there.
+    for (const p of ["Art. 2(2)", "Art. 2(7)", "Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
+      expect(provisionBasis(db, AIA, p).status, p).toBe("REQUIRES_UPDATE");
+      for (const slug of WEEK2) {
+        const lesson = getLesson(slug)!;
+        const onAia = lessonCitations(lesson, getQuiz(lesson.quizId!)!).filter((c) => c.sourceId === AIA);
+        expect(onAia.flatMap((c) => parseProvisions(c.pinpoint).refs), `${slug} cites ${p} on the AI Act record`).not.toContain(p);
+      }
     }
   });
 
-  it("cites the replaced AI Act paragraphs as law only through the verified amendments in 2026/1744", () => {
+  it("cite the replaced AI Act paragraphs through the verified amendments in 2026/1744 and the consolidated text", () => {
     const lesson = getLesson("w2-l2-roles-value-chains")!;
-    for (const p of ["Art. 25(2)", "Art. 25(4)", "Art. 99(4)"]) {
-      expect(lesson.provisions.filter((r) => r.sourceId === AIA && r.pinpoint === p).every((r) => r.unverifiedShown), p).toBe(true);
-    }
     for (const p of ["Art. 1(12)", "Art. 1(38)(b)"]) {
-      const row = lesson.provisions.find((r) => r.sourceId === "eu-ai-omnibus-2026-1744" && r.pinpoint === p);
+      const row = lesson.provisions.find((r) => r.sourceId === OMNIBUS && r.pinpoint === p);
       expect(row, p).toBeDefined();
-      expect(provisionBasis(db, "eu-ai-omnibus-2026-1744", p).status, p).toBe("VERIFIED");
+      expect(provisionBasis(db, OMNIBUS, p).status, p).toBe("VERIFIED");
+    }
+    const a = getLesson("w2-l1-ai-act-architecture-scope")!;
+    for (const p of ["Art. 1(2)", "Art. 1(3)"]) expect(a.provisions.some((r) => r.sourceId === OMNIBUS && r.pinpoint === p), p).toBe(true);
+    // Art. 3(52) points to the GDPR definition, which this library has not verified: the lesson says so.
+    expect(provisionBasis(db, "eu-gdpr-2016-679", "Art. 4(4)").status).not.toBe("VERIFIED");
+  });
+
+  it("each quiz assesses at least one provision verified on 2026-12-10", () => {
+    const expected: Record<string, [string, string][]> = {
+      "w2-l1-ai-act-architecture-scope": [[AIA, "Art. 2(6)"], [AIA, "Art. 2(12)"], [OMNIBUS, "Art. 1(2)"]],
+      "w2-l2-roles-value-chains": [[AIA, "Art. 3(23)"], [AIA, "Art. 3(6)"], [CONSOLIDATED, "Art. 99(4)"]],
+      "w2-l3-risk-classification": [[AIA, "Art. 5(1)(f)"], [AIA, "Art. 50(4)"], [AIA, "Art. 51(2)"], [AIA, "Art. 80(7)"], [OMNIBUS, "Art. 1(8)"]],
+    };
+    for (const [slug, refs] of Object.entries(expected)) {
+      const quiz = getQuiz(getLesson(slug)!.quizId!)!;
+      for (const [src, p] of refs) {
+        const q = quiz.questions.find((x) => x.sourceRef?.sourceId === src && x.sourceRef.pinpoint === p);
+        expect(q, `${slug} quiz on ${src} ${p}`).toBeDefined();
+        expect(q!.competency, `${slug} ${p}`).toBeTruthy();
+        expect(provisionBasis(db, src, p).status, `${src} ${p}`).toBe("VERIFIED");
+      }
     }
   });
 
@@ -93,34 +133,51 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     expect(body).toMatch(/2 December 2027[^.]*Annex III[^.]*2 August 2028[^.]*Annex I/);
   });
 
-  it("lesson (c) names the unverified classification provisions only in text, with the note, never in a provisions row", () => {
+  it("lesson (c) teaches the classification provisions verified on 2026-12-10 as rows, and names Art. 53 only in text, with the note", () => {
     const lesson = getLesson(L3)!;
-    const rows = lesson.provisions.map((r) => `${r.sourceId} ${r.pinpoint}`);
-    const unverified: [string, string][] = [
+    const rowRefs = (src: string) => lesson.provisions.filter((r) => r.sourceId === src && !r.unverifiedShown).flatMap((r) => parseProvisions(r.pinpoint).refs);
+    const verified: [string, string][] = [
       [AIA, "Art. 5(1)(d)"],
-      [AIA, "Art. 6(1a)"],
+      [AIA, "Art. 5(1)(h)"],
       [AIA, "Art. 3(52)"],
       [AIA, "Art. 3(63)"],
+      [AIA, "Art. 6(5)"],
       [AIA, "Art. 50(3)"],
       [AIA, "Art. 50(4)"],
-      [AIA, "Art. 50(7)"],
+      [AIA, "Art. 50(6)"],
       [AIA, "Art. 51"],
-      [AIA, "Art. 53"],
+      [AIA, "Art. 52"],
+      [AIA, "Art. 54"],
       [AIA, "Art. 55"],
+      [AIA, "Art. 56(1)"],
       [AIA, "Art. 80"],
-      [AIA, "Annex III"],
       [OMNIBUS, "Art. 1(8)"],
       [OMNIBUS, "Art. 1(20)"],
+      [OMNIBUS, "Art. 1(21)"],
+      [OMNIBUS, "Art. 1(41)"],
+      [CONSOLIDATED, "Annex I"],
+      [CONSOLIDATED, "Annex VIII"],
     ];
-    for (const [src, p] of unverified) {
-      expect(rows, p).not.toContain(`${src} ${p}`);
-      expect(provisionBasis(db, src, p).status, `${src} ${p}`).not.toBe("VERIFIED");
+    for (const [src, p] of verified) {
+      expect(rowRefs(src), `${src} ${p}`).toContain(p);
+      expect(provisionBasis(db, src, p).status, `${src} ${p}`).toBe("VERIFIED");
     }
+    // Replaced or amended on the AI Act record: cited through 2026/1744 or the consolidated text instead.
+    for (const p of ["Art. 50(7)", "Art. 56(6)", "Annex I", "Annex VIII"]) {
+      expect(provisionBasis(db, AIA, p).status, p).toBe("REQUIRES_UPDATE");
+      expect(rowRefs(AIA), p).not.toContain(p);
+    }
+    // Art. 53 is an agent proposal awaiting the owner's sign-off (corpus v1): named in text only.
+    expect(provisionBasis(db, AIA, "Art. 53(1)").status).not.toBe("VERIFIED");
+    expect(rowRefs(AIA)).not.toContain("Art. 53");
     const paragraphs = lesson.body.split(/\n\s*\n/);
-    for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)-(7)", "Arts. 51-56", "Art. 80", "Annex VIII"]) {
-      expect(paragraphs.some((para) => para.includes(named) && para.includes("not yet verified in the library")), named).toBe(true);
+    expect(paragraphs.some((para) => para.includes("Art. 53") && para.includes("not yet verified in the library")), "Art. 53").toBe(true);
+    // No sentence still calls a newly verified provision unverified.
+    const sentences = lesson.body.split(/(?<!\bArts?)\.\s+(?=[A-Z*])/);
+    for (const named of ["Art. 5(1)(d)-(h)", "Art. 6(1a)-(1c)", "Art. 6(5)", "Art. 3(52)", "Art. 3(63)", "Art. 50(3)", "Arts. 51-56", "Art. 80", "Annex VIII", "Annex I,"]) {
+      const stale = sentences.filter((x) => x.includes(named) && x.includes("not yet verified in the library"));
+      expect(stale, named).toEqual([]);
     }
-    expect(paragraphs.some((para) => /Art\. 6\b[^.]*paragraph 5[^.]*not yet verified in the library/.test(para)), "Art. 6(5)").toBe(true);
   });
 
   it("lesson (c) cites the Art. 6(3) derogation, its Art. 49(2) registration and the 2026/1744 Art. 1(42) simplification as verified rows", () => {
@@ -166,7 +223,9 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     expect(byId["qpd-engine"]).toMatch(/Annex III point 5\(b\)[\s\S]*Art\. 6\(3\)[\s\S]*profiling[\s\S]*2 December 2027/);
     expect(byId["fraud-screen"]).toMatch(/detecting financial fraud[\s\S]*Art\. 25\(1\)\(c\)/);
     expect(byId["help-assistant"]).toMatch(/Art\. 50\(1\)[\s\S]*Art\. 50\(2\)[\s\S]*2 December 2026/);
-    expect(byId["help-assistant"]).toMatch(/Interpretation[^.]*Art\. 3\(63\)[^.]*Arts\. 51-56[^.]*not yet verified in the library[^.]*allocation/);
+    expect(byId["help-assistant"]).toMatch(/Art\. 3\(63\)[\s\S]*Interpretation[^.]*allocation[\s\S]*Art\. 53[^.;]*not yet verified in the library/);
+    expect(byId["help-assistant"]).toMatch(/Art\. 50\(3\)-\(4\) are not triggered/);
+    expect(byId["sources"]).not.toMatch(/not yet verified \(Art\. 3\(52\)/);
     for (const r of ex.rubric.slice(0, 3)) expect(r.description, r.id).toMatch(/4 points[\s\S]*2-3 points[\s\S]*0-1/);
   });
 

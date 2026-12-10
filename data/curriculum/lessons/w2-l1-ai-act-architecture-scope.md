@@ -11,12 +11,13 @@ prerequisites:
   - "Week 1, Lesson 3 (entry into force versus application)."
 objectives:
   - "Navigate the Regulation's thirteen chapters and say where the rules for each kind of system and each operator sit, reading the 2026 amendments into the text."
-  - "Apply Art. 2(1) point by point and name the nexus fact that brings a person within scope."
+  - "Apply Art. 2(1) point by point and name the nexus fact that brings a person within scope, using the market definitions in Art. 3(9)-(11)."
+  - "Sort the rest of Art. 2 into partial application, exclusions and savings, and apply each exclusion to facts, reading Art. 2(2) and (7) as replaced and the new Art. 2(13)."
   - "Explain how far the Regulation reaches outside the Union under Art. 2(1)(a) and (c), and where the text stops answering the question."
   - "Separate entry into force, application and transitional rules, and give the date that applies to a provision with its source (Art. 113 as amended by Regulation (EU) 2026/1744; Art. 111), labelling interpretation as such."
 primaryReadings:
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1); Art. 3(1), (3), (4); Art. 111(1), (3)", note: "Official Journal text. Read Art. 2 in full, including Art. 2(2)-(12) (not yet verified in the library). Art. 111(2) was replaced in 2026: read it in Regulation (EU) 2026/1744 Art. 1(39)(a)." }
-  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(39)-(40); Art. 4", note: "The amendments to the transitional and application rules, and the amending act's own entry into force." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1), (3)-(6), (8)-(12); Art. 3(1), (3)-(11); Art. 111(1), (3)", note: "Official Journal text. Art. 2(2) and (7) were replaced in 2026 and a paragraph 13 was added: read them in Regulation (EU) 2026/1744 Art. 1(2)-(3). Art. 111(2) was replaced too: read it in Art. 1(39)(a)." }
+  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(2)-(3); Art. 1(39)-(40); Art. 4", note: "The amendments to the scope article, to the transitional and application rules, and the amending act's own entry into force." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4); Art. 113", note: "The consolidated text of 27 July 2026: read the dates as they now stand. The consolidated Art. 111(1)-(3) is not yet verified in the library." }
 secondaryReadings:
   - { sourceId: ec-ai-act-policy-page, pinpoint: "Timeline", note: "The Commission's own statement of the dates; useful as a cross-check, not as the law." }
@@ -27,6 +28,16 @@ provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1)(c)", why: "Third-country providers and deployers are covered where the output is used in the Union." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(1)", why: "No AI system, no AI Act (outside the general-purpose AI model rules)." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(3)-(4)", why: "Provider and deployer: the two roles Art. 2(1)(a)-(c) is built on." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(9)-(11)", why: "'Placing on the market', 'making available on the market' and 'putting into service': the acts that trigger Art. 2(1)(a)." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(5)", why: "The authorised representative: the Union-based mandate holder that Art. 2(1)(f) brings within scope." }
+  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(2)", why: "Replaces Art. 2(2) (systems under Annex I, Section B legislation: only Art. 6(1), Art. 60a and Arts. 102-112 apply) and Art. 2(7) (data protection law, without prejudice to Arts. 4a and 59)." }
+  - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(3)", why: "Adds Art. 2(13): requirements for Art. 6(1) systems may be limited where Annex I, Section A legislation gives equivalent or higher protection, by delegated acts due by 2 August 2027." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(3)", why: "Areas outside Union law, national security, and systems used exclusively for military, defence or national security purposes." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(4)", why: "Third-country public authorities and international organisations in law-enforcement and judicial cooperation, with adequate safeguards." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(6), (8)", why: "Research: systems and models developed and put into service solely for scientific research, and pre-market research, testing and development — but not testing in real world conditions." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(10)", why: "Deployers who are natural persons acting in a purely personal non-professional activity: their obligations, not the system, are excluded." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(12)", why: "Free and open-source AI systems, unless high-risk or within Art. 5 or Art. 50." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(5), (9), (11)", why: "Savings: intermediary liability under the Digital Services Act, consumer protection and product safety law, and more favourable worker-protection law." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 6(1)-(4)", why: "The classification gateway that decides whether Chapter III applies (taught in Lesson 3)." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 111(1), (3)", why: "Transitional rules for large-scale IT systems (Annex X) and for general-purpose AI models already on the market." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(39)(a)", why: "Replaces Art. 111(2): the legacy-system cut-off is now tied to the date of application of Chapter III." }
@@ -34,17 +45,16 @@ provisions:
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 4", why: "The amending regulation entered into force on the third day after publication." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 113", why: "Entry into force and application dates as they now read." }
   - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4)", why: "New transitional rule for generative systems already on the market (Art. 50(2) by 2 December 2026)." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(2)-(12)", why: "Partial applications, exclusions and savings. Not yet verified in this library: read them yourself and record a provision check before relying on any of them.", unverifiedShown: true }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(9)-(11)", why: "'Placing on the market', 'making available' and 'putting into service' — the acts that trigger Art. 2(1)(a). Not yet verified in this library.", unverifiedShown: true }
 socraticQuestions:
   - "Before reading on: a model developer established outside the Union never sells into the Union, but a Union bank buys the scores its system produces through an API. Is the developer within the AI Act? Write down which words of which provision you would rely on."
   - "Art. 2(1) lists seven categories of person. Why does a regulation about products list persons at all — and why does the list end with 'affected persons'?"
   - "Art. 2(1)(a) speaks of providers 'irrespective of whether' they are established in the Union; Art. 2(1)(b) covers deployers only if established or located in the Union. What justifies the asymmetry?"
   - "Art. 2(1)(c) turns on 'the output produced by the AI system is used in the Union'. Used by whom, and how much use is enough? What would you need the text — or a court — to tell you?"
+  - "Art. 2(6) excludes systems developed 'for the sole purpose of scientific research and development'; Art. 2(8) excludes pre-market research and testing but not '[t]esting in real world conditions'. Why draw the line at the real world rather than at commercial intent?"
   - "Entry into force, application, and a transitional rule for systems already on the market: which of the three decides whether a credit-scoring system put into service in 2025 must comply in 2028?"
 exercises:
-  - { id: w2-l1-ex1, title: "Scope screen of four fictional actors", prompt: "For each fictional actor, name the Art. 2(1) point (if any) that brings it within scope and the single fact you would need to confirm: (1) A, a developer established in Canada, licenses a scoring system to a lender in Spain, which runs it on its own servers; (2) B, established in Japan, runs a scoring system on its own servers and sends scores to a lender in Italy; (3) C, a Dutch retailer that resells off-the-shelf AI software from a US vendor; (4) D, a natural person in Germany refused credit on the basis of B's score. Then state which of your answers depend on provisions this library has not verified (Art. 3(5)-(11), Art. 2(2)-(12))." }
-  - { id: w2-l1-ex2, title: "Read and verify the exclusions", prompt: "Read Art. 2(2)-(12) in the Official Journal text. For each paragraph, write one sentence on what it does (applies only part of the Regulation, excludes a use, preserves other law, or something else) and one question it leaves open. Then decide whether you are ready to record a provision check on the AI Act record in the Library, and what your note would say (copy read, date, provisions)." }
+  - { id: w2-l1-ex1, title: "Scope screen of four fictional actors", prompt: "For each fictional actor, name the Art. 2(1) point (if any) that brings it within scope and the single fact you would need to confirm: (1) A, a developer established in Canada, licenses a scoring system to a lender in Spain, which runs it on its own servers; (2) B, established in Japan, runs a scoring system on its own servers and sends scores to a lender in Italy; (3) C, a Dutch retailer that resells off-the-shelf AI software from a US vendor; (4) D, a natural person in Germany refused credit on the basis of B's score. For each, name the definition in Art. 3(5)-(11) your answer rests on, and say whether any Art. 2 exclusion could take the actor out again." }
+  - { id: w2-l1-ex2, title: "Apply the exclusions", prompt: "Decide, for each fictional case, whether the AI Act applies and quote the words that decide it: (1) a university lab trains a credit-risk model solely for a published study, then a fintech licenses it; (2) a lender pilots a new scoring system on 500 real applicants before launch; (3) a defence contractor sells the same image-analysis system to an army and to a border police force; (4) an individual uses a chatbot to plan a holiday; (5) a start-up releases a CV-screening system under an open-source licence; (6) an employer in a Member State whose law requires works-council consent before workplace AI is introduced. For (6), say what Art. 2(11) adds. Then write one question each case leaves open." }
   - { id: w2-l1-ex3, title: "Date table for one system", prompt: "Take a fictional Annex III credit-scoring system put into service in the Union on 1 March 2025 and not changed since. Build a table: which rules apply to it, from when, and under which provision (Art. 113 as amended; Art. 111(2) as replaced). Mark every cell that rests on the adopted interpretation rather than on the words of the text." }
 quizId: w2-l1-quiz
 ---
@@ -59,7 +69,7 @@ Week 1 treated the AI Act as a source of definitions. This week treats it as a s
 
 Getting the order wrong is the most common structural error in AI Act advice: lawyers classify a system as high-risk before checking whether their client is even an operator within scope, or quote obligations whose application date has moved.
 
-A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library. A few provisions the topic needs are **not yet verified** in the library: the lesson names them with that note, never cites them as verified, and asks you to read them rather than telling you what they say. The provisions table also lists them with their own status badge.
+A note on sources in this lesson. Every provision cited with a link below is recorded as **verified** in the library: the whole of Art. 2 and the market definitions in Art. 3(5)-(11) were checked against the Official Journal and the consolidated text on 2026-12-10 (an agent check, counsel to re-check). Where Regulation (EU) 2026/1744 replaced a paragraph, the lesson quotes the amending provision, not the original. The few things it mentions that are **not yet verified** in the library (the chapter headings, Annex X, some provisions named in Art. 113) carry that note, and the lesson does not state their content.
 
 ## 1. The map: thirteen chapters and their logic
 
@@ -113,14 +123,20 @@ Each point couples a **role** with a **nexus fact**. The analytical work is iden
 | (a) | Provider | An act in the Union: placing on the market or putting into service (systems) or placing on the market (general-purpose AI models). Establishment is irrelevant. |
 | (b) | Deployer | Establishment or location in the Union. |
 | (c) | Provider or deployer in a third country | The output produced by the system is used in the Union. |
-| (d) | Importer, distributor | None stated in point (d) itself. Look for it in the role definitions in Art. 3, which this library has not yet verified. |
+| (d) | Importer, distributor | None stated in point (d) itself; it sits in the definitions. An importer is "located or established in the Union" and places on the market a system bearing a third-country name or trademark (Art. 3(6)); a distributor "makes an AI system available on the Union market" (Art. 3(7)). |
 | (e) | Product manufacturer | Placing on the market or putting into service with its product, under its own name or trademark. |
 | (f) | Authorised representative | Represents a provider not established in the Union. |
 | (g) | Affected person | Location in the Union. |
 
 Three points deserve slow reading.
 
-**Point (a) is market-based.** A provider in a third country is covered because of what it does in the Union market, not because of where it is. The definitions of "placing on the market" and "putting into service" (Art. 3(9)-(11)) control when that happens; they are not yet verified here, so treat any conclusion that rests on them as provisional.
+**Point (a) is market-based.** A provider in a third country is covered because of what it does in the Union market, not because of where it is. Three definitions control when that happens:
+
+- **placing on the market** is "the first making available of an AI system or a general-purpose AI model on the Union market" ([[src:eu-ai-act-2024-1689|Art. 3(9)]]);
+- **making available on the market** is "the supply of an AI system or a general-purpose AI model for distribution or use on the Union market in the course of a commercial activity, whether in return for payment or free of charge" ([[src:eu-ai-act-2024-1689|Art. 3(10)]]);
+- **putting into service** is "the supply of an AI system for first use directly to the deployer or for own use in the Union for its intended purpose" ([[src:eu-ai-act-2024-1689|Art. 3(11)]]).
+
+Read them together. Placing on the market happens **once**, at the *first* making available; every later supply in the chain is making available. Supply **free of charge** counts, provided it is "in the course of a commercial activity". And putting into service covers supply "for own use in the Union", so a bank that builds a scoring model and runs it on its own customers puts it into service — and is its provider under Art. 3(3) — without ever selling it. Note what the definitions do not say: they speak of supplying the *system*. *Interpretation:* a third-country company that keeps its system on its own servers and sends only scores into the Union is not obviously "supplying" the system to anyone; that is why point (c) exists.
 
 **Point (b) is establishment-based.** A Union deployer is covered whatever the provider's location. So in a typical import scenario the Union deployer is in scope under (b), and the third-country provider under (a) if it placed the system on the Union market.
 
@@ -128,14 +144,37 @@ Three points deserve slow reading.
 
 Two definitions do much of the work behind Art. 2(1). A **provider** is "a natural or legal person, public authority, agency or other body that develops an AI system or a general-purpose AI model or that has an AI system or a general-purpose AI model developed and places it on the market or puts the AI system into service under its own name or trademark, whether for payment or free of charge" ([[src:eu-ai-act-2024-1689|Art. 3(3)]]). A **deployer** is a person "using an AI system under its authority except where the AI system is used in the course of a personal non-professional activity" ([[src:eu-ai-act-2024-1689|Art. 3(4)]]). And none of this matters unless there is an AI system within [[src:eu-ai-act-2024-1689|Art. 3(1)]] — or, for Chapter V, a general-purpose AI model.
 
-### Exclusions and limits: read them yourself
+### The rest of Art. 2: partial application, exclusions and savings
 
-Art. 2 continues with further paragraphs (Art. 2(2)-(12), **not yet verified in the library**), so this lesson does not summarise them. Exercise 2 asks you to read them in the Official Journal text and decide whether to record a check. As you read, ask of each paragraph:
+Art. 2(1) tells you who is in. The remaining paragraphs take some of them out again, apply only parts of the Regulation, or preserve other law. Sort them before you apply them, because the four kinds do different work.
 
-- Does it exclude a **system**, a **use**, an **activity** or a **person**?
-- Is the exclusion tied to a **purpose** ("exclusively for…", "for the sole purpose of…")? If so, what happens when the purpose changes?
-- Does it remove the Regulation altogether, or only some chapters?
-- Does it say that other law (data protection, consumer protection, product safety, worker protection) continues to apply?
+**1. Partial application: products under sectoral regimes.** Art. 2(2) was replaced by [[src:eu-ai-omnibus-2026-1744|Art. 1(2)]], point (a). It now reads:
+
+> "2. For AI systems classified as high-risk AI systems in accordance with Article 6(1) related to products covered by the Union harmonisation legislation listed in Section B of Annex I, only Article 6(1), Article 60a and Articles 102 to 112 shall apply. Articles 57, 58 and 59 shall apply only in so far as the requirements for high-risk AI systems under this Regulation have been integrated in that Union harmonisation legislation."
+
+Section B of Annex I is the "other" Union harmonisation legislation — civil aviation, motor and agricultural vehicles, marine equipment, rail and, since 2026, machinery ([[src:eu-ai-act-consolidated|Annex I]]; Lesson 3). For those products the AI Act's own Chapter III does not apply beyond the classification rule; the route runs through Arts. 102 to 112 and Art. 60a, which this library has **not yet verified**, so do not state what they require. The 2026 amendment widened the list of articles that apply (Art. 60a, and Arts. 102 to 112 instead of 102 to 109 and 112) and the conditional list (Arts. 57, 58 and 59 instead of Art. 57 alone).
+
+The amendment also added a paragraph 13 ([[src:eu-ai-omnibus-2026-1744|Art. 1(3)]]). For high-risk systems under Art. 6(1), "the application of specific requirements or obligations laid down in Articles 9 to 15 and 17 to 25 may be limited, where and to the extent that" the Section A legislation "lays down requirements or obligations providing an equivalent or higher level of protection of health, safety or fundamental rights" and "such limitation does not reduce the overall level of protection provided for by this Regulation". "By 2 August 2027, the Commission shall adopt delegated acts" specifying the systems, the requirements, the conditions and the scope. *Interpretation:* until those delegated acts exist, the cautious reading is that nothing is limited, because the paragraph leaves the specification to them.
+
+**2. Exclusions by purpose or activity.**
+
+- **Defence and national security** ([[src:eu-ai-act-2024-1689|Art. 2(3)]]). "This Regulation does not apply to areas outside the scope of Union law", does not affect Member State competences concerning national security, and does not apply to AI systems "where and in so far they are placed on the market, put into service, or used with or without modification exclusively for military, defence or national security purposes, regardless of the type of entity carrying out those activities". A third subparagraph covers systems not placed on the Union market whose output is used in the Union exclusively for those purposes. Two words carry the analysis: **"exclusively"** (a dual-use system sold to both armed forces and police is not excluded for its civilian use) and **"where and in so far"** (*interpretation:* the exclusion follows the use, so a system repurposed for civilian use comes into scope from that point).
+- **Scientific research** ([[src:eu-ai-act-2024-1689|Art. 2(6)]]). No application to AI systems or AI models, "including their output, specifically developed and put into service for the sole purpose of scientific research and development". "Sole" is strict: a model built for research and then licensed commercially leaves the exclusion.
+- **Pre-market research, testing and development** ([[src:eu-ai-act-2024-1689|Art. 2(8)]]). No application to "any research, testing or development activity regarding AI systems or AI models prior to their being placed on the market or put into service". But: "Testing in real world conditions shall not be covered by that exclusion." A pilot with real applicants is in scope even before launch.
+- **Personal use** ([[src:eu-ai-act-2024-1689|Art. 2(10)]]). The Regulation "does not apply to obligations of deployers who are natural persons using AI systems in the course of a purely personal non-professional activity". It excludes the *deployer's obligations*, not the system: the provider of a consumer chatbot is still bound by Art. 50, even though its individual users owe nothing.
+
+**3. Exclusions by person.** Public authorities in a third country and international organisations are excluded where they use AI systems "in the framework of international cooperation or agreements for law enforcement and judicial cooperation with the Union or with one or more Member States", provided they offer "adequate safeguards with respect to the protection of fundamental rights and freedoms of individuals" ([[src:eu-ai-act-2024-1689|Art. 2(4)]]).
+
+**4. Open source, with carve-backs.** The Regulation "does not apply to AI systems released under free and open-source licences, unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5 or 50" ([[src:eu-ai-act-2024-1689|Art. 2(12)]]). So an open-source licence never shelters a high-risk system, a prohibited practice or a system with transparency duties. Note also that the paragraph speaks of AI *systems*: open-source general-purpose AI models have their own, narrower exemptions inside Chapter V (Lesson 3).
+
+**5. Savings: other law keeps applying.**
+
+- Intermediary liability: the Regulation "shall not affect the application of the provisions on the liability of providers of intermediary services as set out in Chapter II of Regulation (EU) 2022/2065" — the Digital Services Act ([[src:eu-ai-act-2024-1689|Art. 2(5)]]).
+- Data protection: Art. 2(7), as replaced by [[src:eu-ai-omnibus-2026-1744|Art. 1(2)]], point (b), says that Union data protection law "applies to personal data processed in connection with the rights and obligations laid down in this Regulation" and: "Without prejudice to Articles 4a and 59 of this Regulation, this Regulation shall not affect Regulation (EU) 2016/679 or (EU) 2018/1725, or Directive 2002/58/EC or (EU) 2016/680." The reference to Art. 4a replaces the original reference to Art. 10(5), which the amendment deleted (Week 1, Lesson 2).
+- Consumer protection and product safety: the Regulation "is without prejudice to the rules laid down by other Union legal acts related to consumer protection and product safety" ([[src:eu-ai-act-2024-1689|Art. 2(9)]]).
+- Workers: the Union and Member States may maintain or introduce laws "which are more favourable to workers in terms of protecting their rights in respect of the use of AI systems by employers" ([[src:eu-ai-act-2024-1689|Art. 2(11)]]). The AI Act is a floor for workplace AI, not a ceiling.
+
+The practical sequence: Art. 2(1) first; then ask whether any exclusion applies *to this system, this use and this person*; then remember that the savings mean a system outside the AI Act can still be squarely inside the GDPR, consumer law or national employment law.
 
 ## 3. Extraterritoriality: how far does the Regulation reach?
 
@@ -152,7 +191,7 @@ The output route is the more aggressive one, and the verified text leaves its ed
 
 Hold two competing readings side by side. On a **broad reading**, any third-country system whose output reaches the Union is caught, which protects Union persons from systems designed elsewhere to avoid the market route. On a **narrower, purposive reading**, point (c) targets output intended for use in the Union, which avoids asserting jurisdiction over systems whose outputs reach the Union only incidentally. Neither reading is confirmed by the verified text; recitals and Commission guidance may bear on it, but this library has not verified them for this point. Say so in any advice.
 
-**Enforcement is a separate question from scope.** Being within Art. 2(1) does not tell you how a Union authority would reach a provider with no Union presence. On a structural reading, point (f) — authorised representatives of providers not established in the Union — is the Regulation's answer to part of that problem; the role's definition (Art. 3(5)) is not yet verified here, and the obligations attached to it are not covered in this lesson.
+**Enforcement is a separate question from scope.** Being within Art. 2(1) does not tell you how a Union authority would reach a provider with no Union presence. Point (f) is part of the Regulation's answer. An **authorised representative** is "a natural or legal person located or established in the Union who has received and accepted a written mandate from a provider of an AI system or a general-purpose AI model to, respectively, perform and carry out on its behalf the obligations and procedures established by this Regulation" ([[src:eu-ai-act-2024-1689|Art. 3(5)]]). For general-purpose AI models, third-country providers must appoint one before placing a model on the Union market (Art. 54(1), Lesson 3). The equivalent duty for providers of high-risk systems (Art. 22) is not yet verified in the library, so this lesson does not state it.
 
 ## 4. Time: entry into force, application, transition
 
@@ -169,7 +208,7 @@ Week 1 distinguished adoption, entry into force and application. The AI Act is t
 | (c) | Chapter III, Sections 1, 2 and 3, except Art. 6(5): from 2 December 2027 for systems high-risk under Art. 6(2) and Annex III; from 2 August 2028 for systems high-risk under Art. 6(1) and Annex I |
 | (d) | Arts. 102 to 110 from 27 July 2026 (a new point) |
 
-The table states what Art. 113 says. The provisions it names — Art. 5(1a)-(1b), Art. 6(5), Art. 78, Art. 101, Arts. 102-110, Annex I and the chapters as a whole — are not verified in this library; read them before relying on their content.
+The table states what Art. 113 says. Art. 5(1a)-(1b), Art. 6(5) and Annex I are taught in Lesson 3. Art. 78, Art. 101, Arts. 102-110 and the chapters as a whole are not verified in this library; read them before relying on their content.
 
 The practical lesson: "the AI Act applies from 2 August 2026" is true only of the default. For a high-risk credit-scoring system (an Annex III system), the Chapter III Section 1-3 rules apply from **2 December 2027**.
 
@@ -193,4 +232,4 @@ Finally, the amendment added a new transitional rule for generative systems: pro
 
 ## Summary
 
-Scope analysis runs in a fixed order: who (Art. 2(1) and the role definitions), what (an AI system or a general-purpose AI model, then the regime), and when (Art. 113 as amended, Art. 111). Art. 2(1) couples each role with a nexus fact: market acts for providers, establishment for Union deployers, use of output for third-country providers and deployers. The exclusions in Art. 2(2)-(12) and the market definitions in Art. 3(9)-(11) are not yet verified in this library — read them before relying on them. For dates, quote the provision as amended, and label the Art. 111(2) cut-off reading as interpretation.
+Scope analysis runs in a fixed order: who (Art. 2(1) and the role definitions), what (an AI system or a general-purpose AI model, then the regime), and when (Art. 113 as amended, Art. 111). Art. 2(1) couples each role with a nexus fact: market acts for providers (placing on the market is the *first* making available; putting into service includes own use, Art. 3(9)-(11)), establishment for Union deployers, use of output for third-country providers and deployers. The rest of Art. 2 then applies only part of the Regulation to products under Annex I, Section B legislation (Art. 2(2) as replaced) and may let delegated acts limit requirements for Section A products (new Art. 2(13)); excludes defence and national security, research, pre-market testing (but not real-world testing), personal use by individuals and, with carve-backs, open-source systems; and preserves data protection, consumer, product safety, intermediary liability and worker-protection law. For dates, quote the provision as amended, and label the Art. 111(2) cut-off reading as interpretation.
