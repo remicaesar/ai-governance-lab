@@ -11,7 +11,10 @@
  *   from (tests/fixtures/corpus/, written by the build), whose hash must be
  *   the reading's, and must match the committed file byte for byte;
  * - nothing in the corpus, and nothing the corpus milestone added to the
- *   Library, is VERIFIED: statuses are read live from the Library.
+ *   Library, is VERIFIED: statuses are read live from the Library. The
+ *   agent re-check of 2026-12-10 (aigl-edu-aiact-core) has since recorded
+ *   most corpus v1 provisions as VERIFIED (tests/unit/aiact-core-verify.test.ts);
+ *   the statuses below follow it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -451,13 +454,14 @@ describe("corpus v1 (committed files)", () => {
 });
 
 describe("corpus statuses are the Library's, never VERIFIED by this milestone", () => {
-  it("reads each chunk's status live from the seed Library record, and none of the Tier 1 chunks is VERIFIED", () => {
+  it("reads each chunk's status live from the seed Library record: VERIFIED only where a later check says so", () => {
     const withStatus = corpusWithStatus(CORPORA.find((c) => c.sourceId === "eu-ai-act-2024-1689")!);
     expect(withStatus.chunks.length).toBeGreaterThan(100);
-    for (const c of withStatus.chunks) expect(c.status, c.reference).not.toBe("VERIFIED");
     const s = (r: string) => withStatus.chunks.find((c) => c.reference === r)!.status;
-    expect(s("Art. 12(2)")).toBe("UNVERIFIED");
-    expect(s("Annex IV point 2(a)")).toBe("UNVERIFIED");
+    // The 2026-12-10 re-check (aigl-edu-aiact-core) verified the unchanged text; Art. 53 still holds its corpus v1 proposal.
+    expect(s("Art. 12(2)")).toBe("VERIFIED");
+    expect(s("Annex IV point 2(a)")).toBe("VERIFIED");
+    expect(s("Art. 53(1)")).toBe("UNVERIFIED");
     // Paragraphs Regulation (EU) 2026/1744 replaced stay REQUIRES UPDATE on the record of the original text.
     for (const r of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)"]) expect(s(r), r).toBe("REQUIRES_UPDATE");
     expect(s("Art. 4a(1)")).toBe("UNVERIFIED");
@@ -466,30 +470,32 @@ describe("corpus statuses are the Library's, never VERIFIED by this milestone", 
   it("reads the same statuses from a study database, so a later sign-off in the app is picked up", () => {
     const db = memoryDb();
     const chunks = corpusChunksWithStatus(db, "eu-ai-act-2024-1689");
-    expect(chunks.find((c) => c.reference === "Art. 14(4)(e)")!.status).toBe("UNVERIFIED");
+    expect(chunks.find((c) => c.reference === "Art. 14(4)(e)")!.status).toBe("VERIFIED");
+    expect(chunks.find((c) => c.reference === "Art. 53(2)")!.status).toBe("UNVERIFIED");
     expect(chunks.find((c) => c.reference === "Art. 11(1)")!.status).toBe("REQUIRES_UPDATE");
   });
 
-  it("records the new provision checks as agent proposals, never VERIFIED", () => {
+  it("records the new provision checks as agent proposals, never VERIFIED; those still standing are Arts. 4a and 53", () => {
     type Entry = string | { provision: string; status?: string; note?: string; verifiedBy?: string; date?: string };
     const mine: { id: string; e: Exclude<Entry, string> }[] = [];
     for (const rec of sourcesFile.sources as { id: string; verifiedProvisions?: Entry[] }[]) {
       for (const e of rec.verifiedProvisions ?? []) if (typeof e !== "string" && e.verifiedBy === TASK_VERIFIER) mine.push({ id: rec.id, e });
     }
-    expect(mine.length).toBeGreaterThan(10);
     for (const { id, e } of mine) {
       expect(e.status, `${id} ${e.provision}`).toMatch(/^(UNVERIFIED|REQUIRES_UPDATE)$/);
       expect(e.date, `${id} ${e.provision}`).toBe("2026-12-03");
       expect(e.note, `${id} ${e.provision}`).toMatch(/^Agent proposal, owner to sign off/);
     }
-    expect(new Set(mine.map((m) => m.id))).toEqual(new Set(["eu-ai-act-2024-1689", "eu-ai-act-consolidated", "eu-ai-omnibus-2026-1744"]));
+    // The 2026-12-10 re-check (aigl-edu-aiact-core) replaced the others with its own checks.
+    expect(mine.map((m) => `${m.id} ${m.e.provision}`).sort()).toEqual(["eu-ai-act-2024-1689 Art. 4a(1)-(2)", "eu-ai-act-2024-1689 Art. 53(1)-(7)", "eu-ai-act-consolidated Art. 53"]);
   });
 });
 
 describe("TIDE review catalogue", () => {
-  it("can cite every Tier 1 provision, each with the Library's status and none VERIFIED", () => {
+  it("can cite every Tier 1 provision, each with the Library's status", () => {
     for (const p of TIER1_AI_ACT) expect(catalogueStatus(p), p).not.toBeNull();
-    for (const p of ["Art. 12(1)", "Art. 12(2)", "Art. 14(4)", "Art. 15(5)", "Art. 19(1)", "Art. 53(1)", "Art. 72(1)", "Art. 73(1)", "Annex IV point 2", "Annex IV point 9"]) expect(catalogueStatus(p), p).toBe("UNVERIFIED");
+    for (const p of ["Art. 12(1)", "Art. 12(2)", "Art. 14(4)", "Art. 15(5)", "Art. 19(1)", "Art. 72(1)", "Art. 73(1)", "Annex IV point 2", "Annex IV point 9"]) expect(catalogueStatus(p), p).toBe("VERIFIED");
+    expect(catalogueStatus("Art. 53(1)")).toBe("UNVERIFIED");
     for (const p of ["Art. 10(1)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)", "Art. 25(2)", "Art. 43(3)"]) expect(catalogueStatus(p), p).toBe("REQUIRES_UPDATE");
     for (const p of ["Art. 4a", "Art. 4a(1)", "Art. 4a(2)"]) expect(catalogueStatus(p), p).toBe("UNVERIFIED");
     // Every paragraph-level chunk of the corpus is a provision the review may cite.

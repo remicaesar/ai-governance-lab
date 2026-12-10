@@ -293,6 +293,7 @@ describe("the watch list in a study database", () => {
     const key = (developmentsFile.developments as SeedDev[]).find((d) => d.pending && (d.affects ?? []).includes(`${AIA}#Art. 72(3)`))!.key;
     const art72_3 = () => corpusChunksWithStatus(db, AIA).find((c) => c.reference === "Art. 72(3)")!.freshness;
     // Reclassified as basis in the database, the item marks the chunk; resolved, it clears.
+    const statusBefore = corpusChunksWithStatus(db, AIA).find((c) => c.reference === "Art. 14(1)")!.status;
     db.update(s.regulatoryDevelopments).set({ effect: "basis" }).where(eq(s.regulatoryDevelopments.seedKey, key)).run();
     expect(art72_3()).toMatchObject({ state: BASIS_MAY_HAVE_CHANGED, relatedNote: "" });
     db.update(s.regulatoryDevelopments).set({ pending: false }).where(eq(s.regulatoryDevelopments.seedKey, key)).run();
@@ -311,8 +312,9 @@ describe("the watch list in a study database", () => {
     expect(after.find((c) => c.reference === "Art. 14(1)")!.freshness.reasons.map((r) => r.kind)).toEqual(["provision_changed"]);
     expect(after.find((c) => c.reference === "Art. 14(4)(e)")!.freshness.state).toBe("current");
     expect(after.find((c) => c.reference === "Art. 19(1)")!.freshness.reasons.map((r) => r.kind)).toEqual(["document_changed"]);
-    // Statuses never move.
-    expect(after.find((c) => c.reference === "Art. 14(1)")!.status).toBe("UNVERIFIED");
+    // Statuses never move: a changed reading marks the chunk, it does not change its Library status.
+    expect(statusBefore).toBe("VERIFIED");
+    expect(after.find((c) => c.reference === "Art. 14(1)")!.status).toBe(statusBefore);
   });
 
   it("gives the pull request's page the live freshness of each chunk the review cites", () => {
