@@ -18,8 +18,8 @@
       "effectiveDate": "2024-08-01",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
       "subjects": ["eu-ai-act", "risk-classification", "high-risk", "prohibited-practices", "transparency", "gpai", "deployer-obligations"],
-      "provisions": ["Art. 2", "Art. 3", "Art. 4", "Art. 4a", "Art. 5", "Art. 6", "Art. 9", "Art. 10", "Art. 11", "Art. 12", "Art. 13", "Art. 14", "Art. 15", "Art. 16", "Art. 17", "Art. 18", "Art. 19", "Art. 20", "Art. 21", "Art. 23", "Art. 24", "Art. 25", "Art. 26", "Art. 27", "Art. 40", "Art. 41", "Art. 42", "Art. 43", "Art. 49", "Art. 50", "Art. 51", "Art. 52", "Art. 53", "Art. 54", "Art. 55", "Art. 56", "Art. 57", "Art. 58", "Art. 59", "Art. 60", "Art. 61", "Art. 62", "Art. 63", "Art. 64", "Art. 65", "Art. 66", "Art. 67", "Art. 68", "Art. 69", "Art. 70", "Art. 72", "Art. 73", "Art. 74", "Art. 75", "Art. 76", "Art. 77", "Art. 78", "Art. 79", "Art. 80", "Art. 81", "Art. 82", "Art. 83", "Art. 84", "Art. 85", "Art. 86", "Art. 87", "Art. 88", "Art. 89", "Art. 90", "Art. 91", "Art. 92", "Art. 93", "Art. 94", "Art. 99", "Art. 101", "Art. 111", "Art. 113", "Annex I", "Annex III", "Annex IV", "Annex VIII"],
-      "notes": "Original Official Journal text (OJ L, 2024/1689, 12.7.2024). Read every provision together with the amendments made by Regulation (EU) 2026/1744, or use the consolidated text (record eu-ai-act-consolidated, version of 27 July 2026). On 2026-11-30 an agent read Arts. 16, 25, 43, 49 and 111 and Annex III in full in this text and in the consolidated text. On 2026-12-01 the owner signed off the unchanged provisions (Art. 16; Art. 25(1),(3),(5); Art. 43(1)-(2),(4)-(6); Art. 49; Art. 111(1),(3); Annex III) as VERIFIED. The paragraphs 2026/1744 replaced (Art. 25(2), 25(4), 43(3), 111(2)) stay REQUIRES UPDATE; their amending provisions are verified on the Regulation (EU) 2026/1744 record. Art. 99(4), where 2026/1744 inserted point (da), was marked REQUIRES UPDATE by an agent on 2026-12-01; that mark is not part of the owner's sign-off. On 2026-12-03 an agent (corpus v1) read Arts. 9-15, 19, 53, 72 and 73 and Annex IV in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off: UNVERIFIED where 2026/1744 left them unchanged, REQUIRES UPDATE for Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3), which it replaced or deleted. Art. 10(5) is marked deleted, so it is not a provision TIDE's reviewer may cite; Art. 4a, which 2026/1744 Art. 1(6) inserted in its place, is recorded here as an UNVERIFIED agent proposal. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-ai-act-2024-1689.json (docs/CORPUS.md). On 2026-12-10 an agent (aigl-edu-aiact-core) re-checked the corpus v1 proposals for Arts. 9-15, 19, 72 and 73 against this text and the consolidated text and recorded them as agent checks (counsel to re-check): VERIFIED where 2026/1744 left them unchanged, REQUIRES UPDATE for Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3) as before; Art. 4a keeps its corpus v1 proposal. The same agent added Arts. 17, 23, 24, 40, 41, 57-70, 74-77, 79 and 81-94 (Art. 86(2)-(3); Art. 86(1) has its 2026-11-01 check) after confirming each article's subject in the text: VERIFIED where unchanged, REQUIRES UPDATE for the paragraphs 2026/1744 replaced (Art. 17(2), 40(2), 57(1), (3), (5), (9)(e), (10), (14), 58(1), 60(1)-(2), 63(1), 69(2), 70(8), 75(1), 76(1), 77(1)). Paragraphs and articles 2026/1744 inserted (Art. 57(3a), 60a, 64(3), 75(1a)-(1e), (2a), 75a-75d, 77(1a)-(1b)) are not in this text: read them on the consolidated record and cite 2026/1744 Art. 1(22), (25), (27), (31), (32) and (34). On 2026-12-10 an agent (aigl-edu-week2-verify) read Art. 2, Art. 3 points (5)-(11), (23), (52) and (63), Art. 5(1)(d)-(h), Art. 6(5), Art. 50(3)-(7), Arts. 51, 52 and 54-56, Art. 80 and Annexes I and VIII in this text and in the consolidated text, and recorded them as agent checks (counsel to re-check): VERIFIED where 2026/1744 left them unchanged; REQUIRES UPDATE for Art. 2(2), 2(7), 50(7) and 56(6) and Annexes I and VIII, which it replaced or amended. Their amending points (2026/1744 Art. 1(2), 1(3), 1(8), 1(20), 1(21) and 1(41)) are verified on the 2026/1744 record, and the amended Annexes I and VIII, Art. 25(2) and (4) and Art. 99(4) on the consolidated record. On 2026-12-10 an agent (aigl-edu-week6) read Art. 3(49), Arts. 18, 20 and 21 and Art. 26(3) and (7)-(12) in this text and in the consolidated text and recorded them as agent checks (counsel to re-check): VERIFIED, all unchanged by 2026/1744. On 2026-12-10 an agent (aigl-edu-art53-verify) re-checked the corpus v1 proposals for Art. 53 and Annex IV (its introductory words and points 1-9) and checked Arts. 78 and 101 against this text and the consolidated text, and recorded them as VERIFIED agent checks (counsel to re-check): Regulation (EU) 2026/1744 amends none of them. Earlier tasks had held them back only because Week 2 lessons named them as not yet verified; the lessons now teach them.",
+      "provisions": ["Art. 2", "Art. 3", "Art. 4", "Art. 4a", "Art. 5", "Art. 6", "Art. 9", "Art. 10", "Art. 11", "Art. 12", "Art. 13", "Art. 14", "Art. 15", "Art. 16", "Art. 17", "Art. 18", "Art. 19", "Art. 20", "Art. 21", "Art. 23", "Art. 24", "Art. 25", "Art. 26", "Art. 27", "Art. 40", "Art. 41", "Art. 42", "Art. 43", "Art. 49", "Art. 50", "Art. 51", "Art. 52", "Art. 53", "Art. 54", "Art. 55", "Art. 56", "Art. 57", "Art. 58", "Art. 59", "Art. 60", "Art. 61", "Art. 62", "Art. 63", "Art. 64", "Art. 65", "Art. 66", "Art. 67", "Art. 68", "Art. 69", "Art. 70", "Art. 72", "Art. 73", "Art. 74", "Art. 75", "Art. 76", "Art. 77", "Art. 78", "Art. 79", "Art. 80", "Art. 81", "Art. 82", "Art. 83", "Art. 84", "Art. 85", "Art. 86", "Art. 87", "Art. 88", "Art. 89", "Art. 90", "Art. 91", "Art. 92", "Art. 93", "Art. 94", "Art. 99", "Art. 101", "Art. 111", "Art. 112", "Art. 113", "Annex I", "Annex III", "Annex IV", "Annex VIII"],
+      "notes": "Original Official Journal text (OJ L, 2024/1689, 12.7.2024). Read every provision together with the amendments made by Regulation (EU) 2026/1744, or use the consolidated text (record eu-ai-act-consolidated, version of 27 July 2026). On 2026-11-30 an agent read Arts. 16, 25, 43, 49 and 111 and Annex III in full in this text and in the consolidated text. On 2026-12-01 the owner signed off the unchanged provisions (Art. 16; Art. 25(1),(3),(5); Art. 43(1)-(2),(4)-(6); Art. 49; Art. 111(1),(3); Annex III) as VERIFIED. The paragraphs 2026/1744 replaced (Art. 25(2), 25(4), 43(3), 111(2)) stay REQUIRES UPDATE; their amending provisions are verified on the Regulation (EU) 2026/1744 record. Art. 99(4), where 2026/1744 inserted point (da), was marked REQUIRES UPDATE by an agent on 2026-12-01; that mark is not part of the owner's sign-off. On 2026-12-03 an agent (corpus v1) read Arts. 9-15, 19, 53, 72 and 73 and Annex IV in this text and in the consolidated text and recorded them as agent proposals awaiting the owner's sign-off: UNVERIFIED where 2026/1744 left them unchanged, REQUIRES UPDATE for Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3), which it replaced or deleted. Art. 10(5) is marked deleted, so it is not a provision TIDE's reviewer may cite; Art. 4a, which 2026/1744 Art. 1(6) inserted in its place, is recorded here as an UNVERIFIED agent proposal. Their verbatim text, cut from the consolidated text, is in data/corpus/eu-ai-act-2024-1689.json (docs/CORPUS.md). On 2026-12-10 an agent (aigl-edu-aiact-core) re-checked the corpus v1 proposals for Arts. 9-15, 19, 72 and 73 against this text and the consolidated text and recorded them as agent checks (counsel to re-check): VERIFIED where 2026/1744 left them unchanged, REQUIRES UPDATE for Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3) as before; Art. 4a keeps its corpus v1 proposal. The same agent added Arts. 17, 23, 24, 40, 41, 57-70, 74-77, 79 and 81-94 (Art. 86(2)-(3); Art. 86(1) has its 2026-11-01 check) after confirming each article's subject in the text: VERIFIED where unchanged, REQUIRES UPDATE for the paragraphs 2026/1744 replaced (Art. 17(2), 40(2), 57(1), (3), (5), (9)(e), (10), (14), 58(1), 60(1)-(2), 63(1), 69(2), 70(8), 75(1), 76(1), 77(1)). Paragraphs and articles 2026/1744 inserted (Art. 57(3a), 60a, 64(3), 75(1a)-(1e), (2a), 75a-75d, 77(1a)-(1b)) are not in this text: read them on the consolidated record and cite 2026/1744 Art. 1(22), (25), (27), (31), (32) and (34). On 2026-12-10 an agent (aigl-edu-week2-verify) read Art. 2, Art. 3 points (5)-(11), (23), (52) and (63), Art. 5(1)(d)-(h), Art. 6(5), Art. 50(3)-(7), Arts. 51, 52 and 54-56, Art. 80 and Annexes I and VIII in this text and in the consolidated text, and recorded them as agent checks (counsel to re-check): VERIFIED where 2026/1744 left them unchanged; REQUIRES UPDATE for Art. 2(2), 2(7), 50(7) and 56(6) and Annexes I and VIII, which it replaced or amended. Their amending points (2026/1744 Art. 1(2), 1(3), 1(8), 1(20), 1(21) and 1(41)) are verified on the 2026/1744 record, and the amended Annexes I and VIII, Art. 25(2) and (4) and Art. 99(4) on the consolidated record. On 2026-12-10 an agent (aigl-edu-week6) read Art. 3(49), Arts. 18, 20 and 21 and Art. 26(3) and (7)-(12) in this text and in the consolidated text and recorded them as agent checks (counsel to re-check): VERIFIED, all unchanged by 2026/1744. On 2026-12-10 an agent (aigl-edu-art53-verify) re-checked the corpus v1 proposals for Art. 53 and Annex IV (its introductory words and points 1-9) and checked Arts. 78 and 101 against this text and the consolidated text, and recorded them as VERIFIED agent checks (counsel to re-check): Regulation (EU) 2026/1744 amends none of them. Earlier tasks had held them back only because Week 2 lessons named them as not yet verified; the lessons now teach them. On 2026-12-10 an agent (aigl-edu-week8) read Art. 112 in this text and in the consolidated text and recorded it as an agent check (counsel to re-check): VERIFIED, unchanged by 2026/1744.",
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text fetched from the Publications Office (CELEX 32024R1689) on 2026-11-01: title and date (13 June 2024, OJ 12.7.2024); Art. 3(1) definition of 'AI system'; Art. 3(3) 'provider' and 3(4) 'deployer'; Art. 2(1) scope; Art. 4 (original wording, since replaced); Art. 5(1)(a)-(c); Art. 6(1)-(4); Annex III point 5(b) (creditworthiness / credit score, fraud-detection exception); Art. 26(1),(2),(4),(5),(6); Art. 27(1); Art. 50(1)-(2); Art. 86(1); Art. 99(3)-(5); Art. 113 (original dates). Entry into force on 1 August 2024 is stated on the Commission AI Act page (fetched same day).",
       "verifiedProvisions": [
@@ -130,11 +130,12 @@
         {"provision": "Art. 20", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office XHTML fetched that day, SHA-256 8f0b656302f9… and 5e7719f77e8a…), compared unit by unit with whitespace collapsed: paragraphs 1-2 are identical in both texts; Regulation (EU) 2026/1744 does not amend Art. 20 (its only 'Article 20' amendment is to Regulation (EU) 2023/1230). Art. 20 is headed 'Corrective actions and duty of information'. Art. 20(1): providers which 'consider or have reason to consider' that a high-risk AI system they have placed on the market or put into service 'is not in conformity with this Regulation shall immediately take the necessary corrective actions to bring that system into conformity, to withdraw it, to disable it, or to recall it, as appropriate', and inform the distributors and, where applicable, the deployers, the authorised representative and importers. Art. 20(2): where the system presents a risk within the meaning of Art. 79(1) and the provider becomes aware of it, the provider 'shall immediately investigate the causes, in collaboration with the reporting deployer, where applicable', and inform the competent market surveillance authorities and, where applicable, the notified body. Chapter III, Sections 1-3 apply from 2 December 2027 (Annex III systems) and 2 August 2028 (Annex I systems) (Art. 113, third paragraph, point (c), as amended by 2026/1744 Art. 1(40)).", "verifiedBy": "Claude (agent, aigl-edu-week6), counsel to re-check", "date": "2026-12-10"},
         {"provision": "Art. 21", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office XHTML fetched that day, SHA-256 8f0b656302f9… and 5e7719f77e8a…), compared unit by unit with whitespace collapsed: paragraphs 1-3 are identical in both texts; Regulation (EU) 2026/1744 does not amend Art. 21. Art. 21 is headed 'Cooperation with competent authorities'. Art. 21(1) (paraphrase): on a reasoned request, providers give a competent authority all the information and documentation necessary to demonstrate conformity with Section 2. Art. 21(2): providers shall also give the authority, as applicable, 'access to the automatically generated logs of the high-risk AI system referred to in Article 12(1), to the extent such logs are under their control'. Art. 21(3): information obtained is treated in accordance with the confidentiality obligations of Art. 78. Chapter III, Sections 1-3 apply from 2 December 2027 (Annex III systems) and 2 August 2028 (Annex I systems) (Art. 113, third paragraph, point (c), as amended by 2026/1744 Art. 1(40)).", "verifiedBy": "Claude (agent, aigl-edu-week6), counsel to re-check", "date": "2026-12-10"},
         {"provision": "Art. 26(3),(7)-(12)", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office XHTML fetched that day, SHA-256 8f0b656302f9… and 5e7719f77e8a…), compared unit by unit with whitespace collapsed: Art. 26 is identical in both texts; Regulation (EU) 2026/1744 does not amend it (paragraphs 1, 2, 4, 5 and 6 carry their 2026-11-01 check). Art. 26(3): paragraphs 1 and 2 'are without prejudice to other deployer obligations under Union or national law and to the deployer's freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider'. Art. 26(7): before putting into service or using a high-risk AI system at the workplace, 'deployers who are employers shall inform workers' representatives and the affected workers'. Art. 26(8) (paraphrase): public-authority deployers comply with the Art. 49 registration obligations and do not use a system not registered in the EU database. Art. 26(9): 'Where applicable, deployers of high-risk AI systems shall use the information provided under Article 13 of this Regulation to comply with their obligation to carry out a data protection impact assessment under Article 35 of Regulation (EU) 2016/679'. Art. 26(10) (paraphrase): authorisation and limits for post-remote biometric identification in criminal investigations. Art. 26(11): deployers of Annex III high-risk AI systems 'that make decisions or assist in making decisions related to natural persons shall inform the natural persons that they are subject to the use of the high-risk AI system'. Art. 26(12): deployers 'shall cooperate with the relevant competent authorities'. Chapter III, Sections 1-3 apply from 2 December 2027 (Annex III systems) and 2 August 2028 (Annex I systems) (Art. 113, third paragraph, point (c), as amended by 2026/1744 Art. 1(40)).", "verifiedBy": "Claude (agent, aigl-edu-week6), counsel to re-check", "date": "2026-12-10"},
-        {"provision": "Art. 101", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office copies fetched that day; normalised-text hashes identical to the readings shipped in data/seed/source-checks.json on 2026-12-06), compared paragraph by paragraph with whitespace collapsed: Art. 101 ('Fines for providers of general-purpose AI models', Chapter XII) is identical in both texts (the consolidated text adds a space before a comma in paragraph 1), with no amendment marker; Regulation (EU) 2026/1744 does not amend it. Art. 101(1): the Commission may impose fines 'not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher' where the provider intentionally or negligently (a) 'infringed the relevant provisions of this Regulation', (b) failed to comply with a request under Article 91 or supplied incorrect, incomplete or misleading information, (c) 'failed to comply with a measure requested under Article 93' or (d) failed to give access for an evaluation under Article 92; the amount has regard to 'the nature, gravity and duration of the infringement'. Art. 101(2): the Commission communicates its preliminary findings and gives the provider 'an opportunity to be heard'. Art. 101(5): the Court of Justice 'shall have unlimited jurisdiction to review decisions of the Commission fixing a fine under this Article'; 'It may cancel, reduce or increase the fine imposed.' Art. 113, third paragraph, point (b), applies Chapter XII from 2 August 2025 'with the exception of Article 101', so Art. 101 applies from the general date, 2 August 2026 (Art. 113, second paragraph).", "verifiedBy": "Claude (agent, aigl-edu-art53-verify), counsel to re-check", "date": "2026-12-10"}
+        {"provision": "Art. 101", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text of Regulation (EU) 2024/1689 (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office copies fetched that day; normalised-text hashes identical to the readings shipped in data/seed/source-checks.json on 2026-12-06), compared paragraph by paragraph with whitespace collapsed: Art. 101 ('Fines for providers of general-purpose AI models', Chapter XII) is identical in both texts (the consolidated text adds a space before a comma in paragraph 1), with no amendment marker; Regulation (EU) 2026/1744 does not amend it. Art. 101(1): the Commission may impose fines 'not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher' where the provider intentionally or negligently (a) 'infringed the relevant provisions of this Regulation', (b) failed to comply with a request under Article 91 or supplied incorrect, incomplete or misleading information, (c) 'failed to comply with a measure requested under Article 93' or (d) failed to give access for an evaluation under Article 92; the amount has regard to 'the nature, gravity and duration of the infringement'. Art. 101(2): the Commission communicates its preliminary findings and gives the provider 'an opportunity to be heard'. Art. 101(5): the Court of Justice 'shall have unlimited jurisdiction to review decisions of the Commission fixing a fine under this Article'; 'It may cancel, reduce or increase the fine imposed.' Art. 113, third paragraph, point (b), applies Chapter XII from 2 August 2025 'with the exception of Article 101', so Art. 101 applies from the general date, 2 August 2026 (Art. 113, second paragraph).", "verifiedBy": "Claude (agent, aigl-edu-art53-verify), counsel to re-check", "date": "2026-12-10"},
+        {"provision": "Art. 112", "status": "VERIFIED", "note": "Read on 2026-12-10 in the OJ text (CELEX 32024R1689) and the consolidated text 02024R1689-20260727 (Publications Office XHTML fetched that day, SHA-256 8f0b656302f9… and 5e7719f77e8a…), compared with whitespace collapsed: Art. 112(1)-(13) is identical in both texts; Regulation (EU) 2026/1744 amends no point of it. Heading 'Evaluation and review'. (1): the Commission 'shall assess the need for amendment of the list set out in Annex III and of the list of prohibited AI practices laid down in Article 5, once a year' until the end of the delegation period in Art. 97 (amended by 2026/1744; not covered here). (2): 'By 2 August 2028 and every four years thereafter' it evaluates and reports on Annex III area headings, the Art. 50 list and 'amendments enhancing the effectiveness of the supervision and governance system'. (3): 'By 2 August 2029 and every four years thereafter' a report on the evaluation and review of the Regulation, including 'the structure of enforcement and the possible need for a Union agency'; 'The reports shall be made public.' (4): the paragraph 2 reports 'shall pay specific attention to' authorities' 'financial, technical and human resources', 'the state of penalties', 'adopted harmonised standards and common specifications' and 'the number of undertakings that enter the market', including SMEs. (5)-(7) (paraphrase): AI Office evaluation and an energy-efficiency standardisation report by 2 August 2028; codes of conduct for non-high-risk systems every three years from then. (8)-(10) (paraphrase): information duties, sources to take into account, proposals 'if necessary'. (11): the AI Office 'shall undertake to develop an objective and participative methodology for the evaluation of risk levels'. (13): 'By 2 August 2031' an assessment of enforcement.", "verifiedBy": "Claude (agent, aigl-edu-week8), counsel to re-check", "date": "2026-12-10"}
       ],
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "celex", "target": "32024R1689", "licence": "open"},
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "eu-ai-omnibus-2026-1744",
@@ -3348,6 +3349,177 @@
       "reviewIntervalMonths": 6,
       "fetch": {
         "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "ec-ai-act-impact-assessment-2021",
+      "title": "Commission Staff Working Document SWD(2021) 84 final: Impact Assessment accompanying the Proposal for a Regulation laying down harmonised rules on artificial intelligence (Artificial Intelligence Act), Part 1",
+      "authority": "European Commission",
+      "jurisdiction": "EU",
+      "sourceType": "policy_consultation",
+      "legalStatus": "Preparatory document (Commission staff working document of 21 April 2021 accompanying the proposal COM(2021) 206 final); not law",
+      "publicationDate": "2021-04-21",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021SC0084",
+      "subjects": [
+        "eu-ai-act",
+        "impact-assessment",
+        "regulatory-design",
+        "research-methods"
+      ],
+      "provisions": [],
+      "notes": "Part 1 of the impact assessment; the Publications Office serves parts 1 and 2 as separate documents under CELEX 52021SC0084. Week 8 uses it as a worked example of regulatory-design analysis: a baseline, five policy options, four comparison criteria and a preferred option. The proposal it accompanied is not the Regulation as adopted or as amended in 2026: read Regulation (EU) 2024/1689 and Regulation (EU) 2026/1744 for the law.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-12-10 by Claude (agent, aigl-edu-week8), counsel to re-check, against part 1 of the document served by the Publications Office (publications.europa.eu/resource/celex/52021SC0084 answered with a list of two manifestations; part 1 fetched from cellar 0694be88-a373-11eb-9585-01aa75ed71a1.0001.03/DOC_1, stream '1_EN_impact_assessment_part1_v7.html', SHA-256 c220256c31c4…). Checked: the cover page ('Brussels, 21.4.2021'; 'SWD(2021) 84 final'; 'COMMISSION STAFF WORKING DOCUMENT IMPACT ASSESSMENT Accompanying the Proposal for a Regulation of the European Parliament and of the Council LAYING DOWN HARMONISED RULES ON ARTIFICIAL INTELLIGENCE (ARTIFICIAL INTELLIGENCE ACT) AND AMENDING CERTAIN UNION LEGISLATIVE ACTS'; '{COM(2021) 206 final}'); the section 5 option headings: Option 1 'EU legislative instrument setting up a voluntary labelling scheme', Option 2 'A sectoral, ‘ad-hoc’ approach', Option 3 'Horizontal EU legislative instrument establishing mandatory requirements for high-risk AI applications', Option 3+ the same '+ co-regulation through codes of conduct for non-high risk applications', and Option 4 'Horizontal EU legislative instrument establishing mandatory requirements for all AI applications, irrespective of the risk they pose'; the baseline in section 5.1 ('there would be no specific legislation at European level comprehensively addressing the issues related to AI discussed above'); the criteria in section 7.1 (effectiveness in achieving the specific objectives; 'Efficiency: cost-benefit ratio of each policy options in achieving the specific objectives'; coherence with other policy objectives and initiatives; proportionality); and section 8, 'the preferred option is option 3+, a regulatory framework for high-risk AI applications with the possibility for all non-high-risk AI applications to follow a code of conduct'. Relied on for these points only: part 2 and the annexes were not read, and no cost figure or estimate in the document is relied on.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week8), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "target": "http://publications.europa.eu/resource/cellar/0694be88-a373-11eb-9585-01aa75ed71a1.0001.03/DOC_1",
+        "licence": "open"
+      }
+    },
+    {
+      "id": "epstein-king-2002-rules-of-inference",
+      "title": "The Rules of Inference (University of Chicago Law Review, vol. 69, issue 1, 2002)",
+      "authority": "Lee Epstein, Gary King",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Law review article (University of Chicago Law Review, vol. 69, iss. 1, starting at page 1; open access on Chicago Unbound)",
+      "publicationDate": "2002",
+      "url": "https://chicagounbound.uchicago.edu/uclrev/vol69/iss1/1/",
+      "subjects": [
+        "research-methods",
+        "empirical-legal-studies",
+        "inference"
+      ],
+      "provisions": [],
+      "notes": "The standard methodological critique of empirical work in law reviews: it adapts the rules of inference of the natural and social sciences to legal scholarship. Week 8 Lesson 1 uses it for socio-legal and empirical method.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-12-10 by Claude (agent, aigl-edu-week8), counsel to re-check, against the Chicago Unbound record page (chicagounbound.uchicago.edu/uclrev/vol69/iss1/1/): title 'The Rules of Inference'; authors Lee Epstein and Gary King; University of Chicago Law Review, Vol. 69, Iss. 1, Article 1, start page 1, 2002. Relied on for identification and for the abstract only: law professors 'appear to have been proceeding with little awareness of, much less compliance with, many of the rules of inference'; as a result 'readers learn considerably less accurate information about the empirical world than the studies' stridently stated, but overly confident, conclusions suggest'; the Article 'adapts the rules of inference used in the natural and social sciences to the special needs, theories, and data in legal scholarship'. The body of the article was not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week8), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "michaels-2006-functional-method",
+      "title": "The Functional Method of Comparative Law (in The Oxford Handbook of Comparative Law, 2006, pp. 339-382)",
+      "authority": "Ralf Michaels",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Book chapter (The Oxford Handbook of Comparative Law, 2006); author's copy in the Duke Law Scholarship Repository",
+      "publicationDate": "2006",
+      "url": "https://scholarship.law.duke.edu/faculty_scholarship/1249/",
+      "subjects": [
+        "research-methods",
+        "comparative-law",
+        "functionalism"
+      ],
+      "provisions": [],
+      "notes": "A critical account of the functional method of comparative law. Week 8 Lesson 1 uses it beside the six comparative questions of Week 3.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-12-10 by Claude (agent, aigl-edu-week8), counsel to re-check, against the Duke Law Scholarship Repository record (scholarship.law.duke.edu/faculty_scholarship/1249/): title 'The Functional Method of Comparative Law'; author Ralf Michaels; document type 'Chapter of Book'; publication date 2006; citation 'The Oxford Handbook of Comparative Law 339-382 (2006)'. The editors are not shown on the record page and are not stated here. Relied on for identification and for the abstract only: '\"the functional method\" is a trifold misnomer: There is not one (\"the\") functional method but many, not all methods so called are functional at all, and some projects claiming adherence to it do not even follow any recognizable method'; 'the functional method emphasizes difference, it does not give us criteria for evaluation, and it provides powerful arguments against unification'; 'the functional method is strong as a tool for understanding, comparing, and critiquing different laws, but a weak tool for evaluating and unifying laws'. The chapter itself was not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week8), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "schrepel-2021-computational-antitrust",
+      "title": "Computational Antitrust: An Introduction and Research Agenda (Stanford Computational Antitrust, vol. I, 2021)",
+      "authority": "Thibault Schrepel",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Journal article (Stanford Computational Antitrust, vol. I, pp. 1-15, Stanford Computational Antitrust Project, CodeX)",
+      "publicationDate": "2021-01-15",
+      "url": "https://law.stanford.edu/publications/computational-antitrust-an-introduction-and-research-agenda/",
+      "subjects": [
+        "research-methods",
+        "computational-law",
+        "competition-law"
+      ],
+      "provisions": [],
+      "notes": "Defines computational antitrust as a domain of legal informatics and sets a research agenda. Week 8 Lesson 1 uses it for computational method, the learner's specialisation track.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-12-10 by Claude (agent, aigl-edu-week8), counsel to re-check, against the Stanford Law School publication page: title 'Computational Antitrust: An Introduction and Research Agenda'; author Thibault Schrepel; publish date January 15, 2021; publication title 'Stanford Computational Antitrust'; publisher 'Stanford Computational Antitrust Project'; Volume I, pages 1-15; citation 'Thibault Schrepel, Computational Antitrust: An Introduction and Research Agenda, I Stanford Computational Antitrust 1 (2021)'. Relied on for identification and for the abstract only: 'Computational antitrust is a new domain of legal informatics which seeks to develop computational methods for the automation of antitrust procedures and the improvement of antitrust analysis'; the article 'sets out a research agenda for the years ahead in view of providing answers to the challenges created by computational antitrust, and better understand its limits'. The article itself was not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week8), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "page-2021-prisma-2020",
+      "title": "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews (BMJ 2021;372:n71)",
+      "authority": "Matthew J Page, Joanne E McKenzie, Patrick M Bossuyt, Isabelle Boutron and others (27 authors, ending with David Moher)",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Peer-reviewed reporting guideline (The BMJ, vol. 372, n71, 2021; open access under CC BY 4.0)",
+      "publicationDate": "2021-03-29",
+      "url": "https://doi.org/10.1136/bmj.n71",
+      "subjects": [
+        "research-methods",
+        "systematic-review",
+        "literature-review"
+      ],
+      "provisions": [],
+      "notes": "A reporting guideline for systematic reviews, written for health research. Week 8 Lesson 2 borrows its idea of a transparent search-and-screening record for a legal literature map; it is not a standard for legal research.",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Checked on 2026-12-10 by Claude (agent, aigl-edu-week8), counsel to re-check, against the PubMed Central copy (pmc.ncbi.nlm.nih.gov/articles/PMC8005924/, PMID 33782057): title 'The PRISMA 2020 statement: an updated guideline for reporting systematic reviews'; first author Matthew J Page, last author David Moher; The BMJ, volume 372, article n71, published 2021-03-29; DOI 10.1136/bmj.n71; open access under CC BY 4.0. Relied on for identification and for the abstract only: the PRISMA statement 'was designed to help systematic reviewers transparently report why the review was done, what the authors did, and what they found'; the 2020 statement 'replaces the 2009 statement and includes new reporting guidance that reflects advances in methods to identify, select, appraise, and synthesise studies'; the article presents 'the PRISMA 2020 27-item checklist', an expanded checklist, an abstract checklist 'and the revised flow diagrams for original and updated reviews'. The checklist items were not read.",
+      "verification": {
+        "verifier": "Claude (agent, aigl-edu-week8), counsel to re-check",
+        "date": "2026-12-10",
+        "method": "agent"
+      },
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "html",
+        "target": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8005924/",
+        "licence": "metadata-only"
+      }
+    },
+    {
+      "id": "hutchinson-duncan-2012-doctrinal",
+      "title": "Defining and Describing What We Do: Doctrinal Legal Research (Deakin Law Review, 2012)",
+      "authority": "Terry Hutchinson, Nigel Duncan",
+      "jurisdiction": "INTL",
+      "sourceType": "academic_scholarship",
+      "legalStatus": "Law review article (metadata not confirmed: see the verification note)",
+      "publicationDate": "2012",
+      "url": "https://ojs.deakin.edu.au/index.php/dlr/article/view/70",
+      "subjects": [
+        "research-methods",
+        "doctrinal-research"
+      ],
+      "provisions": [],
+      "notes": "A frequently cited account of doctrinal legal research as a method. Added for Week 8 Lesson 1 as a reading on doctrinal method; it cannot be relied on until its metadata and content are checked.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Not verified: both fetches were blocked on 2026-12-10 (Claude, agent, aigl-edu-week8). The Deakin Law Review journal site (ojs.deakin.edu.au/index.php/dlr/article/view/70) answered with an image challenge ('What code is in the image?'), and the AustLII copy (austlii.edu.au/au/journals/DeakinLawRw/2012/4.html) with HTTP 403 and a Cloudflare 'Attention Required!' page. The title, authors, year, journal and both URLs are from the agent's own knowledge and were not confirmed against any copy; the volume and pages are deliberately not recorded. Check the record by hand before citing it.",
+      "reviewIntervalMonths": 60,
+      "fetch": {
+        "recipe": "manual",
         "licence": "metadata-only"
       }
     }
