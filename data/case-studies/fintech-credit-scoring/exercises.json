@@ -546,13 +546,13 @@
           "id": "mistakes",
           "criterion": "Common mistakes avoided",
           "maxScore": 4,
-          "description": "Start at 4 and deduct one point for each: treating the aggregate dashboard as treating segment degradation; recording a control as operating without evidence, or recording one gap twice; dating everything to one deadline; assuming the Art. 17(4) or Art. 26(5) deeming applies without establishing that Quillmere is a financial institution under Union financial services law; stating the content of Annex IV as law although it is not verified in the library; accepting the 2024 model card as evidence of the current model."
+          "description": "Start at 4 and deduct one point for each: treating the aggregate dashboard as treating segment degradation; recording a control as operating without evidence, or recording one gap twice; dating everything to one deadline; assuming the Art. 17(4) or Art. 26(5) deeming applies without establishing that Quillmere is a financial institution under Union financial services law; accepting the 2024 model card as evidence of the current model."
         },
         {
           "id": "sources",
           "criterion": "Sources and labelling",
           "maxScore": 4,
-          "description": "States as law only provisions verified in the library (for example AI Act Arts. 9-10(2)-(4), 12-16, 17(1), (3)-(4), 18, 19, 26(1)-(12), 3(23), 43(2), (4), 49(1); 2026/1744 Art. 1(5), 1(6), 1(9)-(11), 1(40); GDPR Arts. 5, 6, 9, 22(1)-(4), 25, 28, 32-34); cites a replaced paragraph on its amending provision; names provisions not yet verified (Annex IV, Art. 53) as such without stating their content; labels interpretation; makes no statement that any organisation is or is not compliant."
+          "description": "States as law only provisions verified in the library (for example AI Act Arts. 9-10(2)-(4), 12-16, 17(1), (3)-(4), 18, 19, 26(1)-(12), 3(23), 43(2), (4), 49(1); 2026/1744 Art. 1(5), 1(6), 1(9)-(11), 1(40); GDPR Arts. 5, 6, 9, 22(1)-(4), 25, 28, 32-34); cites a replaced paragraph on its amending provision; may also rely on Annex IV and Art. 53, verified since 2026-12-10. Names any other provision not yet verified as such without stating its content; labels interpretation; makes no statement that any organisation is or is not compliant."
         }
       ]
     },
@@ -649,7 +649,7 @@
           "id": "sources",
           "criterion": "Sources and labelling",
           "maxScore": 4,
-          "description": "States as law only provisions verified in the library (AI Act Arts. 3(23), 9(5)-(8), 10(2)-(4), 13(3), 15(1)-(5), 17(1), 43(2), (4); 2026/1744 Art. 1(6), 1(9), 1(10); GDPR Arts. 5, 6, 9, 32); labels conventions and judgement; names the OWASP list and Annex IV as not yet verified; uses the model-card and datasheet papers only for what the library verifies (their abstracts)."
+          "description": "States as law only provisions verified in the library (AI Act Arts. 3(23), 9(5)-(8), 10(2)-(4), 13(3), 15(1)-(5), 17(1), 43(2), (4); 2026/1744 Art. 1(6), 1(9), 1(10); GDPR Arts. 5, 6, 9, 32); labels conventions and judgement; may also rely on Annex IV, verified since 2026-12-10. Names the OWASP list as not yet verified; uses the model-card and datasheet papers only for what the library verifies (their abstracts)."
         }
       ]
     },
@@ -738,7 +738,7 @@
           "id": "sources",
           "criterion": "Sources and labelling",
           "maxScore": 4,
-          "description": "States as law only provisions verified in the library (2026/1744 Art. 1(12) and 1(38)(b); AI Act Arts. 9(8), 10(2), 15(1), (3), (4), 18(1), 25(1), (5), 43(4); GDPR Arts. 5, 6, 9, 28, 32, 33; PLD Arts. 2(1) and 4(1)); names provisions not yet verified (Art. 53, GDPR Chapter V, PLD Arts. 8 and 10) as such; labels interpretation and commercial judgement; the clause text is presented as a teaching draft, not legal advice."
+          "description": "States as law only provisions verified in the library (2026/1744 Art. 1(12) and 1(38)(b); AI Act Arts. 9(8), 10(2), 15(1), (3), (4), 18(1), 25(1), (5), 43(4); GDPR Arts. 5, 6, 9, 28, 32, 33; PLD Arts. 2(1) and 4(1)); may also rely on Art. 53, verified since 2026-12-10. Names provisions not yet verified (GDPR Chapter V, PLD Arts. 8 and 10) as such; labels interpretation and commercial judgement; the clause text is presented as a teaching draft, not legal advice."
         }
       ]
     },

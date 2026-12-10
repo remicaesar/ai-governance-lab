@@ -113,7 +113,7 @@
         { "id": "d", "text": "Agree: the Code is binding law for signatories once confirmed adequate, and gives downstream users like Tidewren direct rights to enforce its commitments against the vendor." }
       ],
       "correct": "a",
-      "explanation": "The library verifies the Code's publication and status as an adequate voluntary tool, not its content. A voluntary public commitment is useful evidence but not an enforceable right for a downstream buyer. Art. 53(1)(b) is not yet verified in the library, so its content cannot be relied on as stated here.",
+      "explanation": "The library verifies the Code's publication and status as an adequate voluntary tool, not its content. A voluntary public commitment is useful evidence but not an enforceable right for a downstream buyer. Art. 53(1)(b), taught in Week 2 lesson (c), puts a duty on the model provider, but not for every model: it does not apply to a model released under a free and open-source licence that meets Art. 53(2) and is not a general-purpose AI model with systemic risk. Whether it gives a downstream provider a right it can enforce against the vendor is a question of interpretation, so it is no substitute for contract terms (c).",
       "sourceRef": { "sourceId": "ec-gpai-code-of-practice", "pinpoint": "Publication and status" }
     },
     {

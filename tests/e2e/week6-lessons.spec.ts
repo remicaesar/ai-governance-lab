@@ -36,9 +36,9 @@ test("lesson (d) badges the serious-incident provisions by their own checks, and
   await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 3(49)", exact: true }) })).toContainText("serious incident");
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 3(49)")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 73(2)")).toContainText("Verified");
-  // The replaced paragraph shows its own check, and the provision held back shows Unverified.
+  // The replaced paragraph shows its own check; Art. 78, verified since 2026-12-10, shows Verified.
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 72(3)")).toContainText("Requires update");
-  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 78")).toContainText("Unverified");
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 78")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-eu-gdpr-2016-679-Art. 33(1)")).toContainText("Verified");
   // One deliberate error: the score is computed from the answer key, not trusted from the page.
   for (const [i, q] of quizD.questions.entries()) {
