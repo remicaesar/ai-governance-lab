@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCaseExercise } from "@/lib/content/cases";
 import { getLesson, getQuiz, getWeek, lessonCitations } from "@/lib/content/curriculum";
 import { getSourcesByIds } from "@/lib/services/library";
-import { citationBadges, provisionBasis } from "@/lib/services/provisions";
+import { citationBadges, listProvisionChecks, provisionBasis } from "@/lib/services/provisions";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
 
@@ -121,8 +121,12 @@ describe("Week 5 lessons", () => {
     const body = lesson.body;
     expect(body).toContain("Actions do not constitute a checklist, nor are they necessarily an ordered set of steps.");
     expect(body).toContain("does not prescribe risk tolerance");
-    for (const risk of ["CBRN Information or Capabilities", "Confabulation", "Human-AI Configuration", "Value Chain and Component Integration"]) expect(body, risk).toContain(risk);
-    expect(body.match(/^\d+\. [A-Z]/gm)?.length ?? 0, "twelve risks listed").toBeGreaterThanOrEqual(12);
+    const sec2 = listProvisionChecks(db, "nist-ai-600-1").find((c) => c.provision === "Sec. 2")!;
+    const nistRisks = sec2.note.split("by name: ")[1].split(". ")[0].split("; ");
+    expect(nistRisks, "twelve risks in the library's Sec. 2 check").toHaveLength(12);
+    const riskSection = body.split(/^### The twelve risks$/m)[1]?.split(/^#/m)[0] ?? "";
+    const listed = [...riskSection.matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1].trim());
+    expect(listed, "the twelve risks listed under their heading").toEqual(nistRisks);
     expect(namedAsUnverified(L1, "Art. 53"), "Art. 53").toBe(true);
     expect(namedAsUnverified(L1, "Art. 101"), "Art. 101").toBe(true);
     expect(body).toContain("[[src:oecd-ai-classification-framework-2022|");

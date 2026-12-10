@@ -37,7 +37,7 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "From when can a provider rely on the presumption attached to EN 18286:2026?",
       "options": [
-        { "id": "a", "text": "From 2 August 2024, when the AI Act entered into force." },
+        { "id": "a", "text": "From 1 August 2024, when the AI Act entered into force." },
         { "id": "b", "text": "From 12 October 2026, when the Commission adopted Implementing Decision (EU) 2026/2274." },
         { "id": "c", "text": "From 14 October 2026, the date its reference was published in the Official Journal." },
         { "id": "d", "text": "Only from 2 December 2027, when the high-risk rules apply to Annex III systems." }

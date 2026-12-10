@@ -23,6 +23,7 @@ Branch `fm/aigl-edu-week5`. No schema change, no app or UI change. Three Week 5 
 
 - New `tests/unit/week5-lessons.test.ts` (10 tests), mirroring `week3-lessons.test.ts`, plus the quiz blueprint and answer-letter spread. A mutation check (one body link changed to the unverified Art. 47) made the citation test fail, and it passed again when restored.
 - `tests/unit/content.test.ts`: the program test now expects Weeks 1-3 and 5 full and the others outlines.
+- `tests/unit/lesson-badges.test.ts`: the unverified Art. 3 example moves from 3(12), which this branch verifies, to 3(15).
 
 ## 2026-12-10 — TIDE workflow pin refresh after Week 2
 
