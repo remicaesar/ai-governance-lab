@@ -179,11 +179,12 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     const withStatus = signalMapWithStatus().entries;
     const cited = (id: string, ref: string) => withStatus.find((e) => e.id === id)!.provisions.find((x) => x.reference === ref)!.status;
     const named = (id: string, sourceId: string, ref: string) => withStatus.find((e) => e.id === id)!.notYetInCorpus.find((x) => x.sourceId === sourceId && x.reference === ref)!.status;
-    // data/seed/sources.json, eu-ai-act-2024-1689: "Art. 10(1)" REQUIRES_UPDATE, "Art. 11(1)" REQUIRES_UPDATE, "Art. 72(3)" REQUIRES_UPDATE, "Art. 12(1)-(3)" UNVERIFIED.
+    // data/seed/sources.json, eu-ai-act-2024-1689: "Art. 10(1)" REQUIRES_UPDATE, "Art. 11(1)" REQUIRES_UPDATE, "Art. 72(3)" REQUIRES_UPDATE,
+    // "Art. 12(1)-(3)" VERIFIED (agent re-check of 2026-12-10, aigl-edu-aiact-core).
     expect(cited("aia-10-data-governance", "Art. 10(1)")).toBe("REQUIRES_UPDATE");
     expect(cited("aia-11-technical-documentation", "Art. 11(1)")).toBe("REQUIRES_UPDATE");
     expect(cited("aia-72-post-market-monitoring", "Art. 72(3)")).toBe("REQUIRES_UPDATE");
-    expect(cited("aia-12-logging", "Art. 12(1)")).toBe("UNVERIFIED");
+    expect(cited("aia-12-logging", "Art. 12(1)")).toBe("VERIFIED");
     // The same record checks "Art. 50(1)-(2)" and "Art. 26(1),(2),(4),(5),(6)" as verified.
     expect(named("aia-50-1-interaction-disclosure", "eu-ai-act-2024-1689", "Art. 50(1)")).toBe("VERIFIED");
     expect(named("aia-26-1-deployer-instructions", "eu-ai-act-2024-1689", "Art. 26(1)")).toBe("VERIFIED");
@@ -265,10 +266,10 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     const db = memoryDb();
     const before = signalMapWithStatusFromDb(db).entries.find((e) => e.id === "aia-12-logging")!;
     const p = before.provisions.find((x) => x.chunkId.endsWith("#Art. 12(1)"))!;
-    expect(p.status).toBe("UNVERIFIED");
-    upsertProvisionChecks(db, "eu-ai-act-2024-1689", [{ provision: "Art. 12(1)", status: "VERIFIED", note: "Fictional sign-off recorded by this test only.", verifiedBy: "Test owner", verifiedDate: "2026-12-03" }]);
+    expect(p.status).toBe("VERIFIED");
+    upsertProvisionChecks(db, "eu-ai-act-2024-1689", [{ provision: "Art. 12(1)", status: "REQUIRES_UPDATE", note: "Fictional re-check recorded by this test only.", verifiedBy: "Test owner", verifiedDate: "2026-12-11" }]);
     const after = signalMapWithStatusFromDb(db).entries.find((e) => e.id === "aia-12-logging")!;
-    expect(after.provisions.find((x) => x.chunkId.endsWith("#Art. 12(1)"))!.status).toBe("VERIFIED");
+    expect(after.provisions.find((x) => x.chunkId.endsWith("#Art. 12(1)"))!.status).toBe("REQUIRES_UPDATE");
   });
 });
 
@@ -536,10 +537,11 @@ describe("crosswalk scaffold (plan §5.4)", () => {
   });
 
   it("reads node statuses live from the Library, so no node is VERIFIED unless a recorded check makes it so", () => {
-    // data/seed/sources.json records "Art. 12(1)-(3)" and "Art. 72(1)-(2),(4)" as UNVERIFIED on the AI Act record.
+    // data/seed/sources.json records "Art. 12(1)-(3)" and "Art. 72(1)-(2),(4)" as VERIFIED (2026-12-10) and "Art. 72(3)" as
+    // REQUIRES_UPDATE on the AI Act record.
     const nodes = new Map(crosswalkWithStatus().nodes.map((n) => [n.id, n]));
-    expect(nodes.get("ai-act:Art. 12(1)")!.status).toBe("UNVERIFIED");
-    expect(nodes.get("ai-act:Art. 72(2)")!.status).toBe("UNVERIFIED");
+    expect(nodes.get("ai-act:Art. 12(1)")!.status).toBe("VERIFIED");
+    expect(nodes.get("ai-act:Art. 72(2)")!.status).toBe("VERIFIED");
     // ISO/IEC 42001 is a metadata-only, UNVERIFIED record; NIST subcategories are not among its recorded checks.
     for (const n of crosswalkWithStatus().nodes.filter((x) => x.framework !== "ai-act")) expect(n.status, n.id).toBe("UNVERIFIED");
   });

@@ -1,5 +1,28 @@
 # Development log
 
+## 2026-12-10 — AI Act core provisions for Weeks 4-7 re-checked and added to the Library
+
+Branch `fm/aigl-edu-aiact-core`. Seed, tests and docs only: no schema, app or lesson change. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's provisions list feeds the reviewer catalogue), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
+
+### What was checked, and how
+
+- The OJ texts of Regulation (EU) 2024/1689 (CELEX 32024R1689) and Regulation (EU) 2026/1744 (32026R1744) and the consolidated text 02024R1689-20260727 were fetched from the Publications Office on 2026-12-10 (`Accept: application/xhtml+xml`, `Accept-Language: en`) and normalised with `htmlToText`; the hashes are identical to the readings shipped in `data/seed/source-checks.json` on 2026-12-06.
+- Each article's subject was confirmed from its heading before it was added (the benchmark's article numbers were from memory). Each article was compared OJ-against-consolidated paragraph by paragraph, markers removed and whitespace collapsed. Apart from a renumbered footnote call (Art. 78(1)) and a space before a comma (Art. 101(1)), the only differences are the ones 2026/1744 Art. 1(9)-(11), (17) and (22)-(34) make, and every passage those points quote appears word for word in the consolidated text (31 of 31). Every phrase quoted in a new note was checked verbatim against the three texts.
+
+### Decisions
+
+- **Agent checks recorded as VERIFIED**, verifier `Claude (agent, aigl-edu-aiact-core), counsel to re-check`, date 2026-12-10, as the Week 2 task did: VERIFIED where 2026/1744 left the text unchanged, REQUIRES UPDATE where it replaced it (with the amending point VERIFIED on the 2026/1744 record and the amended text on the consolidated record).
+- **Corpus v1 proposals re-checked (AI Act record rev 4 → 5).** Arts. 9(1)-(10), 10(2)-(4), 11(2)-(3), 12(1)-(3), 13(1)-(3), 14(1)-(5), 15(1)-(5), 19(1)-(2), 72(1)-(2),(4), 73(1)-(11) and Annex IV (now with its introductory words) VERIFIED; Art. 10(1), 10(5) (deleted), 10(6), 11(1) and 72(3) stay REQUIRES UPDATE, re-recorded. Art. 4a was outside the task and keeps its proposal.
+- **Art. 53 held.** It is unchanged by 2026/1744 and was re-read, but Week 2 lesson (c), on `main` and in the Week 2 pull request, names it as "not yet verified in the library", and `tests/unit/week2-lessons.test.ts` guards that. This task may not edit lessons, so Art. 53 keeps its corpus v1 proposal on the AI Act and consolidated records until the lesson can change with it.
+- **Added to the AI Act record:** Arts. 17, 23, 24, 40, 41, 57-70, 74-79, 81-94 and 101, at paragraph level where 2026/1744 replaced a paragraph (Art. 17(2), 40(2), 57(1), (3), (5), (9)(e), (10), (14), 58(1), 60(1)-(2), 63(1), 69(2), 70(8), 75(1), 76(1), 77(1) REQUIRES UPDATE). Paragraphs and articles 2026/1744 inserted (Art. 57(3a), 60a, 64(3), 75(1a)-(1e), (2a), 75a-75d, 77(1a)-(1b)) are not in the OJ text of 2024/1689: they are VERIFIED on the consolidated record (rev 3 → 4) and through 2026/1744 Art. 1(22), (25), (27), (31), (32) and (34) (rev 5 → 6). Arts. 51, 52, 54-56 and 80 are left to the Week 2 pull request, which records them. No corpus chunks were added: nothing requires a chunk for a Library check, and the corpus manifest is unchanged.
+- **Parser limit found.** `parseProvisions("Art. 57(1),(3),(9)(e),(10)")` stops at `(9)(e)` and silently drops the references after it, so the checks that need a point inside a list are written with `;` separators (`Art. 57(9)(e); Art. 57(10)`). The parser itself is unchanged.
+- **Whole-article citations.** Where an article is checked paragraph by paragraph, no check covers a citation of the whole article, so `Art. 17` or `Art. 75` resolves Unverified (`deriveProvisionBasis`); cite the paragraph.
+
+### Tests
+
+- New `tests/unit/aiact-core-verify.test.ts` (8 tests), written first and run red against the old seed (7 of 7 then failed on the old statuses).
+- Updated to the new statuses: `corpus.test.ts`, `corpus-freshness.test.ts` (now asserts that a changed reading leaves the status as it was, rather than a fixed value), `signal-map.test.ts` (the database test now records a REQUIRES UPDATE), `tide-model-review.test.ts` (its "provision the lab does not record" example moved from Art. 17, now recorded, to Art. 18). `docs/SIGNAL_MAP_VIEW.md` regenerated.
+
 ## 2026-12-10 — TIDE workflow pin refresh after Week 3
 
 Branch `fm/aigl-tide-pin-refresh-18`. Week 3 (#72, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 48dfeda the pin from the previous refresh (#75) goes stale. The only change is `CHECKER_SHA256` (`52d99a10…` → `558d53cf5cd2a19ddc641bb4756796d7cfd329b80f8ede2f4fb1816711a9527f`), the hash of a build of `main` at 48dfeda. Nothing else changes.
