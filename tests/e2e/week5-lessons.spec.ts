@@ -8,7 +8,7 @@ import quizC from "../../data/curriculum/quizzes/w5-l3-quiz.json";
 /**
  * Week 5 through the real pages: the week is full content with three lessons
  * and its crosswalk assignment, lessons badge provisions by their own recorded
- * check (verified Art. 9, unverified Art. 53(1) shown as such), each lesson's
+ * check (Art. 9(1) and Art. 53(1), both verified provision by provision), each lesson's
  * quiz is graded against its answer key, and the Quillmere case carries
  * Exercise 3b. Screenshots go to AIGL_E2E_SHOTS when set.
  */
@@ -40,14 +40,15 @@ test("Week 5 is full content, lists its three lessons and links the crosswalk as
   await shot(page, "week5-page");
 });
 
-test("Lesson 5.1 badges Art. 9(1) verified and Art. 53(1) unverified", async ({ page }) => {
+test("Lesson 5.1 badges Art. 9(1) and Art. 53(1) verified", async ({ page }) => {
   await page.goto("/academy/weeks/5");
   await page.getByTestId("lesson-link-1").click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("NIST AI RMF");
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 9(1)")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 9(1)")).toHaveAttribute("data-scope", "provision");
-  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 53(1)")).toContainText("Unverified");
-  await expect(page.getByTestId("provision-row-eu-ai-act-2024-1689-Art. 53(1)")).toContainText("Not yet verified in this library");
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 53(1)")).toContainText("Verified");
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 53(1)")).toHaveAttribute("data-scope", "provision");
+  await expect(page.getByTestId("provision-row-eu-ai-act-2024-1689-Art. 53(1)")).not.toContainText("Not yet verified");
   await page.locator("#provisions").screenshot(SHOTS ? { path: `${SHOTS}/w5-l1-provisions.png` } : {});
 });
 
