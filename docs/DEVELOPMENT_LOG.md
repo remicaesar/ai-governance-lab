@@ -1,5 +1,28 @@
 # Development log
 
+## 2026-12-10 — Week 6, governing the lifecycle (controls, data and testing, vendors, incidents)
+
+Branch `fm/aigl-edu-week6`. No schema change, no app or UI change. Week 6 is now full content in the Week 2 and 3 shape, written to the benchmark's plan (adopted 2026-12-10, `docs/CURRICULUM.md`): four lessons with diagnostic questions, exercises and answer-key quizzes — `w6-l1-provisions-to-controls`, `w6-l2-data-testing-release`, `w6-l3-procurement-vendors`, `w6-l4-production-incidents` — plus two new Quillmere case exercises (4a, the evaluation-design lab; 4b, the vendor AI addendum, with the fictional addendum as section 6 of the scenario), a marking guide for the week's assignment (Exercise 4, `gap-remediation-6`) and an external-communication criterion on the Tidewren agent-controls exercise. **The TIDE checker bundle changes** (it bundles the seed), so after deploying, refresh the pin in `.github/workflows/tide.yml`; this branch does not touch the workflow.
+
+### What was checked, and how
+
+- The OJ texts of Regulation (EU) 2024/1689 (CELEX 32024R1689) and of the GDPR (32016R0679), the consolidated texts 02024R1689-20260727 and 02016R0679-20160504, and Regulation (EU) 2026/1744 were fetched from the Publications Office on 2026-12-10 (`Accept: application/xhtml+xml`) and normalised with `htmlToText`. The document hashes match the earlier readings (8f0b656302f9…, 5e7719f77e8a…, 962539af0373…, a681ff22f32f…). Each article was compared OJ against consolidated with markers removed and whitespace collapsed: AI Act Arts. 3 (point 49), 18, 20, 21 and 26, and GDPR Arts. 5, 6, 9, 25, 28, 32, 33 and 34, are identical in both. 2026/1744 amends Art. 3 only at points (14)-(14b) and does not amend Arts. 18, 20, 21 or 26. Every corpus chunk of GDPR Arts. 5, 6, 9, 25, 28 and 32 occurs verbatim in the OJ text. Cellar (SPARQL, 2026-12-10) lists no act amending the GDPR and only 2026/1744 amending the AI Act.
+- The arXiv API records of the model-cards (1810.03993), datasheets (1803.09010) and open-problems (2407.14981) papers were read for title, authors, dates and abstract.
+
+### Decisions
+
+- **Agent checks recorded as VERIFIED**, verifier `Claude (agent, aigl-edu-week6), counsel to re-check`, under the owner's decision of 2026-12-10 that agent checks made verbatim against the official text may be taught as law and reviewed in batches: AI Act Art. 3(49), Arts. 18, 20, 21 and Art. 26(3), (7)-(12) (record rev 7 → 8, after #78 and the Week 5 change (#81), which also took it to rev 7; Arts. 18, 20 and 21 added to its provisions list); GDPR Arts. 5, 6, 9, 25, 28, 32, 33 and 34, superseding the corpus v2 and library-additions proposals (rev 4 → 5); the three papers, for identification and abstract only (rev 2).
+- **Held, and named with the note:** Annex IV, Art. 53 and Art. 78 (flagged rows), Art. 3(23) (text only: the Week 2 pull request verifies it, so no flagged row that would break on merge), the GDPR's Art. 4 and Chapter V, the Product Liability Directive's Arts. 8 and 10, and the OWASP list. Paywalled standards are cited as metadata only.
+- **Replaced paragraphs as flagged rows.** Art. 10(1), 11(1), 17(2), 25(4) and 72(3) appear as flagged "requires update" rows; the lessons cite the amending points (2026/1744 Art. 1(9), (10), (11), (12), (30)).
+- **Interpretation labelled.** The financial-institution deeming in Art. 26(5) read as covering monitoring only; whether Art. 73 reaches Annex III systems before 2 December 2027 (two readings set out); whether a quarterly offline retrain "continues to learn" under Art. 43(4); the meaning of "revealing" in GDPR Art. 9(1); how Art. 4a and GDPR Art. 9(2) fit together.
+- **Quiz blueprint.** Ten questions per lesson, 40 in all: 16 operational compliance, 10 governance design, 10 legal analysis, 4 technical understanding (40/25/25/10, the plan's minimums), each with a `sourceRef`.
+- **Case packs not re-revisioned.** Exercises and the scenario are read from the files, so no pack revision was bumped. The employment-screening and public-benefits packs still record Art. 26(7) and 26(8) obligations as UNVERIFIED although both paragraphs are now verified; that is left for a pack refresh (`docs/ROADMAP.md`, "Week 6 follow-ups").
+
+### Tests
+
+- New `tests/unit/week6-lessons.test.ts` (11 tests), mirroring `week3-lessons.test.ts`, plus the quiz blueprint and the case exercises' marking guides; new `tests/e2e/week6-lessons.spec.ts` (3 tests: the week's lesson list, lesson (d)'s provision badges and graded quiz, Exercise 4b on the case page).
+- Updated to the new statuses: `cases.test.ts` (the capping test now uses GDPR Art. 35 as a whole, still unverified), `compliance.test.ts` (Art. 13 as the unverified example; Art. 6(1) now verified), `corpus.test.ts`, `reference-data.test.ts`, `signal-map.test.ts` (and `docs/SIGNAL_MAP_VIEW.md` regenerated), `tide-model-review.test.ts` (its "provision the lab does not record" is now Art. 22), and `content.test.ts` (Weeks 1-3, 5 and 6 full, after rebasing on Week 5).
+
 ## 2026-12-10 — TIDE workflow pin refresh after Week 5
 
 Branch `fm/aigl-tide-pin-refresh-21`. Week 5 (#81, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 6dad6a0 the pin from the previous refresh (#82) goes stale. The only change is `CHECKER_SHA256` (`7ba8b131…` → `d90648d19fbb5967d9103c21039e1e3c4908b3544289900b0156b00c2121bff3`), the hash of a build of `main` at 6dad6a0. Nothing else changes.

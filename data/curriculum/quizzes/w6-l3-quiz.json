@@ -1,0 +1,148 @@
+{
+  "id": "w6-l3-quiz",
+  "lessonSlug": "w6-l3-procurement-vendors",
+  "title": "Check: procurement, vendor terms and third-party risk",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Under Art. 25(4), first subparagraph, as replaced by Regulation (EU) 2026/1744 Art. 1(12), who must specify by written agreement the information, capabilities, technical access and assistance a high-risk system's provider needs?",
+      "options": [
+        { "id": "a", "text": "Only the supplier, at the provider's request." },
+        { "id": "b", "text": "The provider of the high-risk AI system and the third party that supplies an AI system, AI model, tools, services, components or processes used or integrated in it." },
+        { "id": "c", "text": "The deployer and the provider." },
+        { "id": "d", "text": "The AI Office, through model terms that bind the parties." }
+      ],
+      "correct": "b",
+      "explanation": "The replaced first subparagraph puts the duty on both: 'The provider of a high-risk AI system and the third party that supplies …' 'shall, by written agreement, specify' what the provider needs to comply. The AI Office's model terms are voluntary.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(12)" }
+    },
+    {
+      "id": "q2",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A component vendor's terms say: 'Vendor is not a provider of a high-risk AI system and has no obligations under the AI Act towards Customer.' The component feeds QPD Engine. What is the best response?",
+      "options": [
+        { "id": "a", "text": "Accept: the vendor is right that it is not the provider, so it owes nothing." },
+        { "id": "b", "text": "Reject the clause: the written-agreement duty in Art. 25(4) as replaced binds the supplier too, and breaches of Art. 25(4) are fineable under Art. 99(4)(da); a contract cannot contract out of it. Replace it with a schedule of the information and technical access Quillmere needs." },
+        { "id": "c", "text": "Accept, and rely on the GPAI Code of Practice instead." },
+        { "id": "d", "text": "Reject, because the vendor becomes the provider of QPD Engine." }
+      ],
+      "correct": "b",
+      "explanation": "The vendor is not QPD Engine's provider, but Art. 25(4) (as replaced by 2026/1744 Art. 1(12)) imposes the written-agreement duty on the supplier as well, and 2026/1744 Art. 1(38)(b) added breaches of Art. 25(2) and (4) to the infringements in Art. 99(4).",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(38)(b)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which suppliers are carved out of the written-agreement duty in Art. 25(4) as replaced?",
+      "options": [
+        { "id": "a", "text": "All suppliers established outside the Union." },
+        { "id": "b", "text": "Third parties making tools, services, processes or components, other than general-purpose AI models, accessible to the public under a free and open-source licence." },
+        { "id": "c", "text": "Any supplier of a general-purpose AI model." },
+        { "id": "d", "text": "SMEs and SMCs." }
+      ],
+      "correct": "b",
+      "explanation": "The paragraph 'shall not apply to third parties making accessible to the public tools, services, processes, or components, other than general-purpose AI models, under a free and open-source licence'. An open-weights general-purpose model is therefore not carved out.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(12)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The categoriser vendor's addendum lets it use Customer Data to train its models for other customers. Under the GDPR, what is the legal consequence for the vendor of processing for its own purposes?",
+      "options": [
+        { "id": "a", "text": "None, if the data are 'de-identified'." },
+        { "id": "b", "text": "A processor that determines the purposes and means of processing is considered a controller in respect of that processing (Art. 28(10)); Quillmere must also ask whether disclosing the data for that purpose is lawful and compatible." },
+        { "id": "c", "text": "The vendor becomes the provider of QPD Engine." },
+        { "id": "d", "text": "Quillmere becomes the vendor's processor." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 28(10): 'if a processor infringes this Regulation by determining the purposes and means of processing, the processor shall be considered to be a controller in respect of that processing'. The disclosure question for Quillmere engages Arts. 5(1)(b), 6(1) and 6(4) (interpretation of how they apply).",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 28(10)" }
+    },
+    {
+      "id": "q5",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A vendor offers to notify 'Security Incidents affecting Customer Data within 7 days of confirming them'. Which GDPR rule does that conflict with?",
+      "options": [
+        { "id": "a", "text": "None: seven days is within the 72 hours." },
+        { "id": "b", "text": "Art. 33(2): the processor notifies the controller without undue delay after becoming aware of a personal data breach. The controller's own 72-hour clock under Art. 33(1) runs from its awareness, so a seven-day post-confirmation window can make the controller late." },
+        { "id": "c", "text": "Art. 34(3): communications to data subjects." },
+        { "id": "d", "text": "Art. 28(9): the contract must be in writing." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 33(2): 'The processor shall notify the controller without undue delay after becoming aware of a personal data breach.' The trigger is awareness, not confirmation, and the controller needs the information to meet Art. 33(1).",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 33(2)" }
+    },
+    {
+      "id": "q6",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Why does a 'model change' clause (advance notice, version pinning, a test environment) matter for Quillmere even though the categoriser vendor owes Quillmere no AI Act duty about versions?",
+      "options": [
+        { "id": "a", "text": "It does not: model changes are the vendor's business." },
+        { "id": "b", "text": "Because Quillmere's own duties depend on it: testing against prior defined thresholds before release (Art. 9(8)), consistent performance (Art. 15(1)) and its own substantial-modification analysis (Art. 43(4)) all break if a component changes silently." },
+        { "id": "c", "text": "Because Art. 25(1) makes the vendor the provider whenever it updates the model." },
+        { "id": "d", "text": "Because the GDPR requires version pinning." }
+      ],
+      "correct": "b",
+      "explanation": "The contract term serves the buyer's own statutory duties: Art. 9(8) testing before placing on the market or putting into service, Art. 15(1) performance 'consistently … throughout their lifecycle', and the change analysis under Art. 43(4). A silent component change undermines all three.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(8)" }
+    },
+    {
+      "id": "q7",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A retail partner buys QPD Engine scores and wants to sell them under its own brand as 'Partner Score'. What does the AI Act say?",
+      "options": [
+        { "id": "a", "text": "Nothing: branding is a commercial matter." },
+        { "id": "b", "text": "Under Art. 25(1)(a), a third party that puts its name or trademark on a high-risk AI system already placed on the market or put into service is considered its provider, without prejudice to contractual arrangements allocating the obligations otherwise." },
+        { "id": "c", "text": "The partner becomes an importer under Art. 23." },
+        { "id": "d", "text": "Branding is prohibited for high-risk systems." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 25(1)(a) is the first of the three triggers that make a distributor, importer, deployer or other third party the provider of a high-risk AI system. The proviso preserves contractual allocation; what it preserves exactly is a question of interpretation (Week 2).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(1)" }
+    },
+    {
+      "id": "q8",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Tidewren's CTO writes: 'The vendor signed the General-Purpose AI Code of Practice, so we can rely on that.' What is the best governance response?",
+      "options": [
+        { "id": "a", "text": "Agree: the Code is binding law for signatories and gives downstream users rights." },
+        { "id": "b", "text": "The Code is a voluntary tool (published 10 July 2025 and confirmed adequate by the Commission and the AI Board); it tells Tidewren what the vendor has publicly committed to, but gives Tidewren no contractual rights. Make the commitments Tidewren needs, and the documentation, contractual." },
+        { "id": "c", "text": "Ignore the Code entirely; it has no relevance." },
+        { "id": "d", "text": "Rely on Art. 53(1)(b) as settled law instead." }
+      ],
+      "correct": "b",
+      "explanation": "The library verifies the Code's publication and status as an adequate voluntary tool, not its content. A voluntary public commitment is useful evidence but not an enforceable right for a downstream buyer. Art. 53(1)(b) is not yet verified in the library, so its content cannot be relied on as stated here.",
+      "sourceRef": { "sourceId": "ec-gpai-code-of-practice", "pinpoint": "Publication and status" }
+    },
+    {
+      "id": "q9",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Which GDPR term must a processing contract with an AI vendor stipulate on audits?",
+      "options": [
+        { "id": "a", "text": "That the controller may read the vendor's SOC 2 report once a year, nothing more." },
+        { "id": "b", "text": "That the processor makes available all information necessary to demonstrate compliance with Art. 28 and allows for and contributes to audits, including inspections, by the controller or an auditor it mandates (Art. 28(3)(h))." },
+        { "id": "c", "text": "That audits are at the processor's discretion." },
+        { "id": "d", "text": "The GDPR says nothing about audits." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 28(3)(h): the contract stipulates that the processor 'makes available to the controller all information necessary to demonstrate compliance with the obligations laid down in this Article and allow for and contribute to audits, including inspections, conducted by the controller or another auditor mandated by the controller'.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 28(3)(h)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Why should an issues list on an AI software contract signed today mention the new Product Liability Directive, and what may it say about the Directive's content?",
+      "options": [
+        { "id": "a", "text": "It should not: the Directive does not cover software." },
+        { "id": "b", "text": "Because 'product' includes software (Art. 4(1)) and the Directive applies to products placed on the market or put into service after 8 December 2026 (Art. 2(1) as corrected); the rules on who is liable and on presumptions (Arts. 8 and 10) are not yet verified in the library, so the list should flag them rather than state them." },
+        { "id": "c", "text": "Because the Directive caps a vendor's liability at the fees paid." },
+        { "id": "d", "text": "Because the Directive applied to all products since 2024." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 4(1): the definition of 'product' includes software. Art. 2(1), as corrected by the corrigendum of 7 May 2026: the Directive applies to products placed on the market or put into service after 8 December 2026. Arts. 8 and 10 are agent proposals awaiting sign-off.",
+      "sourceRef": { "sourceId": "eu-pld-2024-2853", "pinpoint": "Art. 4(1)" }
+    }
+  ]
+}

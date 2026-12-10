@@ -31,15 +31,16 @@
       "id": "agent-controls",
       "title": "Exercise 2 — Agent risk register and control design",
       "week": 6,
-      "prompt": "Redesign the controls for Tidewren's agent. In the Compliance Lab: complete the agentic fields of the inventory record where the facts allow; score the unscored risks and correct any risk status that the linked controls do not support; design controls for prompt injection, payee changes, wrong payments and the kill switch, each with an owner, a testing method and the evidence that would prove it operates; link them to the obligations and risks they address; and add remediation actions with owners and dates. Then write a note (about 800 words) explaining which risk is treated by which control, what residual risk remains, and how the losses from the September incident should be allocated between the user, Tidewren, the payment partner and the model vendor under the contracts you would want in place. Mark every legal statement about payment law as a pointer to be verified.",
+      "prompt": "Redesign the controls for Tidewren's agent. In the Compliance Lab: complete the agentic fields of the inventory record where the facts allow; score the unscored risks and correct any risk status that the linked controls do not support; design controls for prompt injection, payee changes, wrong payments and the kill switch, each with an owner, a testing method and the evidence that would prove it operates; link them to the obligations and risks they address; and add remediation actions with owners and dates. Then write a note (about 800 words) explaining which risk is treated by which control, what residual risk remains, and how the losses from the September incident should be allocated between the user, Tidewren, the payment partner and the model vendor under the contracts you would want in place. Add a one-page external communication plan for the September incident (Week 6, Lesson 4): for each audience (the affected user, other users, the payment partner, the model vendor, and any authority), what is said, when, by whom and with whose approval, and what is not said and why. For the US pilot, Regulation E § 1005.11(a)(1) (the definition of 'error' for error resolution) is verified in the library; mark every legal statement about EU payment law as a pointer to be verified.",
       "guidance": [
         "The approval screen shows the payee's name but not the account number. What exactly does the approval gate check?",
         "Is the September incident a prompt-injection problem, a payment-authorisation problem, or both? What would have stopped it?",
         "A penetration test that excluded the agent is evidence of what?",
         "What would you test to show the global kill switch works, and how often?",
-        "Which of these controls belong to the model vendor, and how would Tidewren know they operate?"
+        "Which of these controls belong to the model vendor, and how would Tidewren know they operate?",
+        "Who must hear about the September incident from Tidewren before anyone else does, and what must the message not speculate about?"
       ],
-      "sourceIds": ["eu-ai-act-2024-1689", "nist-ai-600-1", "nist-ai-rmf-1-0", "eu-gdpr-2016-679", "edpb-opinion-28-2024"],
+      "sourceIds": ["eu-ai-act-2024-1689", "nist-ai-600-1", "nist-ai-rmf-1-0", "eu-gdpr-2016-679", "edpb-opinion-28-2024", "us-reg-e-12-cfr-1005"],
       "answerLabel": "Your control design note",
       "links": [
         { "label": "Inventory (agentic fields)", "target": "inventory", "system": "errands-agent" },
@@ -52,7 +53,8 @@
         { "id": "controls", "criterion": "Control design", "description": "Each control is specific, owned, testable and linked to the risks and obligations it addresses; agent-specific risks (injection, tool misuse, irreversibility) are covered.", "maxScore": 4 },
         { "id": "register", "criterion": "Risk register", "description": "Scores and statuses are justified; no risk is marked treated by a control that does not treat it.", "maxScore": 4 },
         { "id": "allocation", "criterion": "Loss allocation", "description": "Allocates the incident's loss through contract and law, separating what is verified from pointers.", "maxScore": 4 },
-        { "id": "residual", "criterion": "Residual risk", "description": "States the residual risk honestly and who would have to accept it.", "maxScore": 4 }
+        { "id": "residual", "criterion": "Residual risk", "description": "States the residual risk honestly and who would have to accept it.", "maxScore": 4 },
+        { "id": "communication", "criterion": "External communication plan", "description": "Expected: one plan per audience with timing, owner and approver. The affected user hears first, in clear and plain language: what happened to their payment, what Tidewren is doing about the EUR 212, and what they can do now. Other users are told what changed (for example, that new payees now need the account number shown and approved) without alarm or blame. The payment partner gets the facts and a request to cooperate on recall, and the model vendor a technical report on the injection. Authorities are considered, with the basis for any notification stated or flagged as a pointer to be verified. A strong answer keeps verified facts apart from speculation about causes and liability, aligns messages with any legal clocks (for example GDPR Art. 33 if personal data were exposed), and says who may speak. 4 points: all audiences, timing, owners, consistency, and no speculation or admissions. 2-3 points: the main audiences covered but timing or ownership missing. 0-1 point: a press statement only, or messages that blame the user or the vendor before the facts are established.", "maxScore": 4 }
       ]
     }
   ]

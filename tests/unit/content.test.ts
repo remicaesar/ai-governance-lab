@@ -11,18 +11,15 @@ import { parseProvisions } from "@/lib/sources/provisions";
 const sourceIds = new Set(sourcesFile.sources.map((s) => s.id));
 
 describe("curriculum content integrity", () => {
-  it("has an eight-week program with Weeks 1 to 3 and 5 fully built from at least three lessons each", () => {
+  it("has an eight-week program with Weeks 1 to 3, 5 and 6 fully built from at least three lessons each, and the other weeks as outlines", () => {
     const p = getProgram();
     expect(p.weeks).toHaveLength(8);
-    const full = [1, 2, 3, 5];
-    for (const w of p.weeks) {
-      if (!full.includes(w.number)) {
-        expect(w.status, `week ${w.number}`).toBe("outline");
-        continue;
-      }
+    const full = [1, 2, 3, 5, 6];
+    for (const w of p.weeks.filter((x) => full.includes(x.number))) {
       expect(w.status, `week ${w.number}`).toBe("full");
       expect(w.lessons.length, `week ${w.number}`).toBeGreaterThanOrEqual(3);
     }
+    for (const w of p.weeks.filter((x) => !full.includes(x.number))) expect(w.status, `week ${w.number}`).toBe("outline");
   });
 
   it("every lesson parses, has a quiz with a valid answer key, and links to Week 1", () => {
