@@ -144,7 +144,7 @@ Week 1 showed how a model learns a protected characteristic it was never given. 
 
 **The burden of proof.** When persons "establish, before a court or other competent authority, facts from which it may be presumed that there has been direct or indirect discrimination, it shall be for the respondent to prove that there has been no breach of the principle of equal treatment" ([[src:eu-race-equality-2000-43|Art. 8(1)]]). *Interpretation:* for a scoring model, statistical evidence of disparate outcomes by a proxy-linked group is the obvious way to establish such facts. The lender then needs evidence of its own: that the criterion pursues a legitimate aim, and that using the model is appropriate and necessary. That evidence is the monitoring QPD Engine does not have. Its file records "no monitoring by age, sex, nationality or postcode cluster". The legal duty sits in the burden of proof; the governance consequence is a monitoring programme.
 
-The Directive's Art. 5 on sex as an actuarial factor in insurance and related financial services is **not yet verified in the library**, and an agent reading records that part of it was declared invalid. Do not rely on Art. 5 for pricing models until it has been read and verified.
+Directive 2004/113/EC's Art. 5 on sex as an actuarial factor in insurance and related financial services is **not yet verified in the library**, and an agent reading records that part of it was declared invalid. Do not rely on Art. 5 for pricing models until it has been read and verified.
 
 ## 3. Consumer protection: the UCPD's general clause
 

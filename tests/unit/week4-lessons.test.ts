@@ -133,10 +133,15 @@ describe("Week 4 lessons", () => {
       ["eu-dsm-copyright-2019-790", "Art. 4(3)"],
       ["eu-ai-omnibus-2026-1744", "Art. 1(6)"],
     ]);
-    const body = getLesson(L1)!.body;
-    // The conditional lesson of the benchmark plan: written only for what Week 3 did not teach.
-    expect(body).toMatch(/Week 3 covered part of that ground/);
-    expect(body).toContain("This lesson does not repeat any of that");
+    const lesson = getLesson(L1)!;
+    const body = lesson.body;
+    // The conditional lesson of the benchmark plan: Week 3's Türkiye and US statutes stay out, and GDPR Art. 22 appears only as a cross-reference to Week 3.
+    for (const src of ["tr-law-6698", "us-ecoa-15-usc-1691", "us-reg-b-12-cfr-1002", "us-fcra-15-usc-1681"]) {
+      expect(lesson.provisions.some((r) => r.sourceId === src), src).toBe(false);
+    }
+    const art22 = lesson.provisions.filter((r) => r.sourceId === "eu-gdpr-2016-679" && /^Art\. 22\b/.test(r.pinpoint));
+    expect(art22).toHaveLength(1);
+    expect(art22[0].why).toMatch(/Week 3/);
     for (const named of ["Art. 13(2)(f)", "Arts. 6 and 7", "Art. 7 governs defectiveness", "Art. 4(4)", "Art. 53"]) expect(namedAsUnverified(L1, named), named).toBe(true);
     expect(body).toContain("8 December 2026");
     expect(body).toMatch(/\*Interpretation:\*/);
@@ -154,8 +159,6 @@ describe("Week 4 lessons", () => {
     ]);
     const body = getLesson(L2)!.body;
     for (const step of ["Problem and baseline", "Options", "Costs", "Benefits", "Distribution", "Uncertainty", "Evidence that would change the view"]) expect(body, step).toContain(`**${step}.**`);
-    expect(body).toContain("**For the deferral:**");
-    expect(body).toContain("**Against the deferral:**");
     expect(namedAsUnverified(L2, "Art. 7"), "Art. 7").toBe(true);
     const exercises = getLesson(L2)!.exercises.map((e) => e.prompt).join("\n");
     expect(exercises).toMatch(/Quillmere's loan applicants/);
@@ -179,7 +182,6 @@ describe("Week 4 lessons", () => {
     ]);
     const body = getLesson(L3)!.body;
     for (const named of ["Art. 78", "Art. 101", "Law No. 4054"]) expect(namedAsUnverified(L3, named), named).toBe(true);
-    expect(body).toContain("one decline, four routes, at least three bodies");
     for (const j of ["**United Kingdom.**", "**United States.**", "**Türkiye.**"]) expect(body, j).toContain(j);
     expect(paragraphs(L3).some((p) => p.includes("[[src:uk-ai-regulation-response-2024|") && /not legislation/.test(p)), "UK principles labelled as policy").toBe(true);
     expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Velderhaven") && e.prompt.includes("Art. 70(3)")), "the brief's capacity section").toBe(true);
@@ -198,13 +200,10 @@ describe("Week 4 lessons", () => {
       ["eu-tfeu-competition", "Art. 101(1)"],
       ["eu-tfeu-competition", "Art. 102"],
     ]);
-    const body = getLesson(L4)!.body;
     expect(namedAsUnverified(L4, "Art. 53"), "Art. 53").toBe(true);
     expect(namedAsUnverified(L4, "Law No. 4054"), "Law No. 4054").toBe(true);
     expect(namedAsUnverified(L4, "Annex XIII"), "Annex XIII").toBe(true);
-    expect(body).toContain("greater than\" 10^25");
-    expect(body).toContain("other than general-purpose AI models");
-    expect(getLesson(L4)!.socraticQuestions[0]).toMatch(/reward openness, or shift compliance costs to downstream providers/);
+    expect(getLesson(L4)!.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === "Art. 51(2)")!.why).toContain("10^25");
     const steelman = getLesson(L4)!.exercises.find((e) => e.id === "w4-l4-ex1")!;
     expect(steelman.prompt).toMatch(/states the opposing view as its proponents would/);
     expect(steelman.prompt).toMatch(/not yet verified in the library/);

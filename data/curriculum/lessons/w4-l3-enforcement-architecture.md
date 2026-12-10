@@ -187,7 +187,7 @@ Art. 70(3) sets a demanding standard: personnel with "an in-depth understanding 
 
 - **Centralise or distribute?** The EU centralised model supervision and, since 2026, supervision of vertically integrated systems. Sector supervision of AI uses stays national and distributed. State the strongest case for a single EU AI agency, and the strongest case against it.
 - **Existing regulators or a new one?** Art. 74(6) hands credit models to financial supervisors who know credit but may not know models; a new AI authority would know models but not credit. Which knowledge is harder to acquire?
-- **Complaints as data or as rights?** Art. 85 treats complaints as input to market surveillance. The GDPR treats complaints as a procedure with an outcome. Which serves affected persons better, and which serves effective supervision?
+- **Complaints as data or as rights?** Art. 85 treats complaints as input to market surveillance. Does the GDPR's complaint route (its Art. 77, not yet verified in the library) instead make a complaint a procedure with an outcome? Read it before you answer. Which model serves affected persons better, and which serves effective supervision?
 
 ## Summary
 
