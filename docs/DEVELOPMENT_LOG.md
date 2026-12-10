@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after the 2026-12-07 source refresh
+
+Branch `fm/aigl-tide-pin-refresh-15`. The R1 weekly source refresh (#69) changed the seed data the checker bundles, so once Railway deployed `main` at fd632de the lab's `.github/workflows/tide.yml` pinned a stale SHA-256 and every pull request's TIDE check stopped with "TIDE serves a different checker than this workflow pins". The only change is `CHECKER_SHA256` (`80bd0bea…` → `46b8fd69f37fae946b8811b3b3bc7620f8753bb2ce3f5fa300ad125534fd955e`), the hash of a build of `main` at fd632de. Pull requests that change seed data (the academy weeks, library additions) change the bundle again, so another refresh follows once they merge. Nothing else changes.
+
 ## 2026-12-06 — TIDE workflow pin refresh after M11d
 
 Branch `fm/aigl-tide-pin-refresh-14`. M11d (entry below) changed the checker bundle (scanner `repo-scan-0.10.0`), so once Railway deployed `main` at da1d2fd the lab's `.github/workflows/tide.yml` pinned a stale SHA-256. The only change is `CHECKER_SHA256` (`b2c6072b…` → `80bd0bea6aa059c0f99dffa227553c918be95fa324a656097601b4c935c20638`), the hash of a build of `main` at da1d2fd; the build is deterministic, so a macOS build equals the Linux one Railway serves. Nothing else changes.
