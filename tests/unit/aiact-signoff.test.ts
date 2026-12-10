@@ -56,14 +56,16 @@ describe("AI Act sign-off of 2026-12-01", () => {
     expect(status(CONSOLIDATED, "Art. 16")).toBe("UNVERIFIED");
   });
 
-  it("the Quillmere provider-obligations row reflects the Art. 16 sign-off and stays UNVERIFIED on Art. 3(11)", () => {
+  it("the Quillmere provider-obligations row reflects the Art. 16 sign-off and the 2026-12-10 Art. 3(11) check, and its stored status stays UNVERIFIED", () => {
     const pack = getCase("fintech-credit-scoring")!.pack;
-    expect(pack.rev).toBe(3);
+    expect(pack.rev).toBe(4);
     const row = pack.obligations.find((o) => o.key === "aia-provider-role")!;
     expect(row.applicabilityRationale).not.toMatch(/not re-read/);
     expect(row.applicabilityRationale).toContain("2026-12-01");
+    expect(row.applicabilityRationale).toContain("2026-12-10");
     expect(status(AIA, "Art. 16")).toBe("VERIFIED");
-    expect(provisionBasis(db, AIA, row.provision).status).toBe("UNVERIFIED");
+    // Every cited provision is verified now; the stored status is the learner's to raise.
+    expect(provisionBasis(db, AIA, row.provision).status).toBe("VERIFIED");
     expect(row.verificationStatus).toBe("UNVERIFIED");
   });
 });

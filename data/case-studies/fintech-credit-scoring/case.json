@@ -1,5 +1,5 @@
 {
-  "rev": 3,
+  "rev": 4,
   "organization": {
     "name": "Quillmere Credit B.V. (fictional)",
     "description": "Fictional consumer lender established in the Netherlands, lending to consumers in NL, BE and DE and licensing its score to two retail partners. Teaching scenario only.",
@@ -110,7 +110,7 @@
       "provision": "Art. 3(3), 3(11); Art. 16",
       "obligation": "A person that develops an AI system and puts it into service under its own name, including for own use, is a provider; providers of high-risk systems carry the Art. 16 obligations.",
       "actor": "Provider",
-      "applicabilityRationale": "Quillmere develops the model in-house, uses it itself and licenses it to partners. Draft view: Quillmere is provider and deployer. The Art. 16 text was checked against the OJ text (32024R1689) compared with the consolidated text 02024R1689-20260727: it is not amended by Regulation (EU) 2026/1744, and the library's Art. 16 check was verified on 2026-12-01. Art. 3(11) has no verified check in the library, so this row stays UNVERIFIED.",
+      "applicabilityRationale": "Quillmere develops the model in-house, uses it itself and licenses it to partners. Draft view: Quillmere is provider and deployer. The Art. 16 text was checked against the OJ text (32024R1689) compared with the consolidated text 02024R1689-20260727: it is not amended by Regulation (EU) 2026/1744, and the library's Art. 16 check was verified on 2026-12-01. Art. 3(11) ('putting into service' includes supply 'for own use') is a VERIFIED agent check since 2026-12-10 (counsel to re-check), so every provision this row cites is now verified; the row itself stays UNVERIFIED until you review it and record its basis.",
       "requiredControls": "Role map per system; provider obligations work plan (risk management, data governance, technical documentation, logging, instructions for use, human oversight design, accuracy/robustness, QMS, conformity assessment, registration).",
       "evidence": "Role analysis memo; provider work plan",
       "controlOwner": "Compliance + Model Risk",
