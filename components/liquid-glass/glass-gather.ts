@@ -232,6 +232,7 @@ function fieldOf(): Field | null {
   if (field !== undefined) return field
   field = null
   const canvas = document.createElement('canvas')
+  // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true })
   const picture = document.createElement('canvas')
   const ctx = picture.getContext('2d')

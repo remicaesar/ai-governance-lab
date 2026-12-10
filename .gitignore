@@ -23,7 +23,6 @@ next-env.d.ts
 *.sqlite-wal
 *.sqlite-shm
 /backups/
-/.scratch-data/
 
 # generated exports (personal work product; regenerate from the database)
 *.generated.md

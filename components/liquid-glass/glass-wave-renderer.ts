@@ -554,6 +554,7 @@ export class WaveRenderer {
       depth: false,
       stencil: false,
       preserveDrawingBuffer: false,
+      // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
       failIfMajorPerformanceCaveat: true,
     })
     this.ok = !!gl

@@ -430,6 +430,7 @@ function bandOf(): Band | null {
   if (band !== undefined) return band
   band = null
   const canvas = document.createElement('canvas')
+  // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true })
   if (!gl) return null
   const compile = (type: number, source: string) => {
