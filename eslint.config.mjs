@@ -21,8 +21,6 @@ const eslintConfig = defineConfig([
     "data/local/**",
     // Vendored Liquid Glass UI (MIT, bilalgursen/liquid-glass), copied verbatim; never edited here.
     "components/liquid-glass/**",
-    ".scratch-data/**",
-    ".taste-skill/**",
   ]),
 ]);
 
