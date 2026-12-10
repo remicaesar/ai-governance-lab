@@ -1,0 +1,148 @@
+{
+  "id": "w6-l4-quiz",
+  "lessonSlug": "w6-l4-production-incidents",
+  "title": "Check: monitoring, incidents, communication and switching off",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of the following is within the definition of 'serious incident' in Art. 3(49)?",
+      "options": [
+        { "id": "a", "text": "Any outage of an AI system lasting more than an hour that stops it producing outputs for deployers, whatever its consequences for people." },
+        { "id": "b", "text": "An incident or malfunctioning that directly or indirectly leads to infringement of Union-law obligations protecting fundamental rights." },
+        { "id": "c", "text": "A complaint by a customer about an AI decision." },
+        { "id": "d", "text": "Any drop in model accuracy beyond the level declared in the instructions for use, because the declared level is a fundamental-rights safeguard." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(49) covers an incident or malfunctioning that directly or indirectly leads to (a) death or serious harm to health, (b) serious and irreversible disruption of critical infrastructure, (c) 'the infringement of obligations under Union law intended to protect fundamental rights', or (d) serious harm to property or the environment. Outages, complaints and accuracy drops may be signals, but they are not in the definition as such.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(49)" }
+    },
+    {
+      "id": "q2",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A provider becomes aware of a serious incident (not a death, not critical infrastructure, not widespread). What is the outer limit for its report under Art. 73(2)?",
+      "options": [
+        { "id": "a", "text": "Within 30 days after the provider's internal investigation is complete, so that the report states the root cause and the corrective action taken." },
+        { "id": "b", "text": "Only once a complete report can be made, because Art. 73 does not allow an incomplete initial report to be followed by a later one." },
+        { "id": "c", "text": "72 hours after becoming aware." },
+        { "id": "d", "text": "Immediately after establishing a causal link or its reasonable likelihood, and in any event within 15 days of becoming aware." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 73(2) sets 15 days as the outer limit, and the period must take account of the incident's severity. Two days apply to widespread infringements and Art. 3(49)(b) incidents (Art. 73(3)), ten days to a death (Art. 73(4)). Art. 73(5) allows an incomplete initial report. 72 hours is the GDPR's breach-notification period.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 73(2)" }
+    },
+    {
+      "id": "q3",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "A retail partner (deployer) identifies a serious incident involving QPD Engine. Whom must it inform, and in what order, under Art. 26(5)?",
+      "options": [
+        { "id": "a", "text": "Immediately: first the provider, then the importer or distributor and the market surveillance authorities; if the provider is unreachable, Art. 73 applies." },
+        { "id": "b", "text": "Its own affected customers first, so they can seek redress, and then the provider, within the 15 days that Art. 73(2) allows for the serious-incident report." },
+        { "id": "c", "text": "No one: reporting serious incidents is solely the provider's job under Art. 73, and a deployer's only duty is to keep the automatically generated logs for the provider." },
+        { "id": "d", "text": "The market surveillance authority only, directly and within 72 hours, so that the provider cannot influence what the deployer reports." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 26(5): where deployers have identified a serious incident, 'they shall also immediately inform first the provider, and then the importer or distributor and the relevant market surveillance authorities'. 'If the deployer is not able to reach the provider, Article 73 shall apply mutatis mutandis.'",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 26(5)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "After reporting a serious incident, Quillmere's engineers want to hot-fix the model immediately. What does Art. 73(6) require?",
+      "options": [
+        { "id": "a", "text": "Delete the logs to protect personal data." },
+        { "id": "b", "text": "Fix it at once: Art. 73(6) puts corrective action first, so the hot-fix should ship before the investigation and before telling the authorities." },
+        { "id": "c", "text": "Investigate without delay, but make no change that may affect evaluating the causes before informing the competent authorities of it." },
+        { "id": "d", "text": "Wait for the authority's written permission before taking any action at all, including suspending the system or starting an internal investigation." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 73(6): the provider investigates without delay, with a risk assessment and corrective action, cooperates with the authorities, and 'shall not perform any investigation which involves altering the AI system concerned in a way which may affect any subsequent evaluation of the causes of the incident, prior to informing the competent authorities of such action'. Preserve the version, data and logs first.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 73(6)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "The second subparagraph of Art. 26(5) deems a financial institution's monitoring obligation fulfilled through its internal-governance rules. What does it cover, on its words?",
+      "options": [
+        { "id": "a", "text": "Only the monitoring obligation in the first subparagraph; that subparagraph's duties to inform, suspend and report are not covered (interpretation)." },
+        { "id": "b", "text": "All deployer obligations in Art. 26, because financial institutions' internal-governance rules are treated as equivalent to the whole of that Article." },
+        { "id": "c", "text": "Nothing: it applies only to providers." },
+        { "id": "d", "text": "All of Art. 26(5), including suspension and serious-incident reporting, because those duties form part of the monitoring the paragraph describes." }
+      ],
+      "correct": "a",
+      "explanation": "The second subparagraph refers to 'the monitoring obligation set out in the first subparagraph'. Reading it as leaving the suspension and incident duties untouched is an interpretation of that wording, and the lesson labels it as such. A bank's governance framework is not a reason to drop the suspension and incident controls.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 26(5)" }
+    },
+    {
+      "id": "q6",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The Help Assistant shows one applicant another applicant's PD band and reason codes, likely resulting in a risk to that person. What does the GDPR require of Quillmere as controller?",
+      "options": [
+        { "id": "a", "text": "Notify the market surveillance authority within 15 days under Art. 73 of the AI Act, which displaces GDPR breach notification whenever the breach is caused by a high-risk AI system." },
+        { "id": "b", "text": "Notify the supervisory authority only if more than 100 people are affected; a breach affecting a single applicant needs no notification or record." },
+        { "id": "c", "text": "Nothing unless the AI Act serious-incident test in Art. 3(49) is met, because the AI Act is the special law for breaches caused by AI systems." },
+        { "id": "d", "text": "Notify the supervisory authority without undue delay, within 72 hours where feasible (Art. 33(1)); document it (Art. 33(5)); tell the person if high risk (Art. 34(1))." }
+      ],
+      "correct": "d",
+      "explanation": "GDPR Art. 33(1) (72 hours where feasible, unless unlikely to result in a risk), Art. 33(5) (document every breach) and Art. 34(1) (communicate high-risk breaches to data subjects without undue delay, subject to Art. 34(3)). These clocks run in parallel with any AI Act reporting.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 33(1)" }
+    },
+    {
+      "id": "q7",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Art. 14(4)(e) requires that overseers be enabled to interrupt a high-risk system through a 'stop' button 'or a similar procedure that allows the system to come to a halt in a safe state'. Which deactivation design best fits QPD Engine?",
+      "options": [
+        { "id": "a", "text": "Asking the categoriser vendor to switch off its component, which stops QPD Engine from scoring because one of its feature inputs disappears." },
+        { "id": "b", "text": "A switch that approves all applications automatically while the model is off, so customers are never left waiting for a credit decision." },
+        { "id": "c", "text": "A tested switch per channel, held by a named role with authority at any hour, routing to manual underwriting with a capacity limit, and a recovery gate." },
+        { "id": "d", "text": "A switch in the code that has never been tested, as at Tidewren, documented in the runbook, available to any on-call engineer with production access and reviewed annually." }
+      ],
+      "correct": "c",
+      "explanation": "'A safe state' is the design requirement: switching off must not approve or decline everyone. A deactivation control needs an owner with authority, a defined fallback, technical switches for each channel, regular tests with evidence, and a controlled return. An untested switch is a control with no operating evidence.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 14(4)(e)" }
+    },
+    {
+      "id": "q8",
+      "competency": "TECHNICAL_UNDERSTANDING",
+      "prompt": "Why can QPD Engine's monitoring not rely on observed defaults alone to detect a bad retrain quickly?",
+      "options": [
+        { "id": "a", "text": "Because observed defaults are personal data of the applicants, and Art. 10 of the AI Act forbids using personal data in post-market monitoring." },
+        { "id": "b", "text": "Outcomes mature over the twelve-month horizon, so it also needs leading indicators: input drift, segment decision-rate shifts, overrides, complaints." },
+        { "id": "c", "text": "Because default rates never change between retrains, so they carry no signal about whether a new model version performs worse." },
+        { "id": "d", "text": "Because the AI Act forbids outcome-based monitoring of credit models and requires monitoring of inputs alone under the post-market monitoring plan." }
+      ],
+      "correct": "b",
+      "explanation": "Outcome-based metrics lag by the prediction horizon. Effective post-market monitoring (Art. 72(2) requires active and systematic collection and analysis) combines lagging outcome measures with leading indicators on inputs, outputs and human signals, each with thresholds and owners.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 72(2)" }
+    },
+    {
+      "id": "q9",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The replaced Art. 72(3) says the Commission will adopt guidance, including a template, on the post-market monitoring plan by 2 September 2027. What should a provider releasing an Annex III system on 2 December 2027 do now?",
+      "options": [
+        { "id": "a", "text": "Nothing: Art. 72 does not apply to Annex III systems, only to the Annex I products covered by Union harmonisation legislation." },
+        { "id": "b", "text": "Ask the deployers to write the plan, since post-market monitoring under Art. 72 is a deployer duty and the provider only receives their reports." },
+        { "id": "c", "text": "Wait for the Commission's template before writing anything, because a plan drafted earlier will have to be discarded and rewritten in the required form." },
+        { "id": "d", "text": "Build the plan now as part of the technical documentation, and adjust it to the template when the guidance arrives (interpretation of timing)." }
+      ],
+      "correct": "d",
+      "explanation": "As replaced by 2026/1744 Art. 1(30), the post-market monitoring system 'shall be based on a post-market monitoring plan' that is 'part of the technical documentation', and the template is due by 2 September 2027. Documentation must exist before putting into service, so waiting is risky; the timing advice is labelled interpretation.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(30)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Art. 73 sits in Chapter IX, which on the face of Art. 113 has applied since 2 August 2026, while the Annex III high-risk rules apply from 2 December 2027. How should Quillmere handle the question whether it must report serious incidents involving QPD Engine today?",
+      "options": [
+        { "id": "a", "text": "State as settled law that Art. 73 does not apply to QPD Engine until 2 August 2028, because the Annex III deferral moves every related chapter with it." },
+        { "id": "b", "text": "Treat it as interpretation: set out both readings, build to the stricter one, record the decision, and note that GDPR Arts. 33-34 apply today anyway." },
+        { "id": "c", "text": "Ask the retail partners to decide, since as deployers they carry the reporting duty and must choose which reading of Art. 113 to follow." },
+        { "id": "d", "text": "Ignore it until an authority asks, then adopt whichever reading the authority prefers; no record of the reasoning is needed in the meantime." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 113 (general date 2 August 2026, with exceptions) and 2026/1744 Art. 1(40) (Chapter III, Sections 1-3 from 2 December 2027 for Annex III) leave room for two readings of Art. 73's reach before December 2027. A defensible governance answer labels the interpretation, chooses a cautious design and records why.",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 113" }
+    }
+  ]
+}

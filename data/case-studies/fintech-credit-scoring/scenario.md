@@ -54,6 +54,29 @@ The file is incomplete. Good analysis identifies which missing facts change the 
 - Week 2 (EU AI Act architecture, roles and risk classification): Exercise 2a classifies the three systems with the Risk Assessment Wizard; Exercise 2b is the role and classification memo.
 - Week 3 (comparative regulation): Exercise 2c is the comparative note on QPD Engine licensed to lenders in England, Colorado and Türkiye alongside its EU use.
 - Week 5 (frameworks and standards): Exercise 3, the framework-to-law crosswalk (the week's assignment), and Exercise 3b, the stakeholder map and risk assessment of QPD Engine under AI Act Art. 9.
-- Week 6 (operational compliance): the gap analysis and remediation plan.
+- Week 6 (governing the lifecycle): Exercise 4 is the gap analysis and remediation plan (the week's assignment); Exercise 4a is the evaluation-design lab for QPD Engine's quarterly retrain; Exercise 4b is the issues list and redlines on the categoriser vendor's AI addendum in section 6.
 - Week 7 (end-to-end simulation): the completed impact assessment and the draft audit report.
 - The Compliance Lab holds Quillmere's three systems (QPD Engine, QFS Fraud Screen and Quillmere Help Assistant), an obligations matrix, controls, a draft impact assessment with a partly completed risk register, and two evidence items. All of them are drafts with deliberate gaps for you to find and complete.
+
+## 6. The categoriser vendor's AI services addendum (Exercise 4b)
+
+> **Fictional document.** The vendor, its product and every clause below are invented for teaching. The addendum is deliberately one-sided and contains drafting problems on purpose. It is not a model contract, and nothing in it is a statement about any real vendor's terms.
+
+In November 2026 the vendor of QPD Engine's transaction categoriser, **Tallyfold Data B.V.** (fictional, established in the Netherlands), sent Quillmere an "AI Services Addendum" to its master services agreement, to be signed before the January 2027 renewal. The categoriser receives each applicant's open-banking transactions through an API and returns a category label per transaction ("rent", "salary", "gambling", "healthcare", "donations", "trade union dues" and about 80 others). QPD Engine builds income, expense and behaviour features from the labels.
+
+**AI Services Addendum (extract)**
+
+1. **Definitions.** "Customer Data" means transaction data submitted by Customer through the API and the labels returned. "Model" means Tallyfold's categorisation models as updated from time to time.
+2. **Use of Customer Data.** Tallyfold may use Customer Data, in de-identified form, to train, improve and develop the Model and its other products and services, including for other customers.
+3. **Model updates.** Tallyfold may update the Model at any time. Material changes will be described in release notes published on Tallyfold's website.
+4. **Performance.** Tallyfold will perform the Services with reasonable skill and care. Tallyfold gives no warranty as to the accuracy or completeness of any label.
+5. **Information.** On request, Tallyfold will provide a summary description of the Model, subject to Clause 11 (Confidentiality). Tallyfold does not disclose the sources of its training data or its evaluation results.
+6. **Audit.** Customer may audit Tallyfold's compliance with this Addendum once per calendar year, on 60 days' notice and at Customer's cost, by reviewing Tallyfold's most recent independent assurance report.
+7. **Security incidents.** Tallyfold will notify Customer of a Security Incident affecting Customer Data within seven (7) days of confirming it.
+8. **Sub-processors.** Tallyfold may engage sub-processors. A current list is available on its website.
+9. **Liability.** Tallyfold's total liability under the Agreement is limited to the fees paid by Customer in the three (3) months before the claim. Tallyfold is not liable for indirect or consequential loss, including regulatory fines, penalties and third-party claims.
+10. **Location.** The Services are hosted in the European Union. Support may be provided from outside the European Union.
+11. **Confidentiality.** Each party keeps the other's confidential information confidential, except as required by law.
+12. **Suspension.** Tallyfold may suspend the Services immediately for non-payment or suspected misuse.
+13. **Termination.** On termination, Tallyfold will delete Customer Data within 90 days. Label history is not provided.
+14. **AI regulation.** Tallyfold is not a provider of a high-risk AI system and has no obligations under Regulation (EU) 2024/1689 towards Customer. Customer is solely responsible for its use of the labels.

@@ -474,7 +474,7 @@
       "id": "gap-remediation-6",
       "title": "Exercise 4 — Gap analysis and remediation plan",
       "week": 6,
-      "prompt": "Run the gap analysis for QPD Engine and for the Quillmere organisation and turn it into a remediation plan. In the Compliance Lab: complete the controls register so that every obligation has at least one control with an owner, a testing method and evidence; score the unscored rows of the impact assessment's risk register and link each risk to the controls that treat it; record evidence items for the operating controls; then create remediation actions, from gap findings where possible, each with an owner, a due date tied to the date the obligation applies, and a priority. Finally, write a memo of about 1,000 words explaining your priorities: which findings are substantive and which are record hygiene, which risks you would treat and which you would accept, and on whose authority.",
+      "prompt": "Run the gap analysis for QPD Engine and for the Quillmere organisation and turn it into a remediation plan. In the Compliance Lab: complete the controls register so that every obligation has at least one control with an owner, a testing method and evidence; score the unscored rows of the impact assessment's risk register and link each risk to the controls that treat it; record evidence items for the operating controls; then create remediation actions, from gap findings where possible, each with an owner, a due date tied to the date the obligation applies, and a priority. Finally, write a memo of about 1,000 words explaining your priorities: which findings are substantive and which are record hygiene, which risks you would treat and which you would accept, and on whose authority. Write the draft and the memo before you read the rubric: the rubric is the marking guide and states the expected analysis. Week 6, Lessons 6.1 to 6.4, give the provisions; Lesson 6.1, Exercise 1, is the first half of this exercise.",
       "guidance": [
         "The risk register says the segment-degradation risk is 'treated' by the monthly dashboard. The dashboard reports overall rates only. Is the risk treated?",
         "One evidence item is a model card from 2024, before four retrainings. What does it prove about the control today?",
@@ -521,26 +521,224 @@
         {
           "id": "register",
           "criterion": "Controls and evidence",
-          "description": "Every obligation has a control with an owner, testing method and evidence; evidence items are current and linked to the controls they prove.",
-          "maxScore": 4
+          "maxScore": 4,
+          "description": "Expected analysis: every obligation in the matrix has at least one control with an objective, an owner (a role), a frequency, a testing method and evidence. The four seeded controls are assessed on design and operation: the classification memo is a design-stage control with no evidence (one finding, not two); the monthly performance dashboard operates but is badly designed for segment degradation because it reports overall rates only; underwriter override logging has no test method and no evidence, and does nothing against automation bias (Art. 14(4)(b)) until overrides are analysed; the literacy module's 'attendance tracking' tests an input against the outcome in Art. 26(2). Provider controls are added for Art. 9 (method, register, residual-risk acceptance under Art. 9(5), test plans dated before tests under Art. 9(8)), Art. 10(2)-(3) (data governance, representativeness), Arts. 12 and 19 and Art. 26(6) (logging, and retention of at least six months against today's 30 and 90 days), Art. 13(3) (instructions for use for each version), Art. 14(4) (oversight design), Art. 15 (declared accuracy, robustness, security), Art. 17(1) (QMS, accountability framework) and Art. 18(1) (versioned documentation). The 2024 model card is recorded as evidence of the 2024 model only. 4 points: all obligations covered, seeded controls assessed on both design and operation, provider controls added with testable evidence, retention gap found. 2-3 points: register complete but seeded controls accepted at face value, or provider controls listed without test methods or evidence. 0-1 point: controls without owners or evidence, or the dashboard treated as an adequate monitoring control."
         },
         {
           "id": "risks",
           "criterion": "Risk register",
-          "description": "Unscored risks are scored with reasons; risk statuses match what the linked controls actually do.",
-          "maxScore": 4
+          "maxScore": 4,
+          "description": "Expected analysis: the unscored risks are scored with reasons, and every status matches what the linked controls actually do. Segment degradation is not 'treated' by an aggregate dashboard, so its status changes until a sliced monitoring control exists (Lesson 6.4). Inferred special-category data is scored as a GDPR Art. 9(1) risk (transaction labels 'revealing' health or trade-union membership; reading of 'revealing' labelled interpretation) with options: drop, justify under Art. 9(2), or restrict to bias detection under Art. 4a (2026/1744 Art. 1(6)) and its conditions. Proxy discrimination gets an owner and links to subgroup testing (Art. 10(2)(f)-(g)) and monitoring. The no-contest route is linked to controls on GDPR Art. 22 (automatic declines above 18% PD are never reviewed) and to the Art. 26(11) notice. 4 points: all risks scored with reasons, statuses corrected, each risk linked to the control that treats it. 2-3 points: scores given but statuses left as seeded, or links missing. 0-1 point: risks left unscored, or the segment-degradation risk left 'treated'."
         },
         {
           "id": "plan",
           "criterion": "Remediation plan",
-          "description": "Actions are specific, owned, dated against the applicable dates, and prioritised; findings are traced to actions.",
-          "maxScore": 4
+          "maxScore": 4,
+          "description": "Expected analysis: actions are specific, owned, dated and prioritised, traced to findings. Due dates follow the date each obligation applies: the AI Act's Chapter III, Sections 1-3 apply to QPD Engine from 2 December 2027 (Art. 113 as amended by 2026/1744 Art. 1(40)), so provider and deployer controls are built and evidenced before then, with time for a dry run; the GDPR applies now, so the Art. 22 review route, the Art. 9 analysis of transaction categories and the Art. 5(1) and 6(4) analysis of training data come first; Art. 4 (AI literacy, as replaced by 2026/1744 Art. 1(5)) already applies. A strong plan also schedules the vendor terms for the categoriser (Art. 25(4) as replaced; Exercise 4b) and the instructions for use the retail partners need. 4 points: every finding traced to an action with owner and a date tied to the right application date, and GDPR items ahead of AI Act items. 2-3 points: actions dated but with one date for everything, or not traced to findings. 0-1 point: actions without owners or dates, or every date set to 2 August 2026 or 2 August 2028."
         },
         {
           "id": "judgement",
           "criterion": "Prioritisation and risk acceptance",
-          "description": "Separates substantive findings from record hygiene; explains risk acceptance and who may decide it, without implying compliance.",
-          "maxScore": 4
+          "maxScore": 4,
+          "description": "Expected analysis: the memo separates substantive findings (no review of automatic declines, unmonitored segments, special-category inferences, log retention below the minimum) from record hygiene (stale model card, missing test methods on otherwise sound controls). It explains which risks are treated and which accepted, and on whose authority: residual risk must be 'judged to be acceptable' (Art. 9(5)) by the person the accountability framework names (Art. 17(1)(m)), usually an executive owner rather than compliance. A risk whose acceptance would mean continuing an unlawful practice (for example solely automated declines without the safeguards GDPR Art. 22 requires) is not acceptable by anyone. The memo does not depend on the financial-institution deeming in Art. 17(4) or Art. 26(5) without establishing Quillmere's licence status, which the file leaves open. It makes no statement that Quillmere is or will be compliant. 4 points: clear priorities, honest acceptance analysis naming the authority, the licence question flagged. 2-3 points: priorities sound but acceptance authority vague. 0-1 point: risk acceptance by the compliance team as a matter of course, or a statement of compliance."
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "maxScore": 4,
+          "description": "Start at 4 and deduct one point for each: treating the aggregate dashboard as treating segment degradation; recording a control as operating without evidence, or recording one gap twice; dating everything to one deadline; assuming the Art. 17(4) or Art. 26(5) deeming applies without establishing that Quillmere is a financial institution under Union financial services law; stating the content of Annex IV as law although it is not verified in the library; accepting the 2024 model card as evidence of the current model."
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "maxScore": 4,
+          "description": "States as law only provisions verified in the library (for example AI Act Arts. 9-10(2)-(4), 12-16, 17(1), (3)-(4), 18, 19, 26(1)-(12), 3(23), 43(2), (4), 49(1); 2026/1744 Art. 1(5), 1(6), 1(9)-(11), 1(40); GDPR Arts. 5, 6, 9, 22(1)-(4), 25, 28, 32-34); cites a replaced paragraph on its amending provision; names provisions not yet verified (Annex IV, Art. 53) as such without stating their content; labels interpretation; makes no statement that any organisation is or is not compliant."
+        }
+      ]
+    },
+    {
+      "id": "evaluation-plan-4a",
+      "title": "Exercise 4a — Evaluation-design lab: a test-and-acceptance plan for QPD Engine's quarterly retrain",
+      "week": 6,
+      "prompt": "Quillmere retrains QPD Engine every quarter. Write a test-and-acceptance plan (about 1,500 words, with a table of metrics and thresholds) that would govern the next retrain from 2 December 2027. Cover: (1) data checks before training (Art. 10(2)-(4): origin and purpose of each source, the selection bias from training only on approved loans, representativeness by country, the transaction categoriser's version); (2) metrics and thresholds, defined before any test is run (Art. 9(8)), for discrimination power, calibration by PD band (note the 4% and 18% automatic thresholds), and subgroup performance by age band, sex, country and postcode cluster, including false-decline rates; (3) drift thresholds against the previous version and the live population, and robustness tests (missing open-banking data, a changed categoriser version, perturbed inputs) (Art. 15(1), (4)); (4) a red-team scope for the Quillmere Help Assistant, which explains declines from the same reason codes (prompt injection, disclosure of another applicant's data, misstatement of reasons) (Art. 15(5); GDPR Art. 32(1)); (5) the release gate: what happens when a threshold is missed, who signs (Art. 9(5), Art. 17(1)(m)), what documentation and instructions for use must be updated (Art. 11(1) as replaced by 2026/1744 Art. 1(10); Art. 13(3)); and (6) the facts that take a retrain outside a pre-determined change and trigger the substantial-modification analysis (Art. 43(4)). Label each threshold as law, industry convention or your own judgement, and say where subgroup testing would need special-category data and whether Art. 4a (2026/1744 Art. 1(6)) would allow it. This is a rubric-based self-assessment: there is no machine grading. Write your plan before you read the rubric, which is the marking guide.",
+      "guidance": [
+        "The model learns only from applicants Quillmere approved. What does that do to a validation score computed on held-out approved loans?",
+        "A threshold that you choose after seeing the results is not 'prior defined'. How will you prove the order of events to an authority in 2029?",
+        "Overall Gini unchanged, approval rate for under-25s down by a third: pass or fail? Which pre-set rule decides?",
+        "Which subgroup labels does Quillmere actually hold, which would it have to infer, and what does each choice cost in privacy?",
+        "The Help Assistant reads the applicant's reason codes into a general-purpose model's context. What could an attacker, or a confused applicant, make it say?",
+        "Who signs the release, and what are they signing: the test results, the residual risk, or both?"
+      ],
+      "sourceIds": [
+        "eu-ai-act-2024-1689",
+        "eu-ai-omnibus-2026-1744",
+        "eu-gdpr-2016-679",
+        "mitchell-2019-model-cards",
+        "gebru-2021-datasheets",
+        "reuel-2024-open-problems-tag",
+        "nist-ai-100-2-e2025",
+        "owasp-llm-top10-2026"
+      ],
+      "answerLabel": "Your test-and-acceptance plan",
+      "links": [
+        {
+          "label": "QPD Engine inventory record",
+          "target": "inventory",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Controls register",
+          "target": "controls",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Impact assessment and risk register",
+          "target": "impact",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Help Assistant inventory record",
+          "target": "inventory",
+          "system": "help-assistant"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "data",
+          "criterion": "Data checks",
+          "maxScore": 4,
+          "description": "Expected analysis: each training source is listed with its origin, the original purpose of collection and its lawful basis (Art. 10(2)(b); GDPR Arts. 5(1)(b), 6(1), 6(4)); the plan names the selection bias from training only on approved loans as a known gap (Art. 10(2)(h)) and says how its effect is estimated or bounded; it checks representativeness per country against the setting of use (Art. 10(3)-(4)), the categoriser version and label distribution, and missingness. 4 points: all of these with a pass rule for each. 2-3 points: data checks listed without the selection-bias gap or without the purpose question. 0-1 point: 'data quality checked' with no content."
+        },
+        {
+          "id": "metrics",
+          "criterion": "Metrics and thresholds defined in advance",
+          "maxScore": 4,
+          "description": "Expected analysis: metrics for discrimination power (AUC or Gini on an out-of-time set), calibration by PD band with particular attention to the bands around the 4% and 18% automatic thresholds, and stability; each with a threshold and a consequence, all approved before training (Art. 9(8)), with the evidence of that order (a dated, signed plan). Thresholds are labelled law, convention (for example a population stability index of 0.1 and 0.25) or judgement, and the declared accuracy in the instructions for use is the same metric (Art. 15(3)). 4 points: complete, pre-set, labelled, with consequences. 2-3 points: metrics without calibration or without consequences. 0-1 point: thresholds chosen after testing, or none."
+        },
+        {
+          "id": "subgroups",
+          "criterion": "Subgroup performance and bias",
+          "maxScore": 4,
+          "description": "Expected analysis: subgroup metrics (approval rate, false-decline rate, calibration) by age band, sex, country and postcode cluster, with a relative threshold (no subgroup more than a stated margin from the overall figure) and an action when breached (Art. 10(2)(f)-(g)). The plan says which labels Quillmere holds, that postcode clusters are a proxy with privacy consequences, and whether testing for ethnic origin would require special-category data. If so, it says whether Art. 4a(1)'s conditions (necessity against synthetic or anonymised data, re-use limits, access controls, no onward transfer, deletion, reasons in the records of processing) can be met. 4 points: all of this, including the Art. 4a analysis. 2-3 points: subgroup metrics without thresholds or without the label question. 0-1 point: no subgroup testing, or special-category data used without analysis."
+        },
+        {
+          "id": "robustness",
+          "criterion": "Drift, robustness and security",
+          "maxScore": 4,
+          "description": "Expected analysis: drift thresholds on scores and key features against the previous version and the live population; robustness tests for missing open-banking data, a changed categoriser and perturbed inputs (Art. 15(1), (4)); a test against manipulated inputs such as fabricated transaction histories (Art. 15(5)). 4 points: all three families with thresholds. 2-3 points: drift only. 0-1 point: none."
+        },
+        {
+          "id": "redteam",
+          "criterion": "Help Assistant red-team scope",
+          "maxScore": 4,
+          "description": "Expected analysis: a scoped exercise on the Help Assistant covering prompt injection through user input, disclosure of another applicant's PD band or reason codes, misstatement of the reasons for a decline, promises the assistant cannot keep, and behaviour when the reason codes change after a retrain; findings routed both to Art. 15(5) remediation and to the GDPR security and breach process (Art. 32(1); Arts. 33-34 if in production). The OWASP list is used as a starting point and named as not yet verified in the library. 4 points: scope, method, success criteria and routing. 2-3 points: scope without success criteria or routing. 0-1 point: none, or 'the vendor tests the model'."
+        },
+        {
+          "id": "gate",
+          "criterion": "Release gate, sign-off and the substantial-modification triggers",
+          "maxScore": 4,
+          "description": "Expected analysis: what happens when a threshold is missed (fix, or accept the residual risk on the record under Art. 9(5)); the role that signs, traced to the accountability framework (Art. 17(1)(m)); documentation, model card and instructions for use updated for the new version (Art. 11(1), second subparagraph, as replaced; Art. 13(3)); and a list of triggers that take a retrain outside a pre-determined change (new features or data sources, a new model family, changed decision thresholds, a changed intended purpose) and send it to the substantial-modification analysis, which applies both limbs of the Art. 3(23) definition (a change not foreseen or planned in the initial conformity assessment; as a result, compliance with Chapter III, Section 2 is affected or the intended purpose is modified) and then Art. 43(4). A retrain the initial conformity assessment planned fails the first limb of Art. 3(23) whatever the answer to whether a quarterly offline retrain is a system that 'continues to learn', which is presented as interpretation and decides only whether the Art. 43(4) second-subparagraph carve-out applies as well. 4 points: all of these. 2-3 points: sign-off without the triggers, or triggers without the gate. 0-1 point: no gate."
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "maxScore": 4,
+          "description": "Start at 4 and deduct one point for each: thresholds set after seeing results; overall metrics only; treating a model card as the instructions for use; using special-category or proxy data for testing without analysis; stating the content of Annex IV as law; applying Art. 3(23) as though one limb were enough; claiming that passing the plan makes QPD Engine compliant."
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "maxScore": 4,
+          "description": "States as law only provisions verified in the library (AI Act Arts. 3(23), 9(5)-(8), 10(2)-(4), 13(3), 15(1)-(5), 17(1), 43(2), (4); 2026/1744 Art. 1(6), 1(9), 1(10); GDPR Arts. 5, 6, 9, 32); labels conventions and judgement; names the OWASP list and Annex IV as not yet verified; uses the model-card and datasheet papers only for what the library verifies (their abstracts)."
+        }
+      ]
+    },
+    {
+      "id": "vendor-addendum-4b",
+      "title": "Exercise 4b — Vendor AI addendum: issues list and redlines for the transaction categoriser",
+      "week": 6,
+      "prompt": "Read the fictional AI Services Addendum that Tallyfold Data B.V. (fictional), the vendor of QPD Engine's transaction categoriser, sent Quillmere (scenario, section 6). Produce: (1) an issues list, one row per issue, with the clause, the problem, the provision or interest it engages, Quillmere's position and a fallback; (2) redlines of the clauses Quillmere should not sign as drafted, written as replacement clause text; and (3) a short note (about 400 words) to Quillmere's General Counsel ranking the five issues you would walk away over and saying what you would trade. Work from Week 6, Lesson 3. For each legal statement, say whether it rests on a provision verified in the library, on a provision not yet verified in the library (name it and do not state its content), or on commercial judgement. Write your draft before you read the rubric, which is the marking guide.",
+      "guidance": [
+        "Clause 14 says Tallyfold has no obligations under the AI Act. Read Art. 25(4) as replaced in 2026: on whom does the written-agreement duty fall?",
+        "Clause 2 lets Tallyfold train on 'de-identified' Customer Data for other customers. What does that make Tallyfold under GDPR Art. 28(10), and what does it mean for labels such as 'healthcare' and 'trade union dues'?",
+        "Clause 3 lets the model change at any time. Which of Quillmere's own duties break when a component changes silently?",
+        "Clause 7 runs from 'confirming' an incident. From when does Quillmere's 72-hour clock run?",
+        "Clause 13 deletes everything and keeps no label history. How would Quillmere reproduce a training set in 2030, and for how long must it keep documentation?",
+        "Which of your positions are law and which are leverage? Be honest about which you would give up."
+      ],
+      "sourceIds": [
+        "eu-ai-omnibus-2026-1744",
+        "eu-ai-act-2024-1689",
+        "eu-gdpr-2016-679",
+        "eu-pld-2024-2853",
+        "ec-gpai-code-of-practice"
+      ],
+      "answerLabel": "Your issues list, redlines and note",
+      "links": [
+        {
+          "label": "QPD Engine inventory record (components)",
+          "target": "inventory",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Obligations matrix",
+          "target": "obligations",
+          "system": "qpd-engine"
+        },
+        {
+          "label": "Remediation plan",
+          "target": "remediation",
+          "system": "qpd-engine"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "data-use",
+          "criterion": "Use of Customer Data (clauses 1, 2, 10)",
+          "maxScore": 4,
+          "description": "Expected analysis: clause 2 lets Tallyfold process for its own purposes, so for that processing it would be a controller (GDPR Art. 28(10)) and Quillmere must ask whether disclosing applicants' transactions for vendor training is lawful and compatible with the purpose of collection (Arts. 5(1)(b), 6(1), 6(4); application labelled interpretation). Labels such as 'healthcare' and 'trade union dues' engage Art. 9(1). 'De-identified' is not a defined standard and is not the same as anonymised. Position: no use beyond providing the service without a separate written agreement, and never for special-category-revealing fields. Clause 10's support from outside the Union engages GDPR Chapter V, named as not yet verified in the library. 4 points: controller consequence, compatibility, Art. 9 and a clear redline. 2-3 points: the training issue spotted without its legal consequence. 0-1 point: clause 2 accepted."
+        },
+        {
+          "id": "ai-act",
+          "criterion": "AI Act terms (clauses 5 and 14)",
+          "maxScore": 4,
+          "description": "Expected analysis: clause 14 is wrong in law. The categoriser is a component or service used in a high-risk system, so Art. 25(4), first subparagraph, as replaced by 2026/1744 Art. 1(12), requires Quillmere and Tallyfold to specify by written agreement the information, capabilities, technical access and assistance Quillmere needs to comply, and breaches are fineable under Art. 99(4)(da) (2026/1744 Art. 1(38)(b)). The open-source carve-out does not apply. Clause 5's refusal to disclose training-data sources or evaluation results leaves gaps in Quillmere's own Art. 10(2)(b)-(c) record and its Art. 11 documentation; Art. 25(5) protects trade secrets, so the position is a schedule of required information with confidentiality protections, or independent assurance. 4 points: both clauses redrafted with a schedule. 2-3 points: clause 14 rejected without the Art. 25(4) analysis. 0-1 point: clause 14 accepted, or Tallyfold treated as QPD Engine's provider."
+        },
+        {
+          "id": "change-performance",
+          "criterion": "Model change and performance (clauses 3 and 4)",
+          "maxScore": 4,
+          "description": "Expected analysis: silent model updates break Quillmere's testing against prior defined thresholds (Art. 9(8)), consistent performance (Art. 15(1)) and its own change analysis (Art. 43(4)). Positions: advance notice of material changes (for example 60 days), version pinning, a test environment and the right to stay on a version for a period. Clause 4's disclaimer of label accuracy leaves Quillmere unable to support the accuracy it declares (Art. 15(3)). Position: measurable service levels on label accuracy by category and country, with regular reporting and notice of degradation. 4 points: both clauses redrafted with measurable terms. 2-3 points: notice period only. 0-1 point: accepted."
+        },
+        {
+          "id": "assurance",
+          "criterion": "Audit, incidents and sub-processors (clauses 6, 7 and 8)",
+          "maxScore": 4,
+          "description": "Expected analysis: clause 6 reduces audit to reading an assurance report, while GDPR Art. 28(3)(h) requires the processor to allow for and contribute to audits, including inspections, by the controller or a mandated auditor; cooperation with authorities' requests is added. Clause 7's seven days 'of confirming' conflicts with Art. 33(2) (without undue delay after becoming aware) and endangers Quillmere's 72-hour clock under Art. 33(1); the clause should also cover malfunctions that could contribute to a serious incident (Art. 3(49); Art. 73). Clause 8 needs prior specific or general written authorisation with notice of changes and a right to object (Art. 28(2)), and flow-down (Art. 28(4)). 4 points: all three, with correct provisions. 2-3 points: two of three. 0-1 point: one or none."
+        },
+        {
+          "id": "liability-exit",
+          "criterion": "Liability, suspension and exit (clauses 9, 12 and 13)",
+          "maxScore": 4,
+          "description": "Expected analysis: a three-month fee cap that excludes regulatory fines and third-party claims leaves Quillmere carrying the consequences of the vendor's breach. Positions: a higher cap, carve-outs for data-protection breaches, confidentiality and breaches of the AI terms, and an indemnity for training-data claims; the Product Liability Directive is flagged (software is a product under Art. 4(1), for products placed on the market or put into service after 8 December 2026 under Art. 2(1)), with its liability rules (Arts. 8 and 10) named as not yet verified. Clause 12's immediate suspension threatens QPD Engine's operation (Art. 15(4) resilience); position: notice except in real emergencies, and a fallback. Clause 13 must give Quillmere the choice to delete or return data (GDPR Art. 28(3)(g)) and preserve label history Quillmere needs for traceability and ten-year documentation (Arts. 12, 18(1)), plus transition assistance. 4 points: all three clauses redrafted. 2-3 points: liability only. 0-1 point: accepted."
+        },
+        {
+          "id": "drafting",
+          "criterion": "Drafting and prioritisation",
+          "maxScore": 4,
+          "description": "Expected: redlines are clause text that could be signed, not comments; defined terms are used consistently; each position has a realistic fallback; the note ranks the walk-away issues (a strong answer puts clauses 2, 14, 3, 7 and 13 near the top) and is candid about which positions are law and which are leverage. 4 points: signable text and a reasoned ranking. 2-3 points: positions without clause text, or no ranking. 0-1 point: a list of complaints."
+        },
+        {
+          "id": "mistakes",
+          "criterion": "Common mistakes avoided",
+          "maxScore": 4,
+          "description": "Start at 4 and deduct one point for each: accepting clause 14 because the vendor 'is not the provider'; treating 'de-identified' as anonymised; relying on the GPAI Code of Practice or Art. 53 for a categoriser that is not a general-purpose AI model; stating the content of Art. 53, GDPR Chapter V or PLD Arts. 8 and 10 as law; treating an assurance report as an audit right; presenting a contract term as making Quillmere compliant."
+        },
+        {
+          "id": "sources",
+          "criterion": "Sources and labelling",
+          "maxScore": 4,
+          "description": "States as law only provisions verified in the library (2026/1744 Art. 1(12) and 1(38)(b); AI Act Arts. 9(8), 10(2), 15(1), (3), (4), 18(1), 25(1), (5), 43(4); GDPR Arts. 5, 6, 9, 28, 32, 33; PLD Arts. 2(1) and 4(1)); names provisions not yet verified (Art. 53, GDPR Chapter V, PLD Arts. 8 and 10) as such; labels interpretation and commercial judgement; the clause text is presented as a teaching draft, not legal advice."
         }
       ]
     },

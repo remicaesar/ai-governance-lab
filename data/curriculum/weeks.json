@@ -2,7 +2,7 @@
   "program": {
     "id": "intensive-8w",
     "title": "Eight-week introductory intensive",
-    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Week 3 compares the EU, the UK, the US and Türkiye in three lessons, quizzes and a Quillmere comparative exercise, stating as law only verified provisions and naming the rest as unverified. Weeks 4–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Week 3 compares the EU, the UK, the US and Türkiye in three lessons, quizzes and a Quillmere comparative exercise, stating as law only verified provisions and naming the rest as unverified. Week 6 governs the lifecycle in four lessons (provisions to controls; data, testing and release; procurement and vendor terms; monitoring, incidents and deactivation), with quizzes, three Quillmere exercises and a Tidewren exercise. Weeks 4, 5, 7 and 8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
   },
   "weeks": [
     {
@@ -222,7 +222,7 @@
     {
       "number": 6,
       "title": "Governing the Lifecycle: Provisions to Controls, Data and Testing, Vendors, Incidents",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t5-compliance", "t4-governance", "t1-foundations"],
       "objectives": [
         "Decompose a provision into duty holder, trigger, standard and evidence, and write testable controls (owner, frequency, test method, evidence), distinguishing design from operating effectiveness.",
@@ -243,26 +243,27 @@
       ],
       "prerequisites": ["Weeks 2 and 5"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 26(1), (2), (4), (5), (6), Art. 43(1)-(2), (4)-(6) and Art. 49 are verified. Arts. 9-15, 19, 72-73, Art. 17 (quality management system) and Arts. 23-24 (importers, distributors) were checked against the Official Journal on 2026-12-10 (agent checks, counsel to re-check) and are verified, except the paragraphs Reg. (EU) 2026/1744 replaced or deleted (Art. 10(1), (5), (6), Art. 11(1), Art. 17(2) and Art. 72(3): requires update). Annex IV is still an agent proposal awaiting the owner's sign-off and is not yet verified in the library: named for orientation; check each provision's badge before relying on it." },
-        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4) and Art. 1(12) (Art. 25 as replaced) are verified; Art. 1(9) (Art. 10 as amended) and Art. 1(11) (Art. 17(2) as replaced) were verified on 2026-12-10 (agent checks, counsel to re-check)." },
-        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35 (verified paragraphs); Arts. 5, 6, 9 (Lesson 6.2), 28 (Lesson 6.3) and 33-34 (Lesson 6.4) are agent proposals awaiting the owner's sign-off." },
-        { "sourceId": "nist-ai-100-2-e2025", "note": "Lesson 6.2: security testing vocabulary (identification verified; content to be read)." },
-        { "sourceId": "owasp-llm-top10-2026", "note": "Lesson 6.2: red-team scope for the Help Assistant. UNVERIFIED." },
-        { "sourceId": "mitchell-2019-model-cards", "note": "Lesson 6.2: release documentation. Metadata agent-read, UNVERIFIED." },
-        { "sourceId": "gebru-2021-datasheets", "note": "Lesson 6.2: dataset documentation and provenance. Metadata agent-read, UNVERIFIED." },
-        { "sourceId": "reuel-2024-open-problems-tag", "note": "Lesson 6.2: the limits of evaluation as a governance tool. Metadata agent-read, UNVERIFIED." },
-        { "sourceId": "ec-gpai-code-of-practice", "note": "Lesson 6.3: what a downstream deployer can expect from a GPAI model provider." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 3(49), Arts. 9-15, 16-21, 23-24, 26(1)-(12), 43(1)-(2), (4)-(6), 49, 72(1)-(2), (4), 73 and 79 are verified (the provider and post-market provisions by agent checks of 2026-12-10, counsel to re-check), except the paragraphs Reg. (EU) 2026/1744 replaced or deleted (Art. 10(1), (5), (6), Art. 11(1), Art. 17(2) and Art. 72(3): requires update; cite the amending act). Annex IV and Art. 53 are still agent proposals awaiting the owner's sign-off and are not yet verified in the library: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4), Art. 1(6) (new Art. 4a), Art. 1(9) (Art. 10 as amended), Art. 1(10) (Art. 11(1) as amended), Art. 1(11) (Art. 17(2) as replaced), Art. 1(12) (Art. 25 as replaced), Art. 1(30) (Art. 72(3) as replaced) and Art. 1(40) (application dates) are verified." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 5, 6, 9, 25 and 32 (Lesson 6.2), 28 (Lesson 6.3) and 33-34 (Lesson 6.4) were verified by agent checks on 2026-12-10 (counsel to re-check), with Arts. 22 and 35(1), (3), (7). Chapter V (Arts. 44-49) and Art. 4 are agent proposals awaiting the owner's sign-off." },
+        { "sourceId": "nist-ai-100-2-e2025", "note": "Lesson 6.2: adversarial machine-learning taxonomy (verified for identification only; content not relied on)." },
+        { "sourceId": "owasp-llm-top10-2026", "note": "Lesson 6.2: a starting point for the Help Assistant's red-team scope. UNVERIFIED (agent reading awaiting sign-off)." },
+        { "sourceId": "mitchell-2019-model-cards", "note": "Lesson 6.2: release documentation. Verified for its identification and abstract only." },
+        { "sourceId": "gebru-2021-datasheets", "note": "Lesson 6.2: dataset documentation and provenance. Verified for its identification and abstract only." },
+        { "sourceId": "reuel-2024-open-problems-tag", "note": "Lesson 6.2: the limits of evaluation as a governance tool. Verified for its identification and abstract only." },
+        { "sourceId": "ec-gpai-code-of-practice", "note": "Lesson 6.3: verified for its publication and status as an adequate voluntary tool; its chapters were not read." },
         { "sourceId": "us-omb-m-25-22", "note": "Lesson 6.3: US federal AI acquisition, as a comparator. UNVERIFIED." },
-        { "sourceId": "ec-draft-guidance-serious-incidents", "note": "Lesson 6.4: the Commission's draft serious-incident guidance (a consultation document, not law)." },
+        { "sourceId": "ec-draft-guidance-serious-incidents", "note": "Lesson 6.4: the Commission's draft serious-incident guidance (a consultation document, not law; verified for title, dates and status only)." },
         { "sourceId": "us-reg-e-12-cfr-1005", "note": "Lesson 6.4: § 1005.11(a)(1), error resolution, for the Tidewren comparator." }
       ],
       "exercises": [
-        "Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence.",
+        "Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence (Lesson 6.1, Exercise 1; the first half of the week's assignment).",
         "Draft one internal AI-policy section on lifecycle gates, and list the existing Quillmere policies that need AI amendments (privacy, security, data governance, IP).",
         "Write a role-based AI-literacy plan for Quillmere's underwriters, engineers and board.",
-        "Evaluation-design lab: a test-and-acceptance plan for QPD Engine's next quarterly retrain (subgroup metrics on age, sex and postcode-cluster proxies, drift thresholds, a red-team scope for the Help Assistant, sign-off, and the Art. 43(4) trigger). Rubric-based self-assessment only.",
-        "Vendor terms (new case content needed before this exercise can run): an issues list and redline positions on a fictional vendor AI addendum for Quillmere's transaction categoriser or Tidewren's model vendor.",
-        "Tidewren agent controls (kill switch, payee-change control, loss allocation), plus a one-page external communication plan for the September incident."
+        "Evaluation-design lab: a test-and-acceptance plan for QPD Engine's next quarterly retrain (Quillmere Exercise 4a, with a marking-guide rubric; self-assessment only).",
+        "Vendor terms: an issues list and redlines on the fictional AI services addendum of QPD Engine's transaction categoriser vendor (Quillmere Exercise 4b, scenario section 6, with a marking-guide rubric).",
+        "Tidewren agent controls (kill switch, payee-change control, loss allocation), plus a one-page external communication plan for the September incident (Tidewren Exercise 2, with rubric).",
+        "Incident tabletop: the first 72 hours after a fictional March 2028 retrain incident and a Help Assistant disclosure (Lesson 6.4, Exercise 3)."
       ],
       "assignment": { "title": "Gap analysis and remediation plan for Quillmere", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "gap-remediation-6" } },
       "selfAssessment": [
@@ -270,8 +271,8 @@
         "I can say, for a retrain, what must be true before release and who signs.",
         "Reflection: which control in my register would fail first in a real incident, and why?"
       ],
-      "deliverable": "Gap analysis report draft in the Compliance Lab; evaluation-design plan and Tidewren agent-controls memo saved as written work; quiz blueprint when written: at least 40% OPERATIONAL_COMPLIANCE, 25% GOVERNANCE_DESIGN, 25% LEGAL_ANALYSIS, 10% TECHNICAL_UNDERSTANDING.",
-      "lessons": []
+      "deliverable": "Gap analysis and remediation memo in the Compliance Lab (Exercise 4); evaluation-design plan (Exercise 4a), vendor issues list and redlines (Exercise 4b) and the Tidewren agent-controls note with its communication plan saved as written work. Quiz blueprint across the four quizzes: 16 of 40 questions OPERATIONAL_COMPLIANCE (40%), 10 GOVERNANCE_DESIGN (25%), 10 LEGAL_ANALYSIS (25%), 4 TECHNICAL_UNDERSTANDING (10%).",
+      "lessons": ["w6-l1-provisions-to-controls", "w6-l2-data-testing-release", "w6-l3-procurement-vendors", "w6-l4-production-incidents"]
     },
     {
       "number": 7,

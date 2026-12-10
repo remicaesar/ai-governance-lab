@@ -191,10 +191,11 @@ describe("signal map v1: every provision is in the corpus or in the Library", ()
     // cjeu-c-634-21 checks "GDPR Art. 22(1)"; us-nyc-ll144-aedt names no provision.
     expect(named("gdpr-22-automated-decisions", "cjeu-c-634-21", "GDPR Art. 22(1)")).toBe("VERIFIED");
     // Corpus v2 (M12): GDPR and CRA provisions are cited. The GDPR record's Art. 22(1)-(4) check (2026-11-01) is VERIFIED;
-    // the corpus v2 checks (GDPR Art. 5, 28; CRA Art. 12) are agent proposals, so UNVERIFIED.
+    // the corpus v2 checks (CRA Art. 12) are agent proposals, so UNVERIFIED. GDPR Arts. 5 and 28 were re-checked by an agent
+    // on 2026-12-10 (aigl-edu-week6, counsel to re-check) and are VERIFIED.
     expect(cited("gdpr-22-automated-decisions", "Art. 22(1)")).toBe("VERIFIED");
-    expect(cited("retention-and-deletion", "Art. 5(1)(e)")).toBe("UNVERIFIED");
-    expect(cited("gdpr-personal-data-to-providers", "Art. 28(1)")).toBe("UNVERIFIED");
+    expect(cited("retention-and-deletion", "Art. 5(1)(e)")).toBe("VERIFIED");
+    expect(cited("gdpr-personal-data-to-providers", "Art. 28(1)")).toBe("VERIFIED");
     expect(cited("aia-15-robustness-cybersecurity", "Art. 12(1)")).toBe("UNVERIFIED");
     expect(cited("aia-annex-iv-third-party-components", "Annex I Part II(1)")).toBe("UNVERIFIED");
     expect(named("annex-iii-4-employment", "us-nyc-ll144-aedt", "")).toBe("UNVERIFIED");
@@ -568,7 +569,7 @@ describe("the readable view (docs/SIGNAL_MAP_VIEW.md)", () => {
         .filter((l) => /^\| \d+ \| `/.test(l))
         .map((l) => [l.match(/`([^`]+)`/)![1], l.split(" | ")[3]] as const),
     );
-    expect(rows.get("retention-and-deletion")).toBe("GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified)");
+    expect(rows.get("retention-and-deletion")).toBe("GDPR Art. 5(1)(e) (Verified); GDPR Art. 5(2) (Verified)");
     expect(rows.get("gdpr-22-automated-decisions")).toMatch(/^GDPR Art\. 22\(1\) \(Verified\)/);
     expect(rows.get("aia-retention-logs-and-bias-data")).toMatch(/^AI Act Art\. 19\(1\)/);
     const instrument: Record<string, string> = { "eu-ai-act-2024-1689": "AI Act", "eu-gdpr-2016-679": "GDPR", "eu-cra-2024-2847": "CRA", "eu-pld-2024-2853": "PLD" };

@@ -689,7 +689,7 @@ describe("the intake contract: aigl-tide-intake/1 still accepted, /2 carries the
     ["a /2 summary carrying a TIDE 5 review", v2(v1Review() as unknown as GroundedReviewInput)],
     ["an unknown schema id", { ...v2(), schema: "aigl-tide-intake/3" } as unknown as IntakeBody],
     ["a TIDE 5 review naming a change the run does not list", v1(v1Review({ items: [{ change: 3, explanation: "e", obligations: [], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] }))],
-    ["a TIDE 5 provision the lab does not record", v1(v1Review({ items: [{ change: 0, explanation: "e", obligations: [{ provision: "Art. 18", why: "w" }], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] }))],
+    ["a TIDE 5 provision the lab does not record", v1(v1Review({ items: [{ change: 0, explanation: "e", obligations: [{ provision: "Art. 22", why: "w" }], controls: [], remediation: "", acceptRationale: "", confidence: "low" }] }))],
     ["a provision quote that is not in the chunk", v2(grounded({ items: [{ ...grounded().items![0], obligations: [{ chunkId: ART_14_4_E, appliesIf: "high_risk", quote: "the deployer shall keep a kill switch", why: "w" }] }] }))],
     ["a chunk the corpus does not hold", v2(grounded({ chunksSent: [`${AIA}#Art. 17(1)`], items: [{ ...grounded().items![0], obligations: [{ chunkId: `${AIA}#Art. 17(1)`, appliesIf: "provider", quote: "a quality management system", why: "w" }] }] }))],
     ["a chunk the review did not send", v2(grounded({ chunksSent: [ART_14_1] }))],

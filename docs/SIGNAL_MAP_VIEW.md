@@ -32,10 +32,10 @@
 | 16 | `aia-substantial-modification` Changes and substantial modification | provider or deployer; high-risk | AI Act Annex IV point 6 (Unverified); AI Act Annex IV point 2(f) (Unverified); AI Act Art. 12(2)(a) (Verified) | eu-ai-act-2024-1689 Art. 3(23); eu-ai-act-2024-1689 Art. 25(1); eu-ai-act-2024-1689 Art. 43(4) | `model\|ml-training`, `model\|ml:*`, `prompt\|system-prompt`, `provider\|model:*` |
 | 17 | `aia-53-gpai-provider` Duties of providers of general-purpose AI models | provider; gpai-model | AI Act Art. 53(1) (Unverified); AI Act Art. 53(1)(a) (Unverified); AI Act Art. 53(1)(b) (Unverified); AI Act Art. 53(1)(c) (Unverified); AI Act Art. 53(1)(d) (Unverified) | — | `model\|ml-training`, `model\|model-card` |
 | 18 | `aia-26-1-deployer-instructions` Deployers using the system as instructed | deployer; high-risk | none: not citable | eu-ai-act-2024-1689 Art. 26(1) | `provider\|model:*` |
-| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | GDPR Art. 28(1) (Unverified); GDPR Art. 28(3) (Unverified); GDPR Art. 44 (Unverified); GDPR Art. 45(1) (Unverified); GDPR Art. 46(1) (Unverified); GDPR Art. 47(1) (Unverified); GDPR Art. 48 (Unverified); GDPR Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*`, `data\|personal-data-to-provider:*` |
+| 19 | `gdpr-personal-data-to-providers` Personal data sent to model providers | screening answers only; d_personal_data = yes | GDPR Art. 28(1) (Verified); GDPR Art. 28(3) (Verified); GDPR Art. 44 (Unverified); GDPR Art. 45(1) (Unverified); GDPR Art. 46(1) (Unverified); GDPR Art. 47(1) (Unverified); GDPR Art. 48 (Unverified); GDPR Art. 49(1) (Unverified) | — | `data\|personal-data:*`, `provider\|*`, `data\|personal-data-to-provider:*` |
 | 20 | `gdpr-22-automated-decisions` Solely automated decisions | screening answers only; d_solely_automated = yes | GDPR Art. 22(1) (Verified); GDPR Art. 22(2) (Verified); GDPR Art. 22(3) (Verified); GDPR Art. 22(4) (Verified) | cjeu-c-634-21 GDPR Art. 22(1); us-colorado-sb26-189 Sec. 1 | `decision\|threshold:*`, `oversight\|approval-gate:*`, `oversight\|approval-call:*` |
 | 21 | `aia-retention-logs-and-bias-data` Retention of logs and deletion of bias-detection data (AI Act) | provider; high-risk | AI Act Art. 19(1) (Verified); AI Act Art. 4a(1)(e) (Unverified) | — | `data\|retention` |
-| 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | GDPR Art. 5(1)(e) (Unverified); GDPR Art. 5(2) (Unverified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
+| 21 | `retention-and-deletion` Retention and deletion of personal data (GDPR, Colorado) | screening answers only; d_personal_data = yes | GDPR Art. 5(1)(e) (Verified); GDPR Art. 5(2) (Verified) | us-colorado-sb26-189 Sec. 1 | `data\|retention` |
 | 22 | `prompt-injection-and-leakage` Prompt injection and prompt leakage | provider; high-risk | AI Act Art. 15(5) (Verified); AI Act Annex IV point 2(h) (Unverified) | — | `prompt\|system-prompt`, `prompt\|prompt-template`, `vector_store\|*`, `guardrail\|guardrail:*` |
 | 23 | `excessive-agency` Excessive agency: tools and actions | provider; high-risk | AI Act Art. 14(4)(d) (Verified); AI Act Art. 14(4)(e) (Verified); AI Act Art. 15(4) (Verified); AI Act Art. 9(5)(a) (Verified) | — | `tool\|tool:*`, `tool\|action:payment`, `tool\|payments:stripe`, `agent\|agent-loop`, `mcp\|mcp-server:*`, `oversight\|approval-gate:*`, `oversight\|ungated-path:*` |
 | 24 | `supply-chain-remote-code` Model supply chain: remote code and unsafe loading | provider; high-risk | AI Act Art. 15(5) (Verified); AI Act Annex IV point 2(a) (Unverified) | — | `provider\|trust-remote-code`, `provider\|model-load:*`, `provider\|model-artifact`, `model\|model:*` |
@@ -730,8 +730,8 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- GDPR Art. 28(1): Unverified. Recorded check: Art. 28(1) (unverified).
-- GDPR Art. 28(3): Unverified. Recorded check: Art. 28(3) (unverified).
+- GDPR Art. 28(1): Verified. Every cited provision (Art. 28(1)) is recorded as verified.
+- GDPR Art. 28(3): Verified. Every cited provision (Art. 28(3)) is recorded as verified.
 - GDPR Art. 44: Unverified. Recorded check: Art. 44 (unverified).
 - GDPR Art. 45(1): Unverified. Recorded check: Art. 45(1) (unverified).
 - GDPR Art. 46(1): Unverified. Recorded check: Art. 46(1) (unverified).
@@ -844,8 +844,8 @@
 
 **Cited provisions** (corpus chunks, with the Library's status):
 
-- GDPR Art. 5(1)(e): Unverified. Recorded check: Art. 5(1)(e) (unverified).
-- GDPR Art. 5(2): Unverified. Recorded check: Art. 5(2) (unverified).
+- GDPR Art. 5(1)(e): Verified. Every cited provision (Art. 5(1)(e)) is recorded as verified.
+- GDPR Art. 5(2): Verified. Every cited provision (Art. 5(2)) is recorded as verified.
 
 **Not yet in the corpus** (named on their Library record, never cited):
 

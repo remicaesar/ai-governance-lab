@@ -38,14 +38,16 @@ describe("compliance lab services", () => {
     expect(row2.verificationStatus).toBe("UNVERIFIED");
   });
 
-  it("verifies an obligation's basis per provision: GDPR is verified for Arts. 3, 14, 15(1), 22, 35(1), 35(3), 35(7) and 99(2) only", () => {
+  it("verifies an obligation's basis per provision: GDPR is verified for Arts. 3, 5, 6, 9, 14(1)-(3), 15(1), 22, 25, 28, 32-34, 35(1), 35(3), 35(7) and 99(2) only", () => {
     const db = memoryDb();
     const sys = c.getExampleSystem(db, "fintech-credit-scoring")!;
-    const art6 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 6", obligation: "PROVISION-TEST lawful basis", actor: "controller", verificationStatus: "VERIFIED" });
-    expect(art6.verificationStatus).toBe("UNVERIFIED");
-    // Corpus v2 (M12) recorded an agent proposal on Art. 6: a check, but an unverified one.
-    expect(art6.basis.reason).toBe("Recorded check: Art. 6 (unverified).");
-    expect(c.obligationBasisMessage(art6)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Recorded check: Art. 6 (unverified).)");
+    const art13 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 13", obligation: "PROVISION-TEST information at collection", actor: "controller", verificationStatus: "VERIFIED" });
+    expect(art13.verificationStatus).toBe("UNVERIFIED");
+    // Corpus v2 (M12) recorded an agent proposal on Art. 13: a check, but an unverified one.
+    expect(art13.basis.reason).toBe("Recorded check: Art. 13 (unverified).");
+    expect(c.obligationBasisMessage(art13)).toBe("Obligation added (basis recorded as UNVERIFIED, not VERIFIED: Recorded check: Art. 13 (unverified).)");
+    // The Week 6 agent checks (2026-12-10) made Art. 6 a verified basis.
+    expect(c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 6(1)", obligation: "PROVISION-TEST lawful basis", actor: "controller", verificationStatus: "VERIFIED" }).verificationStatus).toBe("VERIFIED");
     const art22 = c.addObligation(db, sys.id, { sourceId: "eu-gdpr-2016-679", provision: "Art. 22(1)", obligation: "PROVISION-TEST no solely automated decision", actor: "controller", verificationStatus: "VERIFIED" });
     expect(art22.verificationStatus).toBe("VERIFIED");
     expect(c.obligationBasisMessage(art22)).toBe("Obligation added (basis recorded as VERIFIED).");

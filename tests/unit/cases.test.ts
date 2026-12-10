@@ -202,8 +202,8 @@ describe("seeding the case packs", () => {
   it("caps a VERIFIED obligation whose provision this database does not hold as verified", () => {
     const db = referenceOnlyDb();
     const pack = structuredClone(getCase("employment-screening")!.pack);
-    const ob = pack.obligations.find((o) => o.key === "aia-26-7")!;
-    ob.verificationStatus = "VERIFIED"; // Art. 26(7): not verified in the library
+    const ob = pack.obligations.find((o) => o.key === "gdpr-35")!;
+    ob.verificationStatus = "VERIFIED"; // GDPR Art. 35 as a whole: only paragraphs 1, 3 and 7 are verified in the library
     seedCasePack(db, "employment-screening", pack);
     const id = casePackState(db, "employment-screening")!.ids[`obligation:${ob.key}`];
     expect(db.select().from(s.obligations).where(eq(s.obligations.id, id)).get()!.verificationStatus).toBe("UNVERIFIED");
