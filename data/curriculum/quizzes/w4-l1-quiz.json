@@ -11,7 +11,7 @@
       "options": [
         { "id": "a", "text": "GDPR Art. 9 cannot apply, because Quillmere never collected health data from applicants; a label inferred by a third-party categoriser is the categoriser's processing, not Quillmere's." },
         { "id": "b", "text": "AI Act Art. 4a, inserted in 2026, authorises any high-risk provider to process special categories for scoring if it documents the necessity, so the feature is lawful as it stands without further assessment." },
-        { "id": "c", "text": "Possibly unlawful: Art. 9(1) reaches data 'revealing' listed categories and 'data concerning health'; if the label falls inside, an Art. 9(2) exception is needed, and none covers credit scoring." },
+        { "id": "c", "text": "Art. 9(1) reaches data 'revealing' listed categories and 'data concerning health'; if the label falls inside, an Art. 9(2) exception is needed, and none is written for creditworthiness." },
         { "id": "d", "text": "Only the AI Act's data governance duty can reach the label, and it applies from 2 December 2027." }
       ],
       "correct": "c",
