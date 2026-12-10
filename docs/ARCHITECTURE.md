@@ -21,7 +21,7 @@ Browser ──HTTP (127.0.0.1)──> Next.js server         (hosted demo: HTTPS
 | Framework | Next.js (App Router, Turbopack) | 16.4.5 |
 | UI | React, Tailwind CSS v4 | 19.3.0, 4.3.x |
 | Charts and type | visx (`@visx/group`, `@visx/scale`, `@visx/responsive`, pinned); Inter self-hosted from `@fontsource-variable/inter` (no runtime fetch) | 4.0.0; 5.3.0 |
-| Liquid-glass UI (design prototype) | Components vendored from bilalgursen/liquid-glass (MIT) in `components/liquid-glass/`, verbatim except a local `failIfMajorPerformanceCaveat: true` on the WebGL context requests in `engine.ts`, `glass-gather.ts`, `glass-sweep.ts` and `glass-wave-renderer.ts` (no glass on software renderers such as CI's SwiftShader; keep it when refreshing from upstream) (provenance in its `LICENSE`; not linted), on `@ui-sdk/core` and `@ui-sdk/react` (Apache-2.0, beta, pinned) | 0.1.0-beta.13 |
+| Liquid-glass UI (design prototype) | Components vendored from bilalgursen/liquid-glass (MIT) in `components/liquid-glass/`, verbatim except a local software-renderer check (`softwareRendered` in `engine.ts`, applied to the WebGL contexts of `engine.ts`, `glass-gather.ts`, `glass-sweep.ts` and `glass-wave-renderer.ts`: no glass on SwiftShader or llvmpipe, as on CI's GPU-less runner, where `failIfMajorPerformanceCaveat` does not reject SwiftShader; keep it when refreshing from upstream) (provenance in its `LICENSE`; not linted), on `@ui-sdk/core` and `@ui-sdk/react` (Apache-2.0, beta, pinned) | 0.1.0-beta.13 |
 | Language | TypeScript (strict) | 5.9.x |
 | Database | SQLite via better-sqlite3 | better-sqlite3 13.0.3 (SQLite 3.53.4) |
 | ORM / migrations | Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 |

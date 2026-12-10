@@ -39,7 +39,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { drawDom } from './dom-snapshot'
-import { clamp, getGlassEngine, surfaceColorOf } from './engine'
+import { clamp, getGlassEngine, softwareRendered, surfaceColorOf } from './engine'
 
 /**
  * The lean and the ripple. `span` is the length the field is measured by, in CSS px (glimm: the
@@ -232,11 +232,11 @@ function fieldOf(): Field | null {
   if (field !== undefined) return field
   field = null
   const canvas = document.createElement('canvas')
-  // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true })
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
   const picture = document.createElement('canvas')
   const ctx = picture.getContext('2d')
-  if (!gl || !ctx) return null
+  // Local change (AI Governance Lab): no glass on a software renderer (softwareRendered in engine.ts).
+  if (!gl || !ctx || softwareRendered(gl)) return null
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)
     if (!shader) return null

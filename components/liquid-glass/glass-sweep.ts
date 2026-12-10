@@ -93,7 +93,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { drawDom } from './dom-snapshot'
-import { clamp, getGlassEngine, surfaceColorOf } from './engine'
+import { clamp, getGlassEngine, softwareRendered, surfaceColorOf } from './engine'
 import { GATHER, leanPage, warmLean, type PageLean } from './glass-gather'
 import { COVER_ZONE, defaultStyle, duration, makeParticles, newFront, particleAt, rimLumps, waveFront, type Palette, type Rect, type RGB, type WaveStyle, type WaveType } from './glass-wave-model'
 import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
@@ -430,9 +430,9 @@ function bandOf(): Band | null {
   if (band !== undefined) return band
   band = null
   const canvas = document.createElement('canvas')
-  // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true })
-  if (!gl) return null
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true })
+  // Local change (AI Governance Lab): no glass on a software renderer (softwareRendered in engine.ts).
+  if (!gl || softwareRendered(gl)) return null
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)
     if (!shader) return null

@@ -38,6 +38,7 @@
      clear, so the page underneath is the real thing, sharp and interactive,
      and the colour is laid straight over it. */
 
+import { softwareRendered } from './engine'
 import { COVER_ZONE, LUMPS, oklab, type Front, type WaveStyle } from './glass-wave-model'
 
 const VERT = `#version 300 es
@@ -554,12 +555,11 @@ export class WaveRenderer {
       depth: false,
       stencil: false,
       preserveDrawingBuffer: false,
-      // Local change (AI Governance Lab): failIfMajorPerformanceCaveat, so no glass on a software renderer.
-      failIfMajorPerformanceCaveat: true,
     })
-    this.ok = !!gl
+    // Local change (AI Governance Lab): no glass on a software renderer (softwareRendered in engine.ts).
+    this.ok = !!gl && !softwareRendered(gl)
     this.gl = gl as WebGL2RenderingContext
-    if (!gl) {
+    if (!gl || !this.ok) {
       this.quad = this.dots = null as unknown as WebGLBuffer
       this.main = this.blur = this.copy = this.dot = null as unknown as ReturnType<typeof program>
       return

@@ -1601,12 +1601,22 @@ void main() {
 }
 `
 
+/**
+ * Local change (AI Governance Lab): whether a context is drawn by a software renderer (SwiftShader,
+ * llvmpipe). There the glass blocks the main thread for seconds, so the CSS look is used instead.
+ * `failIfMajorPerformanceCaveat` does not say this when the browser composites with SwiftShader
+ * too (Chrome on a GPU-less Linux runner), so the renderer is asked by name.
+ */
+export function softwareRendered(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+}
+
 function createEngine(): GlassEngine | null {
   const glCanvas = document.createElement('canvas')
-  // Local change (AI Governance Lab): no glass on a software renderer (SwiftShader, llvmpipe).
-  // There it blocks the main thread for seconds, so the CSS look is used instead.
-  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true })
-  if (!gl) return null
+  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  // Local change (AI Governance Lab): no glass on a software renderer (softwareRendered).
+  if (!gl || softwareRendered(gl)) return null
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)
     if (!s) return null
