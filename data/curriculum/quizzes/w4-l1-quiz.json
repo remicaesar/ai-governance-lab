@@ -9,9 +9,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Quillmere never asks applicants for health data, but its third-party categoriser labels some transactions 'healthcare', and the label feeds a model feature. Which statement is accurate as of 10 December 2026?",
       "options": [
-        { "id": "a", "text": "GDPR Art. 9 cannot apply, because Quillmere never collected health data." },
-        { "id": "b", "text": "AI Act Art. 4a, inserted in 2026, authorises the use of special categories for scoring by any high-risk provider." },
-        { "id": "c", "text": "Art. 9(1) prohibits processing of data 'revealing' listed categories and of 'data concerning health'; whether the label falls inside is a question about what the data reveal, not what Quillmere asked for, and if it does, the feature needs an Art. 9(2) exception, none of which is written for creditworthiness." },
+        { "id": "a", "text": "GDPR Art. 9 cannot apply, because Quillmere never collected health data from applicants; a label inferred by a third-party categoriser is the categoriser's processing, not Quillmere's." },
+        { "id": "b", "text": "AI Act Art. 4a, inserted in 2026, authorises any high-risk provider to process special categories for scoring if it documents the necessity, so the feature is lawful as it stands without further assessment." },
+        { "id": "c", "text": "Possibly unlawful: Art. 9(1) reaches data 'revealing' listed categories and 'data concerning health'; if the label falls inside, an Art. 9(2) exception is needed, and none covers credit scoring." },
         { "id": "d", "text": "Only the AI Act's data governance duty can reach the label, and it applies from 2 December 2027." }
       ],
       "correct": "c",
@@ -23,9 +23,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "An applicant shows statistics that declines under a lender's model fall disproportionately on residents of postcodes with a high share of one ethnic group. Under Directive 2000/43/EC, what follows if these are facts from which indirect discrimination may be presumed?",
       "options": [
-        { "id": "a", "text": "It is for the respondent to prove that there has been no breach of the principle of equal treatment, for example that the criterion is objectively justified by a legitimate aim and the means are appropriate and necessary." },
-        { "id": "b", "text": "Nothing: a model that never receives ethnic origin cannot discriminate indirectly." },
-        { "id": "c", "text": "The applicant must still prove that the model used ethnic origin as an input." },
+        { "id": "a", "text": "The burden shifts: the respondent must prove there was no breach of equal treatment, for example that the criterion is objectively justified by a legitimate aim, by appropriate and necessary means." },
+        { "id": "b", "text": "Nothing: a model that never receives ethnic origin as an input cannot discriminate indirectly, because indirect discrimination requires that the protected characteristic itself be used." },
+        { "id": "c", "text": "The applicant must still prove that the model used ethnic origin as an input; statistics show a correlation, and the Directive leaves proof of causation to the claimant throughout." },
         { "id": "d", "text": "The national equality body must certify the model before it can be used again." }
       ],
       "correct": "a",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Velderhaven's project board writes: 'Nationality is not an input, so the models cannot discriminate on nationality, and equality law is not engaged.' What is the most accurate response under Directive 2000/43/EC?",
       "options": [
-        { "id": "a", "text": "Correct: the Directive covers nationality, and an input that is absent cannot discriminate." },
-        { "id": "b", "text": "The Directive applies only to employment." },
+        { "id": "a", "text": "Correct: the Directive lists nationality alongside racial and ethnic origin as a protected ground, and a characteristic absent from the model's inputs cannot be the ground of any difference in treatment." },
+        { "id": "b", "text": "The Directive applies only to employment and occupation, so a public benefits scheme falls outside it, whatever ground a disparity tracks." },
         { "id": "c", "text": "The Directive does not apply to public bodies." },
-        { "id": "d", "text": "The Directive does not cover difference of treatment based on nationality (Art. 3(2)), but proxies such as postcode or language of correspondence may track ethnic origin, which it does cover, including in social protection and social advantages (Art. 3(1)); which ground a disparity tracks is a question of fact about the data." }
+        { "id": "d", "text": "Nationality as such is excluded (Art. 3(2)), but proxies such as postcode or language may track ethnic origin, which the Directive covers, including in social protection (Art. 3(1))." }
       ],
       "correct": "d",
       "explanation": "Art. 3(1) applies to the public and private sectors, including public bodies, and lists social protection (e), social advantages (f) and goods and services (h) among others. Art. 3(2) excludes difference of treatment based on nationality as such. The board's statement is wrong technically (proxies carry protected characteristics) and incomplete legally.",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Tidewren's agent was placed on the market before September 2026. Writing on 10 December 2026, which product liability regime governs a claim about the September incident?",
       "options": [
-        { "id": "a", "text": "Directive (EU) 2024/2853, because it applies to all claims brought after 9 December 2026." },
-        { "id": "b", "text": "Directive 85/374/EEC, which continues to apply to products placed on the market or put into service before 9 December 2026; the new Directive applies to products placed on the market or put into service after 8 December 2026." },
+        { "id": "a", "text": "Directive (EU) 2024/2853, because it applies to every claim brought after 9 December 2026, whenever the product was placed on the market, and it expressly treats software as a product." },
+        { "id": "b", "text": "Directive 85/374/EEC: it still applies to products placed on the market or put into service before 9 December 2026; the new Directive covers those placed after 8 December 2026." },
         { "id": "c", "text": "No regime: software is not a product." },
-        { "id": "d", "text": "Directive (EU) 2024/2853 Art. 7, because the agent continues to learn." }
+        { "id": "d", "text": "Directive (EU) 2024/2853 Art. 7, because the agent continues to learn, and a self-learning product is judged under the new regime whenever it was first sold." }
       ],
       "correct": "b",
       "explanation": "PLD Art. 2(1) (as corrected) applies the new Directive to products placed on the market or put into service after 8 December 2026; Art. 21 repeals Directive 85/374/EEC from 9 December 2026 but keeps it for earlier products. The new Directive makes software a product (Art. 4(1)), but it does not reach this product. Art. 7 (defectiveness) is not yet verified in the library, and in any case does not decide which regime applies.",
@@ -65,9 +65,9 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Quillmere wants to use 2026 applicants' data, collected to decide their loan applications, to retrain QPD Engine for future applicants. What should its governance process require before retraining?",
       "options": [
-        { "id": "a", "text": "Nothing: Art. 6(1)(b) covers every use of data collected for a contract." },
-        { "id": "b", "text": "A recorded assessment of whether retraining is compatible with the purpose of collection under Art. 6(4) (the link between purposes, the context, the nature of the data including special categories, the consequences and safeguards such as pseudonymisation), or the identification of another lawful basis." },
-        { "id": "c", "text": "A conformity assessment under the AI Act, which replaces the GDPR for training data." },
+        { "id": "a", "text": "Nothing: Art. 6(1)(b) covers every use of data collected for a contract, including improving the service for later customers, so no separate assessment is needed before retraining." },
+        { "id": "b", "text": "A recorded Art. 6(4) compatibility assessment (link between purposes, context, nature of the data, consequences, safeguards such as pseudonymisation), or another lawful basis." },
+        { "id": "c", "text": "A conformity assessment under the AI Act, which replaces the GDPR for the training data of high-risk systems, so the AI Act's data governance duties take the place of GDPR Art. 6." },
         { "id": "d", "text": "Deletion of all data older than one quarter." }
       ],
       "correct": "b",
@@ -79,10 +79,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "Which is the strongest argument for a horizontal AI statute, given that the GDPR, equal-treatment, consumer and product liability law already reach AI systems?",
       "options": [
-        { "id": "a", "text": "Existing law does not apply to software." },
-        { "id": "b", "text": "Horizontal statutes are cheaper to enforce than sectoral ones." },
-        { "id": "c", "text": "The AI Act repeals the GDPR for AI systems, so a single regime is simpler." },
-        { "id": "d", "text": "Existing regimes are mostly triggered by individual harm and complaint, may not see harms spread thinly across many people, and none requires a model to be tested before it is sold; an AI statute adds ex ante duties at the point where the risk is created." }
+        { "id": "a", "text": "Existing law does not apply to software, so without an AI statute the harms an AI system causes would fall outside every regime." },
+        { "id": "b", "text": "Horizontal statutes are cheaper to enforce than sectoral ones, because one regulator applying one rulebook needs far fewer specialist staff than several supervisors each learning AI separately." },
+        { "id": "c", "text": "The AI Act repeals the GDPR for AI systems, so a single horizontal regime replaces several overlapping ones and removes conflicting duties for providers." },
+        { "id": "d", "text": "Existing regimes mostly react to individual harm and complaints, can miss harms spread thinly across many people, and none requires a model to be tested before sale." }
       ],
       "correct": "d",
       "explanation": "This is the argument the lesson states as the view against relying on general law. Option (a) is wrong (PLD Art. 4(1) makes software a product; the GDPR applies to processing whatever the technology). Option (c) is wrong: the AI Act is without prejudice to consumer protection and product safety law (Art. 2(9)) and, as amended, does not affect the GDPR. Option (b) is an unsupported empirical claim.",
@@ -93,10 +93,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "Directive 2000/43/EC Art. 8(1) shifts the burden of proof once facts are established from which discrimination may be presumed. Read as a policy instrument, what does that rule do?",
       "options": [
-        { "id": "a", "text": "It regulates without prescribing a process: it tells the respondent what it will have to prove, so it creates an incentive to monitor outcomes and keep evidence of justification, while leaving the claimant to establish the initial facts." },
-        { "id": "b", "text": "It prescribes a bias audit before a model is deployed." },
-        { "id": "c", "text": "It makes statistical disparities unlawful in themselves." },
-        { "id": "d", "text": "It applies only in criminal proceedings." }
+        { "id": "a", "text": "It regulates without prescribing a process: by telling the respondent what it must prove, it creates an incentive to monitor outcomes and keep evidence of justification." },
+        { "id": "b", "text": "It prescribes a bias audit before a model is deployed, because a respondent that has no pre-deployment audit on file cannot rebut the presumption once the claimant's facts are established." },
+        { "id": "c", "text": "It makes statistical disparities unlawful in themselves: once a disparity is shown, the respondent is liable unless it proves that the disparity is not real." },
+        { "id": "d", "text": "It applies only in criminal proceedings, where the prosecution's burden is reversed for discrimination offences." }
       ],
       "correct": "a",
       "explanation": "Art. 8(1) allocates the burden; it prescribes no audit. The incentive it creates is to gather evidence before a claim arrives, which is a governance consequence (interpretation). Disparities do not breach the Directive in themselves: the criterion may be objectively justified (Art. 2(2)(b)). Art. 8(3) excludes criminal procedures from paragraph 1.",
@@ -107,10 +107,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "Under Directive (EU) 2019/790 Art. 4(3), the general text-and-data-mining exception applies unless the rightholder has expressly reserved the use, for online content by machine-readable means. What kind of rule is that, and whom does it favour?",
       "options": [
-        { "id": "a", "text": "An opt-in rule: no work may be mined without the author's consent." },
-        { "id": "b", "text": "A rule that applies only to research organisations." },
-        { "id": "c", "text": "An opt-out rule: mining of lawfully accessible works is permitted by default, and rightholders must act to refuse; it favours miners and rightholders able to deploy machine-readable reservations at scale over individual authors who cannot." },
-        { "id": "d", "text": "A compulsory licence with remuneration for every rightholder." }
+        { "id": "a", "text": "An opt-in rule: no work may be mined without the author's prior consent, which the miner must obtain and record before reproducing the work; it favours individual authors over miners." },
+        { "id": "b", "text": "A rule that applies only to research organisations and cultural heritage institutions, so commercial model developers cannot rely on it at all." },
+        { "id": "c", "text": "An opt-out rule: mining is permitted by default and rightholders must act to refuse; it favours miners and rightholders able to reserve by machine-readable means at scale." },
+        { "id": "d", "text": "A compulsory licence: mining is permitted, but every rightholder is entitled to remuneration, collected through a collective management organisation." }
       ],
       "correct": "c",
       "explanation": "Art. 4(1) grants the exception for lawfully accessible works; Art. 4(3) conditions it on the absence of an express reservation. The default favours whoever mines; the reservation favours rightholders who can apply it in machine-readable form (interpretation). Research organisations and cultural heritage institutions have their own exception under Art. 3.",

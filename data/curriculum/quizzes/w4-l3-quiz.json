@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Quillmere turns out to be a credit institution regulated by Union financial services law, and QPD Engine is used in direct connection with its lending. Which authority is the market surveillance authority for QPD Engine under the AI Act?",
       "options": [
-        { "id": "a", "text": "The AI Office, because it is a high-risk system." },
-        { "id": "b", "text": "The national data protection authority." },
+        { "id": "a", "text": "The AI Office, because since the 2026 amendment it supervises every high-risk system used by an institution regulated under Union financial services law." },
+        { "id": "b", "text": "The national data protection authority, because credit scoring processes personal data and Art. 74(8) designates data protection authorities as market surveillance authorities for such systems." },
         { "id": "c", "text": "The AI Board." },
-        { "id": "d", "text": "The national authority responsible for the financial supervision of that institution, unless the Member State identifies another authority in appropriate circumstances and ensures coordination (Art. 74(7))." }
+        { "id": "d", "text": "The authority responsible for the financial supervision of that institution, unless the Member State, in appropriate circumstances, identifies another authority and ensures coordination (Art. 74(7))." }
       ],
       "correct": "d",
       "explanation": "Art. 74(6) makes the financial supervisor the market surveillance authority for high-risk systems placed on the market, put into service or used by financial institutions regulated by Union financial services law, in so far as the system is in direct connection with those services. The data protection authorities are designated for the systems listed in Art. 74(8). The AI Office's competence under the new Art. 75(1) excepts such financial-institution systems, and the Board takes no binding decisions.",
@@ -23,8 +23,8 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Since the 2026 amendment, which of these systems is supervised by the AI Office rather than a national authority?",
       "options": [
-        { "id": "a", "text": "Tidewren's agent, built by Tidewren on a third party's general-purpose model." },
-        { "id": "b", "text": "QPD Engine, a gradient-boosted credit model." },
+        { "id": "a", "text": "Tidewren's agent, built by Tidewren on a third party's general-purpose model, since any system based on a general-purpose model now falls to the AI Office." },
+        { "id": "b", "text": "QPD Engine, a gradient-boosted credit model, because the AI Office now supervises all Annex III systems used in financial services." },
         { "id": "c", "text": "A consumer chatbot that a model provider builds on its own general-purpose model, outside the listed exceptions." },
         { "id": "d", "text": "Every high-risk system in Annex III." }
       ],
@@ -40,7 +40,7 @@
         { "id": "a", "text": "Up to EUR 15 000 000 or 3% of total worldwide annual turnover, whichever is higher." },
         { "id": "b", "text": "Up to EUR 35 000 000 or 7% of total worldwide annual turnover, whichever is higher." },
         { "id": "c", "text": "Up to EUR 7 500 000 or 1% of total worldwide annual turnover, whichever is higher." },
-        { "id": "d", "text": "No fine: deployers are not subject to Art. 99." }
+        { "id": "d", "text": "No fine: deployers are not subject to Art. 99, whose tiers apply only to providers and to those engaging in prohibited practices." }
       ],
       "correct": "a",
       "explanation": "Art. 99(4), as it now reads, covers operators' obligations, including deployers' under Art. 26: EUR 15 000 000 or 3%, whichever is higher. The 7% tier is for prohibited practices (Art. 99(3)); the 1% tier for incorrect, incomplete or misleading information (Art. 99(5)). The SME rule in Art. 99(6) and the 2026 changes to Art. 99(1) and (6a) are not yet verified in the library.",
@@ -51,10 +51,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "Under Art. 85, any person with grounds to consider that the AI Act has been infringed may submit a complaint to the relevant market surveillance authority, and complaints 'shall be taken into account' for market surveillance. How does that design treat complaints?",
       "options": [
-        { "id": "a", "text": "As individual procedures with a right to a decision within a fixed time." },
-        { "id": "b", "text": "As input to market surveillance: a right to submit, not a right to have the complaint decided; it serves supervision more than individual redress, which must come from other remedies (the Art. 86 explanation, the GDPR, equality law, the courts)." },
-        { "id": "c", "text": "As a precondition for any court action." },
-        { "id": "d", "text": "As a matter for the AI Board." }
+        { "id": "a", "text": "As individual procedures: the authority must investigate each complaint and give the complainant a reasoned decision within a fixed time, which can then be challenged in court." },
+        { "id": "b", "text": "As input to market surveillance: a right to submit, not to a decision; individual redress must come from other remedies (Art. 86, the GDPR, equality law, the courts)." },
+        { "id": "c", "text": "As a precondition for any court action: a person must complain to the market surveillance authority before suing a provider or deployer under national law." },
+        { "id": "d", "text": "As a matter for the AI Board, which receives complaints from national authorities and issues binding opinions on them." }
       ],
       "correct": "b",
       "explanation": "Art. 85 is 'without prejudice to other administrative or judicial remedies' and makes complaints an input. Whether that serves affected persons as well as a procedure with an outcome is the policy question the lesson raises (interpretation).",
@@ -65,10 +65,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "What is the strongest argument for making the financial supervisor, rather than a new AI authority, the market surveillance authority for a bank's credit model, and what is its main risk?",
       "options": [
-        { "id": "a", "text": "Argument: the supervisor already knows the institution, the credit process and its prudential and conduct rules, and can integrate AI supervision with them. Risk: it may lack staff who understand models, the competence profile Art. 70(3) demands." },
-        { "id": "b", "text": "Argument: it is cheaper. Risk: none." },
-        { "id": "c", "text": "Argument: financial supervisors are independent of the Commission. Risk: fragmentation of the Board." },
-        { "id": "d", "text": "Argument: the AI Act prohibits new authorities. Risk: forum shopping." }
+        { "id": "a", "text": "Argument: it already knows the institution, its credit process and its prudential and conduct rules. Risk: it may lack the model expertise Art. 70(3) demands." },
+        { "id": "b", "text": "Argument: it is cheaper, since no new authority has to be created. Risk: none, because the financial supervisor already holds every competence Art. 70(3) requires." },
+        { "id": "c", "text": "Argument: financial supervisors are independent of the Commission, which the AI Act requires of every market surveillance authority. Risk: fragmentation of the Board." },
+        { "id": "d", "text": "Argument: the AI Act prohibits Member States from creating new authorities for AI. Risk: forum shopping between banking and AI supervisors." }
       ],
       "correct": "a",
       "explanation": "The trade-off is between sector knowledge and model knowledge. Art. 70(3) requires competences including an in-depth understanding of AI technologies, data and data computing. Which knowledge is harder to acquire is the debate the lesson poses. The AI Act does not prohibit new authorities: Member States establish or designate them (Art. 70(1)).",
@@ -79,10 +79,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "A national market surveillance authority logs 400 AI complaints a year but has evaluated few of them. Which failure mode does that suggest, and what evidence would test it?",
       "options": [
-        { "id": "a", "text": "Capture; evidence: the authority's press releases." },
+        { "id": "a", "text": "Capture by the regulated industry; evidence: the authority's press releases and the number of public statements praising the sector's self-regulation." },
         { "id": "b", "text": "Under-resourcing; evidence: staff numbers against the competence profile in Art. 70(3), and the time from complaint to evaluation." },
-        { "id": "c", "text": "Forum shopping; evidence: the number of complaints." },
-        { "id": "d", "text": "None: Art. 85 requires no evaluation, so the authority is complying." }
+        { "id": "c", "text": "Forum shopping by complainants; evidence: the number of complaints, compared with the number lodged in neighbouring Member States." },
+        { "id": "d", "text": "None: Art. 85 requires no evaluation, so an authority that logs complaints without evaluating them is complying with the Regulation." }
       ],
       "correct": "b",
       "explanation": "Complaints logged but not evaluated is the signature of under-resourcing (interpretation). Art. 70(3) requires adequate technical, financial and human resources and sets the staff competence profile, with annual assessment. That a complaint creates no right to a decision does not make neglect a sign of good supervision.",
@@ -93,10 +93,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "A national authority investigating a high-risk system cannot conclude because it lacks information about the general-purpose model the system is built on. What does the AI Act provide?",
       "options": [
-        { "id": "a", "text": "Nothing: model information is a trade secret." },
-        { "id": "b", "text": "The authority may fine the model provider directly under Art. 99(4)." },
+        { "id": "a", "text": "Nothing: model information is a trade secret, so the authority must close the investigation or rely on whatever the system's own provider happens to hold." },
+        { "id": "b", "text": "The authority may fine the model provider directly under Art. 99(4) for failing to cooperate, and the fine itself compels disclosure." },
         { "id": "c", "text": "The authority may submit a reasoned request to the AI Office, which must supply relevant information without delay and in any event within 30 days." },
-        { "id": "d", "text": "The Board decides whether the information is disclosed." }
+        { "id": "d", "text": "The Board decides whether the information is disclosed, by a binding opinion addressed to the model provider and the requesting authority." }
       ],
       "correct": "c",
       "explanation": "Art. 75(3) builds an information channel from the EU level, which supervises models, to the national level, which supervises systems. Designing an authority's processes means knowing when to use it. Fines for model providers are in Art. 101, not yet verified in the library.",
@@ -107,10 +107,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Velderhaven's national equality body suspects the Overpayment Risk Score of indirect discrimination but has no access to the system's documentation. What route does the AI Act, as amended in 2026, give it?",
       "options": [
-        { "id": "a", "text": "None: equality bodies have no role under the AI Act." },
-        { "id": "b", "text": "It can obtain information and documentation from the market surveillance authority, as a national body supervising or enforcing obligations under Union law protecting fundamental rights, including non-discrimination." },
-        { "id": "c", "text": "It becomes the market surveillance authority for the system." },
-        { "id": "d", "text": "It must complain to the AI Office." }
+        { "id": "a", "text": "None: equality bodies have no role under the AI Act, so it must bring a claim under national equality law and seek disclosure in those proceedings." },
+        { "id": "b", "text": "It can obtain information and documentation from the market surveillance authority, as a body enforcing Union fundamental-rights law, including non-discrimination." },
+        { "id": "c", "text": "It becomes the market surveillance authority for the system, because the AI Act gives equality bodies supervisory competence over systems used by public authorities." },
+        { "id": "d", "text": "It must complain to the AI Office, which alone can order a provider of a high-risk system used by a public body to disclose its documentation." }
       ],
       "correct": "b",
       "explanation": "Art. 77 as amended by Regulation (EU) 2026/1744 Art. 1(34) lets fundamental-rights bodies, including those enforcing the right to non-discrimination, obtain information from the market surveillance authority. That is how the equality directives of Lesson 1 meet the AI-specific evidence.",
