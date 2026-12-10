@@ -2391,9 +2391,9 @@
         "Art. 3",
         "Art. 8"
       ],
-      "notes": "Direct and indirect discrimination on grounds of racial or ethnic origin (Art. 2(2)(a)-(b)) in employment and in access to and supply of goods and services available to the public, including housing (Art. 3(1)(a)-(h)), with a shift of the burden of proof once facts are established from which discrimination may be presumed (Art. 8(1)). Indirect discrimination ('an apparently neutral provision, criterion or practice') is the hook for proxy discrimination by scoring and screening models. Since 19 June 2026 the equality-body provisions are those of Directive (EU) 2024/1499 (not in the library). A directive: national transpositions apply.",
+      "notes": "Direct and indirect discrimination on grounds of racial or ethnic origin (Art. 2(2)(a)-(b)) in employment and in access to and supply of goods and services available to the public, including housing (Art. 3(1)(a)-(h)), with a shift of the burden of proof once facts are established from which discrimination may be presumed (Art. 8(1)). Indirect discrimination ('an apparently neutral provision, criterion or practice') is the hook for proxy discrimination by scoring and screening models. Since 19 June 2026 the equality-body provisions are those of Directive (EU) 2024/1499 (not in the library). A directive: national transpositions apply. The refresh tracks the consolidated text (CELEX 02000L0043-20260619) for changes; it is a documentation tool with no legal effect, and the authentic text is the OJ original (CELEX 32000L0043, OJ L 180, 19.7.2000, p. 22).",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: the Publications Office serves no XHTML for CELEX 32000L0043 (HTTP 404 with Accept: application/xhtml+xml); its HTML expression (Accept: text/html, SHA-256 9ecc6e4b28b8…) gave title, date 29 June 2000 and OJ L 180, 19.7.2000, p. 22. Provisions read in the consolidated text 02000L0043-20260619 (header '02000L0043 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499): Arts. 1-12 and 14-19 unamended, Chapter III shown deleted. Directive (EU) 2024/1499 read for Art. 23 (Chapter III of Directives 2000/43/EC and 2004/113/EC deleted) and Art. 25 (Art. 23 applies from 19 June 2026). The Cellar SPARQL endpoint listed only that amending act (queried 2026-12-10). A refresh through the celex recipe will fall back to EUR-Lex, which blocks scripts: expect check failures for this record.",
+      "verificationNotes": "Agent reading, not a verification (recorded UNVERIFIED until the owner signs off). Read on 2026-12-10 by Claude (agent, aigl-edu-library-adds), counsel to re-check: the Publications Office serves no XHTML for CELEX 32000L0043 (HTTP 404 with Accept: application/xhtml+xml); its HTML expression (Accept: text/html, SHA-256 9ecc6e4b28b8…) gave title, date 29 June 2000 and OJ L 180, 19.7.2000, p. 22. Provisions read in the consolidated text 02000L0043-20260619 (header '02000L0043 — EN — 19.06.2026 — 001.001'; amended by M1 Council Directive (EU) 2024/1499): Arts. 1-12 and 14-19 unamended, Chapter III shown deleted. Directive (EU) 2024/1499 read for Art. 23 (Chapter III of Directives 2000/43/EC and 2004/113/EC deleted) and Art. 25 (Art. 23 applies from 19 June 2026). The Cellar SPARQL endpoint listed only that amending act (queried 2026-12-10). The refresh tracks the consolidated text 02000L0043-20260619 for changes; a consolidated text is a documentation tool with no legal effect, and the authentic text is the OJ original (CELEX 32000L0043, OJ L 180, 19.7.2000, p. 22).",
       "verifiedProvisions": [
         {
           "provision": "Art. 2",
@@ -2425,7 +2425,7 @@
       "reviewIntervalMonths": 12,
       "fetch": {
         "recipe": "celex",
-        "target": "32000L0043",
+        "target": "02000L0043-20260619",
         "licence": "open"
       }
     },
