@@ -4,7 +4,7 @@
 
 | Status | Meaning | How it is set |
 |---|---|---|
-| **VERIFIED** | Source content and the specific assertions this project relies on were checked against an authoritative copy. | Manually, for the whole record or for named provisions, with a note stating what was checked, against which copy, when, and by whom. The app refuses VERIFIED without a note (≥ 20 characters) and a verifier name. |
+| **VERIFIED** | Source content and the specific assertions this project relies on were checked against an authoritative copy. | Manually, for the whole record or for named provisions, with a note stating what was checked, against which copy, when, and by whom. An agent check made verbatim against the official text may also be recorded VERIFIED, with a verifier label naming the agent and "counsel to re-check" (`Claude (agent, <task id>), counsel to re-check`); the owner reviews such checks in batches (owner's decision of 2026-12-10). The app refuses VERIFIED without a note (≥ 20 characters) and a verifier name. |
 | **UNVERIFIED** | Metadata or content has not been confirmed. | Default for every new record and every import. |
 | **REQUIRES UPDATE** | Evidence indicates a previously reviewed source may be superseded, amended or outdated. | Manually, with a note giving the evidence. |
 
@@ -153,6 +153,7 @@ The library lists every warning with a **needs attention** filter (any warning o
 5. Copyrighted standards (ISO/IEC etc.) and commercial research: metadata only, no reproduction.
 6. Imported material (files, plugin output, web pages) is untrusted data and arrives UNVERIFIED with provenance.
 7. When a law is amended, update the affected records and set superseded ones to REQUIRES UPDATE.
+8. An agent (Claude) may record a provision check VERIFIED only when it compared the provision verbatim against the official text, with a note saying what was checked against which copy and when, and the verifier label `Claude (agent, <task id>), counsel to re-check`. The owner reviews these checks in batches; a check the owner rejects becomes REQUIRES UPDATE, which flags every lesson that relies on it (owner's decision of 2026-12-10).
 
 ## Official source indexes in the library
 
