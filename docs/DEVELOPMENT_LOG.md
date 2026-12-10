@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after Week 3
+
+Branch `fm/aigl-tide-pin-refresh-18`. Week 3 (#72, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 48dfeda the pin from the previous refresh (#75) goes stale. The only change is `CHECKER_SHA256` (`52d99a10…` → `558d53cf5cd2a19ddc641bb4756796d7cfd329b80f8ede2f4fb1816711a9527f`), the hash of a build of `main` at 48dfeda. Nothing else changes.
+
 ## 2026-12-10 — Week 3, comparative AI regulation (EU, UK, US, Türkiye)
 
 Branch `fm/aigl-edu-week3`. No schema change, no app or UI change. Three Week 3 lessons with diagnostic questions, exercises and answer-key quizzes, in the Week 2 shape: `w3-l1-comparative-method` (method, the EU benchmark, the international instruments), `w3-l2-uk-us-models` (the UK's regulator-led model; US executive orders, credit statutes and state law) and `w3-l3-turkiye-synthesis` (Law No. 6698 and the four-jurisdiction comparison). The Quillmere case pack gains Exercise 2c, `comparative-note-2c`, which is the week's assignment. Week 3 is marked `full`. **The TIDE checker bundle changes** (it bundles the seed): after deploying, refresh the workflow pin as after M12.
