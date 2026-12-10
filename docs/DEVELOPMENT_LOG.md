@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after Week 5
+
+Branch `fm/aigl-tide-pin-refresh-21`. Week 5 (#81, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 6dad6a0 the pin from the previous refresh (#82) goes stale. The only change is `CHECKER_SHA256` (`7ba8b131…` → `d90648d19fbb5967d9103c21039e1e3c4908b3544289900b0156b00c2121bff3`), the hash of a build of `main` at 6dad6a0. Nothing else changes.
+
 ## 2026-12-10 — Week 5, frameworks, standards and risk assessment
 
 Branch `fm/aigl-edu-week5`. No schema change, no app or UI change. Three Week 5 lessons with diagnostic questions, exercises and answer-key quizzes, in the Weeks 2-3 shape: `w5-l1-nist-ai-rmf` (the AI RMF, its Playbook, the Generative AI Profile and the OECD classification framework), `w5-l2-standards-conformity` (harmonised standards, the presumption of conformity, EN 18286, certification against conformity assessment, the Art. 17 QMS) and `w5-l3-ai-risk-assessment` (risk method and AI Act Art. 9). Week 5 is marked full. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's provisions list gains Art. 42), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories; this branch does not touch the workflow.
