@@ -118,7 +118,7 @@
       "readings": [
         { "sourceId": "ec-ai-omnibus-news-2026", "note": "A case study in recalibrating a regulation after adoption." },
         { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(40) (new Art. 113 dates) and Art. 1(42) (Art. 49(2) simplified): the deferral as an instrument choice." },
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 6(3)-(4) (the self-assessment) and Art. 99(3), (5) (fine tiers). Chapter VII (Governance, Arts. 64-70) and Chapter IX (post-market monitoring, information sharing and market surveillance, Arts. 72-94, including Art. 85 on complaints) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it; Arts. 51-55 (GPAI) and Art. 101 likewise." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 6(3)-(4) (the self-assessment) and Art. 99(3), (5) (fine tiers). Chapter VII (Governance, Arts. 64-70) and Chapter IX (post-market monitoring, information sharing and market surveillance, Arts. 72-94, including Art. 85 on complaints) were checked against the Official Journal on 2026-12-10 (agent checks, counsel to re-check): verified, except the paragraphs Reg. (EU) 2026/1744 replaced (Art. 69(2), 70(8), 72(3), 75(1), 76(1), 77(1): requires update; read them, and the inserted Art. 64(3), 75(1a)-(1e), (2a), 75a-75d and 77(1a)-(1b), in the amending act or the consolidated text). Art. 78, Art. 80, Art. 101 and the GPAI articles (Arts. 51-55) are not yet verified in the library: check each provision's badge before relying on it." },
         { "sourceId": "ec-ai-office", "note": "The AI Office's own description of its role." },
         { "sourceId": "uk-ai-regulation-response-2024", "note": "The UK regulator-led model." },
         { "sourceId": "uk-ai-opportunities-action-plan", "note": "" },
@@ -189,7 +189,7 @@
         { "sourceId": "iso-iec-23894-2023", "note": "Risk management guidance. Metadata only." },
         { "sourceId": "eu-impl-decision-2026-2274", "note": "Publishes the reference of EN 18286:2026. Agent-read twice (2026-11-30, 2026-12-10), UNVERIFIED until the owner signs off." },
         { "sourceId": "cen-en-18286-2026", "note": "Quality management system for AI Act purposes. Metadata only." },
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 43(1)-(2) (verified). Art. 9 (risk management system) and Art. 40 (harmonised standards) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 43(1)-(2) (verified). Art. 9 (risk management system) and Art. 40(1), (3) (harmonised standards) were checked against the Official Journal on 2026-12-10 (agent checks, counsel to re-check) and are verified; Art. 40(2) requires update (a subparagraph added by Reg. (EU) 2026/1744 Art. 1(17)); Art. 41 (common specifications) is verified. Check each provision's badge before relying on it." },
         { "sourceId": "nist-ai-rmf-index", "note": "" }
       ],
       "exercises": [
@@ -230,8 +230,8 @@
       ],
       "prerequisites": ["Weeks 2 and 5"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 26(1), (2), (4), (5), (6), Art. 43(1)-(2), (4)-(6) and Art. 49 are verified. Arts. 9-15, 19, 72-73 and Annex IV are agent proposals awaiting the owner's sign-off on 2026-12-10 (Art. 10(1), (5), (6), Art. 11(1) and Art. 72(3) are marked requires update after Reg. (EU) 2026/1744), and Art. 17 (quality management system) and Arts. 23-24 (importers, distributors) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it." },
-        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4) and Art. 1(12) (Art. 25 as replaced) are verified; Art. 1(9) (Art. 10 as amended) is not yet verified." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 26(1), (2), (4), (5), (6), Art. 43(1)-(2), (4)-(6) and Art. 49 are verified. Arts. 9-15, 19, 72-73, Art. 17 (quality management system) and Arts. 23-24 (importers, distributors) were checked against the Official Journal on 2026-12-10 (agent checks, counsel to re-check) and are verified, except the paragraphs Reg. (EU) 2026/1744 replaced or deleted (Art. 10(1), (5), (6), Art. 11(1), Art. 17(2) and Art. 72(3): requires update). Annex IV is still an agent proposal awaiting the owner's sign-off and is not yet verified in the library: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4) and Art. 1(12) (Art. 25 as replaced) are verified; Art. 1(9) (Art. 10 as amended) and Art. 1(11) (Art. 17(2) as replaced) were verified on 2026-12-10 (agent checks, counsel to re-check)." },
         { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35 (verified paragraphs); Arts. 5, 6, 9 (Lesson 6.2), 28 (Lesson 6.3) and 33-34 (Lesson 6.4) are agent proposals awaiting the owner's sign-off." },
         { "sourceId": "nist-ai-100-2-e2025", "note": "Lesson 6.2: security testing vocabulary (identification verified; content to be read)." },
         { "sourceId": "owasp-llm-top10-2026", "note": "Lesson 6.2: red-team scope for the Help Assistant. UNVERIFIED." },
