@@ -135,7 +135,7 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Why should an issues list on an AI software contract signed today mention the new Product Liability Directive, and what may it say about the Directive's content?",
       "options": [
-        { "id": "a", "text": "'Product' includes software (Art. 4(1)) and the Directive applies after 8 December 2026 (Art. 2(1) as corrected); flag Arts. 8 and 10, not yet verified, without stating them." },
+        { "id": "a", "text": "'Product' includes software (Art. 4(1)) and the Directive applies to products placed on the market or put into service after 8 December 2026 (Art. 2(1) as corrected); flag Arts. 8 and 10, not yet verified, without stating them." },
         { "id": "b", "text": "Because the Directive caps a software vendor's liability at the fees paid in the twelve months before the damage, so the contract's liability cap must match it." },
         { "id": "c", "text": "Because the Directive has applied to all products, including software already in use, since its entry into force in 2024, and the list may state its liability rules as settled." },
         { "id": "d", "text": "It should not: the Directive covers only tangible movables, so standalone software is outside it and the list may say so as settled law." }
