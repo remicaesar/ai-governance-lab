@@ -133,15 +133,15 @@
     {
       "id": "q10",
       "competency": "GOVERNANCE_DESIGN",
-      "prompt": "Comparing the four jurisdictions for QPD Engine, which finding is best supported by the verified sources (interpretation)?",
+      "prompt": "Comparing the EU, the US and Türkiye, whose rules are verified in the library, for QPD Engine, which finding is best supported (interpretation)?",
       "options": [
         { "id": "a", "text": "Only the EU gives the applicant any protection at the moment of decision." },
         { "id": "b", "text": "The applicant's protection at the moment of decision converges (not being subject to it, reasons, explanation, objection), while the duty holder differs: EU provider and deployer duties, the US creditor, Turkish controllers." },
-        { "id": "c", "text": "All four regulate how the model must be built before it is used." },
+        { "id": "c", "text": "All three regulate how the model must be built before it is used." },
         { "id": "d", "text": "The UK's rules on automated decisions are verified in the library and identical to the EU's." }
       ],
       "correct": "b",
-      "explanation": "Every jurisdiction offers something at the moment of decision; only the EU, and Colorado from 1 January 2027, regulate the system's design and governance. The duty holder is the deeper difference, which is why the same model needs a different contract in each market. The UK's Arts. 22A-22D are not yet verified in the library.",
+      "explanation": "The EU, the US and Türkiye each offer something at the moment of decision; only the EU, and Colorado from 1 January 2027, regulate the system's design and governance. The duty holder is the deeper difference, which is why the same model needs a different contract in each market. The UK is left out because its position rests on rules not yet verified in the library (Arts. 22A-22D).",
       "sourceRef": { "sourceId": "us-ecoa-15-usc-1691", "pinpoint": "Sec. 1691(d)(2)" }
     }
   ]
