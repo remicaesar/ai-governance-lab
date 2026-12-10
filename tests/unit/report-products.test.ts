@@ -136,6 +136,20 @@ describe("report product catalogue", () => {
     expect(text).toContain("No impact assessment has been recorded for this system.");
   });
 
+  it("the FRIA document states Art. 27(4) in its 2026 wording, as the library's check of the replaced paragraph records it", () => {
+    const seed = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/seed/sources.json"), "utf8")) as { sources: { id: string; verifiedProvisions?: (string | { provision: string; note: string })[] }[] };
+    const check = seed.sources.find((s) => s.id === "eu-ai-act-2024-1689")!.verifiedProvisions!.find((p) => typeof p === "object" && p.provision === "Art. 27(4)-(5)") as { note: string };
+    const replaced = "include cross-references to the relevant sections of that data protection impact assessment or include relevant parts thereof";
+    expect(check.note).toContain(replaced);
+    const { db } = store.create({ slug: "fria-dpia", name: "FRIA DPIA" });
+    const org = c.createOrganization(db, { name: "Empty Org (fictional)", orgType: "real_client" });
+    const sys = c.createSystem(db, { organizationId: org.id, name: "Bare system", businessPurpose: "p", jurisdiction: "EU" });
+    const text = documentText(workingCopy(db, "impact-assessment", sys.id)!.doc);
+    expect(text).toContain(replaced);
+    expect(text).toContain("2026/1744 Art. 1(13)");
+    expect(text).not.toMatch(/complement/i);
+  });
+
   it("the executive summary lists key dates on or after the preparation date only, and counts overdue actions", () => {
     const f = recordedMatter();
     const text = documentText(workingCopy(f.db, "executive-summary", f.org.id, { preparedOn: "2050-01-01" })!.doc);

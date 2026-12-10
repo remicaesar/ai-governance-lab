@@ -305,7 +305,7 @@ export function buildImpactAssessmentDocument(db: DB, d: SystemReportData): Repo
   section("Data protection impact assessment");
   B.push({
     t: "p",
-    text: "Under Art. 27(4), as amended by Regulation (EU) 2026/1744, where an obligation in Art. 27 is already met through a data protection impact assessment (GDPR Art. 35), this assessment complements that DPIA. Counsel should confirm the wording of the amended paragraph before relying on it.",
+    text: "Under Art. 27(4), as replaced by Regulation (EU) 2026/1744 Art. 1(13), if any of the obligations in Art. 27 is already met through a data protection impact assessment (GDPR Art. 35), the deployer may “include cross-references to the relevant sections of that data protection impact assessment or include relevant parts thereof” in this assessment. Counsel should re-check the cross-referenced sections against each Art. 27(1) element before relying on them.",
   });
   B.push({ t: "kv", rows: [["DPIA reference", field("dpiaReference")], ["Privacy and data protection risks (this assessment)", field("privacyRisks")]] });
   const dpiaEvidence = d.evidence.filter((e: LinkedEvidence) => /\bDPIA\b|data protection impact/i.test(`${e.title} ${e.description}`));
