@@ -17,13 +17,47 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | 1 | AI Systems, Technical Fundamentals, Ethics, Governance | **Full**: 3 lessons, 3 quizzes (7 questions each), 6 lesson exercises, fintech case issue-spotting assignment with rubric |
 | 2 | EU AI Act: Architecture, Scope, Roles, Risk Classification | **Full**: 3 lessons, 3 quizzes (9 questions each), 9 lesson exercises, two Quillmere case exercises with rubrics (2a, classification with the wizard; 2b, the role and classification memo, which is the week's assignment) |
 | 3 | Comparative AI Regulation: EU, UK, US, Türkiye | Outline + source index |
-| 4 | AI Policy, Regulatory Economics, Institutional Design | Outline + source index |
-| 5 | NIST AI RMF, ISO/IEC 42001, Risk Management | Outline + source index |
-| 6 | Operational Compliance, Internal Policies, Evidence | Outline + source index |
-| 7 | End-to-End AI Compliance Simulation | Outline + source index |
-| 8 | Original Policy Research and Portfolio Project | Outline + source index |
+| 4 | AI Policy, Regulatory Economics, Institutional Design | Outline + source index (revised 2026-12-10): lessons 4.0 (conditional), 4.1-4.3 planned |
+| 5 | Frameworks and Standards: NIST AI RMF, ISO/IEC Management Systems, Harmonised Standards and Risk Assessment | Outline + source index (revised 2026-12-10): lessons 5.1-5.3 planned |
+| 6 | Governing the Lifecycle: Provisions to Controls, Data and Testing, Vendors, Incidents | Outline + source index (revised 2026-12-10): lessons 6.1-6.4 planned |
+| 7 | End-to-End AI Compliance Simulation | Outline + source index (revised 2026-12-10): lessons 7.1-7.3 planned, 7.3 a simulation |
+| 8 | Capstone: Original Research and Portfolio | Outline + source index (revised 2026-12-10): lessons 8.1-8.2 and six capstone gates planned |
 
 Weeks 3–8 deliberately contain no pre-written deep content: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
+
+## The Weeks 4–8 plan (adopted 2026-12-10)
+
+On 2026-12-10 the owner adopted the Week 4–8 plan of the curriculum benchmark against the IAPP AIGP Body of Knowledge v2.1 and seven leading programmes (option (a): adopt in full). The benchmark found three gaps: governing AI development (data governance, testing, documentation, release, red teaming, disclosures) was the largest; AI Act teaching stopped at classification and did not reach the provider, GPAI, post-market and enforcement requirements; and existing law applied to AI (GDPR beyond Arts. 22 and 35, copyright and training data, consumer protection, non-discrimination, product liability) was thin. `data/curriculum/weeks.json` carries the revised outlines; each week's `topics` list its planned lessons and its AIGP BoK coverage target.
+
+- **Week 4** keeps its title. It adds the AI Act's enforcement architecture (Lesson 4.2) and a markets, openness and compute lesson (4.3), and a conditional Lesson 4.0 on law already in force (data protection, non-discrimination, consumer protection, product liability, copyright and training data), written only if Week 3 does not cover it. The assignment links the Velderhaven policy brief (`public-benefits-eligibility/policy-brief`).
+- **Week 5** is retitled and adds ISO/IEC 22989 and 42005, harmonised standards and the presumption of conformity (Implementing Decision (EU) 2026/2274, EN 18286:2026), the NIST AI RMF Playbook and a risk-assessment method lesson (5.3). The assignment stays `framework-crosswalk-5`.
+- **Week 6** is retitled and grows to four lessons: provisions to controls (Chapter III, Section 2, Art. 17 and Art. 26), data, testing and release (with an evaluation-design lab), procurement and vendor terms, and monitoring, incidents, communication and deactivation. The assignment stays `gap-remediation-6`; Tidewren `agent-controls` is the second exercise.
+- **Week 7** becomes a simulation: a FRIA–DPIA lesson, an audit-methodology lesson and a week of governance at Quillmere with five injects, Claude playing the roles in conversation (each turn labelled as role-play) while the learner keeps a decision log saved as written work. The assignment stays `audit-report-7`; the Velderhaven FRIA (`public-benefits-eligibility/fria`) is the transfer exercise, named in the week's exercises because an assignment links one case exercise only. A cumulative checkpoint quiz over Weeks 1–6 is planned; a quiz must belong to a lesson, so it needs a short checkpoint lesson.
+- **Week 8** becomes a supervised capstone: a research-methods lesson, a literature-map lesson, six gates in the Research Studio (proposal, literature map, outline, draft, review with at least one named human reviewer, revision and an oral-defence simulation) and a portfolio self-audit.
+
+Writing order: Week 6, then 5, 4, 7 and 8. Weeks 5–7 rest on AI Act Arts. 9–15, 19, 53, 72–73 and Annex IV, which were agent proposals awaiting the owner's sign-off when the plan was adopted; until a provision is verified a lesson names it with the "not yet verified in the library" note, as Week 2 does. The library additions the plan needs were made on 2026-12-10 as agent-read UNVERIFIED records (GDPR Arts. 33–34; Directives 2019/790, 2005/29/EC, 2000/43/EC, 2004/113/EC; Implementing Decision 2026/2274 re-read; NIST AI RMF Playbook; OECD classification framework; ISO/IEC 22989, 42005, 42006 and EN 18286 as metadata; IAPP AIGP BoK v2.1; four Turing workbooks; model cards, datasheets, open problems in technical AI governance and two audit papers; Turkish Law 4054 and the KVKK transfer regulation). Each becomes citable as law or fact only after the owner signs it off.
+
+## AIGP BoK coverage target
+
+The IAPP AIGP Body of Knowledge v2.1 (library record `iapp-aigp-bok-v2-1`) is a coverage target, not exam preparation. Lessons cite its domain and competency codes only; its performance indicators are IAPP copyright and are not reproduced. The plan's intended coverage, by competency code:
+
+| BoK competency | Where the Academy covers it |
+|---|---|
+| I.A | Week 1 (written) |
+| I.B | Week 1 Lesson 3 (written); Week 6 Lesson 6.1 (operating models, AI-literacy plan); Week 7 Lesson 7.3 (simulation roles) |
+| I.C | Week 6 Lessons 6.1 and 6.3 (lifecycle policies, existing policies, third-party risk) |
+| II.A | Week 1 Lesson 2 (GDPR Art. 22, written); Week 3 or Week 4 Lesson 4.0; Week 6 Lessons 6.2–6.4; Week 7 Lesson 7.1 |
+| II.B | Week 3 or Week 4 Lesson 4.0 (non-discrimination, consumer protection, product liability, copyright) |
+| II.C | Week 2 (written: classification and roles); Week 4 Lessons 4.2–4.3 (enforcement, GPAI); Week 6 Lesson 6.1 (requirements by role) |
+| II.D | Week 1 Lesson 3 (NIST functions, written); Week 5 |
+| III.A | Week 5 Lesson 5.3; Week 6 Lesson 6.2; Week 7 Lesson 7.1 |
+| III.B | Week 6 Lesson 6.2 |
+| III.C | Week 6 Lessons 6.2 and 6.4; Week 7 Lessons 7.2–7.3 |
+| IV.A | Week 4 Lesson 4.3; Week 6 Lesson 6.3 |
+| IV.B | Week 2 Lesson 2 (written: in-house provider and deployer); Week 6 Lesson 6.3; Week 7 Lesson 7.1 |
+| IV.C | Week 6 Lesson 6.4; Week 7 Lessons 7.2–7.3 |
+
+There is no per-lesson BoK field in the content schema; adding one (for an "AIGP coverage" view) is an app change listed in `docs/ROADMAP.md`. Until then this table and each week's coverage topic are the reference.
 
 ## Week 1 lessons
 
@@ -43,7 +77,7 @@ For legislation (binding legislation other than executive orders, implementing a
 
 ## Connection to the Compliance Lab
 
-The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. The assignments of Weeks 2, 5, 6 and 7 are Quillmere exercises too (role and classification memo, framework-to-law crosswalk, gap analysis and remediation plan, draft audit report); each week's `assignment.exerciseRef` links to its exercise on `/compliance/cases/fintech-credit-scoring`. Week 2 also has Exercise 2a (`wizard-classification-2a`), linked from lesson (c): the learner screens QPD Engine, QFS Fraud Screen and Quillmere Help Assistant in the wizard and classifies each; its rubric is a marking guide with the expected outcome and provision basis per system, partial-credit bands (4, 2-3, 0-1 points), a common-mistakes deduction list and a sources-and-labelling criterion. The rubric is shown on the case page, so the exercise asks for a draft before reading it. The other case packs (employment screening, agentic payments assistant, public-sector benefits) add exercises for Weeks 2, 3, 4, 6 and 7; they are listed on `/compliance/cases`.
+The Week 1 assignment is the issue-spotting memo on the fictional Quillmere Credit case. The assignments of Weeks 2, 5, 6 and 7 are Quillmere exercises too (role and classification memo, framework-to-law crosswalk, gap analysis and remediation plan, draft audit report); each week's `assignment.exerciseRef` links to its exercise on `/compliance/cases/fintech-credit-scoring`. Week 2 also has Exercise 2a (`wizard-classification-2a`), linked from lesson (c): the learner screens QPD Engine, QFS Fraud Screen and Quillmere Help Assistant in the wizard and classifies each; its rubric is a marking guide with the expected outcome and provision basis per system, partial-credit bands (4, 2-3, 0-1 points), a common-mistakes deduction list and a sources-and-labelling criterion. The rubric is shown on the case page, so the exercise asks for a draft before reading it. The other case packs (employment screening, agentic payments assistant, public-sector benefits) add exercises for Weeks 2, 3, 4, 6 and 7; they are listed on `/compliance/cases`. The Week 4 assignment links the Velderhaven policy brief (`public-benefits-eligibility/policy-brief`), and Week 7 names the Velderhaven FRIA as its transfer exercise.
 
 ## Adding content
 
