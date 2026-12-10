@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 // Inter, self-hosted from the npm package (weight and optical-size axes); nothing is fetched at runtime.
 import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
-import { MobileNav, Sidebar } from "@/components/navigation/Sidebar";
+import { MobileNav, Sidebar, TopBar } from "@/components/navigation/Sidebar";
 import { ActiveMatterBanner } from "@/components/layout/WorkspaceBanner";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { hostedState } from "@/lib/hosted/server";
@@ -49,7 +49,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Sidebar />
           <div className="min-w-0 flex-1">
             <MobileNav />
-            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-5 pb-16 sm:px-6 md:px-8 md:pt-8 xl:px-10">
+            <TopBar />
+            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-6 pb-16 sm:px-6 md:px-8 md:pt-10 xl:px-10">
               {hosted.hosted ? <DemoBanner showLogout /> : null}
               <ActiveMatterBanner />
               {children}

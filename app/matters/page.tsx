@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { GlassLinkButton } from "@/components/ui/GlassLinks";
 import path from "node:path";
 import { displayPath, resolveDataLocation } from "@/lib/db/data-dir";
 import { getMatterStore, resolveWorkspace } from "@/lib/db/workspace";
@@ -21,9 +23,9 @@ export default async function MattersPage() {
         title="Client matters"
         subtitle="Each matter has its own SQLite file, so one client's records can be backed up, exported, returned or deleted on their own. The study workspace (learning progress, the library and the fictional case) is a separate database and never holds client records."
         actions={
-          <Link href="/matters/new" className="btn-primary" data-testid="new-matter">
+          <GlassLinkButton href="/matters/new" primary testId="new-matter">
             New matter (startup intake)
-          </Link>
+          </GlassLinkButton>
         }
       />
       <Section title="Active workspace">
@@ -39,7 +41,11 @@ export default async function MattersPage() {
         <p className="mt-2 break-all text-xs text-muted">Matter files live in <code>{displayPath(store.dir)}</code>; backups go to <code>{displayPath(path.join(resolveDataLocation().backupsDir, "matters"))}</code>.</p>
       </Section>
       <Section title={`Matters (${matters.length})`}>
-        {matters.length === 0 ? <p className="text-sm text-muted">No matters yet. Open one with the startup intake.</p> : null}
+        {matters.length === 0 ? (
+          <EmptyState title="No client matters yet">
+            A matter opens with the startup intake and gets its own database file; its systems, obligations and evidence never mix with the study workspace.
+          </EmptyState>
+        ) : null}
         <div className="space-y-4" data-testid="matters-list">
           {matters.map((m) => {
             const systems = listSystems(store.db(m.slug)).length;

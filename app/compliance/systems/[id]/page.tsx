@@ -96,9 +96,9 @@ export default async function SystemPage({ params, searchParams }: { params: Pro
         }
       />
       {reassessment ? <ReassessmentPanel r={reassessment} href={href} readOnly={ws.readOnly} /> : null}
-      <nav aria-label="System sections" className="mb-6 flex flex-wrap gap-1 border-b border-line">
+      <nav aria-label="System sections" className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {TABS.map(([k, label]) => (
-          <Link key={k} href={href(`/compliance/systems/${system.id}?tab=${k}`)} aria-current={tab === k ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
+          <Link key={k} href={href(`/compliance/systems/${system.id}?tab=${k}`)} aria-current={tab === k ? "page" : undefined} className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm whitespace-nowrap ${tab === k ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
             {label}
             {k === "gaps"
               ? ` (${gaps.length})`

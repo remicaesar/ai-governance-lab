@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GlassButtonGroup } from "@/components/liquid-glass";
+import { GlassLinkButton, GlassLinkItem } from "@/components/ui/GlassLinks";
 import { getDb } from "@/lib/db";
 import { allSubJurisdictions, allSubjects, listSources } from "@/lib/services/library";
 import { pendingReferenceUpdates } from "@/lib/services/reference-data";
@@ -59,15 +61,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         }
         actions={
           <>
-            <Link href="/library/new" className="btn-primary">
-              Add source
-            </Link>
-            <Link href="/library/review" className="btn" data-testid="review-queue-link">
-              Review queue ({openItems} open)
-            </Link>
-            <a href="/api/export/library" className="btn">
-              Export JSON
-            </a>
+            <GlassLinkButton href="/library/new" primary>Add source</GlassLinkButton>
+            <GlassButtonGroup aria-label="Library records" className="bg-surface text-ink">
+              <GlassLinkItem href="/library/review" testId="review-queue-link">{`Review queue (${openItems} open)`}</GlassLinkItem>
+              <GlassLinkItem href="/api/export/library" plain>Export JSON</GlassLinkItem>
+            </GlassButtonGroup>
           </>
         }
       />
@@ -160,8 +158,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </p>
         </section>
       </div>
-      <form className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-[minmax(12rem,1.5fr)_repeat(6,minmax(0,1fr))_auto]" role="search" aria-label="Filter sources">
-        <input name="q" defaultValue={sp.q} className="input col-span-2 xl:col-span-1" placeholder="Search title, authority, notes…" aria-label="Search" />
+      <form className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-surface p-3 md:grid-cols-3 xl:grid-cols-6 dark:border dark:border-line" role="search" aria-label="Filter sources">
+        <input name="q" defaultValue={sp.q} className="input col-span-2 md:col-span-2 xl:col-span-5" placeholder="Search title, authority, notes…" aria-label="Search" />
         <select name="type" defaultValue={sp.type ?? ""} className="input" aria-label="Source type">
           <option value="">All types</option>
           {SOURCE_TYPES.map((t) => (
@@ -198,7 +196,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           <option value="">Any freshness</option>
           <option value="1">Needs attention</option>
         </select>
-        <div className="col-span-2 flex gap-2 md:col-span-1 xl:contents">
+        <div className="contents">
           <select name="subject" defaultValue={sp.subject ?? ""} className="input" aria-label="Subject tag">
             <option value="">Any tag</option>
             {subjects.map((s) => (
@@ -207,7 +205,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               </option>
             ))}
           </select>
-          <button className="btn" type="submit">
+        </div>
+        <div className="col-span-2 flex justify-end md:col-span-1 md:col-start-3 md:row-start-1 xl:col-start-6">
+          <button className="btn-primary w-full justify-center" type="submit">
             Filter
           </button>
         </div>
@@ -229,7 +229,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </span>
         <span>Sorted by jurisdiction, then title</span>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
         <table className="table" data-testid="library-table">
           <thead>
             <tr>

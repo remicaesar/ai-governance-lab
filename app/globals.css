@@ -1,6 +1,16 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Dark follows the theme switch, and the system setting while the switch is on System (as the tokens below do). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Tokens. The chrome is ink on a stone ground (the colour of an Official
@@ -147,6 +157,11 @@ body {
   border-radius: 4px;
 }
 
+/* The glass quick-find draws its own focus as the field grows into its list; a ring inside the pill reads as a second box. */
+input[role="combobox"]:focus-visible {
+  outline: none;
+}
+
 /* Figures that line up digit for digit. */
 .num {
   font-variant-numeric: tabular-nums;
@@ -154,23 +169,23 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-lg border border-line bg-surface p-4;
+    @apply rounded-xl border border-transparent bg-surface p-4 dark:border-line;
   }
   /* A panel on the dashboard and other overview screens: a card with a header row. */
   .panel {
-    @apply rounded-lg border border-line bg-surface p-5;
+    @apply rounded-xl border border-transparent bg-surface p-6 dark:border-line;
   }
   .panel-title {
-    @apply text-[15px] font-semibold tracking-tight text-ink;
+    @apply font-serif text-[19px] leading-snug font-semibold tracking-[-0.01em] text-ink;
   }
   .btn {
-    @apply inline-flex min-h-8 items-center gap-1.5 rounded-md border border-control bg-surface px-3 py-1 text-sm font-medium text-ink transition-colors duration-100 hover:bg-surface-2 active:bg-active disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-control bg-surface px-4 py-1 text-sm font-medium text-ink transition-colors duration-100 hover:bg-surface-2 active:bg-active disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply inline-flex min-h-8 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 py-1 text-sm font-medium text-primary-contrast transition-opacity duration-100 hover:opacity-85 active:opacity-75 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary bg-primary px-4 py-1 text-sm font-medium text-primary-contrast transition-opacity duration-100 hover:opacity-85 active:opacity-75 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .input {
-    @apply w-full rounded-md border border-control bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-muted;
+    @apply min-h-9 w-full rounded-lg border border-control bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-muted;
   }
   .label {
     @apply mb-1.5 block text-[13px] font-medium text-ink;
@@ -179,10 +194,10 @@ body {
     @apply text-accent underline-offset-2 hover:underline;
   }
   .h1 {
-    @apply text-2xl leading-tight font-semibold tracking-tight;
+    @apply font-serif text-[30px] leading-[1.1] font-semibold tracking-[-0.015em] md:text-[38px];
   }
   .h2 {
-    @apply text-base font-semibold tracking-tight;
+    @apply font-serif text-[20px] leading-snug font-semibold tracking-[-0.01em];
   }
   .h3 {
     @apply text-sm font-semibold;
@@ -194,7 +209,14 @@ body {
     @apply w-full border-collapse text-sm;
   }
   .table th {
-    @apply border-b border-line px-3 py-2 text-left text-xs font-normal text-muted;
+    @apply border-b border-line bg-surface px-3 py-2.5 text-left text-xs font-medium text-muted;
+  }
+  /* Rows answer the pointer, so a long register can be followed across its columns. */
+  .table tbody tr {
+    transition: background-color 100ms;
+  }
+  .table tbody tr:hover {
+    background: var(--surface-2);
   }
   .table td {
     @apply border-b border-rule px-3 py-2.5 align-top;
@@ -203,10 +225,10 @@ body {
     @apply border-b-0;
   }
   .notice {
-    @apply rounded-lg border border-line bg-info-bg px-3.5 py-2.5 text-sm;
+    @apply rounded-xl border border-transparent bg-info-bg px-3.5 py-2.5 text-sm;
   }
   .notice-warn {
-    @apply rounded-lg border border-warn-line bg-warn-bg px-3.5 py-2.5 text-sm text-warn;
+    @apply rounded-xl border border-warn-line bg-warn-bg px-3.5 py-2.5 text-sm text-warn;
   }
 }
 
@@ -282,4 +304,35 @@ body {
   background: var(--surface-2);
   padding: 0 0.25rem;
   border-radius: 3px;
+}
+
+/*
+ * Sticky table headers under the sticky bar (72px wide, 48px on a phone). A
+ * table in a horizontal scroller cannot stick to the page, so on wide screens,
+ * where these tables fit, the wrapper stops being a scroller.
+ */
+:root {
+  --sticky-top: 48px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --sticky-top: 72px;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  .table-wrap .table thead th {
+    position: sticky;
+    top: var(--sticky-top);
+    z-index: 10;
+  }
+}
+
+/* Long legal text: a reading measure and a little more leading wherever a page sets running prose in the sans. */
+main p {
+  text-wrap: pretty;
+}
+main h1,
+main h2 {
+  text-wrap: balance;
 }

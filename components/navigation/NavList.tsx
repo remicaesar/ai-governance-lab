@@ -49,7 +49,7 @@ export function NavList({ groups, large = false }: { groups: NavGroup[]; large?:
 }
 
 /** The phone's navigation: a 48px bar and a full-screen sheet, closed again on every navigation. */
-export function MobileMenu({ brand, scope, groups, footer }: { brand: React.ReactNode; scope: React.ReactNode; groups: NavGroup[]; footer: React.ReactNode }) {
+export function MobileMenu({ brand, action, search, scope, groups, footer }: { brand: React.ReactNode; action?: React.ReactNode; search?: React.ReactNode; scope: React.ReactNode; groups: NavGroup[]; footer: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -67,9 +67,11 @@ export function MobileMenu({ brand, scope, groups, footer }: { brand: React.Reac
     };
   }, [open]);
   return (
-    <div className="lg:hidden">
-      <div className="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-line bg-bg px-4 sm:px-6">
+    <div className="sticky top-0 z-40 lg:hidden">
+      <div className="flex h-12 items-center justify-between gap-2 border-b border-line bg-bg px-4 sm:px-6">
         {brand}
+        <div className="flex items-center gap-2">
+        {action}
         <button
           type="button"
           className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-surface-2"
@@ -83,6 +85,7 @@ export function MobileMenu({ brand, scope, groups, footer }: { brand: React.Reac
         >
           <Icon name="menu" />
         </button>
+        </div>
       </div>
       {open ? (
         <div id="mobile-nav-sheet" role="dialog" aria-modal="true" aria-label="Navigation" className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg">
@@ -99,6 +102,7 @@ export function MobileMenu({ brand, scope, groups, footer }: { brand: React.Reac
             </button>
           </div>
           <div className="space-y-5 px-4 py-4">
+            {search}
             {scope}
             <nav aria-label="Main (mobile)">
               <NavList groups={groups} large />

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GlassButtonGroup } from "@/components/liquid-glass";
+import { GlassLinkButton, GlassLinkItem } from "@/components/ui/GlassLinks";
 import { pageWorkspace, wsHref } from "@/lib/db/workspace";
 import { ORG_TYPES, ORG_TYPE_LABELS, listDeletedRecords, listOrganizations, listSystems, latestClassification, type OrgType } from "@/lib/services/compliance";
 import { INDICATION_LABELS } from "@/lib/assessment/classification";
@@ -32,30 +34,22 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
         actions={
           <>
             {!matter ? (
-              <Link href="/compliance/cases" className="btn-primary">
-                Case studies
-              </Link>
+              <GlassLinkButton href="/compliance/cases" primary>Case studies</GlassLinkButton>
             ) : null}
-            <Link href={wsHref("/compliance/systems/new", ws.key)} className="btn">
-              Register AI system
-            </Link>
-            <Link href={wsHref("/compliance/wizard", ws.key)} className="btn">
-              Risk assessment wizard
-            </Link>
-            <Link href={wsHref("/compliance/repositories", ws.key)} className="btn" data-testid="repositories-link">
-              Repositories
-            </Link>
-            <Link href={wsHref("/compliance/reports", ws.key)} className="btn" data-testid="reports-link">
-              Reports
-            </Link>
-            <Link href="/matters" className="btn">
-              {matter ? "Switch matter" : "Client matters"}
-            </Link>
+            <GlassButtonGroup aria-label="Assess a system" className="bg-surface text-ink">
+              <GlassLinkItem href={wsHref("/compliance/systems/new", ws.key)}>Register AI system</GlassLinkItem>
+              <GlassLinkItem href={wsHref("/compliance/wizard", ws.key)}>Risk assessment wizard</GlassLinkItem>
+            </GlassButtonGroup>
+            <GlassButtonGroup aria-label="Evidence and reports" className="bg-surface text-ink">
+              <GlassLinkItem href={wsHref("/compliance/repositories", ws.key)} testId="repositories-link">Repositories</GlassLinkItem>
+              <GlassLinkItem href={wsHref("/compliance/reports", ws.key)} testId="reports-link">Reports</GlassLinkItem>
+              <GlassLinkItem href="/matters">{matter ? "Switch matter" : "Client matters"}</GlassLinkItem>
+            </GlassButtonGroup>
           </>
         }
       />
       <Section title="AI system inventory">
-        <div className="overflow-x-auto">
+        <div className="table-wrap overflow-x-auto rounded-xl bg-surface px-2 dark:border dark:border-line">
           <table className="table" data-testid="systems-table">
             <thead>
               <tr>

@@ -19,6 +19,10 @@ const eslintConfig = defineConfig([
     "tests/benchmarks/prs/**",
     // Local user data (databases, matters, a matter's cached GitHub clones) before npm run data:relocate; never source.
     "data/local/**",
+    // Vendored Liquid Glass UI (MIT, bilalgursen/liquid-glass), copied verbatim; never edited here.
+    "components/liquid-glass/**",
+    ".scratch-data/**",
+    ".taste-skill/**",
   ]),
 ]);
 

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GlassButtonGroup } from "@/components/liquid-glass";
+import { GlassLinkButton, GlassLinkItem } from "@/components/ui/GlassLinks";
 import { getDb } from "@/lib/db";
 import { listComparisonEntries, listDevelopments } from "@/lib/services/policy";
 import { listSources } from "@/lib/services/library";
@@ -28,9 +30,11 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
         subtitle="Comparative analysis, legislative development records, a manual development workflow and a discovery queue. Nothing here updates itself: every record was entered from a source on a stated date, and candidates found by npm run sources:discover wait in the discovery queue until a person accepts or dismisses them."
         actions={
           <>
-            <Link className="btn-primary" href="/policy/matrix">Comparison matrix</Link>
-            <Link className="btn" href="/policy/timeline">Timeline</Link>
-            <Link className="btn" href="/policy/discovery">Discovery queue{openCandidates ? ` (${openCandidates})` : ""}</Link>
+            <GlassLinkButton href="/policy/matrix" primary>Comparison matrix</GlassLinkButton>
+            <GlassButtonGroup aria-label="Policy views" className="bg-surface text-ink">
+              <GlassLinkItem href="/policy/timeline">Timeline</GlassLinkItem>
+              <GlassLinkItem href="/policy/discovery">{`Discovery queue${openCandidates ? ` (${openCandidates})` : ""}`}</GlassLinkItem>
+            </GlassButtonGroup>
           </>
         }
       />
@@ -68,6 +72,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
             </select>
             <button className="btn" type="submit">Filter</button>
           </form>
+          <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="developments-table">
             <thead><tr><th>Date</th><th>Jurisdiction</th><th>Development</th><th>Type</th><th>Status</th></tr></thead>
             <tbody>
@@ -91,6 +96,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
               ))}
             </tbody>
           </table>
+          </div>
         </Section>
         <aside className="space-y-8">
           <Section title="Add a regulatory development">
