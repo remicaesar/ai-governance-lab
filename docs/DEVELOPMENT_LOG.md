@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after Week 6
+
+Branch `fm/aigl-tide-pin-refresh-22`. Week 6 (#84, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 08e6b2c the pin from the previous refresh (#86) goes stale. The only change is `CHECKER_SHA256` (`d90648d1…` → `7b9d81ceb60e0d318a7fd26093fe5227a98bfae7ec200c03bacfe6965af5e05b`), the hash of a build of `main` at 08e6b2c. Nothing else changes.
+
 ## 2026-12-10 — Week 6, governing the lifecycle (controls, data and testing, vendors, incidents)
 
 Branch `fm/aigl-edu-week6`. No schema change, no app or UI change. Week 6 is now full content in the Week 2 and 3 shape, written to the benchmark's plan (adopted 2026-12-10, `docs/CURRICULUM.md`): four lessons with diagnostic questions, exercises and answer-key quizzes — `w6-l1-provisions-to-controls`, `w6-l2-data-testing-release`, `w6-l3-procurement-vendors`, `w6-l4-production-incidents` — plus two new Quillmere case exercises (4a, the evaluation-design lab; 4b, the vendor AI addendum, with the fictional addendum as section 6 of the scenario), a marking guide for the week's assignment (Exercise 4, `gap-remediation-6`) and an external-communication criterion on the Tidewren agent-controls exercise. **The TIDE checker bundle changes** (it bundles the seed), so after deploying, refresh the pin in `.github/workflows/tide.yml`; this branch does not touch the workflow.
