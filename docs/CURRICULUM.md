@@ -23,7 +23,7 @@ Source files: `data/curriculum/tracks.json`, `data/curriculum/weeks.json`, `data
 | 7 | End-to-End AI Compliance Simulation | Outline + source index (revised 2026-12-10): lessons 7.1-7.3 planned, 7.3 a simulation |
 | 8 | Capstone: Original Research and Portfolio | **Full**: 3 lessons, 3 quizzes (10 questions each, on the week's blueprint: 14 research methodology, 6 policy analysis, 6 legal analysis, 3 governance design, 1 technical understanding), 9 lesson exercises (covering the six capstone gates and the portfolio self-audit), Quillmere Exercise 6 (the gate-1 proposal) and Exercise 7 (the working paper or policy brief with its review and oral defence, the week's assignment), both with marking-guide rubrics |
 
-Weeks 4, 7 and 8 deliberately contain no pre-written deep content: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
+Weeks 4 and 7 deliberately contain no pre-written deep content: lessons are written from verified primary sources when reached (see `docs/ROADMAP.md`).
 
 ## The Weeks 4–8 plan (adopted 2026-12-10)
 
