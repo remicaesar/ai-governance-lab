@@ -2,7 +2,7 @@
   "program": {
     "id": "intensive-8w",
     "title": "Eight-week introductory intensive",
-    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Weeks 3–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
+    "description": "A graduate-level entry sequence. Week 1 is fully built with lessons, quizzes and a case exercise. Week 2 is built from verified provisions only: three lessons (architecture and scope; roles and value chains; risk classification), quizzes and two Quillmere case exercises. Week 3 compares the EU, the UK, the US and Türkiye in three lessons, quizzes and a Quillmere comparative exercise, stating as law only verified provisions and naming the rest as unverified. Weeks 4–8 are coherent outlines with source indexes: their deep content is deliberately not pre-written, so that it is built from verified primary sources as you reach it."
   },
   "weeks": [
     {
@@ -71,25 +71,30 @@
     {
       "number": 3,
       "title": "Comparative AI Regulation: EU, UK, US, Türkiye",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t2-law", "t3-policy"],
       "objectives": ["Build a comparison method that separates law, proposal, guidance and interpretation.", "Compare the EU horizontal model with the UK principles-based approach, US executive and state activity, and the Turkish position under general law.", "Identify gaps in source availability and verify the status of every instrument cited."],
       "topics": ["Comparative method", "EU horizontal regulation", "UK regulator-led model", "US federal executive policy and state laws", "Türkiye: data protection, competition and pending proposals", "International instruments (OECD, Council of Europe, UNESCO)"],
       "prerequisites": ["Weeks 1–2"],
       "readings": [
-        { "sourceId": "uk-ai-white-paper-2023", "note": "" },
-        { "sourceId": "uk-ai-regulation-response-2024", "note": "" },
-        { "sourceId": "us-eo-14179", "note": "" },
-        { "sourceId": "us-ai-action-plan-2025", "note": "" },
-        { "sourceId": "tr-law-6698", "note": "UNVERIFIED in this library — verify the consolidated text first." },
-        { "sourceId": "tr-kvkk-ai-recommendations", "note": "" },
-        { "sourceId": "coe-framework-convention-ai", "note": "UNVERIFIED — check ratification status." }
+        { "sourceId": "uk-ai-white-paper-2023", "note": "Policy paper and consultation (not legislation). Title and date verified." },
+        { "sourceId": "uk-ai-regulation-response-2024", "note": "The five cross-sectoral principles for existing regulators. Policy, not legislation." },
+        { "sourceId": "uk-data-use-and-access-act-2025", "note": "UNVERIFIED in this library: s. 80 replaces UK GDPR Art. 22 with Arts. 22A-22D (agent reading of 10 December 2026, awaiting sign-off). Read it before relying on it." },
+        { "sourceId": "us-eo-14179", "note": "Executive order of 23 January 2025: title, date and the review of actions under EO 14110 verified." },
+        { "sourceId": "us-ai-action-plan-2025", "note": "Policy document (July 2025). Only title and date verified." },
+        { "sourceId": "us-reg-b-12-cfr-1002", "note": "Sec. 1002.9: adverse-action notices and specific reasons, whatever the model." },
+        { "sourceId": "us-colorado-sb26-189", "note": "Secs. 1 and 5: Colorado's reenacted rules on automated decision-making technology, for decisions from 1 January 2027." },
+        { "sourceId": "tr-law-6698", "note": "Consolidated text (mevzuat.gov.tr PDF). Arts. 3, 4, 5, 6 and 11 verified; Arts. 9 and 10 not yet verified." },
+        { "sourceId": "tr-kvkk-ai-recommendations", "note": "Non-binding guidance. Only the title is verified." },
+        { "sourceId": "tr-ai-bill-proposal", "note": "A proposal: bill 2/2234, in committee on 10 December 2026." },
+        { "sourceId": "oecd-ai-principles", "note": "Non-binding. Compare its AI system definition with AI Act Art. 3(1)." },
+        { "sourceId": "coe-framework-convention-ai", "note": "UNVERIFIED: coe.int refused access three times. Check the Treaty Office chart of signatures and ratifications before stating its status." }
       ],
-      "exercises": ["Fill three empty cells in the Jurisdiction Comparison Matrix with sourced entries.", "Record one new regulatory development per jurisdiction through the manual workflow, with its source."],
-      "assignment": { "title": "Comparative note: how would QPD Engine be treated in each of the four jurisdictions? (2,000 words)" },
-      "selfAssessment": ["Every comparative claim I make names its source and its nature."],
+      "exercises": ["Fill three empty cells in the Jurisdiction Comparison Matrix with sourced entries.", "Record one new regulatory development per jurisdiction through the manual workflow, with its source.", "Compare the EU and the US for an employment screening tool (employment screening case, Exercise 2, with rubric)."],
+      "assignment": { "title": "Comparative note: how would QPD Engine be treated in each of the four jurisdictions? (Quillmere case, Exercise 2c, 2,000 words)", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "comparative-note-2c" } },
+      "selfAssessment": ["Every comparative claim I make names its source and its nature.", "I can say, for each jurisdiction, who owes the duty for a credit decision made with a model, and from when.", "I name an unverified instrument as unverified instead of describing its content."],
       "deliverable": "Updated comparison matrix; comparative note in the portfolio.",
-      "lessons": []
+      "lessons": ["w3-l1-comparative-method", "w3-l2-uk-us-models", "w3-l3-turkiye-synthesis"]
     },
     {
       "number": 4,
