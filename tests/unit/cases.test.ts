@@ -212,7 +212,7 @@ describe("seeding the case packs", () => {
   it("a newer pack revision adds the records introduced since to a database seeded before revisions were tracked, linked to the existing ones", () => {
     const db = referenceOnlyDb();
     const full = getCase(QUILLMERE)!.pack;
-    expect(full.rev).toBe(3);
+    expect(full.rev).toBe(4);
     // The state of a database seeded by the app before case packs had revisions: rev-1 records, no stored pack state.
     seedCasePack(db, QUILLMERE, packAtRev(full, 1));
     db.delete(s.meta).where(eq(s.meta.key, `case_pack:${QUILLMERE}`)).run();
@@ -236,7 +236,7 @@ describe("seeding the case packs", () => {
     expect(c.getControl(db, qpd.id, override.id)).toBeNull();
 
     const state = casePackState(db, QUILLMERE)!;
-    expect(state.rev).toBe(3);
+    expect(state.rev).toBe(4);
     expect(state.ids["system:qpd-engine"]).toBe(qpd.id);
     expect(state.ids["control:performance-dashboard"]).toBe(dashboard.id);
     // New records link to the records that were already there.

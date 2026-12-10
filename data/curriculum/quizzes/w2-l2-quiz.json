@@ -129,6 +129,48 @@
       "correct": "b",
       "explanation": "Art. 25(3)(a): the product manufacturer is considered the provider of the high-risk AI system where the system is placed on the market together with the product under the manufacturer's name or trademark.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 25(3)" }
+    },
+    {
+      "id": "q10",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which of these changes to a high-risk system already put into service is a 'substantial modification' within Art. 3(23)?",
+      "options": [
+        { "id": "a", "text": "A retraining schedule that the provider pre-determined and documented in its initial conformity assessment." },
+        { "id": "b", "text": "An unplanned change of the system's use from screening loan applications to setting insurance premiums." },
+        { "id": "c", "text": "Any change at all, as long as it is made by someone other than the provider." },
+        { "id": "d", "text": "A change made before the system was placed on the market." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(23): 'a change to an AI system after its placing on the market or putting into service which is not foreseen or planned in the initial conformity assessment carried out by the provider and as a result of which the compliance of the AI system with the requirements set out in Chapter III, Section 2 is affected or results in a modification to the intended purpose for which the AI system has been assessed'. (b) is unplanned and changes the intended purpose. (a) was foreseen and planned; (d) is before market entry; and the definition does not turn on who makes the change (c).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(23)" }
+    },
+    {
+      "id": "q11",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "F, established in France, buys a high-risk AI system from a provider established in Korea and is the first to supply it on the Union market, under the Korean provider's trademark. What is F under Art. 3?",
+      "options": [
+        { "id": "a", "text": "A distributor, because it does not develop the system." },
+        { "id": "b", "text": "An importer: a person located or established in the Union that places on the market an AI system bearing the name or trademark of a person established in a third country." },
+        { "id": "c", "text": "An authorised representative, because it acts for a third-country provider." },
+        { "id": "d", "text": "A deployer, because it uses the system commercially." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 3(6) defines the importer as 'a natural or legal person located or established in the Union that places on the market an AI system that bears the name or trademark of a natural or legal person established in a third country'. A distributor is a person in the supply chain 'other than the provider or the importer' (Art. 3(7)); an authorised representative needs a written mandate (Art. 3(5)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(6)" }
+    },
+    {
+      "id": "q12",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "An initial provider refuses to give a new provider any information about known limitations and failure modes, although Art. 25(2) as replaced requires it. What is the maximum administrative fine for that undertaking under Art. 99(4) as it now reads?",
+      "options": [
+        { "id": "a", "text": "Up to EUR 35 000 000 or 7 % of total worldwide annual turnover, whichever is higher." },
+        { "id": "b", "text": "Up to EUR 15 000 000 or 3 % of total worldwide annual turnover for the preceding financial year, whichever is higher." },
+        { "id": "c", "text": "Up to EUR 7 500 000 or 1 % of total worldwide annual turnover, whichever is higher." },
+        { "id": "d", "text": "None: Art. 25(2) is a cooperation duty without a sanction." }
+      ],
+      "correct": "b",
+      "explanation": "Point (da), inserted by Regulation (EU) 2026/1744 Art. 1(38)(b), lists 'obligations of providers and operators pursuant to Article 25(2) and (4)' in Art. 99(4), whose tier is 'administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher' (consolidated text). (a) is the Art. 5 tier in Art. 99(3).",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 99(4)" }
     }
   ]
 }

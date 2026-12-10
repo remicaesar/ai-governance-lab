@@ -31,10 +31,11 @@ test("Week 2 lists both lessons, and lesson (b) renders its provisions table", a
   const provisions = page.locator("#provisions");
   await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 25(1)", exact: true }) })).toContainText("three circumstances");
   await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 1(12)", exact: true }) })).toContainText("Replaces Art. 25(2)");
-  // Legislation is badged provision by provision: the replaced paragraph shows its own check, not the AI Act record's.
+  // Legislation is badged provision by provision. The replaced Art. 25(2) is cited on the consolidated text, never on the AI Act record's original.
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 25(1)")).toContainText("Verified");
-  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 25(2)")).toContainText("Requires update");
-  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 3(23)")).toContainText("Unverified");
+  await expect(page.getByTestId("provision-status-eu-ai-act-consolidated-Art. 25(2)")).toContainText("Verified");
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 25(2)")).toHaveCount(0);
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 3(23)")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 3(23)")).toHaveAttribute("data-scope", "provision");
 });
 
@@ -45,7 +46,9 @@ test("Week 1 lessons badge legislation by provision and keep the record badge fo
   await expect(judgment).toContainText("Verified");
   await expect(judgment).toHaveAttribute("data-scope", "record");
   await page.goto("/academy/lessons/w1-l1-ai-system-anatomy");
-  await expect(page.getByTestId("reading-status-eu-ai-act-2024-1689")).toContainText("Unverified");
+  // Its reading names Art. 3(11), a VERIFIED check since 2026-12-10.
+  await expect(page.getByTestId("reading-status-eu-ai-act-2024-1689")).toContainText("Verified");
+  await expect(page.getByTestId("reading-status-eu-ai-act-2024-1689")).toHaveAttribute("data-scope", "provision");
 });
 
 test("the Week 2 lesson (a) quiz saves a graded attempt", async ({ page }) => {
