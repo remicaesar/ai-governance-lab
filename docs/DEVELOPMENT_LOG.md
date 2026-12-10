@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-10 — TIDE workflow pin refresh after the AI Act core provisions
+
+Branch `fm/aigl-tide-pin-refresh-19`. The AI Act core provisions (#77, entry below) changed the seed data the checker bundles, so once Railway deploys `main` at 44cd962 the pin from the previous refresh (#76) goes stale. The only change is `CHECKER_SHA256` (`558d53cf…` → `902c2992208763ec4b0ed5f04ef8bcb9d8ced124108a844b8fe1973eb734eddc`), the hash of a build of `main` at 44cd962. Nothing else changes.
+
 ## 2026-12-10 — AI Act core provisions for Weeks 4-7 re-checked and added to the Library
 
 Branch `fm/aigl-edu-aiact-core`. Seed, tests and docs only: no schema, app or lesson change. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's provisions list feeds the reviewer catalogue), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
