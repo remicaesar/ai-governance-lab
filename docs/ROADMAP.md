@@ -61,7 +61,15 @@ Built since (2026-11-17): edit forms for organisations, obligations (re-applying
 
 ## Later milestones
 
-- **Weeks 3–8 content**, each written from verified sources (Türkiye first needs reliable access to consolidated texts on mevzuat.gov.tr and the Resmî Gazete).
+- **Weeks 3–8 content**, each written from verified sources (Türkiye first needs reliable access to consolidated texts on mevzuat.gov.tr and the Resmî Gazete; statutes are now read through the `mevzuat-pdf` recipe, Law 6698 since 2026-11-17 and Law 4054 since 2026-12-10). Weeks 4–8 follow the plan adopted on 2026-12-10 (`docs/CURRICULUM.md`, "The Weeks 4–8 plan"), written in the order Week 6, 5, 4, 7, 8:
+  1. Owner sign-off of the AI Act agent checks Weeks 5–7 depend on (Arts. 9–15, 19, 53, 72–73, Annex IV), and checks of the provisions not yet on the AI Act record (among them Arts. 17, 23–24, 40–41, 51–52, 54–56, 64–70, 74–94, 101). Partial: a separate task verifies the core provisions.
+  2. Library additions as UNVERIFIED records, then verification. Done as agent readings on 2026-12-10: GDPR Arts. 33–34, Directives 2019/790, 2005/29/EC, 2000/43/EC and 2004/113/EC, Implementing Decision 2026/2274 (re-read), the NIST AI RMF Playbook, the OECD classification framework, ISO/IEC 22989, 42005 and 42006 and EN 18286 (metadata only), the IAPP AIGP BoK v2.1, four Turing workbooks, five papers (model cards, datasheets, open problems in technical AI governance, two on auditing), Law 4054 and the KVKK transfer regulation. Open: the owner's sign-off of those readings; GDPR Arts. 33–34 in the corpus; the KVKK regulation's consolidated text (mevzuat.gov.tr refused scripted search); the CMA foundation-model reports, the Digital Omnibus on AI proposal and the OECD Recommendation on Regulatory Policy and Governance that Lessons 4.1 and 4.3 name.
+  3. Revised Week 4–8 outlines in `weeks.json`. Done on 2026-12-10.
+  4. New case content: a fictional vendor AI addendum (Lesson 6.3), simulation injects (Lesson 7.3) and possibly a fifth case pack written from the side of a provider selling to many deployers. Planned.
+  5. Lessons and quizzes for Weeks 6, 5, 4, 7 and 8, with the per-week quiz blueprints in `weeks.json` and a cumulative checkpoint quiz (with its own short lesson) in Week 7. Planned.
+- **AIGP BoK coverage field**: a per-lesson BoK competency field and an "AIGP coverage" view (a content-schema and UI change; today the coverage target is a table in `docs/CURRICULUM.md`). Planned, optional.
+- **More than one case exercise per week assignment**: the schema links one case exercise per assignment, so Week 7 names the Velderhaven FRIA in its exercises rather than linking it. Planned, optional.
+- **NIST AI RMF revision**: the NIST Playbook page read on 2026-12-10 announced a draft revision of the AI RMF released on 9 December 2026, with comments due by 8 February 2027; record it in the library and the Policy Observatory once read, before Week 5 is written.
 - **Human verification pass** over all records verified by the build session; spot-check notes.
 - **JSON restore** from the full backup (currently backup only).
 - **Spaced revision**: schedule re-attempts of missed questions; revision queue on the dashboard.

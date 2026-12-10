@@ -95,57 +95,169 @@
       "number": 4,
       "title": "AI Policy, Regulatory Economics, Institutional Design",
       "status": "outline",
-      "tracks": ["t3-policy"],
-      "objectives": ["Analyse risk-based regulation as a policy instrument, including its information and enforcement costs.", "Apply cost-benefit and regulatory impact analysis to an AI policy proposal.", "Evaluate institutional design choices (central office vs sectoral regulators) and capacity constraints."],
-      "topics": ["Innovation vs precaution", "Risk-based regulation", "Regulatory economics and impact assessment", "Competition and concentration", "Open vs closed models", "Institutional capacity"],
+      "tracks": ["t3-policy", "t2-law"],
+      "objectives": [
+        "Analyse risk-based regulation as a policy instrument, including its information, error and enforcement costs, and the 2026 deferral of the Annex III duties as an instrument choice.",
+        "Apply a structured regulatory impact analysis (baseline, options, costs, benefits, distribution, uncertainty, evidence that would change the view) to an AI policy proposal.",
+        "Map the AI Act's enforcement architecture (AI Office, AI Board, scientific panel, national competent and market surveillance authorities, notified bodies) and compare it with the UK regulator-led model, US enforcement through existing statutes and Türkiye's KVKK and Rekabet Kurumu.",
+        "Analyse concentration in the AI stack (compute, data, models, distribution), open-weight versus closed release and compute and export controls, connecting them to competition law (algorithmic collusion, self-preferencing).",
+        "Present the strongest version of the view you reject, as its proponents would state it.",
+        "If Week 3 did not cover it: apply existing law (data protection, non-discrimination, consumer protection, product liability, copyright) to AI systems before any AI-specific rule applies."
+      ],
+      "topics": [
+        "Lesson 4.0 (conditional, only if Week 3 did not cover it): law already in force as AI regulation: GDPR transparency, lawful basis, minimisation and special categories; indirect discrimination and proxies; unfair commercial practices; the new Product Liability Directive; text and data mining and training data",
+        "Lesson 4.1: risk-based regulation as a policy instrument: information, error and enforcement costs",
+        "Lesson 4.2: who enforces? The institutional architecture of AI oversight",
+        "Lesson 4.3: markets, openness and power: competition, open-weight models and compute governance",
+        "Innovation vs precaution",
+        "Regulatory impact analysis",
+        "Institutional capacity and failure modes",
+        "AIGP BoK coverage target (coverage, not exam preparation): II.C (enforcement framework; GPAI requirements), IV.A (model types: open and proprietary); with Lesson 4.0, II.A and II.B (existing law)"
+      ],
       "prerequisites": ["Weeks 1–3"],
       "readings": [
         { "sourceId": "ec-ai-omnibus-news-2026", "note": "A case study in recalibrating a regulation after adoption." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(40) (new Art. 113 dates) and Art. 1(42) (Art. 49(2) simplified): the deferral as an instrument choice." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 6(3)-(4) (the self-assessment) and Art. 99(3), (5) (fine tiers). Chapter VII (Governance, Arts. 64-70) and Chapter IX (post-market monitoring, information sharing and market surveillance, Arts. 72-94, including Art. 85 on complaints) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it; Arts. 51-55 (GPAI) and Art. 101 likewise." },
+        { "sourceId": "ec-ai-office", "note": "The AI Office's own description of its role." },
+        { "sourceId": "uk-ai-regulation-response-2024", "note": "The UK regulator-led model." },
         { "sourceId": "uk-ai-opportunities-action-plan", "note": "" },
+        { "sourceId": "us-eo-14179", "note": "US federal posture." },
+        { "sourceId": "us-ai-action-plan-2025", "note": "" },
+        { "sourceId": "ec-gpai-code-of-practice", "note": "Lesson 4.3: what a code of practice does that legislation does not." },
+        { "sourceId": "ec-guidelines-gpai-scope", "note": "Lesson 4.3." },
+        { "sourceId": "us-bis-remote-access-ifr-2026", "note": "Lesson 4.3: compute and export controls as AI policy." },
+        { "sourceId": "uk-cma-agentic-ai-consumers", "note": "Lesson 4.3: a competition and consumer authority on agentic AI." },
+        { "sourceId": "tr-law-4054", "note": "Lesson 4.3: Arts. 4 and 6 (agreements; abuse of dominance). Agent-read on 2026-12-10, UNVERIFIED until the owner signs off. Cite the Turkish original; label translations as your own." },
+        { "sourceId": "tr-rekabet-index", "note": "Lesson 4.2: Rekabet Kurumu." },
+        { "sourceId": "tr-kvkk-index", "note": "Lesson 4.2: KVKK." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Lesson 4.0: Arts. 5, 6, 9, 13 and 25 (agent proposals awaiting the owner's sign-off: name them, do not state their content as law until verified); Art. 22(1)-(4) and Art. 35(1), (3), (7) are verified." },
+        { "sourceId": "eu-pld-2024-2853", "note": "Lesson 4.0: Arts. 1, 2(1), 4(1), 21 and 22(1) (verified): software and AI in the new Product Liability Directive." },
+        { "sourceId": "eu-race-equality-2000-43", "note": "Lesson 4.0: Art. 2(2)(b) (indirect discrimination) and Art. 3(1)(h) (goods and services). Agent-read, UNVERIFIED." },
+        { "sourceId": "eu-gender-goods-services-2004-113", "note": "Lesson 4.0: Arts. 2-5; Art. 5(2) invalid from 21 December 2012 (C-236/09). Agent-read, UNVERIFIED." },
+        { "sourceId": "eu-ucpd-2005-29", "note": "Lesson 4.0: Arts. 5-7 as amended (consolidated version of 27 September 2026). Agent-read, UNVERIFIED." },
+        { "sourceId": "eu-dsm-copyright-2019-790", "note": "Lesson 4.0 and 4.3: Art. 4(3) (rights reservation for text and data mining), the provision AI Act Art. 53(1)(c) refers to. Agent-read, UNVERIFIED." },
+        { "sourceId": "us-ftc-act-s5", "note": "Lesson 4.0 and 4.2: US enforcement through an existing statute." },
+        { "sourceId": "us-ecoa-15-usc-1691", "note": "Lesson 4.0: non-discrimination in credit." },
+        { "sourceId": "tr-law-6698", "note": "Lesson 4.0: Arts. 4-6 and 11(1)(g) (verified)." },
         { "sourceId": "oecd-ai-observatory", "note": "Policy database for comparative examples." }
       ],
-      "exercises": ["Write a structured regulatory impact analysis of the 2026 deferral of Annex III obligations: who gains, who bears risk, what evidence would change your view."],
-      "assignment": { "title": "Policy brief (1,500 words) using the Research Studio brief template" },
-      "selfAssessment": ["I can present the strongest version of the argument I disagree with."],
-      "deliverable": "Policy brief in the portfolio.",
+      "exercises": [
+        "Write a structured regulatory impact analysis of the 2026 deferral of the Annex III obligations, with Quillmere's applicants as the affected group: who gains, who bears risk, what evidence would change your view.",
+        "Enforcement-path memo for QPD Engine: after 2 December 2027 a rejected applicant in Germany complains. Which authority hears it, under which instrument, with what powers and what sanctions exposure? Mark every provision you could not verify.",
+        "Steelman position paper on the Art. 53(2) open-source carve-out: first the strongest case for tightening it and the strongest case for loosening it, then a 600-word position. Rubric criterion: states the opposing view as its proponents would.",
+        "Optional drafting task: draft an amendment to Art. 6(3) that addresses one information problem you identified, with a two-paragraph explanatory memorandum.",
+        "Lesson 4.0 only: an existing-law issue list for Corvane's Rank and Interview Insight before the AI Act's high-risk date, and a consumer-protection and product-liability view of Tidewren's September incident."
+      ],
+      "assignment": { "title": "Policy brief on the Velderhaven eligibility system (1,500 words), with a section on enforcement capacity", "exerciseRef": { "caseId": "public-benefits-eligibility", "exerciseId": "policy-brief" } },
+      "selfAssessment": [
+        "I can present the strongest version of the argument I disagree with.",
+        "I can trace a complaint about an AI system to the authority that hears it and the powers it has, naming which provisions I have verified.",
+        "Reflection: which assumption in my impact analysis would most change the conclusion if it were wrong?"
+      ],
+      "deliverable": "Policy brief in the portfolio; enforcement-path memo and steelman paper saved as written work; quiz blueprint when written: 3 quizzes of 8 items, at least half POLICY_ANALYSIS.",
       "lessons": []
     },
     {
       "number": 5,
-      "title": "NIST AI RMF, ISO/IEC 42001, Risk Management",
+      "title": "Frameworks and Standards: NIST AI RMF, ISO/IEC Management Systems, Harmonised Standards and Risk Assessment",
       "status": "outline",
       "tracks": ["t6-standards", "t4-governance"],
-      "objectives": ["Use the NIST AI RMF Core to structure a risk management programme.", "Explain what a management-system standard such as ISO/IEC 42001 requires in principle, without relying on its copyrighted text.", "Map framework activities to legal obligations and identify where frameworks do not satisfy law."],
-      "topics": ["NIST AI RMF and GenAI Profile", "Management-system standards", "Risk identification and measurement", "Harmonised standards and conformity assessment"],
+      "objectives": [
+        "Navigate the NIST AI RMF Core (functions, categories, subcategories) and use the Playbook's suggested actions and the Generative AI Profile on a real system.",
+        "Explain what management-system standards (ISO/IEC 42001, 42005, 22989) do and cannot do, from public descriptions and without reproducing their text.",
+        "Distinguish certification of an organisation's management system from a product's conformity with the AI Act, and explain harmonised standards, OJ citation and the presumption of conformity (Implementing Decision (EU) 2026/2274, EN 18286:2026).",
+        "Run identify, analyse, evaluate and treat for one system: honest likelihood × severity scales, a mitigation hierarchy, stakeholder mapping, and risk to the organisation kept apart from risk to persons' rights.",
+        "Say precisely why conformity with a voluntary framework is not legal compliance, and where the lab's crosswalk stops."
+      ],
+      "topics": [
+        "Lesson 5.1: NIST AI RMF 1.0, its Playbook and the Generative AI Profile (NIST AI 600-1)",
+        "Lesson 5.2: management-system and harmonised standards: what ISO/IEC 42001, 42005 and EN 18286 do, and what they cannot do for legal compliance",
+        "Lesson 5.3: assessing AI risk: likelihood and severity, mitigation hierarchy, stakeholder mapping and risk appetite; AI Act Art. 9 as the legal risk-management requirement",
+        "OECD Framework for the Classification of AI Systems",
+        "AIGP BoK coverage target (coverage, not exam preparation): II.D (OECD, NIST, ISO/IEC), III.A (design risks)"
+      ],
       "prerequisites": ["Weeks 1–2"],
       "readings": [
-        { "sourceId": "nist-ai-rmf-1-0", "note": "Full read." },
-        { "sourceId": "nist-ai-600-1", "note": "" },
+        { "sourceId": "nist-ai-rmf-1-0", "note": "Part 1 §3 and Part 2 (verified): the trustworthiness characteristics and the Core." },
+        { "sourceId": "nist-ai-rmf-playbook", "note": "Suggested actions per subcategory. Agent-read for title, date and status only (UNVERIFIED). NIST announced a draft revision of the AI RMF on 9 December 2026 (see the record's notes); check its status before the lesson is written." },
+        { "sourceId": "nist-ai-600-1", "note": "Generative AI Profile: apply its risk list to the Quillmere Help Assistant and the Tidewren agent." },
+        { "sourceId": "oecd-ai-classification-framework-2022", "note": "Compare its classification dimensions with the AI Act's use-based tiers. Metadata only (UNVERIFIED)." },
         { "sourceId": "iso-iec-42001-2023", "note": "Metadata only here; obtain a licensed copy to study the text." },
-        { "sourceId": "iso-iec-23894-2023", "note": "" }
+        { "sourceId": "iso-iec-42005-2025", "note": "AI system impact assessment. Metadata only." },
+        { "sourceId": "iso-iec-22989-2022", "note": "Concepts and terminology. Metadata only." },
+        { "sourceId": "iso-iec-23894-2023", "note": "Risk management guidance. Metadata only." },
+        { "sourceId": "eu-impl-decision-2026-2274", "note": "Publishes the reference of EN 18286:2026. Agent-read twice (2026-11-30, 2026-12-10), UNVERIFIED until the owner signs off." },
+        { "sourceId": "cen-en-18286-2026", "note": "Quality management system for AI Act purposes. Metadata only." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 43(1)-(2) (verified). Art. 9 (risk management system) and Art. 40 (harmonised standards) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "nist-ai-rmf-index", "note": "" }
       ],
-      "exercises": ["Map QPD Engine's obligations matrix rows to NIST AI RMF functions."],
+      "exercises": [
+        "Map the Quillmere Help Assistant's risks to NIST AI 600-1 risks and AI RMF subcategories, naming the evidence each subcategory would produce.",
+        "Diagnostic: Quillmere is ISO/IEC 42001 certified. Which of QPD Engine's obligations has it thereby discharged? Answer before reading Lesson 5.2.",
+        "Stakeholder map for QPD Engine (applicants, partners' customers, underwriters, regulators), then score the unscored Quillmere risk-register rows with reasons in the app's risk register."
+      ],
       "assignment": { "title": "Framework-to-law crosswalk for the credit scoring case", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "framework-crosswalk-5" } },
-      "selfAssessment": ["I can explain why conformity with a voluntary framework is not legal compliance."],
-      "deliverable": "Crosswalk table exported to Markdown.",
+      "selfAssessment": [
+        "I can explain why conformity with a voluntary framework is not legal compliance.",
+        "I can state what a harmonised standard's OJ citation changes, and what it does not.",
+        "Reflection: which of my risk scores rests on a judgement I could not evidence?"
+      ],
+      "deliverable": "Crosswalk table exported to Markdown; scored risk register; quiz blueprint when written: at least 40% GOVERNANCE_DESIGN, 30% OPERATIONAL_COMPLIANCE, 30% LEGAL_ANALYSIS.",
       "lessons": []
     },
     {
       "number": 6,
-      "title": "Operational Compliance, Internal Policies, Evidence",
+      "title": "Governing the Lifecycle: Provisions to Controls, Data and Testing, Vendors, Incidents",
       "status": "outline",
-      "tracks": ["t5-compliance", "t4-governance"],
-      "objectives": ["Translate provisions into obligations, controls and evidence.", "Design testable controls and evidence requirements.", "Draft an internal AI policy section and an incident-management procedure."],
-      "topics": ["Obligations matrices", "Control design and testing", "Evidence collection", "Internal policies", "Incident management"],
+      "tracks": ["t5-compliance", "t4-governance", "t1-foundations"],
+      "objectives": [
+        "Decompose a provision into duty holder, trigger, standard and evidence, and write testable controls (owner, frequency, test method, evidence), distinguishing design from operating effectiveness.",
+        "Map the provider's requirements in Chapter III, Section 2 (Arts. 9-15) and the quality management system (Art. 17), and the deployer's duties (Art. 26), to controls; compare operating models across the four case organisations.",
+        "Specify data-governance requirements (lawful basis, provenance and lineage, representativeness, quality) and a test plan (validation, subgroup performance, robustness and drift, security, explainability) with predefined metrics and thresholds.",
+        "Define release gates (documentation, conformity-assessment route under Art. 43, registration under Art. 49, instructions for use) and decide when a retrain triggers the substantial-modification analysis.",
+        "Identify the contract terms that allocate AI risk and connect them to the statutory information duties; choose among deployment options by risk.",
+        "Design monitoring, run an incident from detection to notification (AI Act serious-incident reporting, the Art. 26(5) suspension duty, GDPR breach rules), draft an external communication plan and test deactivation controls."
+      ],
+      "topics": [
+        "Lesson 6.1: from provision to control: the provider's requirements (Arts. 9-15, 17) and the deployer's duties (Art. 26) as obligations, controls and evidence",
+        "Lesson 6.2: data, testing and release: governing training data, evaluation and the decision to ship",
+        "Lesson 6.3: buying AI: procurement, vendor terms and third-party risk",
+        "Lesson 6.4: running AI in production: monitoring, incidents, communication and switching off",
+        "Role-based AI literacy (Art. 4 as replaced by Reg. (EU) 2026/1744 Art. 1(5))",
+        "Amending existing policies (privacy, security, data governance, IP) for AI",
+        "AIGP BoK coverage target (coverage, not exam preparation): I.B, I.C, II.C (requirements by role), III.A, III.B, III.C, IV.A, IV.B, IV.C"
+      ],
       "prerequisites": ["Weeks 2 and 5"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Arts. 26, 27, 72-73 (monitoring and serious incidents)." },
-        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35." }
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 26(1), (2), (4), (5), (6), Art. 43(1)-(2), (4)-(6) and Art. 49 are verified. Arts. 9-15, 19, 72-73 and Annex IV are agent proposals awaiting the owner's sign-off on 2026-12-10 (Art. 10(1), (5), (6), Art. 11(1) and Art. 72(3) are marked requires update after Reg. (EU) 2026/1744), and Art. 17 (quality management system) and Arts. 23-24 (importers, distributors) are not yet verified in the library on 2026-12-10: named for orientation; check each provision's badge before relying on it." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(5) (new Art. 4) and Art. 1(12) (Art. 25 as replaced) are verified; Art. 1(9) (Art. 10 as amended) is not yet verified." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Arts. 22 and 35 (verified paragraphs); Arts. 5, 6, 9 (Lesson 6.2), 28 (Lesson 6.3) and 33-34 (Lesson 6.4) are agent proposals awaiting the owner's sign-off." },
+        { "sourceId": "nist-ai-100-2-e2025", "note": "Lesson 6.2: security testing vocabulary (identification verified; content to be read)." },
+        { "sourceId": "owasp-llm-top10-2026", "note": "Lesson 6.2: red-team scope for the Help Assistant. UNVERIFIED." },
+        { "sourceId": "mitchell-2019-model-cards", "note": "Lesson 6.2: release documentation. Metadata agent-read, UNVERIFIED." },
+        { "sourceId": "gebru-2021-datasheets", "note": "Lesson 6.2: dataset documentation and provenance. Metadata agent-read, UNVERIFIED." },
+        { "sourceId": "reuel-2024-open-problems-tag", "note": "Lesson 6.2: the limits of evaluation as a governance tool. Metadata agent-read, UNVERIFIED." },
+        { "sourceId": "ec-gpai-code-of-practice", "note": "Lesson 6.3: what a downstream deployer can expect from a GPAI model provider." },
+        { "sourceId": "us-omb-m-25-22", "note": "Lesson 6.3: US federal AI acquisition, as a comparator. UNVERIFIED." },
+        { "sourceId": "ec-draft-guidance-serious-incidents", "note": "Lesson 6.4: the Commission's draft serious-incident guidance (a consultation document, not law)." },
+        { "sourceId": "us-reg-e-12-cfr-1005", "note": "Lesson 6.4: § 1005.11(a)(1), error resolution, for the Tidewren comparator." }
       ],
-      "exercises": ["Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence."],
+      "exercises": [
+        "Complete the Quillmere controls register so that every obligation has at least one control with an owner, testing method and evidence.",
+        "Draft one internal AI-policy section on lifecycle gates, and list the existing Quillmere policies that need AI amendments (privacy, security, data governance, IP).",
+        "Write a role-based AI-literacy plan for Quillmere's underwriters, engineers and board.",
+        "Evaluation-design lab: a test-and-acceptance plan for QPD Engine's next quarterly retrain (subgroup metrics on age, sex and postcode-cluster proxies, drift thresholds, a red-team scope for the Help Assistant, sign-off, and the Art. 43(4) trigger). Rubric-based self-assessment only.",
+        "Vendor terms (new case content needed before this exercise can run): an issues list and redline positions on a fictional vendor AI addendum for Quillmere's transaction categoriser or Tidewren's model vendor.",
+        "Tidewren agent controls (kill switch, payee-change control, loss allocation), plus a one-page external communication plan for the September incident."
+      ],
       "assignment": { "title": "Gap analysis and remediation plan for Quillmere", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "gap-remediation-6" } },
-      "selfAssessment": ["Each control I write states how it would be tested and what evidence proves it ran."],
-      "deliverable": "Gap analysis report draft in the Compliance Lab.",
+      "selfAssessment": [
+        "Each control I write states how it would be tested and what evidence proves it ran.",
+        "I can say, for a retrain, what must be true before release and who signs.",
+        "Reflection: which control in my register would fail first in a real incident, and why?"
+      ],
+      "deliverable": "Gap analysis report draft in the Compliance Lab; evaluation-design plan and Tidewren agent-controls memo saved as written work; quiz blueprint when written: at least 40% OPERATIONAL_COMPLIANCE, 25% GOVERNANCE_DESIGN, 25% LEGAL_ANALYSIS, 10% TECHNICAL_UNDERSTANDING.",
       "lessons": []
     },
     {
@@ -153,34 +265,86 @@
       "title": "End-to-End AI Compliance Simulation",
       "status": "outline",
       "tracks": ["t5-compliance", "t7-specialization"],
-      "objectives": ["Run the full cycle on the Quillmere case: inventory, classification, impact assessment (FRIA and DPIA interaction), obligations, controls, gap analysis and audit report.", "Identify the items that require independent legal review."],
-      "topics": ["AI impact assessment", "Fundamental rights impact assessment", "Audit reporting", "Limitations and assumptions"],
+      "objectives": [
+        "Run the FRIA and the DPIA as one process for one system (AI Act Art. 27, GDPR Art. 35), and transfer the method to a public-sector case.",
+        "Distinguish compliance, technical and governance audits, and first-, second- and third-party assurance; scope an engagement and judge whether evidence is sufficient.",
+        "Write audit limitations that never state or imply that the organisation is compliant.",
+        "Handle a week of governance events at Quillmere under time pressure: correct legal hook, escalation, communication and a recorded decision log.",
+        "Identify the items that require independent legal review."
+      ],
+      "topics": [
+        "Lesson 7.1: FRIA and DPIA as one process: AI Act Art. 27 and GDPR Art. 35",
+        "Lesson 7.2: auditing AI: assurance, evidence sufficiency and the limits of what an audit can say",
+        "Lesson 7.3 (practical): a week of governance at Quillmere, a simulation with injects (a drift alert for one postcode cluster; an applicant's explanation request under AI Act Art. 86(1) and GDPR Art. 22; a retail partner using the PD outside the recommended thresholds; a journalist's inquiry; a supervisory authority's letter). Claude plays the roles in conversation, each turn labelled as role-play; the learner keeps the decision log",
+        "Cumulative checkpoint over Weeks 1-6, weighted to the questions the journal shows were missed",
+        "AIGP BoK coverage target (coverage, not exam preparation): III.A (impact assessment), IV.B (impact assessment of the selected system), III.C and IV.C (audits, incidents, external communication), I.B (roles and collaboration)"
+      ],
       "prerequisites": ["Weeks 2, 5 and 6"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 27 with Reg. (EU) 2026/1744 Art. 1(13)." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 27(1) with Reg. (EU) 2026/1744 Art. 1(13); Art. 86(1) (verified)." },
+        { "sourceId": "eu-ai-omnibus-2026-1744", "note": "Art. 1(13)." },
+        { "sourceId": "eu-gdpr-2016-679", "note": "Art. 22(1)-(4) and Art. 35(1), (3), (7) (verified)." },
+        { "sourceId": "edpb-wp248-dpia", "note": "Lesson 7.1: Chapter III (verified)." },
+        { "sourceId": "edpb-wp251-automated-decisions", "note": "Lesson 7.1 and the explanation-request inject: Chapter IV (verified)." },
         { "sourceId": "eu-ccd2-2023-2225", "note": "Art. 18 and the relevant national transposition." },
         { "sourceId": "cjeu-c-634-21", "note": "" },
-        { "sourceId": "cjeu-c-203-22", "note": "" }
+        { "sourceId": "cjeu-c-203-22", "note": "" },
+        { "sourceId": "mokander-2023-auditing-llms", "note": "Lesson 7.2: governance, model and application audits. Metadata agent-read, UNVERIFIED." },
+        { "sourceId": "raji-2020-accountability-gap", "note": "Lesson 7.2: an internal audit framework across the lifecycle. Metadata agent-read, UNVERIFIED." },
+        { "sourceId": "iso-iec-42006-2025", "note": "Lesson 7.2: requirements for bodies certifying AI management systems. Metadata only." },
+        { "sourceId": "iso-iec-42005-2025", "note": "Lesson 7.1: AI system impact assessment as a comparator. Metadata only." }
       ],
-      "exercises": ["Complete the Quillmere impact assessment and generate the draft audit report."],
+      "exercises": [
+        "Complete the Quillmere impact assessment and generate the draft audit report.",
+        "Transfer: the Velderhaven fundamental rights impact assessment (public-benefits-eligibility case, exercise 'fria', on the case page).",
+        "Simulation: work through the five injects, saving each written output (decision log, applicant reply, partner notice, press holding statement, reply to the authority) as written work. Rubric: timeliness, correct legal hook, escalation, communication quality, evidence recorded."
+      ],
       "assignment": { "title": "Audit report (draft) with a limitations section", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "audit-report-7" } },
-      "selfAssessment": ["My report never states or implies that the organisation is compliant."],
-      "deliverable": "Exported audit report in the portfolio.",
+      "selfAssessment": [
+        "My report never states or implies that the organisation is compliant.",
+        "For each inject I named the legal hook, who decides and what I recorded.",
+        "Reflection: where did time pressure change my answer, and was the change defensible?"
+      ],
+      "deliverable": "Exported audit report and the Velderhaven FRIA in the portfolio; simulation decision log saved as written work; one cumulative checkpoint quiz of 15 items when written.",
       "lessons": []
     },
     {
       "number": 8,
-      "title": "Original Policy Research and Portfolio Project",
+      "title": "Capstone: Original Research and Portfolio",
       "status": "outline",
       "tracks": ["t7-specialization", "t3-policy"],
-      "objectives": ["Frame an original research question, scope it and design a method.", "Produce a literature map from verified sources only.", "Write and revise a research output with reviewer feedback."],
-      "topics": ["Research design", "Literature review", "Argument and methodology", "Drafting and review"],
+      "objectives": [
+        "Choose and justify a research method for an AI law or policy question: doctrinal, comparative functional, socio-legal and empirical, law and economics, normative or computational.",
+        "Frame an original research question and a 500-word proposal (central question, state of knowledge, gap, references).",
+        "Produce a literature map from verified sources only, adding new sources to the library as UNVERIFIED and verifying them before relying on them.",
+        "Write, revise and defend a research output with rubric feedback and at least one named human reviewer.",
+        "Audit your portfolio against the AIGL competencies and the AIGP BoK domains, and plan the next 30 days and six months."
+      ],
+      "topics": [
+        "Lesson 8.1: research methods for AI law and policy",
+        "Lesson 8.2: from question to literature map with verified sources only",
+        "Capstone gates in the Research Studio: (1) question and 500-word proposal; (2) literature map; (3) outline with the claim each section establishes; (4) full draft of 4,000-6,000 words; (5) review: Claude's rubric feedback labelled as its view, plus at least one named human reviewer recorded as manual feedback; (6) revision and an oral-defence simulation with Claude as examiner",
+        "Candidate topics: Art. 6(3) self-assessment as regulatory design; credit scoring after C-634/21 and Reg. (EU) 2026/1744; Türkiye's AI bill against Law 6698 Art. 11(1)(g) and the EU model; algorithmic collusion, the AI Act and competition law; allocating liability for agentic payments",
+        "Exit artefact: portfolio self-audit mapping each artefact to the AIGL competencies and the AIGP BoK domains (I-IV), with a 30-day and a six-month plan"
+      ],
       "prerequisites": ["Weeks 1–7"],
-      "readings": [{ "sourceId": "oecd-ai-observatory", "note": "Starting point for comparative data." }],
-      "exercises": ["Create a project in the Research Studio from the template and reach the 'outline' stage."],
-      "assignment": { "title": "Working paper or policy brief (4,000–6,000 words)" },
-      "selfAssessment": ["Every citation in my paper is to a source I have read and recorded in the library."],
-      "deliverable": "Research output exported to Markdown and added to the portfolio.",
+      "readings": [
+        { "sourceId": "oecd-ai-observatory", "note": "Starting point for comparative data." },
+        { "sourceId": "iapp-aigp-bok-v2-1", "note": "For the portfolio self-audit: domain and competency codes only (the performance indicators are IAPP copyright and are not reproduced here). Agent-read, UNVERIFIED." },
+        { "sourceId": "turing-aiegp-introduction-2024", "note": "A process-based governance model, for comparing your own framework. Metadata agent-read, UNVERIFIED." }
+      ],
+      "exercises": [
+        "Create a project in the Research Studio from the template and pass gate 1 (question and proposal) before writing.",
+        "Literature map: at least ten sources, each recorded in the library with its status; no citation to a source you have not read and recorded.",
+        "Oral-defence simulation: answer the examiner's questions on method, sources and the strongest objection to your thesis; record what you would change."
+      ],
+      "assignment": { "title": "Working paper or policy brief (4,000–6,000 words), supervised through the capstone gates" },
+      "selfAssessment": [
+        "Every citation in my paper is to a source I have read and recorded in the library.",
+        "I can state my method and why it fits my question better than the alternatives.",
+        "Reflection: what is the strongest objection to my thesis, and have I answered it in the paper?"
+      ],
+      "deliverable": "Research output exported to Markdown and added to the portfolio, with the review record and the portfolio self-audit.",
       "lessons": []
     }
   ]

@@ -59,8 +59,10 @@ describe("versioned reference data", () => {
       "Art. 99(2):VERIFIED:2026-11-01",
     ]);
     const proposals = listProvisionChecks(db, GDPR).filter((c) => c.status !== "VERIFIED");
-    expect(proposals.length).toBe(28);
-    for (const c of proposals) expect(`${c.provision}:${c.status}:${c.verifiedDate}`).toMatch(/:UNVERIFIED:2026-12-04$/);
+    // 28 corpus v2 (M12) agent proposals of 2026-12-04, and Arts. 33-34 read by an agent on 2026-12-10 (library additions for Weeks 4-8).
+    expect(proposals.length).toBe(30);
+    for (const c of proposals) expect(`${c.provision}:${c.status}:${c.verifiedDate}`).toMatch(/:UNVERIFIED:2026-12-(04|10)$/);
+    expect(proposals.filter((c) => c.verifiedDate === "2026-12-10").map((c) => c.provision).sort()).toEqual(["Art. 33", "Art. 34"]);
     // Provisions checked in the first run keep that run's verifier; the record's own (agent) verifier covers the rest.
     expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 22(1)")!.verifiedBy).toMatch(/^claude-code build session 2026-11-01/);
     expect(listProvisionChecks(db, GDPR).find((c) => c.provision === "Art. 3")!.verifiedBy).toBe(gdprSeed.verification!.verifier);
@@ -282,7 +284,7 @@ describe("versioned reference data", () => {
 
     seedReferenceData(db, loadReferenceSeed());
 
-    expect(listProvisionChecks(db, GDPR).length).toBe(41); // 13 VERIFIED, 28 corpus v2 agent proposals
+    expect(listProvisionChecks(db, GDPR).length).toBe(43); // 13 VERIFIED, 28 corpus v2 agent proposals, 2 agent proposals of 2026-12-10 (Arts. 33-34)
     expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(REV);
     expect(lib.getSource(db, "us-colorado-sb24-205")?.subJurisdiction).toBe("US-CO");
     expect(changes(db, "us-colorado-sb24-205")[0]).toMatchObject({ action: "reference_update" });
