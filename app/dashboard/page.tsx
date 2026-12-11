@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassLinkButton } from "@/components/ui/GlassLinks";
 import { getDb } from "@/lib/db";
 import { resolveWorkspace, wsHref } from "@/lib/db/workspace";
 import { getQuiz, getWeeks, getAllLessons } from "@/lib/content/curriculum";
@@ -20,6 +22,7 @@ import { FindingsBars } from "@/components/visualizations/FindingsBars";
 import { LegalClock, LegalClockLegend } from "@/components/visualizations/LegalClock";
 import { startSessionAction } from "@/app/actions/learning";
 import { ActionForm } from "@/components/ui/ActionForm";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { FRESHNESS_TONES } from "@/components/library/Freshness";
 
 export const metadata = { title: "Dashboard" };
@@ -73,21 +76,23 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle={<span data-testid="dashboard-finding">{findingText.charAt(0).toUpperCase() + findingText.slice(1)}.</span>}
+        subtitle={
+          <span data-testid="dashboard-finding" className="block font-serif text-[19px] leading-snug text-ink md:text-[22px]">
+            {findingText.charAt(0).toUpperCase() + findingText.slice(1)}.
+          </span>
+        }
         actions={
           d.openSession ? (
-            <Link href="/academy/journal" className="btn-primary">
-              Session open: {d.openSession.focus} — complete it
-            </Link>
+            <GlassLinkButton href="/academy/journal" primary>{`Session open: ${d.openSession.focus} — complete it`}</GlassLinkButton>
           ) : (
-            <ActionForm action={startSessionAction} className="flex flex-wrap gap-2">
+            <ActionForm action={startSessionAction} className="flex flex-wrap items-center gap-2">
               <label htmlFor="focus" className="sr-only">
                 Session focus
               </label>
-              <input id="focus" name="focus" className="input w-56" placeholder="Session focus (e.g. Week 1)" />
-              <button className="btn-primary" type="submit">
+              <input id="focus" name="focus" className="input h-10 w-56 rounded-full px-4" placeholder="Session focus (e.g. Week 1)" />
+              <GlassButton material="tinted" className="bg-primary text-primary-contrast" type="submit">
                 Start study session
-              </button>
+              </GlassButton>
             </ActionForm>
           )
         }
@@ -249,35 +254,37 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        {/* ------------------------------------------------ the intensive */}
-        <section className="panel xl:col-span-12" aria-labelledby="roadmap-h">
+        {/* ------------------------------------------------ the intensive: short tiles, on glass over the ambient ground */}
+        <section className="py-2 xl:col-span-12" aria-labelledby="roadmap-h">
           <PanelHead id="roadmap-h" title="Eight-week intensive" href="/academy" link="Academy">
             <span className="num">{d.totals.lessonsCompleted}</span> of <span className="num">{plural(totalLessons, "lesson")}</span> completed · {plural(d.totals.quizAttempts, "quiz attempt")} ·{" "}
             {plural(d.totals.writtenWork, "piece")} of written work · {plural(d.last7Days.sessionsCompleted, "session")} completed in 7 days
           </PanelHead>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
             {weeks.map((w) => {
               const p = d.weeks.find((x) => x.week === w.number)!;
               return (
                 <li key={w.number}>
-                  <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-md bg-bg px-3 py-2.5 transition-colors hover:bg-surface-2" data-testid={`week-card-${w.number}`}>
-                    <span className="text-xs text-muted">Week {w.number}</span>
-                    <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
-                      {w.title}
-                    </span>
-                    <span className="mt-auto pt-2.5">
-                      {p.total > 0 ? (
-                        <>
-                          <LessonUnits slugs={w.lessons} status={progress} />
-                          <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
-                            {p.completed}/{p.total} lessons completed
-                          </span>
-                        </>
-                      ) : (
-                        <span className="block text-xs text-muted">Outline only</span>
-                      )}
-                    </span>
-                  </Link>
+                  <GlassSurface className="h-full rounded-2xl">
+                    <Link href={`/academy/weeks/${w.number}`} className="flex h-full flex-col rounded-2xl px-3.5 py-3 transition-colors hover:bg-white/35 dark:hover:bg-white/5" data-testid={`week-card-${w.number}`}>
+                      <span className="text-xs text-muted">Week {w.number}</span>
+                      <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug font-medium text-ink" title={w.title}>
+                        {w.title}
+                      </span>
+                      <span className="mt-auto pt-2.5">
+                        {p.total > 0 ? (
+                          <>
+                            <LessonUnits slugs={w.lessons} status={progress} />
+                            <span className="num mt-1.5 block text-xs text-muted" data-testid={`week-progress-${w.number}`}>
+                              {p.completed}/{p.total} lessons completed
+                            </span>
+                          </>
+                        ) : (
+                          <span className="block text-xs text-muted">Outline only</span>
+                        )}
+                      </span>
+                    </Link>
+                  </GlassSurface>
                 </li>
               );
             })}
@@ -448,11 +455,11 @@ function Lead({ figure, of, unit, noun, children }: { figure: number; of?: numbe
   return (
     <div className="mb-5">
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className={`num text-[28px] leading-none font-semibold tracking-tight ${figure === 0 ? "text-muted" : "text-ink"}`}>
+        <span className={`num font-serif text-[44px] leading-none font-semibold tracking-[-0.02em] ${figure === 0 ? "text-muted" : "text-ink"}`}>
           {figure}
           {unit ? <span className="ml-1 text-base font-normal text-muted">{unit}</span> : null}
         </span>
-        <span className="text-sm text-ink">
+        <span className="text-[15px] text-ink">
           {of !== undefined ? (
             <>
               of <span className="num">{of}</span>{" "}
@@ -467,7 +474,7 @@ function Lead({ figure, of, unit, noun, children }: { figure: number; of?: numbe
 }
 
 function EmptyBlock({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-md border border-dashed border-control px-3 py-2.5 text-[13px] text-muted">{children}</p>;
+  return <p className="rounded-lg bg-surface-2 px-3.5 py-3 text-[13px] text-muted">{children}</p>;
 }
 
 /** One small mark per lesson (visx band scale, in % of the cell): completed in the data hue, started in its pale tint, not started as the track. */

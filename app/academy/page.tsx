@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GlassLinkButton } from "@/components/ui/GlassLinks";
 import { getDb } from "@/lib/db";
 import { getProgram, getTracks, getAllLessons } from "@/lib/content/curriculum";
 import { listLessonProgress } from "@/lib/services/progress";
@@ -15,19 +16,21 @@ export default function AcademyPage() {
   const progress = new Map(listLessonProgress(getDb()).map((p) => [p.lessonSlug, p]));
   return (
     <div>
-      <PageHeader title="Learning Academy" subtitle={program.program.description} actions={<Link href="/academy/journal" className="btn">Learning journal</Link>} />
+      <PageHeader title="Learning Academy" subtitle={program.program.description} actions={
+          <GlassLinkButton href="/academy/journal">Learning journal</GlassLinkButton>
+        } />
       <Section title={program.program.title}>
         <ol className="space-y-2">
           {program.weeks.map((w) => (
-            <li key={w.number} className="card flex flex-wrap items-start justify-between gap-3">
+            <li key={w.number} className="card grid gap-x-6 gap-y-2 p-5 sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-start">
+              <div className="font-serif text-[15px] text-muted sm:pt-1">Week {w.number}</div>
               <div className="min-w-0">
-                <div className="text-xs font-medium text-muted">Week {w.number}</div>
-                <Link href={`/academy/weeks/${w.number}`} className="link font-semibold">
+                <Link href={`/academy/weeks/${w.number}`} className="font-serif text-[20px] leading-snug font-semibold tracking-[-0.01em] text-ink underline-offset-4 hover:underline">
                   {w.title}
                 </Link>
-                <p className="mt-1 text-sm text-muted">{w.topics.join(" · ")}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{w.topics.join(" · ")}</p>
                 {w.lessons.length ? (
-                  <ul className="mt-2 space-y-0.5 text-sm">
+                  <ul className="mt-3 space-y-1.5 text-sm">
                     {w.lessons.map((slug) => {
                       const l = lessons.find((x) => x.slug === slug);
                       const p = progress.get(slug);
@@ -43,7 +46,7 @@ export default function AcademyPage() {
                   </ul>
                 ) : null}
               </div>
-              {w.status === "full" ? <Pill tone="ok">Full content</Pill> : <Pill>Outline + source index</Pill>}
+              <div className="sm:pt-1.5">{w.status === "full" ? <Pill tone="ok">Full content</Pill> : <Pill>Outline + source index</Pill>}</div>
             </li>
           ))}
         </ol>

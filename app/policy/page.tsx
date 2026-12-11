@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { GlassButtonGroup } from "@/components/liquid-glass";
+import { GlassLinkButton, GlassLinkItem } from "@/components/ui/GlassLinks";
 import { getDb } from "@/lib/db";
 import { listComparisonEntries, listDevelopments } from "@/lib/services/policy";
 import { listSources } from "@/lib/services/library";
 import { ADAPTER_INFO, lastDiscoveryRun, listCandidates } from "@/lib/services/monitoring";
 import { DEVELOPMENT_EVENT_TYPES, EVENT_TYPE_LABELS, JURISDICTION_LABELS, type DevelopmentEventType, type Jurisdiction } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { Pill, VerificationBadge } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -28,9 +31,11 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
         subtitle="Comparative analysis, legislative development records, a manual development workflow and a discovery queue. Nothing here updates itself: every record was entered from a source on a stated date, and candidates found by npm run sources:discover wait in the discovery queue until a person accepts or dismisses them."
         actions={
           <>
-            <Link className="btn-primary" href="/policy/matrix">Comparison matrix</Link>
-            <Link className="btn" href="/policy/timeline">Timeline</Link>
-            <Link className="btn" href="/policy/discovery">Discovery queue{openCandidates ? ` (${openCandidates})` : ""}</Link>
+            <GlassLinkButton href="/policy/matrix" primary>Comparison matrix</GlassLinkButton>
+            <GlassButtonGroup aria-label="Policy views" className="bg-surface text-ink">
+              <GlassLinkItem href="/policy/timeline">Timeline</GlassLinkItem>
+              <GlassLinkItem href="/policy/discovery">{`Discovery queue${openCandidates ? ` (${openCandidates})` : ""}`}</GlassLinkItem>
+            </GlassButtonGroup>
           </>
         }
       />
@@ -40,7 +45,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
             const e = entries.filter((x) => x.jurisdiction === j);
             const d = listDevelopments(db, { jurisdiction: j });
             return (
-              <div key={j} className="card">
+              <GlassSurface key={j} className="rounded-2xl p-5" data-testid={`jurisdiction-${j}`}>
                 <h3 className="h3">{JURISDICTION_LABELS[j]}</h3>
                 <p className="text-xs text-muted">
                   {e.length} comparison entr{e.length === 1 ? "y" : "ies"} · {d.length} dated development(s)
@@ -50,7 +55,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
                   <Link className="link" href={`/policy/matrix?j=${j}`}>Matrix</Link>
                   <Link className="link" href={`/policy?j=${j}#developments`}>Developments</Link>
                 </div>
-              </div>
+              </GlassSurface>
             );
           })}
         </div>
@@ -68,6 +73,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
             </select>
             <button className="btn" type="submit">Filter</button>
           </form>
+          <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="developments-table">
             <thead><tr><th>Date</th><th>Jurisdiction</th><th>Development</th><th>Type</th><th>Status</th></tr></thead>
             <tbody>
@@ -91,6 +97,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
               ))}
             </tbody>
           </table>
+          </div>
         </Section>
         <aside className="space-y-8">
           <Section title="Add a regulatory development">
