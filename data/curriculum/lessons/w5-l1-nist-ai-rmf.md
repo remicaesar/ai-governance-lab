@@ -58,7 +58,7 @@ A note on sources, as in Weeks 2 and 3. Every provision cited with a link is rec
 
 The AI Act's obligations for providers of general-purpose AI models (Art. 53) and the fines for them (Art. 101) are verified and taught in Week 2 (Lessons 3 and 1); this lesson refers to them without teaching them again.
 
-A note on time. On 9 December 2026 NIST released a draft revision of the Framework, which its Playbook page describes as "the first update to the 2023 AI RMF", with comments sought before 8 February 2027 ([[src:nist-ai-rmf-playbook|NIST Playbook page]]). The draft is not in the library and was not read. This lesson teaches AI RMF 1.0, which is the version in force for anyone who has adopted it; check the draft's status before you rely on this lesson after February 2027.
+A note on time. On 9 December 2026 NIST released a draft revision of the Framework, which its Playbook page describes as "the first update to the 2023 AI RMF", with comments sought before 8 February 2027 ([[src:nist-ai-rmf-playbook|NIST Playbook page]]). The draft (NIST SP 2400-101 ipd) is recorded in the library as `nist-sp-2400-101-ipd`, UNVERIFIED: only its front matter and Introduction were read, and a verified reading of it is not in the library. This lesson teaches AI RMF 1.0, which is the version in force for anyone who has adopted it; check the draft's status before you rely on this lesson after February 2027.
 
 ## 1. Part 1: what the Framework means by risk
 
