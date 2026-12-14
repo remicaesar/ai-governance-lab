@@ -1,9 +1,5 @@
 # Development log
 
-## 2026-12-10 — TIDE workflow pin refresh after the Art. 53 verification
-
-Branch `fm/aigl-tide-pin-refresh-23`. The Art. 53 verification (#83) changed the seed data the checker bundles, so once Railway deploys `main` at 6ffcc1a the pin from the previous refresh (#87) goes stale. The only change is `CHECKER_SHA256` (`7b9d81ce…` → `b72a3c3c8afc1f195b1e1cdb8dc503df8471865a0634f9a4b2214095ee39b34d`), the hash of a build of `main` at 6ffcc1a. Nothing else changes.
-
 ## 2026-12-10 — Art. 53, Annex IV, Arts. 78 and 101 and GDPR Art. 4(4) verified and taught in Week 2
 
 Branch `fm/aigl-edu-art53-verify`. No schema change, no app change; seed, curriculum, case-pack, test and docs changes. **The TIDE checker bundle changes** (it bundles the seed, and the AI Act record's checks feed the reviewer catalogue's statuses; the catalogue gains no reference), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
