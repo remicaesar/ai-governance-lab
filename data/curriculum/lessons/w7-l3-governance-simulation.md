@@ -52,7 +52,7 @@ provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 26(12)", why: "Deployers cooperate with the relevant competent authorities in any action they take in relation to the system." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 27(3)", why: "The deployer notifies the market surveillance authority of the FRIA's results." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 99(5)", why: "Supplying incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request is subject to fines of up to EUR 7.5 million or 1% of worldwide turnover." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information authorities obtain (Art. 21(3)). Not yet verified in this library: listed in the record's provisions without a check; content not stated.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information authorities obtain (Art. 21(3))." }
 socraticQuestions:
   - "Before you start: write down who at Quillmere may suspend QPD Engine, who may speak to the press, and who signs a letter to an authority. If you cannot, what is the first thing your decision log should record?"
   - "On Monday the Model Risk Lead says the R-14 drop is 'probably a mix shift'. What would you need to see before you accepted that, and what do you do with the logs while you wait?"
@@ -72,7 +72,7 @@ quizId: w7-l3-quiz
 
 This is a practical lesson. You run a week of governance events at Quillmere in the order they arrive. You make decisions with incomplete facts, against clocks, and write the documents that go out. The injects are fictional and are in section 7 of the Quillmere scenario (Cases → fintech credit scoring). Read the setting there first, then one inject at a time. Do not read ahead.
 
-This lesson states the law as of 10 December 2026, applied to fictional events in May 2028. By then Chapter III, Sections 1-3 apply to Annex III systems ([[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]), so the timing questions of Week 6 do not arise. Provisions cited with a link are **verified** in the library. GDPR Art. 12 and CCD2 Art. 18(8)-(9) were checked against the Official Journal by an agent on 10 December 2026 (counsel to re-check). Art. 78 is **not yet verified in the library**. Directive (EU) 2019/1937 and the Dutch law transposing the Consumer Credit Directive are **not in the library**. They are named, and their content is not stated.
+This lesson states the law as of 10 December 2026, applied to fictional events in May 2028. By then Chapter III, Sections 1-3 apply to Annex III systems ([[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]), so the timing questions of Week 6 do not arise. Provisions cited with a link are **verified** in the library. GDPR Art. 12 and CCD2 Art. 18(8)-(9) were checked against the Official Journal by an agent on 10 December 2026 (counsel to re-check). [[src:eu-ai-act-2024-1689|Art. 78]] requires confidentiality of information obtained in carrying out tasks under the Act; see Lesson 2.1. Directive (EU) 2019/1937 and the Dutch law transposing the Consumer Credit Directive are **not in the library**. They are named, and their content is not stated.
 
 ### Running it with Claude
 
@@ -159,7 +159,7 @@ The applicant asks four things: whether a computer decided, for a review by a pe
 - The complaint: "any natural or legal person having grounds to consider that there has been an infringement of the provisions of this Regulation may submit complaints to the relevant market surveillance authority" ([[src:eu-ai-act-2024-1689|Art. 85]]).
 - The requests. As provider, on a reasoned request, Quillmere gives "all the information and documentation necessary to demonstrate the conformity of the high-risk AI system with the requirements set out in Section 2" ([[src:eu-ai-act-2024-1689|Art. 21(1)]]) and access to the logs it controls ([[src:eu-ai-act-2024-1689|Art. 21(2)]]). As deployer it "shall cooperate" ([[src:eu-ai-act-2024-1689|Art. 26(12)]]). The FRIA's results should already have been notified ([[src:eu-ai-act-2024-1689|Art. 27(3)]]). Which of the five items exist? Which exist only in part?
 - Accuracy is not optional: "the supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request" is subject to fines of up to EUR 7.5 million or 1% of worldwide turnover ([[src:eu-ai-act-2024-1689|Art. 99(5)]]). How do you say that a log no longer exists, or that the FRIA was never notified?
-- The information the authority obtains is protected under Art. 78 (Art. 21(3)), which is **not yet verified in the library**: do not rely on its content in your letter.
+- The information the authority obtains is protected under [[src:eu-ai-act-2024-1689|Art. 78]] (Art. 21(3)); see Lesson 2.1 for the confidentiality obligations.
 
 ## 4. After the week: the debrief
 

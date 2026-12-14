@@ -34,8 +34,7 @@ const quizOf = (slug: string): Quiz => getQuiz(getLesson(slug)!.quizId!)!;
  * `sourceRef`, and every provision a reading names, resolves VERIFIED through
  * provisionBasis, except provisions rows flagged `unverifiedShown`, which are
  * badged with their own (lower) status and must not resolve VERIFIED. The
- * original Art. 27(4), replaced in 2026, is a flagged row; Annex IV and
- * Art. 78 are named in the text with the not-yet-verified note.
+ * original Art. 27(4), replaced in 2026, and GDPR Art. 35(4) are flagged rows.
  */
 describe("Week 7 lessons", () => {
   const db = memoryDb();
@@ -122,9 +121,6 @@ describe("Week 7 lessons", () => {
     const expected: [string, string, string, "UNVERIFIED" | "REQUIRES_UPDATE"][] = [
       [L1, AIA, "Art. 27(4)", "REQUIRES_UPDATE"],
       [L1, GDPR, "Art. 35(4)", "UNVERIFIED"],
-      [L2, AIA, "Annex IV", "UNVERIFIED"],
-      [L2, AIA, "Art. 78", "UNVERIFIED"],
-      [L3, AIA, "Art. 78", "UNVERIFIED"],
     ];
     for (const [slug, src, p, status] of expected) {
       const rows = getLesson(slug)!.provisions;
@@ -186,6 +182,8 @@ describe("Week 7 lessons", () => {
       [AIA, "Art. 43(2)"],
       [AIA, "Art. 43(6)"],
       [AIA, "Annex VI"],
+      [AIA, "Annex IV"],
+      [AIA, "Art. 78"],
       [AIA, "Art. 17(1)"],
       [AIA, "Art. 21(1)"],
       [AIA, "Art. 21(2)"],
@@ -209,8 +207,6 @@ describe("Week 7 lessons", () => {
       expect(body, s).toContain(s);
     for (const paper of ["raji-2020-accountability-gap", "mokander-2023-auditing-llms"]) expect(body, paper).toContain(`[[src:${paper}|Abstract]]`);
     expect(body).toMatch(/\| Do not write \| Write instead \|/);
-    expect(namedAsUnverified(L2, "Annex IV"), "Annex IV").toBe(true);
-    expect(namedAsUnverified(L2, "Art. 78"), "Art. 78").toBe(true);
     expect(getLesson(L2)!.exercises.some((e) => e.prompt.includes("Quillmere Exercise 5")), "links the assignment").toBe(true);
   });
 
@@ -225,6 +221,7 @@ describe("Week 7 lessons", () => {
       [AIA, "Art. 86(1)"],
       [AIA, "Art. 86(3)"],
       [AIA, "Art. 87"],
+      [AIA, "Art. 78"],
       [AIA, "Art. 85"],
       [AIA, "Art. 74(6)"],
       [AIA, "Art. 99(5)"],
@@ -238,7 +235,6 @@ describe("Week 7 lessons", () => {
     expect(body).toContain("[Role-play: <role>]");
     expect(body).toContain("without undue delay and in any event within one month of receipt of the request");
     expect(paragraphs(L3).some((p) => p.includes("Directive (EU) 2019/1937") && p.includes("not in the library")), "whistleblowing directive named, not stated").toBe(true);
-    expect(namedAsUnverified(L3, "Art. 78"), "Art. 78").toBe(true);
     expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Quillmere Exercise 6")), "links the decision log").toBe(true);
     // The injects live in the scenario, fictional and dated after the high-risk duties apply.
     const scenario = getCase(QUILLMERE)!.body;

@@ -127,7 +127,7 @@
         { "id": "d", "text": "Only with a court order obtained in the Member State where the provider is established, after the provider has been heard and has had the chance to argue that disclosure would harm its trade secrets and its commercial position in the market." }
       ],
       "correct": "a",
-      "explanation": "Art. 74(13) grants access to source code 'upon a reasoned request and only when both of the following conditions are fulfilled': necessity for assessing conformity with Chapter III, Section 2, and that 'testing or auditing procedures and verifications based on the data and documentation provided by the provider have been exhausted or proved insufficient'. Documentation and data sets are reached under Art. 74(12); information obtained is treated under Art. 78, not yet verified in the library.",
+      "explanation": "Art. 74(13) grants access to source code 'upon a reasoned request and only when both of the following conditions are fulfilled': necessity for assessing conformity with Chapter III, Section 2, and that 'testing or auditing procedures and verifications based on the data and documentation provided by the provider have been exhausted or proved insufficient'. Documentation and data sets are reached under Art. 74(12); information obtained is treated under Art. 78, verified in the library (see Lesson 2.1).",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 74(13)" }
     },
     {

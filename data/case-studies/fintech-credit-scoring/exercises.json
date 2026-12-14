@@ -806,7 +806,7 @@
           "id": "limitations",
           "criterion": "Limitations and legal review",
           "maxScore": 4,
-          "description": "Expected analysis: the limitations section goes beyond the three generated lines and names: scope limitations (the partners' use and the Help Assistant's model layer, which Quillmere does not control); evidence limitations (decisions older than 30 days cannot be re-performed; no interviews or testing were done unless the learner did them); legal-basis limitations (Annex IV and Art. 78 not yet verified in the library; GDPR Art. 35(4)-(6), (8), (10) still agent proposals; national law, including the Dutch transposition of Directive (EU) 2023/2225, not in the library); assumptions (Quillmere's licence status, which decides the financial-institution deemings and the market surveillance authority under Art. 74(6)); independence (who wrote the report, and their relation to Quillmere); and the items for independent legal review. 4 points: all six kinds named, each with its effect on the findings. 2-3 points: limitations listed but their effect not stated, or the licence assumption missed. 0-1 point: only the generated lines."
+          "description": "Expected analysis: the limitations section goes beyond the three generated lines and names: scope limitations (the partners' use and the Help Assistant's model layer, which Quillmere does not control); evidence limitations (decisions older than 30 days cannot be re-performed; no interviews or testing were done unless the learner did them); legal-basis limitations (GDPR Art. 35(4)-(6), (8), (10) still agent proposals; national law, including the Dutch transposition of Directive (EU) 2023/2225, not in the library); assumptions (Quillmere's licence status, which decides the financial-institution deemings and the market surveillance authority under Art. 74(6)); independence (who wrote the report, and their relation to Quillmere); and the items for independent legal review. 4 points: all six kinds named, each with its effect on the findings. 2-3 points: limitations listed but their effect not stated, or the licence assumption missed. 0-1 point: only the generated lines."
         },
         {
           "id": "framing",
@@ -818,13 +818,13 @@
           "id": "mistakes",
           "criterion": "Common mistakes avoided",
           "maxScore": 4,
-          "description": "Start at 4 and deduct one point for each: treating the DPIA as the FRIA, or describing Art. 27(4) in its original 'complement' wording without noting that 2026/1744 Art. 1(13) replaced it; treating Quillmere's FRIA as covering the retail partners; relying on the 2024 model card or the aggregate dashboard as evidence about the current model; reporting a finding as tested when the logs needed no longer exist; stating the content of Annex IV or Art. 78 as law; treating Art. 43(2) internal control as third-party assurance or ISO/IEC 42001 certification as conformity assessment."
+          "description": "Start at 4 and deduct one point for each: treating the DPIA as the FRIA, or describing Art. 27(4) in its original 'complement' wording without noting that 2026/1744 Art. 1(13) replaced it; treating Quillmere's FRIA as covering the retail partners; relying on the 2024 model card or the aggregate dashboard as evidence about the current model; reporting a finding as tested when the logs needed no longer exist; treating Art. 43(2) internal control as third-party assurance or ISO/IEC 42001 certification as conformity assessment."
         },
         {
           "id": "sources",
           "criterion": "Sources and labelling",
           "maxScore": 4,
-          "description": "States as law only provisions verified in the library (for example AI Act Arts. 9, 10(2)-(4), 12-21, 26(1)-(12), 27(1)-(3), 43(1)-(2), (6), 72(1)-(2), (4), 73, 74, 86(1), Annex VI; 2026/1744 Art. 1(13) and 1(40); GDPR Arts. 5, 6, 9, 12, 15(1), 22(1)-(4), 33-34, 35(1)-(3), (7), (9), (11), 36(1)); cites a replaced paragraph (Art. 27(4)-(5)) on its amending provision; names provisions not yet verified (Annex IV, Art. 78, GDPR Art. 35(4)) as such without stating their content; cites the audit papers only for what the library verifies (their abstracts and the passages quoted in Lesson 7.2); labels interpretation; makes no statement that any organisation is or is not compliant."
+          "description": "States as law only provisions verified in the library (for example AI Act Arts. 9, 10(2)-(4), 12-21, 26(1)-(12), 27(1)-(3), 43(1)-(2), (6), 72(1)-(2), (4), 73, 74, 86(1), Annex VI; 2026/1744 Art. 1(13) and 1(40); GDPR Arts. 5, 6, 9, 12, 15(1), 22(1)-(4), 33-34, 35(1)-(3), (7), (9), (11), 36(1)); cites a replaced paragraph (Art. 27(4)-(5)) on its amending provision; names provisions not yet verified (GDPR Art. 35(4)) as such without stating their content; cites the audit papers only for what the library verifies (their abstracts and the passages quoted in Lesson 7.2); labels interpretation; makes no statement that any organisation is or is not compliant."
         }
       ]
     },
@@ -915,7 +915,7 @@
           "id": "sources",
           "criterion": "Sources and labelling",
           "maxScore": 4,
-          "description": "States as law only provisions verified in the library (for example AI Act Arts. 3(49), 9(2), 13(3)(b), 17(1), 19(1), 20(1), 21(1)-(2), 26(1), (5), (11)-(12), 27(2)-(3), 72(2), 73(2)-(6), 74(6), (12), 79(2), 85, 86(1), (3), 87, 99(5); GDPR Arts. 12(3), 15(1), 22(1)-(4); Directive (EU) 2023/2225 Art. 18(8)-(9), as a directive); names what is not verified or not in the library (Art. 78, Art. 3(61), Directive (EU) 2019/1937, the Dutch transposition of the credit directive) without stating its content; labels interpretation (whether the drop is a serious incident, the 25% threshold, Art. 86(3)); makes no statement that any organisation is or is not compliant."
+          "description": "States as law only provisions verified in the library (for example AI Act Arts. 3(49), 9(2), 13(3)(b), 17(1), 19(1), 20(1), 21(1)-(2), 26(1), (5), (11)-(12), 27(2)-(3), 72(2), 73(2)-(6), 74(6), (12), 79(2), 85, 86(1), (3), 87, 99(5); GDPR Arts. 12(3), 15(1), 22(1)-(4); Directive (EU) 2023/2225 Art. 18(8)-(9), as a directive); names what is not verified or not in the library (Art. 3(61), Directive (EU) 2019/1937, the Dutch transposition of the credit directive) without stating its content; labels interpretation (whether the drop is a serious incident, the 25% threshold, Art. 86(3)); makes no statement that any organisation is or is not compliant."
         }
       ]
     },
