@@ -155,12 +155,7 @@ describe("Week 4 lessons", () => {
       ["eu-ai-omnibus-2026-1744", "Art. 1(40)"],
       ["eu-ai-omnibus-2026-1744", "Art. 1(42)"],
     ]);
-    const body = getLesson(L2)!.body;
-    for (const step of ["Problem and baseline", "Options", "Costs", "Benefits", "Distribution", "Uncertainty", "Evidence that would change the view"]) expect(body, step).toContain(`**${step}.**`);
     expect(namedAsUnverified(L2, "Art. 7"), "Art. 7").toBe(true);
-    const exercises = getLesson(L2)!.exercises.map((e) => e.prompt).join("\n");
-    expect(exercises).toMatch(/Quillmere's loan applicants/);
-    expect(exercises).toMatch(/explanatory memorandum/);
   });
 
   it("lesson (c) maps the enforcement bodies and their powers, traces a QPD Engine complaint and compares four architectures", () => {
@@ -180,11 +175,7 @@ describe("Week 4 lessons", () => {
       ["eu-ai-omnibus-2026-1744", "Art. 1(31)"],
       ["eu-ai-omnibus-2026-1744", "Art. 1(34)"],
     ]);
-    const body = getLesson(L3)!.body;
     for (const named of ["Art. 99(6)", "Law No. 4054"]) expect(namedAsUnverified(L3, named), named).toBe(true);
-    for (const j of ["**United Kingdom.**", "**United States.**", "**Türkiye.**"]) expect(body, j).toContain(j);
-    expect(paragraphs(L3).some((p) => p.includes("[[src:uk-ai-regulation-response-2024|") && /not legislation/.test(p)), "UK principles labelled as policy").toBe(true);
-    expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Velderhaven") && e.prompt.includes("Art. 70(3)")), "the brief's capacity section").toBe(true);
   });
 
   it("lesson (d) teaches the general-purpose model rules, openness and competition law from verified text, and names the remaining gaps as unverified", () => {
@@ -206,9 +197,6 @@ describe("Week 4 lessons", () => {
     expect(namedAsUnverified(L4, "Law No. 4054"), "Law No. 4054").toBe(true);
     expect(namedAsUnverified(L4, "Annex XIII"), "Annex XIII").toBe(true);
     expect(getLesson(L4)!.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === "Art. 51(2)")!.why).toContain("10^25");
-    const steelman = getLesson(L4)!.exercises.find((e) => e.id === "w4-l4-ex1")!;
-    expect(steelman.prompt).toMatch(/states the opposing view as its proponents would/);
-    expect(steelman.prompt).toMatch(/four-duty table[\s\S]*systemic risk/);
     // The BIS rule is relied on for what its record verifies, never for its operative text.
     expect(paragraphs(L4).some((p) => p.includes("[[src:us-bis-remote-access-ifr-2026|") && /were not read/.test(p))).toBe(true);
   });

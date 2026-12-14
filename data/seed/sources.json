@@ -23,6 +23,8 @@
       "verificationStatus": "VERIFIED",
       "verificationNotes": "Checked against the OJ text fetched from the Publications Office (CELEX 32024R1689) on 2026-11-01: title and date (13 June 2024, OJ 12.7.2024); Art. 3(1) definition of 'AI system'; Art. 3(3) 'provider' and 3(4) 'deployer'; Art. 2(1) scope; Art. 4 (original wording, since replaced); Art. 5(1)(a)-(c); Art. 6(1)-(4); Annex III point 5(b) (creditworthiness / credit score, fraud-detection exception); Art. 26(1),(2),(4),(5),(6); Art. 27(1); Art. 50(1)-(2); Art. 86(1); Art. 99(3)-(5); Art. 113 (original dates). Entry into force on 1 August 2024 is stated on the Commission AI Act page (fetched same day).",
       "verifiedProvisions": [
+        {"provision": "Art. 28(1)", "status": "VERIFIED", "note": "Read on 2026-12-15 against the official Publications Office XHTML, https://publications.europa.eu/resource/celex/32024R1689 (English OJ text). Notifying authorities are responsible for assessment, designation, notification and monitoring of conformity assessment bodies.", "verifiedBy": "Codex (agent, aigl-edu-week4-review), counsel to re-check", "date": "2026-12-15"},
+        {"provision": "Art. 30(1)-(4)", "status": "VERIFIED", "note": "Read on 2026-12-15 against the official Publications Office XHTML, https://publications.europa.eu/resource/celex/32024R1689 (English OJ text). Only bodies satisfying Art. 31 may be notified; notification to Commission and Member States includes scope and competence evidence; activities may begin after two weeks with accreditation or two months with other evidence if there are no objections.", "verifiedBy": "Codex (agent, aigl-edu-week4-review), counsel to re-check", "date": "2026-12-15"},
         "Art. 2(1)",
         "Art. 3(1)",
         "Art. 3(3)",
