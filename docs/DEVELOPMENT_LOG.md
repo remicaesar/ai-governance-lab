@@ -6,6 +6,7 @@ Branch `fm/aigl-edu-week4`. Resolved the interrupted rebase onto the merged Week
 - Lesson 4.4 teaches all four Art. 53(1) duties and the precise Art. 53(2) split: a qualifying licence and public weights, architecture and usage information lift only points (a)-(b), never copyright policy or the public summary; systemic-risk models retain all four. Exercises apply that split and distinguish it from the high-risk value-chain agreement. Annexes XI, XII and XIII remain named with the unverified note.
 - Quizzes retain eight questions each and the 50% policy-analysis blueprint. Questions now assess the carve-out and the Commission fine route. Unit content checks and the browser badge assertion follow the verified provisions; both main's completed Weeks 5 and 6 and Week 4's policy-brief rubric are kept in the docs.
 - The conditional existing-law lesson remains Lesson 4.1: Week 3 did not teach these EU layers. No other week's lessons or UI were changed. `.github/workflows/tide.yml` remains untouched.
+- Local validation on current `origin/main` (3bbe6e8): `npm test` (1,540 passed), `npm run typecheck`, `npm run lint`, `npm run build`, and `AIGL_E2E_PORT=3194 npm run test:e2e` (54 passed). Refreshed the installed dependencies from the current lockfile after rebasing; no dependency manifests changed. Corrected the copyright source record's stale cross-reference to Art. 53, retaining its verification evidence and revision 2.
 
 # Development log
 
