@@ -99,12 +99,8 @@ describe("Week 4 lessons", () => {
       [L1, "eu-pld-2024-2853", "Art. 10", "UNVERIFIED", "provision"],
       [L1, "eu-gender-goods-services-2004-113", "Art. 5", "UNVERIFIED", "provision"],
       [L2, "eu-ai-act-2024-1689", "Art. 7(1)", "UNVERIFIED", "provision"],
-      [L3, "eu-ai-act-2024-1689", "Art. 78", "UNVERIFIED", "provision"],
-      [L3, "eu-ai-act-2024-1689", "Art. 101", "UNVERIFIED", "provision"],
       [L3, "eu-ai-act-2024-1689", "Art. 99(6)", "UNVERIFIED", "provision"],
-      [L4, "eu-ai-act-2024-1689", "Art. 53(1)-(2)", "UNVERIFIED", "provision"],
       [L4, "eu-ai-act-2024-1689", "Annex XIII", "UNVERIFIED", "provision"],
-      [L4, "eu-ai-act-2024-1689", "Art. 101", "UNVERIFIED", "provision"],
       [L4, "tr-law-4054", "Art. 4", "UNVERIFIED", "provision"],
       [L4, "tr-law-4054", "Art. 6", "UNVERIFIED", "provision"],
     ];
@@ -122,6 +118,8 @@ describe("Week 4 lessons", () => {
     expectVerifiedRows(db, L1, [
       ["eu-gdpr-2016-679", "Art. 5(1)(b)-(d)"],
       ["eu-gdpr-2016-679", "Art. 6(4)"],
+      ["eu-gdpr-2016-679", "Art. 4(4)"],
+      ["eu-ai-act-2024-1689", "Art. 53(1)(c)"],
       ["eu-gdpr-2016-679", "Art. 9(1)"],
       ["eu-gdpr-2016-679", "Art. 25(1)-(2)"],
       ["eu-race-equality-2000-43", "Art. 2(2)(b)"],
@@ -142,7 +140,7 @@ describe("Week 4 lessons", () => {
     const art22 = lesson.provisions.filter((r) => r.sourceId === "eu-gdpr-2016-679" && /^Art\. 22\b/.test(r.pinpoint));
     expect(art22).toHaveLength(1);
     expect(art22[0].why).toMatch(/Week 3/);
-    for (const named of ["Art. 13(2)(f)", "Arts. 6 and 7", "Art. 7 governs defectiveness", "Art. 4(4)", "Art. 53"]) expect(namedAsUnverified(L1, named), named).toBe(true);
+    for (const named of ["Art. 13(2)(f)", "Arts. 6 and 7", "Art. 7 governs defectiveness"]) expect(namedAsUnverified(L1, named), named).toBe(true);
     expect(body).toContain("8 December 2026");
     expect(body).toMatch(/\*Interpretation:\*/);
   });
@@ -174,6 +172,8 @@ describe("Week 4 lessons", () => {
       ["eu-ai-act-2024-1689", "Art. 85"],
       ["eu-ai-act-2024-1689", "Art. 86(1)"],
       ["eu-ai-act-2024-1689", "Art. 88(1)"],
+      ["eu-ai-act-2024-1689", "Art. 78"],
+      ["eu-ai-act-2024-1689", "Art. 101"],
       ["eu-ai-act-2024-1689", "Art. 99(3)"],
       ["eu-ai-act-consolidated", "Art. 99(4)"],
       ["eu-ai-act-2024-1689", "Art. 99(5)"],
@@ -181,17 +181,19 @@ describe("Week 4 lessons", () => {
       ["eu-ai-omnibus-2026-1744", "Art. 1(34)"],
     ]);
     const body = getLesson(L3)!.body;
-    for (const named of ["Art. 78", "Art. 101", "Law No. 4054"]) expect(namedAsUnverified(L3, named), named).toBe(true);
+    for (const named of ["Art. 99(6)", "Law No. 4054"]) expect(namedAsUnverified(L3, named), named).toBe(true);
     for (const j of ["**United Kingdom.**", "**United States.**", "**Türkiye.**"]) expect(body, j).toContain(j);
     expect(paragraphs(L3).some((p) => p.includes("[[src:uk-ai-regulation-response-2024|") && /not legislation/.test(p)), "UK principles labelled as policy").toBe(true);
     expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Velderhaven") && e.prompt.includes("Art. 70(3)")), "the brief's capacity section").toBe(true);
   });
 
-  it("lesson (d) teaches the general-purpose model rules, openness and competition law from verified text, and names Art. 53 and Law No. 4054 as unverified", () => {
+  it("lesson (d) teaches the general-purpose model rules, openness and competition law from verified text, and names the remaining gaps as unverified", () => {
     expectVerifiedRows(db, L4, [
       ["eu-ai-act-2024-1689", "Art. 3(63)"],
       ["eu-ai-act-2024-1689", "Art. 51(2)"],
       ["eu-ai-act-2024-1689", "Art. 52(1)-(3)"],
+      ["eu-ai-act-2024-1689", "Art. 53(1)-(2)"],
+      ["eu-ai-act-2024-1689", "Art. 101"],
       ["eu-ai-act-2024-1689", "Art. 55(1)"],
       ["eu-ai-act-2024-1689", "Art. 2(12)"],
       ["eu-ai-act-2024-1689", "Art. 54(6)"],
@@ -200,13 +202,13 @@ describe("Week 4 lessons", () => {
       ["eu-tfeu-competition", "Art. 101(1)"],
       ["eu-tfeu-competition", "Art. 102"],
     ]);
-    expect(namedAsUnverified(L4, "Art. 53"), "Art. 53").toBe(true);
+    for (const annex of ["Annexes XI and XII", "Annex XIII"]) expect(namedAsUnverified(L4, annex), annex).toBe(true);
     expect(namedAsUnverified(L4, "Law No. 4054"), "Law No. 4054").toBe(true);
     expect(namedAsUnverified(L4, "Annex XIII"), "Annex XIII").toBe(true);
     expect(getLesson(L4)!.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === "Art. 51(2)")!.why).toContain("10^25");
     const steelman = getLesson(L4)!.exercises.find((e) => e.id === "w4-l4-ex1")!;
     expect(steelman.prompt).toMatch(/states the opposing view as its proponents would/);
-    expect(steelman.prompt).toMatch(/not yet verified in the library/);
+    expect(steelman.prompt).toMatch(/four-duty table[\s\S]*systemic risk/);
     // The BIS rule is relied on for what its record verifies, never for its operative text.
     expect(paragraphs(L4).some((p) => p.includes("[[src:us-bis-remote-access-ifr-2026|") && /were not read/.test(p))).toBe(true);
   });

@@ -21,16 +21,16 @@
     {
       "id": "q2",
       "competency": "LEGAL_ANALYSIS",
-      "prompt": "A provider established outside the Union releases a general-purpose model under a free and open-source licence with its weights, architecture and usage information public. The model presents systemic risks. Must the provider appoint an authorised representative in the Union?",
+      "prompt": "A provider releases a general-purpose AI model under a licence allowing access, use, modification and distribution, with public weights, architecture and usage information. It has no systemic risk. Which duties does Art. 53(2) lift, and what changes if it has systemic risk?",
       "options": [
-        { "id": "a", "text": "Yes: the open-source exemption in Art. 54(6) does not apply to general-purpose AI models that present systemic risks." },
-        { "id": "b", "text": "No: open-source models are outside the AI Act altogether under Art. 2(12), whatever their capabilities or the risks they present." },
-        { "id": "c", "text": "Only if the model is integrated into a high-risk system, because the authorised representative duty follows the system's risk class, not the model's." },
-        { "id": "d", "text": "Only after 2 August 2028, when the obligations for general-purpose models with systemic risk begin to apply." }
+        { "id": "a", "text": "Only authority documentation and downstream information are lifted; copyright policy and public summary remain. With systemic risk, all four duties apply." },
+        { "id": "b", "text": "All four Art. 53(1) duties are lifted because public weights replace documentation; systemic risk adds only the evaluation duties under Art. 55." },
+        { "id": "c", "text": "Only the copyright policy and public summary are lifted because open licences replace rights reservations; systemic risk restores those two duties." },
+        { "id": "d", "text": "Only downstream information is lifted; authority documentation is always required. With systemic risk, the provider must also publish all training data." }
       ],
       "correct": "a",
-      "explanation": "Art. 54(1) requires third-country providers to appoint an authorised representative before placing a model on the Union market. Art. 54(6) exempts open releases meeting its licence and public-parameters conditions, 'unless the general-purpose AI models present systemic risks'. Art. 2(12) concerns open-source AI systems, not models. Chapter V has applied since 2 August 2025.",
-      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 54(6)" }
+      "explanation": "Art. 53(2) exempts qualifying open releases only from paragraph 1 points (a) and (b), not points (c) and (d). Both the licence and public-parameters conditions must hold. The exception does not apply to models with systemic risks, so all four Art. 53(1) duties remain, alongside Art. 55. Open weights alone under a restrictive licence do not qualify.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 53(1)-(2)" }
     },
     {
       "id": "q3",
@@ -71,7 +71,7 @@
         { "id": "d", "text": "Art. 25(4) as amended requires a written agreement on information and assistance with a third party supplying an AI model; its open-source exemption excludes general-purpose models." }
       ],
       "correct": "d",
-      "explanation": "Art. 25(4) as it now reads names 'AI model' among what a third party supplies, and its open-source exemption covers tools, services, processes or components 'other than general-purpose AI models'. Art. 53 is not yet verified in the library, so option (c) states unverified content as law. This is the verified answer to the diagnostic question: openness does not remove the value-chain duty for models (interpretation of its policy effect).",
+      "explanation": "Art. 25(4) as it now reads names 'AI model' among what a third party supplies, and its open-source exemption covers tools, services, processes or components 'other than general-purpose AI models'. Art. 53(2) lifts the separate authority and downstream documentation duties for a qualifying open model without systemic risk; it neither guarantees full training documentation nor removes confidentiality. Copyright policy and the public training-content summary remain required. This is the verified answer to the diagnostic question: openness does not remove the value-chain duty for models (interpretation of its policy effect).",
       "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 25(4)" }
     },
     {

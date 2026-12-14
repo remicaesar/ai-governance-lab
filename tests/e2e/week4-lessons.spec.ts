@@ -6,7 +6,7 @@ import quiz from "../../data/curriculum/quizzes/w4-l4-quiz.json";
 /**
  * Week 4 through the real pages: the week lists its four lessons, lesson (d)
  * renders its provisions table with the verified TFEU and AI Act rows and the
- * flagged Art. 53 row badged unverified, its quiz is graded against the answer
+ * Art. 53 row badged verified, its quiz is graded against the answer
  * key, and the Velderhaven policy brief shows its steelman criterion.
  */
 let server: ChildProcess | undefined;
@@ -34,7 +34,7 @@ test("Week 4 lists its four lessons, and lesson (d) badges verified and unverifi
   await expect(provisions.getByRole("row").filter({ has: page.getByRole("link", { name: "Art. 51(2)", exact: true }) })).toContainText("10^25");
   await expect(page.getByTestId("provision-status-eu-tfeu-competition-Art. 102")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-eu-ai-act-consolidated-Art. 25(4)")).toContainText("Verified");
-  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 53(1)-(2)")).toContainText("Unverified");
+  await expect(page.getByTestId("provision-status-eu-ai-act-2024-1689-Art. 53(1)-(2)")).toContainText("Verified");
   await expect(page.getByTestId("provision-status-tr-law-4054-Art. 4")).toContainText("Unverified");
 });
 

@@ -35,16 +35,16 @@
     {
       "id": "q3",
       "competency": "LEGAL_ANALYSIS",
-      "prompt": "After 2 December 2027, a deployer of an Annex III system fails to meet its obligations under Art. 26. What is the fine ceiling under Art. 99 as it now reads, for an undertaking that is not an SME?",
+      "prompt": "In 2027 a general-purpose model provider negligently fails to answer a Commission document request under Art. 91. Who can fine it, with what ceiling and safeguards?",
       "options": [
-        { "id": "a", "text": "Up to EUR 15 000 000 or 3% of total worldwide annual turnover, whichever is higher." },
-        { "id": "b", "text": "Up to EUR 35 000 000 or 7% of total worldwide annual turnover, whichever is higher." },
-        { "id": "c", "text": "Up to EUR 7 500 000 or 1% of total worldwide annual turnover, whichever is higher." },
-        { "id": "d", "text": "No fine: deployers are not subject to Art. 99, whose tiers apply only to providers and to those engaging in prohibited practices." }
+        { "id": "a", "text": "The Commission may impose EUR 15 million or 3% of worldwide turnover, whichever is higher; the provider must first be heard and the Court can review the fine." },
+        { "id": "b", "text": "The national market surveillance authority alone may impose EUR 35 million or 7%; model-provider fines began with Chapter V on 2 August 2025." },
+        { "id": "c", "text": "The AI Board may impose EUR 7.5 million or 1%; it can fine any supplier from 2 December 2027 regardless of fault or the duties infringed." },
+        { "id": "d", "text": "The Commission may impose EUR 15 million or 3%, whichever is lower; no hearing is needed when the underlying model has systemic risk." }
       ],
       "correct": "a",
-      "explanation": "Art. 99(4), as it now reads, covers operators' obligations, including deployers' under Art. 26: EUR 15 000 000 or 3%, whichever is higher. The 7% tier is for prohibited practices (Art. 99(3)); the 1% tier for incorrect, incomplete or misleading information (Art. 99(5)). The SME rule in Art. 99(6) and the 2026 changes to Art. 99(1) and (6a) are not yet verified in the library.",
-      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 99(4)" }
+      "explanation": "Art. 101(1)(b) covers an intentional or negligent failure to comply with an Art. 91 request. The Commission imposes the fine; the ceiling uses the higher of EUR 15 million and 3% of annual total worldwide turnover in the preceding financial year. Paragraph 2 requires an opportunity to be heard, and paragraph 5 gives the Court unlimited jurisdiction to review the fine. Art. 101 applies from 2 August 2026, separately from national Art. 99 fines.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 101" }
     },
     {
       "id": "q4",
@@ -99,7 +99,7 @@
         { "id": "d", "text": "The Board decides whether the information is disclosed, by a binding opinion addressed to the model provider and the requesting authority." }
       ],
       "correct": "c",
-      "explanation": "Art. 75(3) builds an information channel from the EU level, which supervises models, to the national level, which supervises systems. Designing an authority's processes means knowing when to use it. Fines for model providers are in Art. 101, not yet verified in the library.",
+      "explanation": "Art. 75(3) builds an information channel from the EU level, which supervises models, to the national level, which supervises systems. Designing an authority's processes means knowing when to use it. Fines for model providers are in Art. 101: a separate Commission power applying from 2 August 2026.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 75(3)" }
     },
     {

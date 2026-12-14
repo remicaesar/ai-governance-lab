@@ -1,3 +1,12 @@
+## 2026-12-15 — Week 4 resumed after the Art. 53 verification merge
+
+Branch `fm/aigl-edu-week4`. Resolved the interrupted rebase onto the merged Week 6 and Art. 53 verification work, preserving their source checks, tests and documentation as well as the Week 4 additions. The cancelled validation run returned branch custody before editing resumed; earlier review fixes remain in history.
+
+- Lesson 4.1 now cites the verified GDPR profiling definition and the AI Act copyright-policy duty. Lesson 4.3 teaches confidentiality (Art. 78) and the Commission's model-provider fines (Art. 101), including fault, ceilings, hearing, judicial review and the 2 August 2026 application date.
+- Lesson 4.4 teaches all four Art. 53(1) duties and the precise Art. 53(2) split: a qualifying licence and public weights, architecture and usage information lift only points (a)-(b), never copyright policy or the public summary; systemic-risk models retain all four. Exercises apply that split and distinguish it from the high-risk value-chain agreement. Annexes XI, XII and XIII remain named with the unverified note.
+- Quizzes retain eight questions each and the 50% policy-analysis blueprint. Questions now assess the carve-out and the Commission fine route. Unit content checks and the browser badge assertion follow the verified provisions; both main's completed Weeks 5 and 6 and Week 4's policy-brief rubric are kept in the docs.
+- The conditional existing-law lesson remains Lesson 4.1: Week 3 did not teach these EU layers. No other week's lessons or UI were changed. `.github/workflows/tide.yml` remains untouched.
+
 # Development log
 
 ## 2026-12-10 — Week 4 written: existing law, instrument choice, enforcement and AI markets
