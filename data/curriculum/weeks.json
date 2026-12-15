@@ -325,41 +325,53 @@
     {
       "number": 8,
       "title": "Capstone: Original Research and Portfolio",
-      "status": "outline",
+      "status": "full",
       "tracks": ["t7-specialization", "t3-policy"],
       "objectives": [
         "Choose and justify a research method for an AI law or policy question: doctrinal, comparative functional, socio-legal and empirical, law and economics, normative or computational.",
-        "Frame an original research question and a 500-word proposal (central question, state of knowledge, gap, references).",
+        "Frame an original research question and a 500-word proposal (central question, state of knowledge, gap, method, references).",
         "Produce a literature map from verified sources only, adding new sources to the library as UNVERIFIED and verifying them before relying on them.",
         "Write, revise and defend a research output with rubric feedback and at least one named human reviewer.",
         "Audit your portfolio against the AIGL competencies and the AIGP BoK domains, and plan the next 30 days and six months."
       ],
       "topics": [
-        "Lesson 8.1: research methods for AI law and policy",
+        "Lesson 8.1: research methods for AI law and policy, with the AI Act's evaluation-and-review clause (Art. 112) as the legislator's research agenda",
         "Lesson 8.2: from question to literature map with verified sources only",
+        "Lesson 8.3: from draft to defence: the argument and the strongest objection, review, the oral defence and the portfolio self-audit",
         "Capstone gates in the Research Studio: (1) question and 500-word proposal; (2) literature map; (3) outline with the claim each section establishes; (4) full draft of 4,000-6,000 words; (5) review: Claude's rubric feedback labelled as its view, plus at least one named human reviewer recorded as manual feedback; (6) revision and an oral-defence simulation with Claude as examiner",
         "Candidate topics: Art. 6(3) self-assessment as regulatory design; credit scoring after C-634/21 and Reg. (EU) 2026/1744; Türkiye's AI bill against Law 6698 Art. 11(1)(g) and the EU model; algorithmic collusion, the AI Act and competition law; allocating liability for agentic payments",
-        "Exit artefact: portfolio self-audit mapping each artefact to the AIGL competencies and the AIGP BoK domains (I-IV), with a 30-day and a six-month plan"
+        "Exit artefact: portfolio self-audit mapping each artefact to the AIGL competencies and the AIGP BoK domains (I-IV), with a 30-day and a six-month plan",
+        "AIGP BoK coverage target (coverage, not exam preparation): Week 8 teaches research method, which the BoK does not cover; its self-audit checks the whole programme's coverage of Domains I-IV by competency code"
       ],
       "prerequisites": ["Weeks 1–7"],
       "readings": [
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 112 (evaluation and review) was verified by an agent check of 2026-12-10 (counsel to re-check), unchanged by Reg. (EU) 2026/1744; Art. 3(52), 6(3)-(4), 49(2), 50(1), 80, 99(3) and Annex III point 5(b) are verified, as in Week 2. The GDPR definition of profiling that Art. 3(52) imports was verified by an agent check of 2026-12-10 (counsel to re-check); read it on the GDPR record." },
+        { "sourceId": "ec-ai-act-impact-assessment-2021", "note": "Lesson 8.1: Part 1 of SWD(2021) 84, verified for its baseline, five options, four criteria and preferred option (option 3+) only; no figure in it is relied on." },
+        { "sourceId": "epstein-king-2002-rules-of-inference", "note": "Lesson 8.1: empirical method in legal scholarship. Verified for its identification and abstract only." },
+        { "sourceId": "michaels-2006-functional-method", "note": "Lesson 8.1: the functional method of comparative law. Verified for its identification and abstract only." },
+        { "sourceId": "schrepel-2021-computational-antitrust", "note": "Lesson 8.1: computational antitrust as a research agenda. Verified for its identification and abstract only." },
+        { "sourceId": "hutchinson-duncan-2012-doctrinal", "note": "Lesson 8.1: doctrinal method. UNVERIFIED: both fetches were blocked on 2026-12-10 and its metadata are unconfirmed." },
+        { "sourceId": "page-2021-prisma-2020", "note": "Lesson 8.2: a transparent search-and-screening record, borrowed from a reporting guideline for systematic reviews in health research. Verified for its identification and abstract only." },
         { "sourceId": "oecd-ai-observatory", "note": "Starting point for comparative data." },
         { "sourceId": "iapp-aigp-bok-v2-1", "note": "For the portfolio self-audit: domain and competency codes only (the performance indicators are IAPP copyright and are not reproduced here). Agent-read, UNVERIFIED." },
         { "sourceId": "turing-aiegp-introduction-2024", "note": "A process-based governance model, for comparing your own framework. Metadata agent-read, UNVERIFIED." }
       ],
       "exercises": [
-        "Create a project in the Research Studio from the template and pass gate 1 (question and proposal) before writing.",
-        "Literature map: at least ten sources, each recorded in the library with its status; no citation to a source you have not read and recorded.",
-        "Oral-defence simulation: answer the examiner's questions on method, sources and the strongest objection to your thesis; record what you would change."
+        "Capstone gate 1: the proposal (Quillmere Exercise 6, with a marking-guide rubric), then create the project in the Research Studio from the template before writing.",
+        "Literature map: at least ten sources, each recorded in the library with its status, with a search log; no citation to a source you have not read and recorded (Lesson 8.2, Exercise 3).",
+        "One question, six methods; reading the Commission's impact assessment as a researcher; an Art. 112 research plan (Lesson 8.1).",
+        "Capstone gate 3: an outline in which every section establishes one claim (Lesson 8.3, Exercise 1).",
+        "Oral-defence simulation: answer the examiner's questions on method, sources, the strongest objection, time and consequence against the Lesson 8.3 defence rubric; record what you would change (part of Quillmere Exercise 7).",
+        "Exit artefact: the portfolio self-audit against the AIGL competencies and the AIGP BoK codes, with a 30-day and a six-month plan (Lesson 8.3, Exercise 3)."
       ],
-      "assignment": { "title": "Working paper or policy brief (4,000–6,000 words), supervised through the capstone gates" },
+      "assignment": { "title": "Working paper or policy brief (4,000–6,000 words), supervised through the capstone gates", "exerciseRef": { "caseId": "fintech-credit-scoring", "exerciseId": "capstone-paper-8" } },
       "selfAssessment": [
         "Every citation in my paper is to a source I have read and recorded in the library.",
         "I can state my method and why it fits my question better than the alternatives.",
         "Reflection: what is the strongest objection to my thesis, and have I answered it in the paper?"
       ],
-      "deliverable": "Research output exported to Markdown and added to the portfolio, with the review record and the portfolio self-audit.",
-      "lessons": []
+      "deliverable": "Research output exported to Markdown and added to the portfolio, with the review record (Quillmere Exercise 7), the gate-1 proposal (Exercise 6) and the portfolio self-audit saved as written work. Quiz blueprint across the three quizzes: 14 of 30 questions RESEARCH_METHODOLOGY (47%), 6 POLICY_ANALYSIS (20%), 6 LEGAL_ANALYSIS (20%), 3 GOVERNANCE_DESIGN (10%), 1 TECHNICAL_UNDERSTANDING (3%).",
+      "lessons": ["w8-l1-research-methods", "w8-l2-question-literature-map", "w8-l3-argument-review-defence"]
     }
   ]
 }

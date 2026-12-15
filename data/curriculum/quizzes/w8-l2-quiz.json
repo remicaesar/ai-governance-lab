@@ -1,0 +1,148 @@
+{
+  "id": "w8-l2-quiz",
+  "lessonSlug": "w8-l2-question-literature-map",
+  "title": "Check: from question to literature map, with verified sources only",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Which candidate question fails the test 'answerable with your method and sources' if the paper is written in December 2026?",
+      "options": [
+        { "id": "a", "text": "Does Art. 80's evaluation procedure give an authority enough information to detect a wrongful Art. 6(3) self-exemption?" },
+        { "id": "b", "text": "Has the AI Act reduced discrimination in EU consumer-credit decisions?" },
+        { "id": "c", "text": "Would bill 2/2234 add anything to the protection Law No. 6698 Art. 11(1)(g) already gives against automated credit decisions?" },
+        { "id": "d", "text": "Does the new Product Liability Directive's definition of a product reach the software of a consumer's payment agent?" }
+      ],
+      "correct": "b",
+      "explanation": "The Annex III rules for credit scoring apply only from 2 December 2027 (Art. 113 as amended by 2026/1744 Art. 1(40)), and outcome data are not public, so no method can observe their effect yet. The other questions can be answered from texts and argument now.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "How should a paper written on 10 December 2026 state the timing of Regulation (EU) 2026/1744 for a credit-scoring system?",
+      "options": [
+        { "id": "a", "text": "Adopted and applicable from 27 July 2026, the date it entered into force, so the Annex III rules for credit scoring already bind lenders and providers today." },
+        { "id": "b", "text": "Not yet in force, because the Commission's guidelines on classification have not been adopted." },
+        { "id": "c", "text": "In force since 1 August 2024, together with the AI Act it amends, with every rule of both instruments applying from the general date of 2 August 2026." },
+        { "id": "d", "text": "In force since 27 July 2026; the Annex III rules it rescheduled apply from 2 December 2027; law stated as of 10 December 2026." }
+      ],
+      "correct": "d",
+      "explanation": "Entry into force and application are different dates: the Commission's news page records entry into force on 27 July 2026, and Art. 1(40) sets 2 December 2027 for the Annex III rules. A paper also states the date its law is current to. Draft guidelines do not affect entry into force.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(40)" }
+    },
+    {
+      "id": "q3",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "What does this lesson suggest a legal capstone borrow from the PRISMA 2020 statement?",
+      "options": [
+        { "id": "a", "text": "Its transparent flow: how many records were identified, screened, read in full and included, and why the rest were excluded." },
+        { "id": "b", "text": "Its full 27-item checklist and flow diagrams, which law reviews and the Research Studio require for every literature review in a legal capstone." },
+        { "id": "c", "text": "Its rules for meta-analysis of statistical results across studies of legal doctrine." },
+        { "id": "d", "text": "Nothing at all: a reporting guideline written for systematic reviews in health research has no bearing on how a lawyer should record a literature search." }
+      ],
+      "correct": "a",
+      "explanation": "PRISMA's abstract (verified in the library) describes a guideline 'designed to help systematic reviewers transparently report why the review was done, what the authors did, and what they found'. The lesson borrows the transparency of its flow, not its checklist, which the library has not read.",
+      "sourceRef": { "sourceId": "page-2021-prisma-2020", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q4",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "The model-cards paper is VERIFIED in the library 'for its identification and for the abstract only'. You want to rely on a table in its body. What must happen first?",
+      "options": [
+        { "id": "a", "text": "Nothing: a VERIFIED record may be cited for anything in the document it identifies." },
+        { "id": "b", "text": "Cite the table, adding a footnote that the library records the paper as VERIFIED, since the verification already identifies the document you are citing." },
+        { "id": "c", "text": "Read the body, compare the passage with an authoritative copy, and extend the verification note to cover it." },
+        { "id": "d", "text": "Mark the whole record REQUIRES UPDATE, because a note limited to the abstract is too narrow to support any citation of the paper's findings." }
+      ],
+      "correct": "c",
+      "explanation": "A verification covers the assertions in its note, not the whole document (source policy, 'Scope of a verification'). To rely on more, read it and record a check that covers what you rely on. REQUIRES UPDATE is for evidence that a source is superseded or outdated, not for a narrow note.",
+      "sourceRef": { "sourceId": "mitchell-2019-model-cards", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q5",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "You need Hutchinson and Duncan's article on doctrinal method, but the journal site serves an image challenge and AustLII answers with a 403. What does the lab's workflow require?",
+      "options": [
+        { "id": "a", "text": "Cite it from memory and from other authors' references to it, since the article is well known and its account of doctrinal method is not controversial." },
+        { "id": "b", "text": "Keep the record UNVERIFIED with the failed fetches noted, say in the paper that it could not be read, and do not rely on its content." },
+        { "id": "c", "text": "Mark it VERIFIED once two colleagues confirm that the article exists, without reading it." },
+        { "id": "d", "text": "Quote the summary that a search engine shows on its results page, labelled as a paraphrase of the article, and mark the library record VERIFIED for that summary." }
+      ],
+      "correct": "b",
+      "explanation": "Statuses are never assigned because a reference is remembered; a failed fetch is recorded as such and the record stays UNVERIFIED. In the paper, a blocked source is a stated gap, not a silent omission or a second-hand summary.",
+      "sourceRef": { "sourceId": "hutchinson-duncan-2012-doctrinal", "pinpoint": "Metadata" }
+    },
+    {
+      "id": "q6",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "Your capstone discusses AI management-system certification. How may it use ISO/IEC 42001, which the library holds as metadata only?",
+      "options": [
+        { "id": "a", "text": "Name it and describe its existence and legal role from open sources, without quoting or paraphrasing its clauses." },
+        { "id": "b", "text": "Quote its clauses briefly where they matter to the argument, because short quotations of a technical standard are always permitted as fair dealing in research." },
+        { "id": "c", "text": "Paraphrase each clause closely, which avoids copyright because the words are different." },
+        { "id": "d", "text": "Treat certification against it as conformity assessment under the AI Act, because it is an international standard and certification bodies are accredited." }
+      ],
+      "correct": "a",
+      "explanation": "Copyrighted standards are metadata only: no reproduction or close paraphrase. Their legal role is taught from open sources (Week 5: ISO/IEC 42001 is not a harmonised standard, and certification is not conformity assessment).",
+      "sourceRef": { "sourceId": "iso-iec-42001-2023", "pinpoint": "Metadata" }
+    },
+    {
+      "id": "q7",
+      "competency": "RESEARCH_METHODOLOGY",
+      "prompt": "You read the arXiv preprint of a survey that later appeared, revised, in a journal. Which citation practice is right?",
+      "options": [
+        { "id": "a", "text": "Cite the journal version, since it is peer-reviewed and more authoritative, even though the only version you actually read was the arXiv preprint." },
+        { "id": "b", "text": "Cite both versions for every point, without saying which you read." },
+        { "id": "c", "text": "Cite neither version, because preprints are not admissible sources in legal research and a published version you have not read cannot be cited either." },
+        { "id": "d", "text": "Cite the version you read, and check that any passage you rely on is unchanged in the version you cite." }
+      ],
+      "correct": "d",
+      "explanation": "Cite what you read. If you cite the published version, check that the passage survives revision. The open-problems survey is an example: first submitted to arXiv in July 2024, with a 2025 journal reference recorded in the library.",
+      "sourceRef": { "sourceId": "reuel-2024-open-problems-tag", "pinpoint": "Abstract" }
+    },
+    {
+      "id": "q8",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "An empirical study planned to code the reasons providers give, in the EU database, for concluding under Art. 6(3) that their systems are not high-risk. What changed in 2026?",
+      "options": [
+        { "id": "a", "text": "Nothing: Art. 49(2) registrations were never public, so the plan was impossible from the start." },
+        { "id": "b", "text": "Art. 6(3) was deleted, so there are no self-exemptions left to study." },
+        { "id": "c", "text": "Regulation (EU) 2026/1744 deleted Annex VIII, Section B, points 7 and 9, so the registration no longer includes the summary of grounds; the study must find its evidence elsewhere." },
+        { "id": "d", "text": "Providers must now publish their full Art. 6(4) assessment in the database." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 1(42) of 2026/1744 deletes points 7 and 9 of Annex VIII, Section B. The registration still shows the Art. 6(3) condition relied on, but not 'a short summary of the grounds'. The documented assessment under Art. 6(4) exists but is produced to authorities on request, not published.",
+      "sourceRef": { "sourceId": "eu-ai-omnibus-2026-1744", "pinpoint": "Art. 1(42)" }
+    },
+    {
+      "id": "q9",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "A capstone wants to argue that Türkiye should adopt the EU's prohibition model for automated decisions instead of the right to object in Law No. 6698 Art. 11(1)(g). What does the argument need beyond a functional comparison?",
+      "options": [
+        { "id": "a", "text": "A normative criterion for what an automated-decision rule should achieve, and ideally evidence of how each rule operates." },
+        { "id": "b", "text": "Nothing more: once the comparison shows that the two rules differ in form, the difference itself proves that the EU's prohibition model is the better one." },
+        { "id": "c", "text": "Only the text of bill 2/2234, because a bill in committee settles what Turkish law on automated decisions will become once the Assembly adopts it." },
+        { "id": "d", "text": "A count of how many EU Member States have transposed GDPR Art. 22 into national law." }
+      ],
+      "correct": "a",
+      "explanation": "Comparison shows difference (a qualified prohibition against a remedy the person must invoke); it does not by itself evaluate which is better. That needs a stated criterion and, where possible, evidence. The GDPR is a regulation, so Art. 22 is not transposed; and the bill is a proposal in committee.",
+      "sourceRef": { "sourceId": "tr-law-6698", "pinpoint": "Art. 11(1)(g)" }
+    },
+    {
+      "id": "q10",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "For the agentic-payments topic, what can a paper state as law from the PLD provisions verified in the library?",
+      "options": [
+        { "id": "a", "text": "That the burden of proving defectiveness is reversed for complex AI systems, which settles the liability question." },
+        { "id": "b", "text": "That software is a product, and that the Directive applies to products placed on the market or put into service after 8 December 2026; the burden-of-proof rules are not yet verified." },
+        { "id": "c", "text": "That the agent's provider is always liable for an incorrect payment, whatever caused it." },
+        { "id": "d", "text": "Nothing: the Product Liability Directive does not apply to software." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 4(1): the definition of a product 'includes electricity, digital manufacturing files, raw materials and software'; Art. 2(1), as corrected: it applies to products placed on the market or put into service after 8 December 2026. Arts. 8 and 10 (liable operators, burden of proof) are agent proposals not yet verified, so their content is not stated.",
+      "sourceRef": { "sourceId": "eu-pld-2024-2853", "pinpoint": "Art. 4(1)" }
+    }
+  ]
+}
