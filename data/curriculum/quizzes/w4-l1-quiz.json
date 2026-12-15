@@ -66,12 +66,12 @@
       "prompt": "Quillmere wants to use 2026 applicants' data, collected to decide their loan applications, to retrain QPD Engine for future applicants. What should its governance process require before retraining?",
       "options": [
         { "id": "a", "text": "Nothing: Art. 6(1)(b) covers every use of data collected for a contract, including improving the service for later customers, so no separate assessment is needed before retraining." },
-        { "id": "b", "text": "A recorded Art. 6(4) compatibility assessment (link between purposes, context, nature of the data, consequences, safeguards such as pseudonymisation), or another lawful basis." },
+        { "id": "b", "text": "A recorded Art. 6(4) compatibility assessment, unless reuse rests on consent or Union/Member State law meeting its necessity, proportionality and Art. 23(1) conditions." },
         { "id": "c", "text": "A conformity assessment under the AI Act, which replaces the GDPR for the training data of high-risk systems, so the AI Act's data governance duties take the place of GDPR Art. 6." },
         { "id": "d", "text": "Deletion of all data older than one quarter." }
       ],
       "correct": "b",
-      "explanation": "Point (b) of Art. 6(1) covers processing necessary to perform the contract or take pre-contractual steps at the applicant's request; retraining for others is a further purpose (interpretation). Art. 6(4) lists the factors for the compatibility test. A governance process makes that test a gate with a written record, which Art. 5(2) accountability requires the controller to be able to demonstrate.",
+      "explanation": "Point (b) of Art. 6(1) covers processing necessary to perform the contract or take pre-contractual steps at the applicant's request; retraining for others is a further purpose (interpretation). Art. 6(4) requires the compatibility assessment unless the further processing rests on the data subject’s consent or Union or Member State law constituting a necessary and proportionate measure in a democratic society to safeguard the objectives referred to in Art. 23(1). Another Art. 6(1) basis, such as legitimate interests, does not by itself remove the assessment. Where required, a governance process makes that assessment a gate with a written record under Art. 5(2) accountability.",
       "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 6(4)" }
     },
     {
