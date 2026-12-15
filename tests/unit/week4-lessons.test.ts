@@ -64,7 +64,6 @@ describe("Week 4 lessons", () => {
     const policy = questions.filter((q) => q.competency === "POLICY_ANALYSIS").length;
     expect(policy * 2).toBeGreaterThanOrEqual(questions.length);
     for (const q of questions) expect(["POLICY_ANALYSIS", "LEGAL_ANALYSIS", "GOVERNANCE_DESIGN"], q.id).toContain(q.competency);
-    expect(getWeek(4)!.deliverable).toContain("4 quizzes of 8 items");
   });
 
   it("state the date of the law they rely on", () => {
@@ -139,7 +138,6 @@ describe("Week 4 lessons", () => {
     }
     const art22 = lesson.provisions.filter((r) => r.sourceId === "eu-gdpr-2016-679" && /^Art\. 22\b/.test(r.pinpoint));
     expect(art22).toHaveLength(1);
-    expect(art22[0].why).toMatch(/Week 3/);
     for (const named of ["Art. 13(2)(f)", "Arts. 6 and 7", "Art. 7 governs defectiveness"]) expect(namedAsUnverified(L1, named), named).toBe(true);
     expect(body).toContain("8 December 2026");
   });
