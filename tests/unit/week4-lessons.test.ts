@@ -192,7 +192,6 @@ describe("Week 4 lessons", () => {
     ]);
     for (const annex of ["Annexes XI and XII", "Annex XIII"]) expect(namedAsUnverified(L4, annex), annex).toBe(true);
     expect(namedAsUnverified(L4, "Law No. 4054"), "Law No. 4054").toBe(true);
-    expect(namedAsUnverified(L4, "Annex XIII"), "Annex XIII").toBe(true);
     expect(getLesson(L4)!.provisions.find((r) => r.sourceId === "eu-ai-act-2024-1689" && r.pinpoint === "Art. 51(2)")!.why).toContain("10^25");
     // The BIS rule is relied on for what its record verifies, never for its operative text.
     expect(paragraphs(L4).some((p) => p.includes("[[src:us-bis-remote-access-ifr-2026|") && /were not read/.test(p))).toBe(true);

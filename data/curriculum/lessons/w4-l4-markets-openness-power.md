@@ -131,7 +131,7 @@ The General-Purpose AI Code of Practice was published on 10 July 2025, and the C
 
 ## 3. Openness: open-weight release and the carve-outs
 
-"Open source" in the AI Act is not one exemption but several, each with its own limits. Three are verified in the library:
+"Open source" in the AI Act is not one exemption but several, each with its own limits. Four are verified in the library — three that frame the debate, and the carve-out itself:
 
 1. **AI systems.** The Regulation "does not apply to AI systems released under free and open-source licences, unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5 or 50" ([[src:eu-ai-act-2024-1689|Art. 2(12)]]). The exemption ends where the risk-based rules begin.
 2. **Models: the authorised representative.** Providers established outside the Union must appoint an authorised representative in the Union before placing a model on the market. That duty "shall not apply to providers of general-purpose AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available, unless the general-purpose AI models present systemic risks" ([[src:eu-ai-act-2024-1689|Art. 54(6)]]). This is the Act's working definition of an open release: a licence plus public weights, architecture and usage information.

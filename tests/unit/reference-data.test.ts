@@ -40,11 +40,11 @@ const provisionOf = (p: unknown) => (typeof p === "string" ? p : (p as { provisi
 const changes = (db: ReturnType<typeof memoryDb>, key: string, entity = "source") => lib.listReferenceChanges(db, entity, key);
 
 describe("versioned reference data", () => {
-  it("updates revision-10 AI Act databases with the Week 4 notified-body verification checks", () => {
+  it("updates revision-11 AI Act databases with the Week 4 notified-body verification checks", () => {
     const id = "eu-ai-act-2024-1689";
     const prior = seedWith((raw) => {
       const rec = raw.sources.sources.find((x) => x.id === id)! as SeedRec;
-      rec.rev = 10;
+      rec.rev = 11;
       rec.verifiedProvisions = rec.verifiedProvisions!.filter((p) => !["Art. 28(1)", "Art. 30(1)-(4)"].includes(provisionOf(p)));
     });
     const db = openDatabase(":memory:", { seed: false });
@@ -52,7 +52,7 @@ describe("versioned reference data", () => {
       seedReferenceData(db, prior);
       for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).not.toBe("VERIFIED");
       seedReferenceData(db, loadReferenceSeed());
-      expect(sourceSeedMeta(db, id)!.seedRev).toBeGreaterThan(10);
+      expect(sourceSeedMeta(db, id)!.seedRev).toBeGreaterThan(11);
       for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).toBe("VERIFIED");
       expect(changes(db, id)).toEqual([expect.objectContaining({ action: "reference_update" })]);
       seedReferenceData(db, loadReferenceSeed());

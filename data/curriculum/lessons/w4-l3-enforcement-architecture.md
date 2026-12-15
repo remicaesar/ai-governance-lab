@@ -68,7 +68,7 @@ provisions:
   - { sourceId: tr-law-6698, pinpoint: "Art. 11(1)(g)", why: "The Turkish right to object to an adverse result of exclusively automated analysis, exercised against the controller (Week 3)." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 78", why: "Confidentiality of information obtained in applying the Regulation; strictly necessary requests, cybersecurity and deletion when no longer needed." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 101", why: "Commission fines on general-purpose model providers: EUR 15 000 000 or 3% of worldwide turnover, whichever is higher, for intentional or negligent infringements; applies from 2 August 2026." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 99(6)", why: "The lower ceilings for SMEs, including start-ups. Not yet verified in this library.", unverifiedShown: true }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 99(6)", why: "Separate fine rules for SMEs, including start-ups. Not yet verified in this library.", unverifiedShown: true }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(38)(a),(c)", why: "Replaces Art. 99(1) and inserts Art. 99(6a) (fines for small mid-caps). Not yet verified in this library: seen but not reviewed.", unverifiedShown: true }
 socraticQuestions:
   - "After 2 December 2027, a rejected Quillmere applicant in Germany complains. Which authority hears it, under which instrument, and with what power? List every route before choosing one."
@@ -157,7 +157,7 @@ National authorities are not cut off. A market surveillance authority that canno
 
 **Model-provider fines are a separate route.** The Commission may fine a general-purpose model provider up to EUR 15 000 000 or 3% of annual total worldwide turnover in the preceding financial year, whichever is higher, for an intentional or negligent infringement, failure to answer an Art. 91 request or provision of incorrect, incomplete or misleading information, failure to comply with an Art. 93 measure, or failure to give access for an Art. 92 evaluation ([[src:eu-ai-act-2024-1689|Art. 101(1)]]). The provider must first be heard on preliminary findings (paragraph 2); the Court of Justice has unlimited jurisdiction to review the fine (paragraph 5). Art. 101 applies from 2 August 2026, rather than Chapter V's 2 August 2025 date (Week 2, Lesson 1). *Interpretation:* Quillmere's system-provider exposure under Art. 99 and its vendor's model-provider exposure under Art. 101 require separate analyses. Do not confuse AI Act Art. 101 with TFEU Art. 101 on restrictive agreements (Lesson 4).
 
-For SMEs the lower of the two amounts applies under Art. 99(6), and the 2026 amendment replaced Art. 99(1) and added a paragraph on small mid-caps (Regulation (EU) 2026/1744 Art. 1(38)(a) and (c)). All of these are **not yet verified in the library**. Check them before advising a smaller client.
+Art. 99(6) sets separate fine rules for SMEs, including start-ups, and the 2026 amendment replaced Art. 99(1) and added a paragraph on small mid-caps (Regulation (EU) 2026/1744 Art. 1(38)(a) and (c)). All of these are **not yet verified in the library**. Check them before advising a smaller client.
 
 ## 5. Following one complaint: QPD Engine after 2 December 2027
 
