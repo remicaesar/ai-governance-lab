@@ -35,6 +35,22 @@ describe("curriculum content integrity", () => {
     }
   });
 
+  it("never keys the strictly longest option in more than 3 of 10 questions in Weeks 4-8 quizzes", () => {
+    // Weeks 1-3 pre-date the option-length balance rule and remain to be rebalanced separately.
+    const legacyWeeks = new Set([1, 2, 3]);
+    for (const l of getAllLessons().filter((lesson) => !legacyWeeks.has(lesson.week))) {
+      const quiz = getQuiz(l.quizId!)!;
+      const strictLongest = quiz.questions.filter((q) => {
+        const correctLen = q.options.find((o) => o.id === q.correct)!.text.length;
+        return q.options.every((o) => o.id === q.correct || o.text.length < correctLen);
+      });
+      expect(
+        strictLongest.length,
+        `${quiz.id}: correct option strictly longest in ${strictLongest.map((q) => q.id).join(", ")}`,
+      ).toBeLessThanOrEqual(Math.floor((quiz.questions.length * 3) / 10));
+    }
+  });
+
   it("never cites a source that is not in the library", () => {
     const referenced = new Set<string>();
     for (const l of getAllLessons()) lessonSourceIds(l).forEach((id) => referenced.add(id));
