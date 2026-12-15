@@ -593,10 +593,10 @@
       "provisions": ["AI Act Art. 56"],
       "notes": "",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Fetched 2026-11-01: page states the code was published on 10 July 2025 and that the Commission and AI Board confirmed it as an adequate voluntary tool. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, after the weekly refresh reported a changed page (page 'Last update 25 November 2026'; no earlier copy was kept, so the change itself was not traced): both statements still appear ('The code was published on July 10, 2025'; the Commission and the AI Board 'have confirmed that the code is an adequate voluntary tool'). The page also describes a Signatory Taskforce chaired by the AI Office; the signatory list was not compared.",
+      "verificationNotes": "Fetched 2026-11-01: page states the code was published on 10 July 2025 and that the Commission and AI Board confirmed it as an adequate voluntary tool. Re-checked on 2026-11-30 by Claude (agent, aigl-r1-20261201), counsel to re-check, after the weekly refresh reported a changed page (page 'Last update 25 November 2026'; no earlier copy was kept, so the change itself was not traced): both statements still appear ('The code was published on July 10, 2025'; the Commission and the AI Board 'have confirmed that the code is an adequate voluntary tool'). The page also describes a Signatory Taskforce chaired by the AI Office; the signatory list was not compared. Re-checked on 2026-12-14 by Claude (agent, aigl-r1-20261214), counsel to re-check, after the weekly refresh reported a changed page: against the Internet Archive copy of 1 December 2026, only the page date ('Last update 7 December 2026', was 25 November 2026) and two signatory names ('Mistral AI' now 'Mistral'; 'Reflection AI, Inc.' now 'Reflection') changed. Both relied-on statements still appear ('The code was published on July 10, 2025'; the Commission and the AI Board 'have confirmed that the code is an adequate voluntary tool').",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "html", "licence": "open"},
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "ec-guidelines-gpai-scope",
@@ -927,7 +927,7 @@
       "provisions": ["Part 1 §1 (framing risk)", "Part 1 §3 (trustworthiness characteristics)", "Part 2 (Core: GOVERN, MAP, MEASURE, MANAGE)", "Part 2 §5 (Core tables)", "Part 2 §6 (profiles)"],
       "notes": "Free public document.",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "PDF fetched from nvlpubs.nist.gov 2026-11-01: title, January 2023 date; the four Core functions GOVERN, MAP, MEASURE, MANAGE (GOVERN applies across all stages); the listed trustworthiness characteristics (valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; fair with harmful bias managed). Re-read on 2026-12-10 by Claude (agent, aigl-edu-week5), counsel to re-check, in the same PDF (SHA-256 7576edb531d9…): Part 1 §1 (framing risk, risk tolerance, prioritisation, residual risk), Part 2 §5 (the Core and Tables 1-4) and §6 (profiles), recorded as provision checks; the Overview states that the Framework 'is intended to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic', and Appendix D lists among the Framework's attributes that it be 'law- and regulation-agnostic'.",
+      "verificationNotes": "PDF fetched from nvlpubs.nist.gov 2026-11-01: title, January 2023 date; the four Core functions GOVERN, MAP, MEASURE, MANAGE (GOVERN applies across all stages); the listed trustworthiness characteristics (valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; fair with harmful bias managed). Re-read on 2026-12-10 by Claude (agent, aigl-edu-week5), counsel to re-check, in the same PDF (SHA-256 7576edb531d9…): Part 1 §1 (framing risk, risk tolerance, prioritisation, residual risk), Part 2 §5 (the Core and Tables 1-4) and §6 (profiles), recorded as provision checks; the Overview states that the Framework 'is intended to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic', and Appendix D lists among the Framework's attributes that it be 'law- and regulation-agnostic'. On 2026-12-14 Claude (agent, aigl-r1-20261214), counsel to re-check noted that NIST has published for comment the initial public draft of a successor, the Super Intelligence Risk Management Framework (SI RMF) 2.0 (NIST SP 2400-101 ipd, 9 December 2026; record nist-sp-2400-101-ipd, UNVERIFIED). The draft has not replaced this document: NIST's resource page still links AI RMF 1.0 (read 2026-12-14). Nothing above was re-checked.",
       "verifiedProvisions": [
         {"provision": "Part 1 §3", "status": "VERIFIED", "note": "The listed trustworthiness characteristics."},
         {"provision": "Part 2", "status": "VERIFIED", "note": "The four Core functions (GOVERN, MAP, MEASURE, MANAGE) and that GOVERN applies across all stages (2026-11-01 check). The Core tables and the profiles were read on 2026-12-10: see Part 2 §5 and §6."},
@@ -937,7 +937,24 @@
       ],
       "reviewIntervalMonths": 12,
       "fetch": {"recipe": "pdf", "licence": "open"},
-      "rev": 2
+      "rev": 3
+    },
+    {
+      "id": "nist-sp-2400-101-ipd",
+      "title": "Super Intelligence Risk Management Framework (SI RMF 2.0), Initial Public Draft, NIST SP 2400-101 ipd",
+      "authority": "National Institute of Standards and Technology (U.S. Department of Commerce)",
+      "jurisdiction": "US",
+      "sourceType": "nonbinding_framework",
+      "legalStatus": "Initial public draft for comment (9 December 2026; comments until 8 February 2027); not final. Would succeed the AI RMF 1.0",
+      "publicationDate": "2026-12-09",
+      "url": "https://doi.org/10.6028/NIST.SP.2400-101.ipd",
+      "subjects": ["risk-management", "nist-ai-rmf", "trustworthy-ai", "governance", "us-federal-policy"],
+      "provisions": [],
+      "notes": "Draft update of the NIST AI RMF 1.0 (nist-ai-rmf-1-0), renamed under EO 14434 (us-eo-14434), which directed agencies to use 'super intelligence' in place of 'artificial intelligence'; the draft says it responds to the July 2025 White House AI Action Plan. It keeps the four Core functions (Govern, Map, Measure, Manage) and lists eight trustworthiness characteristics, among them '3.7 Fair' and '3.8 Accurate with Systematic Error Managed' where AI RMF 1.0 had 'fair with harmful bias managed'. The draft says Core changes are meant to be backwards compatible with crosswalks and profiles. Comments by email to SIframework@nist.gov, subject 'Public Comment on SI RMF 2.0 IPD'. Found because the NIST AI RMF resource page (nist-ai-rmf-index) changed in the 2026-12-14 weekly refresh.",
+      "verificationStatus": "UNVERIFIED",
+      "verificationNotes": "Proposed for the captain's verification. Read on 2026-12-14 by Claude (agent, aigl-r1-20261214), counsel to re-check, in the PDF NIST.SP.2400-101.ipd.pdf from nvlpubs.nist.gov (44 pages; SHA-256 021f6c17e675…): cover ('NIST SP 2400-101.IPD', 'Super Intelligence Risk Management Framework (SI RMF 2.0) Initial Public Draft', 'December 2026'; the cover note on the 29 September 2026 executive order and 'This document is the successor to the Artificial Intelligence Risk Management Framework (AI RMF) version 1.0'); the 'Notes for Reviewers' (comments 'by February 8, 2027'); the 'Update Schedule and Versions' note; the table of contents; the Introduction. The rest of the text was not read or compared with AI RMF 1.0. The NIST resource page and the NIST event page ('Tuesday, December 15', 2026 webinar; comments until 'February 8, 2027') agree. Not marked VERIFIED: agent proposals wait for a human check.",
+      "reviewIntervalMonths": 3,
+      "fetch": {"recipe": "pdf", "licence": "open"}
     },
     {
       "id": "nist-ai-600-1",
@@ -974,9 +991,10 @@
       "provisions": [],
       "notes": "",
       "verificationStatus": "VERIFIED",
-      "verificationNotes": "Page fetched 2026-11-01. Used only as an index.",
+      "verificationNotes": "Page fetched 2026-11-01. Used only as an index. Re-checked on 2026-12-14 by Claude (agent, aigl-r1-20261214), counsel to re-check, after the weekly refresh reported a changed page (metadata-only licence; compared with the Internet Archive copy of 6 December 2026): the page is now titled 'SI Risk Management Framework' and announces that on 9 December 2026 NIST released the initial public draft of the Super Intelligence Risk Management Framework (SI RMF) 2.0, NIST SP 2400-101 ipd, with comments until 8 February 2027 and a webinar on 15 December 2026 (recorded as nist-sp-2400-101-ipd, UNVERIFIED). The page still links 'NIST AI Risk Management Framework 1.0' (NIST.AI.100-1).",
       "reviewIntervalMonths": 12,
-      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"}
+      "fetch": {"recipe": "metadata-only", "licence": "metadata-only"},
+      "rev": 2
     },
     {
       "id": "nist-ai-100-2-e2025",
@@ -1749,7 +1767,7 @@
       "provisions": ["Sec. 80", "Sec. 142"],
       "notes": "Amends the UK GDPR, the Data Protection Act 2018 and PECR, including the rules on automated decision-making. Commencement is staged (GOV.UK 'Data Use and Access Act 2025: plans for commencement'). Section 80 replaces UK GDPR Art. 22 with a new Chapter III, Section 4A (Arts. 22A-22D; record uk-gdpr); S.I. 2026/82 (record uk-si-2026-82-duaa-commencement-6) brought it into force on 5 February 2026, with a transitional provision for earlier decisions (reg. 5). On 2026-12-10 an agent (Week 3) read s. 80 and s. 142(1)-(2) and recorded them as agent proposals awaiting the owner's sign-off (UNVERIFIED).",
       "verificationStatus": "UNVERIFIED",
-      "verificationNotes": "Existence and citation (2025 c. 18) confirmed on the legislation.gov.uk contents page on 2026-11-17; the Royal Assent date and commencement were not checked against primary text. Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the legislation.gov.uk data.xml for ukpga/2025/18 (dc:modified 2026-12-08; SHA-256 ed5fea6d4164b91c0e6b18d44fe4468766f7d716633246decc4298a6ab2e7376): metadata EnactmentDate 2025-06-19; s. 80(1) 'For Article 22 of the UK GDPR (automated individual decision-making, including profiling) substitute—' Section 4A, Articles 22A to 22D (text as on the uk-gdpr record); s. 142(1) (commencement by regulations, except as provided by subsections (2) to (4)) and (2) (provisions in force on the day the Act is passed, including (h) powers to make regulations). The 5 February 2026 date for s. 80 comes from S.I. 2026/82, reg. 2(j). Not verified: UNVERIFIED until the owner signs off.",
+      "verificationNotes": "Existence and citation (2025 c. 18) confirmed on the legislation.gov.uk contents page on 2026-11-17; the Royal Assent date and commencement were not checked against primary text. Agent reading on 2026-12-10 (Claude (agent, aigl-edu-week3), counsel to re-check) of the legislation.gov.uk data.xml for ukpga/2025/18 (dc:modified 2026-12-08; SHA-256 ed5fea6d4164b91c0e6b18d44fe4468766f7d716633246decc4298a6ab2e7376): metadata EnactmentDate 2025-06-19; s. 80(1) 'For Article 22 of the UK GDPR (automated individual decision-making, including profiling) substitute—' Section 4A, Articles 22A to 22D (text as on the uk-gdpr record); s. 142(1) (commencement by regulations, except as provided by subsections (2) to (4)) and (2) (provisions in force on the day the Act is passed, including (h) powers to make regulations). The 5 February 2026 date for s. 80 comes from S.I. 2026/82, reg. 2(j). Not verified: UNVERIFIED until the owner signs off. Re-checked on 2026-12-14 by Claude (agent, aigl-r1-20261214), counsel to re-check, after the weekly refresh reported a changed document hash (last checked 2026-12-06, before the 2026-12-08 update): the legislation.gov.uk data.xml (dc:modified 2026-12-08) now records The Data (Use and Access) Act 2025 (Commencement No. 11) Regulations 2026 (S.I. 2026/1272), reg. 2, bringing s. 45 (power of public authority to disclose information to a registered digital verification services provider) into force on 4 December 2026 for specified purposes. That is the likely cause (inferred: no copy of the previous response was kept). The annotation for s. 80 still reads 'in force at 5.2.2026 in so far as not already in force by S.I. 2026/82, reg. 2(j) (with reg. 5)', and s. 80(1) still opens 'For Article 22 of the UK GDPR (automated individual decision-making, including profiling) substitute—'. S. 142 was not re-read.",
       "reviewIntervalMonths": 6,
       "fetch": {"recipe": "legislation-gov-uk", "target": "ukpga/2025/18", "licence": "open"},
       "verifiedProvisions": [
@@ -1761,7 +1779,7 @@
         "date": "2026-12-10",
         "method": "agent"
       },
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "uk-data-protection-act-2018",
