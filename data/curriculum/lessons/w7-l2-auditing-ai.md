@@ -175,7 +175,7 @@ The project rule is that a report never states or implies that an organisation i
 | "QPD Engine complies with the AI Act." | "Against the criteria and evidence in section 2, we identified the findings in section 4. We did not test [X]." |
 | "No issues were found with human oversight." | "We found no exception in the 25 middle-band decisions we sampled from 1-14 May 2028. We did not test automatic declines, which are not reviewed." |
 | "Quillmere is ready for 2 December 2027." | "Of the 31 obligations in scope, 12 have controls with operating evidence for the period; findings 1-9 remain open." |
-| "The DPIA satisfies Art. 27." | "The DPIA addresses Art. 27(1) elements (a), (c) and (d) in part; elements (b), (e) and (f) are not addressed (finding 6)." |
+| "The DPIA satisfies Art. 27." | "Inspect the actual DPIA against every Art. 27(1) element; record the sections that meet obligations and identify any gaps, including in period and frequency, implemented oversight and complaints." |
 
 Marking a report version "reviewed" in the Compliance Lab requires a named reviewer, and the app's confirmation calls it "a record of review, not a legal approval". The same holds for the audit report itself.
 

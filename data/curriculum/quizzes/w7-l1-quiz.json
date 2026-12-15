@@ -96,10 +96,10 @@
         { "id": "a", "text": "For a systematic and extensive evaluation of personal aspects based on automated processing, including profiling, on which decisions with legal or similarly significant effects are based." },
         { "id": "b", "text": "Whenever a controller processes personal data by automated means, whatever the scale of the processing and whatever the effects on the people concerned." },
         { "id": "c", "text": "Only when special categories of data are processed." },
-        { "id": "d", "text": "Only when the supervisory authority's national list names the processing operation, because under Art. 35(4) those national lists are exhaustive and displace the general test in Art. 35(1) for every controller in that Member State." }
+        { "id": "d", "text": "Only when the controller has already received a complaint from an affected data subject." }
       ],
       "correct": "a",
-      "explanation": "Art. 35(3)(a) names 'a systematic and extensive evaluation of personal aspects relating to natural persons which is based on automated processing, including profiling, and on which decisions are based that produce legal effects ... or similarly significantly affect the natural person'. Special categories at scale are point (b). The national lists in Art. 35(4) add to the general test in Art. 35(1); they are not verified in the library.",
+      "explanation": "Art. 35(3)(a) names 'a systematic and extensive evaluation of personal aspects relating to natural persons which is based on automated processing, including profiling, and on which decisions are based that produce legal effects ... or similarly significantly affect the natural person'. Special categories at scale are point (b). Neither Art. 35(1) nor Art. 35(3)(a) makes a prior complaint a condition. Art. 35(4) is not verified in the library; its content is not taught here.",
       "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 35(3)" }
     },
     {
