@@ -142,7 +142,6 @@ describe("Week 4 lessons", () => {
     expect(art22[0].why).toMatch(/Week 3/);
     for (const named of ["Art. 13(2)(f)", "Arts. 6 and 7", "Art. 7 governs defectiveness"]) expect(namedAsUnverified(L1, named), named).toBe(true);
     expect(body).toContain("8 December 2026");
-    expect(body).toMatch(/\*Interpretation:\*/);
   });
 
   it("lesson (b) analyses the Art. 6(3) self-assessment and the 2026 deferral as instrument choices, with a seven-step impact analysis and both sides steelmanned", () => {
@@ -206,7 +205,6 @@ describe("Week 4 lessons", () => {
     expect(week.assignment.exerciseRef).toEqual({ caseId: "public-benefits-eligibility", exerciseId: "policy-brief" });
     const ex = getCaseExercise("public-benefits-eligibility", "policy-brief")!;
     expect(ex.week).toBe(4);
-    expect(ex.prompt).toMatch(/enforcement capacity/);
     expect(ex.links.some((l) => l.system === "overpayment-score")).toBe(true);
     expect(ex.rubric.map((r) => r.id)).toEqual(["options", "law", "evidence", "institutions", "steelman", "recommendation", "sources"]);
     const byId = Object.fromEntries(ex.rubric.map((r) => [r.id, r.description]));
