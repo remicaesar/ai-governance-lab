@@ -42,9 +42,10 @@ describe("versioned reference data", () => {
   it("seeds a fresh database at the current revision, with provision checks and a first verification entry, and no history noise", () => {
     const db = memoryDb();
     expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: REV });
-    // The VERIFIED checks are those of the 2026-11 runs, the Week 6 agent checks of 2026-12-10 (Arts. 5, 6, 9, 25, 28, 32-34) and the
-    // agent check of Art. 4(4) of 2026-12-10; corpus v2 (M12) added agent proposals, all UNVERIFIED.
+    // VERIFIED checks include the 2026-11 runs, Week 6 and Week 7 checks, and Art. 4(4).
+    // Remaining corpus v2 (M12) agent proposals are UNVERIFIED.
     expect(listProvisionChecks(db, GDPR).filter((c) => c.status === "VERIFIED").map((c) => `${c.provision}:${c.status}:${c.verifiedDate}`)).toEqual([
+      "Art. 12:VERIFIED:2026-12-10",
       "Art. 14(1):VERIFIED:2026-11-17",
       "Art. 14(2):VERIFIED:2026-11-17",
       "Art. 14(3):VERIFIED:2026-11-17",
@@ -60,8 +61,12 @@ describe("versioned reference data", () => {
       "Art. 33:VERIFIED:2026-12-10",
       "Art. 34:VERIFIED:2026-12-10",
       "Art. 35(1):VERIFIED:2026-11-17",
+      "Art. 35(11):VERIFIED:2026-12-10",
+      "Art. 35(2):VERIFIED:2026-12-10",
       "Art. 35(3):VERIFIED:2026-11-17",
       "Art. 35(7):VERIFIED:2026-11-17",
+      "Art. 35(9):VERIFIED:2026-12-10",
+      "Art. 36(1):VERIFIED:2026-12-10",
       "Art. 4(4):VERIFIED:2026-12-10",
       "Art. 5:VERIFIED:2026-12-10",
       "Art. 6:VERIFIED:2026-12-10",
@@ -69,9 +74,9 @@ describe("versioned reference data", () => {
       "Art. 99(2):VERIFIED:2026-11-01",
     ]);
     const proposals = listProvisionChecks(db, GDPR).filter((c) => c.status !== "VERIFIED");
-    // The corpus v2 (M12) agent proposals of 2026-12-04 that the Week 6 checks did not supersede, with the one on Art. 4 narrowed on
-    // 2026-12-10 to its 25 points other than (4), one row each.
-    expect(proposals.length).toBe(46);
+    // Week 6, Week 7 and Art. 4(4) checks supersede the corresponding corpus v2 proposals.
+    // Art. 4 retains 25 UNVERIFIED points other than (4).
+    expect(proposals.length).toBe(43);
     expect(proposals.filter((c) => c.provision.startsWith("Art. 4(")).map((c) => c.provision)).not.toContain("Art. 4(4)");
     for (const c of proposals) expect(`${c.provision}:${c.status}:${c.verifiedDate}`).toMatch(/:UNVERIFIED:2026-12-04$/);
     // Provisions checked in the first run keep that run's verifier; the record's own (agent) verifier covers the rest.
@@ -295,9 +300,7 @@ describe("versioned reference data", () => {
 
     seedReferenceData(db, loadReferenceSeed());
 
-    // 14 VERIFIED (Art. 4(4) since 2026-12-10); 52 corpus v2 agent proposals, the one on Art. 4 now narrowed to its 25 other points
-    // (`Art. 4(1)-(3),(5)-(26)`, stored one row per point); 2 agent proposals of 2026-12-10 (Arts. 33-34).
-    expect(listProvisionChecks(db, GDPR).length).toBe(68);
+    expect(listProvisionChecks(db, GDPR).length).toBe(70); // 27 VERIFIED checks and 43 corpus v2 agent proposals
     expect(sourceSeedMeta(db, GDPR)?.seedRev).toBe(REV);
     expect(lib.getSource(db, "us-colorado-sb24-205")?.subJurisdiction).toBe("US-CO");
     expect(changes(db, "us-colorado-sb24-205")[0]).toMatchObject({ action: "reference_update" });

@@ -1,0 +1,148 @@
+{
+  "id": "w7-l3-quiz",
+  "lessonSlug": "w7-l3-governance-simulation",
+  "title": "Check: a week of governance at Quillmere",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "Monday's alert shows a 50% fall in approvals in one postcode cluster since a retrain; the cause is not yet known. Model inputs and outputs are deleted after 30 days. What should Monday's decision log show first?",
+      "options": [
+        { "id": "a", "text": "A serious-incident report to the market surveillance authority, sent before any analysis so that the 15-day period cannot be missed." },
+        { "id": "b", "text": "No entry until the Model Risk Lead has confirmed or ruled out the mix-shift hypothesis with the cohort's default data." },
+        { "id": "c", "text": "A preservation of the logs and model versions from 24 April, a named owner and deadline for the causal analysis, and who decides on suspension." },
+        { "id": "d", "text": "An immediate rollback to the previous model version, so that applicants in the cluster stop being harmed while the team investigates the causes." }
+      ],
+      "correct": "c",
+      "explanation": "Preserving evidence comes first: logs older than 30 days are deleted automatically, and Art. 73(6) bars investigations that alter the system in a way that may affect evaluating the causes before informing the authorities, which a hasty rollback without preservation can do. The 15-day period in Art. 73(2) runs from awareness and requires a causal link or its reasonable likelihood; waiting for default data that will take months is not a plan. Who decides on suspension (Art. 26(5)) belongs in the first entry.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 73(6)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "Which point of Art. 3(49) is in play for a credit model that may be systematically declining one group?",
+      "options": [
+        { "id": "a", "text": "Point (b): a serious and irreversible disruption of the management or operation of critical infrastructure." },
+        { "id": "b", "text": "Point (d): serious harm to property, because a declined loan is a loss of property for the applicant." },
+        { "id": "c", "text": "None: a model working as designed cannot be an incident." },
+        { "id": "d", "text": "Point (c): infringement of obligations under Union law intended to protect fundamental rights." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 3(49)(c) covers an incident or malfunctioning that directly or indirectly leads to 'the infringement of obligations under Union law intended to protect fundamental rights'. Whether a model working as designed is an 'incident or malfunctioning' is one of the questions Week 6 left to argue; it is not settled against the reading. Points (b) and (d) do not fit a credit decline.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(49)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "The applicant was declined automatically and asks for a person to look at the application again. Which GDPR provision gives at least that right where the decision rests on the contract exception?",
+      "options": [
+        { "id": "a", "text": "Art. 22(3): at least the right to obtain human intervention on the part of the controller, to express a point of view and to contest the decision." },
+        { "id": "b", "text": "Art. 15(1)(h) alone, which gives the right to a new decision by a person whenever automated processing was involved at any stage of the process." },
+        { "id": "c", "text": "Art. 12(3), which requires the controller to take a new decision by a person within one month of the request." },
+        { "id": "d", "text": "None, because a credit decision is necessary for entering into a contract with the applicant, which takes it outside Art. 22 altogether and leaves only the general right of access under Art. 15." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 22(3): in the cases in Art. 22(2)(a) (contract) and (c) (consent), the controller implements suitable safeguards, 'at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision'. The contract exception in Art. 22(2)(a) lifts the prohibition; it does not remove the safeguards. Art. 15(1)(h) is about information; Art. 12(3) sets the time limit for answering.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 22(3)" }
+    },
+    {
+      "id": "q4",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "By when must Quillmere give the applicant information on the action taken on the request?",
+      "options": [
+        { "id": "a", "text": "Within 72 hours of receipt, the same period as for notifying a personal data breach to the authority." },
+        { "id": "b", "text": "Without undue delay and in any event within one month of receipt, extendable by two further months with reasons given within the first month." },
+        { "id": "c", "text": "Within 15 days." },
+        { "id": "d", "text": "Within whatever period the lender's own complaints policy sets, since the GDPR leaves the timing of answers to data subjects to the controller." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 12(3): the controller provides information on action taken on a request under Arts. 15 to 22 'without undue delay and in any event within one month of receipt of the request', extendable 'by two further months where necessary', informing the data subject of the extension and the reasons within one month. 72 hours is the breach-notification period (Art. 33(1)); 15 days is the AI Act's outer limit for serious-incident reports.",
+      "sourceRef": { "sourceId": "eu-gdpr-2016-679", "pinpoint": "Art. 12(3)" }
+    },
+    {
+      "id": "q5",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "How does the right to explanation in AI Act Art. 86(1) relate to the GDPR's information rights for this applicant?",
+      "options": [
+        { "id": "a", "text": "Art. 86 replaces the GDPR rights for any decision taken with the help of a high-risk AI system, because it is the later and more specific rule and the AI Act prevails over the GDPR wherever the two overlap." },
+        { "id": "b", "text": "Art. 86 applies only where the decision was based solely on automated processing within the meaning of GDPR Art. 22(1)." },
+        { "id": "c", "text": "Art. 86 applies only to the extent the right is not otherwise provided for under Union law, so its relation to GDPR Art. 15(1)(h) must be analysed." },
+        { "id": "d", "text": "Art. 86 gives the right against the provider, so Quillmere answers as provider while the GDPR rights run against it as controller." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 86(3): 'This Article shall apply only to the extent that the right referred to in paragraph 1 is not otherwise provided for under Union law.' Art. 86(1) runs against the deployer and is not limited to solely automated decisions. How far GDPR Art. 15(1)(h), as read in C-203/22, already provides the right is a question of interpretation to argue and label. Art. 86 has the general application date of 2 August 2026, distinct from the Annex III Chapter III date of 2 December 2027 for Art. 26(11) (Art. 113 as amended). Applicability to pre-existing systems requires the Art. 111(2) transition analysis; this role-play assumes the duties apply.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 86(3)" }
+    },
+    {
+      "id": "q6",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Brightcart uses the PD nightly to change credit limits on existing accounts, which the instructions for use say the system is not validated for. Which response fits the AI Act's allocation of duties?",
+      "options": [
+        { "id": "a", "text": "Accept Brightcart's view that 'the AI Act side is yours', since Quillmere wrote the model and recommended the thresholds that Brightcart applies." },
+        { "id": "b", "text": "Treat it as Brightcart's business, since a provider has no interest in how deployers use its outputs once they leave its API." },
+        { "id": "c", "text": "Require Brightcart to stop the out-of-scope use as its own Art. 26(1) duty, and revisit Quillmere's foreseeable-misuse analysis, instructions and monitoring." },
+        { "id": "d", "text": "Re-register QPD Engine in the EU database as a new system with a new intended purpose, since a deployer's change of use makes the original registration and conformity assessment void." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 26(1) puts on the deployer the duty to use the system 'in accordance with the instructions for use'. The provider must still consider 'reasonably foreseeable misuse' in its risk management (Art. 9(2)(b)) and instructions (Art. 13(3)(b)), and its post-market monitoring collects data from deployers (Art. 72(2)). A contract cannot move a deployer's statutory duty to the provider (interpretation).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 26(1)" }
+    },
+    {
+      "id": "q7",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The screenshot shows the R-14 drop was raised internally on 8 May, a week before the alert. What does that change in the decision log?",
+      "options": [
+        { "id": "a", "text": "The date from which Quillmere may have been aware must be re-examined, with any Art. 73 period recalculated and the change recorded." },
+        { "id": "b", "text": "Nothing, because awareness for Art. 73 runs only from the formal monitoring alert that the governance function itself received." },
+        { "id": "c", "text": "The whole log should be rewritten from 8 May, replacing the earlier entries so that the record reads consistently." },
+        { "id": "d", "text": "Nothing until the employee who shared the message has been identified and interviewed, because an unverified screenshot from an unknown source cannot be relied on for any entry in the log." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 73(2) runs 'not later than 15 days after the provider or, where applicable, the deployer, becomes aware'. Knowledge inside the organisation on 8 May bears on when Quillmere became aware; that is a question to analyse and record, not to ignore. A log is corrected by adding entries, never by rewriting earlier ones. Hunting the person who reported is the wrong priority (Art. 87).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 73(2)" }
+    },
+    {
+      "id": "q8",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "What does Art. 87 say about people who report infringements of the AI Act?",
+      "options": [
+        { "id": "a", "text": "That reports must go to the AI Office, and that reports made to journalists are not protected by the Regulation." },
+        { "id": "b", "text": "That Directive (EU) 2019/1937 applies to the reporting of infringements of the Regulation and the protection of reporting persons." },
+        { "id": "c", "text": "That the provider must investigate and identify the source of any internal information that reaches the press, and report it to the authority." },
+        { "id": "d", "text": "Nothing; the AI Act leaves whistleblowing to national law." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 87: 'Directive (EU) 2019/1937 shall apply to the reporting of infringements of this Regulation and the protection of persons reporting such infringements.' The directive is not in the library, so its conditions (including which channels are protected) are not stated here; they need checking before anyone acts on them.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 87" }
+    },
+    {
+      "id": "q9",
+      "competency": "OPERATIONAL_COMPLIANCE",
+      "prompt": "The authority asks for logs from 24 April. Logs older than 30 days were deleted before anyone preserved them. How should the reply deal with that?",
+      "options": [
+        { "id": "a", "text": "Provide the logs that exist and leave the gap unexplained, since the authority asked only for what Quillmere controls." },
+        { "id": "b", "text": "Provide reconstructed logs built from the bureau files and the current data, so that the authority receives a complete set." },
+        { "id": "c", "text": "Ask the authority for an extension until the logs can be recovered." },
+        { "id": "d", "text": "State which logs exist and which do not, why (the 30-day retention), and what Quillmere has done about retention since." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 21(2) gives access to logs 'to the extent such logs are under their control'; what no longer exists cannot be provided, but the reply must say so. Supplying 'incorrect, incomplete or misleading information' in reply to a request is itself subject to fines (Art. 99(5)), which rules out silent gaps and reconstructions presented as logs. The short retention is a finding against Art. 19(1).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 99(5)" }
+    },
+    {
+      "id": "q10",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "The authority's letter comes from 'the national authority acting as market surveillance authority for QPD Engine'. Why does the file's open question about Quillmere's licence status matter here?",
+      "options": [
+        { "id": "a", "text": "Because the AI Act applies only to licensed financial institutions, so an unlicensed lender is outside the Regulation altogether." },
+        { "id": "b", "text": "It does not matter: every Member State has a single AI authority for all purposes." },
+        { "id": "c", "text": "Because an unlicensed lender would be supervised by the AI Office directly, which then acts as the market surveillance authority for every credit-scoring system in the Union." },
+        { "id": "d", "text": "Because if Quillmere is a financial institution regulated by Union financial services law, the authority is its financial supervisor for this use, under Art. 74(6)." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 74(6): for high-risk AI systems used by financial institutions regulated by Union financial services law, the market surveillance authority 'shall be the relevant national authority responsible for the financial supervision of those institutions' in so far as the use is in direct connection with those financial services. Which authority wrote, and under which powers, depends on the licence fact the file leaves open.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 74(6)" }
+    }
+  ]
+}

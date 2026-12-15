@@ -581,7 +581,8 @@ describe("corpus v2 (committed files)", () => {
     expect(s("eu-gdpr-2016-679", "Art. 22(1)")).toBe("VERIFIED"); // the 2026-11-01 check of Art. 22(1)-(4)
     expect(s("eu-gdpr-2016-679", "Art. 5(1)(e)")).toBe("VERIFIED"); // the Week 6 agent check of 2026-12-10 (aigl-edu-week6)
     expect(s("eu-gdpr-2016-679", "Art. 13(1)")).toBe("UNVERIFIED");
-    expect(s("eu-gdpr-2016-679", "Art. 35(2)")).toBe("UNVERIFIED");
+    expect(s("eu-gdpr-2016-679", "Art. 35(2)")).toBe("VERIFIED"); // the Week 7 agent check of 2026-12-10 (aigl-edu-week7)
+    expect(s("eu-gdpr-2016-679", "Art. 35(4)")).toBe("UNVERIFIED");
     expect(s("eu-cra-2024-2847", "Art. 12(1)")).toBe("UNVERIFIED");
     expect(s("eu-cra-2024-2847", "Art. 71(2)")).toBe("VERIFIED");
     expect(s("eu-pld-2024-2853", "Art. 2(1)")).toBe("VERIFIED"); // checked "as corrected" on 2026-11-24
