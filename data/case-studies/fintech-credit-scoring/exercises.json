@@ -865,13 +865,13 @@
         {
           "id": "feasibility",
           "criterion": "Feasibility and sources plan",
-          "description": "Expected: at least five references, each a library record with its status, and an honest plan for what is missing: the sources the paper depends on that are not yet verified (for example Law No. 4054 Arts. 4 and 6, the PLD's Arts. 8 and 10, the GDPR definition of profiling) or not in the library at all (for example Art. 101 TFEU), with how and when each will be verified; and a scope that 4,000-6,000 words can answer. 4 points: five or more records with statuses and a dated verification plan for every missing source. 2-3 points: references listed without statuses, or missing sources acknowledged without a plan. 0-1 point: fewer than five references, or reliance on sources not in the library.",
+          "description": "Expected: at least five references, each a library record with its status, and an honest plan for what is missing: the sources the paper depends on that are not yet verified (for example Law No. 4054 Arts. 4 and 6 or the PLD's Arts. 8 and 10) or not in the library at all (for example Art. 101 TFEU), with how and when each will be verified; and a scope that 4,000-6,000 words can answer. 4 points: five or more records with statuses and a dated verification plan for every missing source. 2-3 points: references listed without statuses, or missing sources acknowledged without a plan. 0-1 point: fewer than five references, or reliance on sources not in the library.",
           "maxScore": 4
         },
         {
           "id": "mistakes",
           "criterion": "Common mistakes avoided",
-          "description": "Start at 4 and deduct one point for each: a question whose answer is a lookup; a survey without a question; citing a work not read or not recorded in the library; stating the content of a provision not yet verified in the library (for example the GDPR definition of profiling, Law No. 4054 Art. 4 or PLD Art. 10); giving 2 August 2026 as the date the Annex III rules apply; treating a draft (such as the Commission's draft classification guidelines) as adopted guidance; treating a comparison as proof that one rule is better.",
+          "description": "Start at 4 and deduct one point for each: a question whose answer is a lookup; a survey without a question; citing a work not read or not recorded in the library; stating the content of a provision not yet verified in the library (for example Law No. 4054 Art. 4 or PLD Art. 10); giving 2 August 2026 as the date the Annex III rules apply; treating a draft (such as the Commission's draft classification guidelines) as adopted guidance; treating a comparison as proof that one rule is better.",
           "maxScore": 4
         },
         {

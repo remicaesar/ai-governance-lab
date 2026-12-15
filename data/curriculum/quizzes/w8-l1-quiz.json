@@ -40,10 +40,10 @@
         { "id": "a", "text": "Nothing: condition (d) is sufficient on its own once the assessment is documented before placing on the market under Art. 6(4) and the system is registered under Art. 49(2)." },
         { "id": "b", "text": "It moves the classification decision to the deployer, which must confirm in writing that the system is not high-risk before it puts the system into use for credit decisions." },
         { "id": "c", "text": "It requires prior approval of the derogation by a notified body." },
-        { "id": "d", "text": "It is always high-risk if it profiles natural persons, whatever condition it meets (profiling is defined by a GDPR provision not yet verified here)." }
+        { "id": "d", "text": "It is always high-risk if it profiles natural persons, whatever condition it meets (profiling as defined in GDPR Art. 4(4), which Art. 3(52) adopts)." }
       ],
       "correct": "d",
-      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. Art. 3(52) borrows the GDPR definition of profiling, which the library has not yet verified, so state the conclusion with that caveat.",
+      "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. Art. 3(52) adopts the GDPR definition (Art. 4(4)): automated processing of personal data to evaluate personal aspects of a natural person, economic situation and reliability included. Estimating an applicant's probability of default from that applicant's own data meets it, so condition (d) does not help.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 6(3)" }
     },
     {

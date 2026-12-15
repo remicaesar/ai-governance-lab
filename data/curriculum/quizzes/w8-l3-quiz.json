@@ -51,13 +51,13 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "Your Art. 6(3) paper concludes that a credit-scoring model 'profiles natural persons'. How should the paper state that conclusion?",
       "options": [
-        { "id": "a", "text": "State it, and say that it rests on the GDPR definition Art. 3(52) imports, which is not yet verified in the library." },
+        { "id": "a", "text": "State it, quote the GDPR Art. 4(4) definition that Art. 3(52) imports from the GDPR itself, and apply its elements." },
         { "id": "b", "text": "State it as settled law without qualification, because every reader of an AI-law paper already knows what profiling means and no definition needs to be checked." },
         { "id": "c", "text": "Avoid the word 'profiling' and describe the model's features instead, so that no definition is engaged at all." },
         { "id": "d", "text": "Quote the GDPR definition from a law-firm summary found online, and cite the AI Act record as the source of the quotation, since Art. 3(52) points to it." }
       ],
       "correct": "a",
-      "explanation": "Art. 3(52) defines profiling by reference to GDPR Art. 4, point (4), which the library holds as an agent proposal, not verified. A dependency on an unverified provision is stated, not hidden; and a definition is quoted from its authoritative text, not from a summary attributed to another record.",
+      "explanation": "Art. 3(52) defines profiling by reference to GDPR Art. 4, point (4), verified in the library (agent check, counsel to re-check). The dependency is stated, not hidden: the definition is quoted from its authoritative text and its elements applied, not taken from a summary attributed to another record, and avoiding the word does not avoid the definition.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 3(52)" }
     },
     {

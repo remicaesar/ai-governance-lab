@@ -14,6 +14,8 @@ const NOTE = "not yet verified in the library";
 const AIA = "eu-ai-act-2024-1689";
 const OMNIBUS = "eu-ai-omnibus-2026-1744";
 const QUILLMERE = "fintech-credit-scoring";
+/** GDPR Art. 4(4) as published in the Official Journal (OJ L 119, 4.5.2016), the text Art. 3(52) of the AI Act adopts. */
+const PROFILING = "any form of automated processing of personal data consisting of the use of personal data to evaluate certain personal aspects relating to a natural person";
 const BANDS = /4 points[\s\S]*2-3 points[\s\S]*0-1/;
 
 const paragraphs = (slug: string) => getLesson(slug)!.body.split(/\n\s*\n/);
@@ -111,7 +113,6 @@ describe("Week 8 lessons", () => {
       [L1, "tr-law-4054", "Art. 4", "UNVERIFIED"],
       [L2, "tr-law-6698", "Art. 9", "UNVERIFIED"],
       [L2, "eu-pld-2024-2853", "Art. 10", "UNVERIFIED"],
-      [L3, "eu-gdpr-2016-679", "Art. 4", "UNVERIFIED"],
     ];
     for (const [slug, src, p, status] of expected) {
       const rows = getLesson(slug)!.provisions;
@@ -147,6 +148,7 @@ describe("Week 8 lessons", () => {
       ["tr-law-6698", "Art. 11(1)(g)"],
       ["cjeu-c-634-21", "GDPR Art. 22(1)"],
       [OMNIBUS, "Art. 1(40)"],
+      ["eu-gdpr-2016-679", "Art. 4(4)"],
     ]);
     const body = getLesson(L1)!.body;
     for (const method of ["Doctrinal", "Comparative functional", "Socio-legal and empirical", "Law and economics", "Normative", "Computational"]) expect(body, method).toContain(method);
@@ -207,6 +209,7 @@ describe("Week 8 lessons", () => {
       [AIA, "Art. 3(52)"],
       [OMNIBUS, "Art. 1(42)"],
       [OMNIBUS, "Art. 1(40)"],
+      ["eu-gdpr-2016-679", "Art. 4(4)"],
     ]);
     const body = getLesson(L3)!.body;
     expect(body).toContain("Section-by-section outline with the claim each section establishes and its sources.");
@@ -220,8 +223,28 @@ describe("Week 8 lessons", () => {
     // The BoK is cited by code only, with its status.
     expect(body).toMatch(/I\.A to IV\.C/);
     expect(body).toMatch(/performance indicators/);
-    expect(namedAsUnverified(L3, "GDPR"), "GDPR definitions").toBe(true);
+    // GDPR Art. 4(4) was verified on 2026-12-10 (agent check, counsel to re-check): the profiling
+    // definition is quoted from the official text, and no paragraph or quiz calls it unverified.
+    expect(body).toContain(PROFILING);
+    expect(namedAsUnverified(L3, "Law No. 4054"), "unverified-dependency example").toBe(true);
     expect(getLesson(L3)!.exercises.some((e) => e.prompt.includes("Exercise 7")), "links the capstone exercise").toBe(true);
+  });
+
+  it("teach the GDPR definition of profiling (Art. 4(4)) as verified law and never call it unverified", () => {
+    expect(provisionBasis(db, "eu-gdpr-2016-679", "Art. 4(4)").status).toBe("VERIFIED");
+    expect(getLesson(L1)!.body).toContain(PROFILING);
+    for (const slug of WEEK8) {
+      for (const s of getLesson(slug)!.body.split(/(?<=[.:;])\s+/)) expect(/profiling/i.test(s) && /not yet verified|unverified/i.test(s), `${slug}: ${s.slice(0, 80)}`).toBe(false);
+      for (const row of getLesson(slug)!.provisions.filter((r) => r.sourceId === "eu-gdpr-2016-679")) expect(row.pinpoint, slug).not.toBe("Art. 4");
+      for (const q of getQuiz(getLesson(slug)!.quizId!)!.questions) {
+        const text = [q.prompt, q.explanation, ...q.options.map((o) => o.text)].join(" ");
+        expect(/profiling/i.test(text) && /not (yet )?verified/.test(text), `${slug} ${q.id}`).toBe(false);
+      }
+    }
+    for (const id of ["capstone-proposal-8", "capstone-paper-8"]) {
+      const ex = getCaseExercise(QUILLMERE, id)!;
+      expect(ex.rubric.map((r) => r.description).join(" "), id).not.toMatch(/GDPR definition of profiling/);
+    }
   });
 
   it("the week's assignment is the capstone paper, and the proposal and the paper each have a marking-guide rubric", () => {

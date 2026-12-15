@@ -345,7 +345,7 @@
       ],
       "prerequisites": ["Weeks 1–7"],
       "readings": [
-        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 112 (evaluation and review) was verified by an agent check of 2026-12-10 (counsel to re-check), unchanged by Reg. (EU) 2026/1744; Art. 3(52), 6(3)-(4), 49(2), 50(1), 80, 99(3) and Annex III point 5(b) are verified, as in Week 2. The GDPR definition of profiling that Art. 3(52) imports (GDPR Art. 4) is not yet verified in the library." },
+        { "sourceId": "eu-ai-act-2024-1689", "note": "Art. 112 (evaluation and review) was verified by an agent check of 2026-12-10 (counsel to re-check), unchanged by Reg. (EU) 2026/1744; Art. 3(52), 6(3)-(4), 49(2), 50(1), 80, 99(3) and Annex III point 5(b) are verified, as in Week 2. The GDPR definition of profiling that Art. 3(52) imports was verified by an agent check of 2026-12-10 (counsel to re-check); read it on the GDPR record." },
         { "sourceId": "ec-ai-act-impact-assessment-2021", "note": "Lesson 8.1: Part 1 of SWD(2021) 84, verified for its baseline, five options, four criteria and preferred option (option 3+) only; no figure in it is relied on." },
         { "sourceId": "epstein-king-2002-rules-of-inference", "note": "Lesson 8.1: empirical method in legal scholarship. Verified for its identification and abstract only." },
         { "sourceId": "michaels-2006-functional-method", "note": "Lesson 8.1: the functional method of comparative law. Verified for its identification and abstract only." },
