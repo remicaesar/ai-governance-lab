@@ -9,10 +9,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "What does the UK government's response of 6 February 2024 set out?",
       "options": [
-        { "id": "a", "text": "A list of high-risk AI uses with duties for developers and deployers, enforced by a new AI regulator." },
-        { "id": "b", "text": "Five cross-sectoral principles for existing regulators to interpret and apply within their remits; it is policy, not legislation." },
-        { "id": "c", "text": "A statutory duty for every regulator to publish AI rules by 2025." },
-        { "id": "d", "text": "The UK's accession to the EU AI Act's high-risk regime." }
+        { "id": "a", "text": "A statutory list of high-risk AI uses with binding obligations for developers and deployers, enforced by a new AI regulator." },
+        { "id": "b", "text": "Five cross-sectoral principles for existing regulators to apply within their remits; it is policy, not legislation." },
+        { "id": "c", "text": "A statutory duty requiring every existing UK sector regulator to issue binding AI rules by the end of 2025." },
+        { "id": "d", "text": "The UK's formal accession to the EU AI Act's risk-based classification and high-risk conformity regime." }
       ],
       "correct": "b",
       "explanation": "The response sets out five principles (safety, security and robustness; appropriate transparency and explainability; fairness; accountability and governance; contestability and redress) for existing regulators to apply within their remits. It creates no new regulator and no statutory duties.",
@@ -23,10 +23,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "You are writing on 10 December 2026. What may you say about the UK's automated decision-making rules, using this library?",
       "options": [
-        { "id": "a", "text": "That UK GDPR Art. 22 still applies unchanged." },
-        { "id": "b", "text": "That Arts. 22A-22D impose the same prohibition as EU GDPR Art. 22(1), as settled law." },
-        { "id": "c", "text": "That an agent reading records Art. 22 as replaced by Arts. 22A-22D (Data (Use and Access) Act 2025, s. 80), not yet verified in the library; read them and record a check before stating what they require." },
-        { "id": "d", "text": "Nothing: the UK has no rules on automated decisions." }
+        { "id": "a", "text": "That UK GDPR Art. 22 remains wholly unchanged in UK law, with no amending statute enacted in 2025." },
+        { "id": "b", "text": "That UK GDPR Arts. 22A-22D impose the same prohibition as EU GDPR Art. 22(1), stated here as settled law." },
+        { "id": "c", "text": "That an agent reading records Art. 22 as replaced by Arts. 22A-22D (Data (Use and Access) Act 2025, s. 80), not yet verified in the library; verify before stating what they require." },
+        { "id": "d", "text": "Nothing at all: UK data protection law contains no statutory provisions on automated decision-making." }
       ],
       "correct": "c",
       "explanation": "The library holds agent readings of s. 80 and Arts. 22A-22D awaiting the owner's sign-off. You may name them, with their status; you may not describe their content as settled law until a check is recorded.",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What is the status of Executive Order 14110 of 30 October 2023 (Safe, Secure, and Trustworthy Development and Use of Artificial Intelligence)?",
       "options": [
-        { "id": "a", "text": "In force and binding on private developers of frontier models." },
+        { "id": "a", "text": "In force and directly binding on private US developers training frontier foundation models." },
         { "id": "b", "text": "Revoked by Executive Order 14148 of 20 January 2025, Sec. 2, item (ggg)." },
-        { "id": "c", "text": "Codified by Congress in 2025." },
-        { "id": "d", "text": "Suspended pending litigation." }
+        { "id": "c", "text": "Codified permanently into federal statutory law by an Act of Congress in 2025." },
+        { "id": "d", "text": "Temporarily suspended nationwide pending federal appellate litigation." }
       ],
       "correct": "b",
       "explanation": "EO 14148 Sec. 2 lists 'The following executive actions are hereby revoked:', including at (ggg) EO 14110. EO 14179 of 23 January 2025 then ordered a review of actions taken under EO 14110.",
@@ -51,10 +51,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A US creditor declines an applicant with the statement 'your application did not meet our lending criteria'. Under Regulation B, is that a sufficient statement of reasons?",
       "options": [
-        { "id": "a", "text": "Yes, provided a model made the decision." },
-        { "id": "b", "text": "Yes, if the notice is sent within 30 days." },
-        { "id": "c", "text": "No: reasons must be specific and indicate the principal reason(s); a statement that the action was based on the creditor's internal standards or policies is insufficient." },
-        { "id": "d", "text": "No, because Regulation B forbids automated credit decisions." }
+        { "id": "a", "text": "Yes, provided a validated statistical credit-scoring model rather than a human underwriter generated the decline decision." },
+        { "id": "b", "text": "Yes, provided the creditor sends that written adverse action notice to the applicant within 30 calendar days." },
+        { "id": "c", "text": "No: reasons must be specific and state the principal reason(s); citing internal standards or policies is insufficient." },
+        { "id": "d", "text": "No, because Regulation B prohibits creditors from using automated scoring models to make consumer credit decisions." }
       ],
       "correct": "c",
       "explanation": "12 CFR 1002.9(b)(2): the statement 'must be specific and indicate the principal reason(s)'; statements that the action 'was based on the creditor's internal standards or policies' or that the applicant 'failed to achieve a qualifying score on the creditor's credit scoring system are insufficient'. Timing is a separate requirement.",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "The CFPB withdrew Circulars 2022-03 and 2023-03 (adverse action and complex algorithms) with effect from 12 May 2025. What follows for a lender using a complex model?",
       "options": [
-        { "id": "a", "text": "It no longer has to give specific reasons for adverse action." },
-        { "id": "b", "text": "The Bureau's interpretation is withdrawn, but ECOA (15 U.S.C. 1691(d)(2)) and Regulation B (12 CFR 1002.9) are unchanged and still require reasons." },
-        { "id": "c", "text": "Regulation B was repealed for algorithmic credit decisions." },
-        { "id": "d", "text": "The duty moved from the creditor to the model developer." }
+        { "id": "a", "text": "Creditors using complex machine-learning models no longer have to provide specific reasons for adverse credit actions." },
+        { "id": "b", "text": "The guidance is withdrawn, but ECOA (15 U.S.C. 1691(d)(2)) and Regulation B (12 CFR 1002.9) still require reasons." },
+        { "id": "c", "text": "Regulation B was repealed for algorithmic credit scoring, leaving only general unfairness enforcement under the FTC Act." },
+        { "id": "d", "text": "The adverse-action disclosure duty shifted from the retail creditor to the third-party scoring model developer." }
       ],
       "correct": "b",
       "explanation": "Withdrawing guidance removes an agency's interpretation; it does not amend a statute or a regulation. The library records the withdrawal (90 FR 20084) and the unchanged statutory and regulatory text.",
@@ -79,10 +79,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A Colorado lender's scoring model materially influences a consumer credit decision made on 15 January 2027. Which Colorado text governs?",
       "options": [
-        { "id": "a", "text": "SB24-205 as enacted in 2024, because it was never repealed." },
-        { "id": "b", "text": "Part 17 as repealed and reenacted by SB26-189, which applies to consequential decisions made on or after 1 January 2027." },
-        { "id": "c", "text": "No Colorado law: Executive Order 14365 preempted it." },
-        { "id": "d", "text": "Only the federal credit statutes; Colorado law does not reach lenders." }
+        { "id": "a", "text": "SB24-205 as originally enacted in 2024, because Colorado never repealed or replaced its original part 17 text." },
+        { "id": "b", "text": "Part 17 as repealed and reenacted by SB26-189, applying to consequential decisions on or after 1 January 2027." },
+        { "id": "c", "text": "No Colorado statute applies: Executive Order 14365 immediately preempted all State AI laws upon signature." },
+        { "id": "d", "text": "Only federal credit statutes such as ECOA and FCRA; Colorado's AI legislation excludes financial institutions." }
       ],
       "correct": "b",
       "explanation": "SB26-189 Sec. 1 repeals and reenacts part 17, and Sec. 5 applies the act to consequential decisions made on or after 1 January 2027. An executive order does not itself preempt State law (interpretation); and the federal credit statutes apply alongside, not instead.",
@@ -93,10 +93,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A lender declines an applicant partly because of information in a credit bureau report fed into its model. Which provision is engaged?",
       "options": [
-        { "id": "a", "text": "15 U.S.C. 1681m(a): adverse action based in whole or in part on information in a consumer report triggers the user's duties." },
-        { "id": "b", "text": "15 U.S.C. 45(a)(1) only." },
-        { "id": "c", "text": "None, because the model, not the lender, used the report." },
-        { "id": "d", "text": "The NIST AI RMF, which is binding on lenders." }
+        { "id": "a", "text": "15 U.S.C. 1681m(a): adverse action based in whole or in part on a consumer report triggers user duties." },
+        { "id": "b", "text": "15 U.S.C. 45(a)(1) alone, because credit bureau scoring falls exclusively under the FTC's general unfairness power." },
+        { "id": "c", "text": "None of the federal credit statutes, because the automated model rather than a human officer read the consumer report." },
+        { "id": "d", "text": "The NIST AI RMF, which creates binding federal adverse-action notice obligations for consumer lenders." }
       ],
       "correct": "a",
       "explanation": "FCRA s. 1681m(a) applies where 'any person takes any adverse action with respect to any consumer that is based in whole or in part on any information contained in a consumer report'. Using a model does not take the lender outside it. The NIST AI RMF is voluntary.",
@@ -107,10 +107,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "Which statement about a US executive order is the best working assumption (interpretation, counsel to re-check)?",
       "options": [
-        { "id": "a", "text": "It binds private companies directly, like a statute." },
-        { "id": "b", "text": "It directs the executive branch; it does not by itself create private duties or preempt State law, although it can lead agencies, litigators or Congress to act." },
-        { "id": "c", "text": "It is void unless Congress approves it within 90 days." },
-        { "id": "d", "text": "It overrides any State statute on the same subject from the day it is signed." }
+        { "id": "a", "text": "It directly creates enforceable legal duties on private AI companies from signature, just like a federal statute." },
+        { "id": "b", "text": "It directs the executive branch; it does not itself bind private parties or preempt State law, though it may prompt action." },
+        { "id": "c", "text": "It is automatically void under constitutional law unless both houses of Congress approve it within 90 days." },
+        { "id": "d", "text": "It immediately overrides and preempts any conflicting State AI statute on the same subject matter from the day it is signed." }
       ],
       "correct": "b",
       "explanation": "The library classifies executive orders as binding federal agencies, not as statutes. State law gives way to federal law (the Constitution, a statute, or a regulation with the force of law), so an order's effect on State law runs through those routes. That reading is interpretation.",
@@ -121,10 +121,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "You search the Federal Register for agency documents on 'artificial intelligence' published after October 2026. Why might your search be incomplete?",
       "options": [
-        { "id": "a", "text": "Because the Federal Register stopped publishing AI documents." },
-        { "id": "b", "text": "Because Executive Order 14434 directs agencies to use 'Super Intelligence' and 'SI' in place of 'Artificial Intelligence' and 'AI' in non-statutory documents." },
-        { "id": "c", "text": "Because AI documents are published only on agency websites." },
-        { "id": "d", "text": "It is not incomplete: the terms are interchangeable in search engines." }
+        { "id": "a", "text": "Because the Federal Register stopped publishing executive agency notices and policy documents concerning artificial intelligence after October 2026." },
+        { "id": "b", "text": "Because EO 14434 directs agencies to use 'Super Intelligence' and 'SI' for 'Artificial Intelligence' and 'AI' in non-statutory documents." },
+        { "id": "c", "text": "Because post-October 2026 federal AI policy documents are published exclusively on individual agency websites, not in the Federal Register." },
+        { "id": "d", "text": "It is not incomplete: federal search engines automatically treat all agency AI terminology as interchangeable." }
       ],
       "correct": "b",
       "explanation": "EO 14434 Sec. 2(a) has agencies use the new terms in official correspondence, communications, websites, reports, policy documents and other non-statutory documents. Search for both terms.",
@@ -135,10 +135,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "According to the New York City enforcing department's description of Local Law 144, what must be true before an employer uses an automated employment decision tool?",
       "options": [
-        { "id": "a", "text": "The tool must be registered in a federal database." },
-        { "id": "b", "text": "The tool must have had a bias audit within one year of its use, information about the audit must be publicly available, and certain notices must have been given." },
-        { "id": "c", "text": "The tool must be certified under ISO/IEC 42001." },
-        { "id": "d", "text": "Only that candidates consent in writing." }
+        { "id": "a", "text": "The employer must register the automated employment tool in a federal Department of Labor database before use." },
+        { "id": "b", "text": "The tool must have had a bias audit within one year before use, audit information must be publicly available, and required notices must be given." },
+        { "id": "c", "text": "The tool must hold an accredited third-party management-system certification under ISO/IEC 42001 before deployment." },
+        { "id": "d", "text": "Candidates need only sign a written consent form before the automated employment tool screens their applications." }
       ],
       "correct": "b",
       "explanation": "That is the department's description, which is what the library verified (the code text itself was not read). It is relevant to the employment screening case rather than to credit.",

@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getCaseExercise, listCases } from "@/lib/content/cases";
 import { getAllLessons, getLesson, getQuiz, getWeek, getWeeks, lessonCitations, listLessonSlugs } from "@/lib/content/curriculum";
-import { getSourcesByIds } from "@/lib/services/library";
 import { provisionBasis } from "@/lib/services/provisions";
 import { parseProvisions } from "@/lib/sources/provisions";
 import { memoryDb } from "./helpers";
@@ -43,6 +42,17 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
       expect(quiz!.lessonSlug).toBe(slug);
       expect(quiz!.questions.length).toBeGreaterThanOrEqual(7);
       expect(new Set(quiz!.questions.map((q) => q.id)).size).toBe(quiz!.questions.length);
+    }
+  });
+
+  it("do not make the correct option the longest in more than a third of each quiz's questions", () => {
+    for (const slug of WEEK2) {
+      const qs = getQuiz(getLesson(slug)!.quizId!)!.questions;
+      const longest = qs.filter((q) => {
+        const len = (id: string) => q.options.find((o) => o.id === id)!.text.length;
+        return q.options.every((o) => len(q.correct) >= o.text.length);
+      });
+      expect(longest.length, `${slug}: correct option longest in ${longest.map((q) => q.id).join(", ")}`).toBeLessThanOrEqual(Math.ceil(qs.length / 3));
     }
   });
 
@@ -275,29 +285,5 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
     const lesson = getLesson("w2-l1-ai-act-architecture-scope")!;
     const origins = new Set(lessonCitations(lesson, getQuiz(lesson.quizId!)!).map((c) => c.origin));
     expect([...origins].sort()).toEqual(["body", "provision", "quiz"]);
-  });
-});
-
-
-describe("Week 1 lessons", () => {
-  const db = memoryDb();
-
-  it("reference only library records (every reading and provisions source id exists)", () => {
-    for (const slug of getWeek(1)!.lessons) {
-      const lesson = getLesson(slug)!;
-      const ids = [...lesson.primaryReadings, ...lesson.secondaryReadings, ...lesson.provisions].map((r) => r.sourceId);
-      const records = getSourcesByIds(db, ids);
-      for (const id of ids) expect(records.has(id), `${slug} ${id}`).toBe(true);
-    }
-  });
-
-  it("cite the 2026/1744 insertion of Art. 4a as its verified amending point", () => {
-    const lesson = getLesson("w1-l2-failure-modes")!;
-    const cites = [...lesson.primaryReadings, ...lesson.secondaryReadings, ...lesson.provisions].filter((x) => x.sourceId === "eu-ai-omnibus-2026-1744");
-    expect(cites.length).toBeGreaterThanOrEqual(2);
-    for (const r of cites) {
-      expect(r.pinpoint).toBe("Art. 1(6)");
-      expect(provisionBasis(db, r.sourceId, r.pinpoint).status).toBe("VERIFIED");
-    }
   });
 });

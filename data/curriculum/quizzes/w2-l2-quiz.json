@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 3(3), which combination makes a person the provider of an AI system?",
       "options": [
-        { "id": "a", "text": "Using the system under its authority." },
-        { "id": "b", "text": "Developing the system, or having it developed, and placing it on the market or putting it into service under its own name or trademark, whether for payment or free of charge." },
-        { "id": "c", "text": "Owning the intellectual property in the model weights." },
-        { "id": "d", "text": "Being the first person in the Union to receive the system." }
+        { "id": "a", "text": "Using an AI system under its authority in the course of a professional or commercial activity in the Union." },
+        { "id": "b", "text": "Developing or having an AI system developed and placing it on the market or putting it into service under its own name or trademark, paid or free." },
+        { "id": "c", "text": "Holding the intellectual property rights or copyright in the trained model weights and underlying source code." },
+        { "id": "d", "text": "Being the first commercial operator in the Union to receive, store or resell the AI system to end users." }
       ],
       "correct": "b",
       "explanation": "Art. 3(3) combines development (by the person or on its behalf) with a market act under its own name or trademark, paid or free. (a) describes a deployer (Art. 3(4)).",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A deployer repurposes a general-purpose AI system that has not been classified as high-risk, so that it is now used for a purpose that makes it high-risk under Art. 6. What follows under Art. 25(1)?",
       "options": [
-        { "id": "a", "text": "Nothing: general-purpose AI systems are governed only by Chapter V." },
-        { "id": "b", "text": "The deployer is considered the provider of a high-risk AI system and is subject to the provider's obligations under Art. 16." },
-        { "id": "c", "text": "The original provider remains solely responsible because it built the system." },
-        { "id": "d", "text": "The deployer must obtain the original provider's consent before using the system." }
+        { "id": "a", "text": "Nothing changes: general-purpose AI systems are governed only by Chapter V." },
+        { "id": "b", "text": "The deployer is considered the high-risk AI system's provider and takes on Art. 16 provider duties." },
+        { "id": "c", "text": "The original provider remains solely responsible under Art. 16 because it designed and built the system." },
+        { "id": "d", "text": "The deployer needs only the original provider's written consent before deploying the repurposed system." }
       ],
       "correct": "b",
       "explanation": "Art. 25(1)(c) expressly covers modifying the intended purpose of 'an AI system, including a general-purpose AI system' not classified as high-risk so that it becomes high-risk under Art. 6.",
@@ -51,10 +51,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A deployer substantially modifies a high-risk AI system that has already undergone conformity assessment, and keeps using it only in-house. What does Art. 43(4) require?",
       "options": [
-        { "id": "a", "text": "Nothing, because the modified system is not further distributed." },
-        { "id": "b", "text": "A new conformity assessment procedure, regardless of whether the modified system is further distributed or continues to be used by the current deployer." },
-        { "id": "c", "text": "Only a notification to the original provider." },
-        { "id": "d", "text": "Registration of the deployer as an importer." }
+        { "id": "a", "text": "Nothing further, because the substantially modified system is used internally and not further distributed." },
+        { "id": "b", "text": "A new conformity assessment, whether the modified system is further distributed or kept in-house." },
+        { "id": "c", "text": "Only a written notification to the original provider describing the technical changes made to the system." },
+        { "id": "d", "text": "Registration of the deployer as an importer in the EU database." }
       ],
       "correct": "b",
       "explanation": "Art. 43(4), first subparagraph: a new conformity assessment procedure is required in the event of a substantial modification, 'regardless of whether the modified system is intended to be further distributed or continues to be used by the current deployer'.",
@@ -65,10 +65,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "A high-risk system continues to learn after being placed on the market. Under Art. 43(4), second subparagraph, which changes do NOT constitute a substantial modification?",
       "options": [
-        { "id": "a", "text": "Any change made by the deployer's own data science team." },
-        { "id": "b", "text": "Changes pre-determined by the provider at the moment of the initial conformity assessment and included in the technical documentation (Annex IV, point 2(f))." },
-        { "id": "c", "text": "Any change that improves accuracy." },
-        { "id": "d", "text": "Any change made within the first year after deployment." }
+        { "id": "a", "text": "Any post-market retraining or parameter update carried out internally by the deployer's own data science team." },
+        { "id": "b", "text": "Changes pre-determined by the provider at initial conformity assessment and recorded in Annex IV point 2(f)." },
+        { "id": "c", "text": "Any post-market update that demonstrably improves the system's predictive accuracy on recent validation data." },
+        { "id": "d", "text": "Any parameter or workflow change implemented within the first twelve months after placing on the market." }
       ],
       "correct": "b",
       "explanation": "Only changes to the system and its performance that the provider pre-determined at the initial conformity assessment and recorded in the Annex IV point 2(f) documentation are excluded. Retraining outside that envelope gets no such protection.",
@@ -93,10 +93,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What did Regulation (EU) 2026/1744 change in the first subparagraph of Art. 25(4)?",
       "options": [
-        { "id": "a", "text": "It deleted the written-agreement duty." },
-        { "id": "b", "text": "It added 'AI model' to what a third party may supply for use or integration in a high-risk AI system." },
-        { "id": "c", "text": "It extended the open-source exception to general-purpose AI models." },
-        { "id": "d", "text": "It made the AI Office's model terms mandatory." }
+        { "id": "a", "text": "It deleted the written-agreement duty between providers and third-party suppliers altogether." },
+        { "id": "b", "text": "It added 'AI model' to what a third party may supply for use or integration in a high-risk system." },
+        { "id": "c", "text": "It extended the free and open-source exception in Art. 25(4) so that it now covers general-purpose AI models." },
+        { "id": "d", "text": "It made the AI Office's model contractual terms mandatory for every high-risk supply chain agreement." }
       ],
       "correct": "b",
       "explanation": "Art. 1(12)(b) replaces the first subparagraph; the only change is that the supplier may supply 'an AI system, AI model, tools, services, components, or processes'. The open-source exception still excludes general-purpose AI models.",
@@ -107,10 +107,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "After Regulation (EU) 2026/1744, how are breaches of the Art. 25(2) and (4) obligations treated in the penalty provisions?",
       "options": [
-        { "id": "a", "text": "They are not sanctionable: Art. 25 creates only contractual duties." },
-        { "id": "b", "text": "A new point (da) in Art. 99(4) lists 'obligations of providers and operators pursuant to Article 25(2) and (4)'." },
-        { "id": "c", "text": "They are sanctioned only by the AI Office under Chapter V." },
-        { "id": "d", "text": "They are subject to criminal penalties set by the Regulation." }
+        { "id": "a", "text": "They are not sanctionable under Chapter XII: Art. 25 creates only private contractual duties." },
+        { "id": "b", "text": "New Art. 99(4), point (da), covers obligations of providers and operators under Art. 25(2) and (4)." },
+        { "id": "c", "text": "They are enforced exclusively by the Commission and AI Office under the Chapter V model penalty regime." },
+        { "id": "d", "text": "They are subject to harmonised criminal penalties laid down directly in Chapter XII of the Regulation." }
       ],
       "correct": "b",
       "explanation": "Art. 1(38)(b) of 2026/1744 inserts point (da) in Art. 99(4). Read the fine levels in the current text of Art. 99(4); the library marks that paragraph REQUIRES UPDATE on the AI Act record.",
@@ -121,10 +121,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A high-risk AI system is a safety component of a product covered by Annex I, Section A legislation, and is placed on the market together with the product under the product manufacturer's name. Who is the provider of the AI system under Art. 25(3)?",
       "options": [
-        { "id": "a", "text": "The software vendor that wrote the AI component, always." },
-        { "id": "b", "text": "The product manufacturer, which is subject to the obligations under Art. 16." },
-        { "id": "c", "text": "The notified body that assessed the product." },
-        { "id": "d", "text": "The first deployer that uses the product." }
+        { "id": "a", "text": "The upstream software vendor that originally developed the AI safety component, in all cases." },
+        { "id": "b", "text": "The product manufacturer, which becomes subject to the provider obligations in Art. 16." },
+        { "id": "c", "text": "The third-party notified body that conducted the product's conformity assessment procedure." },
+        { "id": "d", "text": "The first commercial deployer that puts the product into service." }
       ],
       "correct": "b",
       "explanation": "Art. 25(3)(a): the product manufacturer is considered the provider of the high-risk AI system where the system is placed on the market together with the product under the manufacturer's name or trademark.",
@@ -149,10 +149,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "F, established in France, buys a high-risk AI system from a provider established in Korea and is the first to supply it on the Union market, under the Korean provider's trademark. What is F under Art. 3?",
       "options": [
-        { "id": "a", "text": "A distributor, because it does not develop the system." },
-        { "id": "b", "text": "An importer: a person located or established in the Union that places on the market an AI system bearing the name or trademark of a person established in a third country." },
-        { "id": "c", "text": "An authorised representative, because it acts for a third-country provider." },
-        { "id": "d", "text": "A deployer, because it uses the system commercially." }
+        { "id": "a", "text": "A distributor, because it resells a finished AI system without developing or modifying the underlying model." },
+        { "id": "b", "text": "An importer: a Union-established person placing on the market an AI system under a third-country person's name or trademark." },
+        { "id": "c", "text": "An authorised representative, because it brings a third-country provider's system onto the Union market." },
+        { "id": "d", "text": "A deployer, because it acquires the high-risk AI system for commercial distribution in France." }
       ],
       "correct": "b",
       "explanation": "Art. 3(6) defines the importer as 'a natural or legal person located or established in the Union that places on the market an AI system that bears the name or trademark of a natural or legal person established in a third country'. A distributor is a person in the supply chain 'other than the provider or the importer' (Art. 3(7)); an authorised representative needs a written mandate (Art. 3(5)).",
@@ -163,10 +163,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "An initial provider refuses to give a new provider any information about known limitations and failure modes, although Art. 25(2) as replaced requires it. What is the maximum administrative fine for that undertaking under Art. 99(4) as it now reads?",
       "options": [
-        { "id": "a", "text": "Up to EUR 35 000 000 or 7 % of total worldwide annual turnover, whichever is higher." },
+        { "id": "a", "text": "Up to EUR 35 000 000 or 7 % of its total worldwide annual turnover for the preceding financial year, whichever is higher." },
         { "id": "b", "text": "Up to EUR 15 000 000 or 3 % of total worldwide annual turnover for the preceding financial year, whichever is higher." },
-        { "id": "c", "text": "Up to EUR 7 500 000 or 1 % of total worldwide annual turnover, whichever is higher." },
-        { "id": "d", "text": "None: Art. 25(2) is a cooperation duty without a sanction." }
+        { "id": "c", "text": "Up to EUR 7 500 000 or 1 % of total worldwide annual turnover for the preceding financial year, whichever is higher." },
+        { "id": "d", "text": "None: Art. 25(2) creates a cooperation duty between operators with no administrative fine attached." }
       ],
       "correct": "b",
       "explanation": "Point (da), inserted by Regulation (EU) 2026/1744 Art. 1(38)(b), lists 'obligations of providers and operators pursuant to Article 25(2) and (4)' in Art. 99(4), whose tier is 'administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher' (consolidated text). (a) is the Art. 5 tier in Art. 99(3).",
@@ -177,10 +177,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "A provider wants the quarterly retraining of its high-risk credit model to fall within the Art. 43(4) carve-out for pre-determined changes. What must its technical documentation contain under Annex IV?",
       "options": [
-        { "id": "a", "text": "Only a statement in the instructions for use that the model is retrained quarterly." },
-        { "id": "b", "text": "A detailed description of the pre-determined changes to the system and its performance, with the technical solutions adopted to keep it compliant through them (point 2(f)), and test logs and reports, dated and signed, that cover those changes (point 2(g))." },
-        { "id": "c", "text": "A new EU declaration of conformity for each retraining." },
-        { "id": "d", "text": "Nothing: continuous learning is outside Annex IV." }
+        { "id": "a", "text": "Only a short statement in the instructions for use explaining that the credit model is retrained on a quarterly schedule." },
+        { "id": "b", "text": "A detailed description of the pre-determined changes and technical solutions for continuous compliance (point 2(f)), plus dated, signed test logs and reports covering them (point 2(g))." },
+        { "id": "c", "text": "A freshly executed EU declaration of conformity and CE-marking reassessment filed after each quarterly retraining cycle." },
+        { "id": "d", "text": "Nothing in Annex IV: systems that continue to learn after deployment are governed solely by post-market monitoring plans." }
       ],
       "correct": "b",
       "explanation": "Annex IV point 2(f) asks for 'where applicable, a detailed description of pre-determined changes to the AI system and its performance, together with all the relevant information related to the technical solutions adopted to ensure continuous compliance of the AI system with the relevant requirements set out in Chapter III, Section 2'; point 2(g) asks for 'test logs and all test reports dated and signed by the responsible persons, including with regard to pre-determined changes as referred to under point (f)'. Art. 43(4) excludes from substantial modification only changes 'pre-determined by the provider at the moment of the initial conformity assessment' that 'are part of the information contained in the technical documentation referred to in point 2(f) of Annex IV'. A sentence in the instructions (a) is not that documentation.",

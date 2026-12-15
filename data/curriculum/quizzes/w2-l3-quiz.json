@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A consumer lender's in-house model estimates each applicant's probability of default from the applicant's own financial data and automatically declines above a threshold. Can the lender rely on the Art. 6(3) derogation to treat it as not high-risk?",
       "options": [
-        { "id": "a", "text": "Yes, if underwriters review the middle band, because that is a 'previously completed human activity'." },
-        { "id": "b", "text": "Yes, if the lender documents its assessment and registers the system under Art. 49(2)." },
-        { "id": "c", "text": "No: an Annex III system that performs profiling of natural persons is always high-risk, and an automatic decline materially influences the outcome in any event." },
-        { "id": "d", "text": "No, because Art. 6(3) applies only to systems under Annex I." }
+        { "id": "a", "text": "Yes, provided human underwriters review the middle score band, because that turns the model into improving a previously completed human activity." },
+        { "id": "b", "text": "Yes, provided the lender documents its non-high-risk assessment under Art. 6(4) and registers the system in the EU database under Art. 49(2)." },
+        { "id": "c", "text": "No: an Annex III system profiling natural persons is always high-risk, and automatic declines materially influence the decision." },
+        { "id": "d", "text": "No, because the Art. 6(3) non-high-risk derogation applies exclusively to safety-component systems classified under Annex I." }
       ],
       "correct": "c",
       "explanation": "Art. 6(3), third subparagraph: an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'. The first subparagraph also requires that the system does not pose a significant risk, 'including by not materially influencing the outcome of decision making'. Documentation and registration (b) are consequences of a valid derogation, not a substitute for one. Whether this model 'profiles' depends on Art. 3(52), which borrows the GDPR definition: 'any form of automated processing of personal data consisting of the use of personal data to evaluate certain personal aspects relating to a natural person', including the person's 'economic situation' and 'reliability' (GDPR Art. 4(4)). Estimating an applicant's probability of default from the applicant's own data is such an evaluation.",
@@ -37,10 +37,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A provider concludes under Art. 6(3) that its Annex III system is not high-risk. What does the verified text require of it?",
       "options": [
-        { "id": "a", "text": "Nothing further: the system is outside the Regulation." },
-        { "id": "b", "text": "It must document its assessment before placing the system on the market or putting it into service, register itself and the system under Art. 49(2), and provide the documentation on request of national competent authorities." },
-        { "id": "c", "text": "It must obtain a notified body's confirmation of the assessment." },
-        { "id": "d", "text": "It must publish the full assessment on its website." }
+        { "id": "a", "text": "Nothing further: once the provider reaches that conclusion, the system is wholly outside the Regulation and its database." },
+        { "id": "b", "text": "Document the assessment before market entry, register under Art. 49(2), and provide the documentation to authorities on request." },
+        { "id": "c", "text": "Submit the written assessment to a notified body for third-party verification and approval before placing the system on the market." },
+        { "id": "d", "text": "Publish the complete derogation assessment and underlying technical testing records publicly on the provider's website." }
       ],
       "correct": "b",
       "explanation": "Art. 6(4): document the assessment before market placement, be subject to the Art. 49(2) registration, and provide the documentation on request. Art. 49(2) requires registration in the EU database before placing on the market or putting into service.",
@@ -51,10 +51,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "What did Regulation (EU) 2026/1744 Art. 1(42) change for a provider relying on the Art. 6(3) derogation?",
       "options": [
-        { "id": "a", "text": "It abolished the Art. 49(2) registration." },
-        { "id": "b", "text": "It deleted Annex VIII, Section B, points 7 and 9, so the Art. 49(2) registration no longer includes the summary of the grounds for considering the system not high-risk, or the Member States list; the registration and the documented assessment remain." },
-        { "id": "c", "text": "It made the derogation available to profiling systems." },
-        { "id": "d", "text": "It moved the derogation from Art. 6(3) to Art. 7." }
+        { "id": "a", "text": "It abolished the Art. 49(2) EU database registration requirement for providers relying on Art. 6(3)." },
+        { "id": "b", "text": "It deleted Annex VIII, Section B, points 7 and 9 (grounds summary and Member States list), while keeping registration and documented assessment." },
+        { "id": "c", "text": "It amended Art. 6(3) so that Annex III systems performing profiling of natural persons may now use the derogation." },
+        { "id": "d", "text": "It moved the non-high-risk derogation from Art. 6(3) to Art. 7 and narrowed it to public-sector deployers." }
       ],
       "correct": "b",
       "explanation": "Art. 1(42): 'in Annex VIII, section B, points 7 and 9 are deleted'. Section B is the information submitted under Art. 49(2); per the library's verified check, point 7 was the summary of grounds under Art. 6(3) and point 9 the Member States. Art. 49(2) itself and Art. 6(4) are unchanged.",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A vendor's fraud model flags suspected identity fraud in credit applications; flagged applications are declined. On the text of Annex III point 5(b), which statement is most accurate?",
       "options": [
-        { "id": "a", "text": "It is high-risk because any model used in a credit process is covered by point 5(b)." },
-        { "id": "b", "text": "Point 5(b) excludes 'AI systems used for the purpose of detecting financial fraud'; on that purpose the fraud model is outside point 5(b), but whether it is also used to evaluate creditworthiness is a question of fact to check." },
-        { "id": "c", "text": "It is prohibited under Art. 5(1)(c) because it classifies persons." },
-        { "id": "d", "text": "Fraud models are excluded from the whole Regulation." }
+        { "id": "a", "text": "It is automatically high-risk because every scoring or screening model embedded in a consumer credit workflow falls under point 5(b)." },
+        { "id": "b", "text": "Point 5(b) excludes systems used for detecting financial fraud, though whether it also evaluates creditworthiness is a fact to check." },
+        { "id": "c", "text": "It is prohibited under Art. 5(1)(c) because flagging identity fraud classifies natural persons and leads to declined applications." },
+        { "id": "d", "text": "Financial fraud detection models are excluded from the entire AI Act, including Arts. 5 and 50 transparency rules." }
       ],
       "correct": "b",
       "explanation": "Annex III point 5(b) covers creditworthiness and credit scoring of natural persons 'with the exception of AI systems used for the purpose of detecting financial fraud'. The carve-out is framed by purpose. The exclusion is from point 5(b), not from the Regulation: Art. 50, Art. 5 and the other regimes still need their own screen.",
@@ -79,10 +79,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Who owes the duty in Art. 50(1) to ensure that people are informed they are interacting with an AI system?",
       "options": [
-        { "id": "a", "text": "The provider, as a design and development duty, unless the interaction is obvious to a reasonably well-informed, observant and circumspect person in the circumstances." },
-        { "id": "b", "text": "The deployer only, through a notice on its website." },
-        { "id": "c", "text": "The national competent authority." },
-        { "id": "d", "text": "Nobody until 2 December 2027." }
+        { "id": "a", "text": "The provider, through design and development, unless obvious to a reasonably well-informed, observant and circumspect person." },
+        { "id": "b", "text": "Only the deployer operating the customer interface, discharged by posting a general notice on its public terms-of-use webpage." },
+        { "id": "c", "text": "The national competent authority, which must publish and maintain an official register of all customer-facing AI systems." },
+        { "id": "d", "text": "No operator until 2 December 2027, when the Chapter III high-risk obligations for Annex III systems begin to apply." }
       ],
       "correct": "a",
       "explanation": "Art. 50(1): 'Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed …', unless this is obvious from the point of view of a reasonably well-informed, observant and circumspect natural person.",
@@ -107,8 +107,8 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which statement about the general-purpose AI model rules is supported by the provisions verified in this library?",
       "options": [
-        { "id": "a", "text": "Chapter V applies from 2 December 2027, with the high-risk rules." },
-        { "id": "b", "text": "Chapter V applies from 2 August 2025, and providers of models placed on the market before that date have until 2 August 2027 to comply." },
+        { "id": "a", "text": "Chapter V applies from 2 December 2027, aligned with the amended application date for Annex III high-risk systems." },
+        { "id": "b", "text": "Chapter V applies from 2 August 2025, with pre-existing models given until 2 August 2027 to comply." },
         { "id": "c", "text": "Chapter V applies only to models whose providers are established in the Union." },
         { "id": "d", "text": "A company that builds a chat assistant on a vendor's model automatically becomes the provider of the general-purpose AI model." }
       ],
@@ -121,10 +121,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which of these practices is prohibited by Art. 5(1)(c)?",
       "options": [
-        { "id": "a", "text": "Any credit score used to refuse a loan." },
-        { "id": "b", "text": "Evaluating or classifying persons over time on their social behaviour or personal or personality characteristics, where the social score leads to detrimental treatment in unrelated social contexts, or treatment unjustified or disproportionate to their social behaviour or its gravity." },
-        { "id": "c", "text": "Any processing of behavioural data by an AI system." },
-        { "id": "d", "text": "Any AI system used by a public authority." }
+        { "id": "a", "text": "Any automated credit score used by a financial institution to assess creditworthiness and refuse a consumer loan application." },
+        { "id": "b", "text": "Social scoring over time from social behaviour or personal traits causing detrimental treatment in unrelated contexts, or unjustified or disproportionate treatment." },
+        { "id": "c", "text": "Any automated processing of consumer behavioural or transaction data by a commercial AI system in the Union." },
+        { "id": "d", "text": "Any AI system deployed by a public authority to evaluate natural persons for public benefits or services." }
       ],
       "correct": "b",
       "explanation": "Art. 5(1)(c) requires evaluation or classification over a period of time based on social behaviour or personal or personality characteristics, and a social score leading to detrimental or unfavourable treatment in unrelated contexts, or treatment that is unjustified or disproportionate. A credit score used for credit (a) is not, on its face, within it.",
@@ -135,10 +135,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A lender installs software that infers the emotions of its call-centre staff from their voices during calls, to rank their performance. Under Art. 5(1)(f), what is the position?",
       "options": [
-        { "id": "a", "text": "Permitted, provided the staff are informed under Art. 50(3)." },
-        { "id": "b", "text": "Prohibited: Art. 5(1)(f) bans the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where intended for medical or safety reasons, and performance ranking is neither." },
-        { "id": "c", "text": "Prohibited only if the system was placed on the market for that specific purpose." },
-        { "id": "d", "text": "High-risk under Annex III point 4, but not prohibited." }
+        { "id": "a", "text": "Permitted, provided the call-centre staff are informed of the emotion recognition system's operation under Art. 50(3)." },
+        { "id": "b", "text": "Prohibited under Art. 5(1)(f): inferring emotions in the workplace is banned except for medical or safety reasons." },
+        { "id": "c", "text": "Prohibited only if the software vendor originally placed the system on the market for workplace emotion inference." },
+        { "id": "d", "text": "Classified as high-risk employment software under Annex III point 4, rather than prohibited under Chapter II." }
       ],
       "correct": "b",
       "explanation": "Art. 5(1)(f) prohibits 'the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons'. The lender's use is caught whatever the vendor intended (c). Art. 50(3) disclosure (a) applies to the emotion recognition uses that remain lawful; it cannot cure a prohibited one.",
@@ -149,10 +149,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A news publisher uses an AI system to draft articles on public-interest topics. Each article is edited by a journalist and published under an editor who holds editorial responsibility. Must the publisher disclose under Art. 50(4) that the text was AI-generated?",
       "options": [
-        { "id": "a", "text": "Yes, always: any AI-generated text published to the public must be labelled." },
-        { "id": "b", "text": "No: the duty does not apply where the AI-generated content has undergone a process of human review or editorial control and a natural or legal person holds editorial responsibility for the publication." },
-        { "id": "c", "text": "No, because Art. 50(4) applies only to deep fakes." },
-        { "id": "d", "text": "Only the provider of the AI system owes the disclosure." }
+        { "id": "a", "text": "Yes, always: every piece of AI-generated text published to inform the public must carry a disclosure label without exception." },
+        { "id": "b", "text": "No: it does not apply after human review or editorial control where a person holds editorial responsibility." },
+        { "id": "c", "text": "No, because Art. 50(4) applies solely to synthetic deep fakes, not text." },
+        { "id": "d", "text": "Only the upstream provider of the text-generation AI system owes the Art. 50(4) disclosure duty, not the news publisher." }
       ],
       "correct": "b",
       "explanation": "Art. 50(4), second subparagraph: deployers of an AI system that generates or manipulates text 'published with the purpose of informing the public on matters of public interest' must disclose it, but 'This obligation shall not apply ... where the AI-generated content has undergone a process of human review or editorial control and where a natural or legal person holds editorial responsibility for the publication of the content'. The first subparagraph covers deep fakes (c); the duty is the deployer's, not the provider's (d).",
@@ -163,10 +163,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "A provider's general-purpose AI model was trained with a cumulative 4 × 10^25 floating point operations. What follows under Arts. 51 and 52?",
       "options": [
-        { "id": "a", "text": "Nothing until the Commission designates the model." },
-        { "id": "b", "text": "High impact capabilities are presumed, so the model is classified as having systemic risk; the provider must notify the Commission within two weeks and may argue that, exceptionally, the model does not present systemic risks." },
-        { "id": "c", "text": "The model is a high-risk AI system under Chapter III." },
-        { "id": "d", "text": "The model is prohibited under Art. 5." }
+        { "id": "a", "text": "Nothing follows under Chapter V until the Commission individually investigates and designates the model by formal decision." },
+        { "id": "b", "text": "High impact capabilities and systemic risk are presumed; the provider must notify the Commission within two weeks and may submit rebuttal arguments." },
+        { "id": "c", "text": "The model is automatically classified as a high-risk AI system under Chapter III and must undergo Annex VI conformity assessment." },
+        { "id": "d", "text": "The model is prohibited under Art. 5 and cannot be placed on the Union market without a Commission exemption." }
       ],
       "correct": "b",
       "explanation": "Art. 51(2): high impact capabilities are presumed 'when the cumulative amount of computation used for its training measured in floating point operations is greater than' 10^25; Art. 51(1)(a) then classifies the model as having systemic risk. Art. 52(1): the provider 'shall notify the Commission without delay and in any event within two weeks'; Art. 52(2) lets it present 'sufficiently substantiated arguments' that the model does not present systemic risks. Systemic risk is a Chapter V category, not Chapter III (c).",
@@ -177,10 +177,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A market surveillance authority finds that a provider registered its Annex III system as not high-risk under Art. 6(3) in order to avoid the Chapter III, Section 2 requirements. What does Art. 80 add to an order to bring the system into compliance?",
       "options": [
-        { "id": "a", "text": "Nothing: the provider is only required to re-register." },
+        { "id": "a", "text": "Nothing further: the provider need only correct its EU database entry and re-register the system as high-risk." },
         { "id": "b", "text": "The provider is subject to fines in accordance with Art. 99 for the misclassification itself." },
-        { "id": "c", "text": "The system is automatically withdrawn from the Union market." },
-        { "id": "d", "text": "The deployer becomes the provider." }
+        { "id": "c", "text": "The AI system is automatically and permanently withdrawn from the Union market without an opportunity to remedy." },
+        { "id": "d", "text": "The deployer using the system automatically becomes the provider under Art. 25(1)." }
       ],
       "correct": "b",
       "explanation": "Art. 80(7): where the authority 'establishes that the AI system was misclassified by the provider as non-high-risk in order to circumvent the application of requirements in Chapter III, Section 2, the provider shall be subject to fines in accordance with Article 99'. Art. 80(2) and (4) separately require the provider to bring the system into compliance, with fines if it does not.",
@@ -191,10 +191,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "A machine's AI module only optimises energy use; its failure would not endanger health or safety. Under Art. 6(1a)-(1b), inserted by Regulation (EU) 2026/1744 Art. 1(8), is it a safety component?",
       "options": [
-        { "id": "a", "text": "Yes: every AI module in a product covered by Annex I is a safety component." },
-        { "id": "b", "text": "No: AI systems solely used for non-safety related aspects such as performance optimisation do not qualify as safety components, unless their failure or malfunctioning would endanger health and safety." },
-        { "id": "c", "text": "Yes, if the machine needs a third-party conformity assessment for electromagnetic interference." },
-        { "id": "d", "text": "It depends only on the provider's documentation." }
+        { "id": "a", "text": "Yes: every AI module embedded in a product governed by Annex I Union harmonisation legislation is a safety component." },
+        { "id": "b", "text": "No: non-safety optimisation modules are not safety components unless their failure would endanger health and safety." },
+        { "id": "c", "text": "Yes, whenever the machine requires third-party conformity assessment solely for non-safety risks like electromagnetic interference." },
+        { "id": "d", "text": "It depends solely on how the provider labels the energy-optimisation module in its technical documentation." }
       ],
       "correct": "b",
       "explanation": "Art. 6(1a): AI systems 'solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency, automation or convenience or quality control shall not qualify as safety components'; Art. 6(1b): those 'the failure or malfunctioning of which would endanger health and safety shall qualify'. Art. 6(1c) adds that a third-party assessment required solely for non-safety risks such as electromagnetic interference does not satisfy Art. 6(1)(b), so (c) is wrong too.",
@@ -205,10 +205,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A provider releases a general-purpose AI model under a free and open-source licence and publishes its weights, architecture and usage information. The model is not classified as having systemic risk. Which Art. 53(1) obligations still bind it?",
       "options": [
-        { "id": "a", "text": "None: open-source models are outside Chapter V." },
-        { "id": "b", "text": "All four: the open-source exception applies only to AI systems under Art. 2(12)." },
-        { "id": "c", "text": "The copyright policy (point (c)) and the public training-content summary (point (d)); the two documentation duties in points (a) and (b) do not apply." },
-        { "id": "d", "text": "Only the technical documentation for the AI Office (point (a))." }
+        { "id": "a", "text": "None of them: general-purpose AI models released under free and open-source licences fall wholly outside Chapter V." },
+        { "id": "b", "text": "All four duties: the AI Act's free and open-source exception applies exclusively to AI systems under Art. 2(12), not to models." },
+        { "id": "c", "text": "The copyright policy (point (c)) and public training-content summary (point (d)); points (a) and (b) do not apply." },
+        { "id": "d", "text": "Only maintaining technical documentation for the AI Office and national competent authorities under point (a)." }
       ],
       "correct": "c",
       "explanation": "Art. 53(2): 'The obligations set out in paragraph 1, points (a) and (b), shall not apply to providers of AI models that are released under a free and open-source licence that allows for the access, usage, modification, and distribution of the model, and whose parameters, including the weights, the information on the model architecture, and the information on model usage, are made publicly available.' Points (c) and (d) are not lifted. Had the model systemic risk, 'This exception shall not apply' and all four would bind.",
@@ -219,10 +219,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What must the copyright policy required by Art. 53(1)(c) do in particular?",
       "options": [
-        { "id": "a", "text": "Obtain a licence for every work used in training." },
-        { "id": "b", "text": "Identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790." },
-        { "id": "c", "text": "Publish the full list of training works." },
-        { "id": "d", "text": "Nothing specific: it is a general statement of intent." }
+        { "id": "a", "text": "Obtain an individual commercial copyright licence for every protected work included in the training corpus." },
+        { "id": "b", "text": "Identify and comply with, including via state-of-the-art technologies, Art. 4(3) Directive (EU) 2019/790 rights reservations." },
+        { "id": "c", "text": "Publish a complete, itemised list of every copyrighted work and web page ingested into the model's pre-training and fine-tuning sets." },
+        { "id": "d", "text": "Nothing operationally specific: Art. 53(1)(c) requires only a high-level public statement of intent to respect copyright." }
       ],
       "correct": "b",
       "explanation": "Art. 53(1)(c): providers shall 'put in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790'. Article 4(3) of that Directive is the text-and-data-mining opt-out. The training-content duty in point (d) is a 'sufficiently detailed summary' on the AI Office template, not a full list (c).",

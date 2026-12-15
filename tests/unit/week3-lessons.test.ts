@@ -48,6 +48,17 @@ describe("Week 3 lessons", () => {
     }
   });
 
+  it("do not make the correct option the longest in more than a third of each quiz's questions", () => {
+    for (const slug of WEEK3) {
+      const qs = getQuiz(getLesson(slug)!.quizId!)!.questions;
+      const longest = qs.filter((q) => {
+        const len = (id: string) => q.options.find((o) => o.id === id)!.text.length;
+        return q.options.every((o) => len(q.correct) >= o.text.length);
+      });
+      expect(longest.length, `${slug}: correct option longest in ${longest.map((q) => q.id).join(", ")}`).toBeLessThanOrEqual(Math.ceil(qs.length / 3));
+    }
+  });
+
   it("state the date of the law they rely on", () => {
     for (const slug of WEEK3) expect(getLesson(slug)!.body, slug).toContain("as of 10 December 2026");
   });

@@ -23,10 +23,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "How does the UK government's 2024 response describe its approach to AI regulation?",
       "options": [
-        { "id": "a", "text": "A single horizontal AI statute with risk tiers enforced by a new AI regulator." },
-        { "id": "b", "text": "Five cross-sectoral principles for existing regulators to interpret and apply within their remits, with a context-based approach." },
-        { "id": "c", "text": "A ban on high-risk AI uses." },
-        { "id": "d", "text": "Adoption of the EU AI Act by reference." }
+        { "id": "a", "text": "A single horizontal AI statute with statutory risk tiers enforced by a newly created central AI regulator." },
+        { "id": "b", "text": "Five cross-sectoral principles applied contextually by existing regulators within their own remits." },
+        { "id": "c", "text": "A blanket statutory prohibition on deploying high-risk AI systems across consumer-facing sectors." },
+        { "id": "d", "text": "Direct domestic adoption of the EU AI Act's risk-based framework and conformity regime by reference." }
       ],
       "correct": "b",
       "explanation": "The response confirms five principles applied by existing regulators and a context-based approach that avoids unnecessary blanket rules.",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "How did the 2026 amendment change the AI literacy obligation in AI Act Art. 4?",
       "options": [
-        { "id": "a", "text": "It repealed it entirely." },
-        { "id": "b", "text": "It requires providers and deployers to take measures to support the development of AI literacy, without guaranteeing a specific level for any individual." },
-        { "id": "c", "text": "It requires certification of every employee." },
-        { "id": "d", "text": "It moved the obligation to national parliaments only." }
+        { "id": "a", "text": "It repealed the AI literacy obligation from the Regulation entirely, leaving training voluntary." },
+        { "id": "b", "text": "Providers and deployers must take measures supporting AI literacy, without guaranteeing a specific level for anyone." },
+        { "id": "c", "text": "It introduced mandatory formal certification of AI literacy for every employee working with an AI system." },
+        { "id": "d", "text": "It shifted the AI literacy duty exclusively onto national parliaments and Member State ministries, removing operator duties." }
       ],
       "correct": "b",
       "explanation": "New Art. 4(1) (Reg. 2026/1744 Art. 1(5)) uses 'support the development of' and states that no specific level must be guaranteed; Art. 4(2) adds a supporting role for the Commission and Member States.",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under AI Act Art. 27(1), which private deployers must carry out a fundamental rights impact assessment regardless of whether they provide public services?",
       "options": [
-        { "id": "a", "text": "All deployers of any AI system." },
-        { "id": "b", "text": "Deployers of high-risk systems referred to in Annex III points 5(b) and (c) — creditworthiness/credit scoring and life and health insurance risk assessment and pricing." },
-        { "id": "c", "text": "Only deployers of general-purpose AI models." },
-        { "id": "d", "text": "Only providers established outside the EU." }
+        { "id": "a", "text": "All private deployers operating any AI system in the Union, regardless of its risk classification or sector." },
+        { "id": "b", "text": "Deployers of Annex III points 5(b) and (c) systems: creditworthiness/credit scoring and life or health insurance risk assessment and pricing." },
+        { "id": "c", "text": "Only private deployers that integrate general-purpose AI models into customer-facing products." },
+        { "id": "d", "text": "Only private providers and deployers established outside the Union whose outputs are used in the EU." }
       ],
       "correct": "b",
       "explanation": "Art. 27(1) names bodies governed by public law, private entities providing public services, and deployers of Annex III 5(b) and (c) systems.",
@@ -93,10 +93,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "Why must a researcher separate entry into force from application when citing an EU regulation?",
       "options": [
-        { "id": "a", "text": "Because they are always the same date." },
-        { "id": "b", "text": "Because a regulation can be in force while some or all of its obligations do not yet apply, and amendments can move application dates." },
-        { "id": "c", "text": "Because only the application date is published in the Official Journal." },
-        { "id": "d", "text": "Because entry into force applies only to Member States." }
+        { "id": "a", "text": "Because entry into force and application are always identical dates for every directly applicable EU regulation." },
+        { "id": "b", "text": "Because a regulation may be in force before its duties apply, and amendments can move application dates." },
+        { "id": "c", "text": "Because only the application date is published in the Official Journal, while entry into force is set internally." },
+        { "id": "d", "text": "Because entry into force binds only Member States, not private operators." }
       ],
       "correct": "b",
       "explanation": "The AI Act entered into force on 1 August 2024 while its obligations apply in stages (Art. 113), and the 2026 amendment moved several of those stages.",

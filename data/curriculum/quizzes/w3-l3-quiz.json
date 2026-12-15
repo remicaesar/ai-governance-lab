@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which right does Law No. 6698 Art. 11(1)(g) give the data subject?",
       "options": [
-        { "id": "a", "text": "A right not to be subject to any decision made with the help of a computer." },
-        { "id": "b", "text": "A right to object to a result against the person arising from analysis of the processed data exclusively by automated systems." },
-        { "id": "c", "text": "A right to an explanation of the model's logic before any processing." },
-        { "id": "d", "text": "A right to have every credit decision reviewed by a court." }
+        { "id": "a", "text": "A general right not to be subject to any decision made with the assistance of a computerised or statistical system." },
+        { "id": "b", "text": "A right to object to an adverse result arising from analysis of processed data exclusively by automated systems." },
+        { "id": "c", "text": "A pre-processing right to receive a technical explanation of the model's internal logic before any data is analysed." },
+        { "id": "d", "text": "A statutory right to have every automated credit or employment decision reviewed directly by a national court." }
       ],
       "correct": "b",
       "explanation": "Art. 11(1)(g): 'İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle kişinin kendisi aleyhine bir sonucun ortaya çıkmasına itiraz etme' (unofficial translation: to object to the occurrence of a result against the person through analysis of the processed data exclusively by automated systems). The right is exercised by application to the controller.",
@@ -23,10 +23,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "What is the starting rule in Law No. 6698 Art. 5?",
       "options": [
-        { "id": "a", "text": "Personal data may be processed freely unless the data subject objects." },
-        { "id": "b", "text": "Personal data may not be processed without the data subject's explicit consent, unless one of the conditions listed in Art. 5(2) applies." },
-        { "id": "c", "text": "Personal data may be processed only by public bodies." },
-        { "id": "d", "text": "Personal data may be processed only with the Board's prior authorisation." }
+        { "id": "a", "text": "Personal data may be processed freely by private controllers unless and until the data subject lodges an objection." },
+        { "id": "b", "text": "Personal data may not be processed without explicit consent, unless one of the conditions in Art. 5(2) applies." },
+        { "id": "c", "text": "Personal data may be processed only by public authorities or bodies acting under an express statutory mandate." },
+        { "id": "d", "text": "Personal data may be processed only after obtaining prior written authorisation from the Personal Data Protection Board." }
       ],
       "correct": "b",
       "explanation": "Art. 5(1): 'Kişisel veriler ilgili kişinin açık rızası olmaksızın işlenemez.' Art. 5(2) lists the conditions under which processing is possible without explicit consent, such as necessity for the conclusion or performance of a contract (c), a legal obligation (ç) and legitimate interests (f).",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "How did Law No. 7499 of 2 March 2024 change the treatment of special categories in Law No. 6698?",
       "options": [
-        { "id": "a", "text": "It repealed Art. 6 entirely." },
-        { "id": "b", "text": "It repealed Art. 6(2) and replaced Art. 6(3), which now prohibits processing special categories except in the listed cases." },
-        { "id": "c", "text": "It allowed special categories to be processed whenever the controller has a legitimate interest." },
-        { "id": "d", "text": "It made the KVKK's AI recommendations binding." }
+        { "id": "a", "text": "It repealed Art. 6 in its entirety, removing the statutory distinction between ordinary and special-category personal data." },
+        { "id": "b", "text": "It repealed Art. 6(2) and replaced Art. 6(3), prohibiting processing of special categories except in the listed cases." },
+        { "id": "c", "text": "It amended Art. 6 so that special categories may be processed whenever the controller has a legitimate interest." },
+        { "id": "d", "text": "It made the KVKK's AI recommendations binding for special-category data." }
       ],
       "correct": "b",
       "explanation": "Art. 6(2) is shown as repealed (Mülga: 2/3/2024-7499/33) and Art. 6(3) as replaced: 'Özel nitelikli kişisel verilerin işlenmesi yasaktır', followed by the closed list (a)-(g). Art. 6(4) adds the Board's adequate measures.",
@@ -65,9 +65,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which statement best captures the structural difference between GDPR Art. 22 and Law No. 6698 Art. 11(1)(g) (interpretation)?",
       "options": [
-        { "id": "a", "text": "There is none: both are identical rights not to be subject to automated decisions." },
-        { "id": "b", "text": "GDPR Art. 22 works as a qualified prohibition with exceptions and safeguards that the controller must design around; Art. 11(1)(g) is a right the data subject must invoke by objecting." },
-        { "id": "c", "text": "Art. 11(1)(g) applies only to public authorities." },
+        { "id": "a", "text": "There is no structural difference: both provisions establish identical ex ante prohibitions on solely automated decision-making." },
+        { "id": "b", "text": "GDPR Art. 22 works as a qualified prohibition with exceptions and safeguards; Art. 11(1)(g) is a right invoked by objecting." },
+        { "id": "c", "text": "Art. 11(1)(g) applies exclusively to Turkish public authorities, whereas GDPR Art. 22 binds both public and private controllers." },
         { "id": "d", "text": "GDPR Art. 22 applies only to decisions that are partly automated." }
       ],
       "correct": "b",
@@ -79,10 +79,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "What was the status of the Turkish AI bill 2/2234 on the Grand National Assembly's record on 10 December 2026?",
       "options": [
-        { "id": "a", "text": "Enacted and published in the Resmî Gazete." },
-        { "id": "b", "text": "Withdrawn by its sponsor." },
+        { "id": "a", "text": "Enacted by the Grand National Assembly, signed by the President and published in the Resmî Gazete." },
+        { "id": "b", "text": "Formally withdrawn from the legislative agenda by its sponsor after initial committee review." },
         { "id": "c", "text": "In committee ('KOMİSYONDA'), with no result, before its main committee since 25 June 2024." },
-        { "id": "d", "text": "Adopted by the General Assembly, awaiting presidential approval." }
+        { "id": "d", "text": "Adopted by the General Assembly in plenary session and awaiting presidential approval." }
       ],
       "correct": "c",
       "explanation": "The record, re-checked on 10 December 2026, shows 'Son Durumu KOMİSYONDA' and no result, with the bill before its main committee (industry, trade, energy, natural resources, information and technology) since 25 June 2024. The library has verified the bill's number, date, title and status only. In a comparison it is a proposal.",
@@ -93,10 +93,10 @@
       "competency": "POLICY_ANALYSIS",
       "prompt": "How should the Türkiye AI Action Plan 2026-2030 be labelled in a comparison of AI regulation?",
       "options": [
-        { "id": "a", "text": "As law: it was published in the Resmî Gazete, so it binds private companies." },
-        { "id": "b", "text": "As guidance: a Presidential Circular (Resmî Gazete, 18 August 2026, No. 33344) setting policy; it does not by itself create obligations for private parties (interpretation)." },
-        { "id": "c", "text": "As a proposal pending in the Grand National Assembly." },
-        { "id": "d", "text": "As a treaty." }
+        { "id": "a", "text": "As binding law: publication in the Resmî Gazete turns a Presidential Circular into a statute binding private companies." },
+        { "id": "b", "text": "As guidance: a Presidential Circular (Resmî Gazete, 18 August 2026, No. 33344) setting policy, creating no private duties by itself (interpretation)." },
+        { "id": "c", "text": "As a legislative proposal currently pending committee review before the Grand National Assembly of Türkiye." },
+        { "id": "d", "text": "As a binding international treaty ratified by Türkiye and published in the Official Gazette." }
       ],
       "correct": "b",
       "explanation": "The library verifies the circular's title, its date (17 August 2026) and its publication (18 August 2026, No. 33344). Publication in the Official Gazette does not turn a policy circular into a statute; the reading that it creates no private obligations by itself is interpretation.",
@@ -107,10 +107,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "A fetch of a Turkish law's page on mevzuat.gov.tr returns a page without the text of the law. What is the right next step?",
       "options": [
-        { "id": "a", "text": "Use a law firm's English summary instead and cite it as the law." },
-        { "id": "b", "text": "Use the consolidated PDF the same site serves, check the amendment notes, and record the failed fetch; if no official copy can be read, mark the provision unverified." },
-        { "id": "c", "text": "Conclude that the law has been repealed." },
-        { "id": "d", "text": "Quote the law from memory, labelled as interpretation." }
+        { "id": "a", "text": "Rely on a law firm's English summary of the statute instead and cite that secondary summary directly as the governing Turkish law." },
+        { "id": "b", "text": "Read the site's consolidated PDF, check amendment notes, log the failed fetch, or mark unverified if no official copy exists." },
+        { "id": "c", "text": "Conclude that the absence of HTML text on mevzuat.gov.tr means the statute has been repealed and is no longer in force." },
+        { "id": "d", "text": "Quote the statutory article from memory without checking an official source and label the quotation as interpretation." }
       ],
       "correct": "b",
       "explanation": "mevzuat.gov.tr renders its legislation pages with JavaScript; the library reads consolidated texts from its PDF endpoint, which carries the amendment notes. A failed fetch is a gap to record, never a reason to rely on secondary summaries or memory.",
@@ -121,10 +121,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "QPD Engine's transaction categoriser labels payments as 'healthcare'. In the EU, which verified rule speaks directly to using such information in a creditworthiness assessment?",
       "options": [
-        { "id": "a", "text": "AI Act Art. 99(3)" },
-        { "id": "b", "text": "Consumer Credit Directive (EU) 2023/2225 Art. 18(3): the information used shall not include the special categories of data referred to in GDPR Art. 9(1)." },
-        { "id": "c", "text": "Law No. 6698 Art. 11(1)(g)" },
-        { "id": "d", "text": "None: EU law is silent on the inputs of credit models." }
+        { "id": "a", "text": "AI Act Art. 99(3), which prohibits using transaction categories in consumer credit scoring and sets the top fine tier." },
+        { "id": "b", "text": "CCD2 (Directive (EU) 2023/2225) Art. 18(3): creditworthiness information shall not include GDPR Art. 9(1) special categories." },
+        { "id": "c", "text": "Law No. 6698 Art. 11(1)(g), which applies directly across EU Member States to ban health-related transaction tags in credit scoring." },
+        { "id": "d", "text": "None: EU consumer credit and data protection law are silent on what input categories a scoring model may process." }
       ],
       "correct": "b",
       "explanation": "CCD2 Art. 18(3) excludes the GDPR Art. 9(1) special categories from the creditworthiness information; Member States apply their measures from 20 November 2026 (Art. 48(1)). In Türkiye the parallel question arises under Law No. 6698 Art. 6.",
@@ -135,10 +135,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Comparing the EU, the US and Türkiye, whose rules are verified in the library, for QPD Engine, which finding is best supported (interpretation)?",
       "options": [
-        { "id": "a", "text": "Only the EU gives the applicant any protection at the moment of decision." },
-        { "id": "b", "text": "The applicant's protection at the moment of decision converges (not being subject to it, reasons, explanation, objection), while the duty holder differs: EU provider and deployer duties, the US creditor, Turkish controllers." },
-        { "id": "c", "text": "All three regulate how the model must be built before it is used." },
-        { "id": "d", "text": "The UK's rules on automated decisions are verified in the library and identical to the EU's." }
+        { "id": "a", "text": "Only the EU provides the credit applicant with any enforceable legal protection at the moment an automated decision is taken." },
+        { "id": "b", "text": "Decision-time protection converges (not being subject to it, reasons, explanation, objection), while duty holders differ: EU providers/deployers, US creditors, Turkish controllers." },
+        { "id": "c", "text": "All three jurisdictions already regulate how a credit-scoring model must be designed, tested and documented before deployment." },
+        { "id": "d", "text": "The UK's rules on automated decision-making are verified in this library and are substantively identical to EU GDPR Art. 22." }
       ],
       "correct": "b",
       "explanation": "The EU, the US and Türkiye each offer something at the moment of decision; only the EU, and Colorado from 1 January 2027, regulate the system's design and governance. The duty holder is the deeper difference, which is why the same model needs a different contract in each market. The UK is left out because its position rests on rules not yet verified in the library (Arts. 22A-22D).",

@@ -23,10 +23,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "Which statement best describes inference?",
       "options": [
-        { "id": "a", "text": "The process of adjusting model parameters to reduce a loss on historical data." },
-        { "id": "b", "text": "Using a trained model, with its parameters typically fixed, to compute an output for a new input." },
-        { "id": "c", "text": "Collecting and labelling training data." },
-        { "id": "d", "text": "Comparing a model's predictions on a held-out test set." }
+        { "id": "a", "text": "The iterative process of adjusting model parameters to minimise a loss function on historical training data." },
+        { "id": "b", "text": "Using a trained model, with parameters typically fixed, to produce an output for a new input." },
+        { "id": "c", "text": "Collecting, cleaning and labelling historical records to assemble a dataset before training begins." },
+        { "id": "d", "text": "Evaluating a trained model's predictions against labels on a held-out validation or test dataset." }
       ],
       "correct": "b",
       "explanation": "Training adjusts parameters; inference uses the trained model on new inputs. The distinction tracks a shift in control from developer to deployer.",
@@ -37,10 +37,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "A credit model outputs a probability of default. Where is the approve/decline outcome usually determined?",
       "options": [
-        { "id": "a", "text": "Entirely inside the model's parameters." },
-        { "id": "b", "text": "In thresholds and business rules applied to the score, which are design choices of the organisation." },
-        { "id": "c", "text": "By the training data vendor." },
-        { "id": "d", "text": "By the national supervisory authority." }
+        { "id": "a", "text": "Entirely inside the model's learned parameters, which directly emit binding approve or decline decisions." },
+        { "id": "b", "text": "In thresholds and business rules applied to the score, chosen by the organisation." },
+        { "id": "c", "text": "By the external data vendor that supplied the historical training records." },
+        { "id": "d", "text": "By the national supervisory authority, which sets uniform approval cut-offs for lenders." }
       ],
       "correct": "b",
       "explanation": "Scores are not decisions. Thresholds and workflow — chosen by the organisation — convert a score into an outcome and fix the error trade-off.",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 3(4), a 'deployer' is:",
       "options": [
-        { "id": "a", "text": "Any person who develops an AI system." },
-        { "id": "b", "text": "A person using an AI system under its authority, except in the course of a personal non-professional activity." },
-        { "id": "c", "text": "Only public authorities using AI systems." },
-        { "id": "d", "text": "The person who first makes an AI system available on the Union market." }
+        { "id": "a", "text": "Any natural or legal person that develops an AI system or commissions its development." },
+        { "id": "b", "text": "A person using an AI system under its authority, except in a personal non-professional activity." },
+        { "id": "c", "text": "Only public authorities and bodies governed by public law when operating an AI system." },
+        { "id": "d", "text": "The natural or legal person that first makes an AI system available on the Union market, paid or free." }
       ],
       "correct": "b",
       "explanation": "Art. 3(4) defines the deployer by use under its authority, excluding personal non-professional activity. (d) describes placing on the market (Art. 3(9)).",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A lender builds a scoring system in-house and uses it only for its own lending in the EU. Which is the best starting analysis?",
       "options": [
-        { "id": "a", "text": "It is only a deployer, because it never sells the system." },
-        { "id": "b", "text": "It can be both provider and deployer: 'putting into service' includes supply for own use (Art. 3(11)), and it uses the system under its authority (Art. 3(4))." },
-        { "id": "c", "text": "It is neither, because in-house systems are outside the AI Act." },
-        { "id": "d", "text": "It is an importer." }
+        { "id": "a", "text": "Only a deployer, because it uses the system internally and never places it on the Union market for sale." },
+        { "id": "b", "text": "Both provider and deployer: 'putting into service' includes supply for own use (Art. 3(11)), alongside use under its authority (Art. 3(4))." },
+        { "id": "c", "text": "Neither role, because AI systems built and operated strictly in-house fall outside the AI Act's scope." },
+        { "id": "d", "text": "An importer, because it brings a newly developed scoring model into commercial operation in the Union." }
       ],
       "correct": "b",
       "explanation": "Art. 3(3) covers a person that develops a system and puts it into service under its own name; Art. 3(11) includes supply for own use. Roles are assessed per system.",
@@ -79,10 +79,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "What does retrieval augmentation (RAG) change in a language-model system?",
       "options": [
-        { "id": "a", "text": "It retrains the model's parameters on new documents." },
-        { "id": "b", "text": "It supplies retrieved documents as input at inference time, without changing the model's parameters." },
-        { "id": "c", "text": "It removes the possibility of incorrect outputs." },
-        { "id": "d", "text": "It converts the model into a rule-based system." }
+        { "id": "a", "text": "It retrains and permanently updates the language model's parameters whenever new documents are added." },
+        { "id": "b", "text": "It supplies retrieved documents as inference-time input, without changing the model's parameters." },
+        { "id": "c", "text": "It eliminates hallucinations by restricting the model to quoting verified passages word for word." },
+        { "id": "d", "text": "It converts the statistical language model into a deterministic rule-based retrieval system." }
       ],
       "correct": "b",
       "explanation": "RAG changes inputs, not parameters. That moves part of the system's behaviour into the deployer's sphere of control (what is retrieved). It reduces but does not eliminate unsupported outputs.",

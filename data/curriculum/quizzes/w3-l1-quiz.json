@@ -9,10 +9,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "The Turkish AI bill 2/2234 was submitted to the Grand National Assembly on 24 June 2024 and is shown 'in committee' on the Assembly's record. Which nature label belongs on a comparison cell that rests on it?",
       "options": [
-        { "id": "a", "text": "law, because it was submitted to the legislature" },
-        { "id": "b", "text": "proposal: a text that is not in force, whatever its prospects" },
-        { "id": "c", "text": "guidance, because it is not binding" },
-        { "id": "d", "text": "interpretation, because its outcome is uncertain" }
+        { "id": "a", "text": "law, because it was formally submitted to the national legislature and assigned a bill number" },
+        { "id": "b", "text": "proposal: a legislative text not yet in force, whatever its prospects" },
+        { "id": "c", "text": "guidance, because a pending committee bill is a non-binding public instrument" },
+        { "id": "d", "text": "interpretation, because its final outcome is uncertain" }
       ],
       "correct": "b",
       "explanation": "A bill in committee is a proposal. Guidance is a non-binding instrument issued by a public body (a policy paper, regulator guidance); interpretation is an analyst's reading. Submission to the legislature does not make a text law.",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Compare AI Act Art. 3(1) with the OECD definition (May 2024 update). Where is the main difference in wording?",
       "options": [
-        { "id": "a", "text": "Only the OECD text requires the system to infer from its input how to generate outputs." },
-        { "id": "b", "text": "Only the AI Act lists recommendations and decisions among the outputs." },
-        { "id": "c", "text": "The AI Act puts autonomy and adaptiveness into the definition itself; the OECD text describes them in a separate sentence on how systems vary." },
-        { "id": "d", "text": "The OECD definition is limited to machine-learning systems." }
+        { "id": "a", "text": "Only the OECD definition requires the system to infer from the input it receives how to generate its outputs." },
+        { "id": "b", "text": "Only AI Act Art. 3(1) lists predictions, content, recommendations and decisions among a system's outputs." },
+        { "id": "c", "text": "Art. 3(1) puts autonomy and adaptiveness inside the definition; the OECD puts them in a separate sentence." },
+        { "id": "d", "text": "The May 2024 OECD definition applies solely to machine-learning systems trained on large datasets." }
       ],
       "correct": "c",
       "explanation": "From 'for explicit or implicit objectives' to 'physical or virtual environments' the two texts are the same. Art. 3(1) adds that the system 'is designed to operate with varying levels of autonomy' and 'may exhibit adaptiveness after deployment'; the OECD text says that 'Different AI systems vary in their levels of autonomy and adaptiveness after deployment.'",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Colorado's SB26-189 was signed on 14 May 2026. A lender in Denver declines a consumer's application on 20 December 2026 using a scoring model. Does SB26-189's reenacted part 17 govern that decision?",
       "options": [
-        { "id": "a", "text": "Yes: it became law when the Governor signed it." },
+        { "id": "a", "text": "Yes: the reenacted part 17 took legal effect immediately when the Governor signed the bill on 14 May 2026." },
         { "id": "b", "text": "No: it takes effect on 1 January 2027 and applies to consequential decisions made on or after that date." },
-        { "id": "c", "text": "Yes, because Colorado statutes apply from the start of the legislative session in which they pass." },
-        { "id": "d", "text": "No: it applies only to developers, never to lenders." }
+        { "id": "c", "text": "Yes, because Colorado statutes apply retroactively from the start of the legislative session in which they pass." },
+        { "id": "d", "text": "No: it imposes duties only on developers, never on lenders." }
       ],
       "correct": "b",
       "explanation": "Section 5 of SB26-189 makes the act take effect on 1 January 2027 (with listed provisions taking effect on passage) and apply to consequential decisions made on or after that date. A decision in December 2026 falls under the regime that applied before; Lesson 2 deals with that regime and its status in the library.",
@@ -65,10 +65,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "Which sentence about Türkiye can you defend in a comparative note written on 10 December 2026?",
       "options": [
-        { "id": "a", "text": "Türkiye has no AI law." },
-        { "id": "b", "text": "Türkiye regulates AI only through soft law." },
-        { "id": "c", "text": "This project has identified no enacted horizontal AI statute in Türkiye as of 10 December 2026; AI-related obligations it has verified arise from general law such as Law No. 6698, and an AI bill (2/2234) is in committee." },
-        { "id": "d", "text": "Türkiye will adopt an AI act modelled on the EU's in 2027." }
+        { "id": "a", "text": "Türkiye has no enacted statutes or binding legal rules governing artificial intelligence systems." },
+        { "id": "b", "text": "Türkiye regulates artificial intelligence exclusively through non-binding soft law and policy circulars." },
+        { "id": "c", "text": "No enacted horizontal AI statute was identified in Türkiye as of 10 December 2026; verified duties arise under general law such as Law No. 6698, with bill 2/2234 in committee." },
+        { "id": "d", "text": "Türkiye will enact a comprehensive horizontal AI statute modelled directly on the EU AI Act in 2027." }
       ],
       "correct": "c",
       "explanation": "Absence is a claim about a search: say what was searched and when, and what was found instead. (a) and (b) overstate what any search can show; (d) is a prediction, not a statement about the law.",
@@ -79,10 +79,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A developer established in the United States never places its scoring system on the Union market, but a lender in the Netherlands uses the scores it returns through an API. Which AI Act route is the one to examine first?",
       "options": [
-        { "id": "a", "text": "Art. 2(1)(b): deployers established in the Union." },
-        { "id": "b", "text": "Art. 2(1)(c): providers and deployers in a third country, where the output produced by the AI system is used in the Union." },
-        { "id": "c", "text": "None: a third-country developer is outside the Regulation unless it has a Union establishment." },
-        { "id": "d", "text": "Art. 2(1)(g): affected persons." }
+        { "id": "a", "text": "Art. 2(1)(b): deployers established in the Union, which pulls their upstream third-country vendors into scope." },
+        { "id": "b", "text": "Art. 2(1)(c): third-country providers and deployers where the AI system's output is used in the Union." },
+        { "id": "c", "text": "None: a third-country developer remains outside the Regulation unless it has a branch or establishment in the Union." },
+        { "id": "d", "text": "Art. 2(1)(g): affected persons located in the Union who receive API-generated scores." }
       ],
       "correct": "b",
       "explanation": "The output route in Art. 2(1)(c) reaches third-country providers and deployers 'where the output produced by the AI system is used in the Union'. The Dutch lender is separately within Art. 2(1)(b) as a deployer established in the Union.",
@@ -93,10 +93,10 @@
       "competency": "RESEARCH_METHODOLOGY",
       "prompt": "What may you state in a comparative note about the Council of Europe Framework Convention on AI (CETS No. 225), using only this library?",
       "options": [
-        { "id": "a", "text": "That the EU, the UK and the US have ratified it and it is in force." },
-        { "id": "b", "text": "That it is a non-binding recommendation like the OECD's." },
-        { "id": "c", "text": "That it is a treaty, and that its signature, ratification and entry-into-force status could not be verified here because coe.int refused access; check the Treaty Office chart before stating it." },
-        { "id": "d", "text": "Nothing at all: an unverified source must not be mentioned." }
+        { "id": "a", "text": "That the EU, the UK and the US have each signed and ratified CETS No. 225, and that the convention is already in force across all three." },
+        { "id": "b", "text": "That CETS No. 225 is a non-binding international recommendation comparable in legal effect to the OECD and UNESCO instruments." },
+        { "id": "c", "text": "That it is a treaty whose signature, ratification and entry-into-force status is unverified here; check the Treaty Office chart." },
+        { "id": "d", "text": "Nothing at all: an unverified international instrument must be omitted completely from a comparative note." }
       ],
       "correct": "c",
       "explanation": "The library records the convention as a treaty whose status is not verified (access refused on 1 and 17 November and 10 December 2026). Naming an unverified instrument with that note is correct practice; stating its status from memory is not.",
@@ -121,10 +121,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A comparative table says the EU 'lets providers opt out of the high-risk rules by self-assessment'. For QPD Engine, which profiles natural persons, why is that misleading?",
       "options": [
-        { "id": "a", "text": "Because the Art. 6(3) derogation is available only to public authorities." },
-        { "id": "b", "text": "Because an Annex III system 'shall always be considered to be high-risk where the AI system performs profiling of natural persons'." },
-        { "id": "c", "text": "Because Annex III does not cover credit scoring." },
-        { "id": "d", "text": "Because the derogation was repealed in 2026." }
+        { "id": "a", "text": "Because the Art. 6(3) non-high-risk derogation is restricted exclusively to public authorities and EU institutions." },
+        { "id": "b", "text": "Because an Annex III system is always considered high-risk where it performs profiling of natural persons." },
+        { "id": "c", "text": "Because Annex III covers employment and biometric uses only, and does not include consumer creditworthiness scoring." },
+        { "id": "d", "text": "Because Regulation (EU) 2026/1744 repealed the Art. 6(3) derogation in full before Annex III took effect." }
       ],
       "correct": "b",
       "explanation": "Art. 6(3) lets a provider conclude that an Annex III system is not high-risk only where it poses no significant risk and meets one of four conditions, and never where it profiles natural persons. A comparison that omits the profiling exception misdescribes the EU rule for credit scoring.",
