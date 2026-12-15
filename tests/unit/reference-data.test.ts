@@ -4,10 +4,11 @@ import sourcesFile from "@/data/seed/sources.json";
 import developmentsFile from "@/data/seed/developments.json";
 import comparisonFile from "@/data/jurisdictions/comparison.json";
 import * as s from "@/lib/db/schema";
+import { openDatabase } from "@/lib/db/open";
 import { seedReferenceData } from "@/lib/db/seed";
 import * as c from "@/lib/services/compliance";
 import * as lib from "@/lib/services/library";
-import { listProvisionChecks } from "@/lib/services/provisions";
+import { listProvisionChecks, provisionBasis } from "@/lib/services/provisions";
 import {
   LOCAL_EDIT_MARK,
   buildReferenceSeed,
@@ -39,6 +40,28 @@ const provisionOf = (p: unknown) => (typeof p === "string" ? p : (p as { provisi
 const changes = (db: ReturnType<typeof memoryDb>, key: string, entity = "source") => lib.listReferenceChanges(db, entity, key);
 
 describe("versioned reference data", () => {
+  it("updates revision-10 AI Act databases with the Week 4 notified-body verification checks", () => {
+    const id = "eu-ai-act-2024-1689";
+    const prior = seedWith((raw) => {
+      const rec = raw.sources.sources.find((x) => x.id === id)! as SeedRec;
+      rec.rev = 10;
+      rec.verifiedProvisions = rec.verifiedProvisions!.filter((p) => !["Art. 28(1)", "Art. 30(1)-(4)"].includes(provisionOf(p)));
+    });
+    const db = openDatabase(":memory:", { seed: false });
+    try {
+      seedReferenceData(db, prior);
+      for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).not.toBe("VERIFIED");
+      seedReferenceData(db, loadReferenceSeed());
+      expect(sourceSeedMeta(db, id)!.seedRev).toBeGreaterThan(10);
+      for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).toBe("VERIFIED");
+      expect(changes(db, id)).toEqual([expect.objectContaining({ action: "reference_update" })]);
+      seedReferenceData(db, loadReferenceSeed());
+      expect(changes(db, id)).toHaveLength(1);
+    } finally {
+      db.$client.close();
+    }
+  });
+
   it("seeds a fresh database at the current revision, with provision checks and a first verification entry, and no history noise", () => {
     const db = memoryDb();
     expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: REV });
