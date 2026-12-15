@@ -50,5 +50,5 @@ test("the Quillmere case shows Exercise 6, the capstone proposal, with its marki
   await page.goto("/compliance/cases/fintech-credit-scoring#capstone-proposal-8");
   const ex = page.getByTestId("exercise-capstone-proposal-8");
   await expect(ex.getByRole("heading", { level: 2 })).toHaveText("Exercise 6 — Capstone gate 1: research question and proposal");
-  await expect(ex.getByRole("row").filter({ hasText: "Feasibility and sources plan" })).toContainText("Art. 101 TFEU");
+  await expect(ex.getByRole("row").filter({ hasText: "Feasibility and sources plan" })).toContainText("eu-tfeu-competition");
 });
