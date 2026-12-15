@@ -71,7 +71,7 @@
         { "id": "d", "text": "Art. 86 gives the right against the provider, so Quillmere answers as provider while the GDPR rights run against it as controller." }
       ],
       "correct": "c",
-      "explanation": "Art. 86(3): 'This Article shall apply only to the extent that the right referred to in paragraph 1 is not otherwise provided for under Union law.' Art. 86(1) runs against the deployer and is not limited to solely automated decisions. How far GDPR Art. 15(1)(h), as read in C-203/22, already provides the right is a question of interpretation to argue and label.",
+      "explanation": "Art. 86(3): 'This Article shall apply only to the extent that the right referred to in paragraph 1 is not otherwise provided for under Union law.' Art. 86(1) runs against the deployer and is not limited to solely automated decisions. How far GDPR Art. 15(1)(h), as read in C-203/22, already provides the right is a question of interpretation to argue and label. Art. 86 has the general application date of 2 August 2026, distinct from the Annex III Chapter III date of 2 December 2027 for Art. 26(11) (Art. 113 as amended). Applicability to pre-existing systems requires the Art. 111(2) transition analysis; this role-play assumes the duties apply.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 86(3)" }
     },
     {
