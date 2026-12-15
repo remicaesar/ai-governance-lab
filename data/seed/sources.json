@@ -138,7 +138,7 @@
       ],
       "reviewIntervalMonths": 3,
       "fetch": {"recipe": "celex", "target": "32024R1689", "licence": "open"},
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "eu-ai-omnibus-2026-1744",
