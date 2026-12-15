@@ -1,3 +1,5 @@
+# Development log
+
 ## 2026-12-15 — Week 4 resumed after the Art. 53 verification merge
 
 Branch `fm/aigl-edu-week4`. Resolved the interrupted rebase onto the merged Week 6 and Art. 53 verification work, preserving their source checks, tests and documentation as well as the Week 4 additions. The cancelled validation run returned branch custody before editing resumed; earlier review fixes remain in history.
@@ -7,8 +9,6 @@ Branch `fm/aigl-edu-week4`. Resolved the interrupted rebase onto the merged Week
 - Quizzes retain eight questions each and the 50% policy-analysis blueprint. Questions now assess the carve-out and the Commission fine route. Unit content checks and the browser badge assertion follow the verified provisions; both main's completed Weeks 5 and 6 and Week 4's policy-brief rubric are kept in the docs.
 - The conditional existing-law lesson remains Lesson 4.1: Week 3 did not teach these EU layers. No other week's lessons or UI were changed. `.github/workflows/tide.yml` remains untouched.
 - Local validation on current `origin/main` (3bbe6e8): `npm test` (1,540 passed), `npm run typecheck`, `npm run lint`, `npm run build`, and `AIGL_E2E_PORT=3194 npm run test:e2e` (54 passed). Refreshed the installed dependencies from the current lockfile after rebasing; no dependency manifests changed. Corrected the copyright source record's stale cross-reference to Art. 53, retaining its verification evidence and revision 2.
-
-# Development log
 
 ## 2026-12-10 — Week 4 written: existing law, instrument choice, enforcement and AI markets
 
