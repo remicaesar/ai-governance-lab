@@ -88,7 +88,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       ) : null}
 
       <Section title="Products">
-        <div className="overflow-x-auto">
+        <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="product-catalogue">
             <thead>
               <tr>
@@ -117,7 +117,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         const systems = c.listSystems(db, o.id);
         return (
           <Section key={o.id} title={o.name}>
-            <div className="overflow-x-auto">
+            <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
               <table className="table" data-testid={`reports-org-${o.id}`}>
                 <thead>
                   <tr>
@@ -152,7 +152,7 @@ function IssuePanel({ ws, readOnly, product, subjectId, name, issues, preparedBy
       <p className="mb-3 text-sm text-muted">{product.description} For: {product.audience}.</p>
       <p className="mb-3 text-xs text-muted">{REVIEW_MEANING} Reviewing and issuing rebuild the document and are refused if the records changed after the draft was prepared.</p>
       {issues.length ? (
-        <div className="mb-4 overflow-x-auto">
+        <div className="table-wrap mb-4 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="issue-history">
             <thead>
               <tr>

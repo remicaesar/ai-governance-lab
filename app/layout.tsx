@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 // Inter, self-hosted from the npm package (weight and optical-size axes); nothing is fetched at runtime.
 import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
-import { MobileNav, Sidebar, TopBar } from "@/components/navigation/Sidebar";
+import { MobileNav, QuickFindShell, Sidebar, TopBar } from "@/components/navigation/Sidebar";
 import { ActiveMatterBanner } from "@/components/layout/WorkspaceBanner";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { hostedState } from "@/lib/hosted/server";
@@ -48,15 +48,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <div aria-hidden="true" className="ambient" />
         <div className="flex min-h-screen">
           <Sidebar />
-          <div className="min-w-0 flex-1">
-            <MobileNav />
-            <TopBar />
-            <main id="main" className="mx-auto max-w-[1440px] px-4 pt-6 pb-28 sm:px-6 md:px-8 md:pt-10 lg:pb-16 xl:px-10">
-              {hosted.hosted ? <DemoBanner showLogout /> : null}
-              <ActiveMatterBanner />
-              {children}
-            </main>
-          </div>
+          <QuickFindShell>
+            <div className="min-w-0 flex-1">
+              <MobileNav />
+              <TopBar />
+              <main id="main" className="mx-auto max-w-[1440px] px-4 pt-6 pb-28 sm:px-6 md:px-8 md:pt-10 lg:pb-16 xl:px-10">
+                {hosted.hosted ? <DemoBanner showLogout /> : null}
+                <ActiveMatterBanner />
+                {children}
+              </main>
+            </div>
+          </QuickFindShell>
         </div>
       </body>
     </html>

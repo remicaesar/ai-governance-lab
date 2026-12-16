@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassSearch, type GlassSearchItem } from "@/components/liquid-glass/glass-search";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -18,6 +18,18 @@ import { useLayout } from "./useLayout";
  * every width.
  */
 export type QuickFind = { sources: GlassSearchItem[]; systems: GlassSearchItem[]; wsKey: string | null };
+
+const QuickFindContext = createContext<QuickFind | null>(null);
+
+/** Provides the quick-find dataset once across both mobile and desktop shells so RSC payloads do not serialize it twice. */
+export function QuickFindProvider({ find, children }: { find: QuickFind; children: React.ReactNode }) {
+  return <QuickFindContext.Provider value={find}>{children}</QuickFindContext.Provider>;
+}
+
+function useQuickFind(prop?: QuickFind): QuickFind {
+  const ctx = useContext(QuickFindContext);
+  return prop ?? ctx ?? { sources: [], systems: [], wsKey: null };
+}
 
 /** TIDE, the primary action: ink glass, with its icon; marked as the current page while on /tide. */
 export function TideButton({ size = "md", only = "mobile" }: { size?: "sm" | "md" | "lg"; only?: "mobile" | "desktop" }) {
@@ -91,19 +103,20 @@ function QuickFindField({ find, className, hint = false }: { find: QuickFind; cl
 }
 
 /** The phone's quick-find, at the top of the navigation sheet. */
-export function PhoneQuickFind({ find }: { find: QuickFind }) {
-  return <QuickFindField find={find} className="w-full" />;
+export function PhoneQuickFind({ find }: { find?: QuickFind }) {
+  return <QuickFindField find={useQuickFind(find)} className="w-full" />;
 }
 
 /** Wide screens: a floating glass bar, 60px tall under a 12px gap (72px in all, the sticky offset), with the quick-find at one end and TIDE at the other. */
-export function QuickBar({ find }: { find: QuickFind }) {
+export function QuickBar({ find }: { find?: QuickFind }) {
   const layout = useLayout();
+  const resolved = useQuickFind(find);
   useQuickFindShortcut();
   return (
     <div className="sticky top-0 z-30 hidden lg:block">
       <div className="mx-auto max-w-[1440px] px-8 pt-3 xl:px-10">
         <GlassSurface only="desktop" className="flex h-[60px] items-center justify-between gap-6 rounded-full py-1.5 pr-1.5 pl-2" data-testid="glass-bar">
-          {layout === "mobile" ? <span /> : <QuickFindField find={find} className="w-full max-w-[460px]" hint />}
+          {layout === "mobile" ? <span /> : <QuickFindField find={resolved} className="w-full max-w-[460px]" hint />}
           <TideButton size="lg" only="desktop" />
         </GlassSurface>
       </div>

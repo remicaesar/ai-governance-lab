@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { LOCAL_TOOLS, SANITIZED_EXPORTS, listSpecs } from "@/lib/services/artifacts";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { Pill } from "@/components/ui/Badges";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -20,38 +22,50 @@ export default function ArtifactsPage() {
       <Section title="1. Local interactive tools (work without any API key)">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {LOCAL_TOOLS.map((t) => (
-            <Link key={t.key} href={t.href} className="card block hover:bg-surface-2">
-              <div className="font-semibold">{t.title}</div>
-              <p className="mt-1 text-sm text-muted">{t.description}</p>
-            </Link>
+            <GlassSurface key={t.key} className="h-full rounded-2xl">
+              <Link href={t.href} className="flex h-full flex-col rounded-2xl p-5 transition-colors hover:bg-white/35 dark:hover:bg-white/5">
+                <div className="font-semibold text-ink">{t.title}</div>
+                <p className="mt-1 text-sm text-muted">{t.description}</p>
+              </Link>
+            </GlassSurface>
           ))}
         </div>
       </Section>
-      <div className="grid gap-8 xl:grid-cols-2">
-        <Section title="2. Sanitized data exports for Artifacts">
-          <p className="mb-2 text-sm text-muted">Public reference data only. Progress, notes, written work, journal entries and compliance records are never included.</p>
-          <ul className="space-y-1 text-sm">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section className="panel" aria-labelledby="art-exports-h">
+          <h2 id="art-exports-h" className="panel-title mb-2">2. Sanitized data exports for Artifacts</h2>
+          <p className="mb-3 text-sm text-muted">Public reference data only. Progress, notes, written work, journal entries and compliance records are never included.</p>
+          <ul className="divide-y divide-rule text-sm">
             {Object.entries(SANITIZED_EXPORTS).map(([k, v]) => (
-              <li key={k} className="flex justify-between gap-2 border-b border-line py-1">
+              <li key={k} className="flex justify-between gap-2 py-2 first:pt-0 last:pb-0">
                 {v.title}
                 <a className="link shrink-0" href={`/api/export/artifact/${k}`}>JSON</a>
               </li>
             ))}
           </ul>
-        </Section>
-        <Section title="3. How to publish a Claude Artifact (manual, from Claude Code)">
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
+        </section>
+        <section className="panel" aria-labelledby="art-pub-h">
+          <h2 id="art-pub-h" className="panel-title mb-2">3. How to publish a Claude Artifact (manual, from Claude Code)</h2>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm">
             <li>Download a sanitized export above and keep it in <code>artifacts/exports/</code> (generated files are git-ignored).</li>
             <li>In a Claude Code session in this project, ask Claude to build a self-contained HTML page from that file and save it under <code>artifacts/specifications/</code> or the session scratchpad.</li>
             <li>Ask Claude to publish that file with its Artifact tool. Published Artifacts are private by default; you choose whether to share the link.</li>
             <li>Paste the resulting <code>https://claude.ai/…</code> URL into the specification below to keep track of it.</li>
           </ol>
-          <p className="mt-2 text-xs text-muted">This application never publishes anything and holds no credentials. See <code>docs/ARTIFACTS.md</code> for supported data flows and limits. Artifact publishing was not exercised during the initial build.</p>
-        </Section>
+          <p className="mt-3 text-xs text-muted">This application never publishes anything and holds no credentials. See <code>docs/ARTIFACTS.md</code> for supported data flows and limits. Artifact publishing was not exercised during the initial build.</p>
+        </section>
       </div>
+      <div className="mt-10">
       <Section title="Artifact specifications">
-        {specs.length === 0 ? <p className="mb-3 text-sm text-muted">No specifications stored yet.</p> : (
-          <table className="table mb-4">
+        {specs.length === 0 ? (
+          <div className="mb-4">
+            <EmptyState title="No specifications stored yet">
+              Record a specification below to track standalone Artifact builds, their sanitized data export, and publication links.
+            </EmptyState>
+          </div>
+        ) : (
+          <div className="table-wrap mb-4 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+          <table className="table">
             <thead><tr><th>Title</th><th>Data</th><th>Status</th><th>Publication URL</th></tr></thead>
             <tbody>
               {specs.map((s) => (
@@ -72,6 +86,7 @@ export default function ArtifactsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         <ActionForm action={createSpecAction} className="card grid max-w-3xl gap-2 md:grid-cols-2">
           <input name="title" className="input" placeholder="Artifact title" aria-label="Title" required />
@@ -88,6 +103,7 @@ export default function ArtifactsPage() {
           <div><SubmitButton>Store specification</SubmitButton></div>
         </ActionForm>
       </Section>
+      </div>
     </div>
   );
 }

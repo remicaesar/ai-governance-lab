@@ -40,7 +40,7 @@ export default async function MatrixPage({ searchParams }: { searchParams: Promi
         <button className="btn" type="submit">Apply</button>
       </form>
       <div className="mb-3 flex flex-wrap gap-2 text-xs">{NATURES.map((n) => <NatureBadge key={n} nature={n} />)}</div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
         <table className="table min-w-[900px]" data-testid="matrix-table">
           <thead>
             <tr>

@@ -4,6 +4,7 @@ import { listWrittenWork } from "@/lib/services/progress";
 import { listProjects } from "@/lib/services/research";
 import { listSystems } from "@/lib/services/compliance";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Pill } from "@/components/ui/Badges";
 
 export const metadata = { title: "Portfolio" };
@@ -18,8 +19,11 @@ export default function PortfolioPage() {
       <PageHeader title="Portfolio and completed work" subtitle="All written work, research outputs and draft compliance reports, with Markdown export. Items you flag appear in the portfolio selection." />
       <Section title="Written work">
         {work.length === 0 ? (
-          <p className="text-sm text-muted">No written work saved yet.</p>
+          <EmptyState title="No written work saved yet">
+            Written answers from Academy lessons and Compliance Lab case exercises appear here with Markdown export.
+          </EmptyState>
         ) : (
+          <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table">
             <thead>
               <tr>
@@ -53,6 +57,7 @@ export default function PortfolioPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         {work.length ? (
           <p className="mt-2 text-sm">
@@ -65,11 +70,13 @@ export default function PortfolioPage() {
       </Section>
       <Section title="Research outputs">
         {projects.length === 0 ? (
-          <p className="text-sm text-muted">No research projects yet.</p>
+          <EmptyState title="No research projects yet">
+            Projects started in the Research Studio appear here as they move from question to final draft.
+          </EmptyState>
         ) : (
-          <ul className="space-y-1 text-sm">
+          <ul className="panel divide-y divide-rule text-sm">
             {projects.map((p) => (
-              <li key={p.id} className="flex justify-between gap-2 border-b border-line py-1">
+              <li key={p.id} className="flex justify-between gap-2 py-2 first:pt-0 last:pb-0">
                 <Link className="link" href={`/research/${p.id}`}>
                   {p.title}
                 </Link>
@@ -85,13 +92,13 @@ export default function PortfolioPage() {
         )}
       </Section>
       <Section title="Draft compliance reports">
-        <ul className="space-y-1 text-sm">
+        <ul className="panel divide-y divide-rule text-sm">
           {systems.map((s) => (
-            <li key={s.id} className="flex justify-between gap-2 border-b border-line py-1">
+            <li key={s.id} className="flex justify-between gap-2 py-2 first:pt-0 last:pb-0">
               <Link className="link" href={`/compliance/systems/${s.id}?tab=report`}>
                 {s.name}
               </Link>
-              <a className="link text-xs" href={`/api/export/audit/${s.id}`}>
+              <a className="link shrink-0 text-xs" href={`/api/export/audit/${s.id}`}>
                 draft audit report .md
               </a>
             </li>

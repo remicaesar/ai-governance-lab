@@ -69,7 +69,8 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
         <button className="btn" type="submit">Apply</button>
       </form>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="overflow-x-auto">
+        <div>
+        <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="act-table">
             <thead><tr><th>Art.</th><th>Heading</th><th>Chapter / section</th><th>Applies from</th><th>2026 amendment</th></tr></thead>
             <tbody>
@@ -90,12 +91,13 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
               })}
             </tbody>
           </table>
+        </div>
           <h2 className="h2 mt-8 mb-2">Articles inserted by Regulation (EU) 2026/1744</h2>
           <ul className="text-sm">{structure.insertedByAmendment.map((a) => <li key={a.number}><span className="font-mono">Art. {a.number}</span> — {a.title}</li>)}</ul>
         </div>
         <aside>
           {selected ? (
-            <div className="card sticky top-4 space-y-3">
+            <div className="card sticky top-20 space-y-3">
               <h2 className="h3">Art. {selected.number} — {selected.title}</h2>
               <p className="text-xs text-muted">Chapter {selected.chapter}{selected.section ? `, Section ${selected.section}` : ""}. Applies from: {applicationNote(selected.chapter, selected.section, selected.number)}.</p>
               {selected.amendedBy.length ? <p className="text-xs text-warn">Amended by Reg. (EU) 2026/1744 {selected.amendedBy.join(", ")} — read the amending text.</p> : null}

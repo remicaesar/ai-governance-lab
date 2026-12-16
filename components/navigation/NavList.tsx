@@ -12,13 +12,13 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-export function NavList({ groups, large = false }: { groups: NavGroup[]; large?: boolean }) {
+export function NavList({ groups, large = false, emphasize = false }: { groups: NavGroup[]; large?: boolean; emphasize?: boolean }) {
   const pathname = usePathname();
   return (
     <div className="space-y-5">
       {groups.map((g, gi) => (
         <div key={g.label ?? `g${gi}`}>
-          {g.label ? <p className="mb-1 px-2.5 text-xs text-muted">{g.label}</p> : null}
+          {g.label ? <p className="mb-1 px-2.5 text-xs font-medium text-muted">{g.label}</p> : null}
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const active = isActive(pathname, item.href);
@@ -27,7 +27,7 @@ export function NavList({ groups, large = false }: { groups: NavGroup[]; large?:
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-md px-2.5 transition-colors duration-100 ${large ? "min-h-11 text-[15px]" : "min-h-8 text-sm"} ${active ? "bg-active text-ink" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+                    className={`flex items-center gap-2.5 rounded-md px-2.5 transition-colors duration-100 ${large ? "min-h-11 text-[15px]" : "min-h-8 text-sm"} ${emphasize ? "font-medium" : ""} ${active ? "bg-active text-ink" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
                   >
                     <Icon name={item.icon} className={active ? "text-ink" : ""} />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>

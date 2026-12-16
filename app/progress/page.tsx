@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { getWeeks, getAllLessons } from "@/lib/content/curriculum";
 import { dashboardData, listQuizAttempts, listWrittenWork, listLessonProgress, recentUtcDays } from "@/lib/services/progress";
 import { COMPETENCIES, COMPETENCY_LABELS } from "@/lib/models/taxonomy";
-import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { CompetencyBars } from "@/components/visualizations/CompetencyBars";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -32,8 +32,9 @@ export default function ProgressPage() {
   return (
     <div>
       <PageHeader title="Learning progress" subtitle="Visualisation of your recorded activity only. Empty charts mean no activity has been recorded — no history is invented." />
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section title="Week completion">
+      <div className="mb-8 grid gap-4 lg:grid-cols-2">
+        <section className="panel" aria-labelledby="prog-weeks-h">
+          <h2 id="prog-weeks-h" className="panel-title mb-3">Week completion</h2>
           <svg viewBox="0 0 400 180" className="w-full max-w-lg" role="img" aria-label="Lessons completed per week">
             {d.weeks.map((w, i) => {
               const x = 15 + i * 48;
@@ -48,9 +49,10 @@ export default function ProgressPage() {
               );
             })}
           </svg>
-          <p className="text-xs text-muted">Weeks without lessons yet (outline only) are shown as “—”.</p>
-        </Section>
-        <Section title="Activity, last 14 days">
+          <p className="mt-2 text-xs text-muted">Weeks without lessons yet (outline only) are shown as “—”.</p>
+        </section>
+        <section className="panel" aria-labelledby="prog-act-h">
+          <h2 id="prog-act-h" className="panel-title mb-3">Activity, last 14 days</h2>
           <svg viewBox="0 0 420 140" className="w-full max-w-lg" role="img" aria-label="Recorded events per day for the last 14 days">
             {days.map((x, i) => {
               const h = (x.n / max) * 100;
@@ -64,12 +66,13 @@ export default function ProgressPage() {
             })}
             <line x1="5" x2="415" y1="110" y2="110" stroke="var(--border)" />
           </svg>
-          <p className="text-xs text-muted">Counts quiz attempts, lesson completions and written-work saves (UTC days).</p>
-        </Section>
+          <p className="mt-2 text-xs text-muted">Counts quiz attempts, lesson completions and written-work saves (UTC days).</p>
+        </section>
       </div>
-      <Section title="Competencies: assessed vs self-reported">
+      <section className="panel mb-8" aria-labelledby="prog-comp-h">
+        <h2 id="prog-comp-h" className="panel-title mb-3">Competencies: assessed vs self-reported</h2>
         <CompetencyBars assessed={d.assessed} selfRatings={d.selfRatings} />
-        <ActionForm action={addSelfRatingAction} className="card mt-4 grid max-w-3xl gap-2 sm:grid-cols-4">
+        <ActionForm action={addSelfRatingAction} className="mt-4 grid max-w-3xl gap-2 rounded-lg bg-surface-2 p-4 sm:grid-cols-4">
           <select name="competency" className="input sm:col-span-2" aria-label="Competency">
             {COMPETENCIES.map((c) => <option key={c} value={c}>{COMPETENCY_LABELS[c]}</option>)}
           </select>
@@ -79,19 +82,23 @@ export default function ProgressPage() {
           <SubmitButton primary={false}>Record self-rating</SubmitButton>
           <input name="note" className="input sm:col-span-4" placeholder="Why this rating? (optional)" aria-label="Note" />
         </ActionForm>
-      </Section>
-      <Section title="Areas requiring revision">
-        {d.revision.length === 0 ? <p className="text-sm text-muted">No assessed competency below 70% in latest attempts.</p> : (
-          <ul className="list-disc pl-5 text-sm">{d.revision.map((r) => <li key={r.competency}>{COMPETENCY_LABELS[r.competency]} — {r.percent}%</li>)}</ul>
-        )}
-      </Section>
-      <Section title="Completed work history">
-        {history.length === 0 ? <p className="text-sm text-muted">No recorded activity yet. <Link className="link" href="/academy/weeks/1">Start Week 1</Link>.</p> : (
-          <ul className="text-sm" data-testid="history">
-            {history.slice(0, 100).map((h, i) => <li key={i} className="border-b border-line py-1"><span className="mr-2 font-mono text-xs text-muted">{h.at.slice(0, 16).replace("T", " ")}</span>{h.text}</li>)}
-          </ul>
-        )}
-      </Section>
+      </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="panel" aria-labelledby="prog-rev-h">
+          <h2 id="prog-rev-h" className="panel-title mb-3">Areas requiring revision</h2>
+          {d.revision.length === 0 ? <p className="rounded-lg bg-surface-2 px-3.5 py-3 text-[13px] text-muted">No assessed competency below 70% in latest attempts.</p> : (
+            <ul className="list-disc pl-5 text-sm">{d.revision.map((r) => <li key={r.competency}>{COMPETENCY_LABELS[r.competency]} — {r.percent}%</li>)}</ul>
+          )}
+        </section>
+        <section className="panel" aria-labelledby="prog-hist-h">
+          <h2 id="prog-hist-h" className="panel-title mb-3">Completed work history</h2>
+          {history.length === 0 ? <p className="rounded-lg bg-surface-2 px-3.5 py-3 text-[13px] text-muted">No recorded activity yet. <Link className="link" href="/academy/weeks/1">Start Week 1</Link>.</p> : (
+            <ul className="text-sm" data-testid="history">
+              {history.slice(0, 100).map((h, i) => <li key={i} className="border-b border-rule py-1.5 last:border-b-0"><span className="mr-2 font-mono text-xs text-muted">{h.at.slice(0, 16).replace("T", " ")}</span>{h.text}</li>)}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
