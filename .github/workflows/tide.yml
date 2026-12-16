@@ -46,7 +46,7 @@ jobs:
         env:
           TIDE_URL: ${{ secrets.TIDE_URL }}
           TIDE_KEY: ${{ secrets.TIDE_KEY }}
-          # The checker this workflow was generated for; copy the workflow again from TIDE when it changes.
+          # The exact checker to download; copy the workflow again from TIDE to upgrade it.
           CHECKER_SHA256: 6cb1f63c9bc11c8966ae23da9c51f61a06af0657dda87fce2367b83892718331
         run: |
           set -euo pipefail
@@ -56,7 +56,7 @@ jobs:
           fi
           curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \
             -H "Authorization: Bearer $TIDE_KEY" \
-            -o "$RUNNER_TEMP/aigl-tide-check.mjs" "${TIDE_URL%/}/api/tide/checker"
+            -o "$RUNNER_TEMP/aigl-tide-check.mjs" "${TIDE_URL%/}/api/tide/checker?sha=$CHECKER_SHA256"
           actual="$(sha256sum "$RUNNER_TEMP/aigl-tide-check.mjs" | cut -d ' ' -f 1)"
           if [ "$actual" != "$CHECKER_SHA256" ]; then
             echo "::error::TIDE serves a different checker than this workflow pins. Copy the current workflow from the TIDE dashboard: ${TIDE_URL%/}/tide"

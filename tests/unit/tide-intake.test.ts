@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,7 +9,7 @@ import { listAudit } from "@/lib/services/audit";
 import { fullBackup } from "@/lib/services/backup";
 import * as tide from "@/lib/services/tide";
 import { handleIntake, type IntakeRequest } from "@/lib/tide/intake";
-import { handleCheckerDownload } from "@/lib/tide/checker";
+import { handleCheckerDownload, recordCheckerBuild, storedCheckerBuild } from "@/lib/tide/checker";
 import { hashRepositoryKey, parseRepositoryKey, REPOSITORY_KEY_RE } from "@/lib/tide/key";
 import { TideRateLimiter } from "@/lib/tide/rate-limit";
 import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES } from "@/lib/tide/schema";
@@ -333,6 +334,47 @@ describe("the intake endpoint (handleIntake)", () => {
 });
 
 describe("the checker download (handleCheckerDownload)", () => {
+  it("retains exact builds across deployments and database reopen, even without a current bundle", async () => {
+    const { key } = tide.connectRepository(db, { fullName: "owner/acme" });
+    const file = path.join(base, "current.mjs");
+    const oldBytes = Buffer.from("console.log('old build');\n");
+    fs.writeFileSync(file, oldBytes);
+    const oldSha = createHash("sha256").update(oldBytes).digest("hex");
+    expect(recordCheckerBuild(db, file)?.sha256).toBe(oldSha);
+    recordCheckerBuild(db, file); // Recording twice keeps one immutable entry.
+    expect(db.select().from(s.tideCheckerBuilds).all()).toHaveLength(1);
+    fs.writeFileSync(file, "console.log('new build with different bytes');\n");
+    const current = recordCheckerBuild(db, file)!;
+    expect(current.sha256).not.toBe(oldSha);
+    db.$client.close();
+    db = openDatabase(path.join(base, "tide", "tide.sqlite"), { seed: false });
+    expect(storedCheckerBuild(db, oldSha)?.bytes).toEqual(oldBytes);
+    const download = (sha?: string) => handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file, sha });
+    expect((await download()).bytes).toEqual(current.bytes);
+    expect((await download(current.sha256)).bytes).toEqual(current.bytes);
+    fs.unlinkSync(file);
+    const old = await download(oldSha);
+    expect(old.status).toBe(200);
+    expect(old.bytes).toEqual(oldBytes);
+    expect(old.headers["X-Checker-SHA256"]).toBe(oldSha);
+    expect((await download()).status).toBe(503);
+  });
+
+  it("refuses unknown and malformed hashes without substituting a build, and authenticates first", async () => {
+    const { key } = tide.connectRepository(db, { fullName: "owner/acme" });
+    const file = path.join(base, "current.mjs");
+    fs.writeFileSync(file, "console.log('current');\n");
+    const download = (sha: string, auth: string | null = `Bearer ${key}`) => handleCheckerDownload(db, auth, "192.0.2.1", limiter(), { file, sha });
+    const unknown = await download("0".repeat(64));
+    expect(unknown).toMatchObject({ status: 404, error: expect.stringMatching(/Copy the current workflow.*\/tide/) });
+    expect(unknown.bytes).toBeUndefined();
+    for (const sha of ["", "../checker", "A".repeat(64)]) expect((await download(sha)).status).toBe(400);
+    for (const sha of ["invalid", "0".repeat(64), recordCheckerBuild(db, file)!.sha256]) {
+      expect((await download(sha, null)).status).toBe(401);
+      expect((await download(sha, "Bearer nonsense")).status).toBe(401);
+    }
+  });
+
   it("serves the built checker with its SHA-256 to a valid key only", async () => {
     const { repo, key } = tide.connectRepository(db, { fullName: "owner/acme" });
     const file = path.join(base, "aigl-tide-check.mjs");

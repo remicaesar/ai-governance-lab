@@ -5,7 +5,7 @@
  * checker's pinned SHA-256. On every pull request it:
  *
  *  1. checks out the pull request's head with full history (no token kept),
- *  2. downloads the checker from TIDE (GET /api/tide/checker, with the key)
+ *  2. downloads the pinned checker from TIDE (GET /api/tide/checker?sha=..., with the key)
  *     and stops unless the file matches the pinned SHA-256,
  *  3. runs it: repo:check against the merge base, writing the comment and the
  *     summary into the runner's temporary directory (outside the checkout),
@@ -83,7 +83,7 @@ jobs:
         env:
           TIDE_URL: \${{ secrets.TIDE_URL }}
           TIDE_KEY: \${{ secrets.TIDE_KEY }}
-          # The checker this workflow was generated for; copy the workflow again from TIDE when it changes.
+          # The exact checker to download; copy the workflow again from TIDE to upgrade it.
           CHECKER_SHA256: ${opts.checkerSha256}
         run: |
           set -euo pipefail
@@ -93,7 +93,7 @@ jobs:
           fi
           curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \\
             -H "Authorization: Bearer $TIDE_KEY" \\
-            -o "$RUNNER_TEMP/aigl-tide-check.mjs" "\${TIDE_URL%/}/api/tide/checker"
+            -o "$RUNNER_TEMP/aigl-tide-check.mjs" "\${TIDE_URL%/}/api/tide/checker?sha=$CHECKER_SHA256"
           actual="$(sha256sum "$RUNNER_TEMP/aigl-tide-check.mjs" | cut -d ' ' -f 1)"
           if [ "$actual" != "$CHECKER_SHA256" ]; then
             echo "::error::TIDE serves a different checker than this workflow pins. Copy the current workflow from the TIDE dashboard: \${TIDE_URL%/}/tide"

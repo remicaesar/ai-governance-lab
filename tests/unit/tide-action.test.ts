@@ -285,7 +285,7 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
       const r = download(fixtureSha);
       expect(r.code, r.output).toBe(0);
       expect(r.calls).toHaveLength(1);
-      expect(r.calls[0]).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", "https://tide.example/api/tide/checker"]));
+      expect(r.calls[0]).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", `https://tide.example/api/tide/checker?sha=${fixtureSha}`]));
       expect(fs.readFileSync(path.join(r.temp, "aigl-tide-check.mjs"), "utf8")).toBe("console.log('the checker');\n");
     });
 

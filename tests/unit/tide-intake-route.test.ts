@@ -1,10 +1,12 @@
 import { NextRequest } from "next/server";
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTempData } from "./actions/harness";
 
 vi.mock("server-only", () => ({}));
 
 import { getTideDb } from "@/lib/db";
+import { tideCheckerBuilds } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/hosted/password";
 import * as tide from "@/lib/services/tide";
 import { INTAKE_SCHEMA_ID, MAX_INTAKE_BYTES } from "@/lib/tide/schema";
@@ -89,5 +91,26 @@ describe("POST /api/tide/intake in hosted mode", () => {
     const res = await GET(new NextRequest("https://demo.example/api/tide/checker"));
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ ok: false, error: expect.any(String) });
+  });
+
+  it("GET /api/tide/checker serves the requested archived hash and reports an unknown one", async () => {
+    await stubHosted();
+    const { GET } = await import("@/app/api/tide/checker/route");
+    const { key } = tide.connectRepository(getTideDb(), { fullName: "owner/checker-route" });
+    const bytes = Buffer.from("// archived checker route fixture\n");
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    getTideDb().insert(tideCheckerBuilds).values({ sha256, bytes }).run();
+    const request = (sha: string, authorized = true) => new NextRequest(`https://demo.example/api/tide/checker?sha=${sha}`, {
+      headers: authorized ? { authorization: `Bearer ${key}` } : {},
+    });
+    const ok = await GET(request(sha256));
+    expect(ok.status).toBe(200);
+    expect(Buffer.from(await ok.arrayBuffer())).toEqual(bytes);
+    expect(ok.headers.get("x-checker-sha256")).toBe(sha256);
+    expect((await GET(request(sha256, false))).status).toBe(401);
+    const unknown = await GET(request("0".repeat(64)));
+    expect(unknown.status).toBe(404);
+    expect(await unknown.json()).toEqual({ ok: false, error: expect.stringMatching(/Copy the current workflow/) });
+    expect((await GET(request("invalid"))).status).toBe(400);
   });
 });
