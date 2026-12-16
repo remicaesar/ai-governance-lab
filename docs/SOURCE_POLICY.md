@@ -68,7 +68,7 @@ Authoring rules for seed changes:
 
 The `--due-only` filter allows one UTC calendar day of tolerance before an automatic source's normal due date. This affects selection only; the cadence and manual-source reminder dates stay the same.
 
-eCFR hashes include the latest amendment date and content-version list, excluding `meta.latest_issue_date`: eCFR can republish without amending the watched part. The first check after this normalisation change can differ from an old hash that included the issue date; subsequent republications alone do not change the hash.
+eCFR hashes include `meta.latest_amendment_date` and substantive (or removed) `content_versions` entries, excluding `meta.latest_issue_date` and non-substantive republication entries (`substantive: false` when not `removed`): eCFR can republish without amending the watched part. The first check after this normalisation change can differ from an old hash that included those fields; subsequent non-substantive republications alone do not change the hash.
 
 The CLI supplies the missing GlobalSign GCC R46 OV TLS CA 2025 intermediate only for HTTPS requests to `kvkk.gov.tr` and `www.kvkk.gov.tr`. Certificate chain and hostname verification remain enabled, and each redirect selects trust again. No global CA setting is changed. The bundled intermediate (`lib/sources/fetchers/kvkk-ca.ts`) expires on 23 June 2029; when the site's chain changes, obtain its issuer certificate from GlobalSign and verify its fingerprint before replacing the bundle.
 
