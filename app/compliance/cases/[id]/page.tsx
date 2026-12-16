@@ -108,7 +108,7 @@ export default async function CasePage({ params }: Props) {
                   ) : null}
                 </div>
                 <h3 className="h3 mt-6 mb-2">Rubric</h3>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
                   <table className="table">
                     <thead>
                       <tr>

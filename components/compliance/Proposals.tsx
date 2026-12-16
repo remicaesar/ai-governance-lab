@@ -155,7 +155,7 @@ export function ProposalsPanel({
       {view.decided.length ? (
         <>
           <h3 className="h3 mt-6 mb-2">Decided proposals ({view.decided.length})</h3>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table" data-testid="decided-proposals">
               <thead>
                 <tr>

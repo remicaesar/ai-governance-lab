@@ -63,7 +63,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             ) : null}
             {stage === "sources" ? (
               <div>
-                <table className="table mb-4">
+                <div className="mb-4 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+                <table className="table">
                   <thead><tr><th>Source</th><th>Role</th><th>Reading</th><th>Status</th></tr></thead>
                   <tbody>
                     {sources.map(({ link, source }) => (
@@ -85,6 +86,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                     ))}
                   </tbody>
                 </table>
+                </div>
                 <ActionForm action={linkSourceAction} className="grid gap-2 md:grid-cols-3">
                   <input type="hidden" name="projectId" value={p.id} />
                   <select name="sourceId" className="input md:col-span-2" aria-label="Library source">

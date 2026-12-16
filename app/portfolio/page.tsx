@@ -92,18 +92,24 @@ export default function PortfolioPage() {
         )}
       </Section>
       <Section title="Draft compliance reports">
-        <ul className="panel divide-y divide-rule text-sm">
-          {systems.map((s) => (
-            <li key={s.id} className="flex justify-between gap-2 py-2 first:pt-0 last:pb-0">
-              <Link className="link" href={`/compliance/systems/${s.id}?tab=report`}>
-                {s.name}
-              </Link>
-              <a className="link shrink-0 text-xs" href={`/api/export/audit/${s.id}`}>
-                draft audit report .md
-              </a>
-            </li>
-          ))}
-        </ul>
+        {systems.length === 0 ? (
+          <EmptyState title="No AI systems registered yet">
+            AI systems registered in the Compliance Lab appear here with Markdown audit report export.
+          </EmptyState>
+        ) : (
+          <ul className="panel divide-y divide-rule text-sm">
+            {systems.map((s) => (
+              <li key={s.id} className="flex justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                <Link className="link" href={`/compliance/systems/${s.id}?tab=report`}>
+                  {s.name}
+                </Link>
+                <a className="link shrink-0 text-xs" href={`/api/export/audit/${s.id}`}>
+                  draft audit report .md
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
     </div>
   );

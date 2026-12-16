@@ -68,6 +68,7 @@ export function GapFindings({
         {grouped.hygiene.obligations.length === 0 && grouped.hygiene.controls.length === 0 ? (
           <p className="text-sm text-muted">No record-hygiene findings.</p>
         ) : (
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="hygiene-findings">
             <thead>
               <tr>
@@ -93,6 +94,7 @@ export function GapFindings({
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

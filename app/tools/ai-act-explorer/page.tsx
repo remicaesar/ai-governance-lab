@@ -70,7 +70,7 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
       </form>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
-        <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+        <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="act-table">
             <thead><tr><th>Art.</th><th>Heading</th><th>Chapter / section</th><th>Applies from</th><th>2026 amendment</th></tr></thead>
             <tbody>

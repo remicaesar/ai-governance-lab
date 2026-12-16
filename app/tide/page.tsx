@@ -294,7 +294,7 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
           </p>
 
           <Section title="Repositories">
-            <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+            <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
               <table className="table min-w-[44rem]" data-testid="tide-repos">
                 <thead>
                   <tr>

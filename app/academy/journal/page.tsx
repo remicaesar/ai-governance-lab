@@ -52,6 +52,7 @@ export default function JournalPage() {
           {sessions.length === 0 ? (
             <p className="text-sm text-muted">No sessions recorded.</p>
           ) : (
+            <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table">
               <thead>
                 <tr>
@@ -73,6 +74,7 @@ export default function JournalPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </Section>
         <Section title="Journal">

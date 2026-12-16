@@ -232,7 +232,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
               An obligation citing this source is VERIFIED only when the source is VERIFIED and every provision it cites falls under a VERIFIED check here (a check for Art. 26 covers Art. 26(1); one for Art. 26(1) does not cover Art. 26). The weakest check that covers a provision decides: a weaker check on a part lowers the whole, and a narrower check cannot lift a weaker check recorded on its parent — re-record the parent instead. A provision qualified by another instrument (&quot;AI Act Art. 4&quot; on an amending regulation) needs a check for that instrument.
             </p>
             {checks.length ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
                 <table className="table text-sm" data-testid="provision-checks">
                   <thead>
                     <tr>
@@ -288,7 +288,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
               Every check by <code>npm run sources:refresh</code>, by hand, or carried in from reference data. A check records what the endpoint returned (a block page counts as blocked, not as a reading) and hashes of the normalised text and of each verified provision. It never changes a status. Diffs are kept only for open-licence texts, in the local cache.
             </p>
             {sourceChecks.length ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
                 <table className="table text-xs" data-testid="source-checks">
                   <thead>
                     <tr>
@@ -417,7 +417,8 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
           </Section>
           <Section title={`Citation records (${citations.length})`}>
             {citations.length ? (
-              <table className="table mb-3">
+              <div className="mb-3 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+              <table className="table">
                 <thead>
                   <tr>
                     <th>Pinpoint</th>
@@ -437,6 +438,7 @@ export default async function SourcePage({ params, searchParams }: { params: Pro
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : (
               <p className="mb-3 text-sm text-muted">No citation records yet.</p>
             )}

@@ -452,6 +452,7 @@ function ClassificationTab({ db, ws, systemId }: { db: DB; ws: Workspace; system
         </Section>
       </div>
       <Section title="Answers recorded">
+        <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
         <table className="table">
           <thead><tr><th>Group</th><th>Question</th><th>Answer</th></tr></thead>
           <tbody>
@@ -467,6 +468,7 @@ function ClassificationTab({ db, ws, systemId }: { db: DB; ws: Workspace; system
             ))}
           </tbody>
         </table>
+        </div>
         {latest.analystNotes ? <p className="card mt-3 text-sm whitespace-pre-wrap">Analyst notes: {latest.analystNotes}</p> : null}
         <p className="mt-2 text-xs text-muted">Ruleset {latest.rulesetVersion} · saved {latest.createdAt.slice(0, 16).replace("T", " ")} UTC · {history.length} screening(s) on record. Supporting legal sources: the AI Act and amending regulation in the library.</p>
       </Section>

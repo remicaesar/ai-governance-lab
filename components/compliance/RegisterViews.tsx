@@ -132,7 +132,7 @@ export function RiskRegister({ ws, systemId, risks, controls, readOnly }: { ws: 
             <RiskMatrix data={ia.riskMatrix(risks, "inherent")} title="Inherent risk: likelihood × severity" testId="risk-matrix-inherent" />
             <RiskMatrix data={ia.riskMatrix(risks, "residual")} title="Residual risk: likelihood × severity" testId="risk-matrix-residual" />
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table" data-testid="risk-table">
               <thead>
                 <tr><th>Ref</th><th>Category</th><th>Risk</th><th>Affected persons</th><th>Inherent</th><th>Residual</th><th>Owner</th><th>Controls</th><th>Status</th></tr>
@@ -296,7 +296,7 @@ export function EvidenceRegister({
           Each item is a file in this matter&apos;s files folder or an external reference, linked to the controls it supports. An implemented or tested control with a linked item no longer raises the &quot;no evidence&quot; finding. The register records where evidence is; it does not open or assess the files. Items recorded from a repository scan are technical presence only: they show the control in the code at a commit, not that it operates effectively or meets a legal requirement, and they are flagged for re-check if their finding is later rejected or a rescan no longer sees it.
         </p>
         {items.length ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table" data-testid="evidence-table">
               <thead>
                 <tr><th>Ref</th><th>Kind</th><th>Title</th><th>Location</th><th>Date</th><th>Provided by</th><th>Supports controls</th></tr>
@@ -375,7 +375,7 @@ export function EvidenceRegister({
               A read-only listing of the files in the matter&apos;s own <code>files/</code> folder (hidden files and links are not listed). Files are not opened or served here.
             </p>
             {files.length ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
                 <table className="table" data-testid="matter-files">
                   <thead><tr><th>Path</th><th>Size</th><th>Modified (UTC)</th><th>In the register</th></tr></thead>
                   <tbody>
@@ -520,7 +520,7 @@ export function RemediationPlan({
         Actions to close gap-analysis findings or treat risks. Create one from a finding on the Gap analysis tab (it keeps the finding and its links) or add one by hand here. The reports print the plan.
       </p>
       {actions.length ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="remediation-table">
             <thead>
               <tr><th>Ref</th><th>Action</th><th>Linked to</th><th>From finding</th><th>Owner</th><th>Due</th><th>Priority</th><th>Status</th></tr>

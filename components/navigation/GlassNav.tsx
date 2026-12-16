@@ -26,9 +26,10 @@ export function QuickFindProvider({ find, children }: { find: QuickFind; childre
   return <QuickFindContext.Provider value={find}>{children}</QuickFindContext.Provider>;
 }
 
-function useQuickFind(prop?: QuickFind): QuickFind {
+function useQuickFind(): QuickFind {
   const ctx = useContext(QuickFindContext);
-  return prop ?? ctx ?? { sources: [], systems: [], wsKey: null };
+  if (!ctx) throw new Error("useQuickFind must be used within QuickFindProvider");
+  return ctx;
 }
 
 /** TIDE, the primary action: ink glass, with its icon; marked as the current page while on /tide. */
@@ -103,20 +104,20 @@ function QuickFindField({ find, className, hint = false }: { find: QuickFind; cl
 }
 
 /** The phone's quick-find, at the top of the navigation sheet. */
-export function PhoneQuickFind({ find }: { find?: QuickFind }) {
-  return <QuickFindField find={useQuickFind(find)} className="w-full" />;
+export function PhoneQuickFind() {
+  return <QuickFindField find={useQuickFind()} className="w-full" />;
 }
 
 /** Wide screens: a floating glass bar, 60px tall under a 12px gap (72px in all, the sticky offset), with the quick-find at one end and TIDE at the other. */
-export function QuickBar({ find }: { find?: QuickFind }) {
+export function QuickBar() {
   const layout = useLayout();
-  const resolved = useQuickFind(find);
+  const find = useQuickFind();
   useQuickFindShortcut();
   return (
     <div className="sticky top-0 z-30 hidden lg:block">
       <div className="mx-auto max-w-[1440px] px-8 pt-3 xl:px-10">
         <GlassSurface only="desktop" className="flex h-[60px] items-center justify-between gap-6 rounded-full py-1.5 pr-1.5 pl-2" data-testid="glass-bar">
-          {layout === "mobile" ? <span /> : <QuickFindField find={resolved} className="w-full max-w-[460px]" hint />}
+          {layout === "mobile" ? <span /> : <QuickFindField find={find} className="w-full max-w-[460px]" hint />}
           <TideButton size="lg" only="desktop" />
         </GlassSurface>
       </div>

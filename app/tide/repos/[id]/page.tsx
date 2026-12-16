@@ -75,7 +75,7 @@ export default async function TideRepoPage({ params }: { params: Promise<{ id: s
             No pull request reported yet. Once the workflow and the two secrets are in the repository, the Action reports each pull request&apos;s check here (see the TIDE dashboard).
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table min-w-[48rem]" data-testid="tide-prs">
               <thead>
                 <tr>

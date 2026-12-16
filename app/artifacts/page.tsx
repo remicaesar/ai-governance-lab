@@ -64,7 +64,7 @@ export default function ArtifactsPage() {
             </EmptyState>
           </div>
         ) : (
-          <div className="table-wrap mb-4 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+          <div className="mb-4 overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table">
             <thead><tr><th>Title</th><th>Data</th><th>Status</th><th>Publication URL</th></tr></thead>
             <tbody>
