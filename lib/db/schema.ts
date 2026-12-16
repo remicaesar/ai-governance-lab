@@ -8,7 +8,7 @@
  * hand.
  */
 import { sql } from "drizzle-orm";
-import { integer, primaryKey, real, sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, integer, primaryKey, real, sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { FlowPath } from "@/lib/repo-scan/callgraph/flow-path";
 import type { LabelCandidate } from "@/lib/repo-scan/callgraph/labels";
 
@@ -1017,6 +1017,13 @@ export const modelSuggestions = sqliteTable(
 // source code is stored: a change keeps a path, a line range and a redacted
 // snippet of at most 200 characters, like a finding.
 // ---------------------------------------------------------------------------
+
+/** Immutable checker builds retained in TIDE's workspace across deployments. */
+export const tideCheckerBuilds = sqliteTable("tide_checker_builds", {
+  sha256: text("sha256").primaryKey(),
+  bytes: blob("bytes", { mode: "buffer" }).notNull(),
+  createdAt: createdAt(),
+});
 
 /** A GitHub repository TIDE tracks. */
 export const tideRepos = sqliteTable(

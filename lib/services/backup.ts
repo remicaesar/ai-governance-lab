@@ -59,6 +59,7 @@ export const BACKUP_TABLES = {
   modelAssistRuns: s.modelAssistRuns,
   modelSuggestions: s.modelSuggestions,
   tideRepos: s.tideRepos,
+  tideCheckerBuilds: s.tideCheckerBuilds,
   tidePullRequests: s.tidePullRequests,
   tideCheckRuns: s.tideCheckRuns,
   tideChanges: s.tideChanges,

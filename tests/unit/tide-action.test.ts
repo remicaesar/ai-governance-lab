@@ -260,6 +260,7 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
       '  if [ "$prev" = "--data-binary" ]; then cp "${a#@}" "$POSTED"; fi',
       '  if [ "$a" = "--paginate" ] && [ -n "${COMMENT_IDS:-}" ]; then printf \'%s\\n\' $COMMENT_IDS; fi',
       '  prev="$a"; done',
+      'exit "${STUB_EXIT:-0}"',
     ].join("\n");
     for (const cmd of ["curl", "gh"]) fs.writeFileSync(path.join(bin, cmd), stub, { mode: 0o755 });
     const log = path.join(dir, "calls.log");
@@ -285,7 +286,7 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
       const r = download(fixtureSha);
       expect(r.code, r.output).toBe(0);
       expect(r.calls).toHaveLength(1);
-      expect(r.calls[0]).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", "https://tide.example/api/tide/checker"]));
+      expect(r.calls[0]).toEqual(expect.arrayContaining(["Authorization: Bearer tide_1_key", `https://tide.example/api/tide/checker?sha=${fixtureSha}`]));
       expect(fs.readFileSync(path.join(r.temp, "aigl-tide-check.mjs"), "utf8")).toBe("console.log('the checker');\n");
     });
 
@@ -300,6 +301,32 @@ describe("the GitHub Action workflow (renderWorkflow)", () => {
       const r = runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: fixtureSha })) as typeof doc, { ...secrets, TIDE_KEY: "" });
       expect(r.code).toBe(1);
       expect(r.calls).toHaveLength(0);
+    });
+
+    it("surfaces a bounded error snippet and the dashboard URL when downloading the checker fails", () => {
+      const errorFile = path.join(dir, "404.json");
+      fs.writeFileSync(errorFile, JSON.stringify({ ok: false, error: "This checker hash is not available on this server. Copy the current workflow from the TIDE dashboard (/tide)." }));
+      const notFound = runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: fixtureSha })) as typeof doc, { ...secrets, FIXTURE: errorFile, STUB_EXIT: "22" });
+      expect(notFound.code).toBe(1);
+      expect(notFound.output).toContain("::error::");
+      expect(notFound.output).toContain("This checker hash is not available on this server");
+      expect(notFound.output).toContain("https://tide.example/tide");
+      expect(fs.existsSync(path.join(notFound.temp, "aigl-tide-check.mjs"))).toBe(false);
+
+      const bigError = path.join(dir, "big-error.txt");
+      fs.writeFileSync(bigError, `first line\n${"x".repeat(600)}TAIL_MARKER\n`);
+      const bounded = runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: fixtureSha })) as typeof doc, { ...secrets, FIXTURE: bigError, STUB_EXIT: "22" });
+      expect(bounded.code).toBe(1);
+      const errorLines = bounded.output.split("\n").filter((l) => l.startsWith("::error::"));
+      expect(errorLines).toHaveLength(1);
+      expect(errorLines[0]).toContain("first line");
+      expect(errorLines[0]).not.toContain("TAIL_MARKER");
+      expect(errorLines[0]).toContain("https://tide.example/tide");
+
+      const network = runStep("Download the checker from TIDE", YAML.parse(renderWorkflow({ checkerSha256: fixtureSha })) as typeof doc, { ...secrets, FIXTURE: "", STUB_EXIT: "7" });
+      expect(network.code).toBe(1);
+      expect(network.output).toContain("::error::");
+      expect(network.output).toContain("https://tide.example/tide");
     });
 
     it("POSTs only the summary file to the intake with the key", () => {
