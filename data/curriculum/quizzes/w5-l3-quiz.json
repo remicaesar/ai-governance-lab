@@ -23,10 +23,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A retail partner starts applying Quillmere's PD and recommended thresholds to approve buy-now-pay-later limits for customers under 21, a population Quillmere never trained on. Under Art. 9(2), how should Quillmere treat this?",
       "options": [
-        { "id": "a", "text": "Ignore it: risks outside the intended purpose are the partner's alone." },
-        { "id": "b", "text": "As a matter only for the partner's DPIA." },
-        { "id": "c", "text": "As a substantial modification that makes the partner the provider, ending Quillmere's duties." },
-        { "id": "d", "text": "As a possible case of reasonably foreseeable misuse, whose risks must be estimated and evaluated; consider also whether the system is likely to have an adverse impact on persons under 18 or other vulnerable groups." }
+        { "id": "a", "text": "Ignore it: Art. 9(2) covers only the provider's documented intended purpose, so out-of-scope uses fall on the partner." },
+        { "id": "b", "text": "Leave it solely to the retail partner's GDPR Art. 35 DPIA, because Quillmere has no direct contract with shoppers." },
+        { "id": "c", "text": "Treat it as a substantial modification that transfers provider status to the retail partner and ends Quillmere's Art. 9 duty." },
+        { "id": "d", "text": "Estimate and evaluate it as reasonably foreseeable misuse, and consider impacts on under-18s and vulnerable groups." }
       ],
       "correct": "d",
       "explanation": "Art. 9(2)(b) requires estimation and evaluation of risks under intended use 'and under conditions of reasonably foreseeable misuse', which Art. 3(13) defines by reference to reasonably foreseeable human behaviour. Art. 9(9) asks providers to consider persons under 18 and other vulnerable groups. Whether the partner's own duties arise is a separate question.",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "In what order does Art. 9(5) require risk management measures to be considered?",
       "options": [
-        { "id": "a", "text": "Information to deployers first, then mitigation, then design changes." },
-        { "id": "b", "text": "Elimination or reduction through design and development as far as technically feasible; then mitigation and control for risks that cannot be eliminated; then information under Art. 13 and, where appropriate, training to deployers." },
-        { "id": "c", "text": "Any order, provided the board approves the residual risk." },
-        { "id": "d", "text": "Transfer by contract first, then acceptance." }
+        { "id": "a", "text": "Information and warnings to deployers under Art. 13 first, then operational mitigation controls, then technical design changes." },
+        { "id": "b", "text": "Design out or reduce as far as technically feasible; then mitigation and control; then Art. 13 information and training." },
+        { "id": "c", "text": "Any order the provider chooses, provided the board documents and approves the overall residual risk as acceptable." },
+        { "id": "d", "text": "Contractual transfer or indemnity first, then risk acceptance within board appetite, then technical design changes." }
       ],
       "correct": "b",
       "explanation": "Art. 9(5), second subparagraph, points (a) to (c), in that order. Residual risk must also be 'judged to be acceptable', per hazard and overall.",
@@ -51,10 +51,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Which testing practice for QPD Engine best fits Art. 9(8)?",
       "options": [
-        { "id": "a", "text": "Running the test, then choosing the metrics on which the model performed best." },
-        { "id": "b", "text": "Reporting one overall AUC after deployment." },
-        { "id": "c", "text": "Writing down and approving, before the test, metrics and probabilistic thresholds suited to credit scoring (for example calibration and false-decline rates by applicant segment, with maximum gaps), then testing before the system is put into service." },
-        { "id": "d", "text": "Testing only after a complaint is received." }
+        { "id": "a", "text": "Running validation tests across several candidate metrics, then selecting the metrics on which QPD Engine performed best." },
+        { "id": "b", "text": "Reporting a single portfolio-wide AUC score after QPD Engine enters production, alongside monthly default-rate totals." },
+        { "id": "c", "text": "Defining and approving segment-appropriate metrics and probabilistic thresholds before testing, and testing prior to putting into service." },
+        { "id": "d", "text": "Deferring formal metric testing until an applicant complaint or market surveillance authority inquiry identifies harm." }
       ],
       "correct": "c",
       "explanation": "Art. 9(8): testing must be performed 'in any event, prior to their being placed on the market or put into service' and 'against prior defined metrics and probabilistic thresholds that are appropriate to the intended purpose'. Metrics chosen after the results are not prior defined; an overall figure is unlikely to be appropriate for segment-specific hazards (interpretation).",
@@ -65,10 +65,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Two analysts score the same QPD Engine risk as 'likely' and 'unlikely'. What most improves the register?",
       "options": [
-        { "id": "a", "text": "Averaging the two scores." },
-        { "id": "b", "text": "Letting the more senior analyst decide." },
-        { "id": "c", "text": "Switching to a 10-point scale." },
-        { "id": "d", "text": "Writing anchors for each level (for example likelihood as a frequency per stated population and period), re-scoring independently, and recording how disagreements were resolved." }
+        { "id": "a", "text": "Averaging the two ordinal scores into a single midpoint rating so the register stays simple and balanced." },
+        { "id": "b", "text": "Having the more senior analyst set the final score for every disputed row without altering the scale labels." },
+        { "id": "c", "text": "Expanding the matrix from a 5-point scale to a 10-point scale so analysts have finer granularity between levels." },
+        { "id": "d", "text": "Writing anchors for each level, re-scoring independently, and recording how disagreements were resolved." }
       ],
       "correct": "d",
       "explanation": "Ordinal labels mean little without anchors; calibration shows whether a scale works. NIST warns that measurement can be 'oversimplified' or 'lack critical nuance'. A finer scale without anchors only multiplies the disagreement.",
@@ -79,10 +79,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "QPD Engine's wrongful-decline rate is low overall but high for thin-file applicants. Which likelihood belongs in the register for the hazard 'wrongful decline of thin-file applicants'?",
       "options": [
-        { "id": "a", "text": "The rate for the group that bears the hazard, with the group named; where it cannot be measured, record that it is unknown rather than low." },
-        { "id": "b", "text": "The overall rate, because the register scores systems." },
-        { "id": "c", "text": "The average of the overall and the group rate." },
-        { "id": "d", "text": "Whatever rate the monthly dashboard shows." }
+        { "id": "a", "text": "The rate for thin-file applicants, naming that group; if unmeasurable, record it as unknown rather than low." },
+        { "id": "b", "text": "The overall portfolio rate, because a risk register scores the AI system as a whole rather than single subgroups." },
+        { "id": "c", "text": "The weighted average of the overall decline rate and the thin-file rate so the score reflects portfolio exposure." },
+        { "id": "d", "text": "Whatever overall approval and decline rate the monthly performance dashboard currently reports to senior management." }
       ],
       "correct": "a",
       "explanation": "Measurement approaches can 'fail to account for differences in affected groups and contexts', and 'the inability to appropriately measure AI risks does not imply that an AI system necessarily poses either a high or low risk' (AI RMF Part 1 §1).",
@@ -93,10 +93,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Quillmere's board sets a 'medium' appetite for model risk. A residual risk of discriminatory pricing for applicants from certain postcodes scores 'medium'. What follows?",
       "options": [
-        { "id": "a", "text": "The risk is acceptable under Art. 9(5) because it is within appetite." },
-        { "id": "b", "text": "Appetite does not settle it: Art. 9(5) requires residual risk to persons' fundamental rights to be judged acceptable, a legal standard that a board's appetite for risk to the organisation cannot set; the risk should be assessed as harm to the affected group and kept apart from enterprise risk (interpretation)." },
-        { "id": "c", "text": "Art. 9 does not cover discrimination." },
-        { "id": "d", "text": "Only the data protection officer may decide, under Art. 9(5)." }
+        { "id": "a", "text": "The risk is legally acceptable under Art. 9(5) because it sits inside the board's documented risk-appetite threshold." },
+        { "id": "b", "text": "Appetite does not settle it: Art. 9(5) requires acceptable residual risk to persons, not board appetite (interpretation)." },
+        { "id": "c", "text": "Art. 9 covers only physical safety and cybersecurity failures, leaving pricing discrimination solely to equality law." },
+        { "id": "d", "text": "Under Art. 9(5), only the organisation's data protection officer has statutory authority to judge residual risk acceptable." }
       ],
       "correct": "b",
       "explanation": "Art. 9(2)(a) concerns risks 'to health, safety or fundamental rights'; Art. 9(5) requires residual risk 'judged to be acceptable'. The AI RMF itself does not prescribe tolerance and notes that it can be influenced by legal requirements. Mixing enterprise appetite with harm to persons is the error.",
@@ -107,10 +107,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Quillmere negotiates an indemnity from the transaction-categoriser vendor for losses from mislabelled transactions. How should the 'inferred special-category data' risk be updated?",
       "options": [
-        { "id": "a", "text": "Mark it 'treated': the risk has been transferred." },
-        { "id": "b", "text": "Lower its severity, because Quillmere will be compensated." },
-        { "id": "c", "text": "Leave the risk to applicants unchanged: transfer moves Quillmere's financial consequence, not the harm; record the indemnity in the enterprise register and treat the applicant risk by design, control and information measures." },
-        { "id": "d", "text": "Delete it: the vendor now owns it." }
+        { "id": "a", "text": "Mark the risk 'treated' in the Art. 9 register, because NIST MANAGE 1.3 recognises risk transfer as a valid response." },
+        { "id": "b", "text": "Lower the severity score on the 5 × 5 matrix, because the vendor indemnity offsets Quillmere's expected financial losses." },
+        { "id": "c", "text": "Keep applicant risk unchanged: transfer shifts financial loss only; treat harm by design, control and information." },
+        { "id": "d", "text": "Remove the row from Quillmere's register and move it to the vendor's file, since the vendor now bears the liability." }
       ],
       "correct": "c",
       "explanation": "NIST MANAGE 1.3 lists transferring among risk responses, but transfer does nothing for the person whose special-category data fed a score. Art. 9(5) orders measures as design, mitigation and control, then information (interpretation).",
@@ -121,10 +121,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "The register marks 'segment degradation' as treated by the monthly performance dashboard, which reports overall approval and default rates only. What is the right correction?",
       "options": [
-        { "id": "a", "text": "None: a control is linked, so the risk is treated." },
-        { "id": "b", "text": "Close the risk until a complaint is received." },
-        { "id": "c", "text": "Lower the likelihood, because the dashboard has never shown a problem." },
-        { "id": "d", "text": "Change the status to open (the control cannot detect the hazard), and add segment-level monitoring whose data feed the risk process, as post-market monitoring must allow the provider to evaluate continuous compliance." }
+        { "id": "a", "text": "Leave the status as 'treated': once an active monitoring control is linked and running monthly, the row is closed." },
+        { "id": "b", "text": "Close the risk until an applicant complaint or supervisory inquiry provides evidence that a segment has degraded." },
+        { "id": "c", "text": "Lower the likelihood rating, because an aggregate dashboard showing steady overall defaults indicates low segment risk." },
+        { "id": "d", "text": "Reopen the risk (the dashboard is blind to segments) and add segment-level post-market monitoring feeding Art. 9." }
       ],
       "correct": "d",
       "explanation": "Art. 72(2): post-market monitoring must 'actively and systematically collect, document and analyse relevant data' allowing the provider 'to evaluate the continuous compliance' of the system; Art. 9(2)(c) feeds those data into risk evaluation. A dashboard blind to segments cannot treat a segment hazard.",
@@ -135,10 +135,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Which group is the current Quillmere risk register most likely to miss, and which practice would find it?",
       "options": [
-        { "id": "a", "text": "The retail partners' checkout customers, scored with Quillmere's PD without any relationship with Quillmere; a stakeholder map that records how each group is affected and how Quillmere would hear from them." },
-        { "id": "b", "text": "Quillmere's shareholders; a valuation model." },
-        { "id": "c", "text": "The vendor's engineers; a vendor questionnaire." },
-        { "id": "d", "text": "Underwriters' managers; an organisation chart." }
+        { "id": "a", "text": "Retail partners' checkout customers scored with Quillmere's PD; a stakeholder map tracing impacts and feedback paths." },
+        { "id": "b", "text": "Quillmere's institutional shareholders exposed to credit losses; a financial sensitivity and stress model." },
+        { "id": "c", "text": "The transaction-categoriser vendor's engineering staff; an annual third-party security questionnaire." },
+        { "id": "d", "text": "Quillmere's underwriting team managers overseeing middle-band reviews; an internal organisation chart." }
       ],
       "correct": "a",
       "explanation": "MAP 5.1 asks for the likelihood and magnitude of each identified impact, and engagement with those external to the team (GOVERN 5.1, MAP 5.2). The partners' customers are affected by Quillmere's score but appear in no row of the register.",

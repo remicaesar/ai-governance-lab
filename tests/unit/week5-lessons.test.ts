@@ -54,10 +54,19 @@ describe("Week 5 lessons", () => {
     expect(share("GOVERNANCE_DESIGN")).toBeGreaterThanOrEqual(0.4);
     expect(share("OPERATIONAL_COMPLIANCE")).toBeGreaterThanOrEqual(0.3);
     expect(share("LEGAL_ANALYSIS")).toBeGreaterThanOrEqual(0.3);
-    // The answer key is spread: no option letter is correct for more than half of a quiz.
+    // The answer key is spread: no option letter is correct for more than half of a quiz,
+    // and the correct option is strictly the longest in no more than three of ten questions.
     for (const slug of WEEK5) {
       const quiz = getQuiz(getLesson(slug)!.quizId!)!;
       for (const letter of ["a", "b", "c", "d"]) expect(quiz.questions.filter((q) => q.correct === letter).length, `${slug} ${letter}`).toBeLessThanOrEqual(quiz.questions.length / 2);
+      const strictLongest = quiz.questions.filter((q) => {
+        const correctLen = q.options.find((o) => o.id === q.correct)!.text.length;
+        return q.options.every((o) => o.id === q.correct || o.text.length < correctLen);
+      });
+      expect(
+        strictLongest.length,
+        `${slug}: correct option strictly longest in ${strictLongest.map((q) => q.id).join(", ")}`,
+      ).toBeLessThanOrEqual(Math.floor((quiz.questions.length * 3) / 10));
     }
   });
 

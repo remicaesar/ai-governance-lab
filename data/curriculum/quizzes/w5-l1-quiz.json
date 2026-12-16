@@ -9,10 +9,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Which statement about the AI RMF Core is accurate?",
       "options": [
-        { "id": "a", "text": "The four functions must be performed in order, GOVERN first and MANAGE last, and every subcategory must be implemented." },
-        { "id": "b", "text": "The Core is a list of mandatory controls that an organisation must certify against." },
-        { "id": "c", "text": "MEASURE is the cross-cutting function, because every other function depends on metrics." },
-        { "id": "d", "text": "GOVERN is cross-cutting; MAP, MEASURE and MANAGE can be applied to specific systems and lifecycle stages; and the actions are not a checklist or an ordered set of steps." }
+        { "id": "a", "text": "The four functions must be performed in sequence, GOVERN first and MANAGE last, and an organisation must implement every subcategory." },
+        { "id": "b", "text": "The Core is a mandatory set of technical controls that providers must certify against before deploying a high-risk AI system." },
+        { "id": "c", "text": "MEASURE is the cross-cutting function, because GOVERN, MAP and MANAGE all depend on quantitative risk metrics." },
+        { "id": "d", "text": "GOVERN is cross-cutting, MAP, MEASURE and MANAGE apply per system, and actions are not a checklist or ordered steps." }
       ],
       "correct": "d",
       "explanation": "The Core has four functions broken into categories and subcategories; 'Actions do not constitute a checklist, nor are they necessarily an ordered set of steps.' GOVERN is the cross-cutting function, and organisations may select among categories and subcategories.",
@@ -23,10 +23,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "Quillmere's board minutes record that 'we have adopted the NIST AI RMF'. What is the most useful next request a governance lead can make?",
       "options": [
-        { "id": "a", "text": "Nothing further: adopting the Framework is a complete statement of what was done." },
-        { "id": "b", "text": "The NIST certificate issued to Quillmere." },
-        { "id": "c", "text": "The list of subcategories Quillmere adopted for each system, the target outcome for each, and the evidence that the outcome holds (a current and a target profile)." },
-        { "id": "d", "text": "A copy of the Framework itself, to confirm it was downloaded." }
+        { "id": "a", "text": "Nothing further: board adoption of the AI RMF commits Quillmere to every subcategory in Tables 1 to 4 by default." },
+        { "id": "b", "text": "The formal compliance certificate and audit report issued by NIST after verifying Quillmere's AI RMF governance." },
+        { "id": "c", "text": "The subcategories adopted per system, the current and target outcomes for each, and the supporting evidence." },
+        { "id": "d", "text": "The board's signed resolution adopting the Framework, together with a copy of the AI RMF 1.0 text." }
       ],
       "correct": "c",
       "explanation": "Organisations may select among categories and subcategories, and profiles compare current with target outcomes to reveal gaps. 'Adopted the AI RMF' means little until you know which outcomes, at what level, with what evidence. NIST issues no certificates for the Framework.",
@@ -37,10 +37,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Which artefact is the best evidence that MEASURE 2.11 ('Fairness and bias – as identified in the MAP function – are evaluated and results are documented') holds for QPD Engine?",
       "options": [
-        { "id": "a", "text": "The monthly dashboard of overall approval and default rates." },
-        { "id": "b", "text": "A dated evaluation report comparing error and decline rates across the applicant segments identified in MAP, with the method, the data used and the results recorded." },
-        { "id": "c", "text": "A signed fairness policy stating that Quillmere does not discriminate." },
-        { "id": "d", "text": "The vendor's statement that its transaction categoriser is unbiased." }
+        { "id": "a", "text": "The monthly performance dashboard tracking overall approval and default rates across QPD Engine's loan portfolio." },
+        { "id": "b", "text": "A dated evaluation of error and decline rates by applicant segment identified in MAP, with method and data." },
+        { "id": "c", "text": "A board-approved fairness policy committing Quillmere to non-discrimination and reviewed annually by compliance." },
+        { "id": "d", "text": "The transaction-categoriser vendor's written assurance that its component was tested and found free of bias." }
       ],
       "correct": "b",
       "explanation": "MEASURE 2.11 asks for an evaluation of the fairness and bias risks identified in MAP, with documented results. Aggregate rates cannot show segment differences; a policy states an intention, not a result; a vendor's assurance is not Quillmere's evaluation.",
@@ -51,10 +51,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "What does the AI RMF say about risk tolerance?",
       "options": [
-        { "id": "a", "text": "It does not prescribe risk tolerance; tolerance is the organisation's or AI actor's readiness to bear risk to achieve its objectives, and can be influenced by legal or regulatory requirements." },
-        { "id": "b", "text": "It sets a default tolerance that organisations may lower but not raise." },
-        { "id": "c", "text": "Tolerance is irrelevant because the Framework aims to eliminate all negative risk." },
-        { "id": "d", "text": "Tolerance must be expressed as a single number on a five-point scale." }
+        { "id": "a", "text": "It prescribes no tolerance; each organisation sets its own readiness to bear risk, influenced by law." },
+        { "id": "b", "text": "It sets a baseline tolerance in Part 1 that organisations may tighten for high-risk systems but never relax." },
+        { "id": "c", "text": "Tolerance is unnecessary because the Framework aims to eliminate all negative AI risk before system deployment." },
+        { "id": "d", "text": "Tolerance must be stated as a single numeric threshold on a five-point scale across all organisational units." }
       ],
       "correct": "a",
       "explanation": "Part 1 §1.2.2: 'the AI RMF ... does not prescribe risk tolerance', and tolerance 'can be influenced by legal or regulatory requirements'. Section 1.2.3 adds that attempting to eliminate negative risk entirely can be counterproductive.",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Quillmere's General Counsel writes: 'We follow every function of the NIST AI RMF, so our AI Act Art. 9 obligation for QPD Engine is met.' What is the best response?",
       "options": [
-        { "id": "a", "text": "Agreed: Art. 9 incorporates the NIST AI RMF by reference." },
-        { "id": "b", "text": "Agreed, provided the Framework was followed before 2 December 2027." },
-        { "id": "c", "text": "Not necessarily: Art. 9 is a legal duty with its own content, such as risks to health, safety and fundamental rights and testing against prior defined metrics and probabilistic thresholds; the Framework is voluntary, and its records are evidence that may support, but do not establish, compliance." },
-        { "id": "d", "text": "Art. 9 does not apply to providers that already use a recognised framework." }
+        { "id": "a", "text": "Agreed: Art. 9 incorporates the NIST AI RMF by reference as an equivalent risk management system for EU providers." },
+        { "id": "b", "text": "Agreed, provided Quillmere documents all four AI RMF functions and completes a Target Profile before 2 December 2027." },
+        { "id": "c", "text": "Not necessarily: the AI RMF is voluntary; its records can support an Art. 9 file but do not establish compliance." },
+        { "id": "d", "text": "Art. 9 exempts providers that already operate a recognised international or national AI risk management framework." }
       ],
       "correct": "c",
       "explanation": "Art. 9(1) requires a risk management system for high-risk AI systems; Art. 9(2), (5) and (8) set its content. The AI RMF is voluntary and law-agnostic. Evidence produced under MAP, MEASURE and MANAGE can support an Art. 9 file but is not itself compliance.",
@@ -79,10 +79,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A declined applicant asks the Quillmere Help Assistant why. It answers confidently that 'your postcode was the main reason', although postcode is not among QPD Engine's reason codes for that decision. Which Generative AI Profile risk is this, and which control fits it best?",
       "options": [
-        { "id": "a", "text": "Information Security; rotate the vendor API keys." },
-        { "id": "b", "text": "Confabulation; verify the assistant's statements against the decision record before and during deployment, and treat each occurrence as an incident to track." },
-        { "id": "c", "text": "Environmental Impacts; reduce the number of tokens generated." },
-        { "id": "d", "text": "Intellectual Property; add a copyright notice to every answer." }
+        { "id": "a", "text": "Information Security; rotate the vendor API keys and block external prompts that request applicant records." },
+        { "id": "b", "text": "Confabulation; verify assistant statements against the decision record and track each occurrence as an incident." },
+        { "id": "c", "text": "Data Privacy; strip postcode columns from the FAQ index so the assistant cannot reveal personal attributes." },
+        { "id": "d", "text": "Intellectual Property; append a proprietary-model notice and restrict reuse of generated decision text." }
       ],
       "correct": "b",
       "explanation": "Confabulation is 'the production of confidently stated but erroneous or false content ... by which users may be misled or deceived'. Verifying outputs against the ground truth (here, the decision record) and tracking incidents follow the profile's suggested actions (for example MS-2.5-003 and MANAGE 4.3).",
@@ -93,10 +93,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "On the verified record, which AI Act duty clearly attaches to the Quillmere Help Assistant, and to whom?",
       "options": [
-        { "id": "a", "text": "Art. 9: Quillmere must run a risk management system, because the assistant is high-risk under Annex III point 5(b)." },
-        { "id": "b", "text": "None: chat assistants are outside the AI Act." },
-        { "id": "c", "text": "Art. 27(1): the vendor of the general-purpose model must carry out a fundamental rights impact assessment." },
-        { "id": "d", "text": "Art. 50(1): its provider must design it so that people are informed they are interacting with an AI system, unless that is obvious to a reasonably well-informed, observant and circumspect person." }
+        { "id": "a", "text": "Art. 9: Quillmere must maintain a risk management system, because any credit-facing assistant is high-risk under Annex III point 5(b)." },
+        { "id": "b", "text": "None: general-purpose chat assistants that do not take automated credit decisions fall outside the AI Act." },
+        { "id": "c", "text": "Art. 27(1): the vendor supplying the general-purpose model must carry out a fundamental rights impact assessment before launch." },
+        { "id": "d", "text": "Art. 50(1): its provider must design it so people are informed they are interacting with AI, unless that is obvious." }
       ],
       "correct": "d",
       "explanation": "Art. 50(1) requires providers of AI systems intended to interact directly with natural persons to design them so that people are informed. On the usual allocation taught in Week 2, Quillmere is the assistant's provider. The assistant explains decisions rather than evaluating creditworthiness, so it is not high-risk on the file.",
@@ -107,10 +107,10 @@
       "competency": "GOVERNANCE_DESIGN",
       "prompt": "What is the purpose of comparing an AI RMF Current Profile with a Target Profile?",
       "options": [
-        { "id": "a", "text": "To reveal gaps between how AI risk is managed now and the outcomes needed, so that action plans can be prioritised." },
-        { "id": "b", "text": "To obtain NIST's approval of the target." },
-        { "id": "c", "text": "To demonstrate legal compliance in the jurisdictions listed in the profile." },
-        { "id": "d", "text": "To replace the MAP function." }
+        { "id": "a", "text": "To reveal gaps between current risk management and needed outcomes so action plans can follow." },
+        { "id": "b", "text": "To submit the target outcomes to NIST for formal review and confirmation before deploying the system." },
+        { "id": "c", "text": "To establish legal compliance with the statutory regimes listed in the organisation's cross-sectoral profile." },
+        { "id": "d", "text": "To replace the MAP function once an organisation has inventoried its systems under GOVERN 1.6." }
       ],
       "correct": "a",
       "explanation": "A Current Profile 'indicates how AI is currently being managed'; a Target Profile 'indicates the outcomes needed'; comparing them 'likely reveals gaps to be addressed', and action plans follow, prioritised by the user's needs.",
@@ -121,10 +121,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "In NIST AI 600-1, what does the Action ID 'MG-4.3-001' identify?",
       "options": [
-        { "id": "a", "text": "The first suggested action under MANAGE 4.3 (incidents and errors are communicated to relevant AI actors)." },
-        { "id": "b", "text": "The fourth generative-AI risk, in its third version." },
-        { "id": "c", "text": "A mandatory control under MAP 4.3." },
-        { "id": "d", "text": "An ISO/IEC 42001 clause." }
+        { "id": "a", "text": "The first suggested action under MANAGE 4.3 on communicating incidents and errors." },
+        { "id": "b", "text": "The fourth generative-AI risk in Section 2, revised in its third edition for model deployers." },
+        { "id": "c", "text": "A mandatory pre-deployment control under MAP 4.3 that every GAI deployer must implement." },
+        { "id": "d", "text": "An ISO/IEC 42001 management-system clause cross-referenced in the Generative AI Profile." }
       ],
       "correct": "a",
       "explanation": "Action IDs follow the AI RMF function and subcategory: GV, MP, MS and MG for Govern, Map, Measure and Manage, then the subcategory and a sequence number. MG-4.3-001 is the first suggested action for MANAGE 4.3: after-action assessments of GAI incidents.",
@@ -135,10 +135,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "How does the OECD Framework for the Classification of AI Systems relate to the AI Act's high-risk classification?",
       "options": [
-        { "id": "a", "text": "It is binding on EU Member States and determines which systems are high-risk." },
-        { "id": "b", "text": "The AI Act requires providers to classify their systems with it before applying Annex III." },
-        { "id": "c", "text": "It is a non-binding tool that characterises systems along five dimensions and does not itself address compliance; the AI Act classifies by listed use, so a system can be high-risk under Annex III whatever its OECD characterisation." },
-        { "id": "d", "text": "It replaced the OECD AI Principles in 2022." }
+        { "id": "a", "text": "It is binding on EU Member States through the OECD Council, so its five dimensions decide which AI systems are high-risk." },
+        { "id": "b", "text": "The AI Act requires providers to score a system across all five OECD dimensions before determining whether Annex III applies to it." },
+        { "id": "c", "text": "It is non-binding guidance across five dimensions; Annex III classifies by listed use regardless of OECD characterisation." },
+        { "id": "d", "text": "It replaced the OECD AI Principles in 2022 and serves as the legal basis for Annex III's list of high-risk uses." }
       ],
       "correct": "c",
       "explanation": "The OECD framework characterises systems by People & Planet, Economic Context, Data & Input, AI Model and Task & Output, and states that it does not cover compliance and enforcement measures. The AI Act's Art. 6(2) and Annex III trigger on listed uses such as credit scoring.",
