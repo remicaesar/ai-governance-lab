@@ -262,7 +262,7 @@ describe("Week 2 lessons (a), (b) and (c)", () => {
       ...getWeeks().map((w): [string, unknown] => [`week ${w.number}`, w]),
       ...cases.map((c): [string, unknown] => [`case ${c.id}`, c]),
     ];
-    const named = /Art\. 53\b|Annex IV|Art\. 78\b|Art\. 101\b(?! TFEU)|GDPR Art\. 4\(4\)|Article 4, point \(4\)|definition of profiling|GDPR definition|GDPR text/;
+    const named = /Art\. 53\b|Annex IV|Art\. 78\b|(?<!\beu-tfeu-competition\|[^\]\n]*|\bTFEU\s+)Art\. 101\b(?!(?:\([^)]*\))*\s+TFEU)|GDPR Art\. 4\(4\)|Article 4, point \(4\)|definition of profiling|GDPR definition|GDPR text/;
     const unverified = /not (yet )?verified|unverified|has not been verified|awaiting the owner|agent proposal/i;
     const stale: string[] = [];
     for (const [where, value] of texts)
