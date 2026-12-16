@@ -1,0 +1,120 @@
+{
+  "id": "w4-l4-quiz",
+  "lessonSlug": "w4-l4-markets-openness-power",
+  "title": "Check: markets, openness and power",
+  "passPercent": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "When is a general-purpose AI model presumed to have high impact capabilities under the AI Act, and what must its provider then do?",
+      "options": [
+        { "id": "a", "text": "When it has more than 10^25 parameters; the provider must apply to the AI Office for authorisation before placing the model on the Union market." },
+        { "id": "b", "text": "When it is used in an Annex III area; the provider must then register it in the EU database and meet all the Chapter III, Section 2 requirements for high-risk AI systems." },
+        { "id": "c", "text": "When its training compute exceeds 10^25 floating point operations; the provider must notify the Commission within two weeks and may argue it presents no systemic risk." },
+        { "id": "d", "text": "When the AI Board so decides by a majority of its members; no notification is required, because designation is a matter for the Board alone." }
+      ],
+      "correct": "c",
+      "explanation": "Art. 51(2) sets the presumption by training compute, not parameters. Art. 52(1) requires notification within two weeks; Art. 52(2)-(3) allow substantiated arguments that the model does not present systemic risks, which the Commission may reject. Designation is the Commission's, not the Board's (Art. 52(4)).",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 51(2)" }
+    },
+    {
+      "id": "q2",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "A provider releases a general-purpose AI model under a licence allowing access, use, modification and distribution, with public weights, architecture and usage information. It has no systemic risk. Which duties does Art. 53(2) lift, and what changes if it has systemic risk?",
+      "options": [
+        { "id": "a", "text": "Only authority documentation and downstream information are lifted; copyright policy and public summary remain. With systemic risk, all four duties apply." },
+        { "id": "b", "text": "All four Art. 53(1) duties are lifted because public weights replace documentation; systemic risk adds only the evaluation duties under Art. 55." },
+        { "id": "c", "text": "Only the copyright policy and public summary are lifted because open licences replace rights reservations; systemic risk restores those two duties." },
+        { "id": "d", "text": "Only downstream information is lifted; authority documentation is always required. With systemic risk, the provider must also publish all training data." }
+      ],
+      "correct": "a",
+      "explanation": "Art. 53(2) exempts qualifying open releases only from paragraph 1 points (a) and (b), not points (c) and (d). Both the licence and public-parameters conditions must hold. The exception does not apply to models with systemic risks, so all four Art. 53(1) duties remain, alongside Art. 55. Open weights alone under a restrictive licence do not qualify.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 53(1)-(2)" }
+    },
+    {
+      "id": "q3",
+      "competency": "LEGAL_ANALYSIS",
+      "prompt": "The vendor of the general-purpose model Tidewren relies on launches its own bill-paying agent and then limits third-party apps' access to the model's tool-use features. Before calling this an abuse under Art. 102 TFEU, what must be established?",
+      "options": [
+        { "id": "a", "text": "Only that Tidewren's business suffered, because a vertically integrated vendor that restricts a downstream rival's access commits an abuse whatever its market position." },
+        { "id": "b", "text": "That the AI Office has designated the model as presenting systemic risk, since that designation establishes the vendor's dominance in the market for general-purpose AI models." },
+        { "id": "c", "text": "An agreement between the vendor and another undertaking, such as an exclusive deal with a distributor, because Art. 102 applies only to coordinated conduct." },
+        { "id": "d", "text": "A relevant market, dominance in it, conduct within Art. 102 (for example limiting technical development to consumers' prejudice) and an effect on trade between Member States." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 102 prohibits abuse of a dominant position within the internal market or a substantial part of it, in so far as it may affect trade between Member States, with points (a)-(d) as illustrations. An agreement is the Art. 101 requirement. Systemic-risk designation under the AI Act has no bearing on dominance. The library holds no AI case law, so each step is a question of fact and interpretation.",
+      "sourceRef": { "sourceId": "eu-tfeu-competition", "pinpoint": "Art. 102" }
+    },
+    {
+      "id": "q4",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Why does a fixed training-compute threshold for systemic risk tend to age, and what does the AI Act provide for it?",
+      "options": [
+        { "id": "a", "text": "Because chips get more expensive each year, so fewer models reach the threshold; the threshold therefore expires automatically in 2028 unless the Commission renews it by delegated act." },
+        { "id": "b", "text": "Better algorithms and hardware reach the same capability with less compute, so a fixed threshold misses intended models; the Commission may amend it by delegated act." },
+        { "id": "c", "text": "Because compute cannot be measured reliably across hardware, so providers self-certify their training compute and the AI Office cannot check the figure." },
+        { "id": "d", "text": "It does not age: compute is a direct measure of risk, so a model trained with more compute is always riskier, whatever the efficiency of its algorithms." }
+      ],
+      "correct": "b",
+      "explanation": "Compute is a proxy for capability, and capability for risk (interpretation). Art. 51(3) empowers the Commission to amend the thresholds 'in light of evolving technological developments, such as algorithmic improvements or increased hardware efficiency'. Designation under Art. 52(4) corrects individual errors.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 51(3)" }
+    },
+    {
+      "id": "q5",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Corvane builds Rank, a high-risk system, on text embeddings from a general-purpose model that its supplier has released openly with public weights. Using only provisions verified in the library, what can Corvane say about its access to information from that supplier?",
+      "options": [
+        { "id": "a", "text": "Nothing can be demanded: open-source suppliers are exempt from every AI Act duty, including the value-chain duties, once the weights and architecture are made public under a free licence." },
+        { "id": "b", "text": "Only the AI Office can request information from the supplier; a downstream provider has no claim of its own and must ask the AI Office to act on its behalf." },
+        { "id": "c", "text": "Art. 53(2) guarantees Corvane the model's full training documentation, because the open-source carve-out removes confidentiality protection from released models." },
+        { "id": "d", "text": "Art. 25(4) as amended requires a written agreement on information and assistance with a third party supplying an AI model; its open-source exemption excludes general-purpose models." }
+      ],
+      "correct": "d",
+      "explanation": "Art. 25(4) as it now reads names 'AI model' among what a third party supplies, and its open-source exemption covers tools, services, processes or components 'other than general-purpose AI models'. Art. 53(2) lifts the separate authority and downstream documentation duties for a qualifying open model without systemic risk; it neither guarantees full training documentation nor removes confidentiality. Copyright policy and the public training-content summary remain required. This is the verified answer to the diagnostic question: openness does not remove the value-chain duty for models (interpretation of its policy effect).",
+      "sourceRef": { "sourceId": "eu-ai-act-consolidated", "pinpoint": "Art. 25(4)" }
+    },
+    {
+      "id": "q6",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Compare the AI Act's compute presumption (Art. 51(2)) with an export control on advanced semiconductors and remote access to compute, such as the US interim final rule effective 19 November 2026. What is the key difference as policy instruments?",
+      "options": [
+        { "id": "a", "text": "There is none: both regulate model developers' obligations, and both depend on the developer reporting its own training compute to the regulator." },
+        { "id": "b", "text": "The export control applies only in the EU, while the compute presumption reaches any provider placing a model on the Union market." },
+        { "id": "c", "text": "The presumption gates obligations for every model provider and relies on self-notification; the export control gates access to compute itself at a few chokepoints." },
+        { "id": "d", "text": "The compute presumption bans models above the threshold from the Union market unless the Commission authorises them, while the export control merely requires a licence." }
+      ],
+      "correct": "c",
+      "explanation": "Both use compute as the lever but to different ends (interpretation). The library verifies the US rule's title, dates, status and summary of scope only; its operative amendments to the Export Administration Regulations were not read. The AI Act imposes duties above the threshold; it bans nothing.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 51(2)" }
+    },
+    {
+      "id": "q7",
+      "competency": "POLICY_ANALYSIS",
+      "prompt": "Pricing algorithms used by competing lenders learn, without any communication between the lenders, to avoid undercutting each other. Why is this the hard case for Art. 101 TFEU, and what policy argument follows?",
+      "options": [
+        { "id": "a", "text": "Art. 101(1) reaches agreements, decisions of associations and concerted practices; tacit coordination by learning algorithms may involve none, which argues for other instruments." },
+        { "id": "b", "text": "It is not hard: any parallel pricing infringes Art. 101, because parallel conduct by competitors is itself proof of a concerted practice whenever prices fail to fall over time." },
+        { "id": "c", "text": "Algorithms cannot be undertakings, so competition law never applies to the outcomes they produce, and only a new AI statute could reach algorithmic pricing." },
+        { "id": "d", "text": "Art. 101(3) exempts all algorithmic pricing, because efficiency gains from automated pricing are presumed to be passed on to consumers." }
+      ],
+      "correct": "a",
+      "explanation": "The text requires one of three forms of coordination. Whether learning algorithms that reach a collusive outcome without contact meet that requirement is contested (interpretation; the library holds no case law). The undertakings using the algorithms are the addressees, so (c) misplaces the question; Art. 101(3) is a conditional exemption, not a blanket one.",
+      "sourceRef": { "sourceId": "eu-tfeu-competition", "pinpoint": "Art. 101(1)" }
+    },
+    {
+      "id": "q8",
+      "competency": "GOVERNANCE_DESIGN",
+      "prompt": "Tidewren's founder says: 'The vendor signed the General-Purpose AI Code of Practice, so we can rely on that.' What is the right governance response?",
+      "options": [
+        { "id": "a", "text": "Agree: the code covers every operator in the value chain, so a downstream provider that builds on a signatory's model is presumed to comply with its own duties as well, without further work." },
+        { "id": "b", "text": "The code helps the vendor show compliance with its own model-provider duties; it does not discharge Tidewren's duties, so Tidewren must meet them and contract for the information." },
+        { "id": "c", "text": "The code is binding law once the Commission confirms it, so Tidewren must sign it too and report to the AI Office as a signatory." },
+        { "id": "d", "text": "The code was never assessed by the Commission or the AI Board, so it is irrelevant and Tidewren should rely only on harmonised standards." }
+      ],
+      "correct": "b",
+      "explanation": "Art. 55(2) lets providers of models with systemic risk rely on codes of practice to demonstrate compliance with Art. 55(1) until a harmonised standard is published; Art. 56 frames codes around the model-provider duties in Arts. 53 and 55. The code was published on 10 July 2025 and confirmed by the Commission and the AI Board as an adequate voluntary tool: voluntary, and about the vendor.",
+      "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 55(2)" }
+    }
+  ]
+}

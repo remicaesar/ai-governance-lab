@@ -11,10 +11,10 @@ import { parseProvisions } from "@/lib/sources/provisions";
 const sourceIds = new Set(sourcesFile.sources.map((s) => s.id));
 
 describe("curriculum content integrity", () => {
-  it("has an eight-week program with Weeks 1 to 3, 5, 6, 7 and 8 fully built from at least three lessons each, and the other weeks as outlines", () => {
+  it("has an eight-week program with all eight weeks fully built from at least three lessons each", () => {
     const p = getProgram();
     expect(p.weeks).toHaveLength(8);
-    const full = [1, 2, 3, 5, 6, 7, 8];
+    const full = [1, 2, 3, 4, 5, 6, 7, 8];
     for (const w of p.weeks.filter((x) => full.includes(x.number))) {
       expect(w.status, `week ${w.number}`).toBe("full");
       expect(w.lessons.length, `week ${w.number}`).toBeGreaterThanOrEqual(3);

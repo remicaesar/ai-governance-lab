@@ -4,10 +4,11 @@ import sourcesFile from "@/data/seed/sources.json";
 import developmentsFile from "@/data/seed/developments.json";
 import comparisonFile from "@/data/jurisdictions/comparison.json";
 import * as s from "@/lib/db/schema";
+import { openDatabase } from "@/lib/db/open";
 import { seedReferenceData } from "@/lib/db/seed";
 import * as c from "@/lib/services/compliance";
 import * as lib from "@/lib/services/library";
-import { listProvisionChecks } from "@/lib/services/provisions";
+import { listProvisionChecks, provisionBasis } from "@/lib/services/provisions";
 import {
   LOCAL_EDIT_MARK,
   buildReferenceSeed,
@@ -39,6 +40,45 @@ const provisionOf = (p: unknown) => (typeof p === "string" ? p : (p as { provisi
 const changes = (db: ReturnType<typeof memoryDb>, key: string, entity = "source") => lib.listReferenceChanges(db, entity, key);
 
 describe("versioned reference data", () => {
+  it("updates prior AI Act and Omnibus databases with the Week 4 notified-body checks, marking replaced Art. 30(2) REQUIRES_UPDATE", () => {
+    const aiActId = "eu-ai-act-2024-1689";
+    const omnibusId = "eu-ai-omnibus-2026-1744";
+    const prior = seedWith((raw) => {
+      const aiAct = raw.sources.sources.find((x) => x.id === aiActId)! as SeedRec;
+      aiAct.rev = 11;
+      aiAct.verifiedProvisions = aiAct.verifiedProvisions!.filter(
+        (p) => !["Art. 28(1)", "Art. 30(1),(3)-(4)", "Art. 30(2)"].includes(provisionOf(p)),
+      );
+      const omnibus = raw.sources.sources.find((x) => x.id === omnibusId)! as SeedRec;
+      omnibus.rev = 7;
+      omnibus.verifiedProvisions = omnibus.verifiedProvisions!.filter((p) => provisionOf(p) !== "Art. 1(16)");
+    });
+    const db = openDatabase(":memory:", { seed: false });
+    try {
+      seedReferenceData(db, prior);
+      for (const p of ["Art. 28(1)", "Art. 30(1),(3)-(4)", "Art. 30(2)"]) {
+        expect(provisionBasis(db, aiActId, p).status).toBe("UNVERIFIED");
+      }
+      expect(provisionBasis(db, omnibusId, "Art. 1(16)").status).toBe("UNVERIFIED");
+      seedReferenceData(db, loadReferenceSeed());
+      expect(sourceSeedMeta(db, aiActId)!.seedRev).toBeGreaterThan(11);
+      expect(sourceSeedMeta(db, omnibusId)!.seedRev).toBeGreaterThan(7);
+      for (const p of ["Art. 28(1)", "Art. 30(1),(3)-(4)"]) {
+        expect(provisionBasis(db, aiActId, p).status).toBe("VERIFIED");
+      }
+      expect(provisionBasis(db, aiActId, "Art. 30(2)").status).toBe("REQUIRES_UPDATE");
+      expect(provisionBasis(db, aiActId, "Art. 30(1)-(4)").status).toBe("REQUIRES_UPDATE");
+      expect(provisionBasis(db, omnibusId, "Art. 1(16)").status).toBe("VERIFIED");
+      expect(changes(db, aiActId)).toEqual([expect.objectContaining({ action: "reference_update" })]);
+      expect(changes(db, omnibusId)).toEqual([expect.objectContaining({ action: "reference_update" })]);
+      seedReferenceData(db, loadReferenceSeed());
+      expect(changes(db, aiActId)).toHaveLength(1);
+      expect(changes(db, omnibusId)).toHaveLength(1);
+    } finally {
+      db.$client.close();
+    }
+  });
+
   it("seeds a fresh database at the current revision, with provision checks and a first verification entry, and no history noise", () => {
     const db = memoryDb();
     expect(sourceSeedMeta(db, GDPR)).toMatchObject({ seedRev: REV });

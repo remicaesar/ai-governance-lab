@@ -980,7 +980,7 @@
         {
           "id": "feasibility",
           "criterion": "Feasibility and sources plan",
-          "description": "Expected: at least five references, each a library record with its status, and an honest plan for what is missing: the sources the paper depends on that are not yet verified (for example Law No. 4054 Arts. 4 and 6 or the PLD's Arts. 8 and 10) or not in the library at all (for example Art. 101 TFEU), with how and when each will be verified; and a scope that 4,000-6,000 words can answer. 4 points: five or more records with statuses and a dated verification plan for every missing source. 2-3 points: references listed without statuses, or missing sources acknowledged without a plan. 0-1 point: fewer than five references, or reliance on sources not in the library.",
+          "description": "Expected: at least five references, each a library record with its status, and an honest plan for what is missing: the sources the paper depends on that are not yet verified (for example Law No. 4054 Arts. 4 and 6 or the PLD's Arts. 8 and 10) or not in the library at all (for example EU competition case law under Art. 101 TFEU — the Treaty text itself is verified in eu-tfeu-competition — or EU payment-services rules), with how and when each will be verified; and a scope that 4,000-6,000 words can answer. 4 points: five or more records with statuses and a dated verification plan for every missing source. 2-3 points: references listed without statuses, or missing sources acknowledged without a plan. 0-1 point: fewer than five references, or reliance on sources not in the library.",
           "maxScore": 4
         },
         {

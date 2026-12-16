@@ -1,5 +1,31 @@
 # Development log
 
+## 2026-12-15 — Week 4 resumed after the Art. 53 verification merge
+
+Branch `fm/aigl-edu-week4`. Resolved the interrupted rebase onto the merged Week 6 and Art. 53 verification work, preserving their source checks, tests and documentation as well as the Week 4 additions. The cancelled validation run returned branch custody before editing resumed; earlier review fixes remain in history.
+
+- Lesson 4.1 now cites the verified GDPR profiling definition and the AI Act copyright-policy duty. Lesson 4.3 teaches confidentiality (Art. 78) and the Commission's model-provider fines (Art. 101), including fault, ceilings, hearing, judicial review and the 2 August 2026 application date.
+- Lesson 4.4 teaches all four Art. 53(1) duties and the precise Art. 53(2) split: a qualifying licence and public weights, architecture and usage information lift only points (a)-(b), never copyright policy or the public summary; systemic-risk models retain all four. Exercises apply that split and distinguish it from the high-risk value-chain agreement. Annexes XI, XII and XIII remain named with the unverified note.
+- Quizzes retain eight questions each and the 50% policy-analysis blueprint. Questions now assess the carve-out and the Commission fine route. Unit content checks and the browser badge assertion follow the verified provisions; both main's completed Weeks 5 and 6 and Week 4's policy-brief rubric are kept in the docs.
+- The conditional existing-law lesson remains Lesson 4.1: Week 3 did not teach these EU layers. No UI was changed; Week 8's Art. 101 TFEU references were updated to point to the added `eu-tfeu-competition` record. `.github/workflows/tide.yml` remains untouched.
+- Local validation on current `origin/main` (3bbe6e8): `npm test` (1,540 passed), `npm run typecheck`, `npm run lint`, `npm run build`, and `AIGL_E2E_PORT=3194 npm run test:e2e` (54 passed). Refreshed the installed dependencies from the current lockfile after rebasing; no dependency manifests changed. Corrected the copyright source record's stale cross-reference to Art. 53, retaining its verification evidence and revision 2.
+
+## 2026-12-10 — Week 4 written: existing law, instrument choice, enforcement and AI markets
+
+Branch `fm/aigl-edu-week4`. No schema change, no app change; seed, curriculum, case-pack, test and docs changes. **The TIDE checker bundle changes** (it bundles the seed), so after deploying, refresh the pin in `.github/workflows/tide.yml` and the tracked repositories.
+
+### Decisions
+
+- **The conditional lesson was written, for what Week 3 left out.** The benchmark plan made a Lesson 4.0 on law already in force conditional on Week 3 not covering it. Week 3 taught Law No. 6698, GDPR Art. 22, the US credit statutes, the FTC Act and CCD2 Art. 18(3); it did not teach the GDPR beyond Art. 22, equal-treatment law, the UCPD, the Product Liability Directive or copyright and training data. Lesson 4.1 covers those EU layers only and says so. The plan's Lessons 4.1-4.3 became 4.2-4.4; `weeks.json` topics, objectives and readings follow the new numbering.
+- **Library additions and verification.** See `docs/CURRICULUM.md`, "Week 4 lessons", for the library work and manual-refresh limitation; `data/seed/sources.json` owns the current checks, statuses and verifier evidence.
+- **Lesson 4.4 states no market facts.** The library holds no market-share data, market studies or competition case law on AI, so the analysis of concentration, algorithmic collusion and self-preferencing is labelled interpretation, and the exercises ask which facts would turn it into findings. The plan's CMA foundation-model reports, Digital Omnibus proposal and OECD regulatory-policy recommendation were not added; no claim depends on them.
+- **Quiz blueprint.** Four quizzes of eight questions (the plan said three; the week has four lessons), 16 of 32 POLICY_ANALYSIS, the rest LEGAL_ANALYSIS and GOVERNANCE_DESIGN, every question with a `sourceRef` that resolves VERIFIED.
+- **The Velderhaven policy brief** (`public-benefits-eligibility/policy-brief`, the week's assignment) keeps its id and week. Its prompt adds the enforcement-capacity section and the strongest case for each option; its rubric is now a marking guide in the Week 3 form (options, legal baseline, evidence, institutions, steelman, recommendation, sources), with partial-credit bands. It corrects the case's "fraud detection is exempt" error by pointing to where the fraud exception sits (Annex III point 5(b)).
+
+### Tests
+
+See `docs/CURRICULUM.md`, "Week 4 lessons", for the content and browser-check coverage; the assertions themselves are owned by `tests/unit/week4-lessons.test.ts`, `tests/unit/content.test.ts` and `tests/e2e/week4-lessons.spec.ts`.
+
 ## 2026-12-10 — Week 8, the supervised capstone (methods, question and literature map, argument, review and defence)
 
 Branch `fm/aigl-edu-week8`. No schema change, no app or UI change. Week 8 is now full content in the shape of Weeks 2, 3, 5 and 6, written to the benchmark's plan (adopted 2026-12-10, `docs/CURRICULUM.md`): three lessons with diagnostic questions, exercises and answer-key quizzes — `w8-l1-research-methods`, `w8-l2-question-literature-map`, `w8-l3-argument-review-defence` — and two new Quillmere case exercises with marking-guide rubrics: Exercise 6 (`capstone-proposal-8`, the gate-1 proposal) and Exercise 7 (`capstone-paper-8`, the working paper or policy brief with its review and oral defence, now the week's `assignment.exerciseRef`). The six capstone gates use the Research Studio's existing stages; the portfolio self-audit is a lesson exercise whose criteria are written out in Lesson 8.3.
