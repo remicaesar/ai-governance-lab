@@ -95,6 +95,7 @@ export default function DiscoveryQueuePage() {
         }
       />
       <Section title="Adapters">
+        <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
         <table className="table">
           <thead>
             <tr>
@@ -116,6 +117,7 @@ export default function DiscoveryQueuePage() {
             ))}
           </tbody>
         </table>
+        </div>
       </Section>
       <Section title={`Open (${open.length})`}>
         {open.length ? (

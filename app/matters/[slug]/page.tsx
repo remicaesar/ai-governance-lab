@@ -42,7 +42,7 @@ export default async function MatterProgressPage({ params }: { params: Promise<{
       <Section title={`Systems (${rows.length})`}>
         {rows.length === 0 ? <p className="text-sm text-muted">No systems recorded in this matter.</p> : null}
         {rows.length ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table" data-testid="matter-progress">
               <thead>
                 <tr>

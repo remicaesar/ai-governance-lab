@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { GlassLinkButton } from "@/components/ui/GlassLinks";
 import { tideWorkspace, wsHref } from "@/lib/db/workspace";
 import { SIGNIFICANCE_LABELS, SIGNIFICANCES, CHANGE_KIND_LABELS, type Significance } from "@/lib/repo-scan/diff";
 import { categoryLabel } from "@/lib/repo-scan/types";
@@ -167,29 +168,31 @@ function AwaitingDecisions({ items }: { items: AwaitingDecision[] }) {
         High-significance changes in the latest check of each open pull request that have no decision yet, changed since they were decided, or whose accepted risk has expired. Open a pull request to accept the risk (with a reason) or request a fix.
       </p>
       {items.length ? (
-        <ul className="max-w-4xl divide-y divide-rule" data-testid="tide-awaiting-decision">
-          {items.map((x) => (
-            <li key={x.changeId} className="py-2 text-[13px]" data-testid="tide-awaiting-item" data-subject={x.subject}>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <Pill tone={KIND_TONE[x.kind as keyof typeof KIND_TONE] ?? "neutral"}>{CHANGE_KIND_LABELS[x.kind as keyof typeof KIND_TONE] ?? x.kind}</Pill>
-                <span className="font-mono text-ink">{x.subject}</span>
-                <Pill tone={x.state === "undecided" ? "bad" : "warn"}>{CHANGE_STATE_LABELS[x.state]}</Pill>
-                <span className="text-xs text-muted">in {x.repoLabel}</span>
-              </div>
-              <div className="mt-0.5 text-xs text-muted">
-                <span className="font-mono">
-                  {x.filePath}:{x.lineStart}
-                </span>
-                {x.reason ? ` · ${x.reason}` : ""} ·{" "}
-                <Link className="link" href={prHref(x.repoId, x.prNumber)}>
-                  PR #{x.prNumber} {x.prTitle}
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="panel max-w-4xl">
+          <ul className="divide-y divide-rule" data-testid="tide-awaiting-decision">
+            {items.map((x) => (
+              <li key={x.changeId} className="py-2 text-[13px]" data-testid="tide-awaiting-item" data-subject={x.subject}>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <Pill tone={KIND_TONE[x.kind as keyof typeof KIND_TONE] ?? "neutral"}>{CHANGE_KIND_LABELS[x.kind as keyof typeof KIND_TONE] ?? x.kind}</Pill>
+                  <span className="font-mono text-ink">{x.subject}</span>
+                  <Pill tone={x.state === "undecided" ? "bad" : "warn"}>{CHANGE_STATE_LABELS[x.state]}</Pill>
+                  <span className="text-xs text-muted">in {x.repoLabel}</span>
+                </div>
+                <div className="mt-0.5 text-xs text-muted">
+                  <span className="font-mono">
+                    {x.filePath}:{x.lineStart}
+                  </span>
+                  {x.reason ? ` · ${x.reason}` : ""} ·{" "}
+                  <Link className="link" href={prHref(x.repoId, x.prNumber)}>
+                    PR #{x.prNumber} {x.prTitle}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
-        <p className="text-sm text-muted" data-testid="tide-awaiting-none">
+        <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted dark:border dark:border-line" data-testid="tide-awaiting-none">
           None: every high change of an open pull request has a decision.
         </p>
       )}
@@ -202,7 +205,7 @@ function TrackedRepositories({ repos, setup }: { repos: DashboardRepo[]; setup: 
   if (!tracked.length) return null;
   return (
     <Section title="Tracked repositories">
-      <ul className="max-w-4xl divide-y divide-rule" data-testid="tide-tracked">
+      <ul className="panel max-w-4xl divide-y divide-rule" data-testid="tide-tracked">
         {tracked.map((r) => (
           <li key={r.key} className="space-y-2 py-3" data-testid={`tide-tracked-${r.trackedRepoId}`}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -258,9 +261,9 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
           </>
         }
         actions={
-          <Link className="btn" href={headerAction.href} data-testid="tide-header-action">
+          <GlassLinkButton href={headerAction.href} testId="tide-header-action">
             {headerAction.label}
-          </Link>
+          </GlassLinkButton>
         }
       />
 
@@ -291,7 +294,7 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
           </p>
 
           <Section title="Repositories">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
               <table className="table min-w-[44rem]" data-testid="tide-repos">
                 <thead>
                   <tr>
@@ -371,8 +374,8 @@ export default async function TidePage({ searchParams }: { searchParams: Promise
             {SIGNIFICANCES.map((sig) => {
               const g = d.feed[sig];
               return (
-                <div key={sig} className="mb-6" data-testid={`tide-feed-${sig}`}>
-                  <h3 className="h3 mb-1">
+                <div key={sig} className="panel mb-4" data-testid={`tide-feed-${sig}`}>
+                  <h3 className="h3 mb-2">
                     <Pill tone={SIG_TONE[sig]}>{SIGNIFICANCE_LABELS[sig]}</Pill> <span className="num">{g.total}</span>
                     {g.total > g.items.length ? <span className="text-xs font-normal text-muted"> (latest {g.items.length} shown)</span> : null}
                   </h3>

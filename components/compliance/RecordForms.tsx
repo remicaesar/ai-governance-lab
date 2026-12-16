@@ -333,7 +333,7 @@ export function ControlEditForm({
 export function DeletedRecordsPanel({ ws, records, readOnly }: { ws: string; records: c.DeletedRecord[]; readOnly: boolean }) {
   if (!records.length) return <p className="text-sm text-muted">No deleted records in this workspace.</p>;
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
       <table className="table" data-testid="deleted-records">
         <thead>
           <tr>

@@ -44,7 +44,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
           <span key={t} className="flex items-center gap-1"><span className={`inline-block h-2.5 w-2.5 rounded-full ${TONE[t]}`} />{EVENT_TYPE_LABELS[t]}</span>
         ))}
       </div>
-      <div className="overflow-x-auto" data-testid="timeline">
+      <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line" data-testid="timeline">
         <table className="table min-w-[900px]">
           <thead>
             <tr>
@@ -79,7 +79,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         <p className="mb-3 text-sm text-muted">
           The dates the screening ruleset states and obligation deadlines can be tied to ({KEY_DATES_FILE.version}, data/frameworks/key-dates.json). A deadline tied to a key date follows it when the date is corrected. &quot;Basis&quot; is what the cited source&apos;s provision checks support today.
         </p>
-        <div className="overflow-x-auto">
+        <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="key-dates">
             <thead>
               <tr>

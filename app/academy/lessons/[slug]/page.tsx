@@ -115,7 +115,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
           <Section title="Important legal provisions" id="provisions">
             <p className="mb-2 text-xs text-muted">For legislation the status is the cited provision&apos;s own recorded check; a provision with no recorded check shows Unverified. For judgments, papers, frameworks, guidance and executive orders it is the status of the whole record.</p>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
             <table className="table">
               <thead>
                 <tr>

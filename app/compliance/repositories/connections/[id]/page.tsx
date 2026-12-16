@@ -68,6 +68,7 @@ export default async function ConnectionPage({ params, searchParams }: { params:
           A rescan reads the repository again and compares it with the previous completed scan. A review is carried forward only to an unchanged finding (labelled with the scan it came from); added and changed findings start unreviewed. Findings a later scan no longer sees, or sees changed, are shown as stale in the earlier scan; nothing confirmed is overwritten.
         </p>
         {scans.length ? (
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="scan-history">
             <thead>
               <tr>
@@ -123,6 +124,7 @@ export default async function ConnectionPage({ params, searchParams }: { params:
               })}
             </tbody>
           </table>
+          </div>
         ) : (
           <p className="text-sm text-muted">Not scanned yet.</p>
         )}

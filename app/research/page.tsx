@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { listProjects, RESEARCH_THEMES } from "@/lib/services/research";
 import { RESEARCH_STAGE_LABELS, type ResearchStage } from "@/lib/models/taxonomy";
 import { PageHeader, Section } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { createProjectAction } from "@/app/actions/research";
@@ -17,7 +18,9 @@ export default function ResearchPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Your projects">
           {projects.length === 0 ? (
-            <p className="text-sm text-muted">No projects yet.</p>
+            <EmptyState title="No research projects yet">
+              Start a project from the template to structure a question, scope, literature review, argument, and drafts.
+            </EmptyState>
           ) : (
             <ul className="space-y-2">
               {projects.map((p) => (
@@ -40,8 +43,10 @@ export default function ResearchPage() {
             </select>
             <SubmitButton>Create project</SubmitButton>
           </ActionForm>
-          <h3 className="h3 mt-6 mb-1">Suggested themes</h3>
-          <ol className="list-decimal space-y-0.5 pl-5 text-sm">{RESEARCH_THEMES.map((t) => <li key={t}>{t}</li>)}</ol>
+          <div className="card mt-4">
+            <h3 className="h3 mb-2">Suggested themes</h3>
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">{RESEARCH_THEMES.map((t) => <li key={t}>{t}</li>)}</ol>
+          </div>
         </Section>
       </div>
     </div>

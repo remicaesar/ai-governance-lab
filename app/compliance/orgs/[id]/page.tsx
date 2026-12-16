@@ -98,7 +98,7 @@ export default async function OrganizationPage({ params, searchParams }: { param
         {obligations.length && systems.length ? (
           <>
             <h3 className="h3 mt-8 mb-2">Coverage by system</h3>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
               <table className="table" data-testid="org-coverage">
                 <thead>
                   <tr>

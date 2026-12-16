@@ -95,7 +95,8 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                   </p>
                 ) : null}
                 {scans.length ? (
-                  <table className="table mt-3" data-testid={`scans-${conn.id}`}>
+                  <div className="mt-3 overflow-x-auto">
+                  <table className="table" data-testid={`scans-${conn.id}`}>
                     <thead>
                       <tr>
                         <th>Scan</th>
@@ -122,6 +123,7 @@ export default async function RepositoriesPage({ searchParams }: { searchParams:
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 ) : (
                   <p className="mt-3 text-xs text-muted">Not scanned yet.</p>
                 )}

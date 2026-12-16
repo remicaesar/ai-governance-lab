@@ -109,7 +109,7 @@ export function ObligationsTable({
   testId: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
       <table className="table" data-testid={testId}>
         <thead>
           <tr>

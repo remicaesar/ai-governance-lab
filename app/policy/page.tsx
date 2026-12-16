@@ -62,7 +62,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
       </Section>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <Section title="Legislative developments, guidance and consultations" id="developments">
-          <form className="mb-3 flex flex-wrap gap-2" aria-label="Filter developments">
+          <form className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-surface p-3 dark:border dark:border-line" aria-label="Filter developments">
             <select name="j" defaultValue={sp.j ?? ""} className="input w-auto" aria-label="Jurisdiction">
               <option value="">All jurisdictions</option>
               {["EU", "UK", "US", "TR", "INTL", "COE"].map((j) => <option key={j} value={j}>{j}</option>)}
@@ -73,7 +73,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
             </select>
             <button className="btn" type="submit">Filter</button>
           </form>
-          <div className="table-wrap overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
+          <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
           <table className="table" data-testid="developments-table">
             <thead><tr><th>Date</th><th>Jurisdiction</th><th>Development</th><th>Type</th><th>Status</th></tr></thead>
             <tbody>

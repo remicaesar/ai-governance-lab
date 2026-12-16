@@ -11,7 +11,7 @@ export function formatValue(v: unknown): string {
 export function ChangeTable({ changes, fromLabel = "Current", toLabel = "Incoming", testId }: { changes: FieldChange[]; fromLabel?: string; toLabel?: string; testId?: string }) {
   if (!changes.length) return <p className="text-sm text-muted">No field differs.</p>;
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-transparent bg-surface px-2 dark:border-line">
       <table className="table text-xs" data-testid={testId}>
         <thead>
           <tr>

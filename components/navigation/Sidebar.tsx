@@ -7,17 +7,17 @@ import { listCandidates } from "@/lib/services/monitoring";
 import { listSources } from "@/lib/services/library";
 import { listSystems } from "@/lib/services/compliance";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { PhoneQuickFind, PhoneTide, QuickBar, type QuickFind } from "./GlassNav";
+import { PhoneQuickFind, PhoneTide, QuickBar, QuickFindProvider, type QuickFind } from "./GlassNav";
 import { ThemeToggle } from "./ThemeToggle";
 import { Mark } from "./icons";
 import { MobileMenu, NavList, type NavGroup } from "./NavList";
 
 /**
  * The app shell's navigation: the product's mark and the active workspace at
- * the top, the Dashboard and TIDE (the PR governance dashboard), the other
- * destinations in three groups, settings and the theme at the
- * foot. Counts appear only on queues that need action, computed from the
- * same services as the pages they lead to.
+ * the top, pinned primary anchors (Dashboard and TIDE), the remaining
+ * destinations grouped by core job (Learn, Sources, Comply, Track), and
+ * settings and the theme at the foot. Counts appear only on queues that need
+ * action, computed from the same services as the pages they lead to.
  */
 const navModel = cache(async (): Promise<{ groups: NavGroup[]; scope: { label: string; detail: string }; find: QuickFind }> => {
   const db = getDb();
@@ -33,7 +33,7 @@ const navModel = cache(async (): Promise<{ groups: NavGroup[]; scope: { label: s
       ],
     },
     {
-      label: "Study",
+      label: "Learn",
       items: [
         { href: "/academy", label: "Academy", icon: "academy" },
         { href: "/progress", label: "Progress", icon: "progress" },
@@ -41,19 +41,24 @@ const navModel = cache(async (): Promise<{ groups: NavGroup[]; scope: { label: s
       ],
     },
     {
-      label: "Research",
+      label: "Sources",
       items: [
         { href: "/library", label: "Library", icon: "library", count: attention, countNoun: "records need attention" },
-        { href: "/policy", label: "Policy Observatory", icon: "policy", count: candidates, countNoun: "discovery candidates waiting" },
         { href: "/research", label: "Research Studio", icon: "research" },
       ],
     },
     {
-      label: "Practice",
+      label: "Comply",
       items: [
         { href: "/compliance", label: "Compliance Lab", icon: "compliance" },
         { href: "/matters", label: "Client Matters", icon: "matters" },
         { href: "/artifacts", label: "Tools & Artifacts", icon: "tools" },
+      ],
+    },
+    {
+      label: "Track",
+      items: [
+        { href: "/policy", label: "Policy Observatory", icon: "policy", count: candidates, countNoun: "discovery candidates waiting" },
       ],
     },
   ];
@@ -96,10 +101,10 @@ export async function Sidebar() {
           <Brand />
           <Scope scope={scope} />
         </div>
-        {/* Dashboard and TIDE are pinned: only the groups below them scroll when the window is short. */}
+        {/* Dashboard and TIDE are pinned: only the core-job groups below them scroll when the window is short. */}
         <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col px-2 pb-4">
-          <div className="shrink-0 pb-5">
-            <NavList groups={groups.slice(0, 1)} />
+          <div className="mb-3 shrink-0 border-b border-line/60 pb-3">
+            <NavList groups={groups.slice(0, 1)} emphasize />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <NavList groups={groups.slice(1)} />
@@ -116,19 +121,24 @@ export async function Sidebar() {
   );
 }
 
+/** Provides the quick-find list once for both the phone sheet and the desktop bar. */
+export async function QuickFindShell({ children }: { children: React.ReactNode }) {
+  const { find } = await navModel();
+  return <QuickFindProvider find={find}>{children}</QuickFindProvider>;
+}
+
 /** Narrow screens: a 48px bar with the mark and a menu button that opens the navigation as a full-screen sheet, and TIDE floating at the thumb. */
 export async function MobileNav() {
-  const { groups, scope, find } = await navModel();
+  const { groups, scope } = await navModel();
   return (
     <>
-      <MobileMenu brand={<Brand />} search={<PhoneQuickFind find={find} />} scope={<Scope scope={scope} />} groups={[...groups, { label: null, items: [SETTINGS] }]} footer={<ThemeToggle />} />
+      <MobileMenu brand={<Brand />} search={<PhoneQuickFind />} scope={<Scope scope={scope} />} groups={[...groups, { label: null, items: [SETTINGS] }]} footer={<ThemeToggle />} />
       <PhoneTide />
     </>
   );
 }
 
 /** Wide screens: a sticky bar over the content with the glass quick-find and TIDE, the screen's one primary action, at the far end. */
-export async function TopBar() {
-  const { find } = await navModel();
-  return <QuickBar find={find} />;
+export function TopBar() {
+  return <QuickBar />;
 }
