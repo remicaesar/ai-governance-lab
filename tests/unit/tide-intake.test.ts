@@ -360,6 +360,25 @@ describe("the checker download (handleCheckerDownload)", () => {
     expect((await download()).status).toBe(503);
   });
 
+  it("skips SQLite writes and blob re-reads when the current build is already archived", async () => {
+    const { key } = tide.connectRepository(db, { fullName: "owner/acme" });
+    const file = path.join(base, "current.mjs");
+    fs.writeFileSync(file, "console.log('archived build');\n");
+    const current = recordCheckerBuild(db, file)!;
+    db.$client.pragma("query_only = ON");
+    try {
+      expect(recordCheckerBuild(db, file)).toBe(current);
+      const bySha = await handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file, sha: current.sha256 });
+      expect(bySha.status).toBe(200);
+      expect(bySha.bytes).toBe(current.bytes);
+      const latest = await handleCheckerDownload(db, `Bearer ${key}`, "192.0.2.1", limiter(), { file });
+      expect(latest.status).toBe(200);
+      expect(latest.bytes).toBe(current.bytes);
+    } finally {
+      db.$client.pragma("query_only = OFF");
+    }
+  });
+
   it("refuses unknown and malformed hashes without substituting a build, and authenticates first", async () => {
     const { key } = tide.connectRepository(db, { fullName: "owner/acme" });
     const file = path.join(base, "current.mjs");

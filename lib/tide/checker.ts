@@ -48,7 +48,10 @@ export function readChecker(file: string = checkerPath()): Checker | null {
 /** Record the current build without replacing or deleting any earlier build. */
 export function recordCheckerBuild(db: DB, file: string = checkerPath()): Checker | null {
   const checker = readChecker(file);
-  if (checker) db.insert(tideCheckerBuilds).values(checker).onConflictDoNothing().run();
+  if (!checker) return null;
+  const stored = db.select({ sha256: tideCheckerBuilds.sha256 })
+    .from(tideCheckerBuilds).where(eq(tideCheckerBuilds.sha256, checker.sha256)).get();
+  if (!stored) db.insert(tideCheckerBuilds).values(checker).onConflictDoNothing().run();
   return checker;
 }
 
@@ -78,7 +81,7 @@ export async function handleCheckerDownload(db: DB, authorization: string | null
   }
   // Also record lazily for callers outside the Next.js startup hook.
   const current = recordCheckerBuild(db, opts.file);
-  const checker = opts.sha == null ? current : storedCheckerBuild(db, opts.sha);
+  const checker = opts.sha == null || opts.sha === current?.sha256 ? current : storedCheckerBuild(db, opts.sha);
   if (opts.sha != null && !checker) return { status: 404, headers: json, error: "This checker hash is not available on this server. Copy the current workflow from the TIDE dashboard (/tide)." };
   if (!checker) return { status: 503, headers: json, error: "The checker is not built on this server (npm run tide:checker)." };
   return {
