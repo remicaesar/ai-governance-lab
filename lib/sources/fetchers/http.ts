@@ -1,11 +1,14 @@
 /**
  * The only network client in the project, used by the sources:refresh CLI.
  * GET requests with a generic user agent; nothing about the user is sent.
- * Tests pass a stand-in `Http` that serves recorded fixtures, so no test
- * touches the network.
+ * Tests use recorded fixtures or loopback TLS servers; no tests
+ * contact official sites.
  */
 
-import type { Http } from "../http-types";
+import https from "node:https";
+import tls from "node:tls";
+import { KVKK_INTERMEDIATE } from "./kvkk-ca";
+import type { Http, HttpResponse } from "../http-types";
 export type { Http, HttpResponse } from "../http-types";
 
 export const USER_AGENT = "ai-governance-lab source check (local)";
@@ -39,17 +42,71 @@ export function politeHttp(inner: Http, opts: { spacingMs?: number; maxRetryAfte
   };
 }
 
+// Never install this CA globally: even redirect hops must select trust anew.
+const kvkkAgent = new https.Agent({
+  ca: [...(tls.getCACertificates?.("default") ?? tls.rootCertificates), KVKK_INTERMEDIATE],
+  rejectUnauthorized: true,
+});
+
+function isKvkk(url: string): boolean {
+  const u = new URL(url);
+  return u.protocol === "https:" && (u.hostname === "kvkk.gov.tr" || u.hostname === "www.kvkk.gov.tr");
+}
+
+function kvkkGet(url: string, headers: Record<string, string>, signal: AbortSignal): Promise<HttpResponse & { location?: string }> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { agent: kvkkAgent, headers, signal }, (res) => {
+      const declared = Number(res.headers["content-length"] ?? 0);
+      if (declared > MAX_BYTES) {
+        res.destroy(new Error(`response of ${declared} bytes exceeds the ${MAX_BYTES}-byte limit`));
+      }
+      const chunks: Buffer[] = [];
+      let bytes = 0;
+      res.on("data", (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > MAX_BYTES) res.destroy(new Error(`response exceeds the ${MAX_BYTES}-byte limit`));
+        else chunks.push(chunk);
+      });
+      res.on("error", reject);
+      res.on("end", () => {
+        const ra = Number(res.headers["retry-after"] ?? NaN);
+        resolve({ status: res.statusCode ?? 0, url, contentType: res.headers["content-type"] ?? null, body: Buffer.concat(chunks), retryAfter: Number.isFinite(ra) ? ra : null, location: res.headers.location });
+      });
+    });
+    req.on("error", reject);
+  });
+}
+
 export const defaultHttp: Http = async (url, headers = {}) => {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    const r = await fetch(url, { method: "GET", redirect: "follow", signal: ctl.signal, headers: { "User-Agent": USER_AGENT, ...headers } });
-    const declared = Number(r.headers.get("content-length") ?? 0);
-    if (declared > MAX_BYTES) throw new Error(`response of ${declared} bytes exceeds the ${MAX_BYTES}-byte limit`);
-    const body = Buffer.from(await r.arrayBuffer());
-    if (body.length > MAX_BYTES) throw new Error(`response of ${body.length} bytes exceeds the ${MAX_BYTES}-byte limit`);
-    const ra = Number(r.headers.get("retry-after") ?? NaN);
-    return { status: r.status, url: r.url || url, contentType: r.headers.get("content-type"), body, retryAfter: Number.isFinite(ra) ? ra : null };
+    const requestHeaders = { "User-Agent": USER_AGENT, ...headers };
+    let current = url;
+    for (let hop = 0; hop <= 20; hop++) {
+      let response: HttpResponse;
+      let location: string | null | undefined;
+      if (isKvkk(current)) {
+        const r = await kvkkGet(current, requestHeaders, ctl.signal);
+        response = r;
+        location = r.location;
+      } else {
+        const r = await fetch(current, { method: "GET", redirect: "manual", signal: ctl.signal, headers: requestHeaders });
+        location = r.headers.get("location");
+        const declared = Number(r.headers.get("content-length") ?? 0);
+        if (declared > MAX_BYTES) {
+          await r.body?.cancel();
+          throw new Error(`response of ${declared} bytes exceeds the ${MAX_BYTES}-byte limit`);
+        }
+        const body = Buffer.from(await r.arrayBuffer());
+        if (body.length > MAX_BYTES) throw new Error(`response of ${body.length} bytes exceeds the ${MAX_BYTES}-byte limit`);
+        const ra = Number(r.headers.get("retry-after") ?? NaN);
+        response = { status: r.status, url: r.url || current, contentType: r.headers.get("content-type"), body, retryAfter: Number.isFinite(ra) ? ra : null };
+      }
+      if (![301, 302, 303, 307, 308].includes(response.status) || !location) return response;
+      current = new URL(location, current).href;
+    }
+    throw new Error("too many redirects");
   } finally {
     clearTimeout(timer);
   }

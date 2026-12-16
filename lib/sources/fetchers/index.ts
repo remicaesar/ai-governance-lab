@@ -116,8 +116,9 @@ export async function runRecipe(recipe: EffectiveRecipe, http: Http): Promise<Fe
     case "ecfr":
       return fetchText(http, urls[0], (a) => {
         const doc = parseJson(a) as { meta?: Record<string, unknown>; content_versions?: Record<string, unknown>[] };
+        // latest_issue_date tracks republication, not an amendment to this part.
         const versions = (doc.content_versions ?? []).map((v) => [v.date, v.identifier, v.name, v.removed ? "removed" : ""].filter(Boolean).join(" | "));
-        return normaliseText([`latest amendment: ${doc.meta?.latest_amendment_date ?? ""}`, `latest issue: ${doc.meta?.latest_issue_date ?? ""}`, ...versions].join("\n"));
+        return normaliseText([`latest amendment: ${doc.meta?.latest_amendment_date ?? ""}`, ...versions].join("\n"));
       });
     case "legislation-gov-uk":
       return fetchText(http, urls[0], (a) => legislationXmlToText(a.res!.body.toString("utf8")));

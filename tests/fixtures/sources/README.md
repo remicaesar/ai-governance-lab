@@ -15,3 +15,7 @@ CI never touches the network.
 | `celex-32024R1689-excerpt.xhtml` | `https://publications.europa.eu/resource/celex/32024R1689` (`Accept: application/xhtml+xml`, `Accept-Language: en`) | Trimmed to Article 113, the end of the enacting terms and Annex III; reuse permitted (Commission Decision 2011/833/EU). |
 
 Tests derive "changed" versions from these files by editing a copy in memory.
+
+`ecfr-title-12-part-1002.json` is the unmodified response retained by the 7 December 2026 weekly refresh, retrieved again unchanged on 17 December. Its latest amendment is 21 July and latest issue is 30 November. The regression derives an issue-date-only republication in memory; there is no retained earlier response, so this is not presented as a pair of historical responses.
+
+`tls/` contains a fictional test chain for loopback TLS tests: the server sends only `leaf.pem`, signed by an intermediate omitted from its response. `test-ca.pem` holds the test root and intermediate; `leaf.key` is a public, test-only private key. `wrong-name.pem` uses the same key and issuer but covers only example.org. These certificates expire in December 2036. No production key or certificate is used in these tests.

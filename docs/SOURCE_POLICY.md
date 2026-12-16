@@ -66,6 +66,12 @@ Authoring rules for seed changes:
 
 `npm run sources:refresh` (`lib/sources/refresh.ts`) is a command-line tool. The app server never fetches anything; the refresh makes HTTP GET requests to official endpoints, with the user agent `ai-governance-lab source check (local)`, only when someone runs it (by hand, by an agent's recurring task, or by the optional launchd job).
 
+The `--due-only` filter allows one UTC calendar day of tolerance before an automatic source's normal due date. This affects selection only; the cadence and manual-source reminder dates stay the same.
+
+eCFR hashes include the latest amendment date and content-version list, excluding `meta.latest_issue_date`: eCFR can republish without amending the watched part. The first check after this normalisation change can differ from an old hash that included the issue date; subsequent republications alone do not change the hash.
+
+The CLI supplies the missing GlobalSign GCC R46 OV TLS CA 2025 intermediate only for HTTPS requests to `kvkk.gov.tr` and `www.kvkk.gov.tr`. Certificate chain and hostname verification remain enabled, and each redirect selects trust again. No global CA setting is changed. The bundled intermediate (`lib/sources/fetchers/kvkk-ca.ts`) expires on 23 June 2029; when the site's chain changes, obtain its issuer certificate from GlobalSign and verify its fingerprint before replacing the bundle.
+
 ### Fetch recipes
 
 Each record has a fetch recipe (`fetch` in `data/seed/sources.json`; editable under "Edit metadata"). It names the stable machine-readable endpoint first, then a fallback:

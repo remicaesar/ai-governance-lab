@@ -34,7 +34,7 @@ export type RefreshOptions = {
   ids?: string[];
   /** Restrict to ids containing this text (the old sources:check filter). */
   match?: string;
-  /** Only records whose check is due (never checked, or past their cadence). */
+  /** Only records due within one UTC day (or never checked). */
   dueOnly?: boolean;
   /** Fetch and classify only: no checks, review items, cache or report are written. */
   reachabilityOnly?: boolean;
@@ -129,7 +129,8 @@ export async function refreshSources(db: DB, opts: RefreshOptions): Promise<Refr
       run.manual.push({ sourceId: row.id, title: row.title, lastChecked: last?.checkedAt ?? null, due });
       continue;
     }
-    if (opts.dueOnly && due > today) {
+    // Allow the weekly job to run a day earlier than the preceding run.
+    if (opts.dueOnly && due > addDays(today, 1)) {
       run.notDue.push(row.id);
       continue;
     }
