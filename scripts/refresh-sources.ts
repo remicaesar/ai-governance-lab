@@ -3,7 +3,7 @@
  * record provenance. It NEVER changes a verification status.
  *
  *   npm run sources:refresh                        every record with an automatic recipe
- *   npm run sources:refresh -- --due-only          only records whose check is due
+ *   npm run sources:refresh -- --due-only          only records due within one UTC day
  *   npm run sources:refresh -- --ids a,b           only these record ids
  *   npm run sources:refresh -- --report            also print the Markdown run report
  *   npm run sources:refresh -- --reachability-only fetch and classify only; writes nothing

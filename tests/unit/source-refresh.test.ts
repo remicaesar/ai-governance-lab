@@ -264,6 +264,22 @@ describe("sources:refresh", () => {
     expect(statusSnapshot(db)).toEqual(before);
   });
 
+  it.each([
+    ["2026-12-12T21:00:00Z", false],
+    ["2026-12-13T00:00:00Z", true],
+    ["2026-12-14T21:00:00Z", true],
+  ])("allows one UTC day of due-only tolerance at %s", async (time, expected) => {
+    const db = memoryDb();
+    addActCopy(db);
+    const http = fakeHttp({ [OJ]: { body: fixture("celex-32024R1689-excerpt.xhtml"), contentType: XHTML } });
+    await refreshSources(db, { http, ids: ["test-act-copy"], cacheDir: null, now: at("2026-12-07T22:45:00Z") });
+    http.calls.length = 0;
+    const run = await refreshSources(db, { http, ids: ["test-act-copy"], dueOnly: true, cacheDir: null, now: at(time) });
+    expect(run.results.length).toBe(expected ? 1 : 0);
+    expect(http.calls.length).toBe(expected ? 1 : 0);
+    expect(run.notDue).toEqual(expected ? [] : ["test-act-copy"]);
+  });
+
   it("never fetches a manual source, and --due-only skips records checked within their cadence", async () => {
     const db = memoryDb();
     addActCopy(db);

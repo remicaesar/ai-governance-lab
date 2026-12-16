@@ -116,8 +116,10 @@ export async function runRecipe(recipe: EffectiveRecipe, http: Http): Promise<Fe
     case "ecfr":
       return fetchText(http, urls[0], (a) => {
         const doc = parseJson(a) as { meta?: Record<string, unknown>; content_versions?: Record<string, unknown>[] };
-        const versions = (doc.content_versions ?? []).map((v) => [v.date, v.identifier, v.name, v.removed ? "removed" : ""].filter(Boolean).join(" | "));
-        return normaliseText([`latest amendment: ${doc.meta?.latest_amendment_date ?? ""}`, `latest issue: ${doc.meta?.latest_issue_date ?? ""}`, ...versions].join("\n"));
+        const versions = (doc.content_versions ?? [])
+          .filter((v) => v.substantive !== false || Boolean(v.removed))
+          .map((v) => [v.date, v.identifier, v.name, v.removed ? "removed" : ""].filter(Boolean).join(" | "));
+        return normaliseText([`latest amendment: ${doc.meta?.latest_amendment_date ?? ""}`, ...versions].join("\n"));
       });
     case "legislation-gov-uk":
       return fetchText(http, urls[0], (a) => legislationXmlToText(a.res!.body.toString("utf8")));
