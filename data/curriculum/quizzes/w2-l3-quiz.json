@@ -68,7 +68,7 @@
         { "id": "a", "text": "It is automatically high-risk because every scoring or screening model embedded in a consumer credit workflow falls under point 5(b)." },
         { "id": "b", "text": "Point 5(b) excludes systems used for detecting financial fraud, though whether it also evaluates creditworthiness is a fact to check." },
         { "id": "c", "text": "It is prohibited under Art. 5(1)(c) because flagging identity fraud classifies natural persons and leads to declined applications." },
-        { "id": "d", "text": "Financial fraud detection models are excluded from the entire AI Act, including Arts. 5 and 50 transparency rules." }
+        { "id": "d", "text": "Financial fraud detection models are excluded from the entire AI Act, including Art. 5 prohibitions and Art. 50 transparency rules." }
       ],
       "correct": "b",
       "explanation": "Annex III point 5(b) covers creditworthiness and credit scoring of natural persons 'with the exception of AI systems used for the purpose of detecting financial fraud'. The carve-out is framed by purpose. The exclusion is from point 5(b), not from the Regulation: Art. 50, Art. 5 and the other regimes still need their own screen.",

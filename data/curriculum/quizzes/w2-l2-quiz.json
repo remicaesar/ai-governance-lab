@@ -109,7 +109,7 @@
       "options": [
         { "id": "a", "text": "They are not sanctionable under Chapter XII: Art. 25 creates only private contractual duties." },
         { "id": "b", "text": "New Art. 99(4), point (da), covers obligations of providers and operators under Art. 25(2) and (4)." },
-        { "id": "c", "text": "They are enforced exclusively by the Commission and AI Office under the Chapter V model penalty regime." },
+        { "id": "c", "text": "They are enforced exclusively by the Commission under the Art. 101 general-purpose AI model fine regime." },
         { "id": "d", "text": "They are subject to harmonised criminal penalties laid down directly in Chapter XII of the Regulation." }
       ],
       "correct": "b",
