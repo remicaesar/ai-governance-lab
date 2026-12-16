@@ -9,10 +9,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A provider established in a third country places an AI system on the market in the Union. Under which point of Art. 2(1) is it within scope, and does its place of establishment matter?",
       "options": [
-        { "id": "a", "text": "Point (b); only if it opens a Union establishment." },
-        { "id": "b", "text": "Point (a); its establishment is irrelevant ('irrespective of whether those providers are established or located within the Union or in a third country')." },
-        { "id": "c", "text": "Point (c); only if the output is used in the Union." },
-        { "id": "d", "text": "It is outside scope until it appoints an authorised representative." }
+        { "id": "a", "text": "Point (b); it comes within scope only if it establishes a branch, subsidiary or office in the Union." },
+        { "id": "b", "text": "Point (a); establishment does not matter, whether in the Union or a third country." },
+        { "id": "c", "text": "Point (c); it applies only if the system's outputs are used in the Union." },
+        { "id": "d", "text": "None yet: a third-country provider stays outside scope until it appoints an authorised representative." }
       ],
       "correct": "b",
       "explanation": "Art. 2(1)(a) is market-based: a provider placing on the market or putting into service in the Union is covered irrespective of where it is established. Point (c) is the separate output route for third-country providers and deployers.",
@@ -23,9 +23,9 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "B is established in Japan, runs a scoring system on its own servers and sends the scores to a lender in Italy. Nothing is placed on the Union market. Which provision is the natural route to bring B within scope?",
       "options": [
-        { "id": "a", "text": "Art. 2(1)(c): a provider or deployer in a third country, where the output produced by the AI system is used in the Union." },
-        { "id": "b", "text": "Art. 2(1)(b): deployers of AI systems." },
-        { "id": "c", "text": "Art. 2(1)(g): affected persons." },
+        { "id": "a", "text": "Art. 2(1)(c): third-country providers and deployers where the system's output is used in the Union." },
+        { "id": "b", "text": "Art. 2(1)(b): deployers of AI systems, regardless of where the operator or its servers are established." },
+        { "id": "c", "text": "Art. 2(1)(g): affected persons located in the Union who receive decisions from a third-country provider." },
         { "id": "d", "text": "None: without placing on the market, the Regulation cannot apply to a third-country company." }
       ],
       "correct": "a",
@@ -37,10 +37,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Which nexus fact does Art. 2(1)(b) use for deployers?",
       "options": [
-        { "id": "a", "text": "That the provider placed the system on the Union market." },
+        { "id": "a", "text": "That the upstream provider first placed the AI system on the Union market or put it into service there." },
         { "id": "b", "text": "That the deployer has its place of establishment or is located within the Union." },
-        { "id": "c", "text": "That the deployer is a public authority." },
-        { "id": "d", "text": "That the system is high-risk." }
+        { "id": "c", "text": "That the deployer is a public authority or private entity providing public services." },
+        { "id": "d", "text": "That the system is classified as high-risk under Art. 6." }
       ],
       "correct": "b",
       "explanation": "Point (b) covers 'deployers of AI systems that have their place of establishment or are located within the Union'. Third-country deployers come in only through the output route in point (c).",
@@ -93,10 +93,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Art. 111(2), as replaced by Regulation (EU) 2026/1744, applies the Regulation to operators of high-risk AI systems placed on the market or put into service before the date of application of Chapter III only if:",
       "options": [
-        { "id": "a", "text": "the provider has been fined under Art. 99." },
+        { "id": "a", "text": "the provider has received an administrative fine under Art. 99 for a previous compliance breach." },
         { "id": "b", "text": "as from that date, those systems are subject to significant changes in their designs." },
-        { "id": "c", "text": "the deployer is established in the Union." },
-        { "id": "d", "text": "the system processes personal data." }
+        { "id": "c", "text": "the deployer operating the legacy system is established or located within the Union." },
+        { "id": "d", "text": "the legacy system processes personal data of natural persons located in the Union." }
       ],
       "correct": "b",
       "explanation": "The replaced Art. 111(2) keeps the 'significant changes in their designs' condition and the 2 August 2030 deadline for high-risk systems intended to be used by public authorities. Which Art. 113 date is the cut-off is a matter of interpretation (adopted reading: 2 December 2027 for Annex III, 2 August 2028 for Annex I; counsel to re-check).",
@@ -121,10 +121,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under Art. 3(4), which of these is NOT a deployer?",
       "options": [
-        { "id": "a", "text": "A bank using a scoring system under its authority to decide loan applications." },
-        { "id": "b", "text": "A municipality using a triage system under its authority." },
+        { "id": "a", "text": "A commercial bank using a credit-scoring system under its authority to evaluate loan applications." },
+        { "id": "b", "text": "A municipality using a citizen triage system under its authority to route service requests." },
         { "id": "c", "text": "A natural person using a chatbot in the course of a personal non-professional activity." },
-        { "id": "d", "text": "A sole trader using a scheduling system in the course of their business." }
+        { "id": "d", "text": "A sole trader using an automated scheduling system in the course of their business." }
       ],
       "correct": "c",
       "explanation": "Art. 3(4) defines a deployer as a person 'using an AI system under its authority except where the AI system is used in the course of a personal non-professional activity'.",
@@ -135,10 +135,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A university lab develops a credit-risk model solely for a published study. A year later a fintech licenses the model and builds it into a scoring system it offers to lenders in the Union. Which statement is right under Art. 2(6)?",
       "options": [
-        { "id": "a", "text": "The model stays outside the Regulation for good, because it was developed for research." },
-        { "id": "b", "text": "The exclusion covers systems and models 'specifically developed and put into service for the sole purpose of scientific research and development'; once the model is used for a commercial scoring system, that sole purpose is gone and the exclusion does not cover the fintech's system." },
-        { "id": "c", "text": "Art. 2(6) excludes only AI systems, never AI models." },
-        { "id": "d", "text": "The exclusion applies whenever a university is involved." }
+        { "id": "a", "text": "The model stays permanently outside the Regulation, because it was originally developed for published academic research." },
+        { "id": "b", "text": "The exclusion covers systems and models developed and put into service solely for scientific R&D, so commercial scoring falls outside it." },
+        { "id": "c", "text": "Art. 2(6) excludes only complete AI systems from scope and never applies to standalone AI models, even in university labs." },
+        { "id": "d", "text": "The scientific research exclusion covers any downstream commercial system provided a university originally built the underlying model." }
       ],
       "correct": "b",
       "explanation": "Art. 2(6): the Regulation 'does not apply to AI systems or AI models, including their output, specifically developed and put into service for the sole purpose of scientific research and development'. The word 'sole' does the work: the commercial system built on the model is not put into service for research. (c) is wrong on the text, which names 'AI systems or AI models'.",
@@ -149,10 +149,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "A start-up releases a CV-screening system, intended for ranking job applicants (Annex III point 4), under a free and open-source licence. Does Art. 2(12) take it outside the Regulation?",
       "options": [
-        { "id": "a", "text": "Yes: the Regulation does not apply to AI systems released under free and open-source licences." },
-        { "id": "b", "text": "Yes, but only if the weights are published." },
-        { "id": "c", "text": "No: the exclusion does not apply where the system is placed on the market or put into service as a high-risk AI system, or as a system that falls under Art. 5 or Art. 50." },
-        { "id": "d", "text": "No, because Art. 2(12) applies only to general-purpose AI models." }
+        { "id": "a", "text": "Yes: Art. 2(12) takes every AI system released under a free and open-source licence outside the Regulation without exception." },
+        { "id": "b", "text": "Yes, provided the start-up also makes the model weights, architecture and usage information publicly available online." },
+        { "id": "c", "text": "No: the exclusion does not cover systems placed on the market or put into service as high-risk, or under Art. 5 or Art. 50." },
+        { "id": "d", "text": "No, because the Art. 2(12) free and open-source exclusion applies solely to general-purpose AI models and never to AI systems." }
       ],
       "correct": "c",
       "explanation": "Art. 2(12): the Regulation 'does not apply to AI systems released under free and open-source licences, unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5 or 50'. A CV-screening system for recruitment is an Annex III point 4 use case, so the carve-back applies. Publication of weights (b) is a condition in the Chapter V exemptions for models, not in Art. 2(12).",
@@ -163,10 +163,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "After Regulation (EU) 2026/1744, which articles apply to a high-risk AI system under Art. 6(1) related to a product covered by the legislation listed in Section B of Annex I (for example a motor vehicle)?",
       "options": [
-        { "id": "a", "text": "The whole Regulation, like any other high-risk system." },
-        { "id": "b", "text": "Only Art. 6(1), Art. 60a and Arts. 102 to 112; Arts. 57, 58 and 59 only in so far as the high-risk requirements have been integrated in that legislation." },
-        { "id": "c", "text": "Only Art. 6(1), Arts. 102 to 109 and Art. 112." },
-        { "id": "d", "text": "None: such systems are excluded from the Regulation." }
+        { "id": "a", "text": "The full Regulation applies, including all Chapter III obligations, just like any Annex III high-risk AI system." },
+        { "id": "b", "text": "Only Art. 6(1), Art. 60a and Arts. 102 to 112; Arts. 57 to 59 only where the high-risk rules are integrated in that legislation." },
+        { "id": "c", "text": "Only Art. 6(1), Arts. 102 to 109 and Art. 112, with no application of Art. 60a or Arts. 57 to 59 under the Act." },
+        { "id": "d", "text": "None of the Regulation applies: products governed by Annex I, Section B legislation are wholly excluded from scope." }
       ],
       "correct": "b",
       "explanation": "Art. 2(2) as replaced by Regulation (EU) 2026/1744 Art. 1(2)(a): 'only Article 6(1), Article 60a and Articles 102 to 112 shall apply. Articles 57, 58 and 59 shall apply only in so far as the requirements for high-risk AI systems under this Regulation have been integrated in that Union harmonisation legislation.' Option (c) is the original wording, which the amendment replaced.",
@@ -177,10 +177,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "A lender wants to try a new scoring system on 500 real applicants for two months before deciding whether to launch it. Is the trial within the AI Act?",
       "options": [
-        { "id": "a", "text": "No: research, testing and development before placing on the market or putting into service are excluded by Art. 2(8)." },
-        { "id": "b", "text": "Yes: Art. 2(8) excludes pre-market research, testing and development, but 'Testing in real world conditions shall not be covered by that exclusion'." },
-        { "id": "c", "text": "No, as long as the applicants consent." },
-        { "id": "d", "text": "Only if the trial lasts longer than six months." }
+        { "id": "a", "text": "No: Art. 2(8) excludes all pre-market research, testing and development activities before placing on the market or putting into service." },
+        { "id": "b", "text": "Yes: Art. 2(8) excludes pre-market R&D, but expressly states that testing in real world conditions is not covered." },
+        { "id": "c", "text": "No, provided the 500 applicants receive notice and give their explicit consent to participate in the pilot." },
+        { "id": "d", "text": "Only if the pre-market trial runs for more than six months or covers applicants in multiple Member States." }
       ],
       "correct": "b",
       "explanation": "Art. 2(8) excludes 'any research, testing or development activity regarding AI systems or AI models prior to their being placed on the market or put into service', and then: 'Testing in real world conditions shall not be covered by that exclusion.' A trial on real applicants is testing in real world conditions.",
@@ -191,10 +191,10 @@
       "competency": "OPERATIONAL_COMPLIANCE",
       "prompt": "Under Art. 101 and Art. 113, who may fine a provider of a general-purpose AI model for failing to supply information the Commission requested under Art. 91, how much at most, and from when does that power apply?",
       "options": [
-        { "id": "a", "text": "The national market surveillance authority, up to EUR 35 000 000 or 7 % of worldwide turnover, from 2 August 2025." },
-        { "id": "b", "text": "The Commission, up to 3 % of the provider's annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher, from 2 August 2026." },
-        { "id": "c", "text": "The Commission, up to EUR 15 000 000 or 3 % of worldwide turnover, from 2 August 2025 with the rest of Chapter XII." },
-        { "id": "d", "text": "No one: the Art. 91 request is not backed by a fine." }
+        { "id": "a", "text": "The national market surveillance authority, up to EUR 35 000 000 or 7 % of total worldwide annual turnover, from 2 August 2025." },
+        { "id": "b", "text": "The Commission, up to 3 % of preceding-year worldwide turnover or EUR 15 000 000, whichever is higher, from 2 August 2026." },
+        { "id": "c", "text": "The Commission, up to 3 % of preceding-year worldwide turnover or EUR 15 000 000, whichever is higher, from 2 August 2025 with Chapter XII." },
+        { "id": "d", "text": "No authority may fine it: Art. 91 information requests rely on voluntary cooperation and carry no administrative fine." }
       ],
       "correct": "b",
       "explanation": "Art. 101(1): the Commission may impose fines 'not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher' where the provider intentionally or negligently 'failed to comply with a request for a document or for information pursuant to Article 91, or supplied incorrect, incomplete or misleading information' (point (b)). Art. 113, third paragraph, point (b), applies Chapter XII from 2 August 2025 'with the exception of Article 101', so Art. 101 applies from the general date, 2 August 2026, not 2 August 2025 as option (c) says. Option (a) is the Art. 99(3) tier for prohibited practices, imposed nationally.",

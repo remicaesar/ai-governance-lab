@@ -9,10 +9,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "What did Kleinberg, Mullainathan and Raghavan (2016) prove about three fairness conditions for risk scores?",
       "options": [
-        { "id": "a", "text": "That they can always be satisfied with enough data." },
+        { "id": "a", "text": "That all three fairness conditions can always be satisfied simultaneously once enough training data is collected." },
         { "id": "b", "text": "That, except in highly constrained special cases, no method can satisfy all three simultaneously." },
-        { "id": "c", "text": "That calibration implies equal error rates." },
-        { "id": "d", "text": "That removing protected attributes guarantees fairness." }
+        { "id": "c", "text": "That calibration automatically implies equal error rates across groups." },
+        { "id": "d", "text": "That excluding protected attributes from the input features guarantees all three fairness conditions." }
       ],
       "correct": "b",
       "explanation": "The abstract states that except in highly constrained special cases, no method satisfies the three conditions simultaneously.",
@@ -23,10 +23,10 @@
       "competency": "TECHNICAL_UNDERSTANDING",
       "prompt": "A scoring model never receives nationality as an input. Which statement is correct?",
       "options": [
-        { "id": "a", "text": "It cannot produce outcomes that differ by nationality." },
-        { "id": "b", "text": "It can still produce such differences through correlated proxy features such as postcode or spending categories." },
-        { "id": "c", "text": "Differences by nationality are legally irrelevant if nationality is not an input." },
-        { "id": "d", "text": "Proxy effects only occur in neural networks." }
+        { "id": "a", "text": "It cannot produce outcomes that differ across nationalities, because nationality is absent from the inputs." },
+        { "id": "b", "text": "It can still produce differences across nationalities via correlated proxies such as postcode or spending." },
+        { "id": "c", "text": "Differences by nationality are legally irrelevant whenever nationality is omitted from the model's inputs." },
+        { "id": "d", "text": "Correlated proxy effects arise only in deep neural networks, not in linear or tree-based credit models." }
       ],
       "correct": "b",
       "explanation": "Removing an attribute does not remove correlations; proxies can carry its effect.",
@@ -51,10 +51,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "In C-203/22, what did the CJEU say 'meaningful information about the logic involved' (GDPR Art. 15(1)(h)) requires?",
       "options": [
-        { "id": "a", "text": "Disclosure of the full source code of the scoring model." },
-        { "id": "b", "text": "An explanation of the procedure and principles actually applied to use the person's data to obtain a specific result, in a concise, transparent, intelligible and easily accessible form." },
-        { "id": "c", "text": "A statement that the decision was made by an algorithm." },
-        { "id": "d", "text": "Nothing, where trade secrets are involved." }
+        { "id": "a", "text": "Disclosure of the full source code, training dataset and internal parameter weights of the scoring model." },
+        { "id": "b", "text": "A concise, transparent, intelligible and easily accessible explanation of the procedure and principles actually applied to the person's data." },
+        { "id": "c", "text": "A general notice confirming that an automated algorithm was used, without explaining how the person's data produced the result." },
+        { "id": "d", "text": "Nothing at all whenever the controller invokes trade secrets or intellectual property rights to refuse disclosure." }
       ],
       "correct": "b",
       "explanation": "Operative part 1 of C-203/22 requires explaining the procedure and principles actually applied. Trade secrets are addressed separately in operative part 2; they do not simply extinguish the right.",
@@ -65,10 +65,10 @@
       "competency": "LEGAL_ANALYSIS",
       "prompt": "Under the Consumer Credit Directive (EU) 2023/2225, Art. 18(3), what may the information used for a creditworthiness assessment NOT include?",
       "options": [
-        { "id": "a", "text": "Information on income." },
+        { "id": "a", "text": "Information on the consumer's income." },
         { "id": "b", "text": "Special categories of data referred to in GDPR Art. 9(1)." },
-        { "id": "c", "text": "Information obtained from the consumer." },
-        { "id": "d", "text": "Information on financial commitments." }
+        { "id": "c", "text": "Information obtained directly from the consumer during the application." },
+        { "id": "d", "text": "Information on the consumer's existing expenses and financial commitments." }
       ],
       "correct": "b",
       "explanation": "Art. 18(3) excludes GDPR Art. 9(1) special categories; income and commitments are expressly listed as possible information.",
@@ -80,9 +80,9 @@
       "prompt": "Which technique reduces but does not eliminate hallucinations in a generative assistant?",
       "options": [
         { "id": "a", "text": "Grounding answers in retrieved documents with citations." },
-        { "id": "b", "text": "Increasing the model's output length." },
-        { "id": "c", "text": "Removing the system prompt." },
-        { "id": "d", "text": "None — hallucinations cannot be reduced." }
+        { "id": "b", "text": "Increasing the model's maximum output length and sampling temperature." },
+        { "id": "c", "text": "Removing the system prompt before deployment." },
+        { "id": "d", "text": "None: hallucinations are an inherent property that cannot be reduced." }
       ],
       "correct": "a",
       "explanation": "Grounding and retrieval reduce unsupported outputs; they do not remove the underlying possibility, so controls and review remain necessary.",
