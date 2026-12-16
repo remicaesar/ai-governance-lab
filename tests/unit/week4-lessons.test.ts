@@ -157,6 +157,9 @@ describe("Week 4 lessons", () => {
 
   it("lesson (c) maps the enforcement bodies and their powers, traces a QPD Engine complaint and compares four architectures", () => {
     expectVerifiedRows(db, L3, [
+      ["eu-ai-act-2024-1689", "Art. 28(1)"],
+      ["eu-ai-act-2024-1689", "Art. 30(1),(3)-(4)"],
+      ["eu-ai-omnibus-2026-1744", "Art. 1(16)"],
       ["eu-ai-act-2024-1689", "Art. 70(1)-(3)"],
       ["eu-ai-act-2024-1689", "Art. 74(6)"],
       ["eu-ai-act-2024-1689", "Art. 74(8)"],

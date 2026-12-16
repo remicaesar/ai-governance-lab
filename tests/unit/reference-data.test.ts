@@ -40,23 +40,40 @@ const provisionOf = (p: unknown) => (typeof p === "string" ? p : (p as { provisi
 const changes = (db: ReturnType<typeof memoryDb>, key: string, entity = "source") => lib.listReferenceChanges(db, entity, key);
 
 describe("versioned reference data", () => {
-  it("updates revision-11 AI Act databases with the Week 4 notified-body verification checks", () => {
-    const id = "eu-ai-act-2024-1689";
+  it("updates prior AI Act and Omnibus databases with the Week 4 notified-body checks, marking replaced Art. 30(2) REQUIRES_UPDATE", () => {
+    const aiActId = "eu-ai-act-2024-1689";
+    const omnibusId = "eu-ai-omnibus-2026-1744";
     const prior = seedWith((raw) => {
-      const rec = raw.sources.sources.find((x) => x.id === id)! as SeedRec;
-      rec.rev = 11;
-      rec.verifiedProvisions = rec.verifiedProvisions!.filter((p) => !["Art. 28(1)", "Art. 30(1)-(4)"].includes(provisionOf(p)));
+      const aiAct = raw.sources.sources.find((x) => x.id === aiActId)! as SeedRec;
+      aiAct.rev = 11;
+      aiAct.verifiedProvisions = aiAct.verifiedProvisions!.filter(
+        (p) => !["Art. 28(1)", "Art. 30(1),(3)-(4)", "Art. 30(2)"].includes(provisionOf(p)),
+      );
+      const omnibus = raw.sources.sources.find((x) => x.id === omnibusId)! as SeedRec;
+      omnibus.rev = 7;
+      omnibus.verifiedProvisions = omnibus.verifiedProvisions!.filter((p) => provisionOf(p) !== "Art. 1(16)");
     });
     const db = openDatabase(":memory:", { seed: false });
     try {
       seedReferenceData(db, prior);
-      for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).not.toBe("VERIFIED");
+      for (const p of ["Art. 28(1)", "Art. 30(1),(3)-(4)", "Art. 30(2)"]) {
+        expect(provisionBasis(db, aiActId, p).status).toBe("UNVERIFIED");
+      }
+      expect(provisionBasis(db, omnibusId, "Art. 1(16)").status).toBe("UNVERIFIED");
       seedReferenceData(db, loadReferenceSeed());
-      expect(sourceSeedMeta(db, id)!.seedRev).toBeGreaterThan(11);
-      for (const p of ["Art. 28(1)", "Art. 30(1)-(4)"]) expect(provisionBasis(db, id, p).status).toBe("VERIFIED");
-      expect(changes(db, id)).toEqual([expect.objectContaining({ action: "reference_update" })]);
+      expect(sourceSeedMeta(db, aiActId)!.seedRev).toBeGreaterThan(11);
+      expect(sourceSeedMeta(db, omnibusId)!.seedRev).toBeGreaterThan(7);
+      for (const p of ["Art. 28(1)", "Art. 30(1),(3)-(4)"]) {
+        expect(provisionBasis(db, aiActId, p).status).toBe("VERIFIED");
+      }
+      expect(provisionBasis(db, aiActId, "Art. 30(2)").status).toBe("REQUIRES_UPDATE");
+      expect(provisionBasis(db, aiActId, "Art. 30(1)-(4)").status).toBe("REQUIRES_UPDATE");
+      expect(provisionBasis(db, omnibusId, "Art. 1(16)").status).toBe("VERIFIED");
+      expect(changes(db, aiActId)).toEqual([expect.objectContaining({ action: "reference_update" })]);
+      expect(changes(db, omnibusId)).toEqual([expect.objectContaining({ action: "reference_update" })]);
       seedReferenceData(db, loadReferenceSeed());
-      expect(changes(db, id)).toHaveLength(1);
+      expect(changes(db, aiActId)).toHaveLength(1);
+      expect(changes(db, omnibusId)).toHaveLength(1);
     } finally {
       db.$client.close();
     }
