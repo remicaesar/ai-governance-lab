@@ -1,12 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { listProvisionChecks, provisionBasis } from "@/lib/services/provisions";
-import { catalogueStatus } from "@/lib/tide/provision-catalogue";
 import { getCase } from "@/lib/content/cases";
-import sourcesFile from "@/data/seed/sources.json";
-import weeks from "@/data/curriculum/weeks.json";
-import w7l4 from "@/data/curriculum/quizzes/w7-l4-quiz.json";
+import { getLesson, getQuiz, getWeek } from "@/lib/content/curriculum";
+import { listProvisionChecks, provisionBasis, provisionRefs } from "@/lib/services/provisions";
+import { loadReferenceSeed } from "@/lib/services/reference-data";
+import { catalogueStatus } from "@/lib/tide/provision-catalogue";
 import { memoryDb } from "./helpers";
 
 const AIA = "eu-ai-act-2024-1689";
@@ -15,13 +12,8 @@ const CONSOLIDATED = "eu-ai-act-consolidated";
 const OWNER = "Emir Murat Sezer";
 const DATE = "2026-12-17";
 
-type Entry = string | { provision: string; status?: string; note?: string; verifiedBy?: string; date?: string; deleted?: boolean };
-type Rec = { id: string; rev: number; provisions: string[]; notes?: string; verifiedProvisions: Entry[] };
-const record = (id: string) => (sourcesFile.sources as unknown as Rec[]).find((s) => s.id === id)!;
-const entry = (id: string, provision: string) => {
-  const e = record(id).verifiedProvisions.find((x) => typeof x !== "string" && x.provision === provision);
-  return e as Exclude<Entry, string> | undefined;
-};
+const seed = loadReferenceSeed();
+const record = (id: string) => seed.sources.find((s) => s.id === id)!;
 const prefix = (task: string, date: string) => `Owner sign-off 2026-12-17 (accepting the independent re-check of 2026-12-17) of the agent check by Claude (agent, ${task}) on ${date}: `;
 
 /**
@@ -74,30 +66,37 @@ const SIGNED: [string, string, "VERIFIED" | "REQUIRES_UPDATE", string, string][]
 describe("AI Act sign-off of 2026-12-17 (packs 1-3)", () => {
   const db = memoryDb();
   const status = (sourceId: string, provision: string) => provisionBasis(db, sourceId, provision).status;
-  const check = (sourceId: string, provision: string) => listProvisionChecks(db, sourceId).find((c) => c.provision === provision);
+  const checksBySource = new Map(
+    [AIA, OMNIBUS, CONSOLIDATED].map((id) => [id, new Map(listProvisionChecks(db, id).map((c) => [c.provision.toLowerCase(), c]))]),
+  );
+  const check = (sourceId: string, provision: string) => checksBySource.get(sourceId)?.get(provision.toLowerCase());
 
-  it("each pack entry names the owner, the review date and, verbatim, whose agent check was accepted and when", () => {
+  it("each pack entry seeds with the owner, the review date and, verbatim, whose agent check was accepted and when", () => {
     for (const [id, provision, st, task, date] of SIGNED) {
-      const e = entry(id, provision);
-      expect(e, `${id} ${provision}`).toBeDefined();
-      expect(e!.status, `${id} ${provision}`).toBe(st);
-      expect(e!.verifiedBy, `${id} ${provision}`).toBe(OWNER);
-      expect(e!.date, `${id} ${provision}`).toBe(DATE);
-      expect(e!.note!.startsWith(prefix(task, date)), `${id} ${provision}: ${e!.note!.slice(0, 160)}`).toBe(true);
-      // The independent re-check is named, with the copies it read; the owner accepted it and did not read each text.
-      expect(e!.note, `${id} ${provision}`).toMatch(/Independent re-check of 2026-12-17 \(Claude, agent, aigl-signoff-packs\)/);
-      expect(e!.note, `${id} ${provision}`).toMatch(/32024R1689|32026R1744|02024R1689-20260727/);
-      expect(e!.note, `${id} ${provision}`).not.toMatch(/owner (read|checked|compared)/i);
+      const refs = provisionRefs(provision);
+      expect(refs.length, `${id} ${provision}`).toBeGreaterThan(0);
+      for (const ref of refs) {
+        const c = check(id, ref);
+        expect(c, `${id} ${ref}`).toBeDefined();
+        expect(c!.status, `${id} ${ref}`).toBe(st);
+        expect(c!.verifiedBy, `${id} ${ref}`).toBe(OWNER);
+        expect(c!.verifiedDate, `${id} ${ref}`).toBe(DATE);
+        expect(c!.note.startsWith(prefix(task, date)), `${id} ${ref}: ${c!.note.slice(0, 160)}`).toBe(true);
+        // The independent re-check is named, with the copies it read; the owner accepted it and did not read each text.
+        expect(c!.note, `${id} ${ref}`).toMatch(/Independent re-check of 2026-12-17 \(Claude, agent, aigl-signoff-packs\)/);
+        expect(c!.note, `${id} ${ref}`).toMatch(/32024R1689|32026R1744|02024R1689-20260727/);
+        expect(c!.note, `${id} ${ref}`).not.toMatch(/owner (read|checked|compared)/i);
+      }
     }
   });
 
   it("keeps the agent's evidence after the prefix", () => {
-    expect(entry(AIA, "Art. 9(1)-(10)")!.note).toContain("'A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.'");
-    expect(entry(AIA, "Art. 73(1)-(11)")!.note).toContain("'not later than 15 days after the provider or, where applicable, the deployer, becomes aware of the serious incident'");
-    expect(entry(AIA, "Art. 111(2)")!.note).toContain("Interpretation, counsel to re-check (adopted by the owner on 2026-12-01)");
-    expect(entry(AIA, "Art. 72(1)-(2),(4)")!.note).toContain("Observation, counsel to re-check");
-    expect(entry(OMNIBUS, "Art. 1(18)")!.note).toContain("the consolidated Art. 42 was not compared");
-    expect(entry(CONSOLIDATED, "Art. 113")!.note).toContain("Chapter III Sections 1-3 from 2 December 2027 (Annex III) and 2 August 2028 (Annex I)");
+    expect(check(AIA, "Art. 9(1)")!.note).toContain("'A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.'");
+    expect(check(AIA, "Art. 73(1)")!.note).toContain("'not later than 15 days after the provider or, where applicable, the deployer, becomes aware of the serious incident'");
+    expect(check(AIA, "Art. 111(2)")!.note).toContain("Interpretation, counsel to re-check (adopted by the owner on 2026-12-01)");
+    expect(check(AIA, "Art. 72(1)")!.note).toContain("Observation, counsel to re-check");
+    expect(check(OMNIBUS, "Art. 1(18)")!.note).toContain("the consolidated Art. 42 was not compared");
+    expect(check(CONSOLIDATED, "Art. 113")!.note).toContain("Chapter III Sections 1-3 from 2 December 2027 (Annex III) and 2 August 2028 (Annex I)");
   });
 
   it("the signed checks resolve with the owner's name: VERIFIED where 2026/1744 left the text alone, REQUIRES UPDATE where it replaced it", () => {
@@ -116,15 +115,16 @@ describe("AI Act sign-off of 2026-12-17 (packs 1-3)", () => {
   });
 
   it("moves the Art. 4a check off the record of the original text, which does not contain Art. 4a", () => {
+    expect(listProvisionChecks(db, AIA).some((c) => c.provision.includes("4a"))).toBe(false);
     expect(record(AIA).verifiedProvisions.some((e) => (typeof e === "string" ? e : e.provision).includes("4a"))).toBe(false);
     const basis = provisionBasis(db, AIA, "Art. 4a(1)");
     expect(basis.status).toBe("UNVERIFIED");
     expect(basis.refs[0]!.checkedAs).toBeNull();
-    // The consolidated record no longer lists Art. 4a(1) as a bare string inherited from the record's agent check.
+    // The consolidated and amending records no longer list bare build-session strings for Art. 4a(1) or Art. 1(6).
     expect(record(CONSOLIDATED).verifiedProvisions).not.toContain("Art. 4a(1)");
     expect(record(OMNIBUS).verifiedProvisions).not.toContain("Art. 1(6)");
-    for (const [id, p] of [[OMNIBUS, "Art. 1(6)"], [CONSOLIDATED, "Art. 4a(1)-(2)"]]) {
-      const n = entry(id, p)!.note!;
+    for (const [id, p] of [[OMNIBUS, "Art. 1(6)"], [CONSOLIDATED, "Art. 4a(1)"], [CONSOLIDATED, "Art. 4a(2)"]]) {
+      const n = check(id, p)!.note;
       expect(n, `${id} ${p}`).toMatch(/Moved on 2026-12-17 from the eu-ai-act-2024-1689 record/);
       expect(n, `${id} ${p}`).toContain("'This paragraph does not create any obligation to conduct such bias detection and correction.'");
       expect(n, `${id} ${p}`).toMatch(/all ten corpus chunks of Art\. 4a appear word for word in the OJ text of Regulation \(EU\) 2026\/1744/);
@@ -134,7 +134,7 @@ describe("AI Act sign-off of 2026-12-17 (packs 1-3)", () => {
   });
 
   it("strengthens the thin date notes with the text of 2026/1744 Art. 1(39) and 1(40), quoted verbatim", () => {
-    const dates = entry(OMNIBUS, "Art. 1(40)")!.note!;
+    const dates = check(OMNIBUS, "Art. 1(40)")!.note;
     for (const quote of [
       "'Chapters I and II shall apply from 2 February 2025, with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026'",
       "'Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from: (i) 2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III; and (ii) 2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I'",
@@ -143,13 +143,15 @@ describe("AI Act sign-off of 2026-12-17 (packs 1-3)", () => {
       expect(dates).toContain(quote);
     }
     expect(dates).toMatch(/word for word in Art\. 113, third paragraph, of the consolidated text 02024R1689-20260727/);
-    expect(entry(OMNIBUS, "Art. 1(39)")!.note).toContain(
+    expect(check(OMNIBUS, "Art. 1(39)")!.note).toContain(
       "'Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, that have been placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026.'",
     );
     // The paraphrased Art. 11(2)-(3) note now quotes both paragraphs.
-    const art11 = entry(AIA, "Art. 11(2)-(3)")!.note!;
-    expect(art11).toContain("a single set of technical documentation shall be drawn up containing all the information set out in paragraph 1, as well as the information required under those legal acts.'");
-    expect(art11).toContain("'The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend Annex IV, where necessary");
+    for (const p of ["Art. 11(2)", "Art. 11(3)"]) {
+      const art11 = check(AIA, p)!.note;
+      expect(art11, p).toContain("a single set of technical documentation shall be drawn up containing all the information set out in paragraph 1, as well as the information required under those legal acts.'");
+      expect(art11, p).toContain("'The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend Annex IV, where necessary");
+    }
   });
 
   it("leaves everything outside packs 1-3 as it was", () => {
@@ -172,37 +174,67 @@ describe("AI Act sign-off of 2026-12-17 (packs 1-3)", () => {
 });
 
 describe("teaching that names the agent label for these provisions", () => {
-  const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), "data/curriculum", rel), "utf8");
-  const line = (rel: string, needle: string) => read(rel).split("\n").find((l) => l.includes(needle))!;
+  const bodyParagraph = (slug: string, needle: string) =>
+    getLesson(slug)!.body.split(/\n\s*\n/).find((p) => p.includes(needle));
+  const primaryReading = (slug: string, sourceId: string) =>
+    getLesson(slug)!.primaryReadings.find((r) => r.sourceId === sourceId);
+  const weekAiaNote = (weekNumber: number) =>
+    getWeek(weekNumber)!.readings.find((r) => r.sourceId === AIA)!.note;
 
-  it("says the owner signed off the checks of Arts. 9-15, 19, 53, 72-73 and Annex IV", () => {
-    for (const [rel, needle] of [
-      ["lessons/w5-l3-ai-risk-assessment.md", 'pinpoint: "Art. 3(2); Art. 3(12)-(13); Art. 9(1)-(10)"'],
-      ["lessons/w5-l3-ai-risk-assessment.md", "AI Act Art. 9 was read verbatim"],
-      ["lessons/w6-l2-data-testing-release.md", "Arts. 9-15 were checked by an agent"],
-      ["lessons/w6-l1-provisions-to-controls.md", "Several of the provider provisions that matter here"],
-      ["lessons/w4-l4-markets-openness-power.md", 'pinpoint: "Art. 2(12); Art. 3(63); Arts. 51-53'],
-      ["lessons/w6-l3-procurement-vendors.md", "The Help Assistant runs on a general-purpose model"],
-    ]) {
-      const l = line(rel, needle);
-      expect(l, `${rel}: ${needle}`).toBeDefined();
-      expect(l, `${rel}: ${needle}`).toMatch(/signed off by the owner on 17 December 2026|the owner signed off (that check|the checks of Arts\. 9-15 and 19) on 17 December 2026/i);
-    }
-    expect(line("lessons/w6-l2-data-testing-release.md", "Arts. 9-15 were checked by an agent")).not.toMatch(/Arts\. 9-15 were checked by an agent on 10 December 2026 \(counsel to re-check\)/);
-    expect(line("lessons/w5-l3-ai-risk-assessment.md", "AI Act Art. 9 was read verbatim")).not.toContain("counsel to re-check");
-    const aia = (w: number) => (weeks as { weeks: { number: number; readings: { sourceId: string; note: string }[] }[] }).weeks.find((x) => x.number === w)!.readings.find((r) => r.sourceId === AIA)!.note;
-    expect(aia(6)).toContain("the owner signed off those of Arts. 9-15, 19, 72 and 73 on 2026-12-17");
-    expect(aia(6)).toContain("Annex IV and Art. 53 were checked against the Official Journal on 2026-12-10 (agent checks, signed off by the owner on 2026-12-17)");
-    expect(aia(4)).toContain("the owner signed off the checks of Arts. 72 and 73 on 2026-12-17");
-    const tidewren = getCase("agentic-payments-assistant")!.pack.obligations.find((o) => o.applicabilityRationale.includes("Art. 53(1)(b)"))!;
+  it("says the owner signed off the checks of Arts. 9-15, 19, 53, 72-73, Annex IV and consolidated Art. 111(1)-(3)", () => {
+    const w5l3Reading = primaryReading("w5-l3-ai-risk-assessment", AIA);
+    expect(w5l3Reading?.pinpoint).toBe("Art. 3(2); Art. 3(12)-(13); Art. 9(1)-(10)");
+    expect(w5l3Reading?.note).toContain("signed off by the owner on 17 December 2026");
+
+    const w5l3Body = bodyParagraph("w5-l3-ai-risk-assessment", "AI Act Art. 9 was read verbatim");
+    expect(w5l3Body).toContain("the owner signed off that check on 17 December 2026");
+    expect(w5l3Body).not.toContain("counsel to re-check");
+
+    const w6l2Body = bodyParagraph("w6-l2-data-testing-release", "Arts. 9-15 were checked by an agent");
+    expect(w6l2Body).toContain("signed off by the owner on 17 December 2026");
+    expect(w6l2Body).not.toMatch(/Arts\. 9-15 were checked by an agent on 10 December 2026 \(counsel to re-check\)/);
+
+    const w6l1Body = bodyParagraph("w6-l1-provisions-to-controls", "Several of the provider provisions that matter here");
+    expect(w6l1Body).toContain("The owner signed off the checks of Arts. 9-15 and 19 on 17 December 2026");
+
+    const w4l3Body = bodyParagraph("w4-l3-enforcement-architecture", "Chapter VII (Governance) and Chapter IX");
+    expect(w4l3Body).toContain("the owner signed off the checks of Arts. 72 and 73 on 17 December 2026");
+
+    const w4l4Reading = primaryReading("w4-l4-markets-openness-power", AIA);
+    expect(w4l4Reading?.note).toContain("Art. 53 was also verified on 10 December 2026 by an agent check, signed off by the owner on 17 December 2026");
+
+    const w6l3Body = bodyParagraph("w6-l3-procurement-vendors", "The Help Assistant runs on a general-purpose model");
+    expect(w6l3Body).toContain("signed off by the owner on 17 December 2026");
+
+    const w7l2Body = bodyParagraph("w7-l2-auditing-ai", "Annex IV (technical documentation)");
+    expect(w7l2Body).toContain("Annex IV (technical documentation) is verified (an agent check of 10 December 2026, signed off by the owner on 17 December 2026)");
+    expect(w7l2Body).toContain("Art. 78 (confidentiality) is verified by an agent check (counsel to re-check)");
+
+    const w2l1Consolidated = primaryReading("w2-l1-ai-act-architecture-scope", CONSOLIDATED);
+    expect(w2l1Consolidated?.note).toContain("The consolidated Art. 111(1)-(3) is verified (agent check of 2026-11-30, signed off by the owner on 2026-12-17)");
+    expect(w2l1Consolidated?.note).not.toContain("not yet verified");
+
+    const w2l3Body = bodyParagraph("w2-l3-risk-classification", "The remaining prohibitions");
+    expect(w2l3Body).toContain("the owner signed off the check of Art. 53 on 2026-12-17");
+    expect(w2l3Body).not.toContain("Two gaps remain");
+
+    expect(weekAiaNote(4)).toContain("the owner signed off the checks of Arts. 72 and 73 on 2026-12-17");
+    expect(weekAiaNote(6)).toContain("the owner signed off those of Arts. 9-15, 19, 72 and 73 on 2026-12-17");
+    expect(weekAiaNote(6)).toContain("Annex IV and Art. 53 were checked against the Official Journal on 2026-12-10 (agent checks, signed off by the owner on 2026-12-17)");
+    expect(weekAiaNote(7)).toContain("Annex IV is verified (agent check of 2026-12-10, signed off by the owner on 2026-12-17)");
+    expect(weekAiaNote(7)).toContain("Art. 78 is verified by an agent check (counsel to re-check)");
+
+    const tidewren = getCase("agentic-payments-assistant")!.pack.obligations.find((o) => o.provision === "Art. 53(1)(b)")!;
     expect(tidewren.applicabilityRationale).toContain("signed off by the owner on 2026-12-17");
     expect(tidewren.applicabilityRationale).not.toContain("counsel to re-check");
   });
 
   it("labels the two readings the text does not settle as interpretation", () => {
-    expect(line("lessons/w6-l3-procurement-vendors.md", 'pinpoint: "Art. 10(2)"')).toMatch(/Interpretation, counsel to re-check: .*even when a supplier performs them/);
-    const q13 = w7l4.questions.find((q) => q.id === "q13")!;
+    const art10Row = getLesson("w6-l3-procurement-vendors")!.provisions.find((p) => p.sourceId === AIA && p.pinpoint === "Art. 10(2)");
+    expect(art10Row?.why).toMatch(/Interpretation, counsel to re-check: .*even when a supplier performs them/);
+    const q13 = getQuiz("w7-l4-quiz")!.questions.find((q) => q.id === "q13")!;
     expect(q13.prompt).toMatch(/interpretation, counsel to re-check/);
     expect(q13.prompt).toMatch(/Art\. 9\(5\) does not say who judges/);
+    expect(q13.explanation).toMatch(/interpretation, counsel to re-check/);
   });
 });

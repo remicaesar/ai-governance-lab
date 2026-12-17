@@ -88,7 +88,7 @@ Lessons 1 and 2 answered *who* is within the Regulation and *in which role*. Thi
 
 — and, for everything else, no specific AI Act obligation beyond the general provisions. "Limited risk" and "minimal risk" are commentary labels, not terms the verified text uses. Run the regimes as separate screens, not as a ladder in which a system can sit on only one step.
 
-As before, provisions cited with a link are verified in the library. The remaining prohibitions, the definitions of profiling and of a general-purpose AI model, the deployers' transparency duties, Chapter V, Art. 80 and Annexes I and VIII were checked against the Official Journal and the consolidated text on 2026-12-10 (an agent check, counsel to re-check), so this lesson now teaches them from the text. Two gaps remain, and the lesson names them where they matter: Art. 53, the core obligations of general-purpose AI model providers, and the GDPR definition of profiling that the AI Act borrows.
+As before, provisions cited with a link are verified in the library. The remaining prohibitions, the definitions of profiling and of a general-purpose AI model, the deployers' transparency duties, Chapter V, Art. 80 and Annexes I and VIII — together with GDPR Art. 4(4), the definition of profiling that the AI Act borrows — were checked against the Official Journal and the consolidated text on 2026-12-10 (agent checks, counsel to re-check; the owner signed off the check of Art. 53 on 2026-12-17), so this lesson teaches them from the text.
 
 ## 1. Prohibited practices: the first screen
 

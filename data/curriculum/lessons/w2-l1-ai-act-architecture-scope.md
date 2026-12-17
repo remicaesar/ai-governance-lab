@@ -18,7 +18,7 @@ objectives:
 primaryReadings:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 2(1), (3)-(6), (8)-(12); Art. 3(1), (3)-(11); Art. 78; Art. 101; Art. 111(1), (3)", note: "Official Journal text. Art. 2(2) and (7) were replaced in 2026 and a paragraph 13 was added: read them in Regulation (EU) 2026/1744 Art. 1(2)-(3). Art. 111(2) was replaced too: read it in Art. 1(39)(a)." }
   - { sourceId: eu-ai-omnibus-2026-1744, pinpoint: "Art. 1(2)-(3); Art. 1(39)-(40); Art. 4", note: "The amendments to the scope article, to the transitional and application rules, and the amending act's own entry into force." }
-  - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4); Art. 113", note: "The consolidated text of 27 July 2026: read the dates as they now stand. The consolidated Art. 111(1)-(3) is not yet verified in the library." }
+  - { sourceId: eu-ai-act-consolidated, pinpoint: "Art. 111(4); Art. 113", note: "The consolidated text of 27 July 2026: read the dates as they now stand. The consolidated Art. 111(1)-(3) is verified (agent check of 2026-11-30, signed off by the owner on 2026-12-17)." }
 secondaryReadings:
   - { sourceId: ec-ai-act-policy-page, pinpoint: "Timeline", note: "The Commission's own statement of the dates; useful as a cross-check, not as the law." }
   - { sourceId: ec-guidelines-ai-system-definition, pinpoint: "Whole document", note: "Only the title and date are verified in this library; the content was not reviewed." }
