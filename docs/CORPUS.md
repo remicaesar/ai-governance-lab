@@ -117,6 +117,8 @@ To verify, record a verification on the provisions (Library, or a seed revision 
 
 **Follow-up check of 2026-12-10 (agent, `aigl-edu-art53-verify`, counsel to re-check).** Once the Week 2 lessons could change with them, a further agent check re-fetched the three AI Act texts and the GDPR OJ and consolidated texts (hashes identical to the 2026-12-06 readings), compared Art. 53, Annex IV (heading, introductory words and points 1-9), Art. 78 and Art. 101 OJ-against-consolidated and confirmed that no point of 2026/1744 amends them, and replaced the last two M6 proposals: Art. 53 and Annex IV are VERIFIED on the AI Act record (the checks now also name `Art. 53` and `Annex IV` themselves, so a citation of the whole article or annex is covered) and on the consolidated record, and Arts. 78 and 101 have VERIFIED checks. GDPR Art. 4(4) was checked the same way (above). Every v1 chunk now shows **Verified** or, for the replaced paragraphs, **Requires update**, except Art. 4a, the one v1 proposal left (`tests/unit/art53-annex-iv-verify.test.ts`). The Week 2 lessons teach the newly verified provisions.
 
+**Owner sign-off of 2026-12-17 (sign-off packs 1-3).** The owner signed off the agent checks above, accepting the independent re-check of that day (`aigl-signoff-packs`): the verifier of each is now `Emir Murat Sezer`, and each note keeps the agent's evidence after the words "Owner sign-off 2026-12-17 (accepting the independent re-check of 2026-12-17) of the agent check by …". The chunk statuses do not change. The Art. 4a proposal left this record: Art. 4a is not in the OJ text of 2024/1689, so its check moved to the 2026/1744 record (as Art. 1(6)) and the consolidated record (as Art. 4a(1)-(2)), both VERIFIED. The corpus still files Art. 4a under `eu-ai-act-2024-1689`, where no check covers it, so its chunks stay **Unverified**; `Art. 4a(1)-(2)` stays among the record's provisions so that TIDE's catalogue keeps offering it (`tests/unit/aiact-signoff-p01.test.ts`).
+
 ## TIDE's reviewer catalogue
 
 TIDE's catalogue (`lib/tide/provision-catalogue.ts`) is every provision the AI Act record lists or checks, except those a check marks deleted. Adding the Tier 1 provisions and Art. 4a to that record lets the review cite them:
@@ -252,5 +254,5 @@ Each chunk in the request carries `freshness` and, when stale, `freshness_note`,
 
 **Statuses:**
 - each chunk's status is the Library's, read from the seed and from a database (since the 2026-12-10 checks: Verified for unchanged text, Requires update for the replaced paragraphs, Unverified for Art. 4a);
-- the one corpus v1 provision check still standing (Art. 4a) is an agent proposal and is not VERIFIED;
+- no corpus v1 provision check is still standing: the last, Art. 4a, moved to the 2026/1744 and consolidated records on 2026-12-17, and no check on the AI Act record covers it;
 - TIDE's catalogue can cite every Tier 1 provision, Art. 4a and every paragraph-level chunk, and never a provision the corpus records as deleted.

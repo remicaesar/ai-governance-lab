@@ -87,7 +87,7 @@ quizId: w4-l3-quiz
 
 ## Law without an enforcer is a statement of intent
 
-This lesson states the law as of 10 December 2026. Lesson 2 showed that a self-assessment regime is only as good as the probability of a check. This lesson asks who checks, with what powers, and with what resources. It reads Chapter VII (Governance) and Chapter IX (market surveillance) of the AI Act. Both were verified against the Official Journal by an agent on 10 December 2026 (counsel to re-check), apart from the paragraphs Regulation (EU) 2026/1744 replaced, which are read in the amending act or the consolidated text. It then compares the EU's architecture with three others.
+This lesson states the law as of 10 December 2026. Lesson 2 showed that a self-assessment regime is only as good as the probability of a check. This lesson asks who checks, with what powers, and with what resources. It reads Chapter VII (Governance) and Chapter IX (market surveillance) of the AI Act. Both were verified against the Official Journal by an agent on 10 December 2026 (counsel to re-check; the owner signed off the checks of Arts. 72 and 73 on 17 December 2026), apart from the paragraphs Regulation (EU) 2026/1744 replaced, which are read in the amending act or the consolidated text. It then compares the EU's architecture with three others.
 
 ## 1. The EU level: Office, Board, forum, panel
 

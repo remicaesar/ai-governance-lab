@@ -267,8 +267,8 @@
 - AI Act Art. 10(3): Verified. Every cited provision (Art. 10(3)) is recorded as verified.
 - AI Act Art. 10(4): Verified. Every cited provision (Art. 10(4)) is recorded as verified.
 - AI Act Art. 10(6): Requires update. Recorded check: Art. 10(6) (requires update).
-- AI Act Art. 4a(1): Unverified. Recorded check: Art. 4a(1) (unverified).
-- AI Act Art. 4a(2): Unverified. Recorded check: Art. 4a(2) (unverified).
+- AI Act Art. 4a(1): Unverified. Art. 4a(1) is not recorded as verified on this source.
+- AI Act Art. 4a(2): Unverified. Art. 4a(2) is not recorded as verified on this source.
 - AI Act Annex IV point 2(d): Verified. Every cited provision (Annex IV point 2(d)) is recorded as verified.
 
 **Signals:**
@@ -814,7 +814,7 @@
 **Cited provisions** (corpus chunks, with the Library's status):
 
 - AI Act Art. 19(1): Verified. Every cited provision (Art. 19(1)) is recorded as verified.
-- AI Act Art. 4a(1)(e): Unverified. Recorded check: Art. 4a(1)(e) (unverified).
+- AI Act Art. 4a(1)(e): Unverified. Art. 4a(1)(e) is not recorded as verified on this source.
 
 **Signals:**
 

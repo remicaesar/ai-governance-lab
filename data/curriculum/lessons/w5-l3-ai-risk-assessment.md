@@ -15,7 +15,7 @@ objectives:
   - "Keep risk to the organisation apart from risk to persons' health, safety and fundamental rights, and explain why an organisation's risk appetite does not settle whether a residual risk is legally 'acceptable'."
   - "Apply the mitigation order of Art. 9(5) and the testing rule of Art. 9(8) to QPD Engine, and build a stakeholder map that finds the people a risk register usually misses."
 primaryReadings:
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(2); Art. 3(12)-(13); Art. 9(1)-(10)", note: "Official Journal text, verified in the library (Art. 9 by an agent check on 10 December 2026, counsel to re-check). Art. 9 is unchanged by Regulation (EU) 2026/1744." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 3(2); Art. 3(12)-(13); Art. 9(1)-(10)", note: "Official Journal text, verified in the library (Art. 9 by an agent check on 10 December 2026, signed off by the owner on 17 December 2026). Art. 9 is unchanged by Regulation (EU) 2026/1744." }
   - { sourceId: nist-ai-rmf-1-0, pinpoint: "Part 1 §1; Part 2 §5", note: "Risk, measurement, tolerance and prioritisation (Part 1); MAP 1.5, MAP 5.1, MEASURE 1.1 and MANAGE 1.2-1.4 (Part 2)." }
   - { sourceId: oecd-ai-classification-framework-2022, pinpoint: "Box 5", note: "Scale, scope and optionality as criteria for the level of risk." }
 secondaryReadings:
@@ -55,7 +55,7 @@ quizId: w5-l3-quiz
 
 Lessons 1 and 2 dealt with frameworks and standards that describe risk management. This lesson does it, on QPD Engine, and reads the legal requirement beside the method. The AI Act requires providers of high-risk AI systems to run a risk management system (Art. 9), and the case pack's draft impact assessment has a risk register with four rows, three of them scored and all of them questionable. The week's skills meet here: NIST's vocabulary, the honest use of scores, and the provisions that decide what "acceptable" means.
 
-Everything below is stated as of 10 December 2026. AI Act Art. 9 was read verbatim in the Official Journal and the consolidated text by an agent on 10 December 2026 and recorded as verified, counsel to re-check; Regulation (EU) 2026/1744 does not amend it. For QPD Engine, an Annex III point 5(b) system, Chapter III, Sections 1 to 3, Art. 9 included, apply from 2 December 2027 ([[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]). The method below is good practice now and a legal duty then. The library holds ISO/IEC 23894 (guidance on AI risk management) as metadata only, **UNVERIFIED**; this lesson does not describe its content.
+Everything below is stated as of 10 December 2026. AI Act Art. 9 was read verbatim in the Official Journal and the consolidated text by an agent on 10 December 2026 and recorded as verified; the owner signed off that check on 17 December 2026. Regulation (EU) 2026/1744 does not amend it. For QPD Engine, an Annex III point 5(b) system, Chapter III, Sections 1 to 3, Art. 9 included, apply from 2 December 2027 ([[src:eu-ai-omnibus-2026-1744|Art. 1(40)]]). The method below is good practice now and a legal duty then. The library holds ISO/IEC 23894 (guidance on AI risk management) as metadata only, **UNVERIFIED**; this lesson does not describe its content.
 
 ## 1. The legal frame: Art. 9 and its definitions
 

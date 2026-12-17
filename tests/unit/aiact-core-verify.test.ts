@@ -35,10 +35,10 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     for (const p of ["Art. 10(1)", "Art. 10(5)", "Art. 10(6)", "Art. 11(1)", "Art. 72(3)"]) expect(status(AIA, p), p).toBe("REQUIRES_UPDATE");
     // A citation no check covers is UNVERIFIED (deriveProvisionBasis): the checks are per paragraph, never of the whole article.
     for (const p of ["Art. 10", "Art. 11", "Art. 72"]) expect(status(AIA, p), p).toBe("UNVERIFIED");
-    // Art. 4a is outside this re-check: its corpus v1 proposal is untouched.
+    // Art. 4a was outside this re-check. On 2026-12-17 its corpus v1 proposal moved to the 2026/1744 and consolidated records
+    // (tests/unit/aiact-signoff-p01.test.ts), because Art. 4a is not in the OJ text of 2024/1689: no check covers it here.
     expect(status(AIA, "Art. 4a(1)")).toBe("UNVERIFIED");
-    const art4a = entries(AIA).find((e) => e.provision === "Art. 4a(1)-(2)")!;
-    expect(art4a.verifiedBy).toBe(V1);
+    expect(entries(AIA).some((e) => e.provision.startsWith("Art. 4a"))).toBe(false);
   });
 
   it("Art. 53 and Annex IV, held here, are now checked by the follow-up task and no longer carry a corpus v1 proposal", () => {
@@ -84,9 +84,14 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
     expect(entries(CONSOLIDATED).filter((e) => e.verifiedBy === V1).map((e) => e.provision)).toEqual([]);
   });
 
-  it("each check of this task is a dated agent check that says what it read; no corpus v1 proposal remains except Art. 4a", () => {
+  it("each check of this task is a dated agent check that says what it read; no corpus v1 proposal remains", () => {
     const mine = [AIA, OMNIBUS, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.verifiedBy === TASK).map((e) => ({ id, e })));
-    expect(mine.length).toBeGreaterThan(60);
+    // The checks of Arts. 9-15, 19, 72 and 73 and their amending points the owner signed off on 2026-12-17
+    // (tests/unit/aiact-signoff-p01.test.ts) keep this task's note after the sign-off prefix.
+    expect(mine.length).toBeGreaterThan(40);
+    const signed = [AIA, OMNIBUS, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.note?.includes("of the agent check by Claude (agent, aigl-edu-aiact-core) on 2026-12-10: ")));
+    expect(signed.length).toBeGreaterThan(20);
+    for (const e of signed) expect(e.verifiedBy, e.provision).toBe("Emir Murat Sezer");
     for (const { id, e } of mine) {
       const at = `${id} ${e.provision}`;
       expect(e.date, at).toBe("2026-12-10");
@@ -96,8 +101,8 @@ describe("AI Act core provisions re-checked on 2026-12-10", () => {
       else expect(e.note, at).toMatch(/2026\/1744 Art\. 1\(\d+\)/);
     }
     const left = [AIA, OMNIBUS, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.verifiedBy === V1).map((e) => `${id} ${e.provision}`));
-    expect(left).toEqual([`${AIA} Art. 4a(1)-(2)`]);
-    const stored = listProvisionChecks(db, AIA).find((c) => c.provision === "Art. 9(1)")!;
+    expect(left).toEqual([]);
+    const stored = listProvisionChecks(db, AIA).find((c) => c.provision === "Art. 17(3)")!;
     expect(stored.verifiedBy).toBe(TASK);
     expect(stored.verifiedDate).toBe("2026-12-10");
   });

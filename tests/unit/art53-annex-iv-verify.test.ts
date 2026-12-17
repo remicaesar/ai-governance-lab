@@ -59,15 +59,16 @@ describe("Art. 53, Annex IV, Art. 78, Art. 101 and GDPR Art. 4(4) checked on 202
 
   it("each check of this task is a dated agent check that names the texts read and quotes only what they say", () => {
     const mine = [AIA, CONSOLIDATED, GDPR].flatMap((id) => entries(id).filter((e) => e.verifiedBy === TASK).map((e) => ({ id, e })));
-    expect(mine.map(({ id, e }) => `${id} ${e.provision}`).sort()).toEqual(
+    expect(mine.map(({ id, e }) => `${id} ${e.provision}`).sort()).toEqual([`${AIA} Art. 78`, `${AIA} Art. 101`, `${GDPR} Art. 4(4)`].sort());
+    // The owner signed off this task's checks of Art. 53 and Annex IV on 2026-12-17 (tests/unit/aiact-signoff-p01.test.ts);
+    // each keeps this task's note after the sign-off prefix.
+    const signed = [AIA, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.note?.includes("of the agent check by Claude (agent, aigl-edu-art53-verify) on 2026-12-10: ")).map((e) => `${id} ${e.provision}`));
+    expect(signed.sort()).toEqual(
       [
         `${AIA} Art. 53; Art. 53(1)-(7)`,
         `${AIA} Annex IV; ${Array.from({ length: 9 }, (_, i) => `Annex IV point ${i + 1}`).join("; ")}`,
-        `${AIA} Art. 78`,
-        `${AIA} Art. 101`,
         `${CONSOLIDATED} Art. 53`,
         `${CONSOLIDATED} Annex IV`,
-        `${GDPR} Art. 4(4)`,
       ].sort(),
     );
     for (const { id, e } of mine) {
@@ -82,9 +83,9 @@ describe("Art. 53, Annex IV, Art. 78, Art. 101 and GDPR Art. 4(4) checked on 202
     expect(stored.verifiedDate).toBe("2026-12-10");
   });
 
-  it("no corpus v1 proposal remains except Art. 4a", () => {
+  it("no corpus v1 proposal remains (Art. 4a, the last, moved to the 2026/1744 and consolidated records on 2026-12-17)", () => {
     const left = [AIA, CONSOLIDATED].flatMap((id) => entries(id).filter((e) => e.verifiedBy === V1).map((e) => `${id} ${e.provision}`));
-    expect(left).toEqual([`${AIA} Art. 4a(1)-(2)`]);
+    expect(left).toEqual([]);
   });
 
   it("the corpus chunks of Art. 53, Annex IV and GDPR Art. 4(4) now show VERIFIED; the TIDE catalogue follows", () => {

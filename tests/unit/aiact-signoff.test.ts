@@ -45,14 +45,17 @@ describe("AI Act sign-off of 2026-12-01", () => {
     expect(signed.length).toBeGreaterThan(0);
     expect(signed.map((c) => c.provision)).not.toContain("Art. 99(4)");
     for (const c of signed) {
-      expect(c.verifiedDate, c.provision).toBe("2026-12-01");
+      // 2026-12-17: the owner's sign-off of packs 1-3 (tests/unit/aiact-signoff-p01.test.ts).
+      expect(["2026-12-01", "2026-12-17"], c.provision).toContain(c.verifiedDate);
       expect(c.note, c.provision).toMatch(/32024R1689|32026R1744/);
     }
+    const first = signed.filter((c) => c.verifiedDate === "2026-12-01").map((c) => c.provision);
+    for (const p of ["Art. 16", "Art. 25(1)", "Art. 43(1)", "Art. 49", "Art. 111(1)", "Art. 1(12)", "Art. 1(19)", "Art. 1(38)(b)", "Art. 1(39)(a)", "Art. 1(42)"]) expect(first, p).toContain(p);
     const interp = listProvisionChecks(db, OMNIBUS).find((c) => c.provision === "Art. 1(39)(a)")!;
     expect(interp.note).toContain("Interpretation, counsel to re-check");
     expect(interp.note).toMatch(/2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems/);
-    // The consolidated record was not part of the sign-off.
-    expect(listProvisionChecks(db, CONSOLIDATED).some((c) => c.verifiedBy === OWNER)).toBe(false);
+    // The consolidated record was not part of this sign-off; the owner signed some of its checks on 2026-12-17.
+    expect(listProvisionChecks(db, CONSOLIDATED).filter((c) => c.verifiedBy === OWNER).every((c) => c.verifiedDate === "2026-12-17")).toBe(true);
     expect(status(CONSOLIDATED, "Art. 16")).toBe("UNVERIFIED");
   });
 

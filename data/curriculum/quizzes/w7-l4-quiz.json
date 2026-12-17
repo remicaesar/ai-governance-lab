@@ -175,7 +175,7 @@
     {
       "id": "q13",
       "competency": "GOVERNANCE_DESIGN",
-      "prompt": "(Weeks 5 and 6) Who should judge that QPD Engine's residual risk of discriminatory declines is 'acceptable' under Art. 9(5)?",
+      "prompt": "(Weeks 5 and 6) Art. 9(5) does not say who judges. On the reading Week 6 adopted (interpretation, counsel to re-check), who should judge that QPD Engine's residual risk of discriminatory declines is 'acceptable'?",
       "options": [
         { "id": "a", "text": "The person the accountability framework names for that judgement, usually an executive owner, with the reasons recorded." },
         { "id": "b", "text": "The compliance team, as a matter of course." },
@@ -183,7 +183,7 @@
         { "id": "d", "text": "Nobody inside Quillmere: Art. 9(5) requires the market surveillance authority to approve each residual risk before release of the system." }
       ],
       "correct": "a",
-      "explanation": "Art. 9(5) requires residual risk to be 'judged to be acceptable'; the QMS must include 'an accountability framework setting out the responsibilities of the management and other staff' (Art. 17(1)(m)). Week 6 read this as an executive owner's reasoned judgement (interpretation, counsel to re-check); a board appetite does not decide individual risks, and no prior approval by an authority is required.",
+      "explanation": "Art. 9(5) requires residual risk to be 'judged to be acceptable'; the QMS must include 'an accountability framework setting out the responsibilities of the management and other staff' (Art. 17(1)(m)). The text does not say who judges; Week 6 read this as an executive owner's reasoned judgement (interpretation, counsel to re-check); a board appetite does not decide individual risks, and no prior approval by an authority is required.",
       "sourceRef": { "sourceId": "eu-ai-act-2024-1689", "pinpoint": "Art. 9(5)" }
     },
     {

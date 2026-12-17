@@ -1,5 +1,5 @@
 {
-  "rev": 2,
+  "rev": 3,
   "organization": {
     "name": "Tidewren Labs Oy (fictional)",
     "description": "Fictional Finnish start-up offering a household-admin AI assistant that pays bills, to consumers in FI, SE and NL and in a small US pilot. Teaching scenario only.",
@@ -82,7 +82,7 @@
       "provision": "Art. 53(1)(b)",
       "obligation": "Providers of general-purpose AI models make information and documentation available to providers of AI systems who intend to integrate the model, so that they understand its capabilities and limitations and can comply with their own obligations.",
       "actor": "General-purpose model provider (the vendor); Tidewren as downstream provider",
-      "applicabilityRationale": "Tidewren needs the vendor's documentation to assess the agent. Art. 53(1)(b), which obliges the model provider to make information and documentation available to providers of AI systems who integrate the model, is a VERIFIED agent check since 2026-12-10 (counsel to re-check); it does not apply if the model is released under a free and open-source licence that meets Art. 53(2), unless the model is a general-purpose AI model with systemic risk. The row itself stays UNVERIFIED until you review it and record its basis.",
+      "applicabilityRationale": "Tidewren needs the vendor's documentation to assess the agent. Art. 53(1)(b), which obliges the model provider to make information and documentation available to providers of AI systems who integrate the model, is VERIFIED (an agent check of 2026-12-10, signed off by the owner on 2026-12-17); it does not apply if the model is released under a free and open-source licence that meets Art. 53(2), unless the model is a general-purpose AI model with systemic risk. The row itself stays UNVERIFIED until you review it and record its basis.",
       "requiredControls": "Request and file the vendor's downstream documentation; contract clause on model changes.",
       "evidence": "",
       "controlOwner": "CTO",
