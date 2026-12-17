@@ -31,7 +31,7 @@ provisions:
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 24(1)", why: "A distributor verifies CE marking, declaration and instructions for use before making a high-risk system available." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 26(1)", why: "A deployer must use the system in accordance with its instructions for use: a buyer cannot meet this without receiving them." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 13(3)", why: "The minimum content of the instructions for use: a procurement specification in all but name." }
-  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 10(2)", why: "Data-preparation operations such as labelling are part of the provider's data governance, even when a supplier performs them." }
+  - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 10(2)", why: "Data-preparation operations such as labelling are part of the provider's data governance (point (c)). Interpretation, counsel to re-check: they remain so even when a supplier performs them; Art. 10(2) does not say who performs them." }
   - { sourceId: eu-ai-act-2024-1689, pinpoint: "Art. 18(1)", why: "Ten years of documentation for the provider: an exit clause that destroys a supplier's records can make that impossible." }
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 28(1)", why: "Only processors providing sufficient guarantees may be used." }
   - { sourceId: eu-gdpr-2016-679, pinpoint: "Art. 28(2)", why: "No sub-processor without prior specific or general written authorisation, with a right to object to changes." }
@@ -90,7 +90,7 @@ Further up the chain, an importer must verify before placing a system on the mar
 
 ### 1.4 General-purpose AI models in the chain
 
-The Help Assistant runs on a general-purpose model accessed through a vendor's API; Tidewren's agent does too. The AI Act's Chapter V puts duties on providers of general-purpose AI models, including, in Art. 53(1)(b), information and documentation for providers who integrate the model into their AI systems. Art. 53 is verified in the library (agent check of 10 December 2026, counsel to re-check) and taught from its text in Week 2, Lesson 3; this lesson does not restate what the provision requires. Read it before you draft a clause that relies on it.
+The Help Assistant runs on a general-purpose model accessed through a vendor's API; Tidewren's agent does too. The AI Act's Chapter V puts duties on providers of general-purpose AI models, including, in Art. 53(1)(b), information and documentation for providers who integrate the model into their AI systems. Art. 53 is verified in the library (agent check of 10 December 2026, signed off by the owner on 17 December 2026) and taught from its text in Week 2, Lesson 3; this lesson does not restate what the provision requires. Read it before you draft a clause that relies on it.
 
 The *General-Purpose AI Code of Practice* was published on 10 July 2025, and the Commission and the AI Board confirmed it as an adequate voluntary tool ([[src:ec-gpai-code-of-practice|Publication and status]]). That is all the library has verified about it. Tidewren's CTO wrote that "the vendor signed the General-Purpose AI Code of Practice, so we can rely on that". *Interpretation:* a voluntary code that the vendor signed does not give Tidewren a contractual right to anything. It tells Tidewren what the vendor has publicly committed to and where to look. A clause that makes the relevant commitments contractual, with a right to the documentation, turns a public statement into an enforceable term.
 

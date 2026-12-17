@@ -126,7 +126,8 @@ const seedProvisionSchema = z.union([
   z.object({
     provision: z.string().min(1).max(300),
     status: z.enum(VERIFICATION_STATUSES).default("VERIFIED"),
-    note: text(2000).default(""),
+    /** Up to the length of a verification note in the app (verificationUpdateSchema), so a signed-off check can keep the agent's evidence. */
+    note: text(5000).default(""),
     /** Who checked this provision and when, when not the record's (or the run's) verifier and date. */
     verifiedBy: text(300).optional(),
     date: partialDate.optional(),

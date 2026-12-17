@@ -476,7 +476,7 @@ describe("corpus statuses are the Library's, never VERIFIED by this milestone", 
     expect(chunks.find((c) => c.reference === "Art. 11(1)")!.status).toBe("REQUIRES_UPDATE");
   });
 
-  it("records the new provision checks as agent proposals, never VERIFIED; the only one still standing is Art. 4a", () => {
+  it("records the new provision checks as agent proposals, never VERIFIED; none is still standing", () => {
     type Entry = string | { provision: string; status?: string; note?: string; verifiedBy?: string; date?: string };
     const mine: { id: string; e: Exclude<Entry, string> }[] = [];
     for (const rec of sourcesFile.sources as { id: string; verifiedProvisions?: Entry[] }[]) {
@@ -487,8 +487,9 @@ describe("corpus statuses are the Library's, never VERIFIED by this milestone", 
       expect(e.date, `${id} ${e.provision}`).toBe("2026-12-03");
       expect(e.note, `${id} ${e.provision}`).toMatch(/^Agent proposal, owner to sign off/);
     }
-    // The 2026-12-10 re-check (aigl-edu-aiact-core) and its follow-up for Art. 53 and Annex IV (aigl-edu-art53-verify) replaced the others.
-    expect(mine.map((m) => `${m.id} ${m.e.provision}`)).toEqual(["eu-ai-act-2024-1689 Art. 4a(1)-(2)"]);
+    // The 2026-12-10 re-check (aigl-edu-aiact-core) and its follow-up for Art. 53 and Annex IV (aigl-edu-art53-verify) replaced the others;
+    // the last, Art. 4a, moved to the 2026/1744 and consolidated records with the owner's sign-off of 2026-12-17.
+    expect(mine.map((m) => `${m.id} ${m.e.provision}`)).toEqual([]);
   });
 });
 
